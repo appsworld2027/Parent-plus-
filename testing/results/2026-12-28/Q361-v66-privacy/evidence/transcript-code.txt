@@ -1,0 +1,4 @@
+v6.6/check-step 2d90f013e, src/v6/record/check/CheckView.tsx:94 (button) and model.ts:83 (words: text(v.words))
+    {taken.mode === 'video' && <><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 14 }}><Quiet style={{ flex: 1 }}>{t('check.what-said')}</Quiet>{!!v.said.trim() && <Btn small kind="ghost" title={t('check.use-as-notes')} onPress={() => put(x => ({ ...x, words: [x.words.trim(), x.said.trim()].filter(Boolean).join('\n').slice(0, 3000) }))} />}</View><View style={{ marginTop: 4 }}><FieldBox label={t('check.what-said')} showLabel={false} multiline numberOfLines={3} maxLength={3000} placeholder={t(
+Prototype, coach-plus-v6.html:869, the same button:
+&&d.ai.sample?' <span class="sim">SAMPLE WORDS</span>':'')+'</label>'+(d.said.trim()?btn('Use as my notes','crsaid','sm ghost'):'')+'</div><texta

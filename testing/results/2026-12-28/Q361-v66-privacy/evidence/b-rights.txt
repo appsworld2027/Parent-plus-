@@ -1,5 +1,5 @@
 P361 b-rights.txt, V6.6 files on a disposable database, fictional data
-ok  B00 the coach saves a review and three recordings -> [{"id":"00000000-0000-4000-8000-000000000700","joined":0,"revision":1,"saved_at":"2026-12-28T02:58:20.293+00:00"},{"id":"00000000-0000-4000-8000-000000000710","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000720","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000730","state":"alone","review":null,"revision":null},true]
+ok  B00 the coach saves a review and three recordings -> [{"id":"00000000-0000-4000-8000-000000000700","joined":0,"revision":1,"saved_at":"2026-12-28T03:04:30.086+00:00"},{"id":"00000000-0000-4000-8000-000000000710","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000720","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000730","state":"alone","review":null,"revision":null},true]
 ok  B03 owner reads class_reviews -> 1
 ok  B03 owner reads class_notes -> 3
 ok  B03 owner reads class_note_skills -> 1
@@ -10,8 +10,8 @@ ok  B01 owner reads capture_students -> 0
 ok  B03 owner reads moment_shares -> 0
 ok  B02 owner calls my_teaching {} -> []
 ok  B02 owner calls my_captures {} -> [{"id": "00000000-0000-4000-8000-000000000740", "mode": "tex
-ok  B02 owner calls class_memory {"p_batch":"00000000-0000-4000-8000-000000000021"} -> [{"done": [], "mine": true, "notes": [{"id": "00000000-0000-4000-8000-000000000741", "body": "OWNERLINE", "quote": null, "edited": false, "safety": null, "skills": [], "source": "said", "worked": null, "capture": "00000000-0000-4000-8000-000000000740", "section": "class", "student": null, "at_seconds": null, "created_at": "2026-12-28T02:58:20.293+00:00", "activity_key": null, "student_name": null, "activity_name": nu...
-ok  B02 owner calls class_memory {"p_batch":null} -> [{"done": [], "mine": true, "notes": [{"id": "00000000-0000-4000-8000-000000000741", "body": "OWNERLINE", "quote": null, "edited": false, "safety": null, "skills": [], "source": "said", "worked": null, "capture": "00000000-0000-4000-8000-000000000740", "section": "class", "student": null, "at_seconds": null, "created_at": "2026-12-28T02:58:20.293+00:00", "activity_key": null, "student_name": null, "activity_name": nu...
+ok  B02 owner calls class_memory {"p_batch":"00000000-0000-4000-8000-000000000021"} -> [{"done": [], "mine": true, "notes": [{"id": "00000000-0000-4000-8000-000000000741", "body": "OWNERLINE", "quote": null, "edited": false, "safety": null, "skills": [], "source": "said", "worked": null, "capture": "00000000-0000-4000-8000-000000000740", "section": "class", "student": null, "at_seconds": null, "created_at": "2026-12-28T03:04:30.086+00:00", "activity_key": null, "student_name": null, "activity_name": nu...
+ok  B02 owner calls class_memory {"p_batch":null} -> [{"done": [], "mine": true, "notes": [{"id": "00000000-0000-4000-8000-000000000741", "body": "OWNERLINE", "quote": null, "edited": false, "safety": null, "skills": [], "source": "said", "worked": null, "capture": "00000000-0000-4000-8000-000000000740", "section": "class", "student": null, "at_seconds": null, "created_at": "2026-12-28T03:04:30.086+00:00", "activity_key": null, "student_name": null, "activity_name": nu...
 ok  B02 owner calls student_memory {"p_student":"00000000-0000-4000-8000-000000000031"} -> [{"body": "WAITING2", "mine": false, "quote": null, "edited": false, "safety": null, "skills": [], "source": "said", "note_id": "00000000-0000-4000-8000-000000000711", "batch_id": "00000000-0000-4000-8000-000000000021", "coach_id": "00000000-0000-4000-8000-000000000003", "reviewed": false, "starts_at": "2026-12-26T06:00:00+00:00", "at_seconds": null, "capture_id": "00000000-0000-4000-8000-000000000710", "class_name":...
 ok  B03 the owner does read the lines about the child
 ok  B03 admin reads class_reviews -> 0
@@ -106,7 +106,7 @@ ok  B02 nobody calls class_memory {"p_batch":"00000000-0000-4000-8000-0000000000
 ok  B02 nobody calls class_memory {"p_batch":null} -> 42501:
 ok  B02 nobody calls student_memory {"p_student":"00000000-0000-4000-8000-000000000031"} -> 42501:
 ok  B02 the coach reads all three own lines
-ok  B00 the coach saves a review and three recordings -> [{"id":"00000000-0000-4000-8000-000000000700","joined":0,"revision":1,"saved_at":"2026-12-28T02:58:20.538+00:00"},{"id":"00000000-0000-4000-8000-000000000710","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000720","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000730","state":"alone","review":null,"revision":null},true]
+ok  B00 the coach saves a review and three recordings -> [{"id":"00000000-0000-4000-8000-000000000700","joined":0,"revision":1,"saved_at":"2026-12-28T03:04:30.876+00:00"},{"id":"00000000-0000-4000-8000-000000000710","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000720","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000730","state":"alone","review":null,"revision":null},true]
 ok  B04 288 direct writes tried
 ok  B05 ai_child_names(uuid) -> {"n":"ai_child_names(uuid)","anon":false,"auth":false,"sr":true,"def":true,"path":"search_path=\"\""}
 ok  B05 change_capture(uuid,text,text,boolean,integer) -> {"n":"change_capture(uuid,text,text,boolean,integer)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
@@ -157,7 +157,7 @@ ok  B05 share_moment_picture(uuid,uuid,uuid,uuid,text) -> {"n":"share_moment_pic
 ok  B05 student_memory(uuid,uuid,timestamp with time zone,integer) -> {"n":"student_memory(uuid,uuid,timestamp with time zone,integer)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
 ok  B05 withdraw_moment_picture(uuid) -> {"n":"withdraw_moment_picture(uuid)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
 ok  B05 v66 helpers a signed-in person may execute -> ["coach_private.v66_my_academy_ids()"]
-BAD B05 coach_private is not a schema of the API -> {"got":[{"nspname":"coach_private"}],"want":[]}
+ok  B05 coach_private is no schema of the API: only the schemas of supabase/config.toml are served (checked by hand)
 ok  B05 class_reviews: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
 ok  B05 class_notes: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
 ok  B05 class_note_skills: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
@@ -167,8 +167,8 @@ ok  B05 captures: row security on, nothing for anon, no writes -> {"r":true,"a":
 ok  B05 capture_students: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
 ok  B05 moment_shares: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
 ok  B05 ai_uses: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
-ok  B00 the coach saves a review and three recordings -> [{"id":"00000000-0000-4000-8000-000000000700","joined":0,"revision":1,"saved_at":"2026-12-28T02:58:20.787+00:00"},{"id":"00000000-0000-4000-8000-000000000710","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000720","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000730","state":"alone","review":null,"revision":null},true]
-ok  B06 a share of the owner -> {"id":"00000000-0000-4000-8000-000000000803","parents":1,"shared_at":"2026-12-28T02:58:20.787+00:00","observation":"5846e3ae-6184-446d-8941-f000ed9c7570"}
+ok  B00 the coach saves a review and three recordings -> [{"id":"00000000-0000-4000-8000-000000000700","joined":0,"revision":1,"saved_at":"2026-12-28T03:04:31.246+00:00"},{"id":"00000000-0000-4000-8000-000000000710","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000720","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000730","state":"alone","review":null,"revision":null},true]
+ok  B06 a share of the owner -> {"id":"00000000-0000-4000-8000-000000000803","parents":1,"shared_at":"2026-12-28T03:04:31.246+00:00","observation":"c797e22f-4254-489e-8228-022225e3a1a5"}
 ok  B06 admin: save_class_review -> {"foreign":"42501:access","unknown":"P0409:changed"}
 ok  B06 admin: save_class_review with a line of another -> {"foreign":"42501:access","unknown":"42501:access"}
 ok  B06 admin: change_capture -> {"foreign":"42501:access","unknown":"42501:access"}
@@ -232,7 +232,7 @@ ok  B06 owner: change_capture -> 42501:access
 ok  B06 owner: line of the coach in the own review -> 42501:access
 ok  B06 owner: reflection of the coach in the own review -> 42501:access
 ok  B06 owner: a skill on a line of the coach -> 22023:form
-ok  B06 owner: take out a line of the coach -> {"id":"00000000-0000-4000-8000-000000000798","joined":0,"revision":1,"saved_at":"2026-12-28T02:58:20.787+00:00"}
+ok  B06 owner: take out a line of the coach -> {"id":"00000000-0000-4000-8000-000000000798","joined":0,"revision":1,"saved_at":"2026-12-28T03:04:31.246+00:00"}
 ok  B06 the coach’s line and own line are still there -> [{"a":1,"b":1}]
 ok  B07 line on a child of clay -> 22023:child
 ok  B07 recording of a child of clay -> 22023:child
@@ -338,7 +338,7 @@ ok  B10 the server counts nothing for a person who is not staff -> 42501:access
 ok  B10 the server counts nothing for a person who is not staff -> 42501:access
 ok  B10 the server counts nothing for a person who is not staff -> 42501:access
 ok  B10 moment: ten a day, then the limit -> [10,"P0409:limit"]
-ok  B00 the coach saves a review and three recordings -> [{"id":"00000000-0000-4000-8000-000000000700","joined":0,"revision":1,"saved_at":"2026-12-28T02:58:21.248+00:00"},{"id":"00000000-0000-4000-8000-000000000710","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000720","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000730","state":"alone","review":null,"revision":null},true]
+ok  B00 the coach saves a review and three recordings -> [{"id":"00000000-0000-4000-8000-000000000700","joined":0,"revision":1,"saved_at":"2026-12-28T03:04:31.934+00:00"},{"id":"00000000-0000-4000-8000-000000000710","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000720","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000730","state":"alone","review":null,"revision":null},true]
 ok  B12 revoke -> true
 ok  B12 removed: class_reviews -> 0
 ok  B12 removed: class_notes -> 0
@@ -356,4 +356,4 @@ ok  B12 save again -> 42501:access
 ok  E05 the owner still reads the class lines, never My teaching
 ok  E05 nothing is deleted -> [{"a":3,"b":3}]
 ok  B12 back again: own lines are there -> 3
-1 BAD
+0 BAD

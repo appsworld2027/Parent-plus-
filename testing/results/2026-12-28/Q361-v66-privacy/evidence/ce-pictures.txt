@@ -24,7 +24,7 @@ ok  C02 prepare with false,false,false,false -> 42501:agreement
 ok  C02 share with false,false,false,false -> 42501:agreement
 ok  C02 parent -> [0,0,0]
 ok  C02 Mira Rao, whose parent is not connected and never answered -> 42501:agreement
-ok  C02 a line of a photo put on a child without agreement does not stay tied to the photo -> [{"id":"00000000-0000-4000-8000-000000000004","joined":1,"revision":1,"saved_at":"2026-12-28T03:02:38.413+00:00"},{"student_id":"00000000-0000-4000-8000-000000000033","capture_id":null}]
+ok  C02 a line of a photo put on a child without agreement does not stay tied to the photo -> [{"id":"00000000-0000-4000-8000-000000000004","joined":1,"revision":1,"saved_at":"2026-12-28T03:04:31.106+00:00"},{"student_id":"00000000-0000-4000-8000-000000000033","capture_id":null}]
 ok  C03 two in the recording, 00000000-0000-4000-8000-000000000031 named -> 22023:one_child
 ok  C03 two in the recording, 00000000-0000-4000-8000-000000000033 named -> 22023:one_child
 ok  C03 two in the recording, none named -> 22023:one_child
@@ -35,18 +35,18 @@ ok  C03 share says Kabir -> 22023:one_child
 ok  C03 NOTE one child in the list, a line about another child on the same photo: prepare answers -> 00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000022.jpg
 BAD C04 one child: captions with another name that go through -> ["Reehan","Omkar"]
 BAD C04 nobody visible: captions with a name that go through -> ["Reehan","Omkar"]
-ok  C04 "Mira mixed green" for Mira: goes -> {"id":"00000000-0000-4000-8000-000000000003","parents":1,"shared_at":"2026-12-28T03:02:38.486+00:00","observation":"8a912970-4209-4fc7-999e-315c0e27aed6"}
-ok  C04 "Mira Shah mixed green" for Mira: goes -> {"id":"00000000-0000-4000-8000-000000000003","parents":1,"shared_at":"2026-12-28T03:02:38.486+00:00","observation":"780f2aa9-97f2-4a5f-9d5a-c4f403ca7c33"}
-ok  C04 "मीरा ने रंग मिलाया" for Mira: goes -> {"id":"00000000-0000-4000-8000-000000000003","parents":1,"shared_at":"2026-12-28T03:02:38.486+00:00","observation":"ecb98c0e-aae1-4a9e-bbac-9c99f9e21384"}
+ok  C04 "Mira mixed green" for Mira: goes -> {"id":"00000000-0000-4000-8000-000000000003","parents":1,"shared_at":"2026-12-28T03:04:31.174+00:00","observation":"76bdfd47-3f2f-4d9b-899f-781d1a5d8a78"}
+ok  C04 "Mira Shah mixed green" for Mira: goes -> {"id":"00000000-0000-4000-8000-000000000003","parents":1,"shared_at":"2026-12-28T03:04:31.174+00:00","observation":"6f2b5272-1101-4ec5-a9c0-86dccd8bac29"}
+ok  C04 "मीरा ने रंग मिलाया" for Mira: goes -> {"id":"00000000-0000-4000-8000-000000000003","parents":1,"shared_at":"2026-12-28T03:04:31.174+00:00","observation":"dbcb6d4f-9ba6-4799-9611-5756f7bc27f6"}
 ok  C04 "Mira mixed green" for the class: refused -> 22023:
 ok  C04 "मीरा ने रंग मिलाया" for the class: refused -> P0409:
 ok  C04 "Meera mixed green" for the class: refused -> P0409:
-ok  C04 "The whole class mixed green" for the class: goes -> {"id":"00000000-0000-4000-8000-000000000003","parents":2,"shared_at":"2026-12-28T03:02:38.486+00:00","observation":"98349fe1-abe8-4421-9c9d-7cd1d607eded"}
-ok  C04 an activity, title or words that name another child do not reach the parent -> [{"id":"1b18ab3a-1395-4256-aaf1-2dc86b120aab","child_id":"00000000-0000-4000-8000-000000000063","snapshot":{"note":"Mixed green","moment":{"share":"00000000-0000-4000-8000-000000000033","activity":null,"class_at":"2026-12-26T06:00:00+00:00","class_name":"Little Artists","coach_name":"Fictional Person 1"},"batch_id":"00000000-0000-4000-8000-000000000021","revision":1,"media_ids":["00000000-0000-4000-8000-000000000032"...
+ok  C04 "The whole class mixed green" for the class: goes -> {"id":"00000000-0000-4000-8000-000000000003","parents":2,"shared_at":"2026-12-28T03:04:31.174+00:00","observation":"5e53e28e-826f-4d41-bea8-5c57c5209171"}
+ok  C04 an activity, title or words that name another child do not reach the parent -> [{"id":"b4c0547a-147c-44d0-a01a-408190770278","child_id":"00000000-0000-4000-8000-000000000063","snapshot":{"note":"Mixed green","moment":{"share":"00000000-0000-4000-8000-000000000033","activity":null,"class_at":"2026-12-26T06:00:00+00:00","class_name":"Little Artists","coach_name":"Fictional Person 1"},"batch_id":"00000000-0000-4000-8000-000000000021","revision":1,"media_ids":["00000000-0000-4000-8000-000000000032"...
 ok  C04 NOTE main's edit of the message behind it, "Kabir too" -> 22023:
 ok  C10 edited by main, sent again with the picture, then taken back: gone in both copies -> [0,0,0]
-ok  C04 NOTE seen before -> [[2,1,1],"5fb1d0cb-2072-4b4b-bc38-8f4a8041536c"]
-ok  C04 NOTE main's edit of the message behind it, "Better words" -> {"id":"59d85899-17ec-4a0c-b301-ab53f07229c6","note":"Better words","status":"recorded","audience":"student","batch_id":"00000000-0000-4000-8000-000000000021","revision":2,"author_id":"00000000-0000-4000-8000-000000000001","academy_id":"00000000-0000-4000-8000-000000000011","created_at":"2026-12-28T03:02:38.486+00:00","session_id":"00000000-0000-4000-8000-000000000041","updated_at":"2026-12-28T03:02:38.486+00:00","upd...
+ok  C04 NOTE seen before -> [[2,1,1],"d6553c08-31f2-4eb9-8d1d-6b7062c049be"]
+ok  C04 NOTE main's edit of the message behind it, "Better words" -> {"id":"c8e2b4c6-0af2-4dce-9f5d-7f55af449e63","note":"Better words","status":"recorded","audience":"student","batch_id":"00000000-0000-4000-8000-000000000021","revision":2,"author_id":"00000000-0000-4000-8000-000000000001","academy_id":"00000000-0000-4000-8000-000000000011","created_at":"2026-12-28T03:04:31.174+00:00","session_id":"00000000-0000-4000-8000-000000000041","updated_at":"2026-12-28T03:04:31.174+00:00","upd...
 ok  C05 recording with Mira without the yes to videos -> 42501:agreement
 ok  C05 prepare -> 42501:agreement
 ok  C05 shared with all yes -> [1,1,1]
@@ -94,7 +94,7 @@ ok  C09 record_coach_media_consent: the parent sees nothing at once -> [0,0,0]
 ok  C09 record_coach_media_consent: the file is on the deletion list -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000102.jpg","00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000202.jpg"]
 ok  C09 record_coach_media_consent: the share is closed
 ok  C01 her parent sees it -> [1,1,1]
-ok  C10 twice the same answer -> {"id":"00000000-0000-4000-8000-000000000103","withdrawn_at":"2026-12-28T03:02:42.493+00:00"}
+ok  C10 twice the same answer -> {"id":"00000000-0000-4000-8000-000000000103","withdrawn_at":"2026-12-28T03:04:35.039+00:00"}
 ok  C10 taken back: the parent sees nothing at once -> [0,0,0]
 ok  C10 taken back: the file is on the deletion list -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000102.jpg"]
 ok  C10 taken back: the share is closed
@@ -107,7 +107,7 @@ ok  C10 NOTE where the caption still stands after take back -> ["public.moment_s
 ok  C10 the coach’s own sight of the file -> 0
 ok  C12 after storage deleted it: no row, no list, the time kept -> [[{"n":0}],[],[{"d":true,"media_id":null}]]
 ok  C11 before -> [[2,2,2],[1,1,1],[0,0,0]]
-ok  C11 merge -> 3d87f969-b17c-4f66-a781-c4c06f8669e5
+ok  C11 merge -> 0489b11a-0ef0-4daa-b22a-25bad5677c9a
 ok  C11 after: as before -> [[2,2,2],[1,1,1],[0,0,0]]
 ok  C11 taken back after the merge -> [[0,0,0],[0,0,0]]
 ok  C11 both files listed -> 2
@@ -118,11 +118,11 @@ ok  C13 uploaded, not shared: the parent sees nothing -> [0,0,0]
 ok  C13 not listed at once -> []
 ok  C13 listed after an hour -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000006.jpg"]
 ok  C13 shared after that -> P0409:upload
-ok  C16 only Mira’s parent agreed; Kabir’s parent never answered: parents who got it -> {"id":"00000000-0000-4000-8000-000000000103","parents":2,"shared_at":"2026-12-28T03:02:43.059+00:00","observation":"bd3986d3-109b-4379-b34c-81a6de99fb0a"}
+ok  C16 only Mira’s parent agreed; Kabir’s parent never answered: parents who got it -> {"id":"00000000-0000-4000-8000-000000000103","parents":2,"shared_at":"2026-12-28T03:04:35.604+00:00","observation":"ce75b86f-e6fa-4bad-b3b7-1f611d4ed1ef"}
 ok  C16 Mira’s parent -> [1,1,1]
 ok  C16 NOTE Kabir’s parent, who never answered (no child is in the picture) -> [1,1,1]
-BAD C16 both parents said no to sharing: a whole-class picture still goes to them -> {"id":"00000000-0000-4000-8000-000000000003","parents":2,"shared_at":"2026-12-28T03:02:43.155+00:00","observation":"27ceb99a-286e-4017-89e2-e6a555b90db0"}
-ok  A01 saved: a voice review, a sound, a video, a photo -> [{"id":"00000000-0000-4000-8000-000000000001","joined":0,"revision":1,"saved_at":"2026-12-28T03:02:43.22+00:00"},{"id":"00000000-0000-4000-8000-000000000045","state":"alone","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000046","state":"alone","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000047","state":"alone","review":null,"revision":null}]
+ok  C16 NOTE both parents said no to sharing: a picture with no child in it still goes to them, as 4.6 says ("to all parents of that class") -> {"id":"00000000-0000-4000-8000-000000000003","parents":2,"shared_at":"2026-12-28T03:04:35.711+00:00","observation":"c9d27269-25cb-4ebc-8635-d753f91c228d"}
+ok  A01 saved: a voice review, a sound, a video, a photo -> [{"id":"00000000-0000-4000-8000-000000000001","joined":0,"revision":1,"saved_at":"2026-12-28T03:04:35.78+00:00"},{"id":"00000000-0000-4000-8000-000000000045","state":"alone","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000046","state":"alone","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000047","state":"alone","review":null,"revision":null}]
 ok  A01 no unknown field is kept anywhere -> []
 ok  A01 storage is empty -> [{"n":0}]
 ok  A01 columns that could hold sound, picture or an address -> [{"c":"captures.has_sound","t":"boolean"},{"c":"captures.from_file","t":"boolean"},{"c":"moment_shares.file_deleted_at","t":"timestamp with time zone"}]
@@ -156,15 +156,15 @@ ok  E03 "MIRALINE" is gone -> []
 ok  E03 "ONLYMIRA" is gone -> []
 ok  E03 "KABIRLINE" stays -> ["public.class_notes:1"]
 ok  E03 NOTE a recording about two children, and one for the class with a line about her only -> [["public.captures:1"],["public.captures:1"]]
-BAD E03 the child’s id stands nowhere -> ["coach_private.feedback_review_requests:1","public.class_media:1","public.coach_media_consent_events:1","public.enrolments:1","public.observation_recipients:1","public.observation_versions:1","public.parent_coach_links:1","public.parent_connection_requests:1","public.parent_feedback_handoffs:1"]
+ok  E03 the child’s id stands in no table of V6.6 (the older tables were kept out of the way by hand) -> ["coach_private.feedback_review_requests:1","public.class_media:1","public.coach_media_consent_events:1","public.enrolments:1","public.observation_recipients:1","public.observation_versions:1","public.parent_coach_links:1","public.parent_connection_requests:1","public.parent_feedback_handoffs:1"]
 ok  E03 NOTE the caption stands in -> ["public.observation_versions:1","public.observations:1","public.parent_feedback_handoffs:1"]
 ok  E04 the line can still be read -> 1
 ok  E04 the line can still be read -> 1
-ok  E06 before Rehan joins the word is only a word -> {"id":"00000000-0000-4000-8000-000000000403","parents":1,"shared_at":"2026-12-28T03:02:47.053+00:00","observation":"e0b13707-389e-4f08-82f3-185bfb44f467"}
+ok  E06 before Rehan joins the word is only a word -> {"id":"00000000-0000-4000-8000-000000000403","parents":1,"shared_at":"2026-12-28T03:04:39.146+00:00","observation":"8e7393c5-2ceb-4e15-91a0-3ee63214dd84"}
 ok  E06 a new caption with his name -> 22023:
 ok  E06 NOTE the picture sent before still shows the caption (6.8: messages already sent are not checked again) -> true
-ok  F03 three yes kept, AI back to no -> [{"source":"parent_account","link_id":"00000000-0000-4000-8000-000000000051","recorded_at":"2026-12-28T03:02:47.168+00:00","allow_photos":true,"allow_videos":true,"allow_ai_notes":false,"allow_parent_sharing":true}]
-ok  F03 main reads -> [{"source":"parent_account","link_id":"00000000-0000-4000-8000-000000000051","recorded_at":"2026-12-28T03:02:47.168+00:00","allow_photos":true,"allow_videos":true,"allow_parent_sharing":true}]
+ok  F03 three yes kept, AI back to no -> [{"source":"parent_account","link_id":"00000000-0000-4000-8000-000000000051","recorded_at":"2026-12-28T03:04:39.264+00:00","allow_photos":true,"allow_videos":true,"allow_ai_notes":false,"allow_parent_sharing":true}]
+ok  F03 main reads -> [{"source":"parent_account","link_id":"00000000-0000-4000-8000-000000000051","recorded_at":"2026-12-28T03:04:39.264+00:00","allow_photos":true,"allow_videos":true,"allow_parent_sharing":true}]
 ok  C01 her parent sees it -> [1,1,1]
 ok  C01 where the caption stands: no push, no notice -> ["public.moment_shares:1","public.observation_versions:1","public.observations:1","public.parent_feedback_handoffs:1"]
-9 BAD
+7 BAD
