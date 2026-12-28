@@ -1,0 +1,121 @@
+{
+ "dir": "testing/results/2026-12-28/Q360d-v66-last",
+ "id": "Q360D",
+ "phase": "last commit before main, v6.6/last",
+ "base": "aa443602",
+ "sources": {
+  "review-ai": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "aa443602"
+  ],
+  "review-offline": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "aa443602"
+  ],
+  "review-access": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "aa443602"
+  ],
+  "review-names": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "aa443602"
+  ],
+  "review-contrast": [
+   "Bar and class review sheet, 60 pairs of theme and palette",
+   "aa443602"
+  ],
+  "record-ai": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "aa443602"
+  ],
+  "record-offline": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "aa443602"
+  ],
+  "record-stops": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "aa443602"
+  ],
+  "record-store": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "aa443602"
+  ],
+  "record-media": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "aa443602"
+  ],
+  "record-sizes": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "aa443602"
+  ],
+  "record-access": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "aa443602"
+  ],
+  "record-contrast": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "aa443602"
+  ],
+  "bars": [
+   "Six screens in Chromium, 320 to 430 wide",
+   "aa443602"
+  ],
+  "share-ticks": [
+   "Record sheet and Home in Chromium, answers from fixtures",
+   "aa443602"
+  ],
+  "class-changes": [
+   "The V6.6 SQL with 202612281070, disposable database in memory",
+   "aa443602"
+  ],
+  "class-race": [
+   "The V6.6 SQL with 202612281070, a real PostgreSQL 16, two phones at once",
+   "aa443602"
+  ],
+  "first-load": [
+   "The finished web build",
+   "aa443602"
+  ],
+  "avatars": [
+   "Git comparison with main 8713d7467",
+   "aa443602"
+  ],
+  "speed": [
+   "Home in Chromium, a processor four times slower, beside main",
+   "aa443602"
+  ],
+  "v65": [
+   "V6.5 tests in Chromium, development server",
+   "aa443602"
+  ]
+ },
+ "defects": {},
+ "noted": {
+  "review-contrast J2": [
+   "+ Add a line",
+   "the link \"+ Add a line\" in the palette Purple is below 4.5 to 1, as in the prototype"
+  ]
+ },
+ "others": {
+  "D10": [
+   "NOT RUN",
+   "needs a person with a real phone"
+  ],
+  "G3": [
+   "NOT RUN",
+   "WebKit is not on this machine"
+  ],
+  "G4": [
+   "NOT RUN",
+   "needs a person with a real phone"
+  ],
+  "I7": [
+   "NOT RUN",
+   "needs a person with a real phone"
+  ],
+  "K5": [
+   "NOT RUN",
+   "the train runs check, check:v6 and check:docs on GitHub"
+  ]
+ }
+}

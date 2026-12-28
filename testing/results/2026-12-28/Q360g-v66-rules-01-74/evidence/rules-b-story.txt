@@ -1,0 +1,3 @@
+PASS  R74  story whose name is a child’s of the coach: no picture  ->  {"files":0,"said":""}
+PASS  R74  story without a private word: one picture (so that the next line means something)  ->  {"files":1,"said":""}
+PASS  R45  the file with the words of the theme cannot be fetched: Make it yours has its words, a headline too, and no hole  ->  {"stopped":["/_expo/static/js/web/drawing-fc6d2960bfec84258da5dfd06a5904e5.js"],"e":[],"t":"‹\nMake it yours\nSee each change as you tap\nProfile\nSkip\nHi Ananya 👋\nLittle strokes.\nBig imagination.\nAvatar\nWoman, long hair\nWoman, bun\nWoman, glasses\nWoman, plait\nWoman, hijab\nWoman, ponytail\nWoman, grey hair\nMan, short hair\nMan, beard\nMan, turban\nMan, glass"}
