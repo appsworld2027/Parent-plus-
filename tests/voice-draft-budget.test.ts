@@ -12,7 +12,7 @@ describe('requestBudgetMs', () => {
   });
   it('gives week-voice the same 45 s, and week-read a little more than the 20 s it is waited for (V6.4)', () => {
     // V6.6: as long as the contract says, a second longer than the server (src/contracts/reviewAi.ts).
-    for (const [name, ms] of [['words', 45_000], ['sort', 15_000], ['moment', 45_000]] as const) { expect(requestBudgetMs(`https://x.supabase.co/functions/v1/${REVIEW_FUNCTIONS[name]}`)).toBe(ms + 1_000); /* the screen gives up first, at the contract's time (P346) */ expect(APP_WAITS_MS[name]).toBe(ms); expect(ms).toBeGreaterThan(SERVER_MS[name]); }
+    for (const [name, ms] of [['words', 45_000], ['sort', 15_000], ['moment', 45_000]] as const) { expect(requestBudgetMs(`https://x.supabase.co/functions/v1/${REVIEW_FUNCTIONS[name]}`)).toBe((name === 'sort' ? 60_000 /* long notes, sortWaitMs (P343) */ : ms) + 1_000); /* the screen gives up first, at the contract's time (P346) */ expect(APP_WAITS_MS[name]).toBe(ms); expect(ms).toBeGreaterThan(SERVER_MS[name]); }
     expect(requestBudgetMs('https://x.supabase.co/functions/v1/week-voice')).toBe(45_000); expect(requestBudgetMs('https://x.supabase.co/functions/v1/week-read')).toBe(25_000);
   });
   it('keeps the other budgets', () => {
