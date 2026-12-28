@@ -4,12 +4,14 @@ import { createDrafts } from '../src/v6/review/drafts';
 import { newDraft } from '../src/v6/review/draft';
 import { cuts, partsOf, wav } from '../src/v6/review/sound';
 import { memoryShelf } from '../src/v6/record/store/memory';
-import { phoneStore } from '../src/v6/record/store/store';
+import { PhoneError, phoneStore } from '../src/v6/record/store/store';
 import { prepare } from '../src/v6/review/prepare';
 
 vi.mock('../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: null }) }));
 const about = { session: 's1', batch: 'b1', name: 'Saplings', startsAt: '2026-12-21T10:30:00Z', endsAt: '2026-12-21T11:30:00Z' }, HOUR = 3_600_000;
-function phone() { let now = 1_000_000; const shelf = memoryShelf(), rows = shelf.all, store = phoneStore({ ...shelf, change: async w => { await Promise.resolve(); await shelf.change(w); } }, () => now); return { rows, open: (first?: () => Promise<void>) => createDrafts(first ? { ...store, draft: async (o, s) => { await first(); return store.draft(o, s); } } : store, () => now), pass: (ms: number) => { now += ms; } }; }
+function phone() {
+  let now = 1_000_000, silent = false; const shelf = memoryShelf(), rows = shelf.all, no = () => { if (silent) throw new PhoneError('failed', 'no answer'); }, real = phoneStore({ rows: async () => { no(); return shelf.rows(); }, sounds: async k => { no(); return shelf.sounds(k); }, change: async w => { await Promise.resolve(); no(); await shelf.change(w); } }, () => now), store = { ...real, draft: real.readDraft };
+  return { /** The browser's store gives up after 8 seconds. */ silent: (on: boolean) => { silent = on; }, rows, open: (first?: () => Promise<void>) => createDrafts(first ? { ...store, draft: async (o, s) => { await first(); return store.draft(o, s); } } : store, () => now), pass: (ms: number) => { now += ms; } }; }
 const d = { ...newDraft(about), words: 'Good energy', sounds: [{ id: 'x', seconds: 3, fromFile: false }] }, sounds = new Map([['x', new Blob(['s'], { type: 'audio/webm' })]]);
 
 describe('the unfinished review', () => {
@@ -33,6 +35,19 @@ describe('a store that answers late never costs a review the coach has not seen'
   it('on the phone too: its row says when it was begun, in both places, so that its sound is swept in time', async () => { const p = await late(), one = p.open(), neu = fresh(), begun = [...p.rows.values()][0].at; p.pass(20 * HOUR); await one.load('u1', 'a1'); await one.keep('u1', 'a1', neu, new Map()); const old = () => [...p.rows.values()].find(r => r.words!.includes('Good energy'))!; expect(p.rows.size).toBe(2); expect(old().at).toBe(begun); await one.discard('u1', 'a1', neu.id); expect(p.rows.size).toBe(1); expect(old().at).toBe(begun); });
   it('signed out before it answered: nothing comes back', async () => { const p = await late(), one = p.slow(), asked = one.load('u1', 'a1'); one.forget(); p.answer(); expect(await asked).toBeNull(); expect(one.of('u1', 'a1')).toBeNull(); });
   it('a review that got another id by a save of the other phone is the same one', async () => { const p = phone(), one = p.open(); const mine = newDraft(about); await one.keep('u1', 'a1', { ...mine, words: 'a' }, new Map()); await one.keep('u1', 'a1', { ...mine, id: 'server', words: 'b' }, new Map()); expect(p.rows.size).toBe(1); await one.discard('u1', 'a1'); expect(p.rows.size).toBe(0); });
+});
+describe('a store that could not be read is not an empty one (QA-DEF-15112)', () => {
+  const quiet = async () => { const p = phone(); await p.open().keep('u1', 'a1', d, sounds); const one = p.open(); p.silent(true); expect(await one.load('u1', 'a1')).toBeNull(); return { p, one, neu: { ...newDraft(about), words: 'Kabir sang.' } }; }, words = (p: ReturnType<typeof phone>) => [...p.rows.values()].map(r => JSON.parse(r.words!).draft.words);
+  it('a new review is saved when it answers again: the older one is still there and is offered, with its sound', async () => { const { p, one, neu } = await quiet(); expect(await one.keep('u1', 'a1', neu, new Map())).toBe(false); p.silent(false); await one.discard('u1', 'a1', neu.id); expect(one.of('u1', 'a1')?.draft.words).toBe('Good energy'); expect(words(p)).toEqual(['Good energy']); expect((await p.open().load('u1', 'a1'))?.sounds.get('x')?.size).toBe(1); });
+  it('the new one is kept when it answers again: both are there', async () => { const { p, one, neu } = await quiet(); expect(await one.keep('u1', 'a1', neu, new Map())).toBe(false); p.silent(false); expect(await one.keep('u1', 'a1', { ...neu, words: 'Kabir sang loudly.' }, new Map())).toBe(true); expect(words(p).sort()).toEqual(['Good energy', 'Kabir sang loudly.']); await one.discard('u1', 'a1', neu.id); expect(one.of('u1', 'a1')?.draft.words).toBe('Good energy'); });
+  it('saved while it is still silent: nothing is deleted, and the older one is offered by itself once it answers', async () => {
+    vi.useFakeTimers(); try { const { p, one, neu } = await quiet(); await one.keep('u1', 'a1', neu, new Map()); await one.discard('u1', 'a1', neu.id); expect(words(p)).toEqual(['Good energy']); let told = 0; one.subscribe(() => { told++; }); await vi.advanceTimersByTimeAsync(40_000); expect(one.of('u1', 'a1')).toBeNull(); p.silent(false); await vi.advanceTimersByTimeAsync(40_000); expect(one.of('u1', 'a1')?.draft.words).toBe('Good energy'); expect(told).toBeGreaterThan(0); } finally { vi.useRealTimers(); }
+  });
+  it('signed out meanwhile: it is not asked again', async () => { vi.useFakeTimers(); try { const { p, one } = await quiet(); one.forget(); p.silent(false); await vi.advanceTimersByTimeAsync(80_000); expect(one.of('u1', 'a1')).toBeNull(); } finally { vi.useRealTimers(); } });
+  it('no store at all, or words nobody can read any more: nothing to wait for, the new one is kept as before', async () => {
+    const p = phone(); await p.open().keep('u1', 'a1', d, sounds); [...p.rows.values()][0].words = '{broken'; const one = p.open(); expect(await one.load('u1', 'a1')).toBeNull(); expect(await one.keep('u1', 'a1', newDraft(about), new Map())).toBe(true);
+    const none = phoneStore({ rows: async () => { throw new PhoneError('blocked'); }, sounds: async () => [], change: async () => { throw new PhoneError('blocked'); } }); expect(await none.readDraft('u1', 'review a1')).toBeNull();
+  });
 });
 describe('a long sound', () => {
   it('up to 5 MB goes as it is', async () => { const b = new Blob(['s'], { type: 'audio/mpeg' }); expect(await partsOf(b)).toEqual([{ at: 0, sound: b }]); });
