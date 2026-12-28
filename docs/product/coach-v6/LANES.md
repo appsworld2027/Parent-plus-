@@ -21,11 +21,11 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P340 (`session_01GSzEdgRiWbQCivVhUALzNj`) | Fresh check of the master against code and database; what the app already has | `v6.6/check` | 10-V6.6-CHANGES.md, 05-DECISIONS.md | CLOSED, #931 waits for its run |
 | P341 (`session_01GSzEddywf5ucgXng2mcMZb`) | A: product documents, `check-v6`, lock, reference pictures | `v6.6/lock` | the other documents of section 10, `scripts/check-v6.mjs`, TRACE.csv, `prototype/`, `reference/` | CLOSED, #933 waits for its run |
 | P342 (`session_01GSzEdffgchaktegEKydXWB`) | B: database design, then SQL and its tests | `v6.6/database` | DATABASE_CHANGES.md, `supabase/candidates/20261228*`, their tests, `src/contracts/classReview.ts` | CLOSED, the files are applyed |
-| P343 (`session_01GSzEdeB491BwXoPxdcFnvP`) | C: AI and speech functions, measurement | `v6.6/ai` | `supabase/functions/review-words`, `review-sort`, `moment-notes`, their shared files and tests, `src/contracts/reviewAi.ts` | Finishing, followed by P364 |
+| P343 (`session_01GSzEdeB491BwXoPxdcFnvP`) | C: AI and speech functions, measurement | `v6.6/ai` | `supabase/functions/review-words`, `review-sort`, `moment-notes`, their shared files and tests, `src/contracts/reviewAi.ts` | CLOSED, followed by P364 |
 | P364 (`session_01GSzEdeaJNq8UeDyh7qfP2Y`) | C: AI after P343: sure, guess, ask; long notes in parts | `v6.6/ai-2` (from `v6.6/join-3`) | as P343 | Active |
 | P344 (`session_01GSzEdh6pF6DWmmyCWjYTSK`) | R: independent reviewer | `review/v66` | `testing/v6/p344/` | CLOSED: MERGE for #928 (10ab148e7), #929, #930 (801204c91), #931, #933 |
 | P345 (`session_01GSzEdhp2xTWXLwvEbBuSVE`) | D: Record button and sheet, phone store, Recordings, shared pieces | `v6.6/record` | bottom bar, `src/v6/record/`, `src/voice/Recorder.tsx`, `src/auth/requestBudget.ts` | CLOSED, nothing unpushed; bar, parts and Recorder go to P352 |
-| P346 (`session_01GSzEddSczh46cpEhgN37E3`) | E: class review, memory rules, class history, activity memory, my teaching | `v6.6/review` | `src/v6/review/`, `src/v6/memory/` | Active |
+| P346 (`session_01GSzEddSczh46cpEhgN37E3`) | E: class review, memory rules, class history, activity memory, my teaching | `v6.6/review` | `src/v6/review/`, `src/v6/memory/` | CLOSED |
 | P347 (`session_01GSzEdi3suFdgbADcNKDSTQ`) | F: changed screens | `v6.6/screens` | existing screens of `src/v6/today`, `classes`, `students` | CLOSED: Home 4558a5f62, Home goes to P354 |
 | P348 (`session_01GSzEdeCsHDLDsJER3MxZzX`) | G: picture for parents, agreements | `v6.6/picture` | `src/v6/moment-picture/`, the parent's feed and permission parts | CLOSED, nothing unpushed; picture sharing goes to P350 |
 | P349 (`session_01GSzEdh2PaZtMcLCEoSyuPa`) | E2: Class history, Saved class review, Activity memory, My teaching | `v6.6/history` (from `v6.6/review`) | `src/v6/memory/screens/` | Active |
@@ -35,18 +35,18 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P352 (`session_01GSzEdgVSVb99oPyRbxWGfy`) | D3: capture audio, video, photo, file, write | `v6.6/capture` | `src/v6/record/capture/`, `RecordSheet.tsx`, `src/voice/Recorder.tsx` | Active |
 | P353 (`session_01GSzEdgpDqgc69aDWhLU6g9`) | D4: store on the phone, settings, menu | `v6.6/phone-store` | `src/v6/record/store/`, menu and settings screens | Active; also the size of the first download (`v6.6/size`) |
 | P354 (`session_01GSzEde9yA5dWns4p3gjLwh`) | F2: Class, Plan, Roadmap, Classes | `v6.6/screens-class` | `src/v6/classes/` | Active |
-| P355 (`session_01GSzEdg4bWonbAiQqPj4AA7`) | F3: Student, Feedback, message | `v6.6/screens-student` | `src/v6/students/` | Active |
+| P355 (`session_01GSzEdg4bWonbAiQqPj4AA7`) | F3: Student, Feedback, message | `v6.6/screens-student` | `src/v6/students/` | CLOSED, 6c706b688 merged |
 | P356 (`session_01GSzEdgahFxNMYm2dw8wuQT`) | E3: class review sheet | `v6.6/review-ui` | `src/v6/review/` | Active |
 | P357 (`session_01GSzEdhYQNNkap4eSQRtRAW`) | R: reviewer, recording and pictures | `review/v66-record` | `testing/v6/p357/` | Active |
 | P358 (`session_01GSzEdf6S7gNFhe5qdj8nkC`) | R: reviewer, review, memory, screens | `review/v66-screens` | `testing/v6/p358/` | Active |
 | P359 (`session_01GSzEddLhHxgUKiAobicSVp`) | Train: joins all lanes; keeps 10 and 05 | `v6.6/join` | the joining | Active |
 | P360 (`session_01GSzEdgdRDjDb9WoUKe7V7v`) | Q2: failures, sizes, access | `qa/v66-failures` | `testing/v6/p360/` | Active |
-| P361 (`session_01GSzEddpKxSSWSUjudssQ92`) | Q3: privacy and rights | `qa/v66-privacy` | `testing/v6/p361/` | Active |
+| P361 (`session_01GSzEddpKxSSWSUjudssQ92`) | Q3: privacy and rights | `qa/v66-privacy` | `testing/v6/p361/` | CLOSED: 62 PASS, 5 FAIL (S3, S4), 2 NOT RUN |
 | P314's agent (P362 is closed unused) | Founder's pages, rules book, phone test | `v6.6/founder-pack` | the scripts of those | Active |
 
-  Next free index P365; next free defect 15033 (P361 uses 15150 to 15199). **Merged into `v6.6/development`:** #927 records; #929 lock on V6.6 and documents (503898e1b, P344 MERGE).
+  Next free index P365; next free defect 15033 (P361 uses 15150 to 15199). **Merged into `v6.6/development`:** #945 with all lanes (6d7e331a0); #927 records; #929 lock on V6.6 and documents (503898e1b, P344 MERGE).
 
-**State 28 Dec 2026, 11:35 UTC.** #945 b0fc7a2e0 was NOT merged: one real fault (15034: the page of a password link is lost when somebody else signs in, from the repair of 15164; 5 of 5 failures) and one slow picture (repaired in 3f46e7024). One more commit by P359, then one full run, the yes of P357 and P358, and P314 merges. If 15164 is not right by 11:50 UTC its listener stays out of #945. Seen beside V6.6 on b0fc7a2e0: 742 pairs, 0 measured differences, 6 by eye (with P349, P350, P354). After #945: `v6.6/after-945` (review-late, the six, page builder `v6.6/founder-pack-2`), then `v6.6/ai-2` (P364, condition for `main`), then the testers' last round on that commit. 202612281070 waits for the founder's confirmation. AI switches off.
+**State 28 Dec 2026, 12:35 UTC. #945 IS MERGED into `v6.6/development` (6d7e331a0, from d914c4f0a: ready-to-merge green, P357 and P358 MERGE for exactly that commit). `main` is unchanged (8713d7467).** With it #930, #931, #933, #935, #936, #937, #938, #940, #941 and #944 are merged. Next: `v6.6/after-945` (P359: review-late, the looks beside V6.6, the page builder), then `v6.6/ai-2` (P364; condition for `main`: names that are not the doer, unseen guesses, two parts at most), then the last round of P360 and P363 on that commit, then the founder's pages again. 202612281070 and the picture-cleanup function with 202612281060 are still to be set up on `parentplus-dev`. AI switches off.
 **Added rule:** whoever changes `src/auth/**`, or joins such a change, runs all sign-in specs (password, signin, signout, look-signout, two-tabs, offline-work, production) before handing in, each new one 5 times under load.
 
 **Closing a session (rule after a mistake of P314, 05:08 UTC: P348 and P345 were closed while working, and opened again):** read `get_session` for each one first; close only when it is IDLE and `unpushed_work` is false, one after the other, never several at once on their word alone.
