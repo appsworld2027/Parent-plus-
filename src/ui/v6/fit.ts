@@ -5,7 +5,7 @@ export const START_FIT: Fit = { docked: false, tight: false, list: null, saved: 
 export type Measured = {
   /** Body and bar together. */ area: number; /** Everything that scrolls. */ content: number;
   /** The last main button: where it starts in the content (or would, while it is in the bar; the space above it stays), and how high it is. */ action?: { y: number; height: number };
-  /** How high the bar is, or would be. */ bar: number; /** Record stands this far over the end of the page: the main button never ends under it (V6.6). */ over?: number;
+  /** How high the bar is, or would be. */ bar: number;
   list?: { own: number; natural: number; min: number; fill: boolean };
 };
 /** A bar that leaves less than this of the screen hides more than it helps. */
@@ -20,7 +20,7 @@ export function fit(now: Fit, m: Measured, free = true): Fit {
   const need = rest + least, saved = now.tight && now.usual !== null ? Math.max(0, now.usual - need) : now.saved;
   const tight = free ? need + (now.tight ? saved : 0) > m.area + 1 : now.tight;
   const inPlace = high(m.area - rest), bottom = action ? action.y + action.height - (list?.own ?? 0) + inPlace : 0;
-  const docked = !!action && bottom > m.area - (m.over ?? 0) + 1 && m.area - m.bar >= LEAST;
+  const docked = !!action && bottom > m.area + 1 && m.area - m.bar >= LEAST;
   return { docked, tight, saved, usual: tight && !now.tight ? need : null, list: list ? docked ? high(m.area - m.bar - (rest - cost)) : inPlace : null };
 }
 
