@@ -18,7 +18,7 @@ export type SortContext = {
 export type DraftLine = {
   id: string; section: 'class' | 'student' | 'you' | 'next'; student: string | null; text: string; quote: string | null; from: number | null; at: number | null; source: NoteSource; on: boolean; edited: boolean; /** Taken from "he" or "she". */ guess: boolean;
   /** A question: these children it may be; none with `unknown`: a name that is not on the list. `key`: lines that one answer settles. */ ask: string[]; unknown: boolean; said: string | null; key: string | null;
-  activity: Act | null; worked: boolean | null; skills: { skill: string; value: SkillValue }[]; theme: string | null; safety: SafetyKind | null; /** It is saved already, as a moment that waits for this review. */ waiting?: boolean; capture?: string | null;
+  activity: Act | null; worked: boolean | null; skills: { skill: string; value: SkillValue }[]; theme: string | null; safety: SafetyKind | null; /** It is saved already, as a moment that waits for this review. */ waiting?: boolean; /** Changed since it was saved. */ touched?: boolean; capture?: string | null;
 };
 export const kindOf = (l: DraftLine): 'ask' | 'line' => (l.ask.length || l.unknown ? 'ask' : 'line');
 export const ALWAYS = ['Confidence', 'Focus', 'Engagement'] as const;
@@ -64,6 +64,8 @@ export const themeOf = (text: string): string | null => (/expla|talk/i.test(text
 const BALL = /(?<![\p{L}])kick(?:s|ed|ing)?\s+(?:(?:the|a|his|her|their|my|our)\s+)?(?:\p{L}+\s+){0,2}?(?:foot)?balls?(?![\p{L}])(?!\s+(?:\p{L}+\s+)?(?:at|into|onto|in|on)\s+(?:him|her|them|me|his|their|another|someone|somebody|a (?:child|boy|girl|kid|classmate)|the (?:others?|children|kids|coach))(?![\p{L}]))/giu;
 const safetyIn = (s: { text: string; safety: SafetyKind | null }, shownAsHim: string): SafetyKind | null => (s.safety && BALL.test(s.text) ? (BALL.lastIndex = 0, safetyOf(s.text.replace(BALL, 'played')) ?? safetyOf(shownAsHim.replace(BALL, 'played'))) : s.safety);
 
+/** The safety kind of words the coach typed. */
+export const safetyOfText = (text: string): SafetyKind | null => safetyOf(text) ?? safetyOf(text.replace(/\b(at|into|onto|on) \p{Lu}\p{L}+/gu, '$1 him') /* a ball kicked at a child by name */);
 /* ---------- the sorting ---------- */
 const ABOUT_ME = /\b(spent|should|could|talk\w*|expla\w*|rush\w*|forgot|gave|give|felt|feel|need|start\w*|let|kept|shout\w*|helped|time)\b/i, HE = /^(he|she)\b/i;
 const WORKED = /^(?:the |our )?(.+?)\s+(worked|went|did not work|didn[’']t work|was a hit)\b(.*)$/i, NO_ACTIVITY = /\b(we|class|session|it|everything|lesson|children|kids|they|all|everyone|everybody)\b/i;
@@ -72,8 +74,7 @@ const actIn = (text: string, ctx: SortContext): Act | null => { const words = ` 
 
 export function sortWords(words: string, ctx: SortContext): DraftLine[] {
   const names = bookOf(ctx), mate = shipped('memory.a-classmate'), source: NoteSource = ctx.way, out: DraftLine[] = []; let before: Ref | null = null;
-  for (const read of readMaterial(words, names).sentences) {
-    BALL.lastIndex = 0; const s = { ...read, safety: safetyIn(read, names.show(read.sent, () => 'him')) };
+  for (const s of readMaterial(words, names).sentences) {
     const refs = refsIn(s.text, names, ctx), bare = s.sent.replace(/[.।\s]+$/, ''), called = (l: string) => refs.find(r => r.label === l)?.said ?? names.who(l)?.said ?? null, shown = (text: string) => names.show(text, called);
     const base: DraftLine = { id: newId(), section: 'class', student: null, text: capital(shown(bare)), quote: s.text.slice(0, 500), from: s.from, at: ctx.second?.(s.from) ?? null, source, on: true, edited: false, guess: false, ask: [], unknown: false, said: null, key: null, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
     const forOne = (text: string, own: string) => { const mine = text.replace(new RegExp(`^${own}(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`), ''); return capital(names.show(mine, l => (l === own ? called(l) : mate)).replace(/a classmate(?:,| and) a classmate/g, 'classmates').trim()) || capital(shown(text)); };
@@ -103,9 +104,12 @@ export function sortWords(words: string, ctx: SortContext): DraftLine[] {
   return out;
 }
 
-/** The coach says who is meant: a child, or nobody (null). One answer settles every line with that spelling; two children of one name are asked each time. */
+/** One of two children with this name: only they can be meant. Any other question may be about anybody, or no child. */
+export const oneOfTwo = (l: DraftLine): boolean => l.ask.length > 1;
+/** The coach says who is meant: a child, or null: "Not a child", and of two children of one name "Leave it out". One answer settles every line with that spelling; two children of one name are asked each time. */
 export function answerAsk(lines: readonly DraftLine[], at: number, student: string | null): DraftLine[] {
-  const key = lines[at]?.key; return lines.map((l, i) => (i !== at && (!key || l.key !== key) ? l : { ...l, ask: [], unknown: false, key: null, student, ...(student ? { section: 'student' as const, on: true } : { section: 'class' as const, on: false, skills: [] }) }));
+  const key = lines[at]?.key;
+  return lines.flatMap((l, i) => (i !== at && (!key || l.key !== key) ? [l] : student === null && oneOfTwo(l) ? [] : [{ ...l, ask: [], unknown: false, key: null, student, on: true, ...(student ? { section: 'student' as const } : { section: 'class' as const, guess: false, skills: [], text: (l.quote ?? l.text).replace(/[.।\s]+$/, '') }) }]));
 }
 
 /* ---------- what review-sort answered ---------- */

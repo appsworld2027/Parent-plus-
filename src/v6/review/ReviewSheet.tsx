@@ -1,7 +1,30 @@
-// The class review (V6.6-CHG-36), opened with `useShell().review(ask)`. Lane E builds it; so far it is its empty frame.
-import React from 'react';
-import { useLook } from '../../ui/v6/look';
-import { CaptureSheet } from '../record/parts';
+// The class review (V6.6-CHG-36), opened with `useShell().review(ask)`: Capture (Talk.tsx), Review (CheckLines.tsx) and Keep (Saved.tsx). What happens is in work.ts.
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { Btn, Chip } from '../../ui/v6/kit';
+import { Quiet } from '../../ui/v6/parts';
+import { ErrorCard, Loading } from '../../ui/v6/states';
+import { CaptureSheet, Head, Middle } from '../record/parts';
 import type { ReviewSheetProps } from '../shell/sheets';
+import { FoundDraft, Leaving, WIDE, type PageProps } from './Asked';
+import { CheckLines } from './CheckLines';
+import { countKept, questions } from './draft';
+import { Saved } from './Saved';
+import { Choose, Listening, Preparing, Recording, Trouble, Writing } from './Talk';
+import { useWork } from './work';
 
-export function ReviewSheet({ onClose }: ReviewSheetProps) { return <CaptureSheet size="half" step={0} title={useLook().t('rev.review-class')} testID="v6-review-sheet" onClose={onClose} />; }
+const PAGES = { draft: FoundDraft, leave: Leaving, trouble: Trouble, record: Recording, read: Preparing, kept: Saved } as const, STEPS = { choose: Choose, hear: Listening, write: Writing, review: Check } as const;
+export function ReviewSheet(props: ReviewSheetProps) {
+  const work = useWork(props), { t, world, d, page } = work, { about } = world, frame = { title: t('rev.review-class'), testID: 'v6-review-sheet', onClose: props.onClose };
+  if (about === null && !world.failed) return <CaptureSheet {...frame} size="half"><Middle><Head>{t('rev.no-class')}</Head></Middle></CaptureSheet>;
+  if (!d || !about || (!work.matches && page !== 'draft')) return <CaptureSheet {...frame} size="half" step={0}>{world.failed || world.memory.failed ? <ErrorCard part onRetry={world.again} /> : <Loading />}</CaptureSheet>;
+  const Page = page === 'work' ? STEPS[d.step] : PAGES[page];
+  return <Page work={work} d={d} sheet={{ testID: 'v6-review-sheet', onClose: work.close, at: `${page} ${d.step}`, ...(work.message && { message: work.message }) }} />;
+}
+function Check({ work: w, d, sheet }: PageProps) {
+  const { t, world: { facts, away } } = w, q = questions(d), n = countKept(d, facts, t), [look, setLook] = useState(0);
+  return <CaptureSheet {...sheet} size="full" title={t('rev.check')} step={1} foot={<>
+    {d.sounds.length > 0 && <View role="group" accessibilityLabel={t('rev.recording')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Quiet size={12.5} style={{ flex: 1 }}>{t('rev.recording')}</Quiet><Chip title={t('rev.delete-on-save')} on={!d.keep} onPress={() => w.setD({ ...d, keep: false })} /><Chip title={t('rev.keep-on-phone')} on={d.keep} onPress={() => w.setD({ ...d, keep: true })} /></View>}
+    {w.editing ? <Quiet center>{t('rev.tap-done')}</Quiet> : <><Btn {...WIDE} kind="main" disabled={w.saving || (!q && !n)} title={q ? (q === 1 ? t('rev.answer-one') : t('rev.answer-many', { count: q })) : !n ? t('rev.nothing-yet') : n === 1 ? t('rev.save-one') : t('rev.save-many', { count: n })} onPress={() => { if (q) setLook(look + 1); else void w.save(); }} /><Quiet center>{t('rev.only-ticked')}</Quiet></>}</>}>
+    <CheckLines draft={d} facts={facts} away={away} editing={w.editing} onEditing={w.setEditing} onChange={w.setD} onSortAgain={words => { void w.again(words); }} look={look} /></CaptureSheet>;
+}

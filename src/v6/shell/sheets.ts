@@ -18,7 +18,7 @@ export type RecordAsk = {
 export type HandedSound = { id: string; sound: Blob; seconds: number; fromFile: boolean };
 export type ReviewAsk = {
   /** Left out: the class running now, just finished, or the last one without a review. */ class?: ClassRef;
-  /** 'prepare': the words or sounds given here go straight to "Prepare my review". 'add': Add more to this review. */ start?: 'talk' | 'write' | 'taps' | 'prepare' | 'add';
+  /** 'prepare': the words or sounds given here go straight to "Prepare my review". 'add': Add more to this review. 'resume': go on with the unfinished review of this phone ("Continue"), without asking again. */ start?: 'talk' | 'write' | 'taps' | 'prepare' | 'add' | 'resume';
   words?: string; sounds?: HandedSound[];
 };
 export type SheetAsk = { sheet: 'record'; ask: RecordAsk } | { sheet: 'review'; ask: ReviewAsk };

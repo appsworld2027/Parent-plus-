@@ -48,7 +48,7 @@ describe('names', () => {
     const l = answerAsk(sort('Arav was calm. He tried again. Arav ran fast.'), 0, 'aarav'); expect(l.map(x => [x.student, x.on])).toEqual([['aarav', true], ['aarav', true], ['aarav', true]]);
     const m = answerAsk(sort('Mira was shy. We sang. Mira was brave.'), 0, 'mira1'); expect(m.map(x => x.student)).toEqual(['mira1', null, null]); expect(kindOf(m[2])).toBe('ask');
   });
-  it('not a child: the line is about the class, and stays off until it is ticked', () => expect(answerAsk(sort('Kiyan was fast.'), 0, null)[0]).toMatchObject({ section: 'class', student: null, ask: [], unknown: false, on: false }));
+  it('not a child: the line is about the class; one of two Miras left out: the line goes', () => { expect(answerAsk(sort('Kiyan was fast.'), 0, null)[0]).toMatchObject({ section: 'class', student: null, ask: [], unknown: false, on: true, text: 'Kiyan was fast' }); expect(answerAsk(sort('Mira was shy.'), 0, null)).toEqual([]); });
 });
 
 describe('safety words stay with the coach', () => {

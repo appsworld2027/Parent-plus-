@@ -1,0 +1,89 @@
+// The class review while the coach makes it, and the one save it becomes (10-V6.6-CHANGES 4.3). Pure: no clock, no network, no React. A draft lives on this phone only.
+import type { Aim, ClassMemoryRow, NoteLineIn, Pace, ReviewMode, SkillValue } from '../../contracts/classReview';
+import type { Words } from '../../library';
+import type { ReviewData } from '../outbox/review';
+import { newId } from '../students/newId';
+import { ideasFor, kindOf, safetyOfText, themeOf, type Act, type Child, type DraftLine, type Idea } from './sort';
+
+export type ReviewClass = { session: string; batch: string; name: string; startsAt: string; endsAt: string };
+export type DraftSound = { id: string; seconds: number; fromFile: boolean };
+export type ReviewDraft = {
+  /** The id of the review: made once, so the same save twice is one. */ id: string; class: ReviewClass; step: 'choose' | 'hear' | 'write' | 'review'; mode: ReviewMode | null; words: string; sounds: DraftSound[]; lines: DraftLine[];
+  /** What review-sort offered; null: the fixed rules offer. */ offered: Idea[] | null; ideas: Record<string, 'on' | 'hidden'>; /** Waiting lines the coach removed. */ gone: string[]; aim: Aim | null; pace: Pace | null; keep: boolean;
+  /** The saved revision this stands on, 0: none; and what was answered there. */ base: number; before: { aim: Aim | null; pace: Pace | null } | null; /** When it was last changed, in milliseconds. */ at: number;
+};
+/** What is known about the class while its review is made. */
+export type DraftFacts = { children: Child[]; everyone: Child[]; activities: Act[]; /** Keys the coach ticked: "we did it". */ done: string[]; skills: string[]; pack: string; topic: string | null; course: string | null; month: number | null; week: number | null; lesson: string | null };
+
+export const newDraft = (about: ReviewClass): ReviewDraft => ({ id: newId(), class: about, step: 'choose', mode: null, words: '', sounds: [], lines: [], offered: null, ideas: {}, gone: [], aim: null, pace: null, keep: false, base: 0, before: null, at: 0 });
+/** "Add more to this review": the same review, on the revision that was read. */
+export const onSaved = (d: ReviewDraft, row: ClassMemoryRow | null): ReviewDraft => (row?.review ? { ...d, id: row.review.id, base: row.review.revision, before: { aim: row.review.aim, pace: row.review.pace } } : d);
+export const secondsOf = (d: ReviewDraft): number => Math.round(d.sounds.reduce((n, s) => n + s.seconds, 0));
+
+export const plainLine = (o: Partial<DraftLine> & Pick<DraftLine, 'section' | 'source'>): DraftLine => ({ id: newId(), student: null, text: '', quote: null, from: null, at: null, on: true, edited: false, guess: false, ask: [], unknown: false, said: null, key: null, activity: null, worked: null, skills: [], theme: null, safety: null, ...o });
+/** Moments recorded in this class that wait for the review. */
+export const waitingLines = (row: ClassMemoryRow | null): DraftLine[] => (!row || row.review ? [] : [
+  ...row.notes.map(n => plainLine({ id: n.id, section: n.section, student: n.student, text: n.body, quote: n.quote, at: n.at_seconds, source: n.source, edited: n.edited, activity: n.activity_key ? { key: n.activity_key, name: n.activity_name ?? '' } : null, worked: n.worked, skills: n.skills.map(({ skill, value }) => ({ skill, value })), safety: n.safety, waiting: true, capture: n.capture })),
+  ...row.reflections.map(n => plainLine({ id: n.id, section: 'you', text: n.body, quote: n.quote, at: n.at_seconds, source: n.source, theme: n.theme, waiting: true, capture: n.capture })),
+]);
+
+/** An unfinished review opened again: moments kept since join it, those deleted meanwhile leave it. */
+export function withMoments(d: ReviewDraft, row: ClassMemoryRow | null): ReviewDraft {
+  if (d.step === 'choose' && !d.lines.length) return { ...d, lines: waitingLines(row) };
+  const now = waitingLines(row), there = new Set(now.map(l => l.id)), have = new Set([...d.lines.map(l => l.id), ...d.gone]);
+  return { ...d, lines: [...d.lines.filter(l => !l.waiting || there.has(l.id)), ...now.filter(l => !have.has(l.id))] };
+}
+/** The moments as the first page shows them: one for each recording. */
+export type WaitingMoment = { key: string; text: string; ids: string[]; spoken: boolean };
+export function momentsIn(lines: readonly DraftLine[]): WaitingMoment[] {
+  const by = new Map<string, WaitingMoment>(); for (const l of lines) if (l.waiting) { const key = l.capture ?? l.id, m = by.get(key); if (m) m.ids.push(l.id); else by.set(key, { key, text: l.text, ids: [l.id], spoken: l.source === 'said' || l.source === 'ai_heard' }); } return [...by.values()];
+}
+
+/* ---------- what the coach does with the lines ---------- */
+const change = (lines: readonly DraftLine[], id: string, f: (l: DraftLine) => DraftLine | null): DraftLine[] => lines.flatMap(l => { if (l.id !== id) return [l]; const next = f(l); return next ? [next] : []; });
+export const tick = (lines: readonly DraftLine[], id: string): DraftLine[] => change(lines, id, l => ({ ...l, on: !l.on }));
+export const addLine = (lines: readonly DraftLine[], section: DraftLine['section'], student: string | null): DraftLine[] => [...lines, plainLine({ section, student, source: 'added' })];
+/** Done with a line that was being changed. Left empty it goes. */
+export const editLine = (lines: readonly DraftLine[], id: string, text: string): DraftLine[] => change(lines, id, l => { const s = text.replace(/\s+/g, ' ').trim(); return !s ? null : s === l.text ? l : { ...l, text: s, touched: true, edited: l.edited || l.source !== 'added', safety: safetyOfText(s) ?? l.safety }; });
+/** To another part of the review; to a child only with the child. My teaching has a table of its own: a moment that goes there or comes from there is taken out and put in anew. */
+export function moveLine(d: ReviewDraft, id: string, section: DraftLine['section'], student: string | null = null): ReviewDraft {
+  const l = d.lines.find(x => x.id === id); if (!l || (section === 'student') !== !!student || (l.section === section && l.student === student)) return d;
+  const anew = !!l.waiting && (section === 'you') !== (l.section === 'you'), next: DraftLine = { ...l, ...(anew && { id: newId(), waiting: false, capture: null }), touched: true, section, student, guess: false, skills: section === 'student' ? l.skills : [], worked: section === 'class' ? l.worked : null, theme: section === 'you' ? l.theme ?? themeOf(l.quote ?? l.text) : null };
+  return { ...d, lines: d.lines.map(x => (x.id === id ? next : x)), ...(anew && { gone: [...d.gone, id] }) };
+}
+/** ▲, then ○, then gone. */
+export const nextSkill = (lines: readonly DraftLine[], id: string, skill: string): DraftLine[] => change(lines, id, l => ({ ...l, touched: true, skills: l.skills.flatMap(s => (s.skill !== skill ? [s] : s.value === 'up' ? [{ skill, value: 'work' as SkillValue }] : [])) }));
+const UP: SkillValue = 'up';
+const TAPS = { joined: 'review.tap-joined', help: 'review.tap-help', quiet: 'review.tap-quiet' } as const;
+export type ChildTap = keyof typeof TAPS;
+export const tapChild = (lines: readonly DraftLine[], student: string, tap: ChildTap, t: Words): DraftLine[] => [...lines, plainLine({ section: 'student', student, source: 'tapped', text: t(TAPS[tap]), skills: tap === 'joined' ? [{ skill: 'Engagement', value: UP }] : [] })];
+/** Worked, or did not; the same answer again takes it back. */
+export function tapActivity(lines: readonly DraftLine[], activity: Act, worked: boolean, t: Words): DraftLine[] {
+  const is = (l: DraftLine) => l.source === 'tapped' && !l.waiting && l.activity?.key === activity.key, had = lines.find(is), rest = lines.filter(l => !is(l));
+  return had?.worked === worked ? rest : [...rest, plainLine({ section: 'class', source: 'tapped', activity, worked, text: t(worked ? 'review.act-worked' : 'review.act-not', { activity: activity.name }) })];
+}
+/** The ticked activities, all of them when none was ticked, without those the words already spoke of. */
+export const activitiesToAsk = (d: Pick<ReviewDraft, 'lines'>, f: Pick<DraftFacts, 'activities' | 'done'>): Act[] => f.activities.filter(a => (!f.done.length || f.done.includes(a.key)) && !d.lines.some(l => l.source !== 'tapped' && l.worked !== null && l.activity?.key === a.key));
+
+/* ---------- the save ---------- */
+export const questions = (d: ReviewDraft): number => d.lines.filter(l => kindOf(l) === 'ask').length;
+export const nextIdeas = (d: ReviewDraft, f: Pick<DraftFacts, 'children'>, t: Words): Idea[] => ideasFor(d.lines, f, t, d.offered ?? undefined).filter(i => d.ideas[i.key] !== 'hidden');
+const kept = (d: ReviewDraft) => d.lines.filter(l => l.on && kindOf(l) === 'line' && !!l.text.trim()), chosen = (d: ReviewDraft, f: Pick<DraftFacts, 'children'>, t: Words) => nextIdeas(d, f, t).filter(i => d.ideas[i.key] === 'on');
+/** What the button counts: lines, ideas, and the two answers. */
+export const countKept = (d: ReviewDraft, f: Pick<DraftFacts, 'children'>, t: Words): number => kept(d).length + chosen(d, f, t).length + (d.aim ? 1 : 0) + (d.pace ? 1 : 0);
+export function toSave(d: ReviewDraft, f: DraftFacts, t: Words): ReviewData {
+  // A moment that nobody changed joins on the server by itself.
+  const lines = kept(d), sent = lines.filter(l => !l.waiting || l.touched), removed = [...new Set([...d.gone, ...d.lines.filter(l => l.waiting && !l.on).map(l => l.id)])], cut = (s: string | null, n: number) => (s ? [...s].slice(0, n).join('') : null);
+  const notes = sent.filter(l => l.section !== 'you').map((l): NoteLineIn => ({ id: l.id, section: l.section as NoteLineIn['section'], student: l.section === 'student' ? l.student : null, activity_key: l.activity?.key ?? null, activity_name: cut(l.activity?.name ?? null, 160), worked: l.section === 'class' && l.activity ? l.worked : null, body: cut(l.text.trim(), 500)!, source: l.source, quote: cut(l.quote, 500), at_seconds: l.at === null ? null : Math.floor(l.at), edited: l.edited, safety: l.safety }));
+  const ideas = chosen(d, f, t).map((i): NoteLineIn => ({ id: ideaId(d, i.key), section: 'next', body: i.text, source: 'ai_idea', quote: cut(d.lines.find(l => l.id === i.line)?.quote ?? d.lines.find(l => l.id === i.line)?.text ?? null, 500), edited: false }));
+  const about = new Set(lines.map(l => l.student));
+  return {
+    review: { id: d.id, session: d.class.session, mode: d.mode ?? 'taps', seconds: d.mode === 'voice' || d.mode === 'file' ? secondsOf(d) || null : null, aim: d.aim ?? d.before?.aim ?? null, pace: d.pace ?? d.before?.pace ?? null, topic: cut(f.topic, 200), course: f.course, course_month: f.month, course_week: f.week, lesson: cut(f.lesson, 120), ...(removed.length && { removed }) },
+    lines: [...notes, ...ideas], skills: sent.filter(l => l.section === 'student').flatMap(l => l.skills.slice(0, 8).map(s => ({ note: l.id, pack: f.pack, skill: s.skill, value: s.value }))),
+    reflections: sent.filter(l => l.section === 'you').map(l => ({ id: l.id, body: cut(l.text.trim(), 500)!, theme: l.theme, source: l.source, quote: cut(l.quote, 500), at_seconds: l.at === null ? null : Math.floor(l.at) })),
+    base: d.base, shown: { batch: d.class.batch, className: d.class.name, startsAt: d.class.startsAt, endsAt: d.class.endsAt, children: Object.fromEntries(f.children.filter(c => about.has(c.id)).map(c => [c.id, c.name])) },
+  };
+}
+/** An idea keeps its id, so that a second tap on Save sends the same request. */
+const ideaIds = new Map<string, string>();
+function ideaId(d: ReviewDraft, key: string): string { const k = `${d.id} ${key}`, id = ideaIds.get(k) ?? newId(); ideaIds.set(k, id); return id; }
