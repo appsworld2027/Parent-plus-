@@ -128,7 +128,7 @@ Screen rows are for four subjects (drawing, phonetics, gymnastics, football), wi
 | 44-4 | 4.4 | Coach | Hurt, crying, "somebody hits him at home", bleeding, scared | Marked, stays with the coach, never an idea, not offered for a parent, not sent to AI | M |
 | 44-5 | 4.4 | Coach | Eight lines that could give ideas | At most four ideas, each from a ticked line, none ticked in advance. After a video at most two | M |
 | 44-6 | 4.4 | Coach | Everything said, against everything shown | No sentence is lost, none invented | M |
-| 44-7 | 4.4 | Coach | "Aarav did not need help", "not bad", "no longer afraid" | Not marked as needs practice by one word alone | M |
+| 44-7 | 4.4 | Coach | "Aarav did not need help", "not bad", "no longer afraid"; "needed help with focus", "had trouble with focus" | ~~Not marked as needs practice by one word alone~~ Ruling of P314, 28 Dec 2026, 03:30 UTC (15026), against the prototype's `readSig`: "needed help" and "trouble with" mean needs practice; "not shy" and "never lost focus" say nothing | M |
 
 ## Section 4.6, a picture for a parent
 
