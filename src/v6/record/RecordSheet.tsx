@@ -18,6 +18,7 @@ export function RecordSheet({ ask, onClose }: RecordSheetProps) {
   if (page === 'choose') return <Choose of={of} />;
   if (page === 'pick') return <Pick of={of} />;
   if (page === 'shoot') return of.way === 'audio' ? <Sound of={of} /> : <Picture key={of.way} of={of} />;
-  return <CheckStep key={of.taken!.id} taken={of.taken!} ask={of.ask} values={of.values} onValues={d.values} notice={of.early ? t('rec.ended-early') : undefined} onSaved={d.saved} onClass={d.knowClass} onForget={d.forget} onDiscard={d.discardFilm} onAgain={d.again} onChangeWay={d.change} onClose={d.close}
-    onReview={review => { d.saved(); d.finish(); shell.review(review); }} onDone={id => d.finish(id)} onSee={id => { d.finish(id); shell.go('rec1', { id }); }} />;
+  const { id } = of.taken!;
+  return <CheckStep key={id} taken={of.taken!} ask={of.ask} values={of.values} onValues={d.values} notice={of.early ? t('rec.ended-early') : undefined} onSaved={() => d.saved(id)} onClass={d.knowClass} onForget={() => d.forget(id)} onDiscard={d.discardFilm} onAgain={d.again} onChangeWay={d.change} onClose={d.close}
+    onReview={review => { d.handOver(); shell.review({ ...review, from: id }); }} onDone={kept => d.finish(kept)} onSee={kept => { d.finish(kept); shell.go('rec1', { id: kept }); }} />;
 }

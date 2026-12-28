@@ -7,8 +7,8 @@ export const FILE_LIMIT = 50 * 1024 * 1024, ACCEPT = { any: 'audio/*,video/*,ima
 export const SOUND_OF_VIDEO_LIMIT_S = 600;
 const WAIT_MS = 8000;
 const ENDINGS: Record<string, string> = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg', amr: 'audio/amr', mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', '3gp': 'video/3gpp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', gif: 'image/gif', pdf: 'application/pdf' };
-/** What it calls itself, else what its name ends with: some phones give no type. */
-export const typeOf = (f: Pick<File, 'type' | 'name'>): string => f.type.split(';')[0].toLowerCase() || ENDINGS[f.name.split('.').pop()?.toLowerCase() ?? ''] || '';
+/** What it calls itself, else what its name ends with: some phones give no type, or only "a file". */
+export const typeOf = (f: Pick<File, 'type' | 'name'>): string => f.type.split(';')[0].toLowerCase().replace('application/octet-stream', '') || ENDINGS[f.name.split('.').pop()?.toLowerCase() ?? ''] || '';
 export const kindOf = (type: string): 'audio' | 'video' | 'photo' | 'file' | null => (/^audio\//.test(type) ? 'audio' : /^video\//.test(type) ? 'video' : type === 'image/svg+xml' ? null : /^image\//.test(type) ? 'photo' : type === 'application/pdf' ? 'file' : null);
 
 /** Its length in seconds; null: the browser does not say. Rejects when it cannot play it. */

@@ -110,6 +110,7 @@
  "rec.not-saved-yet": "Nothing is saved yet",
  "rec.keep-original": "Find it again with the Record button. If this page closes, the original is lost and only your words stay.",
  "rec.keep-sound": "Find it again with the Record button for 24 hours. It is only on this device.",
+ "rec.not-kept": "This phone can’t keep it. If you leave now, it is gone when this page closes",
  "rec.finish-later": "Finish later",
  "rec.keep-reviewing": "Keep reviewing",
  "rec.ended-early": "The recording stopped by itself. What was recorded is here",

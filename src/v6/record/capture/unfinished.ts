@@ -8,31 +8,39 @@ import { UNFINISHED_MS, mayStay, type PhoneSound } from '../store/store'; // not
 export type Unfinished = { taken: Taken; values: CheckValues | null; ask: Omit<RecordAsk, 'back' | 'way'>; /** The class as it was called, for the question next time. */ className?: string };
 type Store = Pick<typeof onThisPhone, 'saveDraft' | 'draft' | 'dropDraft'>;
 export function unfinishedStore(phone: Store, now: () => number = Date.now) {
-  let here: { owner: string; at: number; what: Unfinished } | null = null, queue: Promise<unknown> = Promise.resolve();
+  let here: { owner: string; at: number; what: Unfinished } | null = null, queue: Promise<unknown> = Promise.resolve(), left = 0;
+  /** Dropped here, though the phone may not have answered: never offered again. */ const gone = new Set<string>(); let written = '';
   /** One after the other, so that an older draft never arrives after it was dropped. */
-  const next = (work: () => Promise<unknown>) => { queue = queue.then(work).catch(() => undefined); return queue as Promise<void>; };
+  const next = (work: () => Promise<unknown>): Promise<boolean> => { const run = queue.then(work).then(() => true, () => false); queue = run; return run; };
   const forget = () => { if (here?.what.taken.uri) URL.revokeObjectURL(here.what.taken.uri); here = null; };
   const store = {
-    /** Goes to the phone's store: a page that closes loses the picture, not the words. */
-    write: (owner: string, { taken, values, ask, className }: Unfinished) => next(() => {
+    /** Goes to the phone's store: a page that closes loses the picture, not the words. False: the phone did not keep it. */
+    write(owner: string, { taken, values, ask, className }: Unfinished) { const was = left; written = taken.id; gone.delete(taken.id); return next(() => {
+      if (was !== left) throw new Error('signed out');
       const sounds: PhoneSound[] = (taken.mode === 'audio' || taken.mode === 'file') && taken.blob && mayStay(taken.blob) ? [{ id: taken.id, blob: taken.blob, seconds: taken.seconds ?? 0 }] : [];
       return phone.saveDraft(owner, 'record', { taken: { ...taken, blob: null, uri: null, sound: null }, values: values && { ...values, share: null }, ask, className }, sounds);
-    }),
+    }); },
     /** "Finish later": the original waits in memory too. */
     hold(owner: string, what: Unfinished) { if (here && here.what.taken.uri !== what.taken.uri) forget(); here = { owner, at: now(), what }; return store.write(owner, what); },
     async read(owner: string): Promise<Unfinished | null> {
       if (here && (here.owner !== owner || now() - here.at >= UNFINISHED_MS)) forget(); if (here) return here.what;
       await queue; const kept = await phone.draft<Unfinished>(owner, 'record'); if (!kept?.data?.taken) return null;
-      const { taken } = kept.data, sound = kept.sounds.find(s => s.id === taken.id)?.blob ?? null;
+      const { taken } = kept.data; if (gone.has(taken.id)) { void store.drop(owner, taken.id); return null; } const sound = kept.sounds.find(s => s.id === taken.id)?.blob ?? null;
       return { ...kept.data, taken: taken.mode === 'text' ? taken : sound ? { ...taken, blob: sound, sound } : { ...taken, lost: true } };
     },
     /** Taken up again: whoever has it now takes its picture away. */
     take() { here = null; },
-    drop(owner: string) { forget(); return next(() => phone.dropDraft(owner, 'record')); },
-    /** Signed out: the picture goes at once; signing out empties the phone's store itself. */
-    forget,
+    /** `id`: only when it is this recording; another one that was begun since stays. */
+    drop(owner: string, id?: string) {
+      gone.add(id ?? written); if (id === undefined || here?.what.taken.id === id) forget();
+      const work = async () => { if (id !== undefined) { const now_ = await phone.draft<Unfinished>(owner, 'record'); if (now_?.data?.taken && now_.data.taken.id !== id) return; } await phone.dropDraft(owner, 'record'); }; return next(() => work().catch(work));
+    },
+    /** The sound of a chosen video, taken out after it was put aside. */
+    addSound(id: string, sound: Blob) { if (here?.what.taken.id === id) here.what = { ...here.what, taken: { ...here.what.taken, sound } }; },
+    /** Signed out: the picture goes at once, and nothing that still waits to be written is; signing out empties the phone's store itself. */
+    leave() { left++; forget(); },
   };
   return store;
 }
 export const unfinished = unfinishedStore(onThisPhone);
-seen.onForget(unfinished.forget);
+seen.onForget(unfinished.leave);

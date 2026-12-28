@@ -25,7 +25,7 @@ export function Pill({ on, film = false, children }: { on: boolean; film?: boole
   useEffect(() => { if (WEB) (me.current as unknown as HTMLElement | null)?.scrollIntoView?.({ block: 'nearest' }); }, [children]); // with very large words the page may stand further down
   return <View ref={me} role="status" style={{ maxWidth: '100%', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 13, backgroundColor: on ? (film ? c.filmRecord : c.bad) : film ? c.filmBar : c.chip }}><T size={12.5} weight={700} color={on ? (film ? c.white : c.stop) : film ? c.white : c.muted}>{children}</T></View>;
 }
-const stateOf = (s: Capture['step']): AppTextKey => (s === 'rec' ? 'rec.recording' : s === 'hold' ? 'rec.paused' : s === 'wait' ? 'rec.waiting' : 'rec.ready');
+const stateOf = (s: Capture['step']): AppTextKey => (s === 'rec' ? 'rec.recording' : s === 'hold' || s === 'end' ? 'rec.paused' : s === 'wait' ? 'rec.waiting' : 'rec.ready');
 
 /** V6-SHT-01, and 22 with its Undo. */
 export function Choose({ of: { do: d, gone, pref, say } }: Page) {
@@ -41,31 +41,31 @@ export function Choose({ of: { do: d, gone, pref, say } }: Page) {
 }
 /** V6-SHT-02 to 04. */
 export function Sound({ of: { do: d, step, seconds, words, say } }: Page) {
-  const { t, c } = useLook(), busy = step === 'rec' || step === 'hold', on = step === 'rec', small = { paddingHorizontal: 8 };
+  const { t, c } = useLook(), ends = step === 'end' /* being put together: nothing here may throw it away */, busy = step === 'rec' || step === 'hold' || ends, on = step === 'rec', small = { paddingHorizontal: 8 };
   return <CaptureSheet size="half" title={t('rec.audio')} step={0} onClose={d.close} testID="v6-record-sheet" at="audio" controls message={say ? t(say) : undefined} foot={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-    <View style={Half}>{busy ? <Btn key="pause" title={t(on ? 'rec.pause' : 'rec.resume')} onPress={on ? d.hold : d.resume} style={small} /> : <Btn key="change" kind="ghost" title={t('rec.change')} onPress={d.change} style={small} />}</View>
+    <View style={Half}>{busy ? <Btn key="pause" disabled={ends} title={t(on ? 'rec.pause' : 'rec.resume')} onPress={on ? d.hold : d.resume} style={small} /> : <Btn key="change" kind="ghost" title={t('rec.change')} onPress={d.change} style={small} />}</View>
     <RoundControl kind={busy ? 'stop' : 'record'} turning={on ? 'fast' : busy ? 'off' : 'slow'} disabled={step === 'wait' || step === 'end'} label={t(busy ? 'rec.stop' : 'rec.start')} onPress={() => { void (busy ? d.stop() : d.go()); }} />
     <View style={Half}>{!busy && <Btn kind="ghost" title={t('rec.write-short')} onPress={() => d.choose('text')} style={small} />}</View></View>}>
     <Middle><Pill on={on}>{t(stateOf(step))}</Pill><T role="timer" size={36} weight={800} line={1.1} track={-0.03} style={{ fontVariant: ['tabular-nums'] }}>{clock(busy ? seconds : 0)}</T><Wave on={on} color={c.main} high={30} /><Quiet center>{t(busy ? 'rec.up-to-3' : 'rec.tap-to-record')}</Quiet></Middle>
     {!busy && words !== null && <Box><SwitchRow title={t('rec.write-down')} sub={t('rec.write-down-sub')} on={words} onChange={d.writeDown} /></Box>}</CaptureSheet>;
 }
 const Over = ({ children, style, onLayout }: React.PropsWithChildren<{ style: ViewStyle; onLayout?: (e: LayoutChangeEvent) => void }>) => <View onLayout={onLayout} pointerEvents="box-none" style={[{ position: 'absolute', zIndex: 3 }, style]}>{children}</View>;
-function BarButton({ title, onPress, bad = false }: { title: string; onPress: () => void; bad?: boolean }) { const { c } = useLook(); return <Pressable accessibilityRole="button" onPress={onPress} style={{ minHeight: 44, maxWidth: '100%', justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: c.filmPlain }}><T size={14} weight={700} color={bad ? c.filmBad : c.white}>{title}</T></Pressable>; }
+function BarButton({ title, onPress, bad = false, disabled = false }: { title: string; onPress: () => void; bad?: boolean; disabled?: boolean }) { const { c } = useLook(); return <Pressable accessibilityRole="button" disabled={disabled} accessibilityState={{ disabled }} onPress={onPress} style={{ opacity: disabled ? 0.4 : 1, minHeight: 44, maxWidth: '100%', justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: c.filmPlain }}><T size={14} weight={700} color={bad ? c.filmBad : c.white}>{title}</T></Pressable>; }
 /** V6-SHT-05 to 08: the controls lie on the camera's picture. */
-export function Picture({ of: { do: d, way, step, seconds, words, say, attach } }: Page) {
-  const { t, c } = useLook(), video = way === 'video', busy = step === 'rec' || step === 'hold', on = step === 'rec', waits = step === 'wait' || step === 'end' || step === 'away', { width } = useWindowDimensions(), [high, setHigh] = useState({ all: 0, top: 0, bar: 0 }), see = (k: keyof typeof high) => (e: LayoutChangeEvent) => { const h = e.nativeEvent.layout.height; setHigh(x => (Math.abs(x[k] - h) < 1 ? x : { ...x, [k]: h })); };
+export function Picture({ of: { do: d, way, step, seconds, words, say, opening, attach } }: Page) {
+  const { t, c } = useLook(), video = way === 'video', ends = video && step === 'end' && !opening, busy = step === 'rec' || step === 'hold' || ends, on = step === 'rec', waits = step === 'wait' || step === 'end' || step === 'away', { width } = useWindowDimensions(), [high, setHigh] = useState({ all: 0, top: 0, bar: 0 }), see = (k: keyof typeof high) => (e: LayoutChangeEvent) => { const h = e.nativeEvent.layout.height; setHigh(x => (Math.abs(x[k] - h) < 1 ? x : { ...x, [k]: h })); };
   // V6 puts Pause a little over the middle. Very large words above and below it get the room they need.
   const pauseTop = Math.max(high.top + 16, Math.min(high.all / 2 - 81, high.all - high.bar - 74));
-  return <CaptureSheet size="half" title={t(TITLE[way])} step={0} onClose={d.close} testID="v6-record-sheet" at={way} message={say ? t(say) : undefined}>
+  return <CaptureSheet size="half" title={t(TITLE[way])} step={0} onClose={d.close} testID="v6-record-sheet" at={way} message={say ? t(say) : opening ? t('rec.file-opening') : undefined}>
     <View testID="v6-camera" onLayout={see('all')} style={{ flexGrow: 1, flexShrink: 0, flexBasis: 300, minHeight: Math.max(300, high.top + high.bar + 98), borderRadius: 22, overflow: 'hidden', backgroundColor: c.finder }}>
       {step === 'wait' ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 26, paddingBottom: 120 }}><Quiet center>{t('rec.opening-camera')}</Quiet></View>
         : WEB && <video ref={attach} muted playsInline autoPlay disablePictureInPicture controls={false} aria-label={t('rec.live-picture')} onContextMenu={e => e.preventDefault()} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', ...NO_SAVE }} />}
       <Over onLayout={see('top')} style={{ left: 12, right: 12, top: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'flex-start', justifyContent: 'space-between' }}>{step !== 'wait' ? <Pill film on={on}>{t(video ? stateOf(step) : 'rec.no-faces')}</Pill> : <View />}
         {video && <View style={{ borderRadius: 14, paddingVertical: 5, paddingHorizontal: 11, backgroundColor: c.filmBar }}><T role="timer" size={15} weight={800} line={1.3} track={-0.03} color={c.white} style={{ fontVariant: ['tabular-nums'] }}>{clock(busy ? seconds : 0)}</T></View>}</Over>
-      {busy && <Pressable accessibilityRole="button" accessibilityLabel={t(on ? 'rec.pause-recording' : 'rec.resume-recording')} onPress={on ? d.hold : d.resume} style={({ pressed }) => ({ position: 'absolute', zIndex: 4, left: '50%', top: pauseTop, width: 70, height: 70, marginLeft: -35, borderRadius: 35, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? c.filmPressed : c.filmButton })}>
+      {busy && !ends && <Pressable accessibilityRole="button" accessibilityLabel={t(on ? 'rec.pause-recording' : 'rec.resume-recording')} onPress={on ? d.hold : d.resume} style={({ pressed }) => ({ position: 'absolute', zIndex: 4, left: '50%', top: pauseTop, width: 70, height: 70, marginLeft: -35, borderRadius: 35, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? c.filmPressed : c.filmButton })}>
         {on ? <View style={{ width: 20, height: 22, borderLeftWidth: 6, borderRightWidth: 6, borderColor: c.white }} /> : <View style={{ width: 0, height: 0, marginLeft: 5, borderTopWidth: 12, borderBottomWidth: 12, borderLeftWidth: 20, borderColor: 'transparent', borderLeftColor: c.white }} />}</Pressable>}
       <Over onLayout={see('bar')} style={{ left: 0, right: 0, bottom: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: width < 350 ? 6 : 12, paddingVertical: 12, paddingHorizontal: 14, backgroundColor: c.filmBar }}>
-        <View style={[Side, { alignItems: 'flex-start' }]}>{busy ? <BarButton key="discard" bad title={t('rec.discard')} onPress={d.discardFilm} /> : <BarButton key="cancel" title={t('rec.cancel')} onPress={d.change} />}</View>
+        <View style={[Side, { alignItems: 'flex-start' }]}>{busy ? <BarButton key="discard" bad disabled={ends} title={t('rec.discard')} onPress={d.discardFilm} /> : <BarButton key="cancel" title={t('rec.cancel')} onPress={d.change} />}</View>
         <View style={{ alignItems: 'center', gap: 12, paddingTop: 6 }}>{video ? <RoundControl film kind={busy ? 'stop' : 'record'} turning={on ? 'fast' : busy ? 'off' : 'slow'} disabled={waits} label={t(busy ? 'rec.stop' : 'rec.start')} onPress={() => { void (busy ? d.stop() : d.go()); }} /> : <View style={{ marginVertical: 4 }}><RoundControl film kind="photo" disabled={waits} label={t('rec.take-photo')} onPress={() => { void d.shoot(); }} /></View>}
           <T aria-hidden size={13} weight={700} color={c.white}>{t(video ? (busy ? 'rec.word-stop' : 'rec.word-record') : 'rec.word-photo')}</T></View>
         <View style={[Side, { alignItems: 'flex-end' }]}>{!busy && (step === 'live' ? <BarButton key="flip" title={t('rec.flip')} onPress={d.flip} /> : <BarButton key="files" title={t('rec.files')} onPress={() => d.pick(way)} />)}</View></Over>
@@ -99,8 +99,8 @@ export function LeaveRecording({ of: { do: d } }: Page) {
     <Middle><Sign>⏸</Sign><Head>{t('rec.is-paused')}</Head><Quiet center>{t('rec.only-here')}</Quiet></Middle></CaptureSheet>;
 }
 /** V6-SHT-25: left while checking. A sound, a PDF and words outlive the page (section 5); a photo or a video does not, and the words say so. */
-export function LeaveCheck({ of: { do: d, taken } }: Page) {
+export function LeaveCheck({ of: { do: d, taken, say } }: Page) {
   const { t } = useLook(), film = taken?.mode === 'photo' || taken?.mode === 'video';
-  return <CaptureSheet size="full" title={t('rec.keep-question')} onClose={d.stay} testID="v6-record-sheet" at="leave" foot={<><Btn stays kind="main" title={t('rec.finish-later')} onPress={d.later} /><Btn title={t('rec.keep-reviewing')} onPress={d.stay} /><Btn kind="ghost" title={t('rec.discard')} onPress={d.drop} /></>}>
+  return <CaptureSheet size="full" title={t('rec.keep-question')} message={say ? t(say) : undefined} onClose={d.stay} testID="v6-record-sheet" at="leave" foot={<><Btn stays kind="main" title={t('rec.finish-later')} onPress={() => { void d.later(); }} /><Btn title={t('rec.keep-reviewing')} onPress={d.stay} /><Btn kind="ghost" title={t('rec.discard')} onPress={d.drop} /></>}>
     <Middle><T aria-hidden size={40}>📝</T><Head>{t('rec.not-saved-yet')}</Head><Quiet center>{t(film ? 'rec.keep-original' : 'rec.keep-sound')}</Quiet></Middle></CaptureSheet>;
 }
