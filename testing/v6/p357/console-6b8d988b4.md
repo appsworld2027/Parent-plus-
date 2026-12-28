@@ -39,3 +39,10 @@ LOW, may stay: after two lost tries the first tap in another recording or class 
 
 Ran on dea2c3575: typecheck clean; 749 unit and 138 component tests around the change pass; browser: 37 pass and 1 fails (`console`, `class-review-flow`), then the failing one 6 of 6 red.
 NOT RUN: the full suites, the hosted services, Safari, a real phone.
+
+---
+
+# Third reading, 7035934ba: MERGE, no findings
+
+`EARLIER` is fetched ahead without its letters; they are asked for when an earlier screen is opened, and nothing waits. On a coach's way the old font was not asked for in 12 seconds after Today. Ran: typecheck clean, 9 unit tests (fonts, quiet), `console.spec.ts` 21 of 21 (three times each), "Try again after a failure" passes unchanged.
+NOT RUN by me: the full suites (P365 runs them; they must be green before the join), hosted services, Safari, a real phone.
