@@ -9,7 +9,7 @@ vi.mock('../src/auth/client', () => ({ supabase: null }));
 vi.mock('../src/roster/service', () => ({ saveStudent: vi.fn() }));
 const kids = [{ id: 'k1', name: 'Aarav Rao' }, { id: 'k2', name: 'Mira Shah' }], HOME = 'Name five vegetables in Hindi with someone at home.';
 const idea: Suggested = { topic: 'Vegetables', home: HOME, next: 'Say it in Hindi to a friend' };
-const asked = (form: Partial<Form>, offered: Suggested = idea, everyone = kids) => { const m = compose({ ...emptyForm(), ...form }, offered, null, shipped)!; return namesInNote({ studentId: null, scope: 'batch', text: m.text }, everyone, m.starts, m.own); };
+const asked = (form: Partial<Form>, offered: Suggested = idea, everyone = kids) => { const m = compose({ ...emptyForm(), next: offered.next, ...form }, offered, null, shipped)!; return namesInNote({ studentId: null, scope: 'batch', text: m.text }, everyone, m.starts, m.own); };
 
 describe('a group note', () => {
   it('asks nothing about what the app itself offered', () => expect(asked({})).toEqual({ certain: false, ask: [] }));
@@ -17,7 +17,7 @@ describe('a group note', () => {
     const bad: string[] = []; let read = 0;
     for (const code of ALL_PACK_CODES) { const pack = await loadPack(code) as any;
       const homes: string[] = (pack.homeTasks ?? []).map((x: { text: string }) => x.text), nexts: string[] = (pack.feedbackWords ?? []).flatMap((w: { words: string[] }) => w.words).filter((w: string) => /^next:/i.test(w)).map((w: string) => w.replace(/^next:\s*/i, ''));
-      for (const s of [...homes.flatMap(home => [{ topic: '', home }, { topic: '', home: shipped('feedback.home-adult', { home }) }]), ...nexts.map(next => ({ topic: '', home: '', next }))]) { read++; const m = compose(emptyForm(), s, null, shipped)!, found = namesInNote({ studentId: null, scope: 'batch', text: m.text }, [], m.starts, m.own); if (found.ask.length) bad.push(`${code}: ${found.ask.join()} in "${m.text}"`); } }
+      for (const s of [...homes.flatMap(home => [{ topic: '', home }, { topic: '', home: shipped('feedback.home-adult', { home }) }]), ...nexts.map(next => ({ topic: '', home: '', next }))]) { read++; const m = compose({ ...emptyForm(), next: (s as Suggested).next }, s, null, shipped)!, found = namesInNote({ studentId: null, scope: 'batch', text: m.text }, [], m.starts, m.own); if (found.ask.length) bad.push(`${code}: ${found.ask.join()} in "${m.text}"`); } }
     expect(read).toBeGreaterThan(200); expect(bad).toEqual([]);
   });
   it('asks as before about what the coach wrote, in every field, also beside the app’s own words', () => {
