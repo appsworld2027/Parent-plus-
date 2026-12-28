@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClassMemoryRow } from '../src/contracts/classReview';
 import { shipped as t } from '../src/library';
-import { activitiesToAsk, addLine, countKept, editLine, nextSkill, newDraft, nextIdeas, questions, tapActivity, tapChild, toSave, waitingLines, type DraftFacts, type ReviewDraft } from '../src/v6/review/draft';
+import { withHanded, activitiesToAsk, addLine, countKept, editLine, nextSkill, newDraft, nextIdeas, questions, tapActivity, tapChild, toSave, waitingLines, type DraftFacts, type ReviewDraft } from '../src/v6/review/draft';
 import { answerAsk, sortWords } from '../src/v6/review/sort';
 
 const facts: DraftFacts = {
@@ -54,4 +54,9 @@ describe('changing a line', () => {
 it('only an idea the AI service gave is called one, on the screen and when it is saved (15039)', () => {
   const d = draft('Rehan needs practice with balance.'); expect(nextIdeas(d, facts, t)[0].ai).toBeFalsy(); d.offered = [{ key: 'g1', text: 'Start on the floor line', line: d.lines[0].id }]; const [i] = nextIdeas(d, facts, t); expect(i).toMatchObject({ key: 'g1', ai: true });
   d.ideas = { g1: 'on' }; expect(toSave(d, facts, t).lines[1]).toMatchObject({ source: 'ai_idea', body: 'Start on the floor line', quote: 'Rehan needs practice with balance.' });
+});
+
+it('an idea that was added before Record hands more over keeps its true source (15039)', () => {
+  const d = draft('Rehan needs practice with balance.'), [i] = nextIdeas(d, facts, t); d.ideas = { [i.key]: 'on' }; const mine = withHanded({ ...d, step: 'review' }, { words: 'More words' }, facts, t).lines.at(-1)!; expect(mine).toMatchObject({ section: 'next', text: i.text, source: 'added', quote: null });
+  d.offered = [{ key: 'g1', text: 'Start on the floor line', line: d.lines[0].id }]; d.ideas = { g1: 'on' }; expect(withHanded({ ...d, step: 'review' }, { words: 'More words' }, facts, t).lines.at(-1)).toMatchObject({ source: 'ai_idea', quote: 'Rehan needs practice with balance.' });
 });
