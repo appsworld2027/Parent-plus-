@@ -1,3 +1,4 @@
+// "offline" in the name: only such files run on GitHub with the shared sign-in too (.github/workflows/checks.yml), and that is where this fault was.
 // QA-DEF-15164: one coach, two tabs, and a sign-out in one of them (10-V6.6-CHANGES section 5: video and photo are gone at sign-out). Where the tabs share the sign-in (the preview; V6_SHARED_SIGN_IN=1) the other tab leaves too;
 // where each tab has its own (production) the other one is still signed in and goes on.
 import { expect, test, type Page } from '@playwright/test';
