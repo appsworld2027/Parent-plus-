@@ -2,7 +2,7 @@
 // A copy stays in memory, so that Home and Feedback know it at once and a phone without the store still has it while the page is open.
 import { useSyncExternalStore } from 'react';
 import { onThisPhone } from '../record/store/here';
-import { UNFINISHED_MS, type DraftSheet, type PhoneSound } from '../record/store/store';
+import { PhoneError, UNFINISHED_MS, type DraftSheet, type PhoneSound } from '../record/store/store';
 import { seen } from '../shell/seen';
 import { rootOf, type ReviewDraft } from './draft';
 
@@ -10,13 +10,13 @@ export type KeptDraft = { owner: string; academy: string; draft: ReviewDraft; so
 type Data = { academy: string; draft: ReviewDraft; since?: number };
 export type DraftStore = Pick<typeof onThisPhone, 'saveDraft' | 'dropDraft'> & { /** Throws when it could not be read. */ draft: (owner: string, sheet: DraftSheet) => Promise<{ data: unknown; sounds: PhoneSound[]; at: number } | null> };
 /** One coach in one academy. A draft goes only when that very draft was saved or discarded: one the coach has not seen, because the phone's store answered late, is put aside as `older` and offered when the newer one is done. */
-type Box = { owner: string; academy: string; kept: KeptDraft | null; older: KeptDraft | null; /** Saved or discarded here. */ gone: Set<string>; /** The store has answered. */ read: boolean; /** Another try is on its way. */ asks: boolean; turn: number; /** What lies in its two places on the phone, by root. */ there: { main: string; aside: string } };
+type Box = { owner: string; academy: string; kept: KeptDraft | null; older: KeptDraft | null; /** Saved or discarded here. */ gone: Set<string>; /** The store has answered. */ read: boolean; /** Another try is on its way. */ asks: boolean; /** The last write failed: the phone does not hold yet what this box holds. */ behind: boolean; turn: number; /** What lies in its two places on the phone, by root. */ there: { main: string; aside: string } };
 
 const AGAIN_MS = 15_000;
 export function createDrafts(store: DraftStore, now: () => number = Date.now) {
   const boxes = new Map<string, Box>(), listeners = new Set<() => void>(), tell = () => listeners.forEach(l => l()); let last = '', line: Promise<unknown> = Promise.resolve();
   const name = (owner: string, academy: string) => `${owner} ${academy}`, main = (b: Box): DraftSheet => `review ${b.academy}`, aside = (b: Box): DraftSheet => `review ${b.academy} aside`;
-  const boxOf = (owner: string, academy: string): Box => { const who = name(owner, academy); let b = boxes.get(who); if (!b) boxes.set(who, b = { owner, academy, kept: null, older: null, gone: new Set(), read: false, asks: false, turn: 0, there: { main: '', aside: '' } }); return b; };
+  const boxOf = (owner: string, academy: string): Box => { const who = name(owner, academy); let b = boxes.get(who); if (!b) boxes.set(who, b = { owner, academy, kept: null, older: null, gone: new Set(), read: false, asks: false, behind: false, turn: 0, there: { main: '', aside: '' } }); return b; };
   const stands = (b: Box) => boxes.get(name(b.owner, b.academy)) === b, alive = (k: KeptDraft | null) => (k && now() - k.since < UNFINISHED_MS ? k : null);
   const mine = (b: Box | undefined) => { if (!b) return null; b.older = alive(b.older); if (!alive(b.kept)) { b.kept = b.older; b.older = null; } return b.kept; };
   /** One after the other, so that a late write never brings back what was discarded. */
@@ -30,14 +30,16 @@ export function createDrafts(store: DraftStore, now: () => number = Date.now) {
   };
   const put = (b: Box, sheet: DraftSheet, k: KeptDraft) => store.saveDraft(b.owner, sheet, { academy: b.academy, draft: k.draft, since: k.since } satisfies Data, k.draft.sounds.flatMap(s => { const blob = k.sounds.get(s.id); return blob ? [{ id: s.id, blob, seconds: s.seconds }] : []; }), k.since);
   /** Makes the phone hold what this box holds. The one put aside is written before its place is taken, and its place is emptied last, so that it is always somewhere. */
-  const write = (b: Box) => { const at = ++b.turn; return queue(async () => {
+  const write = (b: Box) => { const at = ++b.turn; return queue(async () => { try { await fit(b, at); } catch (e) { if (!(e instanceof PhoneError) || e.why === 'failed' || e.why === 'full') { b.behind = true; again(b); } throw e; } }); };
+  const fit = async (b: Box, at: number) => {
     if (!stands(b)) return; await learn(b); if (at !== b.turn || !stands(b)) return; /* something newer is behind it */ mine(b); /* what ran out meanwhile is not written */ const { kept, older, there } = b, root = kept ? rootOf(kept.draft) : '', old = older ? rootOf(older.draft) : '';
     if (older && old !== there.aside) { if (there.aside) await store.dropDraft(b.owner, aside(b)); await put(b, aside(b), older); there.aside = old; }
     if (!kept || root !== there.main) { await store.dropDraft(b.owner, main(b)); there.main = ''; } if (kept) { await put(b, main(b), kept); there.main = root; }
     if (!older && there.aside) { await store.dropDraft(b.owner, aside(b)); there.aside = ''; }
-  }); };
-  /** The store may come back while nobody writes: what it holds is then offered by itself. */
-  const again = (b: Box) => { if (b.asks) return; b.asks = true; setTimeout(() => { b.asks = false; if (stands(b) && !b.read) void (b.kept || b.gone.size ? write(b) : queue(() => learn(b))).catch(() => undefined); }, AGAIN_MS); };
+    b.behind = false;
+  };
+  /** The store may come back while nobody writes: what it holds is then offered by itself, and what could not be written or deleted is done, so that a saved review is not offered again after a reload. */
+  const again = (b: Box) => { if (b.asks) return; b.asks = true; setTimeout(() => { b.asks = false; if (stands(b) && (!b.read || b.behind)) void (b.behind || b.kept || b.gone.size ? write(b) : queue(() => learn(b))).catch(() => undefined); }, AGAIN_MS); };
   return {
     /** False: this phone could not store it, and it lives only as long as the page is open. */
     keep(owner: string, academy: string, draft: ReviewDraft, sounds: ReadonlyMap<string, Blob>): Promise<boolean> {
