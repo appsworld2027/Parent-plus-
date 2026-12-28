@@ -129,7 +129,8 @@ export function sortWords(words: string, ctx: SortContext): DraftLine[] {
     const guess: boolean = !refs.length && !!before && (s.guess || HE.test(s.text));
     if (s.safety) {
       const one: Ref | null = refs.length === 1 ? refs[0] : guess ? before : null; before = one && standingOf(bare, refs.length ? one.label : null) !== 'ask' ? one : null;
-      out.push(one ? { ...base, ...asked(one, 'ask', true), section: 'student', text: guess ? capital(bare.replace(/^(he|she)\s+(?:(?:was|is|seemed)\s+)?/i, '')) : forOne(bare, one.label) } : base); continue;
+      const several = s.open && refs.length > 1 ? [...new Set(refs.flatMap(r => (r.child ? [r.child.id] : r.ask)))] : []; // nobody can say whose it is: all of them are asked about
+      out.push(one ? { ...base, ...asked(one, 'ask', true), section: 'student', text: guess ? capital(bare.replace(/^(he|she)\s+(?:(?:was|is|seemed)\s+)?/i, '')) : forOne(bare, one.label) } : several.length ? { ...base, section: 'student', text: capital(names.show(bare, () => mate)), ask: several, key: `one:${newId()}`, on: false } : base); continue;
     }
     if (refs.length) {
       const plain = refs.length > 1 && refs.every(r => r.child && !r.guess) ? closed(bare) : null, parts = refs.length > 1 ? plain ? new Map([...plain].map(([l, text]) => [l, { text, about: text }])) : partsIn(bare, refs) : null;
@@ -148,7 +149,7 @@ export function sortWords(words: string, ctx: SortContext): DraftLine[] {
 }
 
 /** One of two children with this name: only they can be meant. Any other question may be about anybody, or no child. */
-export const oneOfTwo = (l: DraftLine): boolean => l.ask.length > 1;
+export const oneOfTwo = (l: DraftLine): boolean => l.ask.length > 1 && !l.safety /* harm is never left out, and may be about anybody */;
 /** The mark of V6 for "he" and "she"; for a name it says the name. */
 export const saidHe = (l: DraftLine): boolean => !l.said || pronounIn(l.said) === l.said;
 /** "Not Aarav": the guess is taken off the child, and the coach is asked. */
