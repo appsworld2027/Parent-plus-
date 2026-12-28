@@ -124,7 +124,7 @@ export function mentions(days: readonly ClassDay[], children: readonly KnownChil
 export type LookOut = ChildSkill & { note: MemoryNote; startsAt: string };
 /** "Remember for this class": what was kept for next time, and up to three children whose newest note on a skill was "needs practice". `days`: of one class. */
 export function rememberFor(days: readonly ClassDay[], t: Words, here?: Here): { ideas: MemoryNote[]; children: LookOut[] } {
-  const ideas = newestFirst(days).map(d => d.notes.filter(n => n.section === 'next')).find(l => l.length)?.slice(0, 4) ?? [];
+  const ideas = newestFirst(days).map(d => d.notes.filter(n => n.section === 'next' && !n.safety)).find(l => l.length)?.slice(0, 4) ?? [];
   const children = childrenIn(days, here).flatMap((c): LookOut[] => {
     const notes = childNotes(days, c.id).filter(n => !n.safety), hard = stillHard(skillsOf(notes, t))[0], note = hard && newestFirst(notes).find(n => n.skills.some(s => small(s.skill) === small(hard.skill)));
     return note ? [{ student: c.id, name: c.name, skill: hard.skill, sentence: hard.sentence, note, startsAt: note.startsAt }] : [];
