@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { supabase } from '../../auth/client';
 import { appRole } from '../../auth/role';
-import { v6Home, v6SubjectLabel } from '../../onboarding/v6Subjects';
+import { drawnSubject, v6Home, v6SubjectLabel } from '../../onboarding/v6Subjects';
 import { useLook } from '../../ui/v6/look';
 import { Card, LinkCard, Quiet, Title } from '../../ui/v6/parts';
 import { CoachAvatar } from '../../ui/v6/pictures';
@@ -22,8 +22,9 @@ export function Menu() {
   const words = type.value ? t(KIND_WORDS[type.value.kind]) : ' '; // a space keeps the line while it is read, and when it cannot be: never a guess (QA-DEF-14440)
   const items = [['menu.your-page', 'page'], ['menu.enquiries', 'inbox'], ['common.marketing-kit', 'kit'], ['menu.growth', 'growth'], ['menu.my-teaching', 'teach'], ['menu.recordings', 'recs'], ['menu.fees', 'fees'], ['menu.academy', 'academy'], ['menu.settings', 'settings']] as const;
   const offered = items.filter(([, route]) => role !== 'Coach' || (['academy', 'settings', 'teach', 'recs'] as string[]).includes(route)); // the rest is the academy owner's (QA-DEF-13435); My teaching and Recordings are every coach's own (V6-R-85)
+  const subject = v6SubjectLabel(coach.subject) ?? (drawnSubject(coach.subject) ? t(`b_profile.${home}`) : ''); // not known: no subject's name
   return <Page title={coach.name || t('common.menu')} sub={words}>
-    <Card><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><CoachAvatar size={56} /><View style={{ flexShrink: 1 }}><Title>{coach.name}</Title><Quiet>{v6SubjectLabel(coach.subject) ?? t(`b_profile.${home}`)}</Quiet></View></View></Card>
+    <Card><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><CoachAvatar size={56} /><View style={{ flexShrink: 1 }}><Title>{coach.name}</Title>{!!subject && <Quiet>{subject}</Quiet>}</View></View></Card>
     {offered.map(([title, route]) => <LinkCard key={route} title={route === 'inbox' && enquiries ? t('menu.enquiries-count', { count: enquiries }) : t(title)} onPress={() => go(route)} />)}
   </Page>;
 }
