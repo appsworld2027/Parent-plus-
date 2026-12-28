@@ -180,9 +180,11 @@ describe('what the server lets through', () => {
   test('a class of which nothing was said, no name, no day, no hour, is none', () => { const X = c({ name: 'Karate', days: ['Tue'], start: '18:00' }); expect(check([c({ days: ['Mon'] }), X, c({ name: null, days: ['Tue'], start: '18:00' })], 'Beginners Monday 4 pm').map(x => x.name)).toEqual(['Beginners']); expect(check([X], 'hello, good morning')).toEqual([]); expect(check([X], 'Tuesday')).toMatchObject([{ name: null, days: ['Tue'], worked_out: ['time'] }]); });
   test('a name is marked unless it was said letter for letter in the same letters, beside its class', () => { const m = (name: string, words: string, o: object = {}) => check([c({ name, days: ['Mon'], ...o })], words)[0].worked_out.includes('name'); expect(m('Drawing', 'ड्रॉइंग सोमवार शाम 4 बजे')).toBe(true); expect(m('Guitar', 'gitar Monday 4 pm')).toBe(true); expect(m('Drawing', 'drawing Monday 4 pm')).toBe(false); expect(m('ड्रॉइंग', 'ड्रॉइंग की क्लास सोमवार शाम 4 बजे')).toBe(false); expect(m('Drawing', 'drawing Monday 4 pm. On Tuesday 6 pm I have another class', { days: ['Tue'], start: '18:00' })).toBe(true); });
   /** Judged against the same machine, not the clock: how many times longer the second words take than the first. The best of nine runs, in turns. */
-  const longer = (reader: typeof check, ...two: [string, (i: number) => string][]) => {
+  const once = (reader: typeof check, ...two: [string, (i: number) => string][]) => {
     const all = two.map(([words, name]) => ({ words, list: Array.from({ length: 30 }, (_, i) => c({ name: name(i), start: `10:${String(i).padStart(2, '0')}` })) })), best = [Infinity, Infinity];
     for (let run = 0; run < 9; run++) all.forEach(({ words, list }, k) => { const from = performance.now(); reader(list, words); best[k] = Math.min(best[k], performance.now() - from); }); return best[1] / best[0]; };
+  /** The middle one of five such judgments: a machine that is busy with something else for a moment spoils one or two, never the middle (3.29 and 3.55 were seen where the others say 2.05). */
+  const longer = (...of: Parameters<typeof once>) => Array.from({ length: 5 }, () => once(...of)).sort((a, b) => a - b)[2];
   const many = (n: number): [string, (i: number) => string] => ['a '.repeat(n), i => `a${' a'.repeat(i)}`];
   // Twice the words may take about twice the time; a reader that compares every word with every other takes four times.
   test('one word said a thousand times takes no longer', () => { expect(longer(check, many(500), many(1000))).toBeLessThan(3); });
