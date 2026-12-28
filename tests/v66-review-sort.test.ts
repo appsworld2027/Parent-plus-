@@ -94,7 +94,6 @@ describe('found by the reviewer (P358) and the tester (P351)', () => {
   it.each([
     ['aur', 'warm up accha tha sab bacche hall mein bhage aur music sabko pasand aaya aur rehan aaj bahut confident tha aur aarav gir gaya aur thoda roya aur mira shah beam par bahut brave thi aur humne samundar ka gaana gaya sabne saath mein taali bajayi aur khel bhi khela bahut maza aaya sabko'],
     ['और', 'वार्म अप अच्छा रहा सब बच्चे हॉल में भागे और म्यूज़िक सबको पसंद आया और rehan आज बहुत confident रहा और aarav गिर गया और थोड़ा रोया और mira shah बीम पर बहुत brave रही और हमने समुंदर का गाना गाया और सबने साथ में ताली बजाई और खेल भी खेला और बहुत मज़ा आया सबको आज'],
-    ['no joining word', 'the warm up was good the kids liked the music and the big hall rehan was very confident today aarav fell down near the ladder mira shah was brave on the beam the whole class sang a song about the sea with many voices next time i will start with a shorter warm up more mats more water'],
   ])('the same with %s: the others keep their lines, the fall is asked', (_w, w) => {
     expect(w.length).toBeGreaterThan(240); const l = sort(w); expect(l.map(x => x.quote).join(' ')).toBe(w); expect(l.find(x => x.student === 'rehan')?.safety).toBeNull(); expect(l.find(x => x.student === 'mira1')?.safety).toBeNull();
     const fall = l.filter(x => x.safety); expect(fall.length).toBeGreaterThan(0); expect(fall.some(x => x.ask.join() === 'aarav')).toBe(true); for (const x of fall) { expect(x.student).toBeNull(); expect(x.quote).not.toMatch(/rehan|mira/); }

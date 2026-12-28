@@ -12,7 +12,7 @@ const HINDI_FAMILY = 'mumm?y|maa|mata|papa|pita\\w*|behen|bahan|didi|bhai\\w*|do
 const BEFORE = `like|compared to|${L}+ as|for|it (?:was|is)|behind|beside|besides|next to|near|around|in front of|opposite|ahead of|except(?: for)?|apart from|other than|without|unlike|instead of|in (?:the )?place of|rather than|not|nor|than|or|ya|या|coach|teacher|mr\\.?|mrs\\.?|ms\\.?|sir|madam|uncle|aunty`;
 const DOES = `(?:was|is|did|had|has|got|ran|came|went|sat|stood|made|took|said|felt|kept|${L}+ed)${END}`;
 /** What a child has: body, voice, moves, work and tools, and every word of what the courses look at (`observe`). Behind "Rehan's" and "Rehan ki" these are the child's own; a person is asked, and a word nobody knows is a marked guess (P314 and P358, 28 Dec 2026). Never a word for a person here. */
-const THING = `${L}{2,}(?<!s[iy]bl|darl|\\bk)ing|confidence|focus|balance|(?:body|self|ball|racket|bat|line|finger|pressure|breath|water|space|shape|pitch|safety|spatial|rule|number|colou?r|story|sound|pattern|letter|pencil)[ -]?(?:control|position|awareness|safety|confidence|sense|use|structure|recognition|knowledge|size|grip|flow)?|control|teamwork|footwork|coordination|posture|patience|technique|expression|awareness|vocabulary|rhythm|imagination|play|eyes?|effort|calmness|calculation|swing|beat|overhead|action|participation|organi[sz]ation|grip|arms?|voice|strength|structure|knowledge|recall|memory|formation|reasons|enjoyment|curiosity|creativity|composition|choice|sportsmanship|serve|resilience|accuracy|observation|legibility|left-to-right|flow|independence|fluency|flexibility|estimation|dynamics|cooperation|care|use|`
+const THING = `${L}{2,}(?<!s[iy]bl|darl|\\bk)ing|confidence|focus|balance|(?:body|self|ball|racket|bat|line|finger|pressure|breath|water|space|shape|pitch|safety|spatial|rule|number|colou?r|story|sound|pattern|letter|pencil)[ -]?(?:control|position|awareness|safety|confidence|sense|use|structure|recognition|knowledge|size|grip|flow)?|control|points?|teamwork|footwork|coordination|posture|patience|technique|expression|awareness|vocabulary|rhythm|imagination|play|eyes?|effort|calmness|calculation|swing|beat|overhead|action|participation|organi[sz]ation|grip|arms?|voice|strength|structure|knowledge|recall|memory|formation|reasons|enjoyment|curiosity|creativity|composition|choice|sportsmanship|serve|resilience|accuracy|observation|legibility|left-to-right|flow|independence|fluency|flexibility|estimation|dynamics|cooperation|care|use|`
   + `head|face|neck|shoulders?|elbows?|wrists?|hands?|fingers?|thumbs?|back|chest|hips?|legs?|knees?|ankles?|foot|feet|toes?|heels?|body|breath|smile|energy|mood|attention|concentration|behaviou?r|attitude|manners|listening|stamina|speed|pace|power|aim|shots?|kicks?|jumps?|rolls?|cartwheels?|handstands?|landings?|steps?|stance|turns?|goals?|touch|pass(?:es)?|throws?|catch(?:es)?|stretch(?:es)?|split|pose|dance|song|singing|notes?|scales?|strokes?|drawings?|paintings?|picture|colou?rs?|shad(?:e|es)|lines?|shapes?|craft|work|writing|handwriting|letters?|words?|sentences?|spellings?|sounds?|pronunciation|accent|answers?|questions?|ideas?|story|stories|poem|moves?|movements?|game|performance|progress|improvement|skills?|practice|start|finish|try|tries|attempts?|mistakes?|name|clothes|shoes?|dress|bag|bottle|book|notebook|racket|bat|ball|mat|pencil|brush|costume|homework|attendance|timing|form|shyness|fear|English|Hindi|reading|spelling|maths?`
   + `|haa?th\\w*|pair\\w*|paer|sir|sar|aankh\\w*|kamar|ghutn\\w*|kandh\\w*|ungli\\w*|awaa?z|dhyaa?n|mann|kadam|chaal|pakad|nishana|mehnat|himmat|energy|kaam|khel|naach|gaa?na|chitra|kahani|likhai|lik[h]?avat|padhai|jawa?b|sawaa?l|baari|bari|samajh|yaad\\w*|taal|sur|lay|suru?a[a]?t|koshish|raftaar|saans|naam|kapde|joot\\w*|kitaab|copy|हाथ\\S*|पैर\\S*|सिर|आँख\\S*|आंख\\S*|कमर|घुटन\\S*|कंध\\S*|उंगली|आवाज़|आवाज|ध्यान|मन|कदम|चाल|पकड़|निशाना|मेहनत|हिम्मत|काम|खेल|नाच|गाना|चित्र|कहानी|लिखाई|लिखावट|पढ़ाई|जवाब|सवाल|बारी|समझ|याद|ताल|सुर|लय|शुरुआत|कोशिश|रफ़्तार|सांस|साँस|नाम|कपड़े|जूते|किताब|बैलेंस|बैलन्स|फोकस|जंप|जम्प|किक|शॉट|ड्रॉइंग|डांस|डान्स|स्टेप्?स?|ग्रिप|टर्न|एनर्जी|कॉन्फिडेंस`;
 /** Before the thing: "Rehan's first two jumps", "Rehan ki nayi drawing". */
@@ -26,6 +26,8 @@ const A_PERSON = new RegExp(`^(?:${FAMILY}|${HINDI_FAMILY}|team|group|pair|row|t
 const BY_ENDING = /^\p{L}{2,}(?:er|or|ist|ists|ers|ors|mate|mates|man|men|woman|women|boy|girl|lady|wala|wali|wale)$/iu;
 const NO_PERSON = new Set('better other others over after under never ever her together paper papers water number numbers finger fingers shoulder shoulders colour color colours colors letter letters answer answers marker sticker stickers poster posters power corner banner order timer rubber powder flower flowers header layer layers lower upper outer inner quarter temper manner manners character characters whisper laughter counter buffer cover river tower paper border ladder leather feather hammer error mirror floor door motor tremor monitor computer tracker trainers sneakers folder binder cracker sharpener eraser ruler slider hanger dinner supper butter sweater jumper pullover tiger spider lobster monster hamster summer winter human list twist wrist fist mist checklist'.split(' '));
 const PHRASE_ENDS = /^(?:ne|ko|se|par|pe|mein|me|ने|को|से|पर|में|with|on|in|at|for|to|from|by|who|that|and|but|aur|और|today|aaj|आज)$/iu;
+/** What may stand behind the thing before the sentence goes on: another thing, or how it was. */
+const KNOWN = new RegExp(`^(?:${THING}|${WHICH}|${IS_SO}|\\p{L}+ly|sundar|saaf|upar|neeche|seedh[aei]|tez|dheere|sahi|galat|kamzor|mazboot|lamb[aei]|oonch[aei]|zyada|thod[aei]|bilkul|kaafi|सुंदर|सुन्दर|साफ|साफ़|ऊपर|नीचे|सीध[ाीे]|तेज़|तेज|धीरे|सही|गलत|कमज़ोर|मज़बूत|लंब[ाीे]|ऊँच[ाीे]|काफी|काफ़ी|बिल्कुल|था|थी|थे|है|हैं|hai|hain|tha|thi|the)$`, 'iu');
 /** `english`: behind 's. "Rehan ka sir" is his head, "baari aayi" is came: these are a person only in their place. */
 const isPerson = (w: string, at: number, english: boolean): boolean => /^sir$/iu.test(w) ? english || at > 0 : /^(?:aa?i|aaya|आई|आया)$/iu.test(w) ? english || at === 0 : A_PERSON.test(w) || (BY_ENDING.test(w) && !NO_PERSON.has(w.toLowerCase()) && !doesIt(w));
 /** What stands behind "Child A's", "Child A ki": the child's own, a person (also behind a thing: "dance teacher"), or a word nobody knows. */
@@ -34,7 +36,8 @@ function belongs(text: string, x: string): Standing {
   for (const m of text.matchAll(new RegExp(`${x}(?:(['’]s)|\\s*(?:ki|ka|ke|की|का|के))\\s+([^,.;:!?।\\n]*)`, 'giu'))) {
     const words = m[2].split(/\s+/).filter(Boolean).slice(0, 5), end = words.findIndex((w, i) => i > 0 && (doesIt(w) || PHRASE_ENDS.test(w)));
     if ((end < 0 ? words : words.slice(0, end)).some((w, i) => isPerson(w.replace(/['’]s$/u, ''), i, !!m[1]))) return 'ask';
-    if (words.length && !OWN_FIRST.test(m[2])) all = 'guess';
+    // The whole phrase must be known: "dance guide", "khel ka jodidaar" are not the dance and the game.
+    const own = OWN_FIRST.exec(m[2]), rest = own ? m[2].slice(own[0].length).replace(/^-/, '').split(/\s+/).filter(Boolean) : [], stop = rest.findIndex(w => doesIt(w) || PHRASE_ENDS.test(w)); if (words.length && (!own || (stop < 0 ? rest : rest.slice(0, stop)).some(w => !KNOWN.test(w) && !nobodysName(w)))) all = 'guess';
   }
   return all;
 }
@@ -72,11 +75,15 @@ function subjectOf(text: string, first: boolean): Subject {
 }
 /** The coach, or what the coach means to do. */
 const SPEAKER = new RegExp(`^(?:i|we|let|give|next|keep|try|ask|please|need|should|must|will|well done|main|maine|hum|humne|mujhe|humein|agli|मैं|मैंने|हम|हमने|मुझे|हमें|अगली)${END}`, 'iu');
-/** A new part begins here, in words without stops: a child's name, somebody doing something behind it, and nothing before it that takes the name ("with", "pushed", "next to"). `then`: the two words behind the name. */
-export const startsDoing = (then: readonly string[], before: string, isName: (w: string) => boolean): boolean => {
-  const [a = '', b = ''] = then, does = (w: string) => doesIt(w) || /^(?:ne|ने|gir\p{L}*|bhag\p{L}*|aaj|आज|गिर\S*|भाग\S*)$/iu.test(w);
-  return (does(a) || (isName(a) && does(b))) && !doesIt(before) && !new RegExp(`^(?:with|to|by|for|from|of|near|behind|beside|at|on|than|like|and|or|aur|और|not|because|when|while|as|if|that|the|a|coach|teacher|sir|give|gave|help|helped|hit|push|kick|ki|ka|ke|ko|ne|se|की|का|के|को|ने|से)$`, 'iu').test(before);
-};
+/** "Diya ran fast Rehan sang well": two children who each do something, and no joining word between them. Nobody can say where one ends. "Child A said Child B was tired" is one sentence. */
+export function tangled(text: string): boolean {
+  return clausesOf(text).some(c => {
+    const said = text.slice(c.from, c.to), all = [...said.matchAll(new RegExp(LABEL, 'gu'))]; return all.some((m, i) => {
+      if (!i) return false; const before = said.slice(all[i - 1].index + all[i - 1][0].length, m.index), then = /^\s*(\S+)/u.exec(said.slice(m.index + m[0].length))?.[1] ?? '';
+      return (doesIt(then) || /^(?:ne|ने)$/iu.test(then)) && /\S/.test(before) && !new RegExp(`^${AND}$`, 'iu').test(before) && !new RegExp(`(?:${START}(?:that|if|how|ki|कि)|^\\s*(?:\\S+\\s+){0,2}(?:said|says|told(?: \\S+)?|thinks|thought|saw|noticed|heard|felt))\\s+$|^\\s*(?:ki|ka|ke|ko|की|का|के|को)\\s+(?:\\S+\\s+)?$`, 'iu').test(before);
+    });
+  });
+}
 /** Children who do something in these words. */
 export const leads = (text: string, label: string): boolean => clausesOf(text).some((c, i) => subjectOf(text.slice(c.from, c.to), !i).labels.includes(label));
 /** "Child A shared her crayons with Child B and Child C": B and C were only there, and need no line of their own (P314). Not when more is said of them: "with Child B, who was shy". */
@@ -93,7 +100,7 @@ const SAW = new RegExp(`${LABEL} (?:saw|watched|noticed|heard|said|says|told|thi
 /** `label` null: the words say "he" or "she" of a child named before them. */
 export function standing(text: string, label: string | null): Standing {
   const clauses = clausesOf(text).map((c, i) => { const said = text.slice(c.from, c.to); return { said, ...subjectOf(said, !i) }; }), names = new Set(text.match(new RegExp(LABEL, 'gu')) ?? []);
-  if (clauses.some(c => c.other) || SAYS.test(text)) return 'ask'; if (label === null) return names.size || clauses[0]?.many ? 'ask' : 'guess';
+  if (clauses.some(c => c.other) || SAYS.test(text) || tangled(text)) return 'ask'; if (label === null) return names.size || clauses[0]?.many ? 'ask' : 'guess';
   const x = `${label}(?![A-Za-z])`, inside = new RegExp(x, 'u'); const own = belongs(text, x); if (own === 'ask' || beside(x).test(text)) return 'ask';
   // Not in front: right where the coach speaks ("I gave Child A more time"), not where another does it ("Child B gave Child A a turn").
   // "... but confident with Child C", "and gave Child C a turn": whoever did the part before it goes on.

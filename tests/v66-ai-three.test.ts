@@ -11,6 +11,7 @@ import { safetyOf } from '../supabase/functions/_shared/review/safe';
 import { readMaterial } from '../supabase/functions/_shared/review/material';
 import { disguise } from '../supabase/functions/_shared/review/names';
 import { prepareSort } from '../supabase/functions/_shared/review/sort';
+import { REVIEW_SAFETY_WORDS } from './support/reviewSafetyWords';
 import { createReviewSort } from '../supabase/functions/review-sort/handler';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`, academy = id(1), kid = (name: string) => ({ id: name, names: [name] });
@@ -59,6 +60,19 @@ describe('server and phone: the same three answers', () => {
     for (const x of ['zorbing', 'flimpet', 'quonk', 'wibbla', 'trundlo']) if (x !== 'zorbing') for (const w of [`Rehan’s ${x} was good.`, `Rehan ki ${x} acchi thi.`]) { expect(first(R, w), w).toEqual(['guess', 'Rehan Khan']); expect(phone(R, w), w).toEqual(['guess']); }
     const own = 'beam walk,backflip,somersault,forward roll,clay model,robot,tower,castle,rangoli,elephant drawing,dribble,header,first goal,tackling,phonics,blends,vowel sounds,capital letters,number line,mask,puppet,rocket,crayon work,sketch,portrait,plank,push-ups,squats,warm up,beam routine,solo,part,role,result,test,score,level,tone,pitch,smile,laugh,day,week,turn on the beam,work today,interest,fitness,uniform,backbend,bridge,headstand,water bottle,paper plane,poster,sticker,shoulder,answer,colour'.split(',');
     const lost = own.filter(x => sortWords(`Rehan’s ${x} was good.`, ctx(R))[0].student !== 'Rehan Khan' || first(R, `Rehan’s ${x} was good.`)[0] === 'ask'); expect(lost).toEqual([]); expect(phone(R, 'Rehan ki baari aayi.')).not.toContain('ask'); expect(phone(R, 'Rehan ka sir upar tha.')).not.toContain('ask');
+  });
+  test.each(['Rehan’s dance guide clapped loudly.', 'Rehan’s reading companion was slow.', 'Rehan ki dance guide khush thi.', 'Rehan ke khel ka jodidaar thak gaya.'])('a listed thing and then a word nobody knows: marked, never sure: %s', w => { expect(first(R, w)[0]).toMatch(/guess|ask/); expect(phone(R, w)).not.toContain('sure'); });
+  // P314's last reviewer, 28 Dec 2026: without a joining word nobody can say where one child ends and the next begins.
+  const K = ['Diya Rao', 'Rehan Khan', 'Mira Shah', 'Aarav Mehta', 'Kabir Sethi'];
+  test.each(['Diya wanted to sing Rehan wanted to go home early.', 'Diya ran fast Rehan sang well.', 'Mira was brave today Aarav finished the whole round.'])('two children who each do something, and no joining word: both asked: %s', w => { const l = lines(K, w); expect(l.length).toBeGreaterThan(0); for (const x of l) expect(x.student, w).toBeNull(); for (const x of sortWords(w, ctx(K))) expect(x.student, w).toBeNull(); });
+  test('no line of a note without stops or joining words stands unmarked on another child', () => { const w = 'We used the big hall for the first time this week and the kids liked the music a lot today Mira fell down near the mat Aarav finished the whole round without any help Diya helped to put the cones away Rehan was kind to the little ones all the time we were there'; for (const x of [...ask(K, w).check({ lines: [], ideas: [] })!.lines, ...sortWords(w, ctx(K))]) expect(x.student).toBeNull(); });
+  test('every sentence of harm in our own lists, inside a long note without stops: none is missed, none stands on a child', () => {
+    const src = ['tests/v66-ai-sure.test.ts', 'tests/v66-ai-three.test.ts'].map(f => readFileSync(f, 'utf8')).join('\n'), own = src.split('\n').filter(l => /^\s*test\.each\(\[/.test(l) && /\]\)\('(?:harm|injury|distress|stays with the coach): %s'/.test(l)).flatMap(l => l.slice(0, l.lastIndexOf("])('")).match(/'(?:[^'\\]|\\.)*'/g) ?? []).map(x => x.slice(1, -1).replace(/\\'/g, "'")), hurt = /const HURT = `([^`]*)`/.exec(src)![1].split('|');
+    const more = ['for a long time Aarav bit Kabir', 'Rehan touches Kabir', 'Aarav ne Rehan ko chaanta mara', 'Rehan ne Aarav ko pit diya'], all = [...new Set([...own, ...hurt, ...more, ...REVIEW_SAFETY_WORDS.flatMap(([w, k]) => (k ? [w] : []))])].map(x => x.replace(/[.।,]/g, '')); expect(all.length).toBeGreaterThan(180);
+    const missed: string[] = [], onChild: string[] = [], before = 'we used the big hall for the first time this week the kids liked the music a lot Kabir was calm all the time', behind = 'Diya finished the whole round without any help Mira was kind to the little ones all the time we were there';
+    for (const h of all) for (const join of [' ', ' and ', ' aur ', ' और ']) { const w = `${before}${join}${h}${join}${behind}`, from = w.indexOf(h), to = from + h.length;
+      for (const [who, l] of [['server', ask(K, w).check({ lines: [], ideas: [] })!.lines], ['phone', sortWords(w, ctx(K))]] as const) { const safe = l.filter(x => x.safety && x.from! < to && from < x.from! + x.quote!.length); if (!safe.length) missed.push(`${who}${join}${h}`); if (safe.some(x => x.student)) onChild.push(`${who}${join}${h}`); } }
+    expect(missed).toEqual([]); expect(onChild).toEqual([]);
   });
   test('what the courses look at is the child’s own: sure', () => {
     const packs = readdirSync('src/curriculum/packs').filter(f => f.endsWith('.ts')).map(f => readFileSync(`src/curriculum/packs/${f}`, 'utf8')).join(), skills = [...new Set([...packs.matchAll(/observe: *\[([^\]]*)\]/g)].flatMap(m => m[1].match(/'[^']+'/g) ?? []).map(x => x.slice(1, -1)))].filter(x => !/^(?:working with|respect for)/.test(x)); expect(skills.length).toBeGreaterThan(80);

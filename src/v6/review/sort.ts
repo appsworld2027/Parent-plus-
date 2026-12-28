@@ -6,7 +6,7 @@ import { shipped, type Words } from '../../library';
 import { childNamesOf } from '../../shared/childNames';
 import { disguise, labelOf, type Disguise } from '../../../supabase/functions/_shared/review/names';
 import { safetyOf } from '../../../supabase/functions/_shared/review/safe';
-import { onlyWith, standing as standingOf, type Standing } from '../../../supabase/functions/_shared/review/doer';
+import { onlyWith, standing as standingOf, tangled, type Standing } from '../../../supabase/functions/_shared/review/doer';
 import { readMaterial } from '../../../supabase/functions/_shared/review/material';
 import { onlyAWord } from '../memory/names';
 import { newId } from '../students/newId';
@@ -103,7 +103,7 @@ export const themeOf = (text: string): string | null => (/expla|talk/i.test(text
 /** The safety kind of words the coach typed. */
 export const safetyOfText = (text: string): SafetyKind | null => safetyOf(text) ?? safetyOf(text.replace(/\b(at|into|onto|on) \p{Lu}\p{L}+/gu, '$1 him') /* a ball kicked at a child by name */);
 /** In a child's own part another child is no doubt: "helped Child B". */
-const standingIn = (about: string | null, label: string, whole: string): Standing => { if (about === null) return standingOf(whole, label); if (!about.includes(label)) return 'sure'; const alone = standingOf(about.replace(LABEL, l => (l === label ? l : 'it')), label); return alone === 'ask' ? standingOf(about, label) : alone; };
+const standingIn = (about: string | null, label: string, whole: string): Standing => { if (about === null) return standingOf(whole, label); if (tangled(whole)) return 'ask'; if (!about.includes(label)) return 'sure'; const alone = standingOf(about.replace(LABEL, l => (l === label ? l : 'it')), label); return alone === 'ask' ? standingOf(about, label) : alone; };
 /* ---------- the sorting ---------- */
 const ABOUT_ME = /\b(spent|should|could|talk\w*|expla\w*|rush\w*|forgot|gave|give|felt|feel|need|start\w*|let|kept|shout\w*|helped|time)\b/i, HE = /^(he|she)\b/i, SAYING = /^(?:(?:I (?:think|feel|felt)(?: that)?|maybe|overall|today),?\s+)+/i;
 const WORKED = /^(?:the |our )?(.+?)\s+(worked|works|went|did not work|didn[’']t work|never worked|was a hit)\b(.*)$/i, NO_ACTIVITY = /\b(we|class|session|it|everything|lesson|children|kids|they|all|everyone|everybody)\b/i;

@@ -2,7 +2,7 @@
 import { doesIt, unreadable, type Disguise } from './names.ts';
 import type { SafetyKind } from './contract.ts';
 import { safetyOf, ORDER } from './safe.ts';
-import { around, standing, startsDoing, type Standing } from './doer.ts';
+import { around, standing, type Standing } from './doer.ts';
 
 export type Sentence = { text: string; from: number; to: number; /** As it goes out. */ sent: string; labels: string[]; safety: SafetyKind | null; /** An order to an AI, or letters nobody here can read: not sent. */ order: boolean; /** Labels of people: without the words that only sound like a name. */ people: string[]; /** Whom it speaks of: its own people, or those of the last sentence that had any, when it says "he" or "she". */ owners: string[]; /** The one child it is about, by name or by "he" and "she" right after the name. */ about: string | null; guess: boolean; /** Whom "he" or "she" in the next sentence may mean. */ next: string | null; /** Cut from the one before between two words, for want of any pause. */ torn?: boolean };
 /** Where a quote stands: its sentences, and the whole parts of them that it touches, with labels. */
@@ -28,12 +28,12 @@ function cutUp(text: string, isName: (w: string) => boolean): Piece[] {
   for (const m of text.matchAll(/[.!?।]+["”’']*(?=\s|$)|\n/g)) { const to = m.index + m[0].length; if (m[0] === '.' && /(?:^|[^\p{L}])(?:\p{L}|Mrs?|Ms|Dr|Smt)$/u.test(text.slice(from, m.index)) && !/\bI$/.test(text.slice(from, m.index))) continue; put(from, to); from = to; }
   put(from, text.length);
   // Speech recognition may give one endless sentence, above all in Hindi: one safety word must not keep all of it back.
-  return out.flatMap(s => { if (s.to - s.from <= LONG) return [s]; const parts: { from: number; to: number }[] = []; let at = s.from; for (const m of text.slice(s.from, s.to).matchAll(PAUSE)) { const end = s.from + m.index + m[0].length; if (end - at > 40 && !THEN_FALLS.test(text.slice(end, s.to))) { parts.push({ from: at, to: end }); at = end; } } parts.push({ from: at, to: s.to }); // One safety word must not keep a whole note without stops (P358, P314): only then it is cut at every "and" and "aur" too, and before a listed child who does something. Never between two names, nor behind a verb or "to", "with": "Rehan pushed Aarav", "the boy next to Aarav fell".
+  return out.flatMap(s => { if (s.to - s.from <= LONG) return [s]; const parts: { from: number; to: number }[] = []; let at = s.from; for (const m of text.slice(s.from, s.to).matchAll(PAUSE)) { const end = s.from + m.index + m[0].length; if (end - at > 40 && !THEN_FALLS.test(text.slice(end, s.to))) { parts.push({ from: at, to: end }); at = end; } } parts.push({ from: at, to: s.to }); // One safety word must not keep a whole note without stops (P358, P314): only then it is cut at every "and" and "aur" too, never between two names. Without a joining word nobody can say where one child ends and the next begins: such a note stays whole (P314).
     const more = (p: Piece): Piece[] => {
       const said = text.slice(p.from, p.to); if (said.length <= 60 || !safetyOf(said)) return [p]; const cut: Piece[] = [], all = [...said.matchAll(/\S+/g)]; let from = p.from;
       all.forEach((m, i) => {
         const w = m[0], was = all[i - 1]?.[0] ?? '', next = all[i + 1]?.[0] ?? '', at = p.from + m.index; if (!was || !next || at - from < 12) return;
-        if (/^(?:and|aur|और)$/iu.test(w) ? !(isName(was) && isName(next)) && !MORE_OF.test(next) && !GOES_ON.test(next) && !doesIt(next) : isName(w) && !isName(was) && startsDoing(all.slice(i + 1, i + 3).map(x => x[0]), was, isName)) { cut.push({ from, to: at }); from = at; }
+        if (/^(?:and|aur|और)$/iu.test(w) && !(isName(was) && isName(next)) && !MORE_OF.test(next) && !GOES_ON.test(next) && !doesIt(next)) { cut.push({ from, to: at }); from = at; }
       });
       return [...cut, { from, to: p.to }];
     }, at_and = parts.flatMap(more);
