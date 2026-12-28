@@ -32,3 +32,12 @@ Run here: 52 component tests of the sign-in; `password`, `look-signout` and `two
 - Cancel instead of Save: by the lane's component test and by reading.
 - `takeOver` is needed: with `lastUser` set early, nothing else would empty what the last account's screens had read (`seen`, kept without an account in the name). With 5f614443a alone that could show asha what ravi had read.
 - To check on the final commit: both places call `takeOver(here)`, and only these places set another account by hand.
+
+# #945 at d914c4f0a596650d07a80f4cbb9c6f7c328efd17
+
+**MERGE** on a green `ready-to-merge`, for record, capture, check, share, phone store, tabs and the reset link. Since b0fc7a2e0 only: 5f614443a, `takeOver` in both places (the only ones that set another account by hand), 3f46e7024, two waits of 20 seconds in `check-step.spec.ts`. 82 component tests of sign-in and sharing, typecheck.
+
+# `v6.6/check-step-2` fd605694c, on `v6.6/after-945` 910178192
+
+**MERGE.** The ring of the AI card is a line of 1.5 with the colours behind it. The card of a shared picture is set in V6's letters, fetched with the first card that comes near; when they do not come, the card stays readable and it is tried again with the next one. Asking whether the parent may still see the picture is untouched. 46 component and 32 browser tests of both places pass here (after a test of my own is taken off).
+**LOW, by reading:** on a slow line up to five letter files (some 95 KB each) are fetched beside the first picture, whose link lives 10 seconds; the picture tries three links and again after 30 seconds, so it comes later, not never.
