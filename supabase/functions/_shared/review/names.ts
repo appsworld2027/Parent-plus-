@@ -43,6 +43,8 @@ type Word = { raw: string; from: number; to: number };
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 const cut = (s: string): Word[] => [...s.matchAll(WORD)].filter(m => !(/^s$/i.test(m[0]) && /['\u2019]/.test(s[m.index - 1] ?? ''))).map(m => ({ raw: m[0], from: m.index, to: m.index + m[0].length }));
 const letter = (i: number): string => (i < 26 ? '' : String.fromCharCode(64 + Math.floor(i / 26))) + String.fromCharCode(65 + (i % 26));
+/** The label of the child at this place in the list. */
+export const labelOf = (i: number) => `Child ${letter(i)}`;
 const LABEL = /\bChild ([A-Z]{1,2})(?![A-Za-z])/g;
 
 export type Who = { /** Children it may be. */ ids: string[]; /** Said, and not on the list. */ unknown: string | null; /** Exactly one child, without doubt. */ sure: boolean; /** As the coach said it. */ said: string };
@@ -60,11 +62,11 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
   children.forEach((c, i) => c.names.forEach(n => learn(n, i))); others.forEach((n, i) => learn(n, children.length + i));
   const nobody = new Set(plain.flatMap(p => cut(p).map(w => norm(w.raw)))), isChild = (n: number) => n < children.length;
   const known = new Map<string, { label: string; who: Who }>(), byLabel = new Map<string, Who>(); let next = children.length;
-  children.forEach((c, i) => byLabel.set(`Child ${letter(i)}`, { ids: [c.id], unknown: null, sure: true, said: c.names[0] ?? '' }));
+  children.forEach((c, i) => byLabel.set(labelOf(i), { ids: [c.id], unknown: null, sure: true, said: c.names[0] ?? '' }));
   const labelFor = (owners: number[], said: string): string => {
-    const kids = owners.filter(isChild); if (kids.length === 1 && owners.length === 1) return `Child ${letter(kids[0])}`;
+    const kids = owners.filter(isChild); if (kids.length === 1 && owners.length === 1) return labelOf(kids[0]);
     const key = owners.length ? owners.join() : norm(said), had = known.get(key); if (had) return had.label;
-    const label = `Child ${letter(next++)}`, who: Who = { ids: kids.map(k => children[k].id), unknown: kids.length ? null : said, sure: false, said }; known.set(key, { label, who }); byLabel.set(label, who); return label;
+    const label = labelOf(next++), who: Who = { ids: kids.map(k => children[k].id), unknown: kids.length ? null : said, sure: false, said }; known.set(key, { label, who }); byLabel.set(label, who); return label;
   };
   const firsts = children.map(c => norm(cut(c.names[0] ?? '')[0]?.raw ?? ''));
 
@@ -118,7 +120,7 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
   }
   const labelsIn = (t: string) => [...new Set([...t.matchAll(LABEL)].map(m => m[0]))];
   return { hide, labelsIn, who: l => byLabel.get(l) ?? null, show: (t, as) => t.replace(LABEL, l => as(l) ?? 'a child'), name(l) {
-    const i = children.findIndex((_c, n) => l === `Child ${letter(n)}`), who = byLabel.get(l); if (!who) return null; if (i < 0) return who.said;
+    const i = children.findIndex((_c, n) => l === labelOf(n)), who = byLabel.get(l); if (!who) return null; if (i < 0) return who.said;
     const full = children[i].names[0] ?? '', first = cut(full)[0]; return first && firsts.filter(f => f === firsts[i]).length === 1 ? full.slice(0, first.to).trim() : full;
   } };
 }

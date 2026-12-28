@@ -11,7 +11,7 @@ export const LIMITS = {
   /** Stills of a video: at most three (early, middle, late), JPEG, longest side 1080. */
   pictures: 3, pictureBytes: 1024 * 1024, pictureSide: 1080,
   /** Characters of the coach's words in one question. */
-  words: 6000, name: 80, names: 6, children: 80, others: 300, activities: 40, skills: 60, label: 80,
+  words: 6000, name: 80, names: 6, children: 80, others: 300, activities: 40, skills: 60, label: 160, skill: 80,
   /** Characters of what comes back, as the database keeps them. */
   line: 300, quote: 500, title: 60, lines: 40, ideas: 4, skillsOfLine: 8, story: 5, points: 5, momentIdeas: 2,
 } as const;
@@ -69,6 +69,8 @@ export type SortRequest = {
 export const SKILLS_ALWAYS = ['Confidence', 'Focus', 'Engagement'] as const;
 export const THEMES = ['Explaining for too long', 'Turns for every child', 'Timing', 'What went well'] as const;
 export type Theme = (typeof THEMES)[number];
+/** SAFETY_KINDS of classReview.ts and SAFETY_FLAGS of voice-draft/splitByChild.ts. */
+export type SafetyKind = 'injury' | 'distress' | 'harm' | 'disclosure';
 export type Section = 'class' | 'student' | 'you' | 'next';
 export type SortLine = {
   /** "l0", "l1": only to find the line an idea came from. */ id: string;
@@ -79,7 +81,7 @@ export type SortLine = {
   /** Section student without `student`: ask "Which one?" with these ids. With `unknown` the name is not on the list, and all are offered. */ ask: string[]; unknown: string | null;
   /** "He" or "she" right after a child's sentence: say that it is a guess. */ guess: boolean;
   activity: string | null; worked: boolean | null; skills: AiSkill[]; theme: Theme | null;
-  /** A safety word: only for the coach. Never an idea, never in a message to a parent. Such a sentence is not sent to the service. */ safety: boolean;
+  /** A safety word: only for the coach. Never an idea, never in a message to a parent. Such a sentence is not sent to the service. */ safety: SafetyKind | null;
 };
 /** `line` is the id of the line it follows from. Never ticked in advance. */
 export type SortIdea = { text: string; line: string };
@@ -100,7 +102,7 @@ export type MomentPoint = {
   text: string; source: 'ai_saw' | 'ai_heard';
   /** Second in the video, for what was seen. */ at: number | null;
   /** The exact words, for what was heard. */ quote: string;
-  student: string | null; skills: AiSkill[]; safety: boolean;
+  student: string | null; skills: AiSkill[]; safety: SafetyKind | null;
 };
 /** `point` is the place in `points`. Never ticked in advance. */
 export type MomentAnswer = { title: string; story: { at: number; text: string }[]; points: MomentPoint[]; ideas: { text: string; point: number }[] };
