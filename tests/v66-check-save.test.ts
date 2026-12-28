@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { CaptureIn } from '../src/contracts/classReview';
 import { createOutbox, type Sender } from '../src/v6/outbox/outbox';
-import { captureItem, createCaptureSender, onlyWords, type CaptureData } from '../src/v6/outbox/capture';
+import { captureItem, createCaptureSender, onlyWords, withoutChild, type CaptureData } from '../src/v6/outbox/capture';
 import { saveCheck, type SaveIO } from '../src/v6/record/check/save';
 
 const capture = (more: Partial<CaptureIn> = {}): CaptureIn => ({ id: 'c1', academy: 'a1', session: 's1', students: ['k1'], mode: 'video', purpose: 'class', title: 'Video, Beginners', words: 'Good', points: [], seconds: 12, activity_key: null, activity_name: null, has_sound: true, from_file: false, ...more });
@@ -16,8 +16,9 @@ describe('one Save', () => {
   it('no sound to keep: the store is not touched', async () => { const i = io(); await saveCheck(data({ has_sound: false }), sound, i); expect(i.log).toEqual(['saved']); });
   it('the phone cannot store it: nothing is saved and it says so', async () => { const i = io({ keepSound: async () => { throw new Error('full'); } }); expect(await saveCheck(data(), sound, i)).toEqual({ problem: 'check.not-stored-sound' }); expect(i.log).toEqual([]); expect(await saveCheck(data({ mode: 'audio' }), sound, i)).toEqual({ problem: 'check.not-stored' }); });
   it('the server says no: the sound is taken out again and the coach reads why', async () => {
-    for (const [e, problem] of [[refusal('42501', 'agreement'), 'check.not-saved-agreement'], [refusal('22023', 'child'), 'check.not-saved-child'], [refusal('PGRST202'), 'check.not-saved'], [new Error('odd'), 'check.not-saved']] as const) { const i = io({ save: async () => { throw e; } }); expect(await saveCheck(data(), sound, i)).toEqual({ problem }); expect(i.log).toEqual(['sound c1', 'gone c1']); }
+    for (const [e, problem] of [[refusal('22023', 'child'), 'check.not-saved-child'], [refusal('PGRST202'), 'check.not-saved'], [new Error('odd'), 'check.not-saved']] as const) { const i = io({ save: async () => { throw e; } }); expect(await saveCheck(data(), sound, i)).toEqual({ problem }); expect(i.log).toEqual(['sound c1', 'gone c1']); }
   });
+  it('refused for an agreement: it is known for whom', async () => { const e = Object.assign(refusal('42501', 'agreement'), { details: 'k1' }); expect(await saveCheck(data({ has_sound: false }), null, io({ save: async () => { throw e; } }))).toEqual({ problem: 'check.not-saved-agreement', who: 'k1' }); });
 });
 
 const phone = (save: (d: CaptureData) => Promise<unknown>) => {
@@ -32,8 +33,13 @@ describe('without a connection', () => {
   it('two recordings wait beside each other', async () => { const p = phone(async () => ({})); p.net(false); await p.box.keep(captureItem({ owner: 'u1', academy: 'a1', ...data() })); await p.box.keep(captureItem({ owner: 'u1', academy: 'a1', ...data({ id: 'c2' }) })); expect(await p.box.all('capture', 'u1')).toHaveLength(2); });
   it('refused later: it stays for the coach, who can keep only the words; no picture, no sound and no picture’s note goes with them', async () => {
     const p = phone(async () => { throw refusal('42501', 'agreement'); }); p.net(false); await p.box.keep(captureItem({ owner: 'u1', academy: 'a1', ...data() })); p.net(true); await p.box.flush(); const [i] = await p.box.all('capture', 'u1'); expect(i.refused).toBe('42501'); expect((i.data as CaptureData).hint).toBe('agreement');
-    const saw = { body: 'She stopped', source: 'ai_saw' as const, quote: null, at_seconds: 6 }, mine = { id: 'l1', section: 'class' as const, body: 'Good', source: 'moment' as const }, only = onlyWords({ ...data({ points: [saw] }), lines: [mine, { id: 'l2', section: 'student', student: 'k1', body: 'She stopped', source: 'ai_saw' }], skills: [{ note: 'l2', pack: 'drawing', skill: 'Confidence', value: 'up' }], hint: 'agreement' }, 'c9');
+    const saw = { body: 'She stopped', source: 'ai_saw' as const, quote: null, at_seconds: 6 }, mine = { id: 'l1', section: 'class' as const, body: 'Good', source: 'moment' as const }, only = onlyWords({ ...data({ points: [saw] }), shown: { ...data().shown, mine: { id: 'c9', words: 'Good', title: 'Note' } }, lines: [mine, { id: 'l2', section: 'student', student: 'k1', body: 'She stopped', source: 'ai_saw' }], skills: [{ note: 'l2', pack: 'drawing', skill: 'Confidence', value: 'up' }], hint: 'agreement' });
     expect(only.capture).toMatchObject({ id: 'c9', mode: 'text', has_sound: false, seconds: null, words: 'Good', points: [], students: ['k1'], from_file: false }); expect(only.lines).toEqual([mine]); expect(only.skills).toEqual([]); expect(only.hint).toBeUndefined();
   });
+  it('the words alone are the coach’s: what AI wrote stays behind, under one id however often it is asked', () => {
+    const d = { ...data({ words: 'Mine\n0:02 The easel is set up.', title: 'A drawing moment', with_ai: true }), hint: 'agreement' }, kept = { ...d, shown: { ...d.shown, mine: { id: 'c7', words: 'Mine', title: 'Note, Beginners' } } };
+    expect(onlyWords(kept).capture).toMatchObject({ id: 'c7', words: 'Mine', title: 'Note, Beginners', with_ai: false }); expect(onlyWords(kept)).toEqual(onlyWords(kept));
+  });
+  it('refused for a child: kept without the class and the child, as it was otherwise', () => { const d = data({ mode: 'audio' }); expect(withoutChild({ ...d, lines: [{ id: 'l', section: 'class', body: 'x', source: 'moment' }], hint: 'child' })).toMatchObject({ capture: { id: 'c1', mode: 'audio', has_sound: true, words: 'Good', session: null, students: [], purpose: 'keep', activity_key: null }, lines: [], skills: [], reflections: [] }); });
   it('no picture, sound, address or transcript is in what waits', async () => { const p = phone(async () => ({})); p.net(false); await p.box.keep(captureItem({ owner: 'u1', academy: 'a1', ...data(), said: 'secret', blob: sound, uri: 'blob:1' } as never)); expect(p.raw()).not.toMatch(/secret|blob:/); });
 });

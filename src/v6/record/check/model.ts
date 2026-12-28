@@ -83,6 +83,11 @@ function ownAndSaid(own: string, took: string): Said[] {
   for (const s of sentences(own)) { const said = wasSaid(s, taken), next = line(said ? 'said' : 'moment', said && !exact.has(s)), last = out[out.length - 1]; if (last && last.source === (said ? 'said' : 'moment') && [...last.body, ...s].length < CLASS_REVIEW_LIMITS.body) out[out.length - 1] = { ...next(`${last.body} ${s}`), edited: last.edited || next(s).edited }; else out.push(...pieces(s).map(next)); }
   return out;
 }
+/** "Keep only my words": what AI wrote about the picture goes with the picture. A line of AI's that the coach changed a little is still AI's. */
+export function wordsAlone(v: CheckValues): CheckValues {
+  const ai = text(v.aiWords), theirs = sentences(ai), words = !ai ? v.words : v.words.includes(ai) ? text(v.words.replace(ai, () => '')) : text(v.words.split('\n').filter(l => !wasSaid(l, theirs)).join('\n'));
+  return { ...v, words, title: v.aiTitle && text(v.title) === text(v.aiTitle) ? '' : v.title, aiWords: '', aiTitle: '', points: [], progress: false, keep: null, share: null };
+}
 /** The words of the field: the coach's own, what was said, and what AI wrote into it, each under its own name (V6-R-80). */
 function saidIn(v: CheckValues): Said[] {
   const ai = text(v.aiWords), all = text(v.words), whole = !!ai && all.includes(ai), own = !ai ? all : whole ? text(all.replace(ai, () => '')) : '', theirs = !ai ? '' : whole ? ai : all;
