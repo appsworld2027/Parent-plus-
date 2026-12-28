@@ -4,7 +4,7 @@ import { Image, View } from 'react-native';
 import { PICTURES, type AppTextKey } from '../../library';
 import { Btn, Chip, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { ActivityCard, Banner, Card, Chips, Hero, Label, LinkCard, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
+import { ActivityCard, Banner, Card, Chips, Hero, Label, LinkCard, ListRow, Mark, Quiet, Space, Title } from '../../ui/v6/parts';
 import { drawnSubject } from '../../onboarding/v6Subjects';
 import { Gradient, underLine } from '../../ui/v6/pictures';
 import { Sheet } from '../../ui/v6/Sheet';

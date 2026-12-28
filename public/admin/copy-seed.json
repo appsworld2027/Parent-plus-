@@ -2225,7 +2225,7 @@
 {"id":"app|par_faq.mode-offline","place":"Parent: ask & learn","label":"","vars":[],"max":30,"options":["Classes at my place"],"sort":110420},
 {"id":"app|par_faq.seats-open-in","place":"Parent: ask & learn","label":"","vars":["seats","class"],"max":50,"options":["{seats} seats open in {class}"],"sort":110421},
 {"id":"app|reminders.title","place":"Settings: reminders","label":"","vars":[],"max":20,"options":["Reminders"],"sort":120000},
-{"id":"app|reminders.about","place":"Settings: reminders","label":"","vars":[],"max":310,"options":["Reminders never include a child or family detail. Your choices are saved on this device and sent to your account so a scheduled reminder can reach you once it is switched on. Notices show on Today while the app is open."],"sort":120001},
+{"id":"app|reminders.about","place":"Settings: reminders","label":"","vars":[],"max":310,"options":["Reminders never include a child or family detail. Your choices are saved on this device and sent to your account so a scheduled reminder can reach you once it is switched on. Notices show on Home while the app is open."],"sort":120001},
 {"id":"app|reminders.before-class","place":"Settings: reminders","label":"","vars":[],"max":40,"options":["30 minutes before class"],"sort":120002},
 {"id":"app|reminders.before-class-hint","place":"Settings: reminders","label":"","vars":[],"max":60,"options":["A notice with the batch name and time"],"sort":120003},
 {"id":"app|reminders.end-of-day","place":"Settings: reminders","label":"","vars":[],"max":30,"options":["End-of-day feedback"],"sort":120004},
