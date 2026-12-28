@@ -25,7 +25,7 @@ export function people(who: Who, extra: Data = {}): Data {
   const kids = who.kids.map((name, i) => ({ id: KID(i), name, age_years: null, archived_at: null, proficiency_level: 'unassessed' }));
   return { students: kids, batches: [{ id: BATCH, academy_id: 'academy-test', name: 'Beginners', room: '', monthly_fee_paise: 0, archived_at: null, instructor: '' }], student_contacts: [], enrolment_pauses: [],
     enrolments: kids.map((k, i) => ({ id: uuid(200 + i), student_id: k.id, batch_id: BATCH, starts_on: '2026-01-01', ends_on: null })), class_sessions: SESSIONS, batch_teaching_paths: [], voice_drafts: [], class_runs: [], attendance: [], coach_persona: [{ prefs: {} }],
-    feedback_facts: [], observations: [], parent_feedback_handoffs: [], families: kids.map(k => ({ student_id: k.id, student_name: k.name, status: 'not_invited', link_id: null, request_id: null, held_count: 0, oldest_held_expires_at: null })), ...extra };
+    feedback_facts: [], observations: [], academy_staff: [], parent_feedback_handoffs: [], families: kids.map(k => ({ student_id: k.id, student_name: k.name, status: 'not_invited', link_id: null, request_id: null, held_count: 0, oldest_held_expires_at: null })), ...extra };
 }
 /** Signs in and opens Today. Every write is recorded in window.__sent as [name, body]. */
 export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 'M', fail = [], voice, role }: Setup = {}) {
@@ -55,6 +55,7 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
         if (/^v6_(ask_owner|give_back|give_back_seen)$/.test(name)) { w.__sent.push([name, body]); if (!data.marker) return reply({ code: 'PGRST202', message: 'no function' }, 404); for (const l of ['v6_waiting_for_owner', 'v6_given_back']) if (data[l]) data[l] = data[l].filter(n => n.id !== body.target_observation); return reply(null); }
         if (name === 'prepare_moment_picture') { w.__sent.push([name, body]); const c = w.__sent.find((x: any) => x[0] === 'save_capture')?.[1]; return reply(`${c.p_capture.academy}/${c.p_capture.session}/${body.p_media}.jpg`); }
         if (data[`rpc ${name}`]) { w.__sent.push([name, body]); return reply(data[`rpc ${name}`][0]); } // an answer a spec gives itself, as `rpc <name>`: [answer]
+        if (/^(class_memory|class_media_agreements|my_captures|my_teaching|student_memory)$/.test(name)) return reply({ code: 'PGRST202', message: 'no function' }, 404); // a server without the tables of V6.6
         if (name === 'v6_rename_student') { w.__sent.push([name, body]); const kid = data.students.find(k => k.id === body.target_student); if (kid.name !== body.was) return reply({ code: 'P0409', message: 'changed' }, 409); kid.name = body.new_name; return reply(null); }
         if (name === 'get_coach_parent_requests') return reply(data.requests ?? []);
         if (/^(save_student_profile|add_batch_students|save_observation|queue_parent_feedback|finish_voice_draft|assign_voice_draft_item|v6_save_feedback_facts|create_voice_note|discard_voice_note|issue_parent_link_invite|review_parent_connection_request|v6_ordinary_words)$/.test(name)) {
@@ -92,14 +93,16 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
   await expect(page.getByText('Your account is connected', { exact: false })).toHaveCount(0);
 }
 export const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true });
-export const tab = async (page: Page, name: 'Home' | 'Students' | 'Feedback') => { await page.getByTestId('v6-bottombar').getByRole('button', { name }).click(); await expect(page.getByTestId(name === 'Home' ? 'v6-today' : `v6-${name.toLowerCase()}`)).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
+/** Feedback opens on After class (V6.6-CHG-50); the message to parents, which most specs are about, is its other part. */
+export const toParents = async (page: Page) => { await page.getByTestId('v6-feedback').getByRole('button', { name: 'To parents', exact: true }).click(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
+export const afterClass = async (page: Page) => { await page.getByTestId('v6-bottombar').getByRole('button', { name: 'Feedback' }).click(); await expect(page.getByTestId('v6-feedback')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
+export const tab = async (page: Page, name: 'Home' | 'Students' | 'Feedback') => { await page.getByTestId('v6-bottombar').getByRole('button', { name }).click(); await expect(page.getByTestId(name === 'Home' ? 'v6-today' : `v6-${name.toLowerCase()}`)).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); if (name === 'Feedback') await toParents(page); };
 export const sent = (page: Page, name?: string): Promise<[string, any][]> => page.evaluate(n => (window as any).__sent.filter((x: [string, unknown]) => !n || x[0] === n), name);
 
 /** The prototype on `route` with its class, six children and course; only its sample date and review tags change. */
 export async function v6On(browser: Browser, who: Who, route: string, state = '', /** Fields the coach took or wrote. */ took: ('fbtopic' | 'fbnext')[] = []) {
   const lists = route === 'students' || route === 'feedback'; // the app lists children by name; V6's sample list is not in any order
-  const v6 = await prototype(browser, route, { ms: 3600, state: `S.exp='${who.proto}';S.f.b=S.f.s=S.f.c=true;S.sessions=parseWeek(E().sample);S.kids=E().kids.slice()${lists ? '.sort()' : ''};${route === 'feedback' || route === 'review' ? `EXP[S.exp].chips=${JSON.stringify(who.skills)};` : ''}${state}` }); // V6's skills are samples too: the app offers those of the class's own course and lesson
-  if (route === 'student') await v6.evaluate(of => { for (const p of document.querySelectorAll('#p1 p')) if (p.textContent === '3 of 5 skills growing') p.textContent = `3 of ${of} skills growing`; document.querySelector<HTMLElement>('#p1 .bar i')!.style.width = `${300 / of}%`; }, who.areas);
+  const v6 = await prototype(browser, route, { ms: 3600, state: `S.exp='${who.proto}';S.f.b=S.f.s=S.f.c=true;S.sessions=parseWeek(E().sample);S.kids=E().kids.slice()${lists ? '.sort()' : ''};${route === 'feedback' ? "S.fbpane='msg';" : ''}${route === 'feedback' || route === 'review' ? `EXP[S.exp].chips=${JSON.stringify(who.skills)};` : ''}${state}` }); // V6's skills are samples too: the app offers those of the class's own course and lesson
   if (route === 'feedback') await v6.evaluate((took: string[]) => { for (const id of ['fbtopic', 'fbnext']) { const f = document.querySelector<HTMLInputElement>(`#p1 #${id}`); if (f && !took.includes(id)) { f.placeholder = f.value; f.value = ''; } } }, took); // V6.6-CHG-52 (corrected by P340): a topic and a next step nobody took are offered in grey, as V6 offers a milestone
   await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb,#p1 .cf').forEach(e => e.remove());
     for (const b of document.querySelectorAll('#p1 button')) if (b.textContent === 'Mira S' && b.nextElementSibling?.textContent === 'Mira K') { b.nextElementSibling.textContent = 'Mira S'; b.textContent = 'Mira K'; } // "Which Mira?" by name too

@@ -7,6 +7,7 @@ import { v6Date } from '../../ui/v6/dates';
 import { Btn, NO_REACH, T, Tap } from '../../ui/v6/kit';
 import { useTight } from '../../ui/v6/dock';
 import { useLook } from '../../ui/v6/look';
+import { useTight } from '../../ui/v6/dock';
 import { Card, Label, Mark, Quiet, Title } from '../../ui/v6/parts';
 import { Gradient, underLine } from '../../ui/v6/pictures';
 import { sourceOf, type ClassDay, type MemoryNote, type ThenAndNow } from './rules';
