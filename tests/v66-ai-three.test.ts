@@ -159,6 +159,12 @@ describe('server and phone: the same three answers', () => {
   test('the verb stays: "मार दिया" in a safety line, with a दिया in the class', () => {
     const h = 'रेहान को अंकल ने मार दिया।', two = ['दिया राव', 'रेहान खान'], s = ask(two, h).check({ lines: [], ideas: [] })!.lines; expect(s.some(x => x.safety)).toBe(true); for (const x of s) expect(x.text).toContain('मार दिया');
   });
+  // P314 on 24308aae2: the phone's own "Which Mira?" must not take the place of a question about more children.
+  test('harm between two Miras and Rehan: all three are asked about, also from the answer of the service', () => {
+    const two = ['Mira Shah', 'Mira Iyer', 'Rehan Khan', 'Diya Rao'], w = `${HALL}, Mira sang well, papa hits me, Rehan said, ${END}`, srv = ask(two, w).check({ lines: [], ideas: [] })!; expect(w.length).toBeGreaterThan(240);
+    for (const l of [fromAnswer(srv, w, ctx(two)).lines, sortWords(w, ctx(two))]) { const x = l.find(y => y.safety)!; expect([...x.ask].sort()).toEqual(['Mira Iyer', 'Mira Shah', 'Rehan Khan']); expect(x.student).toBeNull(); }
+    const only = 'Mira fell and hurt her knee.', one = fromAnswer(ask(two, only).check({ lines: [], ideas: [] })!, only, ctx(two)).lines; expect([...one.find(y => y.safety)!.ask].sort()).toEqual(['Mira Iyer', 'Mira Shah']);
+  });
   test('a child of another class is still "a classmate"', () => { const l = sortWords('Mira ne Zoya ko ball di.', ctx(K, ['Zoya Sen'])).filter(x => x.ask.includes('Mira Shah') || x.student === 'Mira Shah'); for (const x of l) expect(x.text).not.toContain('Zoya'); });
   test('generated long notes, the harm behind and in front of its child: none missed, none on or asking only about another child, server and phone', () => {
     const missed: string[] = [], wrong: string[] = []; let n = 0; const see = (w: string, harm: string) => { if (w.length <= 240) return; n++; const at = w.lastIndexOf(harm);

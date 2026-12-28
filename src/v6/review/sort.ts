@@ -179,7 +179,7 @@ export function fromAnswer(answer: SortAnswer, words: string, ctx: SortContext):
       if (child && !l.safety) { const guess = l.guess || !named || named.guess, said = named?.said ?? l.unknown ?? (he || refs[0]?.said || null); who = { ask: [], unknown: false, student: child, on: true, guess, said: guess ? said : null, key: !guess ? null : named?.guess ? named.key : before?.key ?? `one:${l.id}` }; }
       else {
         // The phone's own question for the same word, so that one answer settles every line with it; a question the words themselves raise, or a safety line, stands alone.
-        const same = child ? undefined : refs.find(r => !r.child && (meant.length ? r.ask.some(a => meant.includes(a)) : r.unknown));
+        const same = child ? undefined : refs.find(r => !r.child && (meant.length ? r.ask.some(a => meant.includes(a)) && (!l.safety || meant.every(a => r.ask.includes(a))) : r.unknown));
         who = same ? asked(same, 'ask', !!l.safety) : { ask: meant, unknown: !meant.length, said: l.unknown ?? named?.said ?? (he || refs[0]?.said || ''), key: `one:${l.id}`, on: false, student: null, guess: false };
       }
     }
