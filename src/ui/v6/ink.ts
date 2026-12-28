@@ -13,7 +13,7 @@ export const INK = {
   // The Record button and what belongs to it (V6.6-CHG-32).
   recordFace: '#f8fafd', recordInk: '#111217', recordShade: 'rgba(0,0,0,0.45)', tabOn: 'rgba(255,255,255,0.12)', ringMask: 'radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))', ring: ['#4285f4', '#7b6cf6', '#c46be0', '#f0627e', '#fbab4a', '#4fcf8f', '#35b8f5', '#4285f4'],
   // The two sheets, Record anything and Class review (V6.6-CHG-33 to 36).
-  halfWindow: 'rgba(5,12,19,0.18)', halfShade: 'rgba(0,0,0,0.5)', said: 'rgba(58,190,255,0.16)', saidInk: '#a9dcff', source: 'rgba(255,255,255,0.1)', film: '#000000', filmButton: 'rgba(0,0,0,0.2)', filmPressed: 'rgba(0,0,0,0.36)', filmShade: '0 0 3px rgba(0,0,0,0.95), 0 1px 6px rgba(0,0,0,0.8)', filmBad: '#ffb3ad', filmTrack: 'rgba(255,255,255,0.35)', cover: '#0b0c0f', switchOff: 'rgba(255,255,255,0.18)',
+  halfWindow: 'rgba(5,12,19,0.18)', halfShade: 'rgba(0,0,0,0.5)', said: 'rgba(58,190,255,0.16)', saidInk: '#a9dcff', source: 'rgba(255,255,255,0.1)', film: '#000000', filmButton: 'rgba(0,0,0,0.2)', filmPressed: 'rgba(0,0,0,0.36)', filmShade: '0 0 3px rgba(0,0,0,0.95), 0 1px 6px rgba(0,0,0,0.8)', filmBad: '#ffb3ad', filmTrack: 'rgba(255,255,255,0.35)', cover: '#0b0c0f', filmBar: 'rgba(16,18,22,0.86)', filmPlain: 'rgba(255,255,255,0.2)', filmRecord: '#ff453a', switchOff: 'rgba(255,255,255,0.18)',
   // Fill in the notes (V6.6-CHG-35).
   aiCard: '#17404a', aiShade: '0 4px 16px rgba(0,0,0,0.45)', fileBox: 'rgba(255,255,255,0.08)',
   // The three previews on Share your page (V6-SCR-56), each in its own app's colours.
