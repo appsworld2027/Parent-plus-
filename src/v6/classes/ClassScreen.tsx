@@ -38,7 +38,7 @@ export const ClassScreen: V6Screen = ({ params }) => {
   if (data.failed || !data.rows) return <Page title={t('common.classes')}>{data.failed ? <ErrorCard onRetry={data.reload} /> : <Loading />}</Page>;
   if (!c) return <NoClass title={t('common.classes')} asked={params.session} />;
   if (!kept.ready) return <Page title={c.name} sub={`${dayText(lib, c.day)} · ${c.hours}`}><Loading /></Page>;
-  const reviews = kept.days?.filter(d => d.reviewed) ?? null, toReview = c.over && !c.cancelled && !reviews?.some(d => d.session === c.id);
+  const reviews = kept.days?.filter(d => d.reviewed) ?? null, toReview = (!!reviews || kept.failed) /* late: not offered before it is known */ && c.over && !c.cancelled && !reviews?.some(d => d.session === c.id);
   const total = c.students.length, minutes = Math.round((Date.parse(c.session.ends_at) - Date.parse(c.session.starts_at)) / 60_000);
   const start = async () => {
     if (lock.current) return; lock.current = true; setBusy(true);
@@ -48,12 +48,12 @@ export const ClassScreen: V6Screen = ({ params }) => {
   };
   const attendance = () => { if (!total) shell.go(data.manages ? 'addstudents' : 'attendance', data.manages ? { batch: c.batchId } : { session: c.id }); else if (c.cancelled || !attendanceOpen(c.session, data.now.toISOString(), data.timezone)) shell.toast(t(c.cancelled ? 'class.was-cancelled' : 'class.attendance-on-its-day')); else shell.go('attendance', { session: c.id }); };
   return <Page title={c.name} sub={`${dayText(lib, c.day)} · ${c.hours}`}>
-    <Remember days={kept.days} c={c} timeZone={data.timezone} />
+    <Remember kept={kept} c={c} timeZone={data.timezone} />
     <Card onPress={() => shell.go('plan', { session: c.id })}><Label>{t('class.plan')}</Label><Title>{lesson.plan?.title || t('common.your-plan')}</Title><Quiet>{t('class.minutes-minutes-ready', { minutes })}</Quiet></Card>
     {!!lesson.plan && <DraftNotice pack={lesson.pack} pull={8} />}
     <Card onPress={() => shell.go('prep', { session: c.id })}><Label>{t('class.prepare')}</Label><Title>{t('common.make-it-your-own')}</Title><Quiet>{t('class.add-your-own-plan-or-take-help')}</Quiet></Card>
     <Card onPress={attendance}><Label>{t('common.attendance')}</Label><Title>{total ? t('class.done-of-students-marked', { done: countMarked(marks.done ?? {}, c.students), students: total }) : t('class.no-students-yet')}</Title></Card>
-    {!!reviews && <Card onPress={() => shell.go('chist', { batch: c.batchId })}><Between><View style={{ flexShrink: 1 }}><Label>{t('chist.class-history')}</Label><Title>{!reviews.length ? t('class.no-reviews-yet') : reviews.length === 1 ? t('class.one-review') : t('class.count-reviews', { count: reviews.length })}</Title></View><T size={14}>›</T></Between></Card>}
+    {!!reviews && <Card onPress={() => shell.go('chist', { batch: c.batchId })}><Between><View style={{ flexShrink: 1 }}><Label>{t('chist.class-history')}</Label><Title>{!reviews.length ? t(data.manages ? 'class.no-reviews-yet' : 'class.none-from-you-yet') /* only the owner is given what a colleague kept */ : reviews.length === 1 ? t('class.one-review') : t('class.count-reviews', { count: reviews.length })}</Title></View><T size={14}>›</T></Between></Card>}
     {toReview && <Btn title={t('class.review-this-class')} onPress={() => shell.review({ class: { sessionId: c.id, batchId: c.batchId } })} style={{ marginTop: 11 }} />}
     {!c.cancelled && !c.over && <Btn kind="main" style={{ marginTop: 21 }} title={t(c.running ? 'class.back-to-the-class' : 'class.start-class')} disabled={busy} onPress={() => { if (c.running) shell.tab('today'); else void start(); }} />}
   </Page>;
