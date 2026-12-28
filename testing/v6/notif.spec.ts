@@ -20,7 +20,7 @@ test('a read that fails never says all caught up; trying again recovers', async 
   await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText('All caught up')).toHaveCount(0);
   await page.evaluate(() => { (window as any).__data.tables.visitor_requests = []; });
   await page.getByTestId('v6-error').getByRole('button').click(); await expect(page.getByText('All caught up', { exact: true })).toBeVisible();
-  await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  await button(page, 'Back to Home').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
 test('a later check that fails takes "All caught up" away', async ({ page }) => {
   await open(page); await expect(page.getByText('All caught up', { exact: true })).toBeVisible();

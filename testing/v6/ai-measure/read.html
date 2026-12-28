@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Read the notes aloud</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:40rem;margin:0 auto;padding:1rem;color:#222;background:#fff}button,input{font:inherit;padding:.6rem 1rem;border-radius:.6rem;border:1px solid #777;background:#fff;color:inherit}button.main{background:#17553f;color:#fff;border-color:#17553f}#text{font-size:1.5rem;min-height:7rem;border-left:4px solid #17553f;padding-left:1rem}.row{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}:focus-visible{outline:3px solid #d97706;outline-offset:2px}</style>
+<h1>Read the notes aloud</h1>
+<p>For adults. The notes and children are invented. This page sends nothing: each recording is saved on this computer. Later it is sent once to each AI service that is measured, and to nobody else.</p>
+<p><label>Your short name, letters only <input id="who" maxlength="12" autocomplete="off"></label></p>
+<p id="where" aria-live="polite"></p><p id="room"></p><div id="text"></div>
+<div class="row"><button id="rec" class="main">Record</button><button id="back">Back</button><button id="next">Next</button></div><p id="state" role="status"></p>
+<script type="module">
+const $ = id => document.getElementById(id), { notes } = await (await fetch('notes.json')).json(); let at = 0, recorder = null; const done = new Set();
+function show() { const n = notes[at]; $('where').textContent = `${at + 1} of ${notes.length}, ${n.id}${done.has(n.id) ? ', recorded' : ''}`; $('room').textContent = n.room === 'noisy' ? 'Noisy: let a fan, music or people talk in the background.' : 'Quiet room.'; $('text').textContent = n.text || 'Do not speak. Record the room for ten seconds.'; $('text').lang = n.language === 'hi' ? 'hi' : 'en'; }
+function save(blob, id) { const a = document.createElement('a'), kind = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm'; a.href = URL.createObjectURL(blob); a.download = `${id}_${$('who').value.replace(/[^a-z]/gi, '').toLowerCase() || 'reader'}.${kind}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); $('state').textContent = `Saved as ${a.download}`; }
+$('rec').onclick = async () => {
+  if (recorder) { recorder.stop(); return; }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { $('state').textContent = 'The microphone is not available. Allow it in the browser and try again.'; return; }
+  const id = notes[at].id, parts = []; recorder = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); recorder.ondataavailable = e => parts.push(e.data);
+  recorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); save(new Blob(parts, { type: recorder.mimeType }), id); recorder = null; done.add(id); $('rec').textContent = 'Record'; $('back').disabled = $('next').disabled = false; show(); };
+  recorder.start(); $('rec').textContent = 'Stop'; $('back').disabled = $('next').disabled = true; $('state').textContent = 'Recording';
+};
+$('back').onclick = () => { at = Math.max(0, at - 1); show(); }; $('next').onclick = () => { at = Math.min(notes.length - 1, at + 1); show(); }; show();
+</script>
+</html>

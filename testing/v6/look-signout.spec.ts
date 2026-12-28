@@ -7,7 +7,7 @@ const kept = (page: Page) => page.evaluate(() => Object.entries({ ...sessionStor
 test('signing out removes the coach’s name, gender and look from the device', async ({ page }) => {
   await signIn(page, { ...account('drawing', 'F'), name: 'Zebulon' }); await openPersonalise(page);
   await expect.poll(async () => (await kept(page)).length).toBeGreaterThan(0);
-  await page.getByRole('button', { name: 'Continue to Today', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue to Home', exact: true }).click();
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: /Settings/ }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();

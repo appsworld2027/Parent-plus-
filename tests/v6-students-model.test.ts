@@ -1,7 +1,7 @@
 // V6-R-24 to 27 and V6-ACT-37, 43 to 50: what the coach's taps and words become. Fictional names only.
 import { describe, expect, it } from 'vitest';
 import { createLibrary } from '../src/library';
-import { childrenOf, classFor, classesThisWeek, compose, emptyForm, fieldsOf, inClassToday, namesFrom, progressOf, repeated, tellApart, tidy, whichOf } from '../src/v6/students/model';
+import { childrenOf, classFor, classesThisWeek, compose, emptyForm, fieldsOf, inClassToday, namesFrom, offersOf, repeated, tellApart, tidy, whichOf } from '../src/v6/students/model';
 
 const t = createLibrary({ subject: 'drawing', subjectName: 'Drawing' }).text;
 const kid = (id: string, name: string) => ({ id, name, age_years: null, archived_at: null });
@@ -86,13 +86,13 @@ describe('QA-DEF-14004: children of one name', () => {
 });
 describe('the message', () => {
   it('is V6’s own, word for word', () => {
-    expect(compose({ ...emptyForm(), skills: ['Colour mixing'], conf: 'Steady', eff: 'Good', next: 'keep practising' }, idea, null, t)?.text)
-      .toBe('Today the group worked on shapes to characters. Skills we saw: colour mixing. Confidence: steady, effort: good. Next: keep practising. Try at home: Draw one circle and turn it into three things.');
-    expect(compose({ ...emptyForm('k1'), conf: 'Strong', milestone: 'Drew a character.' }, idea, 'Aarav', t)?.text).toBe('Aarav worked on shapes to characters. Confidence: strong. Milestone: Drew a character. Next: Practise shapes to characters. Try at home: Draw one circle and turn it into three things.');
+    expect(compose({ ...emptyForm(), skills: ['Colour mixing'], conf: 'Steady', eff: 'Good', topic: idea.topic, next: 'keep practising' }, idea, null, t)?.text)
+      .toBe('Today the group worked on shapes to characters. Skills we saw: colour mixing. Confidence: steady. Effort: good. Next: keep practising. Try at home: Draw one circle and turn it into three things.');
+    expect(compose({ ...emptyForm('k1'), conf: 'Strong', milestone: 'Drew a character.', topic: idea.topic, next: 'Practise shapes to characters' }, idea, 'Aarav', t)?.text).toBe('Aarav worked on shapes to characters. Confidence: strong. Milestone: Drew a character. Next: Practise shapes to characters. Try at home: Draw one circle and turn it into three things.');
   });
   it('says nothing the coach did not choose: no default skill, confidence or effort (V6-R-27)', () => {
     expect(compose(emptyForm(), { topic: '', home: '' }, null, t)).toBeNull();
-    expect(compose(emptyForm(), idea, null, t)!.text).not.toMatch(/Skills|Confidence|effort/);
+    expect(compose(emptyForm(), idea, null, t)!.text).toBe(`Try at home: ${idea.home}`);
     const text = compose({ ...emptyForm(), topic: 'Circles', home: '', next: '' }, idea, null, t)!.text;
     expect(text).toBe('Today the group worked on circles.');
   });
@@ -100,21 +100,23 @@ describe('the message', () => {
     expect(tidy('  aarav  tried hard ')).toBe('Aarav tried hard.'); expect(tidy('Well done!')).toBe('Well done!'); expect(tidy(' … ')).toBe('');
     expect(compose({ ...emptyForm(), mode: 'type', text: 'we drew cats', skills: ['Focus'] }, idea, null, t)?.text).toBe('We drew cats.'); expect(compose({ ...emptyForm(), mode: 'type', skills: ['Focus'] }, idea, null, t)).toBeNull();
   });
-  it('the next step follows the topic until the coach writes one', () => { expect(fieldsOf({ ...emptyForm(), topic: 'Lines' }, idea, t).next).toBe('Practise lines'); expect(fieldsOf({ ...emptyForm(), topic: 'Lines', next: '' }, idea, t).next).toBe(''); });
+  it('a topic and a next step nobody took stay out of the message, whatever else was chosen (V6.6-CHG-52)', () => {
+    for (const next of [undefined, 'Try a light and a dark shade']) for (const child of [null, 'Aarav']) expect(compose({ ...emptyForm(), skills: ['Colour mixing'] }, { ...idea, home: '', next }, child, t)!.text).toBe('Skills we saw: colour mixing.');
+    expect(fieldsOf(emptyForm(), idea)).toMatchObject({ topic: '', next: '' }); expect(offersOf(emptyForm(), idea, t)).toEqual({ topic: 'Shapes to characters', next: 'Practise shapes to characters' });
+  });
+  it('taken as offered, they go out and are known as the app’s own words; changed, they are the coach’s (QA-DEF-15020)', () => {
+    const offered = { topic: 'Vegetables', home: '', next: 'Say it in Hindi to a friend' }, took = compose({ ...emptyForm(), next: offered.next }, offered, null, t)!; expect(took).toMatchObject({ text: 'Next: Say it in Hindi to a friend.', own: ['Next: Say it in Hindi to a friend.'] });
+    expect(compose({ ...emptyForm(), next: 'Say it in Hindi to Zubin' }, offered, null, t)!.own).toEqual([]);
+  });
+  it('taking the grey topic leaves the course’s own next step in its place (P358, M1)', () => expect(offersOf({ ...emptyForm(), topic: 'Vegetables' }, { topic: 'Vegetables', home: '', next: 'Say it in Hindi to a friend' }, t).next).toBe('Say it in Hindi to a friend'));
+  it('the next step that is offered follows the topic the coach wrote', () => { expect(offersOf({ ...emptyForm(), topic: 'Lines' }, idea, t).next).toBe('Practise lines'); expect(fieldsOf({ ...emptyForm(), topic: 'Lines' }, idea).next).toBe(''); });
 });
 describe('an unclear name is asked, not guessed', () => {
   it('offers the children who share it, or everyone', () => {
     const kids = roster.students.slice(0, 3); expect(whichOf('Mira did really well', kids)).toMatchObject({ name: 'Mira', kids: [{ id: 'k2' }, { id: 'k3' }] }); expect(whichOf('Someone was brave', kids)).toMatchObject({ name: null, kids });
   });
 });
-describe('progress and the week', () => {
-  it('counts skills seen once, only those of the subject; the newest milestone leads', () => {
-    const facts = [{ skills: ['Focus', 'Juggling'], milestone: 'First', at: '2026-01-01' }, { skills: ['focus', 'Confidence'], milestone: '', at: '2026-02-01' }];
-    expect(progressOf(facts, ['Focus', 'Confidence', 'Fine motor'])).toEqual({ done: 2, total: 3, headline: 'First' }); expect(progressOf([], ['Focus'])).toEqual({ done: 0, total: 1, headline: null });
-  });
-  it('a skill of the course that is not one of its main areas counts too, so nothing noted is lost', () => {
-    expect(progressOf([{ skills: ['Use of shapes', 'Juggling', 'Focus'], milestone: '', at: '2026-01-01' }], ['Focus', 'Line control'], ['focus', 'line control', 'use of shapes'])).toEqual({ done: 2, total: 3, headline: 'Use of shapes' });
-  });
+describe('the week', () => {
   it('QA-DEF-14204: feedback on one class sent in the evening and after midnight is one class; the next class is another; a cancelled one is none', () => {
     const c = (id: string, starts_at: string, status: 'scheduled' | 'cancelled' = 'scheduled') => ({ id, batch_id: 'b1', starts_at, status }), sent = (...at: string[]) => at.map(recorded_at => ({ batch_id: 'b1', recorded_at }));
     const plan = [c('mon', '2026-12-21T10:30:00Z'), c('tue', '2026-12-22T03:30:00Z', 'cancelled'), c('wed', '2026-12-23T10:30:00Z')], count = (at: string[], sessions = plan) => classesThisWeek(sent(...at), new Date('2026-12-23T12:00:00Z'), 'Asia/Kolkata', sessions);

@@ -1,0 +1,48 @@
+// @vitest-environment happy-dom
+// QA-DEF-15164: a coach signs out in one tab. Another tab that shows the same sign-in leaves too, so that no video stays in memory and no camera goes on; a tab with a sign-in of its own goes on. Fictional data only.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+const fake = vi.hoisted(() => {
+  const session = { user: { id: 'ana', email_confirmed_at: '2026-12-01T00:00:00Z' }, access_token: 't' };
+  const chain: any = { select: () => chain, eq: () => chain, abortSignal: () => chain, maybeSingle: async () => ({ data: null, error: null }), limit: () => chain, order: () => chain, then: (f: any) => Promise.resolve({ data: [], error: null }).then(f) };
+  const state = { cb: null as null | ((e: string, s: unknown) => void), answer: { data: { session: session as unknown }, error: null as unknown } };
+  const auth = { onAuthStateChange: (cb: (e: string, s: unknown) => void) => { state.cb = cb; return { data: { subscription: { unsubscribe: () => {} } } }; }, getSession: async () => state.answer, getUser: async () => ({ data: { user: session.user }, error: null }), signOut: vi.fn(async () => { state.cb?.('SIGNED_OUT', null); return { error: null }; }), startAutoRefresh: () => {}, stopAutoRefresh: () => {} };
+  return { session, state, auth, arrive: vi.fn(), emptied: null as null | Promise<unknown>, reopen: vi.fn(), client: { auth, from: () => chain, rpc: async () => ({ data: null, error: null }) } };
+});
+vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
+vi.mock('../../src/auth/client', () => ({ supabase: fake.client, authRedirect: () => 'https://example.test/' }));
+vi.mock('../../src/auth/membership', () => ({ loadStaffAcademy: async () => null }));
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
+vi.mock('../../src/v6/outbox/signOut', () => ({ removeNames: async () => fake.emptied, removeUnsentWork: async () => [], hasUnsentWork: async () => false }));
+vi.mock('../../src/v6/week/kept', () => ({ forgetKeptWeek: async () => undefined }));
+vi.mock('../../src/v6/record/store/here', () => ({ onThisPhone: { sweep: async () => null, arrive: fake.arrive } }));
+vi.mock('../../src/auth/linkKey', async real => ({ ...(await real() as object), setPasswordWithKey: async () => undefined, endSessionsWithKey: async () => true }));
+vi.mock('../../src/auth/reopen', () => ({ reopen: fake.reopen }));
+import { AuthProvider, useAuth } from '../../src/auth/AuthProvider';
+import { FeedbackProvider } from '../../src/ui/ActionFeedback';
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+class Channel { static all = new Set<Channel>(); static sent: unknown[] = []; onmessage: ((e: { data: unknown }) => void) | null = null; constructor(readonly name: string) { Channel.all.add(this); } postMessage(data: unknown) { Channel.sent.push(data); } close() { Channel.all.delete(this); } }
+let host: HTMLDivElement, root: Root; let auth: ReturnType<typeof useAuth>; const Who = () => { auth = useAuth(); return <p>{auth.session?.user.id ?? 'nobody'}</p>; }, text = () => host.textContent, stored = (session: unknown, error: unknown = null) => { fake.state.answer = { data: { session }, error }; };
+const flush = async () => { for (let i = 0; i < 20; i++) await act(async () => { await Promise.resolve(); }); }, told = async () => { await act(async () => { Channel.all.forEach(c => c.onmessage?.({ data: 'left' })); }); await flush(); };
+beforeEach(async () => { vi.stubGlobal('BroadcastChannel', Channel); Channel.all.clear(); Channel.sent = []; vi.clearAllMocks(); stored(fake.session); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); await act(async () => { root.render(<FeedbackProvider><AuthProvider><Who /></AuthProvider></FeedbackProvider>); }); await flush(); expect(text()).toContain('ana'); });
+afterEach(() => { act(() => root.unmount()); host.remove(); expect(Channel.all.size).toBe(0); vi.unstubAllGlobals(); });
+
+it('signed out elsewhere and no sign-in is left: this tab signs out too', async () => { stored(null); await told(); expect(fake.auth.signOut).toHaveBeenCalledWith({ scope: 'local' }); expect(text()).toContain('nobody'); });
+it('this tab has its own sign-in of the same coach: it goes on, and may keep sounds again', async () => { await told(); expect(fake.auth.signOut).not.toHaveBeenCalled(); expect(text()).toContain('ana'); expect(fake.arrive).toHaveBeenCalledWith('ana'); });
+it('another coach has signed in meanwhile: this tab lets go at once and opens again, and their sign-in is not touched', async () => { stored({ ...fake.session, user: { ...fake.session.user, id: 'ben' } }); await told(); expect(text()).toContain('nobody'); await new Promise(r => setTimeout(r, 5)); expect(fake.reopen).toHaveBeenCalledTimes(1); expect(fake.auth.signOut).not.toHaveBeenCalled(); });
+it('QA-DEF-15034: a reset link is open here and a new password is due: whoever signs in or out elsewhere, this page stays with its link, told or come back to', async () => {
+  await act(async () => { fake.state.cb!('PASSWORD_RECOVERY', fake.session); }); await flush();
+  for (const now of [{ ...fake.session, user: { ...fake.session.user, id: 'ben' } }, null]) { stored(now); await told(); await act(async () => { document.dispatchEvent(new Event('visibilitychange')); }); await flush(); await new Promise(r => setTimeout(r, 5)); expect(text()).toContain('ana'); expect(fake.reopen).not.toHaveBeenCalled(); expect(fake.auth.signOut).not.toHaveBeenCalled(); }
+});
+for (const [how, end] of [['saved', () => auth.saveNewPassword('fictional-1')], ['cancelled', () => auth.logout({ keepDrafts: true })]] as const) it(`QA-DEF-15034: the link's password is ${how} while somebody else is signed in: their page stands there, and neither a message nor coming back opens it again`, async () => {
+  const ben = { ...fake.session, user: { ...fake.session.user, id: 'ben' } }; await act(async () => { fake.state.cb!('PASSWORD_RECOVERY', fake.session); }); await flush(); stored(ben); await act(async () => { await end(); }); if (how === 'saved') await act(async () => { auth.finishRecovery(); }); await flush(); expect(text()).toContain('ben');
+  await told(); await act(async () => { document.dispatchEvent(new Event('visibilitychange')); }); await flush(); await new Promise(r => setTimeout(r, 5)); expect(text()).toContain('ben'); expect(fake.reopen).not.toHaveBeenCalled(); expect(fake.auth.signOut).not.toHaveBeenCalled(); expect(fake.arrive).toHaveBeenLastCalledWith('ben');
+  stored(null); await told(); expect(fake.auth.signOut).toHaveBeenCalledTimes(1); // the rule of before holds for them
+});
+it('the sign-in cannot be read, for example without a connection: nothing changes', async () => { stored(null, { name: 'AuthRetryableFetchError' }); await told(); expect(fake.auth.signOut).not.toHaveBeenCalled(); expect(text()).toContain('ana'); });
+it('coming back to a tab that heard nothing finds it out', async () => { stored(null); await act(async () => { document.dispatchEvent(new Event('visibilitychange')); }); await flush(); expect(text()).toContain('nobody'); });
+it('however the session ends here, the other tabs are told at once, and again when the phone is emptied: a tab that goes on then counts as come after that; nothing about the coach is in it', async () => {
+  let done = () => {}; fake.emptied = new Promise<void>(ok => { done = ok; }); await act(async () => { fake.state.cb!('SIGNED_OUT', null); }); await flush(); expect(Channel.sent).toEqual(['left']); done(); await flush(); expect(Channel.sent).toEqual(['left', 'left']); fake.emptied = null;
+});
+it('a phone that could not be emptied: they are told again all the same', async () => { fake.emptied = Promise.reject(new Error('busy')); fake.emptied.catch(() => undefined); await act(async () => { fake.state.cb!('SIGNED_OUT', null); }); await flush(); expect(Channel.sent).toEqual(['left', 'left']); fake.emptied = null; });

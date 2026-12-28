@@ -77,8 +77,8 @@ test('every width and height: the preview scrolls inside itself to its last line
     expect(await panel.evaluate(p => { const box = p.closest('[class]')!.parentElement!.parentElement!; box.scrollTop = 9999; const end = box.getBoundingClientRect().bottom + 1, last = [...p.querySelectorAll('*')].filter(e => !e.children.length && e.textContent).map(e => e.getBoundingClientRect().bottom); return Math.max(...last) <= end; }), `the last line at ${width}`).toBe(true);
   }
 });
-test('Skip to Today always works', async ({ page }) => {
-  await toReady(page); await button(page, 'Skip to Today').click(); await expect(page.getByTestId('v6-profprev')).toHaveCount(0);
+test('Skip to Home always works', async ({ page }) => {
+  await toReady(page); await button(page, 'Skip to Home').click(); await expect(page.getByTestId('v6-profprev')).toHaveCount(0);
 });
 test('journey: from Create account to the snapshot', async ({ page }) => {
   await backend(page, { academy: false }); await fixtures(page, SUBJECTS[0], { fresh: true });

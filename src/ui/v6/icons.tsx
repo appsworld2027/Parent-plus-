@@ -2,8 +2,10 @@
 import React from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-export type IconName = 'week' | 'mic' | 'bulb' | 'spark' | 'growth' | 'addStudent' | 'group';
+export type IconName = 'week' | 'mic' | 'bulb' | 'spark' | 'growth' | 'addStudent' | 'group' | 'camera' | 'microphone';
 const DRAW: Record<IconName, React.ReactNode> = {
+  camera: <><Path d="M3 8a2 2 0 0 1 2-2h2.500l1.500-2h6l1.500 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><Circle cx={12} cy={12.5} r={3.5} /></>,
+  microphone: <><Rect x={9} y={2.5} width={6} height={12} rx={3} /><Path d="M5 11a7 7 0 0 0 14 0M12 18v3.500" /></>,
   week: <><Rect x={3} y={5} width={18} height={16} rx={3} /><Path d="M3 10h18M8 3v4M16 3v4" /></>,
   mic: <><Rect x={9} y={2} width={6} height={12} rx={3} /><Path d="M5 11a7 7 0 0 0 14 0M12 18v4" /></>,
   bulb: <Path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.7.700 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z" />,

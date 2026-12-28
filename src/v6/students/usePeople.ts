@@ -11,7 +11,8 @@ const NONE: People = { roster: { students: [], contacts: [], batches: [], enrolm
 let last: { userId: string; lists: Map<string, People> } = { userId: '', lists: new Map() };
 seen.onForget(() => { last = { userId: '', lists: new Map() }; });
 onAnswer(careful => { last.lists.forEach((p, k) => last.lists.set(k, careful(p))); });
-export function usePeople(withSessions = false) {
+/** `orList`: when it cannot be read, the list another screen read a moment ago does, without its timetable (QA-DEF-14006). */
+export function usePeople(withSessions = false, orList = false) {
   const auth = useAuth(), academy = auth.academy?.id ?? null, userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata';
   if (last.userId !== userId) last = { userId, lists: new Map() };
   const key = `${academy} ${withSessions}`, added = useKept('students'), returned = useReturned();
@@ -22,6 +23,6 @@ export function usePeople(withSessions = false) {
     loadPeople(academy, timezone, withSessions).then(people => { lists.set(key, people); if (live) { seen.got('people'); setRead({ key, people }); } }).catch(() => { if (!live) return; const before = lists.get(key); if (before) { seen.missed('people'); setRead({ key, people: before }); } setFailed(true); });
     return () => { live = false; };
   }, [academy, key, withSessions, timezone, again, added, returned]);
-  const people = read?.key === key ? read.people : last.lists.get(key) ?? null;
-  return { academy, userId, timezone, role: auth.academy, people, failed: failed && !people, reload: useCallback(() => setAgain(n => n + 1), []) };
+  const people = read?.key === key ? read.people : last.lists.get(key) ?? (failed && orList ? last.lists.get(`${academy} ${!withSessions}`) : null) ?? null;
+  return { academy, userId, timezone, role: auth.academy, people, failed: failed && !people, /** The last read failed, also where an earlier list is shown. */ missed: failed, reload: useCallback(() => setAgain(n => n + 1), []) };
 }
