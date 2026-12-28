@@ -113,7 +113,7 @@ describe('what is saved', () => {
   it('long words are cut between sentences into lines the database takes; nothing is lost', () => {
     const words = Array.from({ length: 60 }, (_, i) => `Sentence number ${i} about the class.`).join(' '), r = request(values({ none: true, words }), taken('text')); expect(r.lines.length).toBeGreaterThan(3); expect(r.lines.every(l => [...l.body].length <= 500 && [...(l.quote ?? '')].length <= 500)).toBe(true); expect(r.lines.map(l => l.quote).join(' ')).toBe(words); expect(r.capture.words).toBe(words);
   });
-  it('a sentence with a safety word is marked, for the coach only', () => { const r = request(values({ none: true, words: 'He was crying at the end' }), taken('text')); expect(r.lines[0].safety).toBe('distress'); });
+  it('a sentence with a safety word is marked, for the coach only', () => { const r = request(values({ none: true, words: 'He was crying at the end' }), taken('text')); expect(r.lines[0].safety).toBe('distress'); const kick = (words: string) => request(values({ none: true, words }), taken('text')).lines[0].safety; expect(kick('We kicked the ball into the goal')).toBeNull(); expect(kick('Rohan kicked the ball at him')).toBe('harm'); });
   it('a kept sound is only a mark; seconds are whole; a lost video is a note', () => {
     expect(request(values({ purpose: 'keep', agreed: true }), taken('audio', { seconds: 12.7 })).capture).toMatchObject({ has_sound: true, seconds: 12 }); expect(request(values({ words: 'x', who: ['k1'], purpose: 'student' }), taken('video', { blob: null, uri: null, sound: null, lost: true })).capture).toMatchObject({ mode: 'text', has_sound: false, seconds: null });
   });
