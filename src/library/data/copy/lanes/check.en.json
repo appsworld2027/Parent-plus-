@@ -158,6 +158,7 @@
  "recs.original-kept": "original kept",
  "recs.waits": "waits on this phone",
  "recs.not-saved": "not saved",
+ "recs.only-waiting": "Only what waits on this phone. The rest could not be loaded.",
  "recs.empty": "Nothing recorded yet",
  "recs.empty-message": "Tap Record in the bar below. Audio, video, a photo, a file or a few words.",
  "recs.empty-action": "Record something",
@@ -198,6 +199,7 @@
  "rec1.refused-child": "It was not saved: a child you chose was not in this class. Your words are still here.",
  "rec1.refused-other": "It was not saved. Your words are still here.",
  "rec1.waits": "Waits on this phone until you are online",
+ "rec1.without-child": "Keep it without a child",
  "rec1.again": "Try again",
  "rec1.open": "See the recording"
 }

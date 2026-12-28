@@ -64,6 +64,18 @@ describe('a child whose parent has not agreed', () => {
     const p = await show(taken('photo'), { agreement: id => (id === 'k2' ? 'no' : 'yes'), start: { purpose: 'student', words: 'Drew alone' } }); await tap('Diya'); expect(document.querySelector('[role=alert]')!.textContent).toContain('Diya’s parent hasn’t agreed to photos or videos'); expect(off('Discard it, or keep only your words')).toBe(true);
     await tap('Keep only my words'); expect(p.onForget).toHaveBeenCalledTimes(1); expect(document.querySelector('[data-testid=v6-film]')).toBeNull(); expect(said()).not.toContain('hasn’t agreed'); await tap('Save'); const [d] = p.calls()[0]; expect(d.capture).toMatchObject({ mode: 'text', students: ['k2'], words: 'Drew alone', has_sound: false });
   });
+  it('the server says no at Save: that child counts as not agreed, and what the message advises can be done', async () => {
+    const save = vi.fn<CheckViewProps['save']>().mockResolvedValueOnce({ problem: 'check.not-saved-agreement', who: 'k1' } as never).mockResolvedValue({ how: 'saved', state: 'waiting' }), p = await show(taken('photo'), { save, start: { who: ['k1'], words: 'Mine' } }); await tap('Save');
+    expect(document.querySelector('[role=alert]')!.textContent).toContain('Aarav’s parent hasn’t agreed to photos or videos'); expect(off('Discard it, or keep only your words')).toBe(true); await tap('Keep only my words'); await tap('Save'); expect(p.calls()[1][0].capture).toMatchObject({ mode: 'text', words: 'Mine', students: ['k1'] });
+  });
+  it('the server does not name the child: none of those chosen is taken for a yes', async () => { await show(taken('photo'), { save: vi.fn(async () => ({ problem: 'check.not-saved-agreement' as const })), start: { who: ['k1', 'k2'], words: 'x' } }); await tap('Save'); expect(said()).toContain('can’t check right now'); expect(has('Keep only my words')).toBe(true); });
+  it('"Keep only my words" leaves out what AI wrote about the picture: words, title and points', async () => {
+    let no = false; const p = await show(taken('video'), { agreement: () => (no ? 'no' : 'yes'), start: { who: ['k1'], words: 'Mine', agreed: true } }); await end(); await tap('✨ Fill in the notes'); expect(field('What happened?').value).toContain('The easel is set up'); no = true; await tap('Diya'); await tap('Keep only my words');
+    expect(field('What happened?').value).toBe('Mine'); expect(said()).not.toContain('Three shapes were joined'); await tap('Save'); const [d] = p.calls()[0]; expect(d.capture).toMatchObject({ mode: 'text', words: 'Mine', points: [], with_ai: false }); expect(d.capture.title).not.toBe('A drawing moment'); expect(JSON.stringify(d)).not.toMatch(/easel|ai_saw/);
+  });
+  it('a student without a class: Saved says In Recordings, for nothing goes to the child’s page', async () => {
+    await show(taken('text'), { around: { ...AROUND, class: null }, start: { purpose: 'student', who: ['k1'], words: 'x' } }); await tap('Save'); expect(said()).not.toContain('Aarav’s page'); expect(said()).toContain('In Recordings');
+  });
   it('an answer that could not be read is not taken for a yes, and does not say no for the parent', async () => { await show(taken('video'), { agreement: () => 'unknown', start: { who: ['k1'], words: 'x' } }); expect(said()).toContain('can’t check right now'); expect(off('Discard it, or keep only your words')).toBe(true); expect(has('✨ Fill in the notes')).toBe(false); });
 });
 describe('a video', () => {
