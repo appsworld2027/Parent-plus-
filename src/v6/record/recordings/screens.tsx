@@ -1,0 +1,56 @@
+// Routes `recs` and `rec1` (V6-SCR-58, 59): the coach's own recordings, and one of them. V6-ACT-101 to 105.
+import React, { useCallback, useEffect, useState } from 'react';
+import { useAuth } from '../../../auth/AuthProvider';
+import { useOnline } from '../../../ui/useOnline';
+import { useLook } from '../../../ui/v6/look';
+import { v6Date } from '../../../ui/v6/dates';
+import { EmptyCard, ErrorCard, Loading } from '../../../ui/v6/states';
+import { memoryChanged } from '../../memory';
+import { dropCapture, queuedCaptures, resendCapture, useKept } from '../../outbox';
+import { onlyWords, type CaptureData } from '../../outbox/capture';
+import { Page } from '../../shell/Frame';
+import { useShell } from '../../shell/context';
+import type { Params } from '../../shell/nav';
+import { lostConnection } from '../../shell/seenStore';
+import { seen, useReturned } from '../../shell/seen';
+import { newId } from '../../students/newId';
+import { download } from '../check/download';
+import { sounds } from '../check/sounds';
+import { recordingsChanged, useRecordingsChanged } from './changed';
+import { listOf, type Recording } from './model';
+import { deleteRecording, loadRecordings, soundRemoved } from './service';
+import { ListView, OneView } from './views';
+
+type Queued = CaptureData & { state: 'waiting' | 'refused' };
+function useRecordings() {
+  const auth = useAuth(), academy = auth.academy?.id ?? '', owner = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata', key = `${owner} ${academy}`, changed = useRecordingsChanged(), kept = useKept('capture'), returned = useReturned(), [turn, setTurn] = useState(0);
+  const [read, setRead] = useState<{ key: string; list: Recording[]; queued: Queued[] } | null>(null), [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!academy || !owner) return; let live = true;
+    // What waits on this phone can be shown without the server, but never as if it were everything.
+    void Promise.all([seen.read(`recordings ${key}`, () => loadRecordings(academy)), queuedCaptures(owner, academy)]).then(([rows, queued]) => { if (live) { setRead({ key, list: listOf(rows, queued), queued }); setFailed(false); } }, () => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [academy, owner, key, changed, kept, returned, turn]);
+  const mine = read?.key === key ? read : null; return { list: mine?.list ?? null, queued: mine?.queued ?? [], failed: failed && !mine, again: useCallback(() => setTurn(n => n + 1), []), timezone, owner, academy };
+}
+export function Recordings() {
+  const { t } = useLook(), shell = useShell(), { list, failed, again, timezone } = useRecordings();
+  return <Page title={t('recs.recordings')} sub={t('recs.only-you')}>{failed ? <ErrorCard onRetry={again} /> : !list ? <Loading /> : <ListView list={list} timezone={timezone} onOpen={id => shell.go('rec1', { id })} onRecord={() => shell.record()} />}</Page>;
+}
+export function OneRecording({ params }: { params: Params }) {
+  const { t } = useLook(), shell = useShell(), online = useOnline(), { list, queued, failed, again, timezone, owner } = useRecordings(), r = list?.find(x => x.id === params.id) ?? null, id = r?.id ?? '', hasSound = !!r?.hasSound;
+  const [sound, setSound] = useState<Blob | null>(null), [busy, setBusy] = useState(false);
+  useEffect(() => { setSound(null); if (!id || !hasSound) return; let live = true; void sounds.soundOf(id).catch(() => null).then(s => { if (live) setSound(s); }); return () => { live = false; }; }, [id, hasSound]);
+  if (failed) return <Page title={t('rec1.recording')}><ErrorCard onRetry={again} /></Page>; if (!list) return <Page title={t('rec1.recording')}><Loading /></Page>;
+  if (!r) return <Page title={t('rec1.recording')}><EmptyCard icon="🎙" title={t('rec1.gone')} message={t('recs.empty-message')} /></Page>;
+  const data = queued.find(q => q.capture.id === r.id) ?? null;
+  /** One change at a time. What failed changed nothing, and it says so. */
+  const change = async (work: () => Promise<unknown>, then: () => void) => {
+    if (busy) return; setBusy(true);
+    try { await work(); recordingsChanged(); memoryChanged(); then(); } catch (e) { shell.toast(t(!online || lostConnection(e) ? 'rec1.offline' : (e as { hint?: string }).hint === 'shared' ? 'rec1.take-back-first' : 'rec1.not-done')); } finally { setBusy(false); }
+  };
+  const remove = async () => { if (r.state === 'saved') await deleteRecording(r.id); else { await dropCapture(owner, r.id); if (online) await deleteRecording(r.id).catch(() => undefined); /* it may have arrived without us hearing */ } await sounds.removeSound(r.id); };
+  return <Page title={r.title} sub={v6Date(r.at, { timeZone: timezone, year: false })}><OneView r={r} sound={sound} timezone={timezone} busy={busy} onDownload={() => { if (sound && r.mode !== 'video') download(sound, r.title); }}
+    onRemoveSound={() => { void change(async () => { await soundRemoved(r.id); await sounds.removeSound(r.id); }, () => shell.toast(t('rec1.removed'))); }} onDelete={() => { void change(remove, () => { shell.toast(t('rec1.deleted')); shell.back(); }); }}
+    onOnlyWords={() => { if (data) void change(async () => { await resendCapture(owner, r.id, onlyWords(data, newId())); await sounds.removeSound(r.id); }, shell.back); }} onAgain={() => { if (data) void change(() => resendCapture(owner, r.id, data), () => shell.toast(t('saved.title'))); }} /></Page>;
+}
