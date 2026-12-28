@@ -1,0 +1,3 @@
+# Q363h: every place that takes sound or a picture, and the rows nobody had run, on 20822620b (P363, 28 Dec 2026)
+- `testing/v6/p351/leaves.screen.ts` (15 ways, 43 checks PASS, 2 rows FAIL: 15048, 15049) and `missed.screen.ts` (10 tests, 41 checks, all PASS) on the real local services (testing/v6/w7/stack), stand-in microphone, camera, AI and speech.
+- A wrong expectation of my own checks was put right after reading the prototype and the specification: 42-14 (Record starts at once when Audio is the chosen start), V6-R-80 (one tap opens the class with source and words), 42-11 (the sentence belongs to photo and video).
