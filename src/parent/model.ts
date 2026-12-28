@@ -1,5 +1,6 @@
 import type { ParentRequest } from './identity';
 import { localParts } from '../classes/model';
+import type { SharedPictureCard } from '../contracts/classReview';
 export const parentVersion='0.4.0';
 export const parentColors = { sun:'#FFD23F',rose:'#FF5D8F',sky:'#3ABEFF',mint:'#2EE6A6',grape:'#A27BFF',tang:'#FF8A3D' };
 export type Family = { id:string;owner_id:string;parent_name:string;name:string;timezone:string };
@@ -8,9 +9,9 @@ export type Moment = { id:string;family_id:string;child_id:string;note:string;mi
 export type Todo = { id:string;family_id:string;child_id:string;title:string;done:boolean };
 export type FamilyEvent = { id:string;family_id:string;child_id:string;title:string;starts_at:string;ends_at:string;location:string };
 export type CoachLink = { id:string;academy_id:string;student_id:string;child_id:string;active:boolean;academy_name:string;student_name:string };
-export type ParentPermission = { link_id:string;allow_photos:boolean;allow_videos:boolean;allow_parent_sharing:boolean;source:string;recorded_at:string };
-export type ParentFeedback = { id:string;child_id:string;reviewed_at:string;snapshot:{schema_version:number;note:string;academy_name:string;student_name:string;recorded_at:string;session_id:string|null;media_ids:string[]} };
-export type ParentData = { identityReady:boolean;connectionRequests:ParentRequest[]; children:Child[];moments:Moment[];todos:Todo[];events:FamilyEvent[];links:CoachLink[];permissions:ParentPermission[];feedback:ParentFeedback[];feedbackFailed?:boolean };
+export type ParentPermission = { /** Only from a server that asks about AI notes (V6.6). */ allow_ai_notes?:boolean;link_id:string;allow_photos:boolean;allow_videos:boolean;allow_parent_sharing:boolean;source:string;recorded_at:string };
+export type ParentFeedback = { id:string;child_id:string;reviewed_at:string;snapshot:{schema_version:number;note:string;academy_name:string;student_name:string;recorded_at:string;session_id:string|null;media_ids:string[];/** A picture the coach shared: the caption is `note`, the picture the one id in `media_ids`. */ moment?:SharedPictureCard} };
+export type ParentData = { identityReady:boolean;connectionRequests:ParentRequest[]; children:Child[];moments:Moment[];todos:Todo[];events:FamilyEvent[];links:CoachLink[];permissions:ParentPermission[];/** The server asks about AI notes too. */ aiChoice?:boolean;feedback:ParentFeedback[];feedbackFailed?:boolean };
 // Reviewed feedback for one child only, newest first. No child selected means nothing is shown.
 export function feedbackForChild(feedback:ParentFeedback[],childId:string|undefined):ParentFeedback[] { return childId?feedback.filter(row=>row.child_id===childId).sort((a,b)=>b.reviewed_at.localeCompare(a.reviewed_at)):[]; }
 export function parentToday(timezone:string) { return localParts(new Date().toISOString(),timezone).date; }

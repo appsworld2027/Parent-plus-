@@ -90,14 +90,15 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
   await expect(page.getByText('Your account is connected', { exact: false })).toHaveCount(0);
 }
 export const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true });
-export const tab = async (page: Page, name: 'Students' | 'Feedback') => { await page.getByTestId('v6-bottombar').getByRole('button', { name }).click(); await expect(page.getByTestId(`v6-${name.toLowerCase()}`)).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
+export const tab = async (page: Page, name: 'Home' | 'Students' | 'Feedback') => { await page.getByTestId('v6-bottombar').getByRole('button', { name }).click(); await expect(page.getByTestId(name === 'Home' ? 'v6-today' : `v6-${name.toLowerCase()}`)).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
 export const sent = (page: Page, name?: string): Promise<[string, any][]> => page.evaluate(n => (window as any).__sent.filter((x: [string, unknown]) => !n || x[0] === n), name);
 
 /** The prototype on `route` with its class, six children and course; only its sample date and review tags change. */
-export async function v6On(browser: Browser, who: Who, route: string, state = '') {
+export async function v6On(browser: Browser, who: Who, route: string, state = '', /** Fields the coach took or wrote. */ took: ('fbtopic' | 'fbnext')[] = []) {
   const lists = route === 'students' || route === 'feedback'; // the app lists children by name; V6's sample list is not in any order
   const v6 = await prototype(browser, route, { ms: 3600, state: `S.exp='${who.proto}';S.f.b=S.f.s=S.f.c=true;S.sessions=parseWeek(E().sample);S.kids=E().kids.slice()${lists ? '.sort()' : ''};${route === 'feedback' || route === 'review' ? `EXP[S.exp].chips=${JSON.stringify(who.skills)};` : ''}${state}` }); // V6's skills are samples too: the app offers those of the class's own course and lesson
   if (route === 'student') await v6.evaluate(of => { for (const p of document.querySelectorAll('#p1 p')) if (p.textContent === '3 of 5 skills growing') p.textContent = `3 of ${of} skills growing`; document.querySelector<HTMLElement>('#p1 .bar i')!.style.width = `${300 / of}%`; }, who.areas);
+  if (route === 'feedback') await v6.evaluate((took: string[]) => { for (const id of ['fbtopic', 'fbnext']) { const f = document.querySelector<HTMLInputElement>(`#p1 #${id}`); if (f && !took.includes(id)) { f.placeholder = f.value; f.value = ''; } } }, took); // V6.6-CHG-52 (corrected by P340): a topic and a next step nobody took are offered in grey, as V6 offers a milestone
   await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb,#p1 .cf').forEach(e => e.remove());
     for (const b of document.querySelectorAll('#p1 button')) if (b.textContent === 'Mira S' && b.nextElementSibling?.textContent === 'Mira K') { b.nextElementSibling.textContent = 'Mira S'; b.textContent = 'Mira K'; } // "Which Mira?" by name too
     document.querySelectorAll('#p1 label + input').forEach(e => e.setAttribute('aria-label', e.previousElementSibling!.textContent!)); // V6's four fields have a label beside them, not tied to them

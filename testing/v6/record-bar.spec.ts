@@ -1,0 +1,36 @@
+// V6.6-CHG-32, V6-R-75 and line 14 of section 12: Record in the middle of the bar on every screen that has the bar; the bar and the main button never cover each other, also at 200 percent text;
+// the keyboard and a screen reader reach it; reduced motion stops the ring; the first page of Record anything opens over the screen and closes with Back, Escape and the cross.
+import { expect, test, type Page } from '@playwright/test';
+import { SUBJECTS, button, openToday } from './w6-support';
+
+const NAME = 'Record anything: audio, video, photo, file or words', record = (page: Page) => page.getByTestId('v6-record'), sheet = (page: Page) => page.getByTestId('v6-record-sheet');
+const box = async (l: ReturnType<Page['getByTestId']>) => (await l.boundingBox())!;
+type Box = { x: number; y: number; width: number; height: number };
+const cross = (a: Box, b: Box) => Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 0.5;
+const twice = (page: Page) => page.evaluate(() => { const all = [...document.querySelectorAll<HTMLElement>('body *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim())).map(e => { const s = getComputedStyle(e); return [e, parseFloat(s.fontSize), parseFloat(s.lineHeight)] as const; });
+  for (const [e, f, l] of all) { e.style.setProperty('font-size', `${f * 2}px`, 'important'); if (l) e.style.setProperty('line-height', `${l * 2}px`, 'important'); } });
+
+for (const width of [320, 360, 390, 430]) for (const big of [false, true]) test(`${width} wide${big ? ', 200 percent text' : ''}: Record is in the middle and covers no tab and no main button`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await openToday(page, SUBJECTS[0]);
+  for (const to of ['today', 'classes', 'students', 'feedback'] as const) {
+    if (to !== 'today') await page.getByTestId('v6-bottombar').getByRole('button', { name: new RegExp(`^${to}$`, 'i') }).click(); await expect(page.getByTestId(`v6-${to}`)).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0);
+    if (big) { await twice(page); await page.waitForTimeout(300); }
+    const mine = await box(record(page)), bar = await box(page.getByTestId('v6-bottombar')); if (!big) expect(Math.abs(mine.x + mine.width / 2 - width / 2)).toBeLessThan(1.5); expect(mine.y + mine.height).toBeLessThanOrEqual(bar.y + bar.height);
+    for (const t of await page.getByTestId('v6-bottombar').getByRole('button').all()) if (await t.getAttribute('data-testid') !== 'v6-record') expect(cross(mine, (await t.boundingBox())!), `${to}: ${await t.innerText()}`).toBe(false);
+    const dock = page.getByTestId('v6-dock').getByRole('button'); for (const b of await dock.all()) expect(cross(mine, (await b.boundingBox())!), `${to}: the main button`).toBe(false);
+    // What stands last on the page can be scrolled clear of the button.
+    await page.getByTestId('v6-body').last().evaluate(e => { e.scrollTop = e.scrollHeight; }); for (const b of await page.getByTestId('v6-body').last().getByRole('button').all()) { const at = await b.boundingBox(); if (at && at.y + at.height <= bar.y) expect(cross(mine, at), `${to}: ${(await b.innerText()).slice(0, 40)}`).toBe(false); }
+  }
+});
+test('Record opens its sheet over the screen; the cross, Escape and Back close it and the coach is where they were', async ({ page }) => {
+  await openToday(page, SUBJECTS[0]); await button(page, 'Menu').click(); await expect(page.getByTestId('v6-menu')).toBeVisible();
+  await expect(page.getByRole('button', { name: NAME, exact: true })).toHaveCount(1);
+  for (const close of [() => button(page, 'Close').click(), () => page.keyboard.press('Escape'), () => page.goBack()]) {
+    await record(page).focus(); await page.keyboard.press('Enter'); await expect(sheet(page)).toBeVisible(); await expect(page.getByRole('dialog', { name: 'Record anything' })).toBeVisible(); await expect(page.locator('[aria-current=step]')).toHaveText('Capture');
+    await close(); await expect(sheet(page)).toHaveCount(0); await expect(page.getByTestId('v6-menu')).toBeVisible();
+  }
+});
+for (const reduced of [true, false]) test(`the ring ${reduced ? 'stands still with reduced motion' : 'turns once in five seconds'}`, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' }); await openToday(page, SUBJECTS[0]);
+  expect(await record(page).locator('[data-v6ring=face]').evaluate(e => { const s = getComputedStyle(e); return [s.animationName, s.animationDuration]; })).toEqual(reduced ? ['none', '0s'] : ['v6-ring', '5s']);
+});
