@@ -33,8 +33,9 @@ export function prepareMoment(r: MomentRequest): Prepared<MomentAnswer> & { ques
   const middle = r.at[Math.floor(r.at.length / 2)] ?? 0;
   const question: Question = { name: 'moment_notes', system: MOMENT_SYSTEM, user: JSON.stringify(user), schema: MOMENT_SCHEMA, tokens: 1500, sample: { title: 'Sample notes from the stand-in', story: [{ at: middle, text: 'Sample line, nobody looked at the picture' }], points: [], next: [] } };
   const second = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(Math.floor(r.seconds), Math.round(v))) : 0), someone = (t: string) => names.show(t, l => (l === one ? names.name(l) : 'a child'));
+  const given = [r.said, r.wrote, r.subject, r.theme, r.activity?.name ?? '', ...r.skills].join(' ');
   /** Seen in a picture: only the child the coach named may stand in it. With several, a label says nothing, so it becomes "a child". */
-  const visible = (t: string | null) => (t && names.labelsIn(t).every(l => seen.includes(l)) ? capital(someone(t)) : null);
+  const visible = (t: string | null, title = false) => (t && names.labelsIn(t).every(l => seen.includes(l)) && !names.strays(t, title ? undefined : given) ? capital(someone(t)) : null);
   return { question, check(raw) {
     const a = raw as Record<string, unknown> | null; if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
     const story = list(a.story).flatMap(s => { const text = visible(cleanLine(s.text, 160)); return text ? [{ at: second(s.at), text }] : []; }).slice(0, LIMITS.story).sort((x, y) => x.at - y.at);
@@ -43,14 +44,14 @@ export function prepareMoment(r: MomentRequest): Prepared<MomentAnswer> & { ques
       const text = cleanLine(p.text, 160); if (!text || points.length === LIMITS.points) return; const child = typeof p.child === 'string' && p.child.trim() ? p.child.trim() : null; if (child && !seen.includes(child)) return;
       let student: string | null = null, shown: string | null, quote = '';
       if (p.from === 'words') {
-        const inHeard = heard.find(p.quote), at = inHeard ?? typed.find(p.quote); if (!at) return; quote = (inHeard ? r.said : r.wrote).slice(at[0].from, at[at.length - 1].to); const said = at.flatMap(s => s.labels); if (quote.length > LIMITS.quote || !numbersSaid(text.replace(/\bChild [A-Z]+/g, ''), quote)) return;
+        const inHeard = heard.find(p.quote), at = inHeard ?? typed.find(p.quote); if (!at) return; quote = (inHeard ? r.said : r.wrote).slice(at[0].from, at[at.length - 1].to); const said = at.flatMap(s => s.labels); if (said.some(l => !seen.includes(l)) || names.strays(text, given)) return; if (quote.length > LIMITS.quote || !numbersSaid(text.replace(/\bChild [A-Z]+/g, ''), quote)) return;
         if (names.labelsIn(text).some(l => !said.includes(l) || !seen.includes(l))) return;
-        if (child && !said.includes(child) && child !== one) return; student = child; shown = child ? forChild(text, child, said, names) : capital(names.show(text, l => names.name(l)));
+        if (child && !said.includes(child) && (child !== one || said.length)) return; student = child; shown = child ? forChild(text, child, said, names) : capital(names.show(text, l => names.name(l)));
       } else if (p.from === 'picture') { student = child && one ? child : null; shown = visible(text); if (shown && student) shown = forChild(text, student, [], names); } else return;
       if (!shown) return; const skill = skills.find(p.skill), value = p.going === 'well' ? 'up' as const : p.going === 'practice' ? 'work' as const : null;
       points.push({ raw: i, point: { text: shown, source: quote ? 'ai_heard' : 'ai_saw', at: quote ? null : second(p.at), quote, student: student ? names.who(student)?.ids[0] ?? null : null, skills: student && skill && value ? [{ skill, value }] : [], safety: safetyOf(text) } });
     });
     const ideas = list(a.next).flatMap(n => { const point = points.findIndex(p => p.raw === n.point), text = visible(cleanLine(n.text, 140)); return point >= 0 && !points[point].point.safety && text ? [{ text, point }] : []; }).slice(0, LIMITS.momentIdeas);
-    return story.length || points.length ? { title: visible(cleanLine(a.title, LIMITS.title)) ?? '', story, points: points.map(p => p.point), ideas } : null;
+    return story.length || points.length ? { title: visible(cleanLine(a.title, LIMITS.title), true) ?? '', story, points: points.map(p => p.point), ideas } : null;
   } };
 }
