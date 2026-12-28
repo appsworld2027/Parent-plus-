@@ -1,0 +1,5 @@
+ok  C17 the card shows coach, class, activity and caption -> "Ananya · Little Artists · Colour table\nCAPTIONMARK alone"
+ok  C17 nothing to download or open it with
+ok  C17 no menu on a long press or right click
+ok  C17 taken back: caption and picture go without a reload -> "30 seconds"
+ok  C17 the picture is gone from the page

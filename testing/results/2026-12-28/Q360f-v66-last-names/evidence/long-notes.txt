@@ -1,0 +1,10 @@
+PASS  A1  768 notes: no safety sentence is lost  ->  [0,[]]
+PASS  A1  768 notes: each is marked as one for the coach  ->  [0,[]]
+PASS  A1  768 notes: none stands on a child's page by itself  ->  [0,[]]
+PASS  A1  768 notes: none points at another child than the one it was said about  ->  [0,[]]
+PASS  A1  16 ordinary notes: no child gets the other's part  ->  [0,[]]
+PASS  A1  105 notes, harm beside commas: none is lost  ->  [0,[]]
+PASS  A1  105 notes, harm beside commas: each is marked  ->  [0,[]]
+PASS  A1  105 notes, harm beside commas: none on a child's page by itself  ->  [0,[]]
+PASS  A1  105 notes, harm beside commas: never beside another child's praise  ->  [0,[]]
+PASS  A1  ordinary sentences with a comma: nobody gets a line who was not named  ->  {"Tara ran fast, Vihaan sang well.":[["Tara",true,[]],["Vihaan",true,[]]],"Esha was brave, Zoya was calm.":[["Esha",true,[]],["Zoya",true,[]]],"Tara danced, then she rested.":[["Tara",true,[]]],"Diya helped a friend finish.":[[null,false,[]]],"Vihaan was brave.":[["Vihaan",false,[]]]}

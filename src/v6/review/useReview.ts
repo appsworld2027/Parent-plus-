@@ -31,7 +31,7 @@ function useHome(data: ReturnType<typeof useClasses>, online: boolean): { key: s
   return home?.key === key ? home : null;
 }
 export function useReview(ask: ClassRef | undefined): ReviewWorld {
-  const data = useClasses(), online = useOnline(), home = useHome(data, online), read = useMemory(null), rows = data.rows ?? home?.rows ?? null;
+  const data = useClasses(), online = useOnline(), home = useHome(data, online), read = useMemory(null, true), rows = data.rows ?? home?.rows ?? null;
   const [cut, setCut] = useState(false); useEffect(() => { if (online) { setCut(false); return; } const timer = setTimeout(() => setCut(true), CUT_MS); return () => clearTimeout(timer); }, [online]);
   const memory: Memory = cut && !read.days && !read.failed ? { ...read, failed: true } : read, all = useMemo(() => (rows ? classesOf(rows, data.now) : null), [rows, data.now]);
   /** Home knows only the classes around today: one that is not among them is not gone, it cannot be read now. */ const unread = !data.rows && !!home && (!home.rows || (!!ask && !all?.some(c => c.id === ask.sessionId)));

@@ -29,7 +29,7 @@ const TOP = 10.5, WAIT_MS = 2500;
 function useTeam(academy: string, user: string, turn: number): { team: Team | null; failed: boolean } {
   const key = `${academy} ${user}`, returned = useReturned(), [read, setRead] = useState<{ key: string; team: Team | null } | null>(null);
   useEffect(() => { if (!academy) return; let live = true; void seen.read(`team ${key}`, () => loadTeam(supabase, academy, user)).then(x => { if (live) setRead({ key, team: x }); }, () => { if (live) setRead(was => (was?.key === key && was.team ? was : { key, team: null })); }); return () => { live = false; }; }, [academy, user, key, returned, turn]);
-  const mine = read?.key === key ? read : null; return { team: mine?.team ?? null, failed: !!mine && !mine.team };
+  const mine = read?.key === key ? read : null; return { team: mine ? mine.team : seen.peek<Team>(`team ${key}`) ?? null, failed: !!mine && !mine.team };
 }
 /** True once `ready`, or when that takes too long. */
 export function useSoon(ready: boolean, ask = ''): boolean {

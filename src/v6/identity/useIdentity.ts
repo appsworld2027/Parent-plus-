@@ -21,13 +21,8 @@ export type Identity = {
 };
 
 const origin = () => globalThis.location?.origin ?? '';
-const COLUMNS = 'id,name,archived_at,show_on_page,page_seats';
-/** page_left_off arrives with candidate 202612232000; until it is applied the column does not exist (42703). */
-async function batchRows(academy: string) {
-  const read = (columns: string) => supabase!.from('batches').select(columns).eq('academy_id', academy);
-  const first = await read(`${COLUMNS},page_left_off`);
-  return first.error?.code === '42703' ? read(COLUMNS) : first;
-}
+/** Every column: page_left_off arrives with candidate 202612232000, and asking for it by name before that is a failed request (QA-DEF-15044). Without it the row has no such field. */
+const batchRows = (academy: string) => supabase!.from('batches').select('*').eq('academy_id', academy);
 async function classes(academy: string | null, now: Date) {
   if (!supabase || !academy) return { batches: [] as Batch[], sessions: [] as SessionRow[] };
   const [b, s] = await Promise.all([

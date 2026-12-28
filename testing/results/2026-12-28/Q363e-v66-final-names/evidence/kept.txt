@@ -1,0 +1,1 @@
+PASS  04-1  what stays of a video has no picture  ->  {"rows":[{"kind":"sound","parts":[{"id":"4acc2898-4961-431e-a50e-0a57110097df","seconds":3,"type":"audio/webm","bytes":48596}]}],"size":[0,0,2.94],"n":48596}

@@ -13,10 +13,11 @@ import { CoachArriving } from './Arriving';
 import { insist } from './files';
 import { later } from './Later';
 import { fetchAll } from './part';
-import { EARLIER, HOME, INSIDE } from './parts';
+import { EARLIER, HOME, INSIDE, earlierLetters } from './parts';
 
 const Arriving = ({ retry }: { retry?: () => void }) => <CoachArriving academy={useAuth().academy} retry={retry} />;
-const Shell = later(HOME, m => m.V6Shell, Arriving), Earlier = later(EARLIER, m => m.default, Arriving);
+const Shell = later(HOME, m => m.V6Shell, Arriving), EarlierApp = later(EARLIER, m => m.default, Arriving);
+function Earlier(p: React.ComponentProps<typeof EarlierApp>) { useEffect(() => { void earlierLetters(); }, []); return <EarlierApp {...p} />; }
 
 /** Said on the page, for whoever tests it without a connection: from here on nothing of the app is missing. */
 const whole = () => { if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.dataset.parts = 'here'; };

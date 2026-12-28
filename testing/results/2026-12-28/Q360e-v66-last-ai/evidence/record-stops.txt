@@ -1,0 +1,77 @@
+PASS  D1  photo hidden when the window loses attention, back after
+PASS  D1  video hidden while away, and it stands still
+PASS  D1  video there again
+PASS  D2  sound: stopped, said, 5 seconds there  ->  Check and choose | × | Capture | Review | Keep | ▶ | 0:00 / 0:05 | What is it for? | My teaching | A student | Others | Goes to Recordings, not linked to a class or child. | What happened? (optional) | Title (optional) | Keep the original | Off: only your words are saved. On: it stays on this phone for up to 30 days, or until you remove it. | Any child who can be heard or named has a parent’s agreement, and my academy allows it. | Download original | Record again | The recording stopped by itself. What was recorded is here | Confirm the agreement above | Nothing goes to parents.
+PASS  D2  paused, then away: nothing lost  ->  Check and choose | × | Capture | Review | Keep | ▶ | 0:00 / 0:05 | What is it for? | My teaching | A student | Others | Goes to Recordings, not linked to a class or child. | What happened? (optional) | Title (optional) | Keep the original | Off: only your words are saved. On: it stays on this phone for up to 30 days, or until you remove it. | Any child who can be heard or named has a parent’s agreement, and my academy allows it. | Download original | Record again | The recording stopped by itself. What was recorded is here | Confirm the agreement above | Nothing goes to parents.
+PASS  D2  video: stopped, said, there  ->  Check and choose | × | Capture | Review | Keep | Discard | 0:00 / 0:06 | Record again | What is it for? | My teaching | A student | Others | Goes to Recordings, not linked to a class or child. | Who can be seen? | Aarav | Mira S | Mira K | Kabir | Diya | Rohan | No child | What was said | What happened? (optional) | Title (optional) | Keep the sound | The video is deleted when you save. Its sound stays on this device only. | Any child who can be heard or named has a parent’s agreement, and my academy allows it. | The recording stopped by itself. What was recorded is here | Say who can be seen | Nothing goes to parents.
+PASS  D3  Close while recording: Stop recording?, paused  ->  Stop recording? | × | ⏸ | Recording is paused | It is only on this device. | Keep recording | Stop and review | Discard
+PASS  D3  Close: Keep recording goes on
+PASS  D3  Close: Discard turns the microphone off
+PASS  D3  Esc while recording: Stop recording?, paused  ->  Stop recording? | × | ⏸ | Recording is paused | It is only on this device. | Keep recording | Stop and review | Discard
+PASS  D4  Close while checking: Keep this draft?, three ways  ->  Keep this draft? | × | 📝 | Nothing is saved yet | Find it again with the Record button for 24 hours. It is only on this device. | Finish later | Keep reviewing | Discard
+PASS  D3  Esc: Keep recording goes on
+PASS  D4  Close: Keep reviewing, words there
+PASS  D3  Esc: Discard turns the microphone off
+PASS  D4  Close: Finish later, then found again
+PASS  D4  Close: Discard leaves nothing on the phone  ->  []
+PASS  D4  Esc while checking: Keep this draft?, three ways  ->  Keep this draft? | × | 📝 | Nothing is saved yet | Find it again with the Record button for 24 hours. It is only on this device. | Finish later | Keep reviewing | Discard
+PASS  D4  Esc: Keep reviewing, words there
+PASS  D3  Back while recording: Stop recording?, paused  ->  Stop recording? | × | ⏸ | Recording is paused | It is only on this device. | Keep recording | Stop and review | Discard
+PASS  D4  Esc: Finish later, then found again
+PASS  D3  Back: Keep recording goes on
+PASS  D3  Back: Discard turns the microphone off
+PASS  D4  Esc: Discard leaves nothing on the phone  ->  []
+PASS  D4  Back while checking: Keep this draft?, three ways  ->  Keep this draft? | × | 📝 | Nothing is saved yet | Find it again with the Record button for 24 hours. It is only on this device. | Finish later | Keep reviewing | Discard
+PASS  D4  Back: Keep reviewing, words there
+PASS  D4  Back: Finish later, then found again
+PASS  D4  Back: Discard leaves nothing on the phone  ->  []
+PASS  D3  video: Keep recording, the live picture is back
+PASS  D3  video: Discard turns camera and microphone off
+PASS  D5  closed while checking: unfinished recording offered  ->  You have an unfinished recording | × | 🎙 | Audio | Private draft. Nothing was saved. | Continue my draft | Discard it and record new
+PASS  D5  words and sound are there and it plays  ->  {"w":"Tara jumped","pl":true}
+PASS  D5  closed 0.9 s after typing: the last words are there  ->  Tara jumped
+PASS  D5  hidden first (a phone), then closed while recording: offered  ->  You have an unfinished recording | × | 🎙 | Audio | Private draft. Nothing was saved. | Continue my draft | Discard it and record new
+PASS  D5  and the sound is there  ->  Check and choose | × | Capture | Review | Keep | ▶ | 0:00 / 0:07 | What is it for? | My teaching | A student | Others | Goes to Recordings, not linked to a class or child. | What happened? (optional) | Title (optional) | Keep the original | Off: only your words are saved. On: it stays on this phone for up to 30 days, or until you remove it. | Any child who can be heard or named has a parent’s agreement, and my academy allows it. | Download original | Record again | Confirm the agreement above | Nothing goes to parents.
+PASS  D5  loaded again while recording: unfinished recording offered  ->  You have an unfinished recording | × | 🎙 | Audio | Private draft. Nothing was saved. | Continue my draft | Discard it and record new
+PASS  D5  tab closed while recording: something is on the phone  ->  [{"kind":"draft","words":"{\"taken\":{\"id\":\"cb079140-175e-4264-a8a0-bb8a6a6a299d\",\"mode\":\"audio\",\"blob\":null,\"uri\":null,\"sound\":null,\"seconds\":7,\"fromFile\":false},\"values\":null,\"ask\":{}}","types":["audio/webm"],"bytes":72526}]
+PASS  D6  no film on the phone  ->  [{"kind":"draft","words":"{\"taken\":{\"id\":\"57e3b94f-6e21-4ec0-8fa5-258583620d20\",\"mode\":\"video\",\"blob\":null,\"uri\":null,\"sound\":null,\"seconds\":2,\"fromFile\":false},\"values\":{\"purpose\":\"keep\",\"activity\":null,\"who\":[],\"none\":false,\"words\":\"Tara jumped\",\"said\":\"\",\"title\":\"\",\"aiWords\":\"\",\"aiTitle\":\"\",\"points\":[],\"skills\":[],\"progress\":false,\"keep\":null,\"agreed\":false,\"share\":null},\"ask\":{\"class\":null}}","types":[],"bytes":0}]
+PASS  D5  15 s of steady typing, then the page is loaded again: the words are there, but for the last 0.8 s  ->  typed 102 letters, 100 are left: "Aarav stood on one leg for ten seconds and Mira helped Kabir to hold the wall while Diya counted alo"
+PASS  D6  offered  ->  You have an unfinished recording | × | 🎥 | Video | Private draft. Nothing was saved. | Continue my draft | Discard it and record new
+PASS  D6  only the words, and it says so  ->  Check and choose | × | Capture | Review | Keep | The original was lost when the page closed. Your words are still here. | What is it for? | My teaching | A student | Others | Goes to Recordings, not linked to a class or child. | What was said | What happened? | Title (optional) | Record instead | Save | Nothing goes to parents.
+PASS  D6  the words can be saved  ->  Saved | × | Capture | Review | Keep | ✓ | Note | ✎ | Your words are saved | Exactly as you wrote them | ↳ | In Recordings | Not linked to a class or child | Done | See in Recordings
+PASS  D7  microphone taken away: stops, says so, 8 seconds there  ->  Check and choose | × | Capture | Review | Keep | ▶ | 0:00 / 0:08 | What is it for? | My teaching | A student | Others | Goes to Recordings, not linked to a class or child. | What happened? (optional) | Title (optional) | Keep the original | Off: only your words are saved. On: it stays on this phone for up to 30 days, or until you remove it. | Any child who can be heard or named has a parent’s agreement, and my academy allows it. | Download original | Record again | The recording stopped by itself. What was recorded is here | Confirm the agreement above | Nothing goes to parents.
+PASS  D7  video, only the microphone taken away: said truly  ->  Check and choose | × | Capture | Review | Keep | Discard | 0:00 / 0:08 | Record again | What is it for? | My teaching | A student | Others | Goes to Recordings, not linked to a class or child. | Who can be seen? | Aarav | Mira S | Mira K | Kabir | Diya | Rohan | No child | What was said | What happened? (optional) | Title (optional) | Keep the sound | The video is deleted when you save. Its sound stays on this device only. | Any child who can be heard or named has a parent’s agreement, and my academy allows it. | The recording stopped by itself. What was recorded is here | Say who can be seen | Nothing goes to parents.
+PASS  D8  audio, NotAllowedError: said, with ways on  ->  Record anything | × | Capture | Review | Keep | 🔒 | We can’t use the microphone here | If you were asked, allow it and try again. Some apps don’t give this page a microphone; a browser tab does. | Try again | Choose a file | Write instead
+PASS  D8  audio: Choose a file opens
+PASS  D8  audio: Try again works
+PASS  D8  audio, NotFoundError: said, with ways on  ->  Record anything | × | Capture | Review | Keep | 🔒 | We can’t use the microphone here | No microphone was found on this device. | Try again | Choose a file | Write instead
+PASS  D8  audio, NotFoundError: Write instead works  ->  []
+PASS  D8  audio, NotReadableError: said, with ways on  ->  Record anything | × | Capture | Review | Keep | 🔒 | We can’t use the microphone here | If you were asked, allow it and try again. Some apps don’t give this page a microphone; a browser tab does. | Try again | Choose a file | Write instead
+PASS  D8  audio, NotReadableError: Write instead works  ->  []
+PASS  D8  audio, no feature: said, with ways on  ->  Record anything | × | Capture | Review | Keep | 🔒 | We can’t use the microphone here | This browser can’t record sound. Choose a file, or write instead. | Choose a file | Write instead
+PASS  D8  audio, no feature: Write instead works  ->  []
+PASS  D8  video, NotAllowedError: said, with ways on  ->  Record anything | × | Capture | Review | Keep | 🔒 | We can’t use the camera here | If you were asked, allow it and try again. Some apps don’t give this page a camera; a browser tab does. | Try again | Choose a file | Write instead
+PASS  D8  video: Choose a file opens
+PASS  D8  video: Try again works
+PASS  D8  video, NotFoundError: said, with ways on  ->  Record anything | × | Capture | Review | Keep | 🔒 | We can’t use the camera here | No camera was found on this device. | Try again | Choose a file | Write instead
+PASS  D8  video, NotFoundError: Write instead works  ->  []
+PASS  D8  video, NotReadableError: said, with ways on  ->  Record anything | × | Capture | Review | Keep | 🔒 | We can’t use the camera here | If you were asked, allow it and try again. Some apps don’t give this page a camera; a browser tab does. | Try again | Choose a file | Write instead
+PASS  D8  video, NotReadableError: Write instead works  ->  []
+PASS  D8  video, no feature: said, with ways on  ->  Record anything | × | Capture | Review | Keep | 🔒 | We can’t use the camera here | This browser can’t record video. Choose a file, or write instead. | Choose a file | Write instead
+PASS  D8  video, no feature: Write instead works  ->  []
+PASS  D8  photo, NotAllowedError: said, with ways on  ->  Record anything | × | Capture | Review | Keep | 🔒 | We can’t use the camera here | If you were asked, allow it and try again. Some apps don’t give this page a camera; a browser tab does. | Try again | Choose a file | Write instead
+PASS  D8  photo: Choose a file opens
+PASS  D8  photo: Try again works
+PASS  D8  photo, NotFoundError: said, with ways on  ->  Record anything | × | Capture | Review | Keep | 🔒 | We can’t use the camera here | No camera was found on this device. | Try again | Choose a file | Write instead
+PASS  D8  photo, NotFoundError: Write instead works  ->  []
+PASS  D8  photo, NotReadableError: said, with ways on  ->  Record anything | × | Capture | Review | Keep | 🔒 | We can’t use the camera here | If you were asked, allow it and try again. Some apps don’t give this page a camera; a browser tab does. | Try again | Choose a file | Write instead
+PASS  D8  photo, NotReadableError: Write instead works  ->  []
+PASS  D8  photo, no feature: said, with ways on  ->  Record anything | × | Capture | Review | Keep | 🔒 | We can’t use the camera here | This browser can’t open a camera. Choose a file, or write instead. | Choose a file | Write instead
+PASS  D8  photo, no feature: Write instead works  ->  []
+PASS  D5  3 s recorded, then reload: at most about 5 s lost  ->  {"shown":"0:03","kept":0,"offered":false}
+PASS  D5  3 s recorded, paused, then reload: all of it is there  ->  {"shown":"0:03","kept":3,"offered":true}
+PASS  D5  8 s recorded, then reload: at most about 5 s lost  ->  {"shown":"0:08","kept":5,"offered":true}
+PASS  D5  8 s recorded, paused, then reload: all of it is there  ->  {"shown":"0:08","kept":8,"offered":true}
+PASS  D5  13 s recorded, then reload: at most about 5 s lost  ->  {"shown":"0:13","kept":10,"offered":true}
+PASS  D5  13 s recorded, paused, then reload: all of it is there  ->  {"shown":"0:13","kept":13,"offered":true}
+PASS  D5  a note of words only, 6 s of steady typing, then reload: offered with its words  ->  {"offered":true,"typed":49,"left":45}

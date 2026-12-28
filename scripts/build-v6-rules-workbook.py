@@ -60,6 +60,7 @@ V66 = {
  'V6-GAP-28': ('Prototype differs', 'Record anything; Class review; Settings', 'It is off; its warning stands beside it; in a browser without the service it is not shown', 'On a real iPhone and Android phone: does it write words while the coach talks?'),
  'V6-GAP-29': ('Prototype differs', 'Record anything: Who can be seen', 'Mark one child absent: that child stands last. Take no attendance: all stand in the usual order', 'Nothing'),
  'V6-GAP-30': ('Prototype differs', 'Record anything; Class review; Recordings', 'Move the clock 24 hours and 30 days on: the draft and the kept sound are gone', 'Leave a draft on a real phone overnight and open the app the next evening: it is gone'),
+ 'V6-GAP-31': ('Prototype differs', 'Home', 'Come back after some days away: Home says how many times parents asked about timings on your page, for example "3 times". Nobody asked: no such line', 'Nothing'),
 }
 def proof(i): return '\n'.join(p for p in trace[i]['test_paths'].split(';') if p) or 'No test yet'
 wb = Workbook(); F = 'Arial'; HF = PatternFill('solid', fgColor='16283A'); thin = Side(style='thin', color='D9E1E8')

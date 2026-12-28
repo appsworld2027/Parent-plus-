@@ -10,8 +10,9 @@ export const SUB = process.env.SUB ?? 'gymnastics', { act: ACT, skill: SKILL, we
   phonetics: { act: 'Sound effects', skill: 'Blending', weeks: ['Listen and discover sounds', 'Letter sounds: s, a, t, p', 'Blend sounds into words', 'Bring it all together'] },
   football: { act: 'Moving warm-up', skill: 'Ball control', weeks: ['Getting to know the ball', 'Moving with the ball', 'Passing and aiming', 'Play together'] },
 }[SUB];
-/** One coach, classes 21, 14 and 7 days ago and one that ended five minutes ago; children with names that are easily mixed up. */
-export const world = (tag, more = '', subject = SUB) => make(tag, `o=coach('${tag}','Ananya Rao',subjects=('${subject}',)); a=batch(o,'Beginners')
+/** TZONE: another time zone for the academy, for the hours around midnight in India, when a class 'in 50 minutes' is tomorrow's.
+ *  One coach, classes 21, 14 and 7 days ago and one that ended five minutes ago; children with names that are easily mixed up. */
+export const world = (tag, more = '', subject = SUB) => make(tag, `o=coach('${tag}','Ananya Rao',subjects=('${subject}',)); sql("update academies set timezone='${process.env.TZONE ?? 'Asia/Kolkata'}' where id='%s'"%o.ac); a=batch(o,'Beginners')
 for d in (21,14,7): one(o,a,'-%d days'%d)
 one(o,a,'-65 minutes'); one(o,a,'1 day')
 kids={n:kid(o,n,[a]) for n in ('Aarav Mehta','Meera Iyer','Rehan Khan','Mira Shah','Mira Das')}

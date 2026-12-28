@@ -1,0 +1,170 @@
+P361 ce-pictures.txt, V6.6 files on a disposable database, fictional data
+ok  C01 her parent sees it -> [1,1,1]
+ok  C01 parent of Kabir sees none -> [0,0,0]
+ok  C01 rival sees none -> [0,0,0]
+ok  C01 nobody sees none -> ["42501:","42501:",0]
+ok  C01 other coach sees none -> [0,0,0]
+ok  C01 coach of the class sees none -> [0,0,0]
+ok  C01 the other parent reacts to it by its id -> 42501:
+ok  C01 00000000-0000-4000-8000-000000000007 changes or deletes the file -> [0,0]
+ok  C01 00000000-0000-4000-8000-000000000007 uploads beside it
+ok  C01 00000000-0000-4000-8000-000000000008 changes or deletes the file -> [0,0]
+ok  C01 00000000-0000-4000-8000-000000000008 uploads beside it
+ok  C01 00000000-0000-4000-8000-000000000003 changes or deletes the file -> [0,0]
+ok  C01 00000000-0000-4000-8000-000000000003 uploads beside it
+ok  C01 nobody changes or deletes the file -> ["42501:","42501:"]
+ok  C01 nobody uploads beside it
+ok  C02 prepare with false,true,true,true -> 42501:agreement
+ok  C02 share with false,true,true,true -> 42501:agreement
+ok  C02 parent -> [0,0,0]
+ok  C02 prepare with true,true,false,true -> 42501:agreement
+ok  C02 share with true,true,false,true -> 42501:agreement
+ok  C02 parent -> [0,0,0]
+ok  C02 prepare with false,false,false,false -> 42501:agreement
+ok  C02 share with false,false,false,false -> 42501:agreement
+ok  C02 parent -> [0,0,0]
+ok  C02 Mira Rao, whose parent is not connected and never answered -> 42501:agreement
+ok  C02 a line of a photo put on a child without agreement does not stay tied to the photo -> [{"id":"00000000-0000-4000-8000-000000000004","joined":1,"revision":1,"saved_at":"2026-12-28T15:52:10.389+00:00"},{"student_id":"00000000-0000-4000-8000-000000000033","capture_id":null}]
+ok  C03 two in the recording, 00000000-0000-4000-8000-000000000031 named -> 22023:one_child
+ok  C03 two in the recording, 00000000-0000-4000-8000-000000000033 named -> 22023:one_child
+ok  C03 two in the recording, none named -> 22023:one_child
+ok  C03 one in the recording, 00000000-0000-4000-8000-000000000033 named -> 22023:one_child
+ok  C03 one in the recording, none named -> 22023:one_child
+ok  C03 share says nobody -> 22023:one_child
+ok  C03 share says Kabir -> 22023:one_child
+ok  C03 NOTE one child in the list, a line about another child on the same photo: prepare answers -> 00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000022.jpg
+BAD C04 one child: captions with another name that go through -> ["Reehan","Omkar"]
+BAD C04 nobody visible: captions with a name that go through -> ["Reehan","Omkar"]
+ok  C04 "Mira mixed green" for Mira: goes -> {"id":"00000000-0000-4000-8000-000000000003","parents":1,"shared_at":"2026-12-28T15:52:10.433+00:00","observation":"3ee4f055-8cfa-480b-a85b-4a5d7f059a78"}
+ok  C04 "Mira Shah mixed green" for Mira: goes -> {"id":"00000000-0000-4000-8000-000000000003","parents":1,"shared_at":"2026-12-28T15:52:10.433+00:00","observation":"36a67c41-fb54-4f98-9e66-d5fc62ca4b24"}
+ok  C04 "मीरा ने रंग मिलाया" for Mira: goes -> {"id":"00000000-0000-4000-8000-000000000003","parents":1,"shared_at":"2026-12-28T15:52:10.433+00:00","observation":"c56e64d3-4144-4fb1-a6d0-f7014d917ce3"}
+ok  C04 "Mira mixed green" for the class: refused -> 22023:
+ok  C04 "मीरा ने रंग मिलाया" for the class: refused -> P0409:
+ok  C04 "Meera mixed green" for the class: refused -> P0409:
+ok  C04 "The whole class mixed green" for the class: goes -> {"id":"00000000-0000-4000-8000-000000000003","parents":2,"shared_at":"2026-12-28T15:52:10.433+00:00","observation":"971e2819-80a1-47e4-8835-816d7b6862e8"}
+ok  C04 an activity, title or words that name another child do not reach the parent -> [{"id":"96e89c1e-c8d7-4e3b-aef4-14a5764ea9ea","child_id":"00000000-0000-4000-8000-000000000063","snapshot":{"note":"Mixed green","moment":{"share":"00000000-0000-4000-8000-000000000033","activity":null,"class_at":"2026-12-26T06:00:00+00:00","class_name":"Little Artists","coach_name":"Fictional Person 1"},"batch_id":"00000000-0000-4000-8000-000000000021","revision":1,"media_ids":["00000000-0000-4000-8000-000000000032"...
+ok  C04 NOTE main's edit of the message behind it, "Kabir too" -> 22023:
+ok  C10 edited by main, sent again with the picture, then taken back: gone in both copies -> [0,0,0]
+ok  C04 NOTE seen before -> [[2,1,1],"0955779d-ca81-4fd1-a9f2-1bb8ef1a3467"]
+ok  C04 NOTE main's edit of the message behind it, "Better words" -> {"id":"010b7e48-afca-41a3-8fe2-d499fac99dbb","note":"Better words","status":"recorded","audience":"student","batch_id":"00000000-0000-4000-8000-000000000021","revision":2,"author_id":"00000000-0000-4000-8000-000000000001","academy_id":"00000000-0000-4000-8000-000000000011","created_at":"2026-12-28T15:52:10.433+00:00","session_id":"00000000-0000-4000-8000-000000000041","updated_at":"2026-12-28T15:52:10.433+00:00","upd...
+ok  C05 recording with Mira without the yes to videos -> 42501:agreement
+ok  C05 prepare -> 42501:agreement
+ok  C05 shared with all yes -> [1,1,1]
+ok  C05 only the yes to videos goes: the parent sees nothing at once -> [0,0,0]
+ok  C05 only the yes to videos goes: the file is on the deletion list -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000502.jpg"]
+ok  C05 only the yes to videos goes: the share is closed
+ok  C05 the same by main’s screen: the parent sees nothing at once -> [0,0,0]
+ok  C05 the same by main’s screen: the file is on the deletion list -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000502.jpg","00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000602.jpg"]
+ok  C05 the same by main’s screen: the share is closed
+ok  C05 nobody visible, a still of a video: both parents -> [[1,1,1],[1,1,1]]
+ok  C01 her parent sees it -> [1,1,1]
+ok  C06 archive -> true
+ok  C06 archived: the parent sees nothing at once -> [0,0,0]
+ok  C06 archived: the file is on the deletion list -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000102.jpg"]
+ok  C06 archived: the share is closed
+ok  E04 a new picture of an archived child -> P0409:not_connected
+ok  C01 her parent sees it -> [1,1,1]
+ok  C07 last day 2026-12-28 -> true
+ok  C07 on the last day the parent still sees it -> [1,1,1]
+ok  C07 the day after, nobody opened a page: the parent sees nothing at once -> [0,0,0]
+ok  C07 the day after, nobody opened a page: the file is on the deletion list -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000102.jpg"]
+ok  C07 the day after, nobody opened a page: the share is closed
+ok  C01 her parent sees it -> [1,1,1]
+ok  C08 the parent disconnects -> 
+ok  C08 disconnected: the parent sees nothing at once -> [0,0,0]
+ok  C08 disconnected: the file is on the deletion list -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000102.jpg"]
+ok  C08 disconnected: the share is closed
+ok  C08 gone for the one, there for the other -> [[0,0,0],[1,1,1]]
+ok  C08 not listed yet
+ok  C08 NOTE Kabir’s parent says no to sharing afterwards -> [1,1,1]
+ok  C01 her parent sees it -> [1,1,1]
+ok  C09 parent_media_choices false,true,true,true: the parent sees nothing at once -> [0,0,0]
+ok  C09 parent_media_choices false,true,true,true: the file is on the deletion list -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000102.jpg"]
+ok  C09 parent_media_choices false,true,true,true: the share is closed
+ok  C01 her parent sees it -> [1,1,1]
+ok  C09 parent_media_choices true,true,false,true: the parent sees nothing at once -> [0,0,0]
+ok  C09 parent_media_choices true,true,false,true: the file is on the deletion list -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000202.jpg"]
+ok  C09 parent_media_choices true,true,false,true: the share is closed
+ok  C01 her parent sees it -> [1,1,1]
+ok  C09 parent_media_permission: the parent sees nothing at once -> [0,0,0]
+ok  C09 parent_media_permission: the file is on the deletion list -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000102.jpg"]
+ok  C09 parent_media_permission: the share is closed
+ok  C01 her parent sees it -> [1,1,1]
+ok  C09 record_coach_media_consent: the parent sees nothing at once -> [0,0,0]
+ok  C09 record_coach_media_consent: the file is on the deletion list -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000102.jpg","00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000202.jpg"]
+ok  C09 record_coach_media_consent: the share is closed
+ok  C01 her parent sees it -> [1,1,1]
+ok  C10 twice the same answer -> {"id":"00000000-0000-4000-8000-000000000103","withdrawn_at":"2026-12-28T15:52:13.724+00:00"}
+ok  C10 taken back: the parent sees nothing at once -> [0,0,0]
+ok  C10 taken back: the file is on the deletion list -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000102.jpg"]
+ok  C10 taken back: the share is closed
+ok  C10 the same tap again, late -> P0409:deleted
+ok  C10 a new share of it -> P0409:different
+ok  C10 main’s way to send it again -> 42501:
+ok  C10 finish again -> 42501:
+ok  C10 still nothing -> [0,0,0]
+ok  C10 NOTE where the caption still stands after take back -> ["public.moment_shares:1","public.observation_versions:1","public.observations:1","public.parent_feedback_handoffs:1"]
+ok  C10 the coach’s own sight of the file -> 0
+ok  C12 after storage deleted it: no row, no list, the time kept -> [[{"n":0}],[],[{"d":true,"media_id":null}]]
+ok  C11 before -> [[2,2,2],[1,1,1],[0,0,0]]
+ok  C11 merge -> f66d451a-bd87-40fc-b525-87d097121b67
+ok  C11 after: as before -> [[2,2,2],[1,1,1],[0,0,0]]
+ok  C11 taken back after the merge -> [[0,0,0],[0,0,0]]
+ok  C11 both files listed -> 2
+ok  C11 a new picture of the old class date does not go to a child who was in the other class that day -> [{"id":"00000000-0000-4000-8000-000000000090","state":"alone","review":null,"revision":null},"42501:"]
+ok  C13 Kabir without a parent -> 42501:agreement
+ok  C13 nothing waits -> [{"m":0,"h":0}]
+ok  C13 uploaded, not shared: the parent sees nothing -> [0,0,0]
+ok  C13 not listed at once -> []
+ok  C13 listed after an hour -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000006.jpg"]
+ok  C13 shared after that -> P0409:upload
+ok  C16 only Mira’s parent agreed; Kabir’s parent never answered: parents who got it -> {"id":"00000000-0000-4000-8000-000000000103","parents":2,"shared_at":"2026-12-28T15:52:14.18+00:00","observation":"5c45a0e7-422b-4bc3-b469-e17999a64500"}
+ok  C16 Mira’s parent -> [1,1,1]
+ok  C16 NOTE Kabir’s parent, who never answered (no child is in the picture) -> [1,1,1]
+ok  C16 NOTE both parents said no to sharing: a picture with no child in it still goes to them, as 4.6 says ("to all parents of that class") -> {"id":"00000000-0000-4000-8000-000000000003","parents":2,"shared_at":"2026-12-28T15:52:14.289+00:00","observation":"b9c2378d-b187-4338-a340-1b690f8a04a8"}
+ok  A01 saved: a voice review, a sound, a video, a photo -> [{"id":"00000000-0000-4000-8000-000000000001","joined":0,"revision":1,"saved_at":"2026-12-28T15:52:14.353+00:00"},{"id":"00000000-0000-4000-8000-000000000045","state":"alone","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000046","state":"alone","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000047","state":"alone","review":null,"revision":null}]
+ok  A01 no unknown field is kept anywhere -> []
+ok  A01 storage is empty -> [{"n":0}]
+ok  A01 columns that could hold sound, picture or an address -> [{"c":"captures.has_sound","t":"boolean"},{"c":"captures.from_file","t":"boolean"},{"c":"moment_shares.file_deleted_at","t":"timestamp with time zone"}]
+BAD A02 a video for class with "words" -> [{"id":"00000000-0000-4000-8000-000000000001","state":"alone","review":null,"revision":null},["public.captures:1"]]
+BAD A02 a video for student with "words" -> [{"id":"00000000-0000-4000-8000-000000000002","state":"alone","review":null,"revision":null},["public.captures:1"]]
+BAD A02 a video for me with "words" -> [{"id":"00000000-0000-4000-8000-000000000003","state":"alone","review":null,"revision":null},["public.captures:1"]]
+BAD A02 a video for keep with "words" -> [{"id":"00000000-0000-4000-8000-000000000004","state":"alone","review":null,"revision":null},["public.captures:1"]]
+BAD A02 change_capture puts words on a video later -> [{"id":"00000000-0000-4000-8000-000000000020","revision":2},["public.captures:1"]]
+ok  A03 with words -> 22023:form
+ok  A03 with points -> 22023:form
+ok  A03 only the mark
+ok  A03 words later -> 22023:form
+ok  A03 NOTE the title may be changed by the coach -> {"id":"00000000-0000-4000-8000-000000000001","revision":2}
+ok  A04 24 refusals, message, detail, hint and context without the words -> []
+ok  E01 owner: the line, nothing of My teaching or Recordings
+ok  E01 coach: all of it
+ok  E01 another coach: nothing
+ok  C01 her parent sees it -> [1,1,1]
+ok  E02 request -> true
+ok  E02 academy: older tables that a person must empty first -> 328 older keys without a cascade
+ok  E02 deleted: academy -> {"c":0,"r":0,"n":0,"s":0,"m":1,"d":["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000102.jpg"],"k":3}
+ok  E02 media first: older tables that a person must empty first -> 328 older keys without a cascade
+ok  E02 deleted: media first -> {"c":0,"r":0,"n":0,"s":0,"m":0,"d":["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000102.jpg"],"k":3}
+ok  E02 coach: older tables that a person must empty first -> 328 older keys without a cascade
+ok  E02 deleted: coach -> {"c":0,"r":0,"n":1,"s":1,"m":1,"d":null,"k":2}
+ok  C01 her parent sees it -> [1,1,1]
+ok  E03 older tables that a person must empty first -> 328 older keys without a cascade
+ok  E03 her parent sees nothing -> [0,0,0]
+ok  E03 the file is listed -> ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000102.jpg"]
+ok  E03 "MIRALINE" is gone -> []
+ok  E03 "ONLYMIRA" is gone -> []
+ok  E03 "KABIRLINE" stays -> ["public.class_notes:1"]
+ok  E03 NOTE a recording about two children, and one for the class with a line about her only -> [["public.captures:1"],["public.captures:1"]]
+ok  E03 the child’s id stands in no table of V6.6 (the older tables were kept out of the way by hand) -> ["coach_private.feedback_review_requests:1","public.class_media:1","public.coach_media_consent_events:1","public.enrolments:1","public.observation_recipients:1","public.observation_versions:1","public.parent_coach_links:1","public.parent_connection_requests:1","public.parent_feedback_handoffs:1"]
+ok  E03 NOTE the caption stands in -> ["public.observation_versions:1","public.observations:1","public.parent_feedback_handoffs:1"]
+ok  E04 the line can still be read -> 1
+ok  E04 the line can still be read -> 1
+ok  E06 before Rehan joins the word is only a word -> {"id":"00000000-0000-4000-8000-000000000403","parents":1,"shared_at":"2026-12-28T15:52:17.075+00:00","observation":"aa84cffe-a346-4b50-9da5-ed9a153907b0"}
+ok  E06 a new caption with his name -> 22023:
+ok  E06 NOTE the picture sent before still shows the caption (6.8: messages already sent are not checked again) -> true
+ok  F03 three yes kept, AI back to no -> [{"source":"parent_account","link_id":"00000000-0000-4000-8000-000000000051","recorded_at":"2026-12-28T15:52:17.177+00:00","allow_photos":true,"allow_videos":true,"allow_ai_notes":false,"allow_parent_sharing":true}]
+ok  F03 main reads -> [{"source":"parent_account","link_id":"00000000-0000-4000-8000-000000000051","recorded_at":"2026-12-28T15:52:17.177+00:00","allow_photos":true,"allow_videos":true,"allow_parent_sharing":true}]
+ok  C01 her parent sees it -> [1,1,1]
+ok  C01 where the caption stands: no push, no notice -> ["public.moment_shares:1","public.observation_versions:1","public.observations:1","public.parent_feedback_handoffs:1"]
+7 BAD

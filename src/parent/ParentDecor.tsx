@@ -25,7 +25,7 @@ export function ParentAuroraBackground({children,style}:{children:React.ReactNod
 // camera/voice permissions, actions, account badges, or sample profile images.
 export function ParentAvatar({letter}:{letter:string}) {
   const id=`avatar${useId().replace(/\W/g,'')}`;
-  return <View accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={s.avatar}><Svg width={42} height={42} viewBox="-2 -2 42 42" style={s.avatarArt} accessible={false}><Defs><LinearGradient id={id} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.sky}/><Stop offset="1" stopColor={c.grape}/></LinearGradient></Defs><Circle cx={19} cy={19} r={19} fill={`url(#${id})`}/><Circle cx={19} cy={19} r={20} fill="none" stroke="#ffffff55" strokeWidth={2}/></Svg><Text style={s.letter}>{letter}</Text></View>;
+  return <View accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={s.avatar}><Svg width={42} height={42} viewBox="-2 -2 42 42" style={s.avatarArt}><Defs><LinearGradient id={id} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.sky}/><Stop offset="1" stopColor={c.grape}/></LinearGradient></Defs><Circle cx={19} cy={19} r={19} fill={`url(#${id})`}/><Circle cx={19} cy={19} r={20} fill="none" stroke="#ffffff55" strokeWidth={2}/></Svg><Text style={s.letter}>{letter}</Text></View>;
 }
 
 export function ParentCaptureRing() {
@@ -33,7 +33,7 @@ export function ParentCaptureRing() {
   const colors=[c.sky,c.mint,c.sun,c.rose,c.grape,c.sky];
   const point=(index:number)=>({x:40+32*Math.cos((-90+72*index)*Math.PI/180),y:40+32*Math.sin((-90+72*index)*Math.PI/180)});
   return <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={s.capture}>
-    <Svg width={80} height={80} style={StyleSheet.absoluteFill} accessible={false}>
+    <Svg width={80} height={80} style={StyleSheet.absoluteFill}>
       <Defs>{colors.slice(0,5).map((color,index)=>{const a=point(index),b=point(index+1);return <LinearGradient key={index} id={`${id}${index}`} gradientUnits="userSpaceOnUse" x1={a.x} y1={a.y} x2={b.x} y2={b.y}><Stop offset="0" stopColor={color}/><Stop offset="1" stopColor={colors[index+1]}/></LinearGradient>;})}</Defs>
       {colors.slice(0,5).map((_,index)=>{const a=point(index),b=point(index+1);return <Path key={`glow${index}`} d={`M ${a.x} ${a.y} A 32 32 0 0 1 ${b.x} ${b.y}`} fill="none" stroke={`url(#${id}${index})`} strokeWidth={14} opacity={.13}/>;})}
       {colors.slice(0,5).map((_,index)=>{const a=point(index),b=point(index+1);return <Path key={index} d={`M ${a.x} ${a.y} A 32 32 0 0 1 ${b.x} ${b.y}`} fill="none" stroke={`url(#${id}${index})`} strokeWidth={6}/>;})}
@@ -48,7 +48,7 @@ export function ParentCaptureRing() {
 // translucent surface; only web has the prototype's backdrop-filter blur.
 export function ParentNavFade() {
   const id=`navfade${useId().replace(/\W/g,'')}`;
-  return <View pointerEvents="none" accessible={false} style={StyleSheet.absoluteFill}><Svg width="100%" height="100%" accessible={false}><Defs><LinearGradient id={id} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={c.background} stopOpacity={0}/><Stop offset=".3" stopColor={c.background} stopOpacity={1}/><Stop offset="1" stopColor={c.background} stopOpacity={1}/></LinearGradient></Defs><Rect width="100%" height="100%" fill={`url(#${id})`}/></Svg></View>;
+  return <View pointerEvents="none" accessible={false} style={StyleSheet.absoluteFill}><Svg width="100%" height="100%"><Defs><LinearGradient id={id} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={c.background} stopOpacity={0}/><Stop offset=".3" stopColor={c.background} stopOpacity={1}/><Stop offset="1" stopColor={c.background} stopOpacity={1}/></LinearGradient></Defs><Rect width="100%" height="100%" fill={`url(#${id})`}/></Svg></View>;
 }
 
 const s=StyleSheet.create({aurora:{position:'relative',overflow:'hidden'},avatarArt:{position:'absolute',left:-2,top:-2,overflow:'visible'},avatar:{height:38,width:38,alignItems:'center',justifyContent:'center'},letter:{fontSize:15,fontWeight:prototypeWeight(850),color:c.white},capture:{height:80,width:80,alignItems:'center',justifyContent:'center'}});

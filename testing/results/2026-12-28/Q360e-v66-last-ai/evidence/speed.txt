@@ -1,0 +1,7 @@
+PASS  K2  sign in to Home, median of three alternating pairs: main 8713d7467 2.00 s, last-ai 758ad5055 2.11 s, 5 percent slower (limit a fifth)
+RAW   main "firstPage":1121,"signInToHome":2117,"scripts":110,"all":[[1163,1121,1081,1087,1386],[3000,2117,1861,2073,2188]]}
+RAW   next "firstPage":1208,"signInToHome":2221,"scripts":120,"all":[[1208,1108,1115,1359,1356],[2447,2221,2110,2478,2106]]}
+RAW   main "firstPage":1175,"signInToHome":1915,"scripts":110,"all":[[1163,1354,1142,1227,1175],[1916,1899,2005,1827,1915]]}
+RAW   next "firstPage":1169,"signInToHome":2087,"scripts":115,"all":[[1099,1058,1284,1169,1560],[1929,2087,2349,2042,2345]]}
+RAW   main "firstPage":1133,"signInToHome":1998,"scripts":110,"all":[[1067,1133,1219,1127,1198],[1974,2197,1998,1971,2107]]}
+RAW   next "firstPage":1173,"signInToHome":2106,"scripts":120,"all":[[1173,1117,1451,1263,1105],[2106,2097,2373,2070,2244]]}

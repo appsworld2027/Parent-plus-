@@ -1,0 +1,156 @@
+PASS  H4  choose, 320 wide: nothing cut, covered or outside  ->  []
+PASS  H4  recording, 320 wide: nothing cut, covered or outside  ->  []
+PASS  H4  choose, 360 wide: nothing cut, covered or outside  ->  []
+PASS  H4  recording, 360 wide: nothing cut, covered or outside  ->  []
+PASS  H4  choose, 390 wide: nothing cut, covered or outside  ->  []
+PASS  H4  recording, 390 wide: nothing cut, covered or outside  ->  []
+PASS  H4  recording, 430 wide: nothing cut, covered or outside  ->  []
+PASS  H4  choose, 430 wide: nothing cut, covered or outside  ->  []
+PASS  H4  recording, 430 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  choose, 430 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  recording, 390 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  choose, 390 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  recording, 360 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  choose, 360 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  recording, 320 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  choose, 320 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  paused, 320 wide: nothing cut, covered or outside  ->  []
+PASS  H4  hear, 320 wide: nothing cut, covered or outside  ->  []
+PASS  H4  paused, 360 wide: nothing cut, covered or outside  ->  []
+PASS  H4  hear, 360 wide: nothing cut, covered or outside  ->  []
+PASS  H4  paused, 390 wide: nothing cut, covered or outside  ->  []
+PASS  H4  hear, 390 wide: nothing cut, covered or outside  ->  []
+PASS  H4  paused, 430 wide: nothing cut, covered or outside  ->  []
+PASS  H4  hear, 430 wide: nothing cut, covered or outside  ->  []
+PASS  H4  paused, 430 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  hear, 430 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  paused, 390 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  hear, 390 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  paused, 360 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  hear, 360 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  paused, 320 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  hear, 320 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  write, 320 wide: nothing cut, covered or outside  ->  []
+PASS  H4  write, 360 wide: nothing cut, covered or outside  ->  []
+PASS  H4  taps, 320 wide: nothing cut, covered or outside  ->  []
+PASS  H4  write, 390 wide: nothing cut, covered or outside  ->  []
+PASS  H4  taps, 360 wide: nothing cut, covered or outside  ->  []
+PASS  H4  write, 430 wide: nothing cut, covered or outside  ->  []
+PASS  H4  taps, 390 wide: nothing cut, covered or outside  ->  []
+PASS  H4  write, 430 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  write, 390 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  taps, 430 wide: nothing cut, covered or outside  ->  []
+PASS  H4  write, 360 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  taps, 430 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  write, 320 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  taps, 390 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  taps, 360 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  taps, 320 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  check, 320 wide: nothing cut, covered or outside  ->  []
+PASS  H4  check, 360 wide: nothing cut, covered or outside  ->  []
+PASS  H4  check, 390 wide: nothing cut, covered or outside  ->  []
+PASS  H4  edit, 320 wide: nothing cut, covered or outside  ->  []
+PASS  H4  check, 430 wide: nothing cut, covered or outside  ->  []
+PASS  H4  edit, 360 wide: nothing cut, covered or outside  ->  []
+PASS  H4  check, 430 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  edit, 390 wide: nothing cut, covered or outside  ->  []
+PASS  H4  check, 390 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  edit, 430 wide: nothing cut, covered or outside  ->  []
+PASS  H4  check, 360 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  edit, 430 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  check, 320 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  edit, 390 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  edit, 360 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  edit, 320 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  leave, 320 wide: nothing cut, covered or outside  ->  []
+PASS  H4  leave, 360 wide: nothing cut, covered or outside  ->  []
+PASS  H4  leave, 390 wide: nothing cut, covered or outside  ->  []
+PASS  H4  stop, 320 wide: nothing cut, covered or outside  ->  []
+PASS  H4  leave, 430 wide: nothing cut, covered or outside  ->  []
+PASS  H4  stop, 360 wide: nothing cut, covered or outside  ->  []
+PASS  H4  leave, 430 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  stop, 390 wide: nothing cut, covered or outside  ->  []
+PASS  H4  leave, 390 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  stop, 430 wide: nothing cut, covered or outside  ->  []
+PASS  H4  leave, 360 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  stop, 430 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  leave, 320 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  stop, 390 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  stop, 360 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  stop, 320 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  saved, 320 wide: nothing cut, covered or outside  ->  []
+PASS  H4  saved, 360 wide: nothing cut, covered or outside  ->  []
+PASS  H4  blocked, 320 wide: nothing cut, covered or outside  ->  []
+PASS  H4  saved, 390 wide: nothing cut, covered or outside  ->  []
+PASS  H4  blocked, 360 wide: nothing cut, covered or outside  ->  []
+PASS  H4  saved, 430 wide: nothing cut, covered or outside  ->  []
+PASS  H4  blocked, 390 wide: nothing cut, covered or outside  ->  []
+PASS  H4  saved, 430 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  blocked, 430 wide: nothing cut, covered or outside  ->  []
+PASS  H4  saved, 390 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  blocked, 430 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  saved, 360 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  blocked, 390 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  saved, 320 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  blocked, 360 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  blocked, 320 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  trouble, 320 wide: nothing cut, covered or outside  ->  []
+PASS  H5  write, keyboard open, 320 wide: the line one writes is in sight and not covered  ->  {"top":123,"bottom":304,"focus":true,"onTop":true,"vh":340}
+PASS  H4  trouble, 360 wide: nothing cut, covered or outside  ->  []
+PASS  H5  write, keyboard open, 390 wide: the line one writes is in sight and not covered  ->  {"top":143,"bottom":324,"focus":true,"onTop":true,"vh":340}
+PASS  H4  trouble, 390 wide: nothing cut, covered or outside  ->  []
+PASS  H4  trouble, 430 wide: nothing cut, covered or outside  ->  []
+PASS  H4  trouble, 430 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H4  trouble, 390 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H5  edit, keyboard open, 320 wide: the line one writes is in sight and not covered  ->  {"top":121,"bottom":184,"focus":true,"onTop":true,"vh":340}
+PASS  H4  trouble, 360 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  H5  edit, keyboard open, 390 wide: the line one writes is in sight and not covered  ->  {"top":121,"bottom":184,"focus":true,"onTop":true,"vh":340}
+PASS  H4  trouble, 320 wide, letters twice as large: nothing cut, covered or outside  ->  []
+PASS  I3  choose: every control has a name  ->  ["button \"Close\"","button \"Start recording\"","button \"Write\"","button \"Taps\"","button \"Photo\"","button \"Upload\"","switch \"Write down my words as I talkUses your browser’s s\" checked=false"]
+PASS  I6  choose: the focus is in the sheet, not lost to the page  ->  {"inside":true,"name":"How did it go?","seen":false,"body":false}
+PASS  I3  recording: every control has a name  ->  ["button \"Close\"","button \"Pause\"","button \"Stop and listen\"","button \"Start again\""]
+PASS  I6  recording: the focus is in the sheet, not lost to the page  ->  {"inside":true,"name":"How did it go?","seen":false,"body":false}
+PASS  I4  recording: the state is in a live region  ->  ["status/ \"● Recording on this phone\"","timer/ \"0:00\""]
+PASS  I3  paused: every control has a name  ->  ["button \"Close\"","button \"Resume\"","button \"Stop and listen\"","button \"Start again\""]
+PASS  I6  paused: the focus is in the sheet, not lost to the page  ->  {"inside":true,"name":"Resume","seen":false,"body":false}
+PASS  I4  paused: the state is in a live region  ->  ["status/ \"❚❚ Paused\"","timer/ \"0:00\""]
+PASS  I3  hear: every control has a name  ->  ["button \"Close\"","button \"Play\"","button \"Add more\"","button \"Record again\"","button \"Prepare my review\"","button \"Write it myself instead\""]
+PASS  I6  hear: the focus is in the sheet, not lost to the page  ->  {"inside":true,"name":"Listen back","seen":false,"body":false}
+PASS  I3  write: every control has a name  ->  ["button \"Close\"","textarea \"Your words about the class\"","button \"Prepare my review\"","button \"Save my words as they are\""]
+PASS  I6  write: the focus is in the sheet, not lost to the page  ->  {"inside":true,"name":"Your words about the class","seen":true,"body":false}
+PASS  I3  taps: every control has a name  ->  ["button \"Close\"","button \"Yes\" pressed=false","button \"Partly\" pressed=false","button \"Not yet\" pressed=false","button \"Worked\" pressed=false","button \"Didn’t\" pressed=false","button \"Worked\" pressed=false","button \"Didn’t\" pressed=false","button \"Worked\" pressed=false","button \"Didn’t\" pressed=false","button \"Worked\" pressed=false","button \"Didn’t\" pressed=false","button \"Too short\" pressed=false","button \"About right\" pressed=false","button \"Too long\" pressed=false","button \"+ Add a line\"","button \"Aarav\" pressed=false","button \"Mira S\" pressed=false","button \"Mira K\" pressed=false","button \"Kabir\" pressed=false","button \"Diya\" pressed=false","but
+PASS  I6  taps: the focus is in the sheet, not lost to the page  ->  {"inside":true,"name":"Check your review","seen":false,"body":false}
+PASS  I3  check: every control has a name  ->  ["button \"Close\"","button \"See or edit\"","checkbox \"Keep: Gallery walk worked really well\" checked=true","button \"Edit: Gallery walk worked really well\"","button \"You wrote\" expanded=false","button \"Yes\" pressed=false","button \"Partly\" pressed=false","button \"Not yet\" pressed=false","button \"Worked\" pressed=false","button \"Didn’t\" pressed=false","button \"Worked\" pressed=false","button \"Didn’t\" pressed=false","button \"Worked\" pressed=false","button \"Didn’t\" pressed=false","button \"Worked\" pressed=false","button \"Didn’t\" pressed=false","button \"Too short\" pressed=false","button \"About right\" pressed=false","button \"Too long\" pressed=false","button \"+ Add 
+PASS  I6  check: the focus is in the sheet, not lost to the page  ->  {"inside":true,"name":"Check your review","seen":false,"body":false}
+PASS  I3  edit: every control has a name  ->  ["button \"Close\"","button \"See or edit\"","checkbox \"Keep: Gallery walk worked really well\" checked=true","button \"Edit: Gallery walk worked really well\"","button \"You wrote\" expanded=false","button \"Yes\" pressed=false","button \"Partly\" pressed=false","button \"Not yet\" pressed=false","button \"Worked\" pressed=false","button \"Didn’t\" pressed=false","button \"Worked\" pressed=false","button \"Didn’t\" pressed=false","button \"Worked\" pressed=false","button \"Didn’t\" pressed=false","button \"Worked\" pressed=false","button \"Didn’t\" pressed=false","button \"Too short\" pressed=false","button \"About right\" pressed=false","button \"Too long\" pressed=false","button \"+ Add 
+PASS  I6  edit: the focus is in the sheet, not lost to the page  ->  {"inside":true,"name":"Edit this line","seen":true,"body":false}
+PASS  I3  leave: every control has a name  ->  ["button \"Close\"","button \"Finish later\"","button \"Keep reviewing\"","button \"Discard\""]
+PASS  I6  leave: the focus is in the sheet, not lost to the page  ->  {"inside":true,"name":"Keep this draft?","seen":false,"body":false}
+PASS  I3  stop: every control has a name  ->  ["button \"Close\"","button \"Keep recording\"","button \"Stop and listen\"","button \"Discard\""]
+PASS  I6  stop: the focus is in the sheet, not lost to the page  ->  {"inside":true,"name":"Stop recording?","seen":false,"body":false}
+PASS  I3  blocked: every control has a name  ->  ["button \"Close\"","button \"Try the microphone again\"","button \"Write it instead\"","button \"Use a few taps\""]
+PASS  I6  blocked: the focus is in the sheet, not lost to the page  ->  {"inside":true,"name":"Review class","seen":false,"body":false}
+PASS  I5  blocked: read aloud or in focus  ->  {"live":["alert/ \"🔒We can’t use the microphone hereIf you were asked, allow it and try again. Som\""],"f":{"inside":true,"name":"Review class","seen":false,"body":false}}
+PASS  I3  saved: every control has a name  ->  ["button \"Close\"","button \"📅Class history1 note›\"","button \"AAarav1 added to Aarav’s page›\"","button \"RRohan1 added to Rohan’s page›\"","button \"Done\"","button \"Write to a parent\""]
+PASS  I6  saved: the focus is in the sheet, not lost to the page  ->  {"inside":true,"name":"Saved","seen":false,"body":false}
+PASS  I5  saved: read aloud or in focus  ->  {"live":[],"f":{"inside":true,"name":"Saved","seen":false,"body":false}}
+PASS  I3  trouble: every control has a name  ->  ["button \"Close\"","button \"Try again\"","button \"Write it instead\"","button \"Back to my words\""]
+PASS  I6  trouble: the focus is in the sheet, not lost to the page  ->  {"inside":true,"name":"Review class","seen":false,"body":false}
+PASS  I5  trouble: read aloud or in focus  ->  {"live":["alert/ \"⚠️We couldn’t prepare that just nowNothing is lost. Try again in a moment, or wr\""],"f":{"inside":true,"name":"Review class","seen":false,"body":false}}
+PASS  I5  two Miras, Save pressed: the button says what is missing  ->  {"n":"Answer 1 question to save","off":null,"f":{"inside":false,"name":"Check your review","seen":false,"body":false},"live":[]}
+PASS  I2  Tab reaches Write  ->  [{"inside":true,"name":"Close","seen":true,"body":false},{"inside":true,"name":"Start recording","seen":true,"body":false},{"inside":true,"name":"Write","seen":true,"body":false}]
+PASS  I2  Shift and Tab stay in the sheet  ->  []
+PASS  I2  Tab reaches Prepare  ->  [{"inside":true,"name":"Close","seen":true,"body":false},{"inside":true,"name":"Your words about the class","seen":true,"body":false},{"inside":true,"name":"Prepare my review","seen":true,"body":false}]
+PASS  I2  the space bar ticks a line, and the state is told  ->  {"n":"Keep: Gallery walk worked really well","a":"true","b":"false","end":"true"}
+PASS  I2  Tab reaches Save  ->  [{"inside":true,"name":"No thanks: Give Aarav another early win","seen":true,"body":false},{"inside":true,"name":"+ Add a line","seen":true,"body":false},{"inside":true,"name":"Save 3 notes","seen":true,"body":false}]
+PASS  I2  Tab reaches Done  ->  [{"inside":true,"name":"AAarav1 added to Aarav’s page›","seen":true,"body":false},{"inside":true,"name":"RRohan1 added to Rohan’s page›","seen":true,"body":false},{"inside":true,"name":"Done","seen":true,"body":false}]
+PASS  I2  the sheet is closed and the focus is on Home, not on nothing  ->  {"inside":true,"name":"Mon, 21 DecReview BeginnersTalk for 30 to 60 secon","seen":true,"body":false}
+PASS  I2  the focus never leaves the sheet  ->  []
+PASS  I2  the focus can always be seen  ->  []
+PASS  I2  Esc closes, the focus is where the review was opened  ->  {"inside":true,"name":"Mon, 21 DecReview BeginnersTalk for 30 to 60 secon","seen":true,"body":false}
+PASS  J1  recording, reduced motion: nothing moves  ->  {"changed":[],"running":0}
+PASS  J1  recording: the state stands there in words
+PASS  J1  reading, reduced motion: nothing moves  ->  {"changed":[],"running":0}
+PASS  J1  reading: the state stands there in words
+PASS  J1  recording, control: something moves  ->  {"changed":["<div class=\"css-g5y9jx\" style=\"width: 5px; height: 100%; border-radius: 4px; background-co","<div class=\"css-g5y9jx\" style=\"width: 5px; height: 100%; border-radius: 4px; background-co","<div class=\"css-g5y9jx\" style=\"width: 5px; height: 100%; border-radius: 4px; background-co","<div class=\"css-g5y9jx\" style=\"width: 5px; height: 100%; border-radius: 4px; background-co","<div class=\"css-g5y9jx\" style=\"width: 5px; height: 100%; border-radius: 4px; background-co"],"running":20}
+PASS  J1  reading, control: something moves  ->  {"changed":[],"running":1}
