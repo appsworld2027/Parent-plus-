@@ -28,7 +28,7 @@ const free = (t: Taken | null | undefined) => { if (t?.uri) URL.revokeObjectURL(
 const about = ({ class: c, activity, studentIds, purpose }: RecordAsk): Unfinished['ask'] => ({ ...(c !== undefined && { class: c }), ...(activity && { activity }), ...(studentIds && { studentIds }), ...(purpose && { purpose }) });
 
 export function useCapture(ask: RecordAsk, onClose: () => void) {
-  const auth = useAuth(), owner = auth.session?.user.id ?? '';
+  const auth = useAuth(), owner = auth.session?.user.id ?? '', academy = auth.academy?.id ?? '', whose = useMemo(() => ({ owner, academy }), [owner, academy]);
   const [state, setState] = useState<CaptureState>(() => ({ ...START, ask })), now = useRef(state), [seconds, setSeconds] = useState(0), pref = useRecordPrefs(owner);
   const engine = useRef<CaptureEngine | null>(null), turn = useRef(0), live = useRef(true), facing = useRef<Facing>('environment'), listening = useRef<Listening | null>(null), film = useRef<HTMLVideoElement | null>(null), undo = useRef<ReturnType<typeof setTimeout>>(undefined), told = useRef<ReturnType<typeof setTimeout>>(undefined), unpick = useRef<(() => void) | null>(null);
   /** The words of a discarded recording go along to the next one, as in V6. */ const carried = useRef({ words: '', title: '' }); const className = useRef<string | undefined>(undefined), closed = useRef(false), saved = useRef(false), leaving = useRef(false), warned = useRef(false);
@@ -73,7 +73,7 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
     const go_on = () => { if (now.current.step !== 'hold') return; engine.current?.resume(); listening.current?.resume(); set({ step: 'rec', asking: false }); };
     /** A video or photo can be brought back for 6 seconds. A sound is gone. */
     function discard(taken: Taken, values: CheckValues | null) {
-      off(); goneNow(); void unfinished.drop(owner); const back = (taken.mode === 'video' || taken.mode === 'photo') && !!taken.uri; carried.current = { words: values?.words ?? taken.words ?? '', title: values?.title ?? '' };
+      off(); goneNow(); void unfinished.drop(whose); const back = (taken.mode === 'video' || taken.mode === 'photo') && !!taken.uri; carried.current = { words: values?.words ?? taken.words ?? '', title: values?.title ?? '' };
       set({ page: 'choose', step: 'ready', taken: null, values: null, asking: false, early: false, gone: back ? { taken, values } : null }); if (back) undo.current = setTimeout(goneNow, UNDO_MS); else free(taken);
     }
     async function shoot() {
@@ -99,27 +99,27 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
     }
     /** On the first page: what is chosen here is how Record starts next time, when the coach wants that. */
     const start = (way: Way | 'file' | 'text', remember: boolean, scope: RecordPrefs['scope']) => { if (way === 'audio' || way === 'video' || way === 'photo') setRecordPrefs(owner, remember ? { mode: way, scope } : { mode: '', scope: 'button' }); choose(way); };
-    const change = () => { const { taken, values } = now.current; off(); free(taken); if (taken) void unfinished.drop(owner); carried.current = { words: values?.words ?? carried.current.words, title: values?.title ?? carried.current.title }; set({ page: 'choose', step: 'ready', fail: null, taken: null, values: null, asking: false, early: false, opening: false }); };
+    const change = () => { const { taken, values } = now.current; off(); free(taken); if (taken) void unfinished.drop(whose); carried.current = { words: values?.words ?? carried.current.words, title: values?.title ?? carried.current.title }; set({ page: 'choose', step: 'ready', fail: null, taken: null, values: null, asking: false, early: false, opening: false }); };
     const again = () => { const t = now.current.taken; change(); if (t && t.mode !== 'text') { if (t.fromFile || t.mode === 'file') choose('file'); else choose(t.mode); } };
     /** The sheet goes. `id`: what was kept, for whoever opened it. */
     const finish = (id: string | null = null) => { if (closed.current) return; closed.current = true; off(); noFile(); goneNow(); onClose(); now.current.ask.back?.(id); };
     /** What is there to come back to: after "Keep only my words" the words, without the picture that is gone. */
     function left(): Unfinished | null { const { page, taken, values, ask: a } = now.current; if (page !== 'check' || !taken || saved.current || (taken.mode === 'text' && !values?.words.trim())) return null; return { taken, values, ask: about(a), className: className.current }; }
-    function write() { const l = left(); if (l) void unfinished.write(owner, l); }
+    function write() { const l = left(); if (l) void unfinished.write(whose, l); }
     return {
       set, off, camera, go, stop, hold, resume: go_on, shoot, pick, choose, start, change, again, finish, left, write, goneNow,
       tryAgain() { const { way } = now.current; set({ fail: null }); if (way === 'audio') void go(); else void camera(); },
       flip() { facing.current = facing.current === 'user' ? 'environment' : 'user'; void camera(); },
       begin(draft: Unfinished | null) { if (draft) { set({ page: 'draft', draft }); return; } const p = recordPrefs(owner), want = ask.way ?? p.mode; if (want) choose(want, want === 'audio' && p.mode === 'audio'); else set({ page: 'choose' }); },
       takeUp() { const d = now.current.draft; if (!d) return; unfinished.take(); saved.current = warned.current = false; const back = ask.back, other = !!ask.class && ask.class.sessionId !== d.ask.class?.sessionId; set({ page: 'check', step: 'end', draft: null, taken: d.taken, values: d.values, ask: { ...d.ask, ...(back && { back: other ? () => back(null) /* it belongs to another class than the one that asked */ : back }) } }); },
-      dropDraft() { void unfinished.drop(owner, now.current.draft?.taken.id); set({ draft: null }); const want = ask.way ?? recordPrefs(owner).mode; if (want) choose(want); else set({ page: 'choose' }); },
+      dropDraft() { void unfinished.drop(whose, now.current.draft?.taken.id); set({ draft: null }); const want = ask.way ?? recordPrefs(owner).mode; if (want) choose(want); else set({ page: 'choose' }); },
       discardFilm() { if (now.current.page === 'check' && now.current.taken) discard(now.current.taken, now.current.values); else void stop(true); },
       bringBack() { const g = now.current.gone; if (!g) return; clearTimeout(undo.current); carried.current = { words: '', title: '' }; set({ page: 'check', step: 'end', gone: null, taken: g.taken, values: g.values, fail: null }); },
       /** The first answer of the check brings the title of the discarded one along. */
       values(v: CheckValues) { const first = !now.current.values, { title } = carried.current; set({ values: first && title && !v.title ? { ...v, title } : v }); if (first) carried.current = { words: '', title: '' }; },
       /** The original goes. Before a save ("Keep only my words") what stays is a note. A late answer about another recording changes nothing here. */
       forget(id: string) { const t = now.current.taken; if (t?.id !== id) return; free(t); if (!saved.current) set({ taken: { ...t, mode: 'text', blob: null, uri: null, sound: null, seconds: null, fromFile: false, fileName: undefined } }); },
-      saved(id: string) { void unfinished.drop(owner, id); if (closed.current || now.current.taken?.id !== id) return; saved.current = true; if (now.current.asking) finish(id); /* it arrived behind the question */ },
+      saved(id: string) { void unfinished.drop(whose, id); if (closed.current || now.current.taken?.id !== id) return; saved.current = true; if (now.current.asking) finish(id); /* it arrived behind the question */ },
       /** To the class review. The draft stays on the phone until the review says that it has it. */
       handOver() { write(); now.current = { ...now.current, taken: null }; finish(); },
       knowClass(c: (NonNullable<RecordAsk['class']> & { name?: string }) | null) { if (!c) { set({ ask: { ...now.current.ask, class: null } }); return; } className.current = c.name; set({ ask: { ...now.current.ask, class: { sessionId: c.sessionId, batchId: c.batchId } } }); },
@@ -129,21 +129,21 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
         if (page === 'shoot' && (step === 'rec' || step === 'hold')) { hold(); set({ asking: true }); return; }
         if (page === 'shoot' && step === 'end' && way !== 'photo' && !opening) { leaving.current = true; return; } // it is just being put together: asked as soon as it is there
         if (page === 'check' && taken && !saved.current && (taken.mode !== 'text' || values?.words.trim())) { set({ asking: true }); return; }
-        if (page === 'check') void unfinished.drop(owner); finish();
+        if (page === 'check') void unfinished.drop(whose); finish();
       },
       stay() { unfinished.take(); set({ asking: false, say: null }); },
       /** Said before the sheet goes when this phone did not keep it: then it is here only as long as the page is. A second tap leaves. */
-      async later() { const l = left(); if (l) { const kept = await unfinished.hold(owner, l); if (closed.current || !now.current.asking) return; if (!kept && !warned.current && l.taken.mode !== 'photo' && l.taken.mode !== 'video') { warned.current = true; clearTimeout(told.current); set({ say: 'rec.not-kept' }); return; } } now.current = { ...now.current, taken: null }; finish(); },
+      async later() { const l = left(); if (l) { const kept = await unfinished.hold(whose, l); if (closed.current || !now.current.asking) return; if (!kept && !warned.current && l.taken.mode !== 'photo' && l.taken.mode !== 'video') { warned.current = true; clearTimeout(told.current); set({ say: 'rec.not-kept' }); return; } } now.current = { ...now.current, taken: null }; finish(); },
       /** Discard under the question: nothing stays. */
-      drop() { off(); free(now.current.taken); now.current = { ...now.current, taken: null }; void unfinished.drop(owner); finish(); },
+      drop() { off(); free(now.current.taken); now.current = { ...now.current, taken: null }; void unfinished.drop(whose); finish(); },
       /** The browser asks for the microphone as soon as it is switched on; where it says no, the switch goes back and the coach is told. */
       writeDown(on: boolean) { setRecordPrefs(owner, { words: on }); if (on) void tryWriteAlong().then(yes => { if (!yes) { setRecordPrefs(owner, { words: false }); say('rec.write-down-off'); } }); },
       startWith(p: Pick<RecordPrefs, 'mode' | 'scope'>) { setRecordPrefs(owner, p); },
       out() { live.current = false; clearTimeout(undo.current); clearTimeout(told.current); off(); noFile(); free(now.current.gone?.taken); if (!closed.current) free(now.current.taken); },
     };
-  }, [owner]); // eslint-disable-line react-hooks/exhaustive-deps -- one opening of the sheet: what it was asked never changes
+  }, [whose]); // eslint-disable-line react-hooks/exhaustive-deps -- one opening of the sheet: what it was asked never changes
 
-  useEffect(() => { live.current = true; let on = true; /* waited for, or a new recording would take the place of the old draft; the store gives up by itself */ void unfinished.read(owner).catch(() => null).then(d => { if (on) do_.begin(d); }); return () => { on = false; do_.out(); }; }, [do_, owner]);
+  useEffect(() => { live.current = true; let on = true; /* waited for, or a new recording would take the place of the old draft; the store gives up by itself */ void unfinished.read(whose).catch(() => null).then(d => { if (on) do_.begin(d); }); return () => { on = false; do_.out(); }; }, [do_, whose]);
   // The clock, and the end of the 3 or 2 minutes. The engine counts, so a pause or a slow phone changes nothing.
   useEffect(() => { if (state.step !== 'rec' || state.way === 'photo') return; const max = LIMIT_S[state.way], timer = setInterval(() => { const s = engine.current?.seconds() ?? 0; setSeconds(Math.min(s, max)); if (s >= max) void do_.stop(); }, 250); return () => clearInterval(timer); }, [state.step, state.way, do_]);
   // Work under way is written on the phone, words and sound only, so a page that is closed loses as little as possible.

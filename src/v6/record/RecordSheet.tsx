@@ -7,9 +7,10 @@ import type { RecordSheetProps } from '../shell/sheets';
 import { CheckStep } from './check';
 import { Choose, Draft, Failed, LeaveCheck, LeaveRecording, Pick, Picture, Sound } from './capture/pages';
 import { useCapture } from './capture/useCapture';
-import { CaptureSheet } from './parts';
+import { CaptureSheet, Opened, useOpened } from './parts';
 
-export function RecordSheet({ ask, onClose }: RecordSheetProps) {
+export function RecordSheet(props: RecordSheetProps) { return <Opened.Provider value={useOpened()}><Pages {...props} /></Opened.Provider>; }
+function Pages({ ask, onClose }: RecordSheetProps) {
   const of = useCapture(ask, onClose), shell = useShell(), { page, do: d } = of, { t } = useLook();
   if (page === 'look') return <CaptureSheet size="half" step={0} onClose={() => d.finish()} testID="v6-record-sheet" />;
   if (page === 'draft') return <Draft of={of} />;
