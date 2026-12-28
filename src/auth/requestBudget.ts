@@ -2,6 +2,7 @@
 // QA-DEF-2701: voice-draft gets 45 s because the server may spend up to 40 s transcribing (contract S-24).
 // R6 B (P114): money writes get 30 s so a slow connection can finish them. Each one is safe to send again with the same
 // request id or reason (the fee screens keep the exact pending request), so a longer wait never risks a double charge.
+import { APP_WAITS_MS } from '../contracts/reviewAi';
 export const FEE_WRITE_BUDGET_MS = 30_000;
 const FEE_WRITES = new Set(['void_fee_invoice', 'collect_student_fee', 'create_fee_invoice', 'record_manual_fee_payment', 'reverse_manual_fee_payment',
   'issue_fee_credit_note', 'confirm_upi_claim', 'claim_fee_paid', 'dismiss_fee_claim', 'apply_due_fee_plans']);
@@ -9,8 +10,9 @@ export function requestBudgetMs(url: string): number {
   const rpc = /\/rest\/v1\/rpc\/([a-z_]+)(?:\?|$)/.exec(url)?.[1];
   if (rpc && FEE_WRITES.has(rpc)) return FEE_WRITE_BUDGET_MS;
   if (url.endsWith('/functions/v1/scan-roster')) return 65_000;
-  if (/\/functions\/v1\/(?:voice-draft|week-voice|review-words|moment-notes)$/.test(url)) return 45_000; // each may work for up to 40 s (src/contracts/reviewAi.ts, APP_WAITS_MS)
-  // review-sort: 15 s, the ordinary time below. The server answers after 14, then the app sorts by its own fixed rules.
+  if (/\/functions\/v1\/(?:voice-draft|week-voice)$/.test(url)) return 45_000; // both may transcribe for up to 40 s
+  const review = /\/functions\/v1\/(review-words|review-sort|moment-notes)$/.exec(url)?.[1]; // V6.6: the screens themselves give up at the time of the contract
+  if (review) return (review === 'review-sort' ? APP_WAITS_MS.sort : review === 'review-words' ? APP_WAITS_MS.words : APP_WAITS_MS.moment) + 1_000;
   if (url.endsWith('/functions/v1/week-read')) return 25_000; // src/v6/week/reading.ts gives up by itself after 20 s
   if (url.includes('/storage/v1/object/parentplus-class-media/')) return 90_000;
   return 15_000;

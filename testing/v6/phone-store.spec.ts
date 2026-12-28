@@ -65,9 +65,12 @@ test.describe('in the app', () => {
   test('another coach signs in on the same phone: what the last one left is gone, and the own things stay', async ({ page }) => {
     await page.goto('/'); await put(page, 'coach-before'); expect(await keys(page)).toHaveLength(2); await openToday(page); await put(page, await me(page)); await expect.poll(() => keys(page), { timeout: 10_000 }).toEqual([`draft|${await me(page)}|review`, `sound|${await me(page)}|r1`]);
   });
-  test('a new tab where nobody is signed in leaves the first tab’s sound alone', async ({ page, context }) => {
-    test.skip(process.env.V6_SHARED_SIGN_IN === '1', 'the sign-in is shared, so a new tab is signed in'); await openToday(page); await put(page, await me(page)); const other = await context.newPage(); await other.goto('/'); await expect(button(other, 'I already have an account')).toBeVisible(); await other.waitForTimeout(500); expect(await keys(page)).toHaveLength(2);
-  });
+  test('a second tab where nobody is signed in, and the first one closed and opened again, leave the sound alone; the same coach finds it after signing in', async ({ page, context }) => {
+    await openToday(page); const id = await me(page); await put(page, id); const none = (p: Page) => p.evaluate(() => { for (const area of [sessionStorage, localStorage]) for (const k of Object.keys(area)) if (/^sb-/.test(k)) area.removeItem(k); });
+    const other = await context.newPage(); await other.goto('/'); await none(other); await other.reload(); await expect(button(other, 'I already have an account')).toBeVisible(); await other.waitForTimeout(500); expect(await keys(other)).toHaveLength(2);
+    await page.close(); await other.reload(); await expect(button(other, 'I already have an account')).toBeVisible(); await other.waitForTimeout(500); expect(await keys(other)).toHaveLength(2);
+    await openToday(other); await other.waitForTimeout(2_500); expect(await keys(other)).toEqual([`draft|${id}|review`, `sound|${id}|r1`]);
+  });;
   test('signed out: a sheet that saves late, or another window, puts nothing back', async ({ page }) => {
     await openToday(page); const id = await me(page); await put(page, id); await openMenu(page); await button(page, /Settings/).click(); await button(page, 'Sign out').click(); await button(page, 'Remove and sign out').click(); await expect(button(page, 'I already have an account')).toBeVisible();
     expect(await page.evaluate(o => { const w = window as any; return w.why(w.store.keep(o, 'late', w.sound(9), 1)); }, id)).toBe('signed-out'); expect(await inside(page)).toEqual({ rows: [], sounds: [] });
