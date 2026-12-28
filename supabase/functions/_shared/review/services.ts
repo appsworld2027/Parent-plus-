@@ -26,7 +26,7 @@ export function mayAsk(env: Env, service: Service): boolean {
   if (service === 'cloudflare') return env.CLOUDFLARE_ZDR_CONFIRMED === 'yes' && !!env.CLOUDFLARE_API_TOKEN && /^[0-9a-z]{8,64}$/i.test(env.CLOUDFLARE_ACCOUNT_ID ?? '');
   return service === 'groq' && env.GROQ_ZDR_CONFIRMED === 'yes' && !!env.GROQ_API_KEY;
 }
-/** A long note is too slow for Cloudflare's model, so Groq is asked first (measured 28 Dec 2026: testing/v6/p314/v66-ai-measurement.md). */
+/** A long note is slow at Cloudflare's model, so Groq is asked first (measured 28 Dec 2026: testing/v6/p314/v66-ai-measurement-2.md). */
 export const sortOrder = (services: readonly Service[], letters: number): Service[] => (letters > LIMITS.longWords && services.includes('groq') ? ['groq', ...services.filter(s => s !== 'groq')] : [...services]);
 export function readServices(env: Env, job: Job): { state: 'OFF' | 'SETUP' | 'ON'; services: Service[] } {
   const own = SETTINGS[job]; if (env[own.on] !== 'on') return { state: 'OFF', services: [] };
@@ -43,19 +43,19 @@ async function body(r: Response): Promise<Record<string, unknown>> {
   if (!r.ok) { await r.body?.cancel().catch(() => undefined); throw new ServiceFault(r.status === 429 || r.status === 503 ? 'full' : 'fault'); }
   const b = await r.json(); if (!b || typeof b !== 'object' || b.success === false) throw new ServiceFault('fault'); return b;
 }
-/** One after the other. While another one waits, the first gets six tenths of the time that is left, or `first` milliseconds. */
-async function inOrder<T>(env: Env, services: readonly Service[], signal: AbortSignal, ms: number, ask: (s: Service, signal: AbortSignal) => Promise<T>, first?: number): Promise<T> {
+/** One after the other. While another one waits, the first gets six tenths of the time that is left. */
+async function inOrder<T>(env: Env, services: readonly Service[], signal: AbortSignal, ms: number, ask: (s: Service, signal: AbortSignal) => Promise<T>): Promise<T> {
   const end = Date.now() + ms; let full = services.length > 0;
   for (let i = 0; i < services.length; i++) {
     const left = end - Date.now(); if (signal.aborted || left < 500) { full = false; break; } if (!mayAsk(env, services[i])) { full = false; continue; }
-    const stop = new AbortController(), over = () => stop.abort(), timer = setTimeout(over, i + 1 < services.length ? Math.min(left, first ?? left * 0.6) : left); signal.addEventListener('abort', over, { once: true });
+    const stop = new AbortController(), over = () => stop.abort(), timer = setTimeout(over, i + 1 < services.length ? left * 0.6 : left); signal.addEventListener('abort', over, { once: true });
     try { return await ask(services[i], stop.signal); } catch (e) { full &&= e instanceof ServiceFault && e.kind === 'full'; } finally { clearTimeout(timer); signal.removeEventListener('abort', over); }
   }
   throw new ServiceFault(full ? 'full' : 'fault');
 }
 
 /** Words to a filled form. What comes back is only read as JSON here; sort.ts and moment.ts check it. */
-export function think(env: Env, services: readonly Service[], q: Question, pictures: readonly Uint8Array[], signal: AbortSignal, ms: number, ask: Fetch = fetch, first?: number): Promise<unknown> {
+export function think(env: Env, services: readonly Service[], q: Question, pictures: readonly Uint8Array[], signal: AbortSignal, ms: number, ask: Fetch = fetch): Promise<unknown> {
   return inOrder(env, services, signal, ms, async (service, stop) => {
     if (service === 'stand-in') return q.sample; if (service === 'groq' && pictures.length) throw new ServiceFault('fault');
     const cf = service === 'cloudflare', user = pictures.length ? [{ type: 'text', text: q.user }, ...pictures.map(p => ({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${base64(p)}` } }))] : q.user;
@@ -65,7 +65,7 @@ export function think(env: Env, services: readonly Service[], q: Question, pictu
     const inside = (b.result && typeof b.result === 'object' ? b.result : b) as { choices?: { finish_reason?: string; message?: { content?: unknown } }[]; response?: unknown }, choice = inside.choices?.[0]; if (choice && choice.finish_reason !== 'stop') throw new ServiceFault('fault');
     const said = choice ? choice.message?.content : inside.response; if (said && typeof said === 'object') return said; if (typeof said !== 'string') throw new ServiceFault('fault');
     return JSON.parse(said.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''));
-  }, first);
+  });
 }
 const number = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const NAMES: Record<Kind, string> = { webm: 'webm', mp4: 'm4a', ogg: 'ogg', mp3: 'mp3', wav: 'wav', flac: 'flac' };

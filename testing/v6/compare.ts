@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, type Browser, type Page } from '@playwright/test';
-import { GALLERY, hang, portrait, remember, type Portrait } from './gallery';
+import { GALLERY, hang, hangSheet, portrait, remember, seeSheet, type Portrait } from './gallery';
 import { hint, html, versions } from './notYet';
 import { NO_CASE, isScreen, photoDifferences, photograph, type Photo } from './pixels';
 
@@ -132,7 +132,7 @@ export async function measure(page: Page, root: string): Promise<Item[]> {
     taps.remove();
     return out;
   }, root);
-  if (GALLERY) { const seen = isScreen(root) || root.startsWith('#p1 .cap') ? await portrait(page, isScreen(root) ? root : '#p1') : undefined; // a sheet of V6 is shown with the screen behind it
+  if (GALLERY) { if (await seeSheet(page, root)) return items; const seen = isScreen(root) || root.startsWith('#p1 .cap') ? await portrait(page, isScreen(root) ? root : '#p1') : undefined; // a sheet of V6 is shown with the screen behind it
     return seen ? items.map(i => ({ ...i, [PORTRAIT]: seen })) : items; }
   const photo = isScreen(root) ? await photograph(page, root) : undefined, screen = screenOf.get(page);
   return photo || screen ? items.map(i => ({ ...i, ...(photo && { [PHOTO]: photo }), ...(screen && { [SCREEN]: screen }) })) : items;
@@ -176,7 +176,7 @@ export function differences(want: Item[], all: Item[], skip: string[] = [], adde
     }
   }
   for (const g of left) out.push(`not in V6: ${g.kind} "${g.text}"`);
-  hang(want[0]?.[PORTRAIT], all[0]?.[PORTRAIT], out);
+  hang(want[0]?.[PORTRAIT], all[0]?.[PORTRAIT], out); hangSheet(out);
   const every = [...out, ...photoDifferences(want[0]?.[PHOTO], got[0]?.[PHOTO], extra)], why = every.length ? hint(want[0]?.[SCREEN] ?? '') : undefined;
   if (why) console.log(why);
   return every;
