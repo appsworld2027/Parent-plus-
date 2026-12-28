@@ -167,3 +167,10 @@ test('a private message only the server refuses, for a last name two children sh
   await page.evaluate(() => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => (String(i?.url ?? i).endsWith('/rpc/send_family_message') ? new Response(JSON.stringify({ code: '22023', message: 'This message names another child. Take that name out.' }), { status: 400, headers: { 'Content-Type': 'application/json' } }) : inner(i, o)); });
   await page.getByLabel('Message', { exact: true }).fill('किरण पटेल ने अच्छा गाया'); await button(page, 'Send message').click(); await expect(page.getByText(/^About “पटेल”: /)).toBeVisible();
 });
+test('families that could not be read: the owner is not told that no parent is connected', async ({ page }) => {
+  await open(page, SUBJECTS[0], { fail: ['get_coach_families'] }); await toParent(page); await expect(page.getByText('We could not read whether a parent is connected.', { exact: true })).toBeVisible(); await expect(page.getByText('Not connected yet', { exact: true })).toHaveCount(0); await expect(parentCard(page)).toBeVisible();
+});
+test('an invited coach: a child who left their list is not named on another child’s page', async ({ page }) => {
+  await openChild(page, SUBJECTS[0], 'Aarav', { role: 'coach', data: people(SUBJECTS[0], { families: null, 'rpc class_memory': [[klass(SESSIONS[0], { notes: [say('Shared with Vikram'), say('Built a tower', { student: uuid(950), student_name: 'Vikram' })] })]] }) });
+  await expect(page.getByText('Shared with a classmate', { exact: true })).toBeVisible(); await expect(page.getByText(/Vikram/)).toHaveCount(0);
+});

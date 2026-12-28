@@ -12,8 +12,8 @@ import { comesUpIn } from './childPage';
 
 type Props = { days: readonly ClassDay[]; child: { id: string; name: string }; children: readonly KnownChild[]; timeZone: string };
 /** The moments of this child as this page may show them, newest class first. */
-export function useChildMoments({ days, child, children }: Omit<Props, 'timeZone'>): Moment[] {
-  const { t } = useLook(); return React.useMemo(() => momentsOf(days, n => n.student === child.id).map(m => ({ ...m, note: namedApart(m.note, children, child.id, t) })), [days, child.id, children, t]);
+export function useChildMoments({ days, child, children, spellings }: Omit<Props, 'timeZone'> & { /** Read again when the children's names in other letters arrive. */ spellings: unknown }): Moment[] {
+  const { t } = useLook(); return React.useMemo(() => momentsOf(days, n => n.student === child.id).map(m => ({ ...m, note: namedApart(m.note, children, child.id, t) })), [days, child.id, children, t, spellings]); // eslint-disable-line react-hooks/exhaustive-deps -- the rule about names reads the spellings itself
 }
 /** An activity can carry a name too, in a coach's own plan ("Rehan's relay"). */
 function namedApart(note: MemoryNote, children: readonly KnownChild[], own: string, t: Words): MemoryNote {

@@ -49,6 +49,8 @@
  "student.asked-message": "A parent asked to connect. Check who it is first.",
  "student.invited": "Invited",
  "student.invited-message": "Waiting for the parent to open the invitation.",
+ "student.parent-not-read": "Not known right now",
+ "student.parent-not-read-message": "We could not read whether a parent is connected.",
  "student.parent-unknown": "Ask your academy",
  "student.parent-unknown-message": "The academy’s owner looks after the parent connection.",
  "student.connect-parent": "Connect {student}’s parent",
