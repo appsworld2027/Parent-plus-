@@ -156,7 +156,7 @@
  "auth.verify-email": "Please verify your email address before continuing.",
  "auth.workspace-not-loaded": "Your workspace could not be loaded. Please try again.",
  "auth.sign-out-failed": "Sign-out could not complete. Please retry.",
- "password.everywhere-line": "You will need to sign in again everywhere. What is only on this device will be removed: unsent drafts, unfinished recordings and sound you kept.",
+ "password.everywhere-line": "You will need to sign in again everywhere. Unsent drafts on this device will be removed.",
  "password.current-refused": "Your current password was not accepted. Nothing was changed.",
  "password.others-stay-signed-in": "Your new password was saved, but other devices could not be signed out. Use \"Sign out of all devices\" below.",
  "access.drafts-unreadable": "Some device drafts could not be checked",
