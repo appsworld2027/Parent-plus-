@@ -1,0 +1,7 @@
+ok  D01 voice review: nothing is sent while the coach talks and listens -> []
+ok  D01 the text at Prepare says that the sound is sent -> "Listen back\n×\nCapture\nReview\nKeep\n0:01 recorded\n▶\n0:00 / 0:01\nAdd more\nRecord again\nIf you tap Prepare my review\nThe recording is sent once to be turned into words, and is not kept there. AI sorts your words into class, students and you. It is deleted when you save, unless you keep it on this phone.\nPrepare my review\nWrite it myself instead"
+ok  A06 after the tap the sound goes to review-words only -> [["/functions/v1/review-words","blob audio/webm",15752,"webm"]]
+ok  A06 nothing is saved before Save
+ok  A06 Save sends lines, no file -> ["/rest/v1/rpc/class_memory","/rest/v1/rpc/class_memory","/rest/v1/rpc/staff_role","/rest/v1/rpc/staff_role","/rest/v1/rpc/save_class_review","/rest/v1/students?select=id%2Cname%2Cage_years%2Ca","/rest/v1/student_contacts?select=student_id%2Cname","/rest/v1/student_contacts?select=student_id%2Cname","/rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly","/rest/v1/enrolments?select=id%2Cstudent_id%2Cbatch","/rest/v1/enrolment_pauses?select=id%2Cenrolment_id","/rest/v1/enrolment_pauses?select=id%2Cenrolment_id","/rest/v1/students?select=id%2Cname%2Cage_years%2Ca","/rest/v1/student_contacts?select=student_id%2Cname","/rest/v1/student_contacts?select=student_id%2Cname","/rest/v1/batches?select=id%
+ok  A07 the sound of the review was not kept: it is gone from store and memory -> [[],[]]
+ok  A01 the whole transcript of the review is in no field of Save

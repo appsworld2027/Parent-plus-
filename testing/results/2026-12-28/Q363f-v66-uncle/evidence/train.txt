@@ -1,0 +1,12 @@
+PASS  52-1  Feedback is back within 1.5 seconds, six times slower processor  ->  566 ms
+PASS  52-1  Home is back within 1.5 seconds, six times slower processor  ->  566 ms
+PASS  52-2  End class answers the tap within a second  ->  631 ms
+PASS  50-1  through the app: no error, no failed request  ->  []
+PASS  50-1  what is asked for as a font is one  ->  []
+PASS  51-1  the other phone has saved its review
+PASS  50-2  a service that is away is asked at most twice in a review  ->  ["503 https://127.0.0.1:54322/functions/v1/review-sort","error Failed to load resource: the server responded with a status of 503 (Service Unavailable) https://127.0.0.1:54322/functions/v1/review-sort"]
+PASS  53-1  the student is saved in the class  ->  ["Zoya Shaikh"]
+PASS  53-1  without a connection Record still finds the running class and its activities  ->  Check and choose | × | Capture | Review | Keep | What is it for? | Class | My teaching | A student | Others | Beginners, Mon, 28 Dec | Make it a class review | AI sorts your words into class, students and you. | In which activity? | Feet first | Four paths | Statue on the line | Quiet feet | What happened? | Title (optional) | Record instead | Add a few words first | Nothing goes to parents.
+PASS  53-1  and its children  ->  Check and choose | × | Capture | Review | Keep | What is it for? | Class | My teaching | A student | Others | Beginners, Mon, 28 Dec | In which activity? | Feet first | Four paths | Statue on the line | Quiet feet | Who is it about? | Aarav Mehta | Meera Iyer | Rehan Khan | Mira Shah | Mira Das | What happened? | Title (optional) | Record instead | Choose a student | Nothing goes to parents.
+PASS  51-1  one review of the class, the first phone’s line is untouched  ->  ["1",["Rehan Khan\tNeeded help with focus","Meera Iyer\tBrave on the beam"]]
+PASS  51-1  and the second phone’s line has come to the same review, once  ->  [["Rehan Khan\tNeeded help with focus","Meera Iyer\tBrave on the beam"],"Saved | × | Capture | Review | Keep | ✓ | Done, Coach Ananya | Beginners · Mon, 28 Dec | 📅 | Class history | 0 notes | › | M | Meera Iyer | 1 added to Meera’s page | › | The recording is deleted. Parents have not been told anything. | Done | Write to a parent"]
