@@ -38,4 +38,17 @@ describe('the unfinished recording', () => {
   });
   it('the sound of a chosen video that is ready after Finish later is there when the coach goes on', async () => { const s = fresh(); await s.first.hold(ANA, { ...what('video'), taken: { ...taken('video'), sound: null } }); s.first.addSound('r1', sound); expect((await s.first.read(ANA))?.taken.sound).toBe(sound); });
 });
+describe('the unfinished recording in two open tabs', () => {
+  /** What the browser does with its locks: one page has a name at a time, and a page that is gone has none. */
+  const tabs = () => { const has = new Map<string, number>(), phone = phoneStore(memoryShelf()); let n = 0;
+    const tab = () => { const me = ++n; return { store: unfinishedStore(phone, Date.now, { elsewhere: async name => has.has(name) && has.get(name) !== me, take: async name => { if (has.has(name)) return null; has.set(name, me); return () => { if (has.get(name) === me) has.delete(name); }; } }), closed: () => { for (const [k, v] of has) if (v === me) has.delete(k); } }; };
+    return { a: tab(), b: tab() }; };
+  const one = (id: string): Unfinished => ({ taken: { id, mode: 'text', blob: null, uri: null, sound: null, seconds: null, fromFile: false }, values: null, ask: {} }), id = async (s: { read(w: typeof ANA): Promise<Unfinished | null> }) => (await s.read(ANA))?.taken.id;
+  it('is offered in no other tab while its own has it, and there it cannot be dropped or written over', async () => { const { a, b } = tabs(); await a.store.write(ANA, one('a')); expect(await id(b.store)).toBeUndefined(); await b.store.drop(ANA); expect(await b.store.write(ANA, one('b'))).toBe(false); b.closed(); a.closed(); expect(await id(b.store)).toBe('a'); });
+  it('is offered as soon as its tab let it go: the sheet was closed, or the page is gone', async () => { const { a, b } = tabs(); await a.store.write(ANA, one('a')); void a.store.release(ANA); await a.store.read(ANA); expect(await id(b.store)).toBe('a'); });
+  it('put aside in one tab, it is not written over by what the other tab had begun meanwhile', async () => { const { a, b } = tabs(); await a.store.write(ANA, one('a')); expect(await b.store.write(ANA, one('b'))).toBe(false); await a.store.release(ANA); expect(await b.store.write(ANA, one('b'))).toBe(false); expect(await id(b.store)).toBe('a'); await b.store.drop(ANA, 'a'); expect(await b.store.write(ANA, one('b'))).toBe(true); });
+  it('taken up in the other tab, it is that tab’s', async () => { const { a, b } = tabs(); await a.store.write(ANA, one('a')); await a.store.release(ANA); expect(await b.store.write(ANA, one('a'))).toBe(true); expect(await id(a.store)).toBeUndefined(); });
+  it('after a drop the place is free for the other tab', async () => { const { a, b } = tabs(); await a.store.write(ANA, one('a')); await a.store.drop(ANA, 'a'); expect(await b.store.write(ANA, one('b'))).toBe(true); });
+  it('signed out, nothing is kept from the other tab', async () => { const { a, b } = tabs(); await a.store.write(ANA, one('a')); a.store.leave(); expect(await id(b.store)).toBe('a'); });
+});
 it('a draft made without a class says so when it comes back, so that none is looked for', async () => { const phone = phoneStore(memoryShelf()), t: Taken = { id: 'n', mode: 'text', blob: null, uri: null, sound: null, seconds: null, fromFile: false }; await unfinishedStore(phone).write(ANA, { taken: t, values: null, ask: { class: null } }); expect((await unfinishedStore(phone).read(ANA))?.ask).toEqual({ class: null }); });

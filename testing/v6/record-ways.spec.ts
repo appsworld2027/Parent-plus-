@@ -68,7 +68,7 @@ test('a phone that keeps nothing: Finish later says so before the sheet goes', a
 test('Prepare my review: the recording waits on the phone until the review has it', async ({ page }) => {
   await watch(page); await openToday(page, SUBJECTS[0], { now: at('2026-12-21', '16:30') }); // the class with children is running
   await openRecord(page); await button(page, /^Record audio/).click(); await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await page.waitForTimeout(400); await button(page, 'Stop and review').click(); await expect(check(page)).toBeVisible();
-  await button(page, /^Prepare my review/).click(); await expect(check(page)).toHaveCount(0); expect((await kept(page)).map(r => [r.kind, r.types.length])).toContainEqual(['draft', 1]);
+  await button(page, /^Prepare my review/).click(); await expect(check(page)).toHaveCount(0); await expect.poll(async () => (await kept(page)).map(r => [r.kind, r.types.length]), { timeout: 2_000 }).toContainEqual(['draft', 1]);
 });
 
 for (const ms of [60, 90, 150, 230, 260, 350]) test(`a second tap on Record ${ms} ms later presses nothing, with the sheet coming up`, async ({ page }) => {
@@ -105,4 +105,18 @@ test('of a video under way nothing is written on the phone', async ({ page }) =>
 test('steady typing is kept while the coach types, also in a note of words only (15102)', async ({ page }) => {
   await watch(page); await openToday(page, SUBJECTS[0]); await openRecord(page); await button(page, /Write it instead/).click(); await expect(check(page)).toBeVisible(); const box = check(page).getByRole('textbox').first(); await box.click(); const typing = page.keyboard.type('Diya balanced on one foot and then helped Kabir to do it too', { delay: 100 });
   await page.waitForTimeout(3500); expect((await kept(page))[0]?.words ?? '').toContain('Diya balanced'); await typing; await page.waitForTimeout(1000); await dropped(page); await openRecord(page); await expect(page.getByText('You have an unfinished recording')).toBeVisible(); await button(page, 'Continue my draft').click(); await expect(check(page).getByRole('textbox').first()).toHaveValue('Diya balanced on one foot and then helped Kabir to do it too');
+});
+/** Two windows of the same coach, side by side: both can be seen, so the first one goes on recording. */
+const beside = async (page: Page) => { const b = await page.context().newPage(); await watch(b); await openToday(b, SUBJECTS[0]); return b; };
+const recordingIn = async (page: Page) => { await openRecord(page); await button(page, /^Record audio/).click(); await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await later(page, 7); await expect.poll(async () => (await kept(page)).length, { timeout: 9_000 }).toBe(1); };
+test('a recording under way is not offered in a second tab, and what is done there does not touch it', async ({ page }) => {
+  test.setTimeout(60_000); await watch(page); await openToday(page, SUBJECTS[0]); await recordingIn(page);
+  const b = await beside(page); await openRecord(b); await expect(button(b, /^Record audio/)).toBeVisible(); await expect(recording(page)).toBeVisible();
+  // One recorded and thrown away in the second tab leaves the first one's alone.
+  await button(b, /^Record audio/).click(); await button(b, 'Start recording').click(); await expect(recording(b)).toBeVisible(); await b.waitForTimeout(600); await button(b, 'Close').click(); await button(b, 'Discard').click(); await expect(sheet(b)).toHaveCount(0);
+  expect((await kept(page)).map(r => r.kind)).toEqual(['draft']); await button(page, 'Stop and review').click(); await expect(check(page)).toBeVisible();
+});
+test('the first tab is closed while it records: the second tab is offered the sound', async ({ page }) => {
+  test.setTimeout(60_000); await watch(page); await openToday(page, SUBJECTS[0]); const b = await beside(page); await recordingIn(b);
+  await openRecord(page); await expect(button(page, /^Record audio/)).toBeVisible(); await button(page, 'Close').click(); await b.close(); await openRecord(page); await expect(page.getByText(/unfinished recording/i).first()).toBeVisible();
 });
