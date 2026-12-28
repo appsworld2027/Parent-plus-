@@ -31,7 +31,7 @@ test('QA-DEF-1101: the sign-in is there while the app behind it is still on its 
 });
 test('QA-DEF-1101: once the app is there, every screen opens without a connection', async ({ page, context }) => {
   await open(page); await whole(page); await context.setOffline(true);
-  for (const [name, id] of [['Classes', 'classes'], ['Students', 'students'], ['Feedback', 'feedback'], ['Today', 'today']]) { await tab(page, name); await expect(page.getByTestId(`v6-${id}`)).toBeVisible(); }
+  for (const [name, id] of [['Classes', 'classes'], ['Students', 'students'], ['Feedback', 'feedback'], ['Home', 'today']]) { await tab(page, name); await expect(page.getByTestId(`v6-${id}`)).toBeVisible(); }
   await menu(page); const rows = page.getByTestId('v6-menu'); for (const [name, id] of [['Your page', 'page'], ['Growth', 'growth'], ['Fees', 'fees'], ['Settings', 'settings']]) { await rows.getByText(name).first().click(); await expect(page.getByTestId(`v6-${id}`)).toBeVisible(); await page.goBack(); await expect(rows).toBeVisible(); }
 });
 /** The file that holds the lane "growth": Menu, Settings, Growth. The lanes' files are all called index-…; this one names its own screens. */
@@ -40,7 +40,7 @@ const tryAgain = (page: Page) => page.getByTestId('v6-error').getByRole('button'
 test('QA-DEF-1101: a screen whose part cannot come says so, the rest of the app goes on, and Try again opens it', async ({ page, site }) => {
   let down = true; await page.route(`**/${growth(site.dir)}`, r => (down ? r.abort() : r.fallback()));
   await open(page); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(page.getByText('We couldn’t load this', { exact: true })).toBeVisible();
-  await tab(page, 'Today'); await expect(page.getByTestId('v6-today')).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
+  await tab(page, 'Home'); await expect(page.getByTestId('v6-today')).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
   await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(tryAgain(page)).toBeVisible(); down = false; await tryAgain(page).click();
   await expect(page.getByTestId('v6-menu').getByText('Settings').first()).toBeVisible();
 });
@@ -60,7 +60,7 @@ test('QA-DEF-1101: a request that hangs: the parts after it still come, and one 
   await open(page);
   // open() stops the page's clock, and the app measures how long a request has waited: with a standing clock it asked anew in the background at every round, and a tap in those 10 seconds came too late for this test (run 52075722082).
   await page.clock.setSystemTime(new Date('2026-12-21T08:20:00Z')); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(tryAgain(page)).toBeVisible({ timeout: 40_000 });
-  await tab(page, 'Today'); const later = readdirSync(join(site.dir, '_expo/static/js/web')).find(f => /^EarlierApp-.*js$/.test(f))!; await expect.poll(() => site.asked.includes(later), { timeout: 30_000 }).toBe(true); // the last of the row
+  await tab(page, 'Home'); const later = readdirSync(join(site.dir, '_expo/static/js/web')).find(f => /^EarlierApp-.*js$/.test(f))!; await expect.poll(() => site.asked.includes(later), { timeout: 30_000 }).toBe(true); // the last of the row
   await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(tryAgain(page)).toBeVisible({ timeout: 40_000 }); site.hangs = () => false; const before = times(); await tryAgain(page).click();
   await expect(page.getByTestId('v6-menu').getByText('Settings').first()).toBeVisible({ timeout: 10_000 }); expect(times()).toBeGreaterThan(before);
 });

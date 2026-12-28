@@ -7,7 +7,7 @@ import { INK } from './ink';
 
 const web = Platform.OS === 'web';
 export const RING_MS = 5000, RING_FAST_MS = 1800;
-const TURN = `conic-gradient(from var(--v6-ga),${INK.ring.join(',')})`, HOLE = 'radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))';
+const TURN = `conic-gradient(from var(--v6-ga),${INK.ring.join(',')})`, HOLE = INK.ringMask;
 const CSS = `
 @property --v6-ga{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes v6-ring{to{--v6-ga:360deg}}
@@ -33,7 +33,7 @@ export function RingFace({ style, children }: React.PropsWithChildren<{ style?: 
 }
 export function RingGlow({ style }: { style?: ViewStyle }) { return web ? <View aria-hidden {...mark('glow')} pointerEvents="none" style={[{ position: 'absolute', zIndex: -1, height: 54, borderRadius: 24 }, style]} /> : null; }
 /** Around a round control, `out` points outside it. `turning`: slowly, fast (recording) or not at all (paused). */
-export function RoundRing({ size, out = 8, turning = 'slow' }: { size: number; out?: number; turning?: 'slow' | 'fast' | 'no' }) {
+export function RoundRing({ size, out = 8, turning = 'slow' }: { size: number; out?: number; turning?: 'slow' | 'fast' | 'off' }) {
   const at: ViewStyle = { position: 'absolute', top: -out, left: -out, width: size + 2 * out, height: size + 2 * out, borderRadius: size / 2 + out };
-  return web ? <View aria-hidden testID="v6-ring" {...mark({ slow: 'round', fast: 'fast', no: 'still' }[turning])} pointerEvents="none" style={at} /> : <View aria-hidden pointerEvents="none" style={at}><Colours radius={size / 2 + out} width={5} /></View>;
+  return web ? <View aria-hidden testID="v6-ring" {...mark({ slow: 'round', fast: 'fast', off: 'still' }[turning])} pointerEvents="none" style={at} /> : <View aria-hidden pointerEvents="none" style={at}><Colours radius={size / 2 + out} width={5} /></View>;
 }
