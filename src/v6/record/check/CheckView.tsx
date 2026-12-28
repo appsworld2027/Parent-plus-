@@ -30,6 +30,7 @@ export type CheckViewProps = {
   taken: Taken; around: Around; values: CheckValues; onValues: (v: CheckValues) => void;
   agreement: (student: string) => Agreement; /** The parent agreed to AI notes. */ aiAgreed: (student: string) => boolean; everyone: readonly KnownChild[]; academy: string; timezone: string; course: { subject: string; theme: string; coach: string };
   save: (data: CaptureData, sound: Blob | null, name?: string) => Promise<Saved | { problem: AppTextKey }>; /** null: there is no AI here. */ notes: NotesIO | null; share?: SharePart | null; /** What the memory says of this child and these skills now, after the save. */ progress?: (child: string, skills: string[]) => React.ReactNode;
+  /** The words are saved, or wait on this phone: the unfinished draft can go. Before the page Saved. */ onSaved?: () => void; /** Why the recording ended by itself, said once at the start. */ notice?: string;
   /** Lets go of the video, photo and sound in memory. */ onForget: () => void; onDiscard: () => void; onAgain: () => void; onChangeWay: () => void; onClose: () => void; onReview: (ask: ReviewAsk) => void; onDone: (capture: string) => void; onSee: (capture: string) => void;
 };
 /** Only of one child, and only when a skill was noted with this very recording. */
@@ -40,9 +41,10 @@ export function CheckView(p: CheckViewProps) {
   const taken = useMemo<Taken>(() => (onlyWords ? { ...p.taken, mode: 'text', blob: null, uri: null, sound: null, seconds: null, fromFile: false, fileName: undefined } : p.taken), [p.taken, onlyWords]);
   const now = useRef(v); now.current = v; const put = (change: (v: CheckValues) => CheckValues) => { now.current = change(now.current); onValues(now.current); }, set = (more: Partial<CheckValues>) => put(x => ({ ...x, ...more }));
   const [ai, setAi] = useState<AiState>(v.aiWords ? { at: 'done' } : { at: 'ask' }), [seen, setSeen] = useState(false), [ended, setEnded] = useState(false), [changing, setChanging] = useState<string | null>(null), [seek, setSeek] = useState<{ at: number } | null>(null);
-  const [busy, setBusy] = useState(false), [problem, setProblem] = useState<AppTextKey | null>(null), [done, setDone] = useState<{ data: CaptureData; saved: Saved; ai: boolean } | null>(null), asking = useRef<AbortController | null>(null), live = useRef(true), saving = useRef(false), box = useRef<React.ComponentRef<typeof View>>(null);
+  const [busy, setBusy] = useState(false), [problem, setProblem] = useState<AppTextKey | null>(null), [note, setNote] = useState(p.notice ?? ''), [done, setDone] = useState<{ data: CaptureData; saved: Saved; ai: boolean } | null>(null), asking = useRef<AbortController | null>(null), live = useRef(true), saving = useRef(false), box = useRef<React.ComponentRef<typeof View>>(null);
   useEffect(() => { live.current = true; return () => { live.current = false; asking.current?.abort(); }; }, []);
   useEffect(() => { if (!problem) return; const timer = setTimeout(() => setProblem(null), SAY_MS); return () => clearTimeout(timer); }, [problem]);
+  useEffect(() => { if (!note) return; const timer = setTimeout(() => setNote(''), SAY_MS); return () => clearTimeout(timer); }, [note]);
   // Playing again takes the button off the video, as in V6.
   const film = () => (WEB ? (box.current as unknown as HTMLElement | null)?.querySelector('video') ?? null : null);
   useEffect(() => { const e = WEB ? box.current as unknown as HTMLElement | null : null, play = () => setEnded(false); e?.addEventListener?.('play', play, true); return () => e?.removeEventListener?.('play', play, true); }, [taken.uri]);
@@ -71,14 +73,14 @@ export function CheckView(p: CheckViewProps) {
     const end = await p.save(data, stays ? taken.sound : null, taken.fileName).catch(() => ({ problem: 'check.not-saved' as const })); saving.current = false;
     if ('problem' in end) { if (live.current) { setBusy(false); setProblem(end.problem); } return; }
     if (share && v.share) await share.send(taken.id, v.share, v, around).catch(() => undefined); // its own line under Saved says what became of it
-    if (sees) p.onForget(); if (live.current) { setBusy(false); setDone({ data, saved: end, ai: !!data.capture.with_ai }); }
+    p.onSaved?.(); if (sees) p.onForget(); if (live.current) { setBusy(false); setDone({ data, saved: end, ai: !!data.capture.with_ai }); }
   }
   const original = (taken.mode === 'audio' || taken.mode === 'file') && taken.blob ? () => download(taken.blob!, taken.fileName ?? nameOf(v, taken, around, t)) : undefined;
   if (done) { const finish = (then: (id: string) => void) => () => { if (!sees) p.onForget(); then(taken.id); }; return <SavedView data={done.data} saved={done.saved} ai={done.ai} timezone={p.timezone} names={v.who.map(id => around.kids.find(k => k.id === id)?.shown ?? '').filter(Boolean)} onDownload={original} onDone={finish(p.onDone)} onSee={finish(p.onSee)} shared={share && v.share ? <share.Line share={v.share} values={v} around={around} /> : undefined} progress={progressOf(done.data, p.progress)} />; }
 
   const again = t(taken.fromFile ? 'check.choose-another' : taken.mode === 'photo' ? 'check.take-again' : 'check.record-again'), one = v.who.length === 1 ? around.kids.find(k => k.id === v.who[0]) : null, gallery = taken.fromFile ? ` ${t('check.gallery')}` : '';
   const purposes = purposesFor(around).map(id => ({ id, name: t(`check.${id}`) })), chosen = (id: string) => v.purpose === id || (id === 'class' && review);
-  return <CaptureSheet size="full" title={t('check.title')} step={1} testID="v6-check" onClose={leave(p.onClose)} message={problem ? t(problem) : undefined}
+  return <CaptureSheet size="full" title={t('check.title')} step={1} testID="v6-check" onClose={leave(p.onClose)} message={problem ? t(problem) : note || undefined}
     foot={<><Btn kind="main" wide stays disabled={!!why || busy} title={t(busy ? 'check.saving' : why ?? (review ? 'check.prepare' : 'check.save'))} onPress={() => { void save(); }} /><Quiet center>{t('check.nothing-to-parents')}</Quiet></>}>
     {taken.lost ? <Warn>{t('check.lost')}</Warn> : sees && taken.uri ? <View ref={box}><FilmBox kind={video ? 'video' : 'photo'} uri={taken.uri} seconds={taken.seconds ?? 0} onDiscard={leave(p.onDiscard)} again={again} onAgain={leave(p.onAgain)} seek={seek} onEnded={() => { setSeen(true); setEnded(true); }}>{video && ended && !!p.notes && !refused.length && ai.at !== 'done' && ai.at !== 'run' && <AiButton onPress={() => { void fill(); }} />}</FilmBox></View>
       : taken.mode === 'audio' ? <SoundBar sound={taken.blob} seconds={taken.seconds ?? 0} /> : taken.mode === 'file' ? <FileBox name={taken.fileName ?? t('check.your-file')} /> : null}
