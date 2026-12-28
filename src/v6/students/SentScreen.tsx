@@ -20,7 +20,7 @@ export function SentScreen({ params }: { params: Params }) {
   const { t, lib, coach } = useLook(), { go, tab } = useShell(), auth = useAuth(), academy = auth.academy?.id, userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata', kids = params.kids ?? '';
   // The message is sent whatever these reads do: this screen never waits for one, and a failed one only leaves its line out.
   // What Home and Review read before stands here at once and is only renewed, so nothing moves under the coach's finger: whether the rhythm is here is settled at the start, and the first line has its room.
-  const [known] = useState(() => { const rows = academy ? seen.peek<TodayRows>(todayKey(academy, timezone)) : undefined; return rows ? buildToday(rows, new Date()).rhythm : null; });
+  const [known] = useState(() => { const rows = academy ? seen.peek<TodayRows>(todayKey(academy, timezone), { outdated: true }) : undefined; return rows ? buildToday(rows, new Date()).rhythm : null; });
   const [classes, setClasses] = useState(0), [rhythm, setRhythm] = useState<Rhythm | null>(known), [held, setHeld] = useState(() => (academy && kids ? waitingKnown(academy, kids.split(',')) : 0));
   useEffect(() => {
     let live = true; if (!academy) return; const now = new Date();

@@ -17,6 +17,7 @@ import { loadTodayRows } from './load';
 import { loadTeam } from './team';
 import { movedOn, putOff } from './putOff';
 import { askedSince } from './asked';
+import './changes';
 import { LONG_AWAY_DAYS, SHORT_AWAY_DAYS, awayDays } from './stage';
 import { createVisit } from './visit';
 import { buildToday, ended, todayKey, type TodayRows, type TodayView } from './model';

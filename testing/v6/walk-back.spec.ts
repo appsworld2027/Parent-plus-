@@ -1,7 +1,7 @@
 // Slow answers (the walk of 28 Dec 2026): Home and Feedback come back with what was known and renew it quietly, End class answers the tap at once, and nothing moves on "Sent to parents".
 import { expect, test, type Page } from '@playwright/test';
 import { klass, line } from './memoryRows';
-import { KID, SESSIONS, SUBJECTS, at, button, people, sendOne, sent, signIn, tab } from './studentsBackend';
+import { SESSIONS, SUBJECTS, at, button, people, sendOne, sent, signIn, tab } from './studentsBackend';
 
 type Any = any;
 const SLOW = 1200, AT_ONCE = { timeout: 700 };
@@ -72,4 +72,9 @@ test('after another coach signs in on this phone, nothing of the first is on Hom
   await button(page, 'I already have an account').click(); await slow(page); await watch(page); await page.evaluate(() => { const w = window as Any; w.__old = 0; const look = () => { if (document.body.innerText.includes('Beginners')) w.__old++; requestAnimationFrame(look); }; look(); });
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password'); await button(page, 'Sign in').click(); await expect(page.getByText('Second academy').first()).toBeVisible({ timeout: 25_000 }); expect(await page.evaluate(() => (window as Any).__old)).toBe(0);
 });
-void KID;
+test('messages sent from Home do not stand there again on the way back from Sent', async ({ page }) => {
+  const draft = { id: 'd1', academy_id: 'academy-test', voice_note_id: 'n1', voice_notes: { batch_id: (people(SUBJECTS[0]).batches as Any[])[0].id }, voice_draft_items: [{ id: 'i1', student_id: null, text: 'The group worked well.', status: 'pending', scope: 'batch', name_unclear: false, flag_category: null }] };
+  await signIn(page, SUBJECTS[0], { data: people(SUBJECTS[0], { class_sessions: SESSIONS.slice(0, 4), voice_drafts: [draft] }) }); await button(page, 'Approve and send all').click(); await expect(page.getByTestId('v6-sent')).toBeVisible();
+  await slow(page); await page.evaluate(() => { const w = window as Any; w.__old = 0; const look = () => { if (document.querySelector('[data-testid="v6-today"]')?.textContent?.includes('The group worked well.')) w.__old++; requestAnimationFrame(look); }; look(); });
+  await button(page, 'Back to Home').click(); await expect(page.getByTestId('v6-today')).toBeVisible(); await page.waitForTimeout(4000); await expect(page.getByTestId('v6-loading')).toHaveCount(0); expect(await page.evaluate(() => (window as Any).__old)).toBe(0);
+});

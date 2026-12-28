@@ -11,6 +11,9 @@ import { createOutbox, type Item, type Sender, type Store } from './outbox';
 import { createPlanSender, planItem, type PlanData, type PlanIO } from './plan';
 import { createReviewSender, joinReviews, reviewItem, type ReviewData, type ReviewIO, type SavedNow } from './review';
 import { createStudentsSender, studentsItem, type Kid, type StudentsData, type StudentsIO } from './students';
+import { seen } from '../shell/seen';
+import { marked } from '../today/marked';
+import type { TodayRows } from '../today/model';
 import { createTickSender, tickItem, type TickData } from './ticks';
 
 export const OUTBOX_KEY = 'parentplus.outbox.v1'; // one fixed name with the coach inside, so signing out can remove it without knowing who was there
@@ -60,9 +63,12 @@ const ticks = createTickSender(async d => { const r = await client().rpc('set_ac
 /** What became of a recording whose Save is still waiting for the answer. */
 const captured = new Map<string, CaptureSaved>();
 const saveCapture = async (d: CaptureData) => { const r = await client().rpc('save_capture', { p_capture: d.capture, p_lines: d.lines, p_skills: d.skills, p_reflections: d.reflections }); if (r.error) throw r.error; return r.data as CaptureSaved; };
+const marks = createAttendanceSender({ first: async (...a) => (await classes()).saveAttendance(...a), correct: async (...a) => (await classes()).correctAttendance(...a), read: async (...a) => (await classes()).loadAttendance(...a) });
+/** Once the server has the marks, now or after they waited, the Home of before has them too. */
+const attendance: typeof marks = async i => { await marks(i); seen.change<TodayRows>(`today ${i.academy} `, r => marked(r, i.data.session.id, i.data.want)); };
 export const outbox = createOutbox({
   store, lock, online, user: async () => (await supabase?.auth?.getSession?.())?.data.session?.user.id ?? null,
-  senders: { attendance: createAttendanceSender({ first: async (...a) => (await classes()).saveAttendance(...a), correct: async (...a) => (await classes()).correctAttendance(...a), read: async (...a) => (await classes()).loadAttendance(...a) }) as Sender, students: createStudentsSender(students) as Sender, plan: createPlanSender(plans) as Sender, review: createReviewSender(reviews) as Sender, tick: ticks as Sender, capture: createCaptureSender(saveCapture, (id, how) => captured.set(id, how)) as Sender },
+  senders: { attendance: attendance as Sender, students: createStudentsSender(students) as Sender, plan: createPlanSender(plans) as Sender, review: createReviewSender(reviews) as Sender, tick: ticks as Sender, capture: createCaptureSender(saveCapture, (id, how) => captured.set(id, how)) as Sender },
 });
 
 const WAITS = [5_000, 15_000, 30_000, 60_000];
