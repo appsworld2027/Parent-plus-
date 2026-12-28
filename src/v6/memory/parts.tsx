@@ -6,6 +6,7 @@ import type { Words } from '../../library';
 import { v6Date } from '../../ui/v6/dates';
 import { Btn, NO_REACH, T, Tap } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
+import { useTight } from '../../ui/v6/dock';
 import { Card, Label, Mark, Quiet, Title } from '../../ui/v6/parts';
 import { Gradient, underLine } from '../../ui/v6/pictures';
 import { sourceOf, type ClassDay, type MemoryNote, type ThenAndNow } from './rules';
@@ -61,9 +62,9 @@ export const AIM = { yes: '✓', part: '◐', no: '○' } as const;
 export const aimWords = (aim: Aim | null, t: Words) => t(aim === 'yes' ? 'review.aim-yes' : aim === 'part' ? 'review.aim-part' : aim === 'no' ? 'review.aim-no' : 'review.aim-none');
 export const countNotes = (n: number, t: Words) => (n === 1 ? t('review.one-note') : t('review.count-notes', { count: n }));
 /** One class in a list: the aim, the day, how much was kept. */
-export function ReviewRow({ day, timeZone, onPress }: { day: ClassDay; timeZone: string; onPress: () => void }) {
-  const { c, t } = useLook(), aim = day.reviews[0]?.aim ?? null, title = dayName(day.startsAt, timeZone), sub = t('review.row-line', { aim: day.reviewed ? aimWords(aim, t) : t('memory.not-reviewed-yet'), notes: countNotes(day.notes.length, t) });
-  return <Tap reach={NO_REACH} accessibilityLabel={`${title}. ${sub}`} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.line }}><Mark tone="number">{aim ? AIM[aim] : '–'}</Mark><View style={{ flex: 1 }}><T weight={700}>{title}</T><Quiet>{sub}</Quiet></View><T>›</T></Tap>;
+export function ReviewRow({ day, timeZone, onPress, last = false }: { day: ClassDay; timeZone: string; onPress: () => void; /** Nothing follows it: no line under it. */ last?: boolean }) {
+  const { c, t } = useLook(), tight = useTight(), aim = day.reviews[0]?.aim ?? null, title = dayName(day.startsAt, timeZone), sub = t('review.row-line', { aim: day.reviewed ? aimWords(aim, t) : t('memory.not-reviewed-yet'), notes: countNotes(day.notes.length, t) });
+  return <Tap reach={NO_REACH} accessibilityLabel={`${title}. ${sub}`} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: tight ? 8 : 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }}><Mark tone="number" weight={700}>{aim ? AIM[aim] : '–'}</Mark><View style={{ flex: 1 }}><T weight={700}>{title}</T><Quiet>{sub}</Quiet></View><T>›</T></Tap>;
 }
 /** The round button with the microphone. */
 export function TalkButton({ label, onPress, size = 64, sign = 25 }: { label: string; onPress: () => void; size?: number; sign?: number }) { const { c } = useLook(); return <Tap reach={NO_REACH} accessibilityLabel={label} onPress={onPress} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.main, alignItems: 'center', justifyContent: 'center' }}><T size={sign} color={c.onMain}>🎙</T></Tap>; }

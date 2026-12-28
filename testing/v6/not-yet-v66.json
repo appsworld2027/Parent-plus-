@@ -2,7 +2,6 @@
 {"trace": "V6-SCR-22", "route": "class", "changes": ["V6.6-CHG-46"], "not_yet": "Remember for this class, Class history, Review this class"},
 {"trace": "V6-SCR-16", "route": "plan", "changes": ["V6.6-CHG-47"], "not_yet": "Remember for this class"},
 {"trace": "V6-SCR-20", "route": "roadmap", "changes": ["V6.6-CHG-48"], "not_yet": "Covered in 4 classes"},
-{"trace": "V6-SCR-28", "route": "feedback", "changes": ["V6.6-CHG-50"], "not_yet": "After class and To parents"},
 {"trace": "V6-SCR-46", "route": "menu", "changes": ["V6.6-CHG-53"], "not_yet": "My teaching and Recordings"},
 {"trace": "V6-SCR-49", "route": "settings", "changes": ["V6.6-CHG-53"], "not_yet": "What Record starts with"}
 ]

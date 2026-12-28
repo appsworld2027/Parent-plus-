@@ -213,5 +213,16 @@
  "student.agreed-photos": "Agreed to photos, not to videos.",
  "student.agreed-videos": "Agreed to videos, not to photos.",
  "student.agreed-none": "Has not agreed to photos or videos.",
- "student.we-never-message-without-you": "We never message without you."
+ "student.we-never-message-without-you": "We never message without you.",
+ "feedback.after-class": "After class",
+ "feedback.to-parents": "To parents",
+ "feedback.first-review": "Your first review starts here",
+ "feedback.first-review-message": "After a class, talk for a minute. You need a class and its students first.",
+ "feedback.first-review-waits": "After your next class, talk for a minute. It waits for you here.",
+ "feedback.add-my-schedule": "Add my schedule",
+ "feedback.add-to-review": "Add more to this review",
+ "feedback.count-reviews": "{count} reviews",
+ "feedback.one-review": "1 review",
+ "feedback.recordings-line": "Everything you record and keep",
+ "feedback.earlier-reviews": "Earlier reviews"
 }
