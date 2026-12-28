@@ -28,6 +28,8 @@ const protoOnly = () => {
   for (let i = 1; i < 9999; i++) { clearTimeout(i); clearInterval(i); } const q = (s: string) => [...document.querySelectorAll<HTMLElement>(`#p1 .hov ${s}`)];
   q('[data-a=rvsim],[data-a=rvex],.csr.crs').forEach(e => e.remove()); q('.cmid>p.m').forEach(e => { if (e.textContent!.startsWith('No sound')) e.remove(); }); q('.sim').forEach(e => { e.previousSibling!.nodeValue = e.previousSibling!.nodeValue!.trimEnd(); e.remove(); });
   q('.rvg button').forEach(e => e.setAttribute('aria-label', e.lastChild!.textContent!)); q('.mth .rvno').forEach(e => e.setAttribute('aria-label', `Take this moment out: ${e.parentElement!.lastChild!.textContent}`));
+  // V6's hint in the box names a sample child; the app holds no sample content (tests/v6-no-sample-content.test.ts).
+  q('#rvw').forEach(e => { (e as HTMLTextAreaElement).placeholder = 'What worked, a child who stood out, what you would change…'; });
 };
 async function same(page: Page, browser: Browser, info: Info, name: string, who: Who, script: string) { const v6 = await v6Review(browser, who, script, { edit: protoOnly }); await drawn(page, v6); await sameSheet(page, v6, info, name); }
 const shows = (page: Page, words: string) => expect(sheet(page).getByText(words, { exact: true })).toBeVisible();
