@@ -151,8 +151,8 @@ export function buildToday(rows: TodayRows, at: Date, reviewed?: ReadonlySet<str
     signedIn: true,
     setupFinished: rows.batches.length > 0 || rows.studentCount > 0,
     classRunning: !!running,
-    // It stays until it is reviewed and the parents were told (V6.6-CHG-44).
-    classEnded: lately && !(told && (!reviewed || reviewed.has(ended!.id))),
+    // It stays until it is reviewed and the parents were told (V6.6-CHG-44). Told and only not reviewed, it lets messages that wait for approval go first.
+    classEnded: lately && (!told || (!!reviewed && !reviewed.has(ended!.id) && updates.length === 0)),
     daysAway,
     updatesWaiting: updates.length,
     hasClasses: rows.batches.length > 0,
