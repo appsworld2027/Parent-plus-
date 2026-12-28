@@ -7,41 +7,66 @@ import { MAX_VOICE_SECONDS, type RecordedAudio } from './service';
 /** How long a recorder is waited for that was told to stop. */
 const STOP_WAIT_MS = 3000;
 export type RecorderEngine = { /** `ended`: the recording stopped without being asked to; stop() then gives what was recorded. */ start(ended?: () => void): Promise<void>; stop(): Promise<RecordedAudio>; cancel(): void };
+export type Facing = 'environment' | 'user';
+/** What V6.6 needs besides: a pause that does not count, and the camera. A video brings its sound beside it, because only the sound of a video may be kept (V6-R-77). */
+export type CaptureEngine = Omit<RecorderEngine, 'stop'> & {
+  /** Shows the camera; nothing is recorded yet. Again with the other side: turns it round. `lost`: another app took it. */ open(facing: Facing, lost?: () => void): Promise<MediaStream>;
+  stop(): Promise<RecordedAudio & { sound?: Blob | null }>;
+  pause(): void; resume(): void; /** Recorded so far, without the pauses. */ seconds(): number;
+};
+/** off: refused, or in use elsewhere. none: this device has none. */
+export const whyNot = (e: unknown): 'off' | 'none' => ((e as Error)?.name === 'NotFoundError' ? 'none' : 'off');
+const SOUND_TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'], VIDEO_TYPES = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
 
-// Web records with MediaRecorder. Native returns null for now (expo-audio is installed;
+// Web records with MediaRecorder, sound and video alike. Native returns null for now (expo-audio is installed;
 // the native engine needs a device to verify), so native tutors use the upload fallback.
-export function createWebEngine(): RecorderEngine | null {
-  const g = globalThis as any;
+export function createWebEngine(kind: 'audio' | 'video' | 'photo' = 'audio'): CaptureEngine | null {
+  const g = globalThis as any, film = kind !== 'audio';
   if (Platform.OS !== 'web' || !g.navigator?.mediaDevices?.getUserMedia || typeof g.MediaRecorder === 'undefined') return null;
-  let rec: any = null, stream: any = null, chunks: Blob[] = [], startedAt = 0, endedAt = 0, turn = 0, asked = false, over: Promise<void> = Promise.resolve();
-  const release = () => { stream?.getTracks?.().forEach((t: any) => t.stop()); stream = null; };
+  let rec: any = null, beside: any = null, stream: any = null, chunks: Blob[] = [], sounds: Blob[] = [], startedAt = 0, endedAt = 0, heldAt = 0, held = 0, turn = 0, asked = false, over: Promise<void> = Promise.resolve(), besideOver: Promise<void> = Promise.resolve();
+  const giveBack = (s: any) => s?.getTracks?.().forEach((t: any) => t.stop()), release = () => { giveBack(stream); stream = null; };
+  const now = () => (startedAt ? Math.max(0, (heldAt || endedAt || Date.now()) - startedAt - held) / 1000 : 0);
+  const make = (from: any, types: string[]) => { const mimeType = g.MediaRecorder.isTypeSupported ? types.find(t => g.MediaRecorder.isTypeSupported(t)) : undefined; return mimeType && film ? new g.MediaRecorder(from, { mimeType, ...(from === stream && { videoBitsPerSecond: 2_500_000 }) }) : new g.MediaRecorder(from); };
+  async function open(facing: Facing, lost?: () => void) {
+    release(); const mine = ++turn, given = await g.navigator.mediaDevices.getUserMedia(!film ? { audio: true } : { video: { facingMode: facing }, ...(kind === 'video' && { audio: true }) });
+    // Left while the browser was asking: the microphone or camera is given back at once and never records.
+    if (mine !== turn) { giveBack(given); throw new Error('Cancelled'); }
+    stream = given; if (lost) given.getTracks().forEach((t: any) => t.addEventListener?.('ended', () => { if (mine === turn && stream === given && !startedAt) lost(); }));
+    return given;
+  }
   return {
+    open,
     async start(ended) {
-      const mine = ++turn, given = await g.navigator.mediaDevices.getUserMedia({ audio: true });
-      // Left while the browser was asking: the microphone is given back at once and never records.
-      if (mine !== turn) { given.getTracks?.().forEach((t: any) => t.stop()); throw new Error('Cancelled'); }
-      stream = given; asked = false; endedAt = 0;
-      const heard: Blob[] = chunks = []; rec = new g.MediaRecorder(stream);
-      rec.ondataavailable = (e: any) => { if (e.data?.size) heard.push(e.data); };
+      if (!film || !stream) await open('environment');
+      const mine = turn; asked = false; endedAt = heldAt = held = startedAt = 0;
+      const seen: Blob[] = chunks = [], heard: Blob[] = sounds = []; rec = make(stream, VIDEO_TYPES);
+      rec.ondataavailable = (e: any) => { if (e.data?.size) seen.push(e.data); };
       // Listened for from the start: a call or a pulled headset ends the recording without anybody asking.
       over = new Promise<void>(done => {
-        const end = () => { if (mine !== turn || endedAt) return; endedAt = Date.now(); release(); if (!asked) ended?.(); };
+        const end = () => { if (mine !== turn || endedAt) return; endedAt = heldAt || Date.now(); heldAt = 0; if (beside && beside.state !== 'inactive') try { beside.stop(); } catch { /* it has ended too */ } release(); if (!asked) ended?.(); };
         rec.onerror = end; /* what was said is handed over after it, and then "stop" (QA-DEF-14997) */ rec.onstop = () => { done(); end(); };
       });
+      beside = null; besideOver = Promise.resolve();
+      if (kind === 'video' && stream.getAudioTracks?.().length) try {
+        const b = make(new g.MediaStream(stream.getAudioTracks()), SOUND_TYPES); b.ondataavailable = (e: any) => { if (e.data?.size) heard.push(e.data); }; besideOver = new Promise<void>(done => { b.onstop = b.onerror = () => done(); }); b.start(); beside = b;
+      } catch { beside = null; besideOver = Promise.resolve(); /* the video goes on without a sound that could be kept */ }
       rec.start(); startedAt = Date.now();
     },
+    pause() { if (rec?.state !== 'recording' || heldAt) return; heldAt = Date.now(); [rec, beside].forEach(r => { try { r?.pause?.(); } catch { /* it has just ended */ } }); },
+    resume() { if (!heldAt || rec?.state !== 'paused') return; held += Date.now() - heldAt; heldAt = 0; [rec, beside].forEach(r => { try { r?.resume?.(); } catch { /* it has just ended */ } }); },
+    seconds: now,
     async stop() {
       if (!rec) throw new Error('Not recording');
-      const mine = rec; asked = true; let late: ReturnType<typeof setTimeout> | undefined;
-      try { if (mine.state !== 'inactive') mine.stop(); } catch { /* it has ended by itself: what it heard is used */ }
-      await Promise.race([over, new Promise<void>(done => { late = setTimeout(done, STOP_WAIT_MS); })]); clearTimeout(late);
+      const mine = rec, second = beside; asked = true; let late: ReturnType<typeof setTimeout> | undefined; const long = now();
+      [mine, second].forEach(r => { try { if (r && r.state !== 'inactive') r.stop(); } catch { /* it has ended by itself: what it heard is used */ } });
+      await Promise.race([Promise.all([over, besideOver]), new Promise<void>(done => { late = setTimeout(done, STOP_WAIT_MS); })]); clearTimeout(late);
       if (rec !== mine) return new Promise<never>(() => undefined); // left meanwhile: as before, nobody is told anything
-      const mime = (mine.mimeType || 'audio/webm').split(';')[0], blob = new Blob(chunks, { type: mime }), seconds = ((endedAt || Date.now()) - startedAt) / 1000;
-      release(); rec = null; chunks = [];
+      const mime = (mine.mimeType || (film ? 'video/webm' : 'audio/webm')).split(';')[0], blob = new Blob(chunks, { type: mime }), sound = second && sounds.length ? new Blob(sounds, { type: (second.mimeType || 'audio/webm').split(';')[0] }) : null;
+      release(); rec = beside = null; chunks = []; sounds = []; startedAt = 0;
       if (!blob.size) throw new Error('Nothing recorded');
-      return { blob, seconds, mime };
+      return { blob, seconds: long, mime, ...(film && { sound }) };
     },
-    cancel() { turn++; try { if (rec && rec.state !== 'inactive') rec.stop(); } catch { /* already stopped */ } rec = null; chunks = []; release(); },
+    cancel() { turn++; [rec, beside].forEach(r => { try { if (r && r.state !== 'inactive') r.stop(); } catch { /* already stopped */ } }); rec = beside = null; chunks = []; sounds = []; startedAt = heldAt = held = 0; release(); },
   };
 }
 

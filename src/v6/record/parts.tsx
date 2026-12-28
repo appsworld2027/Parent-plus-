@@ -12,7 +12,7 @@
 //   <SwitchRow title sub on onChange />   a line with a switch.
 //   useAway()                             true while the coach looks away from the app.
 //   clock(75) is "1:15".
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Image, Modal, Platform, Pressable, ScrollView, View, type ViewStyle } from 'react-native';
 import { usePrototypeModalStyle } from '../../ui/PrototypeFrame';
 import { SHEET, useBack } from '../../ui/v6/back';
@@ -140,8 +140,8 @@ export function SkillLabel({ skill, value }: { skill: string; value: 'up' | 'wor
   return <View accessible accessibilityLabel={t(up ? 'rec.skill-up' : 'rec.skill-work', { skill })} {...(WEB ? { role: 'img' as const } : {})} style={{ borderRadius: 8, alignSelf: 'flex-start', paddingVertical: 4, paddingHorizontal: 8, backgroundColor: up ? c.goodSoft : c.warnSoft }}><T size={11.5} weight={600} line={1.2} color={up ? c.good : c.warn}>{`${up ? '▲' : '○'} ${skill}`}</T></View>;
 }
 export function SwitchRow({ title, sub, on, onChange }: { title: string; sub: string; on: boolean; onChange: (on: boolean) => void }) {
-  const { c } = useLook(), id = useMemo(() => title, [title]);
-  return <Tap role="switch" aria-checked={on} accessibilityLabel={id} accessibilityHint={sub} reach={{ top: 0, right: 0, bottom: 0, left: 0 }} onPress={() => onChange(!on)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%', minHeight: 44 }}>
+  const { c } = useLook(); // its name is both lines, as in V6: a warning in `sub` is read aloud too
+  return <Tap role="switch" aria-checked={on} reach={{ top: 0, right: 0, bottom: 0, left: 0 }} onPress={() => onChange(!on)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%', minHeight: 44 }}>
     <View style={{ flex: 1 }}><T weight={700}>{title}</T><T size={12} line={1.35} color={c.muted} style={{ marginTop: 2 }}>{sub}</T></View>
     <View aria-hidden style={{ width: 46, height: 28, borderRadius: 28, backgroundColor: on ? c.main : c.switchOff }}><View style={{ position: 'absolute', left: on ? 21 : 3, top: 3, width: 22, height: 22, borderRadius: 11, backgroundColor: c.white }} /></View></Tap>;
 }
