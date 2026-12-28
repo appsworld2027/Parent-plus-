@@ -245,6 +245,8 @@
  "rev.leave-it-out": "Leave it out",
  "rev.not-a-child": "Not a child",
  "rev.took-it-as": "You said “she” or “he”. We took it as {name}.",
+ "rev.took-name-as": "You said “{said}”. We took it as {name}.",
+ "rev.not-them": "Not {name}",
  "rev.marked-away": "{name} is marked away in the register.",
  "rev.no-mastered": "Kept as what you saw in this class. One class doesn’t record a skill as mastered.",
  "rev.stays-with-you": "This line stays with you. It is never offered for a parent.",

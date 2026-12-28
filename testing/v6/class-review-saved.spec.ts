@@ -15,7 +15,7 @@ const saved = (page: Page) => expect(sheet(page).getByText('Saved', { exact: tru
 async function talkAndSave(page: Page, who: Subject, data: Data = {}, { keep = false, words = SAY[who.id] } = {}) {
   await openReview(page, who, { ...data, tables: { session_plans: LESSON[who.id] ?? [], ...data.tables }, rpcs: { class_memory: past(who), ...data.rpcs }, functions: { 'review-words': { text: words, parts: [{ at: 0, text: words }] }, 'review-sort': { fail: 503, code: 'OFF' }, ...data.functions } });
   await button(page, 'Start recording').click(); await button(page, 'Stop and listen').click(); await button(page, 'Prepare my review').click(); await expect(sheet(page).getByText('Check your review', { exact: true })).toBeVisible();
-  const asked = page.getByTestId('v6-review-ask').getByRole('button', { name: 'Mira S', exact: true }); if (await asked.count()) await asked.click();
+  const asked = page.getByTestId('v6-review-ask').getByRole('button', { name: /^Diya was crying/.test(words) ? 'Diya' /* a safety line is always asked */ : 'Mira S', exact: true }); if (await asked.count()) await asked.click();
   await button(page, 'Yes').click(); const ideas = button(page, /^Add: /); while (await ideas.count()) await ideas.first().click(); if (keep) await button(page, 'Keep on phone').click();
   await button(page, /^Save \d+ notes?$/).click(); await saved(page);
 }

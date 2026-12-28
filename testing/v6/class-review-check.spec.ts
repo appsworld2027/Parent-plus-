@@ -59,9 +59,14 @@ test('a name that is not on the list is asked; "Not a child" makes it a line of 
   // One answer settles every line with that name.
   await ask.first().getByRole('button', { name: 'Not a child' }).click(); await expect(ask).toHaveCount(0); expect(await part(page, 'The class', 'Students')).toMatch(/Zoya was shy[\s\S]*Zoya helped at the end/); await expect(button(page, 'Save 2 notes')).toBeVisible();
 });
-test('a name in another spelling is asked, never guessed', async ({ page }) => {
-  await wrote(page, 'Arav was brave.'); const ask = page.getByTestId('v6-review-ask'); await expect(ask).toContainText('You said Arav. Who is it?'); await expect(ask.getByRole('button').first()).toHaveText('Aarav'); await expect(line(page, 'Brave')).toHaveCount(0); await expect(button(page, 'Answer 1 question to save')).toBeVisible();
+test('a name in another spelling is marked as a guess, with the words; one tap takes it off the child and asks', async ({ page }) => {
+  await wrote(page, 'Arav was brave.'); const ask = page.getByTestId('v6-review-ask'); await expect(ask).toHaveCount(0); await expect(line(page, 'Brave')).toBeChecked(); await expect(sheet(page).getByText('You said “Arav”. We took it as Aarav.')).toBeVisible(); await expect(sheet(page).getByText('“Arav was brave.”')).toBeVisible(); await expect(button(page, 'Save 1 note')).toBeVisible();
+  await button(page, 'Not Aarav').click(); await expect(ask).toContainText('You said Arav. Who is it?'); await expect(ask.getByRole('button').first()).toHaveText('Aarav'); await expect(line(page, 'Brave')).toHaveCount(0); await expect(button(page, 'Answer 1 question to save')).toBeVisible();
   await ask.getByRole('button', { name: 'Aarav' }).click(); expect((await save(page, 'Save 1 note')).p_lines).toEqual([expect.objectContaining({ student: 'k0', body: 'Brave', quote: 'Arav was brave.' })]);
+});
+test('Save goes first to a guess that is below the screen, then saves; one that was in sight is saved at once', async ({ page }) => {
+  await wrote(page, `${['The room was loud', 'The mats were wet', 'We sang a song', 'The warm up was long', 'We used the big hall', 'The paint was dry', 'The game was quick', 'We cleaned the floor'].join('. ')}. Arav was brave.`); const mark = page.getByTestId('v6-guess'); await expect(mark).not.toBeInViewport(); const go = button(page, /^Save 9 notes$/); await go.dblclick();
+  await expect(mark).toBeInViewport({ ratio: 1 }); expect(await saves(page)).toHaveLength(0); await page.waitForTimeout(800); await go.click(); await expect(sheet(page).getByText('Saved', { exact: true })).toBeVisible(); expect(await saves(page)).toHaveLength(1);
 });
 test('a line is ticked off, changed, moved, removed and added: only what is ticked is saved, as it stands', async ({ page }) => {
   await wrote(page, 'The room was loud. Aarav was brave. The gallery walk worked well. We ran out of paper.');
@@ -96,6 +101,7 @@ test('ideas: at most four, never on in advance, saved only when added, gone with
 });
 test('a sentence with a safety word is marked and makes no idea', async ({ page }) => {
   await wrote(page, 'Aarav needs practice with focus and hurt his knee. Diya was brave.'); await expect(sheet(page).getByText('This line stays with you. It is never offered for a parent.')).toHaveCount(1); await expect(button(page, 'AI idea')).toHaveCount(0);
+  await page.getByTestId('v6-review-ask').getByRole('button', { name: 'Aarav', exact: true }).click(); await expect(sheet(page).getByText('This line stays with you. It is never offered for a parent.')).toHaveCount(1); // a safety line is always asked
   await edits(page, 'Brave').click(); await field(page).fill('Diya was crying'); await button(page, 'Done').click(); await expect(sheet(page).getByText('This line stays with you. It is never offered for a parent.')).toHaveCount(2); expect((await save(page, 'Save 2 notes')).p_lines.map((l: any) => !!l.safety)).toEqual([true, true]);
 });
 test('taps: the aim, activities, the length and a child nobody mentioned; the same tap again takes it back', async ({ page }) => {

@@ -51,7 +51,7 @@ export function putNotes(v: CheckValues, a: MomentAnswer, seconds: number, newId
   const story = (a.story ?? []).slice(0, LIMITS.story).map(s => ({ at: second(s.at), text: clean(s.text, LIMITS.line) })).filter(s => good(s.text)).sort((x, y) => x.at - y.at);
   const points = (a.points ?? []).slice(0, LIMITS.points).map((p, i) => {
     const saw = p.source !== 'ai_heard', quote = saw ? '' : clean0(p.quote), body = clean(p.text, LIMITS.line); if (!good(body) || (!saw && (!quote || !material.includes(low(quote))))) return null;
-    return { i, point: { id: newId(), body, source: saw ? 'ai_saw' : 'ai_heard', at: saw ? second(p.at) : null, quote, student: saw ? (p.student && p.student === one ? one : null) : p.student ?? null, skills: (p.skills ?? []).slice(0, LIMITS.skillsOfLine), on: true, edited: false, safety: p.safety ?? null } satisfies Point };
+    return { i, point: { id: newId(), body, source: saw ? 'ai_saw' : 'ai_heard', at: saw ? second(p.at) : null, quote, student: saw ? (p.student && p.student === one ? one : null) : p.student ?? null, ...(!saw && p.student && p.guess && { guess: true }), skills: (p.skills ?? []).slice(0, LIMITS.skillsOfLine), on: true, edited: false, safety: p.safety ?? null } satisfies Point };
   }).filter(p => p !== null);
   const ideas = (a.ideas ?? []).slice(0, LIMITS.momentIdeas).flatMap((x): Point[] => { const from = points.find(p => p.i === x.point)?.point, body = clean(x.text, LIMITS.line); return !from || from.safety || !good(body) ? [] : [{ id: newId(), body, source: 'ai_idea', at: null, quote: from.body, student: null, skills: [], on: false, edited: false, safety: null }]; });
   const written = story.map(s => `${time(s.at)} ${s.text}${/[.!?।]$/.test(s.text) ? '' : '.'}`).join('\n'), before = v.aiWords && v.words.includes(v.aiWords) ? v.words.replace(v.aiWords, () => '').trim() : v.words.trim(), title = clean(a.title, LIMITS.title);
@@ -62,5 +62,7 @@ const clean0 = (s: unknown) => [...String(s ?? '').replace(/\s+/g, ' ').trim()].
 
 /** Done changing a point: an empty one is gone, another text says "You edited". */
 export const changePoint = (points: readonly Point[], id: string, body: string): Point[] => points.flatMap(p => (p.id !== id ? [p] : !body.trim() ? [] : [{ ...p, edited: p.edited || body.trim() !== p.body, body: body.trim() }]));
+/** "Not Aarav": the point stays, and is nobody's. */
+export const notThisChild = (points: readonly Point[], id: string): Point[] => points.map(p => (p.id !== id ? p : { ...p, student: null, guess: false, skills: [] }));
 /** Needs practice, then nothing. */
 export const cyclePointSkill = (points: readonly Point[], id: string, skill: string): Point[] => points.map(p => (p.id !== id ? p : { ...p, skills: p.skills.flatMap(s => (s.skill !== skill ? [s] : s.value === 'up' ? [{ skill, value: 'work' as const }] : [])) }));

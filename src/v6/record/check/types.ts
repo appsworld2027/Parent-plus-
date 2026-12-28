@@ -16,7 +16,7 @@ export type Skill = { skill: string; value: SkillValue };
 /** A key point, or an idea for the next class, that AI wrote and the coach checks. */
 export type Point = {
   id: string; body: string; source: 'ai_saw' | 'ai_heard' | 'ai_idea'; /** Second of the video. */ at: number | null; /** The words heard, or the point an idea follows from. */ quote: string;
-  student: string | null; skills: Skill[]; on: boolean; edited: boolean; safety: SafetyKind | null;
+  student: string | null; /** The child is taken from the words, not without doubt: marked, and taken off with one tap. */ guess?: boolean; /** The mark was on the screen. */ seen?: boolean; skills: Skill[]; on: boolean; edited: boolean; safety: SafetyKind | null;
 };
 export type Purpose = 'class' | 'student' | 'me' | 'keep' | 'review';
 /** Everything the coach chose and wrote. Plain data without the picture or the sound, so an unfinished draft may hold it. */
