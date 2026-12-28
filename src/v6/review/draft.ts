@@ -77,7 +77,7 @@ export const editLine = (lines: readonly DraftLine[], id: string, text: string):
 /** To another part of the review; to a child only with the child. My teaching has a table of its own: a moment that goes there or comes from there is taken out and put in anew. */
 export function moveLine(d: ReviewDraft, id: string, section: DraftLine['section'], student: string | null = null): ReviewDraft {
   const l = d.lines.find(x => x.id === id); if (!l || (section === 'student') !== !!student || (l.section === section && l.student === student)) return d;
-  const anew = !!l.waiting && (section === 'you') !== (l.section === 'you'), next: DraftLine = { ...l, ...(anew && { id: newId(), waiting: false, own: true, capture: null }), touched: true, safety: l.safety ?? safetyIn(l.quote, l.text), section, student, guess: false, skills: section === 'student' ? l.skills : [], worked: section === 'class' ? l.worked : null, theme: section === 'you' ? l.theme ?? themeOf(l.quote ?? l.text) : null };
+  const anew = !!l.waiting && (section === 'you') !== (l.section === 'you'), next: DraftLine = { ...l, ...(anew && { id: newId(), waiting: false, own: true, capture: null }), touched: true, safety: l.safety ?? safetyIn(l.quote, l.text), section, student, guess: false, said: null, key: null, skills: section === 'student' ? l.skills : [], worked: section === 'class' ? l.worked : null, theme: section === 'you' ? l.theme ?? themeOf(l.quote ?? l.text) : null };
   return { ...d, lines: d.lines.map(x => (x.id === id ? next : x)), ...(anew && { gone: [...d.gone, id] }) };
 }
 /** ▲, then ○, then gone. */

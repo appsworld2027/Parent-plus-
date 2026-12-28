@@ -1,4 +1,4 @@
-// P314's rule, 28 Dec 2026: a line goes to a child without asking only when the listed name itself stands in its words, letter for letter, is no ordinary word, sounds like nobody else of the academy, and nobody else is spoken of. Everything else is asked.
+// P314's rule, 28 Dec 2026: a line goes to a child without a mark (a guess, tests/v66-ai-three.test.ts) or a question only when the listed name itself stands in its words, letter for letter, is no ordinary word, sounds like nobody else of the academy, and nobody else is spoken of. Everything else is asked.
 // The answers here are the worst a service can give: it puts every line on every child it was told of. Invented children only.
 import { describe, expect, test } from 'vitest';
 import { prepareSort } from '../supabase/functions/_shared/review/sort';
@@ -7,7 +7,7 @@ import { disguise } from '../supabase/functions/_shared/review/names';
 import { safetyOf } from '../supabase/functions/_shared/review/safe';
 
 const academy = '00000000-0000-4000-8000-000000000001', kid = (name: string) => ({ id: name, names: [name] });
-type Line = { student: string | null; ask: string[]; quote: string };
+type Line = { student: string | null; guess: boolean; ask: string[]; quote: string };
 /** Every sentence, every pair of neighbours and every piece of a sentence, on every label there is. */
 function worst(list: string[], words: string, others: string[] = []): Line[] {
   const p = prepareSort({ academy, words, way: 'said', children: list.map(kid), others, activities: [], skills: [] }); if (!p.question) return p.check(null)!.lines;
@@ -15,10 +15,10 @@ function worst(list: string[], words: string, others: string[] = []): Line[] {
   const labels = [...new Set([...list.map((_, i) => `Child ${String.fromCharCode(65 + i)}`), ...(sent.match(/Child [A-Z]+/g) ?? [])])];
   return quotes.flatMap(quote => labels.flatMap(child => p.check({ lines: [{ section: 'student', child, text: 'Climbed well', quote, activity: null, worked: null, skills: [], theme: null }], ideas: [] })!.lines));
 }
-const sure = (list: string[], words: string, others: string[] = []) => [...new Set(worst(list, words, others).flatMap(l => l.student ?? []))];
+const sure = (list: string[], words: string, others: string[] = []) => [...new Set(worst(list, words, others).flatMap(l => (l.guess ? [] : l.student ?? [])))];
 /** Only the lines whose words hold this too. */
-const sureWith = (list: string[], words: string, part: RegExp) => [...new Set(worst(list, words).filter(l => part.test(l.quote)).flatMap(l => l.student ?? []))];
-const asked = (list: string[], words: string, others: string[] = []) => [...new Set(worst(list, words, others).flatMap(l => l.ask))];
+const sureWith = (list: string[], words: string, part: RegExp) => [...new Set(worst(list, words).filter(l => part.test(l.quote)).flatMap(l => (l.guess ? [] : l.student ?? [])))];
+const asked = (list: string[], words: string, others: string[] = []) => [...new Set(worst(list, words, others).flatMap(l => (l.guess ? [l.student!] : l.ask)))];
 const R = ['Rehan Khan', 'Aarav Mehta', 'Mira Shah'];
 
 describe('sure', () => {
@@ -27,7 +27,7 @@ describe('sure', () => {
   test('in Hindi letters, when the list has it so', () => { for (const words of ['रेहान ने चढ़ा।', 'रेहानको मज़ा आया।', 'रेहान बहुत अच्छा चढ़ा।']) expect(sure(['रेहान खान', 'आरव मेहता'], words), words).toEqual(['रेहान खान']); });
 });
 
-describe('asked, never taken', () => {
+describe('asked or marked as a guess, never taken', () => {
   test.each([
     ['another spelling', R, 'Rehaan climbed.'], ['small letters', R, 'rehan climbed.'], ['large letters', R, 'REHAN climbed.'], ['the other script', R, 'रेहान ने चढ़ा।'], ['another ending', R, 'Rehanji climbed.'], ['the family name alone', R, 'Khan climbed.'], ['another family name', R, 'Rehan S climbed.'], ['a name in front', R, 'I saw Mohammed Rehan there.'],
     ['two children', R, 'Rehan helped Aarav.'], ['two children, joined', R, 'Rehan ran and Aarav sat.'], ['not the one', R, 'Not Rehan but Aarav climbed.'], ['somebody not on the list', R, 'Kabir and Rehan ran.'], ['a boy', R, 'Rehan helped the other boy.'], ['she, same sentence', R, 'Rehan ran and she climbed.'], ['her, a new part', R, 'Rehan ran and her balance was better.'], ['usne', R, 'Rehan aaya aur usne climb kiya.'], ['isne', R, 'Rehan aaya, isne climb kiya.'], ['three', R, 'Rehan aur Aarav aaye, phir Mira ne climb kiya.'],
@@ -41,9 +41,9 @@ describe('asked, never taken', () => {
     expect(sure(['Rhea Das'], 'Rhea climbed.', ['Riya Roy'])).toEqual([]); expect(sure(['Rehan Khan'], 'Rehan climbed.', ['Rehan Shah'])).toEqual([]); expect(sure(['Rehan Khan'], 'Rehan climbed.', ['रेहान शाह'])).toEqual([]);
     expect(sure(['Rehan Khan'], 'Rehan Khan climbed.', ['Rehan Shah'])).toEqual(['Rehan Khan']); expect(sure(['Rehan Khan'], 'Rehan climbed.', ['Priya Nair'])).toEqual(['Rehan Khan']);
   });
-  test('another usual form of a name comes back as said: "Who is Riya?"', () => { expect(worst(['Rhea Das'], 'Riya climbed.')[0]).toMatchObject({ ask: ['Rhea Das'], unknown: 'Riya' }); expect(worst(['John Das'], 'जॉन भागा।')[0]).toMatchObject({ ask: ['John Das'], unknown: 'जॉन' }); });
+  test('another usual form of a name comes back as said: "Who is Riya?"', () => { expect(worst(['Rhea Das'], 'Riya climbed.')[0]).toMatchObject({ student: 'Rhea Das', guess: true, unknown: 'Riya' }); expect(worst(['John Das'], 'जॉन भागा।')[0]).toMatchObject({ student: 'John Das', guess: true, unknown: 'जॉन' }); });
   test('the coach is asked with that child', () => { expect(asked(['Khushi Verma'], 'Khushi ne climb kiya.')).toEqual(['Khushi Verma']); expect(asked(['Rhea Das'], 'Riya climbed.')).toEqual(['Rhea Das']); expect(asked(R, 'Rehan ran. She climbed.')).toEqual(['Rehan Khan']); expect(asked(['Khushi Verma'], 'Khushi ran. She climbed.')).toEqual(['Khushi Verma']); });
-  test('also what is kept back for safety', () => { expect(sureWith(R, 'Rehan came. He was crying.', /crying/)).toEqual([]); expect(asked(R, 'Rehan came. He was crying.')).toContain('Rehan Khan'); expect(sure(R, 'rehan was crying.')).toEqual([]); expect(sure(R, 'Rehan was crying.')).toEqual(['Rehan Khan']); });
+  test('also what is kept back for safety', () => { expect(sureWith(R, 'Rehan came. He was crying.', /crying/)).toEqual([]); expect(asked(R, 'Rehan came. He was crying.')).toContain('Rehan Khan'); expect(sure(R, 'rehan was crying.')).toEqual([]); expect(sure(R, 'Rehan was crying.')).toEqual([]); expect(asked(R, 'Rehan was crying.')).toEqual(['Rehan Khan']); });
 });
 
 // The same sum every run: a small generator with a fixed start.
@@ -58,7 +58,7 @@ test('made-up classes and sentences: no line ever goes silently to a child whose
     const all = [...NAMES].sort(() => roll() - 0.5), mine = all.slice(0, 1 + Math.floor(roll() * 5)), others = all.slice(5, 5 + Math.floor(roll() * 4));
     const words = Array.from({ length: 1 + Math.floor(roll() * 3) }, () => any(FORMS).replace('@', any(SAID)).replace('#', any(SAID))).join('. ') + '.';
     for (const l of worst(mine, words, others)) {
-      lines++; if (!l.student) continue; taken++; const first = l.student.split(' ')[0], why = `${mine} / ${others} / ${words} -> ${l.student} "${l.quote}"`;
+      lines++; if (!l.student || l.guess) continue; taken++; const first = l.student.split(' ')[0], why = `${mine} / ${others} / ${words} -> ${l.student} "${l.quote}"`;
       expect(new RegExp(`(?<![\\p{L}\\p{M}])${first}(?:ko|को)?(?![\\p{L}\\p{M}])`, 'u').test(l.quote), why).toBe(true);
       expect(/^(?:Khushi|Diya|Asha|Joy|Hope|Tara|खुशी|दिया|तारा)$/.test(first), why).toBe(false); expect(NOT_ALONE.test(l.quote), why).toBe(false);
       // Whoever the academy knows. A name nobody listed, in small letters or in Hindi, cannot be told from a word: a known limit.
@@ -73,8 +73,9 @@ describe('the notes of a moment', () => {
   const heard = (said: string, visible: string[], list = [...R, 'Khushi Verma', 'Rhea Das', 'दिया'], text = 'Climbed well') => {
     const p = prepareMoment({ academy, at: [1], seconds: 9, said, wrote: '', subject: 'Gym', theme: '', activity: null, skills: [], children: list.map(kid), visible, none: false }), sent = JSON.parse(p.question.user).heard as string, labels = [null, 'Child A', ...(sent.match(/Child [A-Z]+/g) ?? [])];
     return sent.split('\n').flatMap(quote => labels.flatMap(child => p.check({ title: 'x', happened: [], points: [{ text, from: 'words', at: null, quote, child, skill: null, going: null, try_next: null }] })?.points ?? []));
-  }, who = (...a: Parameters<typeof heard>) => [...new Set(heard(...a).flatMap(p => p.student ?? []))];
+  }, who = (...a: Parameters<typeof heard>) => [...new Set(heard(...a).flatMap(p => (p.guess ? [] : p.student ?? [])))];
   test('the exact name, alone', () => { expect(who('Rehan climbed.', ['Rehan Khan'])).toEqual(['Rehan Khan']); expect(who('Rehan ran.', R)).toEqual(['Rehan Khan']); });
+  test('nobody at all, not even as a guess, when "he" may be somebody the words spoke of before', () => { for (const said of ['Kabir swung. He climbed.', 'kabir ko dekho. Usne climb kiya.']) expect(heard(said, ['Rehan Khan']).filter(p => /He|Usne/.test(p.quote)).flatMap(p => p.student ?? []), said).toEqual([]); });
   test.each([['He climbed.', ['Rehan Khan']], ['Kabir swung. He climbed.', ['Rehan Khan']], ['kabir ko dekho. Usne climb kiya.', ['Rehan Khan']], ['Riya climbed.', ['Rhea Das']], ['Sab khushi se khele.', ['Khushi Verma']], ['Rehan helped Aarav.', R], ['Very good, now stop.', ['Rehan Khan']]] as [string, string[]][])('nobody by "%s"', (said, visible) => { expect(who(said, visible)).toEqual([]); });
   test('a point stays, without a child, where a verb is also a name', () => { for (const said of ['रेहान ने बॉल दिया।', 'Rehan ne ball diya.']) { const got = heard(said, ['Rehan Khan'], [...R, 'दिया', 'Diya Rao'], 'Passed the ball'); expect(got.length, said).toBeGreaterThan(0); expect(got.every(p => p.text === 'Passed the ball'), said).toBe(true); } expect(who('रेहान ने बॉल दिया।', ['Rehan Khan'], [...R, 'दिया'])).toEqual([]); });
 });

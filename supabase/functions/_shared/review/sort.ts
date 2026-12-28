@@ -2,10 +2,13 @@
 import { LIMITS, SKILLS_ALWAYS, THEMES, type AiSkill, type SortAnswer, type SortLine, type SortRequest, type Theme } from './contract.ts';
 import { disguise, unreadable, type Disguise } from './names.ts';
 import { readMaterial, type Sentence } from './material.ts';
+import { leads } from './doer.ts';
 import { capital, cleanLine, harmless, list, numbersSaid, safetyOf } from './safe.ts';
 
 export type Question = { /** For the services that want a name for the form. */ name: string; system: string; user: string; schema: object; tokens: number; /** What the stand-in answers: made from the question itself, by nobody. */ sample: unknown };
 export type Prepared<T> = { /** Null: nothing may or need be sent. */ question: Question | null; /** Null: this is no answer. */ check(raw: unknown): T | null };
+/** A long note is several questions, asked side by side. `check` takes one answer for each, in their order; null for one that failed: its sentences come back in `rest`. */
+export type PreparedSort = { /** The first one. */ question: Question | null; questions: Question[]; check(...raws: unknown[]): SortAnswer | null };
 
 const maybe = (type: string) => ({ type: [type, 'null'] });
 const object = (properties: Record<string, unknown>) => ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties });
@@ -34,35 +37,47 @@ Leave out greetings and what says nothing about the class.
 
 Never write: a score, number of points, percentage or rank; that a child mastered something; a comparison of children; how somebody looks; health, a diagnosis; family; anything that was not said.`;
 
+/** Only behind the question of a later part: the instruction above was measured as it is. */
+const BEFORE = '\n\n"before" is the child the coach spoke of right before these words. Use that label only for a note whose sentence says "he" or "she" and comes first in "words".';
+
 /** The skills as the class writes them, whatever the capitals. */
 export function skillBook(own: readonly string[]) { const all = new Map([...SKILLS_ALWAYS, ...own].map(s => [s.toLowerCase(), s])); return { all: [...new Set([...own, ...SKILLS_ALWAYS].map(s => all.get(s.toLowerCase())!))], find: (s: unknown) => (typeof s === 'string' ? all.get(s.trim().toLowerCase()) : undefined) }; }
 /** A line about one child, for that child's page: the own label goes, every other child is "a classmate". Null when it names somebody the coach did not. */
 export function forChild(text: string, own: string, allowed: readonly string[], names: Disguise): string | null {
   if (names.labelsIn(text).some(l => l !== own && !allowed.includes(l))) return null;
-  const mine = names.name(own) ?? '', bare = text.replace(new RegExp(`^${own}(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`), '');
+  const mine = names.name(own) ?? '', bare = text.replace(new RegExp(`^${own}(?!['’]s (?:\\p{L}+ )?(?:mother|father|mom|mum|mummy|dad|daddy|papa|parents?|sister|brother|friend|partner|cousin|aunt|uncle|grand\\p{L}+|team|group)(?!\\p{L})| ?(?:ki|ka|ke|की|का|के)(?!\\p{L}))(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`, 'u'), '');
   const out = names.show(bare, l => (l === own ? mine : names.who(l)?.word ? names.name(l) : 'a classmate')).replace(/a classmate(?:,| and) a classmate/g, 'classmates'); return out.trim() ? capital(out.trim()) : null;
 }
-/** The sentence itself as a line, for what is not sent to anybody. */
-function safetyLine(s: Sentence, names: Disguise, sure: boolean): Omit<SortLine, 'id'> {
-  const label = s.about, only = label ? names.who(label) : null, student = sure ? only?.ids[0] ?? null : null, bare = s.sent.replace(/[.\s]+$/, '');
+/** The sentence itself as a line, for what is not sent to anybody. Never on a child's page by itself (P314, 28 Dec 2026): the coach says whose it is. */
+function safetyLine(s: Sentence, names: Disguise): Omit<SortLine, 'id'> {
+  const label = s.about, only = label ? names.who(label) : null, bare = s.sent.replace(/[.\s]+$/, '');
   const text = label ? forChild(bare, label, s.labels, names) : null;
-  return { section: only || student ? 'student' : 'class', text: (text ?? capital(names.show(bare, l => names.name(l)))).slice(0, LIMITS.line), quote: s.text.slice(0, LIMITS.quote), from: s.from, to: Math.min(s.to, s.from + LIMITS.quote), student, ask: student || !only ? [] : only.ids, unknown: student || !only ? null : only.unknown, guess: s.guess, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
+  return { section: only ? 'student' : 'class', text: (text ?? capital(names.show(bare, l => names.name(l)))).slice(0, LIMITS.line), quote: s.text.slice(0, LIMITS.quote), from: s.from, to: Math.min(s.to, s.from + LIMITS.quote), student: null, ask: only?.ids ?? [], unknown: only?.unknown ?? null, guess: false, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
 }
 const OWN_TEACHING = /\bI\b.*\b(?:spent|should|could|talk\w*|expla\w*|rush\w*|forgot|shout\w*|felt|feel)\b|(?<![\p{L}\p{M}])(?:maine|mujhe|मैंने|मुझे)(?![\p{L}\p{M}])/iu;
 const wordsOf = (t: string) => t.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) ?? [], SMALL = new Set(['the', 'and', 'with', 'for', 'game', 'time', 'activity', 'class']);
 
-export function prepareSort(r: SortRequest): Prepared<SortAnswer> {
+export function prepareSort(r: SortRequest): PreparedSort {
   const names = disguise(r.children, r.others ?? [], [...r.activities.map(a => a.name), ...r.skills]), said = readMaterial(r.words, names), skills = skillBook(r.skills), hide = (t: string) => (unreadable(t) ? '' : names.hide(harmless(t)).text);
-  const user = { words: said.sent, activities: r.activities.map((a, i) => `${i + 1} ${hide(a.name) || '(an activity)'}`), skills: skills.all.map(hide).filter(Boolean) }, open = said.sentences.filter(s => !s.safety && !s.order), given = [r.words, ...r.activities.map(a => a.name), ...r.skills].join(' ');
-  const question: Question | null = said.sent ? { name: 'class_notes', system: SORT_SYSTEM, user: JSON.stringify(user), schema: sortSchema([...new Set(open.flatMap(s => s.people))]), tokens: r.words.length > LIMITS.longWords ? 4000 : 1200,
-    sample: { lines: open.slice(0, LIMITS.lines).map(s => ({ section: s.about ? 'student' : 'class', child: s.about, text: s.sent, quote: s.sent, activity: null, worked: null, skills: [], theme: null })), ideas: [] } } : null;
-  return { question, check(raw) {
-    const kept: { line: Omit<SortLine, 'id'>; raw: number }[] = [], picked = new Map<string, Set<string>>(), used = new Set<Sentence>(); const answer = raw as { lines?: unknown; ideas?: unknown } | null;
-    if (question && !(answer && typeof answer === 'object' && Array.isArray(answer.lines))) return null;
+  const open = said.sentences.filter(s => !s.safety && !s.order), given = [r.words, ...r.activities.map(a => a.name), ...r.skills].join(' ');
+  const about = { activities: r.activities.map((a, i) => `${i + 1} ${hide(a.name) || '(an activity)'}`), skills: skills.all.map(hide).filter(Boolean) };
+  // Cut at the end of sentences into parts of about the same length.
+  const letters = open.reduce((n, s) => n + s.sent.length + 1, 0), many = Math.min(LIMITS.parts, Math.max(1, Math.ceil(letters / LIMITS.partWords))), parts: Sentence[][] = Array.from({ length: many }, () => []); let gone = 0;
+  for (const s of open) { parts[Math.min(many - 1, Math.floor(((gone + s.sent.length / 2) * many) / letters))].push(s); gone += s.sent.length + 1; }
+  const asked = parts.filter(p => p.length), questions = asked.map((part, n): Question => {
+    const words = part.map(s => s.sent).join('\n'), before = n && part[0].guess ? part[0].about : null;
+    return { name: 'class_notes', system: before ? SORT_SYSTEM + BEFORE : SORT_SYSTEM, user: JSON.stringify({ ...(before && { before }), words, ...about }), schema: sortSchema([...new Set([...(before ? [before] : []), ...part.flatMap(s => s.people)])]), tokens: words.length > LIMITS.longWords ? 4000 : 1200,
+      sample: { lines: part.slice(0, LIMITS.lines).map(s => ({ section: s.about ? 'student' : 'class', child: s.about, text: s.sent, quote: s.sent, activity: null, worked: null, skills: [], theme: null })), ideas: [] } };
+  });
+  return { question: questions[0] ?? null, questions, check(...raws) {
+    const kept: { line: Omit<SortLine, 'id'>; raw: string }[] = [], picked = new Map<string, Set<string>>(), used = new Set<Sentence>();
+    const answers = questions.map((_q, n) => { const a = raws[n] as { lines?: unknown; ideas?: unknown } | null | undefined; return a && typeof a === 'object' && Array.isArray(a.lines) ? a : null; }); if (questions.length && !answers.some(Boolean)) return null;
+    // One of each part in turn, so that a long first part does not take all the room.
+    const inTurn = (of: 'lines' | 'ideas') => { const all = answers.map(a => list(a?.[of]).slice(0, LIMITS.lines)); return Array.from({ length: Math.max(0, ...all.map(l => l.length)) }, (_, i) => all.flatMap((l, n) => (i < l.length ? [{ l: l[i], i, n }] : []))).flat(); }, lines = inTurn('lines');
     // Who got a note out of which words: when several children are named there and only some got one, the service has picked.
-    if (question) for (const l of list(answer!.lines)) if (l.section === 'student' && typeof l.child === 'string') { const at = said.find(l.quote)?.[0].from; if (at !== undefined) picked.set(`${at}`, (picked.get(`${at}`) ?? new Set()).add(l.child.trim())); }
-    if (question) list(answer!.lines).slice(0, LIMITS.lines).forEach((l, i) => {
-      const at = said.find(l.quote), text = cleanLine(l.text, LIMITS.line); if (!at || !text || names.strays(text, given)) return;
+    for (const { l, n } of lines) if (l.section === 'student' && typeof l.child === 'string') { const at = said.find(l.quote, asked[n])?.at[0].from; if (at !== undefined) picked.set(`${at}`, (picked.get(`${at}`) ?? new Set()).add(l.child.trim())); }
+    lines.forEach(({ l, i, n }) => {
+      const place = said.find(l.quote, asked[n]), at = place?.at, text = cleanLine(l.text, LIMITS.line); if (!place || !at || !text || kept.length >= LIMITS.lines || names.strays(text, given)) return;
       const from = at[0].from, to = at[at.length - 1].to, quote = r.words.slice(from, to), labels = [...new Set(at.flatMap(s => s.labels))]; if (quote.length > LIMITS.quote || !numbersSaid(text.replace(/\bChild [A-Z]+/g, ''), quote)) return;
       // A hidden verb is no child: a line that speaks of "to दिया" is nonsense.
       if (names.labelsIn(text).some(x => names.who(x)?.verb)) return; const inQuote = said.named(l.quote);
@@ -72,21 +87,21 @@ export function prepareSort(r: SortRequest): Prepared<SortAnswer> {
         const named = labels.includes(label), guess = !named && at.length === 1 && at[0].guess && at[0].about === label; if (!named && !guess) return;
         const shown = forChild(text, label, labels, names); if (!shown || !/\p{L}{2}/u.test(shown)) return;
         const own: AiSkill[] = []; for (const k of list(l.skills)) { const skill = skills.find(k.skill), value = k.going === 'well' ? 'up' : k.going === 'practice' ? 'work' : null; if (skill && value && own.length < LIMITS.skillsOfLine && !own.some(o => o.skill === skill)) own.push({ skill, value }); }
-        const several = named && inQuote.length > 1 && inQuote.some(x => !picked.get(`${from}`)?.has(x)), sure = inQuote.includes(label) && said.certain(at, label);
-        // Never on the wrong page: everything that is not certain is asked.
-        line = { ...base, section: 'student', text: shown, student: sure ? who.ids[0] : null, ask: sure ? [] : several ? [...new Set(inQuote.flatMap(x => names.who(x)?.ids ?? []))] : who.ids, unknown: who.unknown, guess, skills: own };
+        // Sure, a guess with its mark, or a question; a safety line is always a question. One picked out of several who each do something: which one?
+        const several = named && inQuote.length > 1 && inQuote.some(x => x !== label && !picked.get(`${from}`)?.has(x) && leads(place.scope, x)), state = base.safety || several ? 'ask' : said.standing(place, label);
+        line = { ...base, section: 'student', text: shown, student: state === 'ask' ? null : who.ids[0], ask: state !== 'ask' ? [] : several ? [...new Set(inQuote.flatMap(x => names.who(x)?.ids ?? []))] : who.ids, unknown: who.unknown, guess: state === 'guess', skills: own };
       } else if (l.section === 'class' || l.section === 'you' || l.section === 'next') {
         // It may name a child only when the words it comes from name that one, or all of them.
         const told = names.labelsIn(text).filter(x => !names.who(x)?.word); if (names.labelsIn(text).some(x => !labels.includes(x)) || (told.length && !(inQuote.length && inQuote.every(x => told.includes(x)) && told.every(x => inQuote.includes(x))))) return; const section = l.section === 'class' && OWN_TEACHING.test(quote) ? 'you' : l.section, shown = capital(names.show(text, x => names.name(x)));
         const n = typeof l.activity === 'number' ? r.activities[l.activity - 1] : undefined, named = n && section === 'class' && wordsOf(n.name).filter(w => !SMALL.has(w)).some(w => wordsOf(quote).some(q => q === w || q === `${w}s` || `${q}s` === w)) ? n : undefined;
         line = { ...base, section, text: shown, activity: named?.key ?? null, worked: named && typeof l.worked === 'boolean' ? l.worked : null, theme: section === 'you' && (THEMES as readonly unknown[]).includes(l.theme) ? (l.theme as Theme) : null };
       }
-      if (!line) return; at.forEach(s => used.add(s)); if (!kept.some(k => k.line.section === line.section && k.line.student === line.student && k.line.ask.join() === line.ask.join() && k.line.unknown === line.unknown && k.line.text.toLowerCase() === line.text.toLowerCase())) kept.push({ line, raw: i });
+      if (!line) return; at.forEach(s => used.add(s)); if (!kept.some(k => k.line.from < to && from < k.line.to && k.line.section === line.section && k.line.student === line.student && k.line.ask.join() === line.ask.join() && k.line.unknown === line.unknown && k.line.text.toLowerCase() === line.text.toLowerCase())) kept.push({ line, raw: `${n} ${i}` });
     });
-    const all = [...kept, ...said.sentences.filter(s => s.safety).map(s => ({ line: safetyLine(s, names, !!s.about && said.certain([s], s.about)), raw: -1 }))].sort((a, b) => a.line.from - b.line.from).map((k, i) => ({ raw: k.raw, line: { id: `l${i}`, ...k.line } }));
+    const all = [...kept, ...said.sentences.filter(s => s.safety).map(s => ({ line: safetyLine(s, names), raw: '' }))].sort((a, b) => a.line.from - b.line.from).map((k, i) => ({ raw: k.raw, line: { id: `l${i}`, ...k.line } }));
     const ideas: SortAnswer['ideas'] = [];
-    if (question) for (const d of list(answer!.ideas)) {
-      const of = all.find(k => k.raw >= 0 && k.raw === d.line)?.line, text = cleanLine(d.text, 140); if (!of || of.safety || !text || names.strays(text, given) || ideas.length === LIMITS.ideas || (of.section === 'student' && !of.student)) continue;
+    for (const { l: d, n } of inTurn('ideas')) {
+      const of = all.find(k => k.raw === `${n} ${String(d.line)}`)?.line, text = cleanLine(d.text, 140); if (!of || of.safety || !text || names.strays(text, given) || ideas.length === LIMITS.ideas || (of.section === 'student' && !of.student)) continue;
       const allowed = said.sentences.filter(s => s.from < of.to && of.from < s.to).flatMap(s => [...s.labels, ...(s.about ? [s.about] : [])]).filter(l => names.who(l)?.sure); if (names.labelsIn(text).some(l => !allowed.includes(l)) || !numbersSaid(text.replace(/\bChild [A-Z]+/g, ''), of.quote)) continue;
       ideas.push({ text: capital(names.show(text, l => names.name(l))), line: of.id });
     }

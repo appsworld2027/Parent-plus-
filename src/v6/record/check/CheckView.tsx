@@ -15,7 +15,7 @@ import { CaptureSheet, FilmBox, SoundBar, SwitchRow } from '../parts';
 import { SavedView } from './SavedView';
 import { download } from './download';
 import { asksHeard, canReview, choosePurpose, keepsSound, missing, nameOf, purposesFor, refusedFor, saveRequest, showsSkills, tapSkill, toggleNone, toggleWho, useSaid, visible, wordsAlone } from './model';
-import { changePoint, cyclePointSkill, putNotes, writeNotes, type NotesIO } from './notes';
+import { changePoint, cyclePointSkill, notThisChild, putNotes, writeNotes, type NotesIO } from './notes';
 import { AiButton, AiCard, Box, ChoiceRow, Confirm, Heading, LinkProgress, Points, SkillChips, Warn, Words, type AiState } from './parts';
 import type { Later, Problem, Saved } from './save';
 import type { Agreement, Around, CheckValues, Taken } from './types';
@@ -99,7 +99,7 @@ export function CheckView(p: CheckViewProps) {
     {taken.mode === 'video' && <><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 14 }}><Quiet style={{ flex: 1 }}>{t('check.what-said')}</Quiet>{!!v.said.trim() && <Btn small kind="ghost" title={t('check.use-as-notes')} onPress={() => put(useSaid)} />}</View><View style={{ marginTop: 4 }}><Words label={t('check.what-said')} lines={3} maxLength={3000} placeholder={t('check.what-said-hint')} value={v.said} onChangeText={said => set({ said })} /></View></>}
     <Quiet style={{ marginTop: 14 }}>{t(review ? 'check.your-words' : v.purpose === 'keep' && stays ? 'check.what-happened-optional' : 'check.what-happened')}</Quiet>
     <View style={{ marginTop: 4 }}><Words label={t(review ? 'check.your-words' : 'check.what-happened')} lines={v.aiWords ? 6 : review || taken.mode === 'text' ? 5 : 3} maxLength={3000} placeholder={t(v.purpose === 'student' ? 'check.words-hint-student' : 'check.words-hint')} value={v.words} onChangeText={words => set({ words })} /></View>
-    <Points points={v.points} changing={changing} onChanging={setChanging} onKeep={id => put(x => ({ ...x, points: x.points.map(q => (q.id === id ? { ...q, on: !q.on } : q)) }))} onText={(id, body) => { put(x => ({ ...x, points: changePoint(x.points, id, body) })); setChanging(null); }} onRemove={id => { put(x => ({ ...x, points: x.points.filter(q => q.id !== id) })); setChanging(null); }} onSkill={(id, skill) => put(x => ({ ...x, points: cyclePointSkill(x.points, id, skill) }))}
+    <Points points={v.points} kids={around.kids} onNotThem={id => put(x => ({ ...x, points: notThisChild(x.points, id) }))} changing={changing} onChanging={setChanging} onKeep={id => put(x => ({ ...x, points: x.points.map(q => (q.id === id ? { ...q, on: !q.on } : q)) }))} onText={(id, body) => { put(x => ({ ...x, points: changePoint(x.points, id, body) })); setChanging(null); }} onRemove={id => { put(x => ({ ...x, points: x.points.filter(q => q.id !== id) })); setChanging(null); }} onSkill={(id, skill) => put(x => ({ ...x, points: cyclePointSkill(x.points, id, skill) }))}
       onShow={at => { setSeek({ at }); (box.current as unknown as HTMLElement | null)?.scrollIntoView?.({ block: 'start' }); }} />
     <LinkProgress v={v} kids={around.kids} onChange={progress => set({ progress })} />
     {!review && one && showsSkills(v, around) && <><Quiet style={{ marginTop: 14 }}>{t('check.showed', { name: firstName(one.name) })}</Quiet><SkillChips skills={around.skills} chosen={v.skills} onTap={s => put(x => ({ ...x, skills: tapSkill(x.skills, s) }))} /><Quiet size={12} style={{ marginTop: 4 }}>{t('check.showed-help')}</Quiet></>}

@@ -2,9 +2,11 @@
 import { LIMITS, type MomentAnswer, type MomentPoint, type MomentRequest } from './contract.ts';
 import { disguise, labelOf, unreadable } from './names.ts';
 import { readMaterial } from './material.ts';
+import { standing } from './doer.ts';
 import { capital, cleanLine, harmless, safetyOf, list, numbersSaid } from './safe.ts';
 import { forChild, skillBook, type Prepared, type Question } from './sort.ts';
 
+const HE = /(?<![\p{L}\p{M}])(?:s?he|his|hers?|him|they|them|their|usne|uska|uski|usko|use|isne|iska|iski|isko|unko|unhone|woh|wo|vo|उसने|उसका|उसकी|उसको|उसे|इसने|इसका|इसकी|इसको|उनको|उन्होंने|वह|वो)(?![\p{L}\p{M}])/iu;
 const maybe = (type: string) => ({ type: [type, 'null'] });
 const object = (properties: Record<string, unknown>) => ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties });
 export const MOMENT_SCHEMA = object({ happened: { type: 'array', items: object({ at: { type: 'number' }, text: { type: 'string' } }) },
@@ -46,17 +48,18 @@ export function prepareMoment(r: MomentRequest): Prepared<MomentAnswer> & { ques
     const points: { point: MomentPoint; raw: number }[] = [];
     list(a.points).forEach((p, i) => {
       const text = cleanLine(p.text, 160); if (!text || points.length === LIMITS.points) return; const child = typeof p.child === 'string' && /^Child [A-Z]+$/.test(p.child.trim()) ? p.child.trim() : null; if (child && !isSeen(child)) return;
-      let student: string | null = null, shown: string | null, quote = '';
+      let student: string | null = null, guess = false, shown: string | null, quote = '';
       if (p.from === 'words') {
-        const inHeard = heard.find(p.quote), at = inHeard ?? typed.find(p.quote); if (!at) return; quote = (inHeard ? r.said : r.wrote).slice(at[0].from, at[at.length - 1].to); const said = at.flatMap(s => s.people), owners = at.flatMap(s => s.owners);
+        const inHeard = heard.find(p.quote), place = inHeard ?? typed.find(p.quote), from = inHeard ? heard : typed; if (!place) return; const { at } = place; quote = (inHeard ? r.said : r.wrote).slice(at[0].from, at[at.length - 1].to); const said = at.flatMap(s => s.people), owners = at.flatMap(s => s.owners);
         // Words about somebody who cannot be seen, by name or by "she", never become a note here.
         if (owners.some(l => !isSeen(l)) || names.labelsIn(text).some(l => names.who(l)?.verb) || names.strays(text, given)) return; if (quote.length > LIMITS.quote || !numbersSaid(text.replace(/\bChild [A-Z]+/g, ''), quote)) return;
         if (names.labelsIn(text).some(l => !isSeen(l) || (!said.includes(l) && l !== one))) return;
-// The words belong to a child only when they say so for certain; else the point stays, and is nobody's.
-        const sure = child && (inHeard ? heard : typed).certain(at, child) && heard.named(p.quote).includes(child) ? child : null; student = sure; shown = sure ? forChild(text, sure, seen, names) : capital(names.show(text, l => (names.who(l)?.word || (names.who(l)?.sure && said.includes(l)) ? names.name(l) : 'a child')));
-      } else if (p.from === 'picture') { student = child && child === one ? child : null; if (child && !student && !seen.includes(child)) return; shown = visible(text); if (shown && student) shown = forChild(text, student, [], names); } else return;
+        // Sure, a guess with its mark, or nobody's: the point stays (P314, 28 Dec 2026). No name in the words, and only one child can be seen: that one, as a guess, unless "she" may be somebody the words spoke of before.
+        const he = at[0].guess ? at[0].about : null, alone = !!child && child === one && !said.length && !he && (from.sentences[0] === at[0] || !HE.test(at[0].text)) && standing(place.scope, null) !== 'ask', state = !child || safetyOf(text) ? 'ask' : alone ? 'guess' : said.includes(child) || he === child ? from.standing(place, child) : 'ask';
+        const sure = state === 'ask' ? null : child; student = sure; guess = state === 'guess'; shown = sure ? forChild(text, sure, seen, names) : capital(names.show(text, l => (names.who(l)?.word || (names.who(l)?.sure && said.includes(l)) ? names.name(l) : 'a child')));
+      } else if (p.from === 'picture') { const own = child && child === one; student = own && !safetyOf(text) ? child : null; if (child && !own && !seen.includes(child)) return; shown = visible(text); if (shown && student) shown = forChild(text, student, [], names); } else return;
       if (!shown) return; const skill = skills.find(p.skill), value = p.going === 'well' ? 'up' as const : p.going === 'practice' ? 'work' as const : null;
-      points.push({ raw: i, point: { text: shown, source: quote ? 'ai_heard' : 'ai_saw', at: quote ? null : second(p.at), quote, student: student ? names.who(student)?.ids[0] ?? null : null, skills: student && skill && value ? [{ skill, value }] : [], safety: safetyOf(text) } });
+      points.push({ raw: i, point: { text: shown, source: quote ? 'ai_heard' : 'ai_saw', at: quote ? null : second(p.at), quote, student: student ? names.who(student)?.ids[0] ?? null : null, guess: !!student && guess, skills: student && skill && value ? [{ skill, value }] : [], safety: safetyOf(text) } });
     });
     const ideas = list(a.points).flatMap((n, i) => { const point = points.findIndex(p => p.raw === i), text = visible(cleanLine(n.try_next, 140)); return point >= 0 && !points[point].point.safety && text ? [{ text, point }] : []; }).slice(0, LIMITS.momentIdeas);
     return story.length || points.length ? { title: visible(cleanLine(a.title, LIMITS.title), true) ?? '', story, points: points.map(p => p.point), ideas } : null;

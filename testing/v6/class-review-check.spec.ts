@@ -20,6 +20,8 @@ const BODY = '[data-testid=v6-review-sheet] > div:last-child';
 /** The part that scrolls, moved to `to` of its way: 0 top, 1 end. Gives how far it can go. */
 const roll = (page: Page, root: string, to: number) => page.evaluate(([sel, n]) => { const e = [...document.querySelectorAll<HTMLElement>(`${sel}, ${sel} *`)].find(x => x.tagName !== 'TEXTAREA' && /auto|scroll/.test(getComputedStyle(x).overflowY) && x.scrollHeight > x.clientHeight + 20); if (!e) return 0; const way = e.scrollHeight - e.clientHeight; e.scrollTop = Math.round(way * Number(n)); return way; }, [root, to] as const);
 async function beside(page: Page, browser: Browser, who: Subject, info: Info, name: string, script: string, edit?: () => void) {
+  // Diya is also a word ("diya"), so her line carries the mark of a guess with its words and one tap (master 4.4). V6 draws no such line: it is taken out here, and tested by itself below.
+  await page.addStyleTag({ content: '[data-testid=v6-guess]{display:none!important}' });
   for (const [where, to] of [['top', 0], ['middle', 0.5], ['end', 1]] as const) {
     const v6 = await v6Review(browser, who, script, { edit }), theirs = await roll(v6, '#p1 .hov .hsh', to);
     await expect.poll(async () => Math.abs(theirs - await roll(page, BODY, to)), { message: `the length of the page is V6's ${theirs}` }).toBeLessThanOrEqual(2); await sameSheet(page, v6, info, `${name}-${who.id}-${where}`);
@@ -59,8 +61,9 @@ test('a name that is not on the list is asked; "Not a child" makes it a line of 
   // One answer settles every line with that name.
   await ask.first().getByRole('button', { name: 'Not a child' }).click(); await expect(ask).toHaveCount(0); expect(await part(page, 'The class', 'Students')).toMatch(/Zoya was shy[\s\S]*Zoya helped at the end/); await expect(button(page, 'Save 2 notes')).toBeVisible();
 });
-test('a name in another spelling is asked, never guessed', async ({ page }) => {
-  await wrote(page, 'Arav was brave.'); const ask = page.getByTestId('v6-review-ask'); await expect(ask).toContainText('You said Arav. Who is it?'); await expect(ask.getByRole('button').first()).toHaveText('Aarav'); await expect(line(page, 'Brave')).toHaveCount(0); await expect(button(page, 'Answer 1 question to save')).toBeVisible();
+test('a name in another spelling is marked as a guess, with the words; one tap takes it off the child and asks', async ({ page }) => {
+  await wrote(page, 'Arav was brave.'); const ask = page.getByTestId('v6-review-ask'); await expect(ask).toHaveCount(0); await expect(line(page, 'Brave')).toBeChecked(); await expect(sheet(page).getByText('You said “Arav”. We took it as Aarav.')).toBeVisible(); await expect(sheet(page).getByText('“Arav was brave.”')).toBeVisible(); await expect(button(page, 'Save 1 note')).toBeVisible();
+  await button(page, 'Not Aarav').click(); await expect(ask).toContainText('You said Arav. Who is it?'); await expect(ask.getByRole('button').first()).toHaveText('Aarav'); await expect(line(page, 'Brave')).toHaveCount(0); await expect(button(page, 'Answer 1 question to save')).toBeVisible();
   await ask.getByRole('button', { name: 'Aarav' }).click(); expect((await save(page, 'Save 1 note')).p_lines).toEqual([expect.objectContaining({ student: 'k0', body: 'Brave', quote: 'Arav was brave.' })]);
 });
 test('a line is ticked off, changed, moved, removed and added: only what is ticked is saved, as it stands', async ({ page }) => {
@@ -96,6 +99,7 @@ test('ideas: at most four, never on in advance, saved only when added, gone with
 });
 test('a sentence with a safety word is marked and makes no idea', async ({ page }) => {
   await wrote(page, 'Aarav needs practice with focus and hurt his knee. Diya was brave.'); await expect(sheet(page).getByText('This line stays with you. It is never offered for a parent.')).toHaveCount(1); await expect(button(page, 'AI idea')).toHaveCount(0);
+  await page.getByTestId('v6-review-ask').getByRole('button', { name: 'Aarav', exact: true }).click(); await expect(sheet(page).getByText('This line stays with you. It is never offered for a parent.')).toHaveCount(1); // a safety line is always asked
   await edits(page, 'Brave').click(); await field(page).fill('Diya was crying'); await button(page, 'Done').click(); await expect(sheet(page).getByText('This line stays with you. It is never offered for a parent.')).toHaveCount(2); expect((await save(page, 'Save 2 notes')).p_lines.map((l: any) => !!l.safety)).toEqual([true, true]);
 });
 test('taps: the aim, activities, the length and a child nobody mentioned; the same tap again takes it back', async ({ page }) => {
