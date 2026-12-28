@@ -36,7 +36,7 @@ export const callOf = (c: Child, children: readonly Child[]): string => (childre
 
 /* ---------- who is meant ---------- */
 type Ref = { label: string; said: string; child: Child | null; guess: boolean; ask: string[]; unknown: boolean; key: string };
-const bookOf = (ctx: SortContext): Disguise => disguise(ctx.children.map(c => ({ id: c.id, names: namesOf(c) })), ctx.everyone.map(c => c.name), ctx.activities.map(a => a.name));
+const bookOf = (ctx: SortContext): Disguise => disguise(ctx.children.map(c => ({ id: c.id, names: namesOf(c) })), ctx.everyone.map(c => c.name), ctx.activities.map(a => a.name), ctx.way === 'wrote');
 /** Whoever stands in these words, each spelling for itself, and the words with "Child A" in the place of each. Two children whose names sound alike are two questions, each as it was said. */
 function refsIn(text: string, names: Disguise, ctx: SortContext): { refs: Ref[]; sent: string } {
   const hidden = names.hide(text), out = new Map<string, Ref>(), all = [...ctx.children, ...ctx.everyone], firsts = new Set(all.map(c => clean(first(c.name)))); let sent = '', at = 0;

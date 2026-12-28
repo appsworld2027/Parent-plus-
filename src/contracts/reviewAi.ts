@@ -11,7 +11,7 @@ export const LIMITS = {
   /** Stills of a video: at most three (early, middle, late), JPEG, longest side 1080. */
   pictures: 3, pictureBytes: 1024 * 1024, pictureSide: 1080,
   /** Characters of the coach's words in one question. */
-  words: 6000, /** Over so many letters a question is long: another service is asked first. */ longWords: 300, /** Letters in one question, and the most questions for one note; a longer note has bigger parts. */ partWords: 1200, parts: 3, name: 100, names: 6, children: 80, others: 300, activities: 40, skills: 60, label: 160, skill: 80,
+  words: 6000, /** Over so many letters a note is long: another service is asked first, and it goes out in up to three parts, side by side. What is not back in time stands in `rest`. */ longWords: 300, name: 100, names: 6, children: 80, others: 300, activities: 40, skills: 60, label: 160, skill: 80,
   /** Characters of what comes back, as the database keeps them. */
   line: 300, quote: 500, title: 60, lines: 40, ideas: 4, skillsOfLine: 8, story: 5, points: 5, momentIdeas: 2,
 } as const;
@@ -79,8 +79,8 @@ export type SortLine = {
   section: Section;
   /** What the screen shows. On a child's line no other child is named: "a classmate". */ text: string;
   /** The coach's exact words: words.slice(from, to). May hold another child's name (V6-GAP-22). Show it beside every line made from sound (`way` said): the machine may have heard another word. */ quote: string; from: number; to: number;
-  /** One child, only on section student. Without `guess` there is no doubt: the listed name stands in the words letter for letter, with a capital, at most with ko, ne, ka, ki, ke, se or 's; it is no word of its own (Khushi, Diya, Joy); no other child of the academy has a name that sounds the same; that child does it, and the words speak of nobody else, also not as "he" or "she". */ student: string | null;
-  /** The child in `student` is the only one of the class who fits, but not without doubt: a name that is also a word, the first name of a child of another class too, another spelling (`unknown` holds it as said), "he" or "she" right after the name, or other people in the same words. The line stands on that child with V6's mark; the coach sees the exact words and changes it with one tap. */ guess: boolean;
+  /** One child, only on section student. Without `guess` there is no doubt: the listed name stands in the words letter for letter, with a capital (typed words: also without), at most with ko, ne, ka, ki, ke, se or 's; a name that is also a word (Khushi, Diya, Joy) only with a capital where a person stands; no other child of the academy has a name that sounds the same; that child does it, and the words speak of nobody else, also not as "he" or "she". */ student: string | null;
+  /** The child in `student` is the only one of the class who fits, but not without doubt: a name that is also a word in small or Hindi letters, the first name of a child of another class too, another spelling (`unknown` holds it as said), "he" or "she" right after the name, or other people in the same words. The line stands on that child with V6's mark; the coach sees the exact words and changes it with one tap. */ guess: boolean;
   /** Section student without `student`: ask who it is and offer these ids first. Two or more children fit; somebody is named who is not in the class (`unknown`, then often nobody here); the named child is not the one who does it ("The child behind Rehan", "Rehan's mother"); or it is a safety line, which never goes to a child by itself. */ ask: string[]; /** The word as said, when nobody on the list is spelled so. */ unknown: string | null;
   activity: string | null; worked: boolean | null; skills: AiSkill[]; theme: Theme | null;
   /** A safety word: only for the coach. Never an idea, never in a message to a parent. Such a sentence is not sent to the service. */ safety: SafetyKind | null;

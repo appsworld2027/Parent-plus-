@@ -20,8 +20,6 @@ const BODY = '[data-testid=v6-review-sheet] > div:last-child';
 /** The part that scrolls, moved to `to` of its way: 0 top, 1 end. Gives how far it can go. */
 const roll = (page: Page, root: string, to: number) => page.evaluate(([sel, n]) => { const e = [...document.querySelectorAll<HTMLElement>(`${sel}, ${sel} *`)].find(x => x.tagName !== 'TEXTAREA' && /auto|scroll/.test(getComputedStyle(x).overflowY) && x.scrollHeight > x.clientHeight + 20); if (!e) return 0; const way = e.scrollHeight - e.clientHeight; e.scrollTop = Math.round(way * Number(n)); return way; }, [root, to] as const);
 async function beside(page: Page, browser: Browser, who: Subject, info: Info, name: string, script: string, edit?: () => void) {
-  // Diya is also a word ("diya"), so her line carries the mark of a guess with its words and one tap (master 4.4). V6 draws no such line: it is taken out here, and tested by itself below.
-  await page.addStyleTag({ content: '[data-testid=v6-guess]{display:none!important}' });
   for (const [where, to] of [['top', 0], ['middle', 0.5], ['end', 1]] as const) {
     const v6 = await v6Review(browser, who, script, { edit }), theirs = await roll(v6, '#p1 .hov .hsh', to);
     await expect.poll(async () => Math.abs(theirs - await roll(page, BODY, to)), { message: `the length of the page is V6's ${theirs}` }).toBeLessThanOrEqual(2); await sameSheet(page, v6, info, `${name}-${who.id}-${where}`);

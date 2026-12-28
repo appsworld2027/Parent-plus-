@@ -7,9 +7,6 @@ import { capital, cleanLine, harmless, list, numbersSaid, safetyOf } from './saf
 
 export type Question = { /** For the services that want a name for the form. */ name: string; system: string; user: string; schema: object; tokens: number; /** What the stand-in answers: made from the question itself, by nobody. */ sample: unknown };
 export type Prepared<T> = { /** Null: nothing may or need be sent. */ question: Question | null; /** Null: this is no answer. */ check(raw: unknown): T | null };
-/** A long note is several questions, asked side by side. `check` takes one answer for each, in their order; null for one that failed: its sentences come back in `rest`. */
-export type PreparedSort = { /** The first one. */ question: Question | null; questions: Question[]; check(...raws: unknown[]): SortAnswer | null };
-
 const maybe = (type: string) => ({ type: [type, 'null'] });
 const object = (properties: Record<string, unknown>) => ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties });
 /** `labels`: the children of this note. The service can answer no other. */
@@ -37,9 +34,6 @@ Leave out greetings and what says nothing about the class.
 
 Never write: a score, number of points, percentage or rank; that a child mastered something; a comparison of children; how somebody looks; health, a diagnosis; family; anything that was not said.`;
 
-/** Only behind the question of a later part: the instruction above was measured as it is. */
-const BEFORE = '\n\n"before" is the child the coach spoke of right before these words. Use that label only for a note whose sentence says "he" or "she" and comes first in "words".';
-
 /** The skills as the class writes them, whatever the capitals. */
 export function skillBook(own: readonly string[]) { const all = new Map([...SKILLS_ALWAYS, ...own].map(s => [s.toLowerCase(), s])); return { all: [...new Set([...own, ...SKILLS_ALWAYS].map(s => all.get(s.toLowerCase())!))], find: (s: unknown) => (typeof s === 'string' ? all.get(s.trim().toLowerCase()) : undefined) }; }
 /** A line about one child, for that child's page: the own label goes, every other child is "a classmate". Null when it names somebody the coach did not. */
@@ -57,19 +51,30 @@ function safetyLine(s: Sentence, names: Disguise): Omit<SortLine, 'id'> {
 const OWN_TEACHING = /\bI\b.*\b(?:spent|should|could|talk\w*|expla\w*|rush\w*|forgot|shout\w*|felt|feel)\b|(?<![\p{L}\p{M}])(?:maine|mujhe|मैंने|मुझे)(?![\p{L}\p{M}])/iu;
 const wordsOf = (t: string) => t.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) ?? [], SMALL = new Set(['the', 'and', 'with', 'for', 'game', 'time', 'activity', 'class']);
 
+/** Letters of one part: usually this many, at most the second number, and at most three parts. Groq needs its own thinking inside the tokens, and Cloudflare about ten seconds for 600 letters. */
+const PART = { usual: 600, most: 1200, parts: 3 };
+/** A long note cut at the ends of sentences into parts of about the same length. What does not fit is not sent. */
+function inParts(open: readonly Sentence[]): Sentence[][] {
+  const all = open.reduce((n, s) => n + s.sent.length + 1, 0), count = Math.min(PART.parts, Math.ceil(all / PART.usual)), size = Math.min(PART.most, all / count), out: Sentence[][] = []; let now = 0;
+  for (const s of open) {
+    const n = s.sent.length + 1, last = out[out.length - 1], full = now + n > (out.length < count ? size : PART.most) + 1;
+    if (!last || full) { if (out.length === PART.parts) break; out.push([s]); now = n; } else { last.push(s); now += n; }
+  }
+  return out;
+}
+const BEFORE = '\n\n"before" is the child the coach spoke of right before these words: "he" or "she" in the first sentence may mean that child.';
+export type PreparedSort = Prepared<SortAnswer> & { /** One for a short note, up to three for a long one. */ questions: Question[]; /** An answer for each question, in order; null for one that never came: its sentences come back in `rest`. */ checkAll(raws: readonly unknown[]): SortAnswer | null };
 export function prepareSort(r: SortRequest): PreparedSort {
-  const names = disguise(r.children, r.others ?? [], [...r.activities.map(a => a.name), ...r.skills]), said = readMaterial(r.words, names), skills = skillBook(r.skills), hide = (t: string) => (unreadable(t) ? '' : names.hide(harmless(t)).text);
+  const names = disguise(r.children, r.others ?? [], [...r.activities.map(a => a.name), ...r.skills], r.way === 'wrote'), said = readMaterial(r.words, names), skills = skillBook(r.skills), hide = (t: string) => (unreadable(t) ? '' : names.hide(harmless(t)).text);
   const open = said.sentences.filter(s => !s.safety && !s.order), given = [r.words, ...r.activities.map(a => a.name), ...r.skills].join(' ');
   const about = { activities: r.activities.map((a, i) => `${i + 1} ${hide(a.name) || '(an activity)'}`), skills: skills.all.map(hide).filter(Boolean) };
-  // Cut at the end of sentences into parts of about the same length.
-  const letters = open.reduce((n, s) => n + s.sent.length + 1, 0), many = Math.min(LIMITS.parts, Math.max(1, Math.ceil(letters / LIMITS.partWords))), parts: Sentence[][] = Array.from({ length: many }, () => []); let gone = 0;
-  for (const s of open) { parts[Math.min(many - 1, Math.floor(((gone + s.sent.length / 2) * many) / letters))].push(s); gone += s.sent.length + 1; }
-  const asked = parts.filter(p => p.length), questions = asked.map((part, n): Question => {
-    const words = part.map(s => s.sent).join('\n'), before = n && part[0].guess ? part[0].about : null;
-    return { name: 'class_notes', system: before ? SORT_SYSTEM + BEFORE : SORT_SYSTEM, user: JSON.stringify({ ...(before && { before }), words, ...about }), schema: sortSchema([...new Set([...(before ? [before] : []), ...part.flatMap(s => s.people)])]), tokens: words.length > LIMITS.longWords ? 4000 : 1200,
+  const asked = inParts(open), long = r.words.length > LIMITS.longWords, questions = asked.map((part, n): Question => {
+    // "She" at the beginning of a part: whom she may be goes along. That child is a guess, never sure.
+    const before = n && part[0].guess ? part[0].about : null, words = part.map(s => s.sent).join('\n');
+    return { name: 'class_notes', system: before ? SORT_SYSTEM + BEFORE : SORT_SYSTEM, user: JSON.stringify({ words, ...(before && { before }), ...about }), schema: sortSchema([...new Set([...(before ? [before] : []), ...part.flatMap(s => s.people)])]), tokens: !long ? 1200 : words.length > PART.usual * 1.1 ? 3600 : 2400,
       sample: { lines: part.slice(0, LIMITS.lines).map(s => ({ section: s.about ? 'student' : 'class', child: s.about, text: s.sent, quote: s.sent, activity: null, worked: null, skills: [], theme: null })), ideas: [] } };
   });
-  return { question: questions[0] ?? null, questions, check(...raws) {
+  const checkAll = (raws: readonly unknown[]): SortAnswer | null => {
     const kept: { line: Omit<SortLine, 'id'>; raw: string }[] = [], picked = new Map<string, Set<string>>(), used = new Set<Sentence>();
     const answers = questions.map((_q, n) => { const a = raws[n] as { lines?: unknown; ideas?: unknown } | null | undefined; return a && typeof a === 'object' && Array.isArray(a.lines) ? a : null; }); if (questions.length && !answers.some(Boolean)) return null;
     // One of each part in turn, so that a long first part does not take all the room.
@@ -106,5 +111,6 @@ export function prepareSort(r: SortRequest): PreparedSort {
       ideas.push({ text: capital(names.show(text, l => names.name(l))), line: of.id });
     }
     return { lines: all.map(k => k.line), ideas, rest: said.sentences.filter(s => !s.safety && !used.has(s)).map(s => ({ quote: s.text, from: s.from, to: s.to })) };
-  } };
+  };
+  return { question: questions[0] ?? null, questions, check: raw => checkAll([raw]), checkAll };
 }

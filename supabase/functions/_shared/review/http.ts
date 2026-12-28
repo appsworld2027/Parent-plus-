@@ -59,8 +59,8 @@ export function createHandler(job: Job, deps: Deps, work: (request: Request, a: 
   return async (request: Request): Promise<Response> => {
     const reply = (status: number, data: unknown) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization,apikey,content-type,x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' } });
     if (request.method === 'OPTIONS') return reply(200, {}); if (request.method !== 'POST') return reply(ERRORS.METHOD, { code: 'METHOD' });
-    const stop = new AbortController(), began = Date.now(), { signal } = stop; let sent = false; const end = began + SERVER_MS[job], timer = setTimeout(() => stop.abort(), SERVER_MS[job]);
-    const late = new Promise<never>((_ok, no) => signal.addEventListener('abort', () => no(new Error('late')), { once: true })); late.catch(() => undefined);
+    const stop = new AbortController(), began = Date.now(), { signal } = stop; const end = began + SERVER_MS[job], timer = setTimeout(() => stop.abort(), SERVER_MS[job]);
+    let sent = false; const late = new Promise<never>((_ok, no) => signal.addEventListener('abort', () => no(new Error('late')), { once: true })); late.catch(() => undefined);
     const inTime = async (): Promise<unknown> => {
       const token = /^Bearer (\S+)$/.exec(request.headers.get('Authorization') ?? '')?.[1], user = token ? await deps.verifyUser(token, signal) : null; if (!token || !user || !isId(user.id)) throw new Refusal('SIGN_IN');
       const { state, services } = readServices(deps.env, job); if (state !== 'ON') throw new Refusal(state);
