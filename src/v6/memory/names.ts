@@ -15,9 +15,12 @@ const PLAIN: ReadonlySet<string> = new Set([...PLAIN_ENGLISH, ...SMALL_WORDS, 'm
 const BEHIND_A_NAME = new RegExp(`(?<![\\p{L}])${TO_A_PERSON}\\s+$`, 'iu'), DOES = /^\s+(?:was|is|did|didn|does|has|had|needs|needed|got|seemed|found|loved|enjoyed|helped|tried|struggled|made|kept|felt|looked|became|played|jumped|ran|walked|worked|asked|came|sat|stood|could|wants)(?!\p{L})/iu;
 /** "Had joy today, drew a rose", "ध्यान दिया": a word that is also a name, where no person stands. The reader hides these too, as it must for what goes out to a service; what the coach reads on the phone keeps its words. */
 export function onlyAWord(text: string, from: number, to: number): boolean {
-  const w = text.slice(from, to).normalize('NFC'), before = text.slice(0, from); if (BEHIND_A_NAME.test(before)) return false;
+  const w = text.slice(from, to).normalize('NFC'), before = text.slice(0, from), after = text.slice(to); if (BEHIND_A_NAME.test(before)) return false;
+  // "Khushi se khela": with joy. "Ne jawab diya", "ने फूल दिया और": gave.
+  if (GLADLY.test(w) && /^\s+(?:se|mein|hui|से|में|हुई)(?![\p{L}\p{M}])/iu.test(after)) return true; if (GAVE.test(w) && /(?<![\p{L}\p{M}])(?:ne|ने)\s+(?:[\p{L}\p{M}]+\s+)+$/iu.test(before) && !BEFORE_ONE.test(before) && /^\s*(?:$|[,.!?।]|(?:aur|और|tha|thi|hai|था|है|phir|फिर)(?![\p{L}\p{M}]))/iu.test(after)) return true;
   return INDIAN.test(w) ? EVERYDAY.has(w) || (VERBS.has(w) && !POINTS.test(text.slice(to)) && !BEFORE_ONE.test(before)) : PLAIN.has(w) && !DOES.test(text.slice(to));
 }
+const GLADLY = /^(?:khushi|खुशी|ख़ुशी|shanti|शांति)$/u, GAVE = /^(?:[dkl]iya|gaya|aya|दिया|किया|लिया|गया|आया)$/u;
 type Mention = { from: number; to: number; /** Whom it may be. Empty: a name nobody on the list has. */ ids: string[] };
 /** Where somebody stands in the words, in any spelling or script the reader of names knows. */
 export function mentionsIn(text: string, children: readonly KnownChild[]): Mention[] {

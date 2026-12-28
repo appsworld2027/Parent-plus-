@@ -4,7 +4,7 @@ import { ownActivityKey, type NoteSource, type SafetyKind, type SkillValue } fro
 import { THEMES, type SortAnswer } from '../../contracts/reviewAi';
 import { shipped, type Words } from '../../library';
 import { childNamesOf } from '../../shared/childNames';
-import { disguise, labelOf, type Disguise } from '../../../supabase/functions/_shared/review/names';
+import { disguise, labelOf, roleBefore, type Disguise } from '../../../supabase/functions/_shared/review/names';
 import { safetyOf } from '../../../supabase/functions/_shared/review/safe';
 import { closed, onlyWith, plainly, standing as standingOf, tangled, type Standing } from '../../../supabase/functions/_shared/review/doer';
 import { readMaterial } from '../../../supabase/functions/_shared/review/material';
@@ -35,7 +35,7 @@ const writtenAs = (said: string, c: Child): boolean => { const own = new Set(nam
 export const callOf = (c: Child, children: readonly Child[]): string => (children.filter(x => clean(first(x.name)) === clean(first(c.name))).length > 1 ? c.name : first(c.name));
 
 /* ---------- who is meant ---------- */
-type Ref = { label: string; said: string; /** On another child's page. */ mate: string; /** The same in a safety line. */ mateSafe: string; child: Child | null; guess: boolean; ask: string[]; unknown: boolean; key: string };
+type Ref = { label: string; said: string; /** On another child's page. */ mate: string; /** The same in a safety line. */ mateSafe: string; /** Somebody of the academy. */ listed: boolean; child: Child | null; guess: boolean; ask: string[]; unknown: boolean; key: string };
 const bookOf = (ctx: SortContext): Disguise => disguise(ctx.children.map(c => ({ id: c.id, names: namesOf(c) })), ctx.everyone.map(c => c.name), ctx.activities.map(a => a.name), ctx.way === 'wrote');
 /** Whoever stands in these words, each spelling for itself, and the words with "Child A" in the place of each. Two children whose names sound alike are two questions, each as it was said. */
 function refsIn(text: string, names: Disguise, ctx: SortContext): { refs: Ref[]; sent: string } {
@@ -47,7 +47,7 @@ function refsIn(text: string, names: Disguise, ctx: SortContext): { refs: Ref[];
     // "Rehan Shah", where Rehan is a Khan: somebody else, or a slip. One question.
     const more = who.ids.length ? /^ (\p{Lu}[\p{L}\p{M}]+)/u.exec(text.slice(to)) : null, stranger = !!more && !firsts.has(clean(more[1])) && !who.ids.some(i => { const c = all.find(x => x.id === i); return !!c && writtenAs(more[1], c); }); if (stranger) { to += more![0].length; said = text.slice(from, to); }
     const one = who.ids.length === 1 ? ctx.children.find(c => c.id === who.ids[0]) ?? null : null, sure = !!one && who.sure && !stranger && writtenAs(said, one), likely = !!one && !stranger && (who.guess || who.sure), id = `${m[0]} ${clean(said)}${who.ids.length > 1 ? ` ${from}` : ''}`; // of two Miras each may be the other
-    const ref = out.get(id) ?? { label: labelOf(out.size), said, mate: names.mate(m[0], false, true), mateSafe: names.mate(m[0], true, true), child: sure || likely ? one : null, guess: !sure, ask: sure || likely ? [] : who.ids, unknown: !who.ids.length, key: who.ids.length > 1 ? `one:${newId()}` : `said:${clean(said)}` }; out.set(id, ref);
+    const ref = out.get(id) ?? { label: labelOf(out.size), said, mate: names.mate(m[0], false, true), mateSafe: names.mate(m[0], true, true), listed: who.listed, child: sure || likely ? one : null, guess: !sure, ask: sure || likely ? [] : who.ids, unknown: !who.ids.length, key: who.ids.length > 1 ? `one:${newId()}` : `said:${clean(said)}` }; out.set(id, ref);
     sent += text.slice(at, from) + ref.label; at = to;
   }
   return { refs: [...out.values()], sent: (sent + text.slice(at)).replace(/\s+/g, ' ') };
@@ -122,7 +122,7 @@ function inPieces<S extends { text: string; from: number; to: number }>(s: S): S
 }
 /** Words as they stand on the page of one child: the own label goes from the front, every other child is "a classmate", and "uncle" or "driver" stays as the coach said it (P314). */
 function onPage(text: string, own: string, refs: readonly Ref[], names: Disguise, safe: boolean): string {
-  const of = (l: string) => refs.find(r => r.label === l), mine = text.replace(new RegExp(`^${own}(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`), '');
+  const of = (l: string) => refs.find(r => r.label === l), mine = (safe ? text : roleBefore(text, l => !!of(l) && !idsOf(of(l)!).length && of(l)!.mate !== of(l)!.said && !of(l)!.listed)).replace(new RegExp(`^${own}(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`), '');
   return capital(names.show(mine, l => (l === own ? of(l)?.said : safe ? of(l)?.mateSafe : of(l)?.mate) ?? shipped('memory.a-classmate')).replace(/a classmate(?:,| and) a classmate/g, 'classmates').trim()) || capital(names.show(text, l => of(l)?.said ?? null));
 }
 const idsOf = (r: Ref): string[] => (r.child ? [r.child.id] : r.ask);
@@ -169,7 +169,7 @@ export const notThem = (lines: readonly DraftLine[], id: string): DraftLine[] =>
 /** The coach says who is meant: a child, or null: "Not a child", and of two children of one name "Leave it out". One answer settles every line with that spelling; two children of one name are asked each time. */
 export function answerAsk(lines: readonly DraftLine[], at: number, student: string | null): DraftLine[] {
   const key = lines[at]?.key;
-  return lines.flatMap((l, i) => (i !== at && (!key || l.key !== key) ? [l] : student === null && oneOfTwo(l) ? [] : [{ ...l, ask: [], unknown: false, key: null, student, on: true, guess: false /* the coach has said it */, ...(l.student && l.student !== student && { touched: true /* an idea about the other child goes */ }), whose: undefined, ...(student ? { section: 'student' as const, text: l.whose?.[student] ?? l.whose?.[''] ?? l.text } : { section: 'class' as const, skills: [], text: (l.quote ?? l.text).replace(/[.।\s]+$/, '') }) }]));
+  return lines.flatMap((l, i) => (i !== at && (!key || l.key !== key) ? [l] : student === null && oneOfTwo(l) ? [] : [{ ...l, ask: [], unknown: false, key: null, student, on: true, guess: false /* the coach has said it */, ...(l.student && l.student !== student && { touched: true /* an idea about the other child goes */ }), whose: undefined, ...(student ? { section: 'student' as const, text: l.whose?.[student] ?? l.whose?.[''] ?? l.text } : { section: 'class' as const, skills: [], text: capital((l.quote ?? l.text).replace(/[.।\s]+$/, '').replace(/^(?:and|aur|और)\s+(?=\S)/iu, '')) }) }]));
 }
 
 /* ---------- what review-sort answered ---------- */

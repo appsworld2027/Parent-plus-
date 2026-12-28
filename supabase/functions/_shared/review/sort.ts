@@ -1,6 +1,6 @@
 // review-sort: the coach's words become lines for the class, a child, the coach and the next class, and up to four ideas (10-V6.6-CHANGES 4.3, 4.4). The question, its fixed answer form, and the check of the answer.
 import { LIMITS, SKILLS_ALWAYS, THEMES, type AiSkill, type SortAnswer, type SortLine, type SortRequest, type Theme } from './contract.ts';
-import { disguise, unreadable, type Disguise } from './names.ts';
+import { disguise, unreadable, type Disguise, roleBefore } from './names.ts';
 import { readMaterial, type Sentence } from './material.ts';
 import { leads, onlyWith } from './doer.ts';
 import { capital, cleanLine, harmless, list, numbersSaid, safetyOf } from './safe.ts';
@@ -40,7 +40,7 @@ export function skillBook(own: readonly string[]) { const all = new Map([...SKIL
 export function forChild(text: string, own: string, allowed: readonly string[], names: Disguise, safety = false): string | null {
   if (names.labelsIn(text).some(l => l !== own && !allowed.includes(l))) return null;
   const mine = names.name(own) ?? '', bare = text.replace(new RegExp(`^${own}(?!['’]s (?:\\p{L}+ )?(?:mother|father|mom|mum|mummy|dad|daddy|papa|parents?|sister|brother|friend|partner|cousin|aunt|uncle|grand\\p{L}+|team|group)(?!\\p{L})| ?(?:ki|ka|ke|की|का|के)(?!\\p{L}))(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`, 'u'), '');
-  const out = names.show(bare, l => (l === own ? mine : names.mate(l, safety))).replace(/a classmate(?:,| and) a classmate/g, 'classmates'); return out.trim() ? capital(out.trim()) : null;
+  const out = names.show(safety ? bare : roleBefore(bare, l => l !== own && !names.who(l)?.ids.length && !names.who(l)?.listed), l => (l === own ? mine : names.mate(l, safety))).replace(/a classmate(?:,| and) a classmate/g, 'classmates'); return out.trim() ? capital(out.trim()) : null;
 }
 /** The sentence itself as a line, for what is not sent to anybody. Never on a child's page by itself (P314, 28 Dec 2026): the coach says whose it is. */
 function safetyLine(s: Sentence, names: Disguise): Omit<SortLine, 'id'> {
