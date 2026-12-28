@@ -104,6 +104,14 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     try { if ((await deviceStorage.getItem(RECOVERY_KEY))?.startsWith('pending') && !linkBusy.current && !heldNow.current) await deviceStorage.removeItem(RECOVERY_KEY); } catch { /* No saved reset. */ }
   };
 
+  /** What this tab knew of the person who left. One place for every way out: a sign-out, and a link whose sign-in was ended elsewhere. */
+  const emptyTab = () => {
+    if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
+    diagnostics.clear(); setAcademy(null); setSpaces([]); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined); void deviceStorage.removeItem(SPACE_KEY).catch(() => undefined);
+    void clearPendingLocation(deviceStorage); // FB16 UX: a shared phone keeps no coarse location of the previous person
+    void forgetKeptWeek(); // however the session ended: a typed week's class names can hold children's names (P267)
+  };
+
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
     let active = true;
@@ -115,10 +123,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       if (event === 'SIGNED_OUT' || (next && lastUser.current && next.user.id !== lastUser.current)) seen.forget(); // what the last coach's screens read is not the next one's
       if (event === 'SIGNED_OUT') {
         tabs.current?.postMessage('left');
-        if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
-        diagnostics.clear(); setAcademy(null); setSpaces([]); setHeld(null); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined); void deviceStorage.removeItem(SPACE_KEY).catch(() => undefined);
-        void clearPendingLocation(deviceStorage); // FB16 UX: a shared phone keeps no coarse location of the previous person
-        void forgetKeptWeek(); // however the session ended: a typed week's class names can hold children's names (P267)
+        emptyTab(); setHeld(null);
         // Invalidate observation writers synchronously; queued removal runs once.
         // Explicit logout awaits this same job instead of racing a second clear.
         if (!chosenSignOut.current && !keepDraftsSignOut.current) { sessionEndedByService.current = true; setError(SESSION_ENDED); }
@@ -344,11 +349,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   /** The sign-in this browser holds now. `gone`: there is none, and that is known; not when it only cannot be read (no connection). */
   const stored = () => supabase!.auth.getSession().then(r => ({ here: r.data.session, gone: !r.error && !r.data.session }), () => ({ here: null, gone: false }));
   /** Nobody is signed in here any more: this tab lets go of the person of its link, as after any sign-out (QA-DEF-15035). */
-  const letGo = () => {
-    void removeNames({ closed: true }).catch(() => undefined); seen.forget(); diagnostics.clear(); lastUser.current = undefined; setSession(null); setAcademy(null); setSpaces([]); setError('');
-    void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined); void deviceStorage.removeItem(SPACE_KEY).catch(() => undefined);
-  };
-  const takeOver = (here: Session) => { if (lastUser.current !== here.user.id) seen.forget(); lastUser.current = here.user.id; setSession(here); };
+  const letGo = () => { emptyTab(); void removeNames({ closed: true }).catch(() => undefined); seen.forget(); lastUser.current = undefined; setSession(null); setError(''); };
+  const takeOver = (here: Session) => { if (lastUser.current !== here.user.id) { seen.forget(); void clearPendingLocation(deviceStorage); } lastUser.current = here.user.id; setSession(here); };
 
   const logout = useCallback(async (options?: { keepDrafts?: boolean; everywhere?: boolean }) => {
     if (!supabase) return null;
@@ -388,8 +390,10 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     // Nobody else holds the link's own sign-in when another account is signed in here, so it ends too.
     const othersEnded = await endSessionsWithKey(token, same ? 'others' : 'global');
     if (here && !same) takeOver(here);
-    if (gone) letGo(); // the page itself closes with finishRecovery, after it has said that the password was saved
-    return { othersEnded, otherAccount: !!here && !same, ...(gone && { signedOut: true }) };
+    // The two requests take their time: somebody may have signed in meanwhile, and then this tab is theirs.
+    const then = gone ? await stored() : null; if (then?.here) takeOver(then.here); else if (then?.gone) letGo(); // the page itself closes with finishRecovery, after it has said that the password was saved
+    const whose = then?.here ?? here;
+    return { othersEnded, otherAccount: !!whose && whose.user.id !== link.user.id, ...(then?.gone && { signedOut: true }) };
   }, []);
 
   return <Context.Provider value={{ module, session, loading, academy,
