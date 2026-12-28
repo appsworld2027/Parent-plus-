@@ -1960,4 +1960,4 @@ Against 4.4, which no line of section 12 names: FAIL, 15033.
 | 12 Offline save, lost answer, double tap, two phones: one review | PASS here, also a class review without a connection, saved once; its last page says "Saved" too early: 15047. Lost answer, two phones in the app: P360, c78f575a8 | - |
 | 13 The app of `main` on the database of V6.6 | PASS: P314's reports (F01, F02, F04) and the walk on the real database | - |
 | 14 Bar and main button at all sizes, 200 percent, keyboard; ring still | PASS for the bar; both sheets: P360, c78f575a8 | A screen reader on a phone |
-| 15 `npm run check`, check:v6, check:docs, `test:v6`, four subjects, avatars | PASS here for typecheck, check:v6, check:docs, library, four subjects, "Your page" and password whole; `npm run check` and `test:v6` whole: GitHub on #947, not finished when this was written | - |
+| 15 `npm run check`, check:v6, check:docs, `test:v6`, four subjects, avatars | PASS here for typecheck, check:v6, check:docs, library, four subjects, "Your page" and password whole; `npm run check` and `test:v6` whole: GitHub on #947, green on aa443602f with `ready-to-merge` (28 Dec, read by P363) | - |
