@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClassMemoryRow, NoteLineOut, ReflectionOut, SkillValue } from '../src/contracts/classReview';
 import { shipped as t } from '../src/library';
-import { actsOf, childClasses, childNotes, classDays, covered, dotsOf, forChildPage, keepsComingUp, lastTime, mentions, needsAttention, newAcross, rememberFor, skillsOf, sourceOf, thenAndNow, toParent, whatWorks, type ClassDay } from '../src/v6/memory/rules';
+import { actsOf, childClasses, childNotes, classDays, covered, dotsOf, forChildPage, keepsComingUp, lastTime, mentions, needsAttention, newAcross, nextFor, ownRow, rememberFor, skillsOf, sourceOf, thenAndNow, toParent, waitingReviews, whatWorks, type ClassDay } from '../src/v6/memory/rules';
 
 const RIA = 'ria', DEV = 'dev';
 let n = 0;
@@ -151,3 +151,16 @@ describe('what is new after saving', () => {
   });
 });
 it('childClasses: how many classes noted the child', () => expect(childClasses(childNotes(days('w-u'), RIA))).toBe(3));
+
+describe('which class waits for its review', () => {
+  const c = (id: string, endsAt: string, o = {}) => ({ id, endsAt, over: true, cancelled: false, ...o }), now = new Date('2026-12-28T12:00:00Z');
+  it('ended within 7 days, not reviewed by this coach, the newest two', () => {
+    const list = [c('s20', '2026-12-20T11:59:00Z'), c('s21', '2026-12-21T12:00:00Z'), c('s24', '2026-12-24T11:00:00Z'), c('s26', '2026-12-26T11:00:00Z'), c('s27', '2026-12-27T11:00:00Z', { cancelled: true }), c('s28', '2026-12-28T13:00:00Z', { over: false })];
+    expect(waitingReviews(list, [], now).map(x => x.id)).toEqual(['s26', 's24']);
+    const rows = [row(26, { review: review() }), row(24, { mine: false, review: review() }), row(21, { notes: [note()] })]; expect(waitingReviews(list, rows, now).map(x => x.id)).toEqual(['s24', 's21']); expect(ownRow(rows, 's24')).toBeNull(); expect(ownRow(rows, 's21')?.review).toBeNull();
+  });
+  it('kept for next class about one child; a shared first name only with the whole name', () => {
+    const next = (body: string) => note({ section: 'next', student: null, body }), d = classDays([row(1, { notes: [next('Give Ria more time'), next('Give Mira a turn'), next('Give Mira S a turn'), next('Give Riana a turn')] })]), kids = [{ id: RIA, name: 'Ria Rao' }, { id: 'm1', name: 'Mira S' }, { id: 'm2', name: 'Mira K' }];
+    expect(nextFor(d, kids[0], kids).map(n => n.body)).toEqual(['Give Ria more time']); expect(nextFor(d, kids[1], kids).map(n => n.body)).toEqual(['Give Mira S a turn']);
+  });
+});

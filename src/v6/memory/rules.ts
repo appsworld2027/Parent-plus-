@@ -163,3 +163,16 @@ export function newAcross(before: readonly ClassDay[], after: readonly ClassDay[
 }
 /** Rows of one read (class_memory, student_memory). */
 export const PAGE = CLASS_REVIEW_LIMITS.page;
+
+/* ---------- which class waits for its review ---------- */
+/** The caller's own row of a class date: reviewed, or with moments only. */
+export const ownRow = (rows: readonly ClassMemoryRow[], session: string): ClassMemoryRow | null => rows.find(r => r.mine && r.session_id === session) ?? null;
+const WEEK_MS = 7 * 86_400_000;
+/** "The last class without a review" (V6-GAP-25): classes that are over, ended in the last 7 days, not cancelled, not reviewed by this coach; the newest two. The caller gives only the coach's own classes. */
+export const waitingReviews = <C extends { id: string; endsAt: string; over: boolean; cancelled: boolean }>(classes: readonly C[], rows: readonly ClassMemoryRow[], now: Date): C[] =>
+  classes.filter(c => c.over && !c.cancelled && now.getTime() - Date.parse(c.endsAt) <= WEEK_MS && !ownRow(rows, c.id)?.review).sort((a, b) => Date.parse(b.endsAt) - Date.parse(a.endsAt)).slice(0, 2);
+/** What was kept for the next class and names this child, newest first, at most three. A first name that two children share counts only with the whole name. */
+export function nextFor(days: readonly ClassDay[], child: KnownChild, children: readonly KnownChild[]): (MemoryNote & { startsAt: string })[] {
+  const first = firstName(child.name), alone = children.filter(c => small(firstName(c.name)) === small(first)).length <= 1, said = new RegExp(`(?<![\\p{L}\\p{M}])(?:${[child.name, ...(alone ? [first] : [])].map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{M}])`, 'iu');
+  return newestFirst(days).flatMap(d => d.notes.filter(n => n.section === 'next' && !!first && said.test(n.body)).map(n => ({ ...n, startsAt: d.startsAt }))).slice(0, 3);
+}
