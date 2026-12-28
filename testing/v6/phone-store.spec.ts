@@ -70,7 +70,7 @@ test.describe('in the app', () => {
     const other = await context.newPage(); await other.goto('/'); await none(other); await other.reload(); await expect(button(other, 'I already have an account')).toBeVisible(); await other.waitForTimeout(500); expect(await keys(other)).toHaveLength(2);
     await page.close(); await other.reload(); await expect(button(other, 'I already have an account')).toBeVisible(); await other.waitForTimeout(500); expect(await keys(other)).toHaveLength(2);
     await openToday(other); await other.waitForTimeout(2_500); expect(await keys(other)).toEqual([`draft|${id}|review`, `sound|${id}|r1`]);
-  });;
+  });
   test('signed out: a sheet that saves late, or another window, puts nothing back', async ({ page }) => {
     await openToday(page); const id = await me(page); await put(page, id); await openMenu(page); await button(page, /Settings/).click(); await button(page, 'Sign out').click(); await button(page, 'Remove and sign out').click(); await expect(button(page, 'I already have an account')).toBeVisible();
     expect(await page.evaluate(o => { const w = window as any; return w.why(w.store.keep(o, 'late', w.sound(9), 1)); }, id)).toBe('signed-out'); expect(await inside(page)).toEqual({ rows: [], sounds: [] });

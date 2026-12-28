@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DAY_MS, KEPT_MS, UNFINISHED_MS, memoryShelf, phoneStore, PhoneError, type Shelf } from '../src/v6/record/store';
 import { startTidy } from '../src/v6/record/store/tidy';
 
-vi.mock('../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: null }) }));
 let shelf: ReturnType<typeof memoryShelf>, now: number, store: ReturnType<typeof phoneStore>; const T0 = 1_800_000_000_000, sound = (text = 'a') => new Blob([text], { type: 'audio/webm' }), why = (p: Promise<unknown>) => p.then(() => 'kept', (e: PhoneError) => e.why);
 beforeEach(() => { shelf = memoryShelf(); now = T0; store = phoneStore(shelf, () => now); });
 /** Things and sounds; the marks of who left hold an id and a time only. */

@@ -1,5 +1,6 @@
 // What stays on this phone (10-V6.6-CHANGES section 5, V6-R-77): the sound a coach kept (or a PDF or sound file they chose, V6-GAP-27) for 30 days, and one unfinished draft of each sheet for 24 hours. Import from '../store' or '../record/store' only.
 //
+//   import { usePhone } from '../record/store/usePhone';   the hook has a file of its own: it brings the sign-in and React Native, which a plain test cannot read.
 //   const phone = usePhone();                          this coach's own part of it. Everything below answers for this coach only.
 //   await phone.keep(id, blob, seconds, name?)         puts a sound or PDF there for 30 days. `id`: the id of the recording. Throws PhoneError when it is NOT kept: say so, never "saved".
 //   await phone.sound(id)                              { blob, seconds, name, until } or null: it is not on this phone (another phone, 30 days over, or the browser cleared it). Never throws.
@@ -15,4 +16,3 @@
 export { DAY_MS, KEPT_MS, PhoneError, UNFINISHED_MS, mayStay, phoneStore, type Draft, type DraftSheet, type KeptSound, type OnePhone, type PhoneRow, type PhoneSound, type Shelf } from './store';
 export { memoryShelf } from './memory';
 export { onThisPhone } from './here';
-export { usePhone } from './usePhone';

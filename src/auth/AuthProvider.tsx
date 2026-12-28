@@ -17,6 +17,7 @@ import { supabase } from './client';
 import { linkFailureMessage, parseAuthLink } from './rules';
 import { endSessionsWithKey, sessionMark, setPasswordWithKey, signedInByPassword } from './linkKey';
 import { onSessionRejected } from './sessionSignals';
+import { reopen } from './reopen';
 import { clearFeedbackJourney } from '../parent/feedbackJourney';
 import { diagnostics } from '../diagnostics';
 import { observationDrafts } from '../observations/localDrafts';
@@ -93,6 +94,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   // Set when the service (not the coach) ended the session, so a failing academy check
   // cannot replace the M18 message with a different error.
   const sessionEndedByService = useRef(false);
+  // The coach's other tabs in this browser.
+  const tabs = useRef<BroadcastChannel | null>(null);
   const [recheck, setRecheck] = useState(0);
   const [recoveryChecked, setRecoveryChecked] = useState('');
 
@@ -111,6 +114,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       if (event === 'SIGNED_OUT' && !chosenSignOut.current) void removeNames({ owner: lastUser.current, keep: keepDraftsSignOut.current }).catch(() => undefined);
       if (event === 'SIGNED_OUT' || (next && lastUser.current && next.user.id !== lastUser.current)) seen.forget(); // what the last coach's screens read is not the next one's
       if (event === 'SIGNED_OUT') {
+        tabs.current?.postMessage('left');
         if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
         diagnostics.clear(); setAcademy(null); setSpaces([]); setHeld(null); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined); void deviceStorage.removeItem(SPACE_KEY).catch(() => undefined);
         void clearPendingLocation(deviceStorage); // FB16 UX: a shared phone keeps no coarse location of the previous person
@@ -158,6 +162,27 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       if (!data?.user && (status === 401 || status === 403 || (failure as { name?: string } | null)?.name === 'AuthSessionMissingError')) await supabase!.auth.signOut({ scope: 'local' });
     }).catch(() => { /* offline or unknown: keep the session; the screen keeps its own retry */ }).finally(() => { checkingRejection.current = false; });
   }), []);
+
+  // QA-DEF-15164: each tab has a sign-in channel of its own (client.ts), so a sign-out in one never reached the others: a video stayed in their memory and a recording went on. Now a tab says that it left,
+  // and every other one looks whether its own sign-in is still there; also when the coach comes back to it, for a browser without such messages.
+  const someone = !!session;
+  useEffect(() => {
+    if (!supabase || Platform.OS !== 'web') return;
+    let live = true, looking = false; const own = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('coachplus-sign-in'); tabs.current = own;
+    const look = async () => {
+      const me = lastUser.current; if (!someone || !me || looking) return; looking = true;
+      try {
+        const { data, error: failure } = await supabase!.auth.getSession(); if (!live || failure || lastUser.current !== me) return;
+        if (data.session?.user.id === me) onThisPhone.arrive(me); // signed in here on its own: what it records may stay on the phone
+        else if (data.session) { setSession(null); setTimeout(reopen, 0); } // somebody else is signed in now, and stays so
+        else await supabase!.auth.signOut({ scope: 'local' });
+      } catch { /* not known: as without a connection, the session stays */ } finally { looking = false; }
+    };
+    if (own) own.onmessage = () => { void look(); };
+    const back = () => { if (!document.hidden) void look(); };
+    document.addEventListener('visibilitychange', back);
+    return () => { live = false; document.removeEventListener('visibilitychange', back); own?.close(); if (tabs.current === own) tabs.current = null; };
+  }, [someone]);
 
   const [linkFailed, setLinkFailed] = useState<'' | 'recovery' | 'confirm'>('');
   const userId = session?.user.id;
