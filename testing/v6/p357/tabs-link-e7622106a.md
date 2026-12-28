@@ -1,0 +1,19 @@
+# `v6.6/tabs-link` at e7622106a against 0980bdac9 (QA-DEF-15035): MERGE
+
+P357, 28 Dec 2026. Four files changed.
+
+**The fault is gone, seen with two real tabs.** Shared sign-in, as in the preview: a reset link open with typed words, sign-out through Settings in another tab, then Save or Cancel. (P353's own test removes the stored sign-in by hand.)
+- The page and the typed words stay after the sign-out, for both.
+- Save: the password is sent, then the sign-in form, with "Your new password was saved. Other devices will need to sign in again."
+- Cancel: Welcome, no error. The left-over keys of a sign-in request do not matter. The register said that Cancel stayed on the page; it did not here, in two runs.
+- When the sign-in cannot be read (no connection), nothing is thrown away; a component test holds this.
+
+## Findings, both LOW, neither holds the merge
+1. `src/auth/AuthProvider.tsx`, `letGo`: a normal sign-out also clears three things that belong to this one tab: the feedback journey, `parentplus.family-child.v1` and the pending location. `letGo` does not. Ownership is checked again before use, so nobody sees another's data. Repair: the same three lines. By reading.
+2. `saveNewPassword`: whether somebody is signed in is read before the two requests to the server. If somebody signs in in another tab during them, this tab still shows the sign-in form until it is loaded again. Repair: read once more before `letGo`. By reading.
+
+Note: the message stays 2.3 seconds, as every V6 toast does.
+
+## Ran
+Typecheck clean; 183 component tests (`AuthProvider`, `AuthGate`); 19 browser tests (`password.spec.ts`, sign-in per tab); my two-tab test, 4 cases (temporary, not kept). All pass.
+NOT RUN: Safari, a real phone, the hosted sign-in service, the full suites, `password.spec.ts` with the shared sign-in, the parent's app.
