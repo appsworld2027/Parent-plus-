@@ -3,7 +3,6 @@
 {"trace": "V6-SCR-16", "route": "plan", "not_yet": "CHG-47: Remember for this class"},
 {"trace": "V6-SCR-20", "route": "roadmap", "not_yet": "CHG-48: Covered in 4 classes"},
 {"trace": "V6-SCR-27", "route": "student", "not_yet": "CHG-49: Overview, Moments, Next steps"},
-{"trace": "V6-SCR-28", "route": "feedback", "not_yet": "CHG-50: After class and To parents"},
 {"trace": "V6-SCR-46", "route": "menu", "not_yet": "CHG-53: My teaching and Recordings"},
 {"trace": "V6-SCR-49", "route": "settings", "not_yet": "CHG-53: what Record starts with"}
 ]

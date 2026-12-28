@@ -165,9 +165,9 @@ export function Stats({ items, top = 8 }: { items: readonly { value: string; nam
 
 // ---------- lists ----------
 /** A round mark at the start of a row: a number, minutes or a sign. */
-export function Mark({ children, tone = 'good', size = 14 }: React.PropsWithChildren<{ tone?: 'good' | 'number' | 'done' | 'paper'; size?: number }>) {
+export function Mark({ children, tone = 'good', size = 14, weight = tone === 'good' ? 400 : 800 }: React.PropsWithChildren<{ tone?: 'good' | 'number' | 'done' | 'paper'; size?: number; /** V6.6's rows that open something have 700. */ weight?: 400 | 700 | 800 }>) {
   const { c } = useLook(), back = { good: c.goodSoft, number: c.number, done: c.good, paper: c.white }[tone];
-  return <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: back, alignItems: 'center', justifyContent: 'center' }}><T size={size} weight={tone === 'good' ? 400 : 800} color={tone === 'done' ? c.onGood : tone === 'paper' ? c.paperInk : c.ink}>{children}</T></View>;
+  return <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: back, alignItems: 'center', justifyContent: 'center' }}><T size={size} weight={weight} color={tone === 'done' ? c.onGood : tone === 'paper' ? c.paperInk : c.ink}>{children}</T></View>;
 }
 /** A child's first letter in the accent colour. */
 export function Initial({ name, size = 36 }: { name: string; size?: number }) { const { c } = useLook(); return <View aria-hidden style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color={c.onAccent}>{[...name.trim()][0]?.toUpperCase() ?? ''}</T></View>; }

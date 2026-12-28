@@ -1,0 +1,63 @@
+// The part "After class" of Feedback (V6.6-CHG-50): the class that waits for its review, or the last one reviewed, and the ways to what was kept. Only this coach's own classes and reviews.
+import React, { useEffect, useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { supabase } from '../../auth/client';
+import { appRole } from '../../auth/role';
+import { useAuth } from '../../auth/AuthProvider';
+import { Btn } from '../../ui/v6/kit';
+import { useLook } from '../../ui/v6/look';
+import { ListRow, Mark, SectionTitle } from '../../ui/v6/parts';
+import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
+import { classesOf } from '../classes/model';
+import { useClasses } from '../classes/useClasses';
+import { ReviewCard, ReviewRow, DraftCard, ownRow, useMemory } from '../memory';
+import { drafts, useDraftReview } from '../review/drafts';
+import { TabScreen } from '../shell/Frame';
+import { useShell } from '../shell/context';
+import { seen } from '../shell/seen';
+import { loadTeam } from '../today/team';
+import { Heading } from './Heading';
+import { afterClass } from './fromReview';
+import { SmallTiles } from './SmallTiles';
+
+/** Under the two tabs, whose own 10 points stay when cards stand closer (V6 takes the larger of two neighbours). */
+const TOP = 10.5, WAIT_MS = 2500, NOBODY: readonly string[] = [];
+/** The groups other coaches of the academy teach: an owner does not review those. null while it is asked; not known: none. */
+function useTheirs(academy: string, user: string): readonly string[] | null {
+  const key = `${academy} ${user}`, [read, setRead] = useState<{ key: string; theirs: readonly string[] } | null>(null);
+  useEffect(() => { if (!academy) return; let live = true; void seen.read(`team ${key}`, () => loadTeam(supabase, academy, user)).then(x => { if (live) setRead({ key, theirs: x.theirs }); }, () => { if (live) setRead({ key, theirs: NOBODY }); }); return () => { live = false; }; }, [academy, user, key]);
+  return read?.key === key ? read.theirs : null;
+}
+/** True once `ready`, or when that takes too long. */
+export function useSoon(ready: boolean, ask = ''): boolean {
+  const [late, setLate] = useState<string | null>(null);
+  useEffect(() => { if (ready) return; const timer = setTimeout(setLate, WAIT_MS, ask); return () => clearTimeout(timer); }, [ready, ask]);
+  return ready || late === ask;
+}
+export function AfterClass({ tabs }: { tabs: React.ReactNode }) {
+  const { t } = useLook(), shell = useShell(), role = useAuth().academy, data = useClasses(), { rows, now, userId, academyId, timezone } = data, memory = useMemory(academyId ? null : undefined), theirs = useTheirs(academyId, userId), draft = useDraftReview(userId, academyId);
+  const all = useMemo(() => (rows ? classesOf(rows, now).map(c => ({ id: c.id, batchId: c.batchId, name: c.name, startsAt: c.session.starts_at, endsAt: c.session.ends_at, over: c.over, cancelled: c.cancelled })) : []), [rows, now]);
+  const { waiting, reviews } = useMemo(() => afterClass(all, memory.rows, theirs ?? NOBODY, now), [all, memory.rows, theirs, now]);
+  const known = memory.days !== null, soon = useSoon((known || memory.failed) && theirs !== null, academyId), again = () => { data.reload(); memory.again(); }, owner = appRole(role) === 'Owner';
+  const frame = (body: React.ReactNode) => <TabScreen><Heading>{t('common.feedback')}</Heading>{tabs}{body}</TabScreen>;
+  if (data.failed) return frame(<ErrorCard onRetry={again} />);
+  if (academyId && (!rows || !soon)) return frame(<Loading />);
+  const groups = rows?.batches.filter(b => !b.archived_at) ?? [], none = !groups.length, empty = !rows?.students.some(s => !(s as { archived_at?: string | null }).archived_at);
+  const other = none ? t(appRole(role) === 'Admin' ? 'a_assigned.owner-adds' : 'a_assigned.none-yet') : t('addstudents.owner-adds-message');
+  const at = (c: { id: string; batchId: string }) => ({ class: { sessionId: c.id, batchId: c.batchId } }), last = reviews[0], count = reviews.length;
+  const card = draft ? <DraftCard top={TOP} name={draft.class.name} startsAt={draft.class.startsAt} timeZone={timezone} onContinue={() => shell.review({ class: { sessionId: draft.class.session, batchId: draft.class.batch } })} onDiscard={() => drafts.discard()} />
+    : none || empty ? <EmptyCard icon="🎙" title={t('feedback.first-review')} message={owner ? t('feedback.first-review-message') : other} action={owner ? t(none ? 'feedback.add-my-schedule' : 'addstudents.add-students') : undefined} onPress={() => shell.go(none ? 'b_schedule' : 'addstudents')} />
+    // Not known which classes are reviewed: none is offered as if it were not.
+    : !known ? <ErrorCard part onRetry={again} />
+    : waiting.length ? waiting.map((c, i) => { const row = ownRow(memory.rows, c.id); return <ReviewCard key={c.id} top={i ? undefined : TOP} name={c.name} startsAt={c.startsAt} timeZone={timezone} notes={null} moments={new Set(row?.notes.map(n => n.capture ?? n.id)).size} onReview={() => shell.review(at(c))} onTalk={() => shell.review({ ...at(c), start: 'talk' })} onOpen={() => undefined} />; })
+    : last ? <><ReviewCard top={TOP} name={last.className} startsAt={last.startsAt} timeZone={timezone} notes={last.notes.length} moments={0} onReview={() => undefined} onTalk={() => undefined} onOpen={() => shell.go('crec', { session: last.session })} />
+      <Btn title={t('feedback.add-to-review')} onPress={() => shell.review({ class: { sessionId: last.session, batchId: last.batch }, start: 'add' })} style={{ marginTop: 11 }} /></>
+    : <EmptyCard icon="🎙" title={t('feedback.first-review')} message={t('feedback.first-review-waits')} />;
+  if ((none || empty) && !draft && !count) return frame(card);
+  const batch = waiting[0]?.batchId ?? last?.batch ?? groups[0]?.id;
+  return frame(<>{card}
+    <SmallTiles items={[{ title: t('chist.title'), sub: !known ? '' : count === 1 ? t('feedback.one-review') : t('feedback.count-reviews', { count }), onPress: () => shell.go('chist', batch ? { batch } : {}) }, { title: t('teach.my-teaching'), sub: t('teach.only-you'), onPress: () => shell.go('teach') }]} />
+    {/* V6.6 counts them here ("4 kept by you"): that comes with the list of src/v6/record/recordings. */}
+    <ListRow lead={<Mark tone="number" weight={700}>🎙</Mark>} title={t('recs.recordings')} sub={t('feedback.recordings-line')} right="›" last={!count} onPress={() => shell.go('recs')} />
+    {count > 0 && <><SectionTitle>{t('feedback.earlier-reviews')}</SectionTitle><View>{reviews.slice(0, 4).map((d, i, l) => <ReviewRow key={d.session} last={i === l.length - 1} day={d} timeZone={timezone} onPress={() => shell.go('crec', { session: d.session })} />)}</View></>}</>);
+}
