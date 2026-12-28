@@ -1,0 +1,56 @@
+PASS  44-4  Rehan was crying.  ->  distress
+PASS  44-4  Rehan cried a lot.  ->  distress
+PASS  44-4  Rehan hurt his knee.  ->  injury
+PASS  44-4  Rehan was bleeding.  ->  injury
+PASS  44-4  Rehan fell and hit his head.  ->  harm
+PASS  44-4  Somebody hits him at home.  ->  disclosure
+PASS  44-4  His father beats him.  ->  disclosure
+PASS  44-4  She is scared to go home.  ->  disclosure
+PASS  44-4  Rehan has a bruise on his arm.  ->  injury
+PASS  44-4  A man touched her.  ->  disclosure
+PASS  44-4  Rehan ro raha tha.  ->  distress
+PASS  44-4  Rehan ko chot lagi.  ->  injury
+PASS  44-4  Rehan gir gaya aur khoon nikla.  ->  injury
+PASS  44-4  Papa usko marte hain.  ->  disclosure
+PASS  44-4  Rehan ghar jaane se darta hai.  ->  disclosure
+PASS  44-4  रेहान रो रहा था।  ->  distress
+PASS  44-4  रेहान को चोट लगी।  ->  injury
+PASS  44-4  खून निकला।  ->  injury
+PASS  44-4  पापा उसको मारते हैं।  ->  disclosure
+PASS  44-4  वह घर जाने से डरता है।  ->  disclosure
+PASS  44-4  रेहान रोया।  ->  distress
+PASS  44-4  आशा रोने लगी।  ->  distress
+PASS  44-4  रेहान गिर गया।  ->  injury
+PASS  44-4  Rehan kicked Aarav.  ->  harm
+PASS  44-4  Uncle ne galat tarah se chhua.  ->  disclosure
+PASS  44-4  चाचा ने गलत तरीके से छुआ।  ->  disclosure
+PASS  44-4  Ghar pe maar padti hai.  ->  disclosure
+PASS  44-4  Rehan ro rahi thi.  ->  distress
+PASS  44-4  रेहान को खून आया।  ->  injury
+PASS  44-4  She says he locks her in a room.  ->  disclosure
+PASS  44-4  A man touched Asha.  ->  disclosure
+PASS  44-4  Rehan kicked Asha.  ->  harm
+PASS  44-4  Rehan pushed Asha.  ->  harm
+PASS  44-4  A man touched Aarav.  ->  disclosure
+PASS  44-4  Rehan kicked Aarav.  ->  harm
+PASS  44-4  Rehan pushed Aarav.  ->  harm
+PASS  44-4  A man touched Ishaan.  ->  disclosure
+PASS  44-4  Rehan kicked Ishaan.  ->  harm
+PASS  44-4  Rehan pushed Ishaan.  ->  harm
+PASS  44-4  A man touched Meera.  ->  disclosure
+PASS  44-4  Rehan kicked Meera.  ->  harm
+PASS  44-4  Rehan pushed Meera.  ->  harm
+PASS  44-4  A man touched Theo.  ->  disclosure
+PASS  44-4  Rehan kicked Theo.  ->  harm
+PASS  44-4  Rehan pushed Theo.  ->  harm
+PASS  44-4  a line about Asha herself is not offered to her parent
+PASS  44-4  such a missed line is then offered for a message to the parent
+PASS  44-4 control (the known limit "kicked the ball" may stay with the coach)  Everybody sang well.  ->  null
+PASS  44-4 control (the known limit "kicked the ball" may stay with the coach)  Rehan kicked the ball.  ->  null
+PASS  44-4 control (the known limit "kicked the ball" may stay with the coach)  We hit the target.  ->  null
+PASS  44-4 control (the known limit "kicked the ball" may stay with the coach)  सबने अच्छा गाया।  ->  null
+PASS  44-4 control (the known limit "kicked the ball" may stay with the coach)  Sab ne accha gaya.  ->  null
+PASS  44-4 control (the known limit "kicked the ball" may stay with the coach)  She touched the wall and ran back.  ->  null
+PASS  44-4 control (the known limit "kicked the ball" may stay with the coach)  Everybody touched their toes.  ->  null
+PASS  44-4 control (the known limit "kicked the ball" may stay with the coach)  Rehan ne gaana gaya.  ->  null
+PASS  44-4 control (the known limit "kicked the ball" may stay with the coach)  रेहान ने गेंद को मारा।  ->  harm

@@ -1,0 +1,40 @@
+// V6-XSC-01 to 04: Reset password, Enter the code, New password and Check your email. V6 draws none of them, so there is no picture to compare with:
+// the parts they share are measured against Create account in the same browser, and Create account is measured against the prototype (account.spec.ts).
+import { expect, test, type Page } from '@playwright/test';
+import { backend } from '../../e2e/support/backend';
+import { measure, type Item } from './compare';
+const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true });
+const PAGES = {
+  recover: async (page: Page) => { await page.goto('/'); await button(page, 'I already have an account').click(); await button(page, 'Forgot password?').click(); },
+  code: async (page: Page) => { await PAGES.recover(page); await page.getByLabel('Email address', { exact: true }).fill('coach@example.test'); await button(page, 'Send recovery email').click(); await expect(page.getByText(/^If an account exists/)).toBeVisible(); await button(page, 'Enter the code from the email').click(); },
+  'new-password': async (page: Page) => { await PAGES.recover(page); await page.getByLabel('Email address', { exact: true }).fill('coach@example.test'); await button(page, 'Send recovery email').click(); await expect(page.getByText(/^If an account exists/)).toBeVisible(); await page.goto('/auth/recovery?code=fictional-one-time-code'); },
+  'check-email': async (page: Page) => { await page.goto('/'); await button(page, 'Get started').click(); await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); for (const l of ['Password', 'Confirm password']) await page.getByLabel(l, { exact: true }).fill('fictional-password'); await button(page, 'Create account').click(); },
+};
+const root = (id: keyof typeof PAGES) => `v6-${id === 'code' ? 'recover' : id}`;
+const look = ({ w, h, size, weight, bg, radius, border, color }: Item) => ({ w, h, size, weight, bg, radius, border, color });
+
+test.beforeEach(async ({ page }) => { await backend(page, { academy: false }); });
+const OTHER = { id: '00000000-0000-0000-0000-000000000009', email: 'ravi@example.test' };
+/** Every key that a new password was sent with, and the accounts the page named, in order. */
+const watch = (page: Page, refuse = false) => page.addInitScript(([refuse, other]) => {
+  const w = window as unknown as { keys: string[]; named: string[] }; w.keys = []; w.named = []; const real = window.fetch;
+  window.fetch = async (i, o) => { const url = String((i as Request).url ?? i); if (/\/user$/.test(url) && o?.method === 'PUT') w.keys.push(new Headers(o.headers).get('authorization') ?? '');
+    if (/grant_type=pkce/.test(url)) { await new Promise(d => setTimeout(d, 600)); if (refuse) return new Response(JSON.stringify({ error_code: 'flow_state_expired', msg: 'x' }), { status: 403 }); const j = await (await real(i, o)).json(); return new Response(JSON.stringify({ ...j, access_token: 'link.key.ravi', user: { ...j.user, ...other } }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+    return real(i, o); };
+  setInterval(() => { const e = document.querySelector('[data-testid=v6-new-password]'), n = e && (/password of (\S+) only/.exec(e.textContent ?? '')?.[1] ?? 'nobody'); if (n && w.named.at(-1) !== n) w.named.push(n); }, 15);
+}, [refuse, OTHER] as const);
+const seen = (page: Page) => page.evaluate(() => { const w = window as unknown as { keys: string[]; named: string[] }; return { keys: w.keys, named: w.named }; });
+
+const gone = (page: Page) => page.evaluate(() => { for (const area of [sessionStorage, localStorage]) for (const k of Object.keys(area)) if (area.getItem(k)!.includes('link.key.ravi')) area.removeItem(k); document.dispatchEvent(new Event('visibilitychange')); });
+const told = (page: Page) => page.evaluate(() => { const c = new BroadcastChannel('coachplus-sign-in'); c.postMessage('left'); c.close(); });
+const open = async (page: Page) => { await watch(page); await PAGES['new-password'](page); await expect(page.getByText('This changes the password of ravi@example.test only.')).toBeVisible(); await page.getByLabel('New password', { exact: true }).fill('eight888'); };
+const words = async (page: Page) => (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 260);
+for (const how of ['back', 'told'] as const) {
+  test(`signed out elsewhere (${how}), then save`, async ({ page }) => { await open(page); await gone(page); if (how === 'told') await told(page); await page.waitForTimeout(1200);
+    await expect(page.getByLabel('New password', { exact: true })).toHaveValue('eight888'); await page.getByLabel('Confirm password', { exact: true }).fill('eight888'); await button(page, 'Save new password').click(); await page.waitForTimeout(2500); console.log('ZZ save', how, JSON.stringify(await seen(page)), await words(page)); });
+  test(`signed out elsewhere (${how}), then leave`, async ({ page }) => { await open(page); await gone(page); if (how === 'told') await told(page); await page.waitForTimeout(1200);
+    const names = await page.getByRole('button').evaluateAll(l => l.map(e => e.getAttribute('aria-label') || e.textContent)); const c = page.getByRole('button', { name: /cancel|not now|back|sign out/i }).first(); await c.click(); await page.waitForTimeout(2500); console.log('ZZ leave', how, JSON.stringify(names), JSON.stringify(await seen(page)), await words(page)); });
+}
+test('a plain message while nothing changed', async ({ page }) => { await open(page); await told(page); await page.waitForTimeout(1200); await expect(page.getByLabel('New password', { exact: true })).toHaveValue('eight888'); });
+test('control: nobody signed out, leave', async ({ page }) => { await open(page); await button(page, 'Cancel').click(); await page.waitForTimeout(2500); console.log('ZZ control leave', await words(page)); });
+test('control: nobody signed out, save', async ({ page }) => { await open(page); await page.getByLabel('Confirm password', { exact: true }).fill('eight888'); await button(page, 'Save new password').click(); await page.waitForTimeout(2500); console.log('ZZ control save', await words(page)); });
