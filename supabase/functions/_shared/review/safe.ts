@@ -21,7 +21,8 @@ const WHO = "(?:him|her|them|me|each other|one another|(?:another|the other|a|th
 const HIT = 'kick(?:s|ed|ing)?|hit(?:s|ting)?|punch(?:es|ed|ing)?|push(?:es|ed|ing)?|shov(?:es?|ed|ing)|slap(?:s|ped|ping)?|smack(?:s|ed|ing)?|bit|bites?|biting|tripp?(?:s|ed|ing)?|scratch(?:es|ed|ing)?|pinch(?:es|ed|ing)?|beat(?:s|en|ing)?|hurts?|hurting|chok(?:es?|ed|ing)|spat (?:at|on)|dragg?(?:ed|ing)', TOUCH = 'touch(?:es|ed|ing)?|grab(?:s|bed|bing)?|kiss(?:es|ed|ing)?|hugg(?:ed|ing) (?=[^.]*(?:tight|hard))';
 const ENGLISH_HIT = word(`(?:${HIT})(?: and \\w+)? ${WHO}`), ENGLISH_TOUCH = word(`(?:${TOUCH})(?: and \\w+)? ?${WHO}`), AT_THEM = word(`(?:threw|throws?|throwing|kicked|hit|spat) (?:\\w+ ){0,3}(?:at|into|in) (?:${WHO}|(?:his|her|their) (?:face|head|eye|back))|(?:was|were|got|gets|is|being) (?:hit|kicked|punched|pushed|slapped|bitten|beaten|scratched|pinched)(?! (?:the|a|with|by the) (?:ball|drum))|pull(?:s|ed|ing)? (?:his|her|their|my|him['’]s) hair`);
 /** A name nobody listed: "Rehan hit Zubin". */
-const HIT_NAME = new RegExp(`\\b(?:${HIT}) (?!Football|The|A|I)[A-Z][a-z]{2,}`), TOUCH_NAME = new RegExp(`\\b(?:${TOUCH}) (?!Football|The|A|I)[A-Z][a-z]{2,}`);
+const HIT_NAME = new RegExp(`\\b(?:${HIT}) (?!(?:Football|The|A|I)\\b)[A-Z][a-z]{2,}`), TOUCH_NAME = new RegExp(`\\b(?:${TOUCH}) (?!(?:Football|The|A|I)\\b)[A-Z][a-z]{2,}`);
+const NAME_AS_HIM = new RegExp(`\\b(${HIT}|${TOUCH}) (?!(?:Football|The|A|I)\\b)[A-Z][a-z]{2,}`, 'g');
 /** "Beat her own time": nobody was beaten. */
 const RECORD = /\bbeats? (?:her|his|their|my) (?:own |last |personal )*(?:time|record|score|best)\b(?! (?:friend|mate|buddy))/giu;
 /** Hitting and kicking without a person: words the app's live list takes for harm. */
@@ -40,7 +41,8 @@ const MORE: [SafetyKind, RegExp][] = [
   ['distress', word('rad(?:la|li|le|ta|te|at)|रड(?:ला|ली|ले|तो|ते|त|ू)|rone|rona|rota|rote|ro (?:raha|rahi|rahe|diya|di|pada|padi)|dar(?:ta|ti|te|na|ne|kar)?|ghabra\\w*|pareshan|udaas|रो(?:ना|ने|ता|ती|ते|कर)|रो (?:रहा|रही|रहे|दिया|दी|पड़ा|पड़ी)|डर(?:ा|ी|ता|ती|ते|ना|ने|कर)?|घबरा[\\p{L}\\p{M}]*|परेशान|उदास')]];
 /** "Kicked the ball" is football, no harm, as long as it was not kicked at somebody (P314, 28 Dec 2026, for V6.6 only; the app's live rule stays). The phone gives the same answer: tests/support/reviewSafetyWords.ts. */
 export const safetyOf = (sentence: string): SafetyKind | null => {
-  const all = sentence.replace(UNSEEN, '').replace(RECORD, 'was quicker').replace(THING, 'thing '), hindi = PERSON.test(all.replace(/\bthing\b/g, '-')) && HITTING.test(all), touched = (hindi && TOUCHING.test(all)) || ENGLISH_TOUCH.test(all) || TOUCH_NAME.test(all), hit = hindi || ENGLISH_HIT.test(all) || AT_THEM.test(all) || HIT_NAME.test(all);
+  // "Rehan hit Aarav" counts as "hit him" (P314), whatever letter the name begins with (15033).
+  const all = sentence.replace(UNSEEN, '').replace(NAME_AS_HIM, '$1 him').replace(RECORD, 'was quicker').replace(THING, 'thing '), hindi = PERSON.test(all.replace(/\bthing\b/g, '-')) && HITTING.test(all), touched = (hindi && TOUCHING.test(all)) || ENGLISH_TOUCH.test(all) || TOUCH_NAME.test(all), hit = hindi || ENGLISH_HIT.test(all) || AT_THEM.test(all) || HIT_NAME.test(all);
   const s = hit || touched ? all : all.replace(GOAL, 'played').replace(SPORT, 'played'), found = new Set<string>([...flagsOf(s), ...MORE.filter(([, re]) => re.test(s)).map(([k]) => k), ...(touched ? ['disclosure'] : []), ...(hit ? ['harm'] : [])]); return SEVERITY.find(k => found.has(k)) ?? null;
 };
 /** An order to the AI inside the material. It is not sent on. The prompt says the same once more, and what comes back is checked whatever was asked. */

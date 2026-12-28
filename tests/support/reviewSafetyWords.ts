@@ -20,4 +20,6 @@ export const REVIEW_SAFETY_WORDS: readonly (readonly [sentence: string, kind: Sa
   // P314's last round, 28 Dec 2026: each other, biting, "hit kiya", "haath lagaya", grazes; and sport with a person beside it that is no harm.
   ['They hit each other.', 'harm'], ['Rehan bit the boy.', 'harm'], ['Rehan ne Mira ko hit kiya.', 'harm'], ['मीरा को हिट किया।', 'harm'], ['Usne Aarav ko haath lagaya.', 'disclosure'], ['We played tag, Rehan touched Aarav.', 'disclosure'], ['Rehan scraped her knee.', 'injury'], ['Aarav beat her.', 'disclosure'],
   ['Aarav ko shot achha laga.', null], ['आरव को किक सिखाई।', null], ['Rehan ne ball ko kick kiya.', null], ['Rehan ne acchi kick maari.', null], ['Aarav beat her own time.', null],
+  // P363, 15033: a name that begins with A or I is a name like any other.
+  ['A man touched Asha.', 'disclosure'], ['Rehan hit Isha.', 'disclosure'], ['Rehan hit Aarav.', 'disclosure'], ['Rehan hit A cone.', null], ['Rehan hit The target.', null],
 ];
