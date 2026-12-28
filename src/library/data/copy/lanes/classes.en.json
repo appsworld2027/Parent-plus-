@@ -71,8 +71,6 @@
  "class.start-on-its-day": "You can start it 30 minutes before the class",
  "class.attendance-on-its-day": "Attendance opens on the class day",
  "class.remember": "Remember for this class",
- "class.child-skill": "{name}, {skill}",
- "class.kept-on": "{date}: {line}",
  "class.no-reviews-yet": "No reviews yet",
  "class.one-review": "1 review",
  "class.count-reviews": "{count} reviews",

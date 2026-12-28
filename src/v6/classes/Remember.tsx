@@ -34,7 +34,7 @@ export function Remember({ days, c, timeZone, top, under = 0 }: { days: readonly
   if (last < 0) return null;
   return <Card top={top} style={{ marginBottom: under }}><Label>{t('class.remember')}</Label>
     {ideas.map((n, i) => <RememberedLine key={n.id} last={i === last} words={n.body}><SourceTag note={n} /></RememberedLine>)}
-    {children.map((k, i) => <ListRow key={k.student} lead={<Initial name={k.name} size={38} />} title={t('class.child-skill', { name: k.name, skill: k.skill.toLocaleLowerCase() })} sub={t('class.kept-on', { date: dayShort(k.startsAt, timeZone), line: k.note.body })} right="›" last={ideas.length + i === last} onPress={() => shell.go('student', { student: k.student })} />)}
+    {children.map((k, i) => <ListRow key={k.student} lead={<Initial name={k.name} size={38} />} title={`${k.name}, ${k.skill.toLocaleLowerCase()}`} sub={`${dayShort(k.startsAt, timeZone)}: ${k.note.body}`} right="›" last={ideas.length + i === last} onPress={() => shell.go('student', { student: k.student })} />)}
   </Card>;
 }
 function RememberedLine({ words, last, children }: React.PropsWithChildren<{ words: string; last: boolean }>) {
