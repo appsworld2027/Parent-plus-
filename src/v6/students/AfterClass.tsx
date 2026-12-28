@@ -14,7 +14,7 @@ import { ReviewCard, ReviewRow, DraftCard, ownRow, useMemory } from '../memory';
 import { drafts, useDraftReview } from '../review/drafts';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
-import { seen } from '../shell/seen';
+import { seen, useReturned } from '../shell/seen';
 import { loadTeam } from '../today/team';
 import { Heading } from './Heading';
 import { afterClass } from './fromReview';
@@ -24,8 +24,8 @@ import { SmallTiles } from './SmallTiles';
 const TOP = 10.5, WAIT_MS = 2500, NOBODY: readonly string[] = [];
 /** The groups other coaches of the academy teach: an owner does not review those. null while it is asked; not known: none. */
 function useTheirs(academy: string, user: string): readonly string[] | null {
-  const key = `${academy} ${user}`, [read, setRead] = useState<{ key: string; theirs: readonly string[] } | null>(null);
-  useEffect(() => { if (!academy) return; let live = true; void seen.read(`team ${key}`, () => loadTeam(supabase, academy, user)).then(x => { if (live) setRead({ key, theirs: x.theirs }); }, () => { if (live) setRead({ key, theirs: NOBODY }); }); return () => { live = false; }; }, [academy, user, key]);
+  const key = `${academy} ${user}`, returned = useReturned(), [read, setRead] = useState<{ key: string; theirs: readonly string[] } | null>(null);
+  useEffect(() => { if (!academy) return; let live = true; void seen.read(`team ${key}`, () => loadTeam(supabase, academy, user)).then(x => { if (live) setRead({ key, theirs: x.theirs }); }, () => { if (live) setRead({ key, theirs: NOBODY }); }); return () => { live = false; }; }, [academy, user, key, returned]);
   return read?.key === key ? read.theirs : null;
 }
 /** True once `ready`, or when that takes too long. */
