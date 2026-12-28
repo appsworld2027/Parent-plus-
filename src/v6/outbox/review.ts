@@ -1,6 +1,7 @@
 // A class review in the outbox (10-V6.6-CHANGES 4.7). One review for a coach and a class date: the server says so, and a save that is not built on the newest one is refused, never written over.
 // Words may wait here, a sound never. Nothing of it reaches a parent.
 import type { ClassReviewIn, NoteLineIn, NoteSkillIn, ReflectionIn } from '../../contracts/classReview';
+import { staleCode } from '../../auth/requestBudget';
 import type { Item, NewItem } from './outbox';
 
 export type ReviewData = {
@@ -24,7 +25,7 @@ export function joinReviews(first: ReviewData, more: ReviewData): ReviewData {
 const idsOf = (d: ReviewData) => [...d.lines, ...d.reflections].map(l => l.id);
 export const createReviewSender = (io: ReviewIO) => async ({ data, before }: Item<ReviewData>) => {
   try { return await io.save(data, data.base); } catch (e) {
-    const { code, hint } = e as { code?: string; hint?: string }; if (code !== 'P0409' || hint !== 'changed' || !before.length) throw e;
+    const { code, hint } = e as { code?: string; hint?: string }; if (!staleCode(code) || hint !== 'changed' || !before.length) throw e;
     // Changed: by an earlier save of this very phone, whose answer was lost? Then ours goes on from there.
     const now = await io.read(data.review.session), notes = (d: ReviewData) => d.lines.map(l => l.id);
     const ours = !!now && now.id === data.review.id && before.some(b => b.review.id === now.id && now.revision === b.base + 1 && (b.base === 0 || notes(b).length > 0) && notes(b).every(l => now.lines.includes(l)));

@@ -136,7 +136,7 @@ describe('words on the right page', () => {
   });
   it('says where a line came from', () => {
     expect(sourceOf(note({ source: 'said', at_seconds: 65 }), t)).toBe('You said · 1:05'); expect(sourceOf(note({ source: 'wrote' }), t)).toBe('You wrote'); expect(sourceOf(note({ source: 'added' }), t)).toBe('You added');
-    expect(sourceOf(note({ source: 'ai_idea' }), t)).toBe('Idea you added'); expect(sourceOf(note({ source: 'said', edited: true }), t)).toBe('You said, then edited');
+    expect(sourceOf(note({ source: 'ai_idea' }), t)).toBe('Idea you added'); expect(sourceOf(note({ source: 'said', edited: true }), t)).toBe('You said, then edited'); expect(sourceOf({ source: 'said', edited: false, at: null, mine: false }, t)).toBe('The coach said');
   });
 });
 

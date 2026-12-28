@@ -46,6 +46,6 @@ it('the class began while the coach was typing: the lesson the app kept by itsel
 });
 it('nothing here can reach a parent or touch money: the kinds are fixed, and no such request is named in this folder', () => {
   const code = readdirSync('src/v6/outbox').filter(f => /\.tsx?$/.test(f)).map(f => readFileSync(`src/v6/outbox/${f}`, 'utf8')).join('\n');
-  expect(code.match(/senders: \{[^}]*\}\) as Sender, students: [^\n]*/)?.[0].match(/(\w+): create\w+Sender/g)?.map(x => x.split(':')[0])).toEqual(['attendance', 'students', 'plan']);
+  expect(code.match(/senders: \{[^}]*\}\) as Sender, students: [^\n]*/)?.[0].match(/(\w+): create\w+Sender/g)?.map(x => x.split(':')[0])).toEqual(['attendance', 'students', 'plan', 'review' /* V6.6: the coach's own notes of a class; no parent reads them */]);
   expect(code).not.toMatch(/send_batch|announce|queue_parent|save_observation|cancel_class|cancelClass|move_class|fee_|payment|notifyFamilies|sendApproved|sendToFamilies/i);
 });

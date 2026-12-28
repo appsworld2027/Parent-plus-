@@ -41,6 +41,7 @@ function Refused({ item }: { item: Item }) {
   const { t } = useLook(), { go, route, params } = useShell(), here = route === 'prep' && params.session === item.key;
   const card = (title: string, message: string, action: string, onPress: () => void) => <MessageCard alert icon="⚠️" title={title} message={message} action={action} onPress={onPress} />;
   if (item.kind === 'plan') return card(t('outbox.plan-refused'), t('outbox.plan-refused-message'), t(here ? 'outbox.ok' : 'outbox.open-my-plan'), () => { if (here) void outbox.told(item.id); else go('prep', { session: item.key }); });
+  if (item.kind === 'review') return card(t('review.refused'), t('review.refused-message'), t('review.open-feedback'), () => { void outbox.told(item.id); go('feedback'); });
   if (item.kind === 'students') {
     const { kids, batch } = item.data as StudentsData;
     if (!kids.length) return card(t('addstudents.owner-adds'), t('addstudents.owner-adds-message'), t('outbox.ok'), () => { void outbox.drop(item.id); });
