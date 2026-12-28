@@ -9,7 +9,7 @@ import { splitByChild } from '../supabase/functions/voice-draft/splitByChild';
 import { heardWords, spokenDraft } from '../src/v6/students/spoken';
 import { FORMS_KEY, createForms } from '../src/v6/students/formStore';
 import { emptyForm } from '../src/v6/students/model';
-import { approveVoiceDraft, type ReviewClient } from '../src/voice/service';
+import { approveVoiceDraft, isSafetyFlag, type ReviewClient } from '../src/voice/service';
 
 const KIDS = [{ id: 'k0', name: 'Aarav' }, { id: 'k1', name: 'Mira S' }, { id: 'k2', name: 'Mira K' }], TEXT = 'Mira did really well today. Aarav needs to keep going with focus. The whole class sang. Aarav fell and hurt his knee.';
 let n = 0; const id = () => `i${++n}`, made = (text = TEXT) => spokenDraft({ academy: 'a1', batch: 'b1', kids: KIDS, text }, id);
@@ -21,6 +21,16 @@ describe('the words', () => {
     expect(d.items.map(i => [i.studentId, i.text, i.flag, i.scope])).toEqual(rows.map(r => [r.studentId, r.text, r.flag ?? null, r.scope ?? 'student']));
     expect(d.items.map(i => [i.studentId, i.scope, i.flag, i.nameUnclear])).toEqual([['k0', 'student', null, false], ['k0', 'student', 'injury', false], [null, 'batch', null, false], [null, 'student', null, true]]);
     expect(d).toMatchObject({ here: true, academyId: 'a1', batchId: 'b1' }); expect(new Set(d.items.map(i => i.id)).size).toBe(4);
+  });
+  it('about harm stay with the coach by the words of the class review too, not only by the older ones (QA-DEF-15054)', () => {
+    const kids = [{ id: 'r', name: 'Rehan' }, { id: 'm', name: 'Meera' }], say = (text: string) => spokenDraft({ academy: 'a1', batch: 'b1', kids, text }, id).items;
+    for (const harm of ['A man touched Rehan.', 'Rehan ko papa marte hain.', 'Rehan ghar jaane se darta hai.', 'रेहान रो रहा था।', 'Rehan pushed Meera.']) {
+      const all = say(`Rehan balanced on one foot for ten seconds. ${harm}`); expect(all.find(i => i.studentId === 'r' && !i.flag)?.text, harm).toBe('Rehan balanced on one foot for ten seconds.');
+      expect(all.filter(i => i.text.includes(harm)).map(i => isSafetyFlag(i.flag)), harm).toEqual([true]);
+    }
+    expect(say('Everybody sang. Papa ne sabko maara, everybody saw it.').filter(i => i.scope === 'batch').map(i => i.text)).toEqual(['Everybody sang.']);
+    // What the older words held back is held back still, and good news stays good news.
+    expect(say('Rehan fell and hurt his knee.').map(i => i.flag)).toEqual(['injury']); expect(say('Rehan drew a cat with bright colours.').map(i => i.flag)).toEqual([null]);
   });
   it('come from the words service alone; nothing said is not a failure of the service', async () => {
     const ok = answers(); expect(await heardWords('a1', sound, ok)).toBe(TEXT); expect(ok.words).toHaveBeenCalledWith('a1', sound);
