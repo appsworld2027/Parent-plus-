@@ -79,7 +79,7 @@ const KNOWN_EARLIER: Record<string, string[]> = {
   'src/classes/ClassesScreen.tsx': ["Based on each child's last 5 classes."], 'src/space/mount/RemindersMount.tsx': ['After 6 pm: classes still to mark'], 'src/roster/model.ts': ['Choose no more than 50 batches.'], // the app's own rules
   'src/curriculum/packs/painting.ts': ['Choose one symbol: a diya, a kite'], // the lamp, not the child
   // V6.6 sorts the coach's words on the phone with the server's own lists of words: "diya" is Hindi for "gave" there, no child.
-  'supabase/functions/_shared/review/names.ts': ['diya kiya liya jaya', 'diya kiya liya gaya'], 'supabase/functions/_shared/review/safe.ts': ['rad(?:la|li|le', 'maar\\w*|mara'], 'supabase/functions/voice-draft/splitByChild.ts': ['(?:was |got |been |gets? |being )hit'],
+  'supabase/functions/_shared/review/names.ts': ['diya kiya liya jaya', 'diya kiya liya gaya'], 'supabase/functions/_shared/review/safe.ts': ['rad(?:la|li|le'], 'supabase/functions/voice-draft/splitByChild.ts': ['(?:was |got |been |gets? |being )hit'],
 };
 const KNOWN_WORDING = [
   /^profprev\.gains-/, /^opps\.(add-a-weekend-batch|early-slots-fill-first|run-a-short-skills-workshop|2-to-4-weeks|start-a-trial-session|let-new-families-try-you)$/, // P294
