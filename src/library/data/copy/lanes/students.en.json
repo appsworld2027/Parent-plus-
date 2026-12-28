@@ -22,6 +22,7 @@
  "addstudents.photo-unavailable": "Photo reading isn’t available right now. Type the names instead.",
  "addstudents.owner-adds": "The academy’s owner adds the students",
  "addstudents.owner-adds-message": "The children in your classes appear here by themselves.",
+ "student.requests-not-read": "We could not read whether a parent asked to connect. Close this and open it again.",
  "student.add-to-a-class": "Add to a class",
  "student.choose-a-class": "Choose a class",
  "student.a-new-class": "+ A new class",

@@ -28,7 +28,7 @@ function Connected({ academy, onBack }: { academy: { id: string; name: string; r
     <Family row={row} connects={connects} onDone={() => { setRow(null); f.setKey(k => k + 1); }} />
     <Preview academy={academy.id} row={row} className={batchNameFor(row.student_id, f.membership) ?? academy.name} />
   </Framed>;
-  const show = (found: FamilyRow) => { if (!here.current) return; if (found.status === 'connected') setRow(found); else shell.go('student', { student: found.student_id }); };
+  const show = (found: FamilyRow) => { if (!here.current) return; if (found.status === 'connected') setRow(found); else shell.go('student', { student: found.student_id, to: 'parent' }); };
   return <Framed testID="v6-families" title={t('families.families-connected')} sub={t('families.only-inside')} onBack={onBack}>
     {!!f.error && <Alert>{f.error}</Alert>}
     <List key={f.key} academy={academy.id} membership={f.membership} connects={connects} opens={can.parentPreview(academy)} onOpen={id => { void f.open(id, show); }} />

@@ -40,13 +40,21 @@ let left: { /** This very place in the app: Back finds it, another way in does n
 seen.onForget(() => { left = null; });
 /** The page does not wait longer than this for the notes: everything else on it works without them. */
 const WAIT_MS = 2500;
+/** Opened at the parent (`to: 'parent'`, from Notifications and from Families): Next steps, with the request or the invitation in sight. Once for each way in: Back to this place finds the child, not the sheet. */
+const shownParent = new WeakSet<Params>();
+/** Opened again for a child while it is open, from Families in it: a new page, not the old one with its parts still open (QA-DEF-15036). */
 export function StudentScreen({ params }: { params: Params }) {
+  const place = useRef({ params, n: 0 }); if (place.current.params !== params) place.current = { params, n: place.current.n + 1 };
+  return <Child key={place.current.n} params={params} />;
+}
+function Child({ params }: { params: Params }) {
   const { t } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, missed, reload } = usePeople(true, true), owner = appRole(role) === 'Owner';
   const spelt = useSpellings(academy), today = dayIn(timezone), id = params.student ?? '';
-  const memory = useMemory(null), agreement = useAgreement(academy, id), { shares } = useShares({ student: id }), [part, setPart] = useState<Part>(() => { const was = left; left = null; return was?.at === params ? was.part : 'over'; }), [late, setLate] = useState(false);
+  const memory = useMemory(null), agreement = useAgreement(academy, id), { shares } = useShares({ student: id }), [part, setPart] = useState<Part>(() => { const was = left; left = null; return was?.at === params ? was.part : params.to === 'parent' ? 'next' : 'over'; }), [late, setLate] = useState(false);
   const [family, setFamily] = useState<FamilyRow | null | undefined>(undefined), [familyFailed, setFamilyFailed] = useState(false), [again, setAgain] = useState(0);
-  const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(false), [talking, setTalking] = useState(false), [busy, setBusy] = useState(false), [notSaved, setNotSaved] = useState(false), lock = useRef(false), returned = useReturned();
+  const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(() => params.to === 'parent' && !shownParent.has(params)), [talking, setTalking] = useState(false), [busy, setBusy] = useState(false), [notSaved, setNotSaved] = useState(false), lock = useRef(false), returned = useReturned();
   const [behind, setBehind] = useState<'safety' | 'classes' | 'families' | null>(null);
+  useEffect(() => { if (params.to === 'parent') shownParent.add(params); }, [params]);
   useEffect(() => { const timer = setTimeout(setLate, WAIT_MS, true); return () => clearTimeout(timer); }, []);
   useEffect(() => {
     let live = true; if (!academy || !id) return;
@@ -111,6 +119,6 @@ export function StudentScreen({ params }: { params: Params }) {
       {notSaved && <Banner>{t('student.not-saved')}</Banner>}
       <Btn title={t('student.a-new-class')} disabled={busy} onPress={() => { setPicking(false); shell.go('b_schedule'); }} style={{ marginTop: 14 }} />
     </Sheet>
-    {academy && <ParentSheet visible={inviting} academy={academy} child={kid} onConnected={() => shell.toast(family?.held_count ? t('student.connected-and-delivered', { count: family.held_count }) : t('student.connected'))} onClose={() => setInviting(false)} onChanged={() => { seen.drop(`families ${academy}`); setAgain(n => n + 1); }} />}
+    {academy && <ParentSheet visible={inviting && owner && family?.status !== 'connected' && (family !== undefined || familyFailed)} academy={academy} child={kid} onConnected={() => shell.toast(family?.held_count ? t('student.connected-and-delivered', { count: family.held_count }) : t('student.connected'))} onClose={() => setInviting(false)} onChanged={() => { seen.drop(`families ${academy}`); setAgain(n => n + 1); }} />}
   </Page>;
 }
