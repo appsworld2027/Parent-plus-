@@ -21,9 +21,10 @@ export async function loadAgreements(academy: string, session: string, client = 
 /** `ordinary`: words of the caption the coach said are no names. `ids`: made once for a recording, so the same try again changes nothing. */
 export type Sending = { moment: MomentForShare; bytes: Uint8Array; caption: string; ordinary: readonly string[]; ids: { media: string; share: string } };
 export type ShareResult = { state: 'shared'; id: string; parents: number } | { state: 'failed'; /** The sentence for the coach. */ why: AppTextKey; /** The same may go well another time. */ again: boolean };
-const REASONS: Partial<Record<ClassReviewHint, AppTextKey>> = { agreement: 'picture.not-shared-agreement', not_connected: 'picture.not-shared-connected', owner: 'picture.not-shared-owner', access: 'picture.not-shared-owner', child: 'picture.not-shared-child' };
+const REASONS: Partial<Record<ClassReviewHint, AppTextKey>> = { agreement: 'picture.not-shared-agreement', not_connected: 'picture.not-shared-connected', owner: 'picture.not-shared-owner', access: 'picture.not-shared-owner', child: 'picture.not-shared-child', one_child: 'picture.not-shared-child', cancelled: 'picture.not-shared-cancelled' };
 function whyNot(e: unknown): ShareResult {
   const reason = REASONS[hintOf(e) as ClassReviewHint]; if (reason) return { state: 'failed', why: reason, again: false };
+  if (['deleted', 'different'].includes(hintOf(e))) return { state: 'failed', why: 'picture.not-shared', again: false };
   if (noAnswer(e)) return { state: 'failed', why: 'picture.not-shared-connection', again: true };
   // The older rule about names answers without a hint (contract, CLASS_REVIEW_HINTS).
   if (!hintOf(e) && ['22023', 'P0409', '40001'].includes(codeOf(e))) return { state: 'failed', why: 'picture.not-shared-name', again: false };
