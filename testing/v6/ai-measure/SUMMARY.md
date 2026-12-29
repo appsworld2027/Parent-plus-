@@ -1,0 +1,26 @@
+# Voice to notes, whole way: first dry run (P374, 29 Dec 2026)
+
+Status: IN PROGRESS. 50 recordings, invented names, computer voices. Local copy of `review-words`; whisper-large-v3-turbo asked at Groq (the live function asks the same model at Cloudflare, with other settings), one question each. Sorted by the phone's fixed rules. **Live function: NOT RUN. `review-sort` on heard words: NOT RUN. Real voices, real phone: NOT RUN.**
+
+| Speech | Notes | Wrong words | Children named | On the right child (marked) | Right child asked | Not offered | Wrong child |
+|---|---|---|---|---|---|---|---|
+| English | 17 | 12 of 266 | 19 | 10 (5) | 3 | 6 | 0 |
+| Hindi | 11 | 15 of 152 | 10 | 5 (5) | 4 | 1 | 0 |
+| Mixed | 11 | 53 of 139 | 10 | 3 (3) | 1 | 6 | 1, marked |
+| Gujarati | 8 | 31 of 64 | 6 | 1 (1) | 0 | 5 | 1, marked |
+| All | 47 | 111 of 621 | 45 | 19 (14) | 8 | 18 | 2, both marked; 0 without a mark |
+
+Usual time for the words 0.4 s, slowest 0.7 s (Groq; Cloudflare was 1.7 s on 28 Dec). "Not offered" is mostly "Who is this?" without a name; sometimes the name is gone and the line stands under the class.
+
+## What was found
+1. **Wrong child, twice, marked:** "રએયો" (a misheard verb, gu01) became Diya Rao; "जोई" (Zoya misheard, mx03) became Joy Mathew. Both are loose matches of a word in Indian letters (`_shared/review/names.ts`, P372).
+2. **Gujarati endings:** "કબીરે", "आरवे" (the doer's -એ) are not known as Kabir and Aarav: "Who is this?" (`names.ts` / `words.ts`, P372).
+3. **Invented words:** no02 (gym noise, nobody speaks) gave "This is the first time I was going to go to the next." Its noise holds voices played backwards, so it is a hard case. Not cured.
+4. **The service's sureness does not help:** useless mx08 -0.13 and gu08 -0.14 against nearly right en02 -0.32 (average log probability); no02 has -0.49 and "nobody speaks" 0. A stricter limit in `sound.ts` would drop good notes and keep bad ones.
+5. English words in a Hindi sentence are badly heard; part of it is the computer voice's Hindi mouth.
+6. Hindi "मैंने ..." and "अगली बार ..." stand under the class with the fixed rules, not under You and Next class (`src/v6/review/sort.ts`, P372).
+
+## Next
+- Run the same recordings through the live function when the orchestrator says the switch is on.
+- `PATH_SORT=yes PATH_MOST=20` on the words already heard, then read the lines for false ones: only then can it be said whether review-sort is safer than the fixed rules. No recommendation yet.
+- To try, idea not proved: ask again with `gu` when Gujarati is heard in Hindi letters, as is done with Urdu letters.
