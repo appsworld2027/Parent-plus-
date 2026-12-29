@@ -66,6 +66,8 @@ P359, 29 Dec 2026, for P314. The founder's word for `main` was given to P314 on 
 > ### Known gaps
 > - **Voice under Feedback, To parents, asks the coach to type** until the words service is switched on. On the public site today it turns speech into words by the old way, which kept the sound in the cloud for up to 24 hours.
 > - Ordinary punches in martial arts are still held as harm (QA-DEF-15056, S3): such a line stays with the coach.
+> - A kick at a named child written as practice ("practised kicks on Aarav") is not held as harm.
+> - "<child> helped <a name on no list>" in Hindi letters or in small letters is still offered for the parent's message (QA-DEF-15057, S3); the coach reads and approves the text.
 > - NOT RUN: a real phone, its microphone and camera, Safari, a screen reader, a real AI answer inside the app, many users at once. Fictional data only.
 >
 > ### Evidence
