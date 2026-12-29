@@ -22,9 +22,9 @@ export function wordsFrom(rows: readonly ClassMemoryRow[], session: string, chil
   const lines = toParent(classDays([row]).flatMap(d => d.notes).filter(n => n.section === 'student' && n.student === child), children, child).filter(n => forChildPage({ body: n.body, quote: null }, children, child, t).body === n.body && !safetyOfText(n.body) && !otherOfTheName(n.body, name, children));
   return lines.map(n => n.body.trim().replace(/[.\s]+$/, '')).filter(Boolean).map(b => `${firstWord(b) === small(name) ? b : `${name}: ${lowerFirst(b)}`}${/[!?।]$/u.test(b) ? '' : '.'}`).join(' ');
 }
-type Read = (user: string, academy: string, batch: string, openFor?: string) => Written;
+type Read = (user: string, academy: string, batch: string, openFor?: string, back?: boolean, opening?: boolean) => Written;
 /** What stands in the form of this class for this child: what was begun for them, however it was opened, else a fresh one. */
-export function begun(read: Read, user: string, academy: string, batch: string, child: string): Written { const now = read(user, academy, batch); return now.form.who === child && (busy(now) || now.from?.child === child) ? now : read(user, academy, batch, child); }
+export function begun(read: Read, user: string, academy: string, batch: string, child: string, opening = false): Written { const now = read(user, academy, batch); return now.form.who === child && (busy(now) || now.from?.child === child) ? now : read(user, academy, batch, child, false, opening); }
 /** The form with the words of a review. What the coach wrote, chose or cleared stays; words nobody touched follow the review and give way to those of another review or child. `text` null: not known. */
 export function startFrom(now: Written, child: string, review: string, text: string | null): Written {
   const old = now.from, same = old?.review === review && old.child === child, plain = untouched(now); if (text === null || (same && (!plain || old.text === text)) || (busy(now) && !plain)) return now;

@@ -31,6 +31,10 @@ const apart = (draft: string) => `heard ${draft}`;
 /** Something else takes its place, or its form is done with: what was heard there waits on, whole, with the names the coach settled. It goes only when it is sent, removed, or at a sign-out (P358). */
 const setAside = (forms: Forms, was: Written | undefined, voice?: Written['voice']) => { const v = was && heard(was); if (v && v.draft.draftId !== voice?.draft.draftId) forms.set(apart(v.draft.draftId), { form: emptyForm(''), openedFor: '', voice: v }); };
 
+const visits = new WeakMap<object, Set<string>>();
+/** True once for each opening of the screen and class. The shell makes a new `params` for every opening and gives the same one back on the way back (nav.ts). */
+export const firstTime = (params: object, batch: string) => { const had = visits.get(params) ?? new Set<string>(); visits.set(params, had); return !had.has(batch) && !!had.add(batch); };
+
 export function createForms(store: StorageDriver, clock: () => number = Date.now) {
   let owner = '', loaded = false, queue: Promise<unknown> = Promise.resolve(); const places = new Map<string, Forms>(), sent = new Set<string>();
   /** Where the words about one child wait while the class's form is about another. */
@@ -56,10 +60,10 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
   return {
     /** Once per opening of the screen, before the first form is shown. */
     restore: (user: string, place: string) => { mine(user, place); return next(load).catch(() => undefined).then(() => { if (user === owner && aged()) write(); }); },
-    written(user: string, place: string, batch: string, openFor = '', /** Feedback itself: with an empty form, words that waited come back. Never where a message is approved. */ back = false): Written {
+    written(user: string, place: string, batch: string, openFor = '', /** Feedback itself: with an empty form, words that waited come back. Never where a message is approved. */ back = false, /** Asked for from outside, not a way back to it: the form is then about this child, whoever was chosen in it since (QA-DEF-15062). */ opening = false): Written {
       const forms = mine(user, place), now = forms.get(batch);
       if (back && !openFor && !(now && (busy(now) || now.from))) { const key = [besides(batch, ''), ...forms.keys()].find(k => k.startsWith(`${batch}|`) && forms.has(k)); if (key) { const w = forms.get(key)!; forms.delete(key); forms.set(batch, w); return w; } }
-      if (now && (!openFor || now.openedFor === openFor)) return now;
+      if (now && (!openFor || (now.openedFor === openFor && (!opening || now.form.who === openFor)))) return now;
       if (now && busy(now) && !untouched(now)) setAside(forms, forms.get(besides(batch, now.form.who)), now.voice), forms.set(besides(batch, now.form.who), { ...now, openedFor: now.form.who });
       const key = besides(batch, openFor), waits = openFor ? forms.get(key) : undefined, fresh: Written = waits ?? { form: emptyForm(openFor), openedFor: openFor }; if (waits) forms.delete(key); forms.set(batch, fresh); return fresh;
     },
