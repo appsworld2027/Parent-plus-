@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-## NOW: P390 is the only orchestrator (29 Dec 2026, 11:10 UTC; P377 confirmed and closed)
-**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15084. Next free session number: P397. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
+## NOW: P397 takes over from P390 as the only orchestrator (29 Dec 2026, 11:25 UTC)
+**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15084. Next free session number: P398. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
 
 **Founder mandate, 29 Dec 2026 (newest; replaces the V6.6 freeze and every earlier task or session list).** Goal: Coach Plus ready for a first pilot with real coaches: everything in V6.6 and the approved documents works correctly, fast and safely. The orchestrator decides tracks, order, sessions and methods, and ranks: wrong child or privacy > lost work > the core promise (a coach speaks, correct notes appear) > speed > parent experience > the rest; ranked again after every merge. Build only what V6.6 and the approved documents describe; new ideas go to a list for the founder. Free tools only, no real children's data, no scheduled tasks, no branch deleted. Every change gets tests and an independent review. **No fixed number of sessions** ("Remove 6 limits ... open up as many needed to move fast", later the same day): as many as have work of their own and share no files. **Reviewed, green work is merged into `pilot/development` by the orchestrator.** `main` needs the founder's /approve, asked at most once a day, or at once for wrong child, privacy or lost work. Reports twice a day. "Run multiple sessions and agents to move fast."
 
@@ -20,7 +20,7 @@
 
 | Session | Branch (parent `pilot/development`) | Owns | Status, 09:55 UTC |
 |---|---|---|---|
-| P390 Orchestrator, `session_01GSzEdhpkskWaWcUPd3siKc` | `claude/trusting-hawking-2kmh8f`, #956 | this file, `testing/QA_SESSION_STATE.md`, `LANES.md`, `coach-build/BRANCH_REGISTER.md`; hosted steps; joins PRs one at a time | started at 117,869 tokens; hands over near 268,000 |
+| P397 Orchestrator (after P390 `session_01GSzEdhpkskWaWcUPd3siKc`) | `claude/trusting-hawking-2kmh8f`, #956 | this file, `testing/QA_SESSION_STATE.md`, `LANES.md`, `coach-build/BRANCH_REGISTER.md`; hosted steps; joins PRs one at a time | opening; P390 closes after it has taken over |
 | P391 Builder: rules (after P369 `session_01GSzEddXUSY2thtoz2j5BUo`), `session_01GSzEdfoEHGKZEADjjg1Yqv` | `job3/self-enforcing-rules`, #954; later `job3/part-2` | AGENTS.md, CLAUDE.md, BRANCH_MANAGEMENT.md, docs/session-handover, .claude/, .agents/, scripts, workflows, package.json, playwright.v6.config.ts, rule tests | 13 parts for the V6 screens inside #954 (one part hit its 25-minute limit); waits for 15076; then part 2, first the end gate that runs the whole suite at each end of turn |
 | P386 Builder: messages to parents (after P370 `session_01GSzEdguCF5Jw2rRYu9rxr6`), `session_01GSzEdeCWwpKQXtcsiz14VX` | `fix/feedback-send-safety`, #955 | src/v6/students/formStore.ts, fromReview.ts, the Feedback writing screens | round two with another approach: each way of writing keeps its own words; the message number stays with the child until the server answers |
 | P368 to P374, P376, P377, P379, P381, P385 | | | closed |
@@ -31,7 +31,7 @@
 | P388 Builder: right child, parts 2 and 3 (after P385), `session_01GSzEdhGKUkPxVp3uGcGyxX` | `fix/right-child-names-2`, draft #963, cut from #961 | src/shared/childNames.ts, src/v6/memory/names.ts, src/v6/names, src/v6/review/sort.ts, _shared/review, name candidates | Hindi and Gujarati built; harm in small letters, 15056, 15162 open |
 | P384 Builder: the missing "Saved", `session_01GSzEdg4Mcnd5ftAFMRfn8u` | `fix/saved-word-missing` | src/ui/ActionFeedback.tsx, src/ui/v6/Toast.tsx, testing/v6/typed-back.spec.ts | opened 10:21 UTC: 15076 |
 | P396 Builder: speed, second step (after P389, closed), `session_01GSzEddKUsjSsdeuDeaxL15` | `perf/first-open-2`, draft #965, stacked on #962 | src/v6/today, src/v6/memory but names.ts, src/v6/shell, src/start, src/auth, teachFacts.ts, src/onboarding/HomeGateMount.tsx, src/v6/week/start.ts, fonts, file splitting; import lines in coachType/lines.ts, useCoachEntry.ts, persona/derive.ts, identity/copy.ts, review/draft.ts, drafts.ts | opened 11:21 UTC: Home fetches about 70 files it does not need (testing/v6/p373/README.md, "Second step") |
-| P392 Builder: voice (after P380 `session_01GSzEddWXtxzNVh9wuSFSPy`, handing over), `session_01GSzEdgBH6bVBRQLqoS8ax8` | `fix/voice-notes-quality`, #960 | review-words, review-sort, moment-notes, src/v6/record, review/prepare.ts, testing/v6/ai-measure | opened 11:03 UTC: round two; round one CHANGES at a6ecab458 (`testing/v6/p375/PR-960-voice.md`) |
+| P392 Builder: voice (after P380 `session_01GSzEddWXtxzNVh9wuSFSPy`, handing over), `session_01GSzEdgBH6bVBRQLqoS8ax8` | `fix/voice-notes-quality`, #960 | review-words, review-sort, moment-notes, src/v6/record, review/prepare.ts, testing/v6/ai-measure | round two pushed at 829ebd924, full local check running; at 265,077 tokens: one line to come, a red result goes to a fresh session; round one CHANGES at a6ecab458 (`testing/v6/p375/PR-960-voice.md`) |
 | P383 Builder: review entry (after P381 `session_01GSzEdfVyxUyLXmAbrrky9X`, handed over), `session_01GSzEdf6LQLF839McNNmcS5` | `fix/review-entry`, 9587abf69, draft #958 | src/v6/students, src/v6/review but sort.ts and prepare.ts, src/v6/classes, src/v6/week/save.ts, their specs and fixtures | opened 10:12 UTC: today's running class, 15070, 15069 after #957, full check |
 | P382 Builder: nothing saved offline is lost, `session_01GSzEdeKmGQvvsNRUXshgz7` | `fix/outbox-survives-close`, draft #959 | src/v6/outbox | opening |
 
@@ -53,7 +53,7 @@
 2. #961, P378: **CHANGES by P393 at 98b4acb99**, blocking: first names on the word list OF_A_CLASS (`src/v6/names/place.ts:14`: Akshar, Geet, Laya, Josh, ...) count as things, so a line about an unlisted child goes to another parent. Round two by P378; then P395; then #963, P388, which takes the repair over.
 3. 15076, #964, P384: **MERGE by P387 at c30a64c9b** (`testing/v6/p387/REVIEW-964.md`); waits for GitHub's full run; then P391 joins it into #954 and P394 checks that update. New, 15083: "Your page was not changed" leaves after 2.3 s, although a failure should stay until dismissed (later PR).
 4. #955 round two, P386; P387 reviews.
-5. #958, P383: 15069, full check, then ready; P387. #960, P392 (voice): round two; when it is merged `heardWords` in `src/v6/students/spoken.ts` must keep `parts[].unsure`, or badly heard words can go to a parent unmarked. #962, P389 (closed): ready at 54cbd3a21, P394 reviews.
+5. #958, P383: 15069, full check, then ready; P387. #960, P392 (voice): round two; when it is merged `heardWords` in `src/v6/students/spoken.ts` must keep `parts[].unsure`, or badly heard words can go to a parent unmarked. #962, P389 (closed): ready at 54cbd3a21, P394 reviews. #960 may change src/v6/review/work.ts (lines 139, 141), src/v6/students/spoken.ts and VoicePanel.tsx (allowed by P390; P383 and P386 know).
 6. To close when they have reported: P375, P380. P378, P382 are over their line: repairs only.
 
 **Costs seen by P377:** 145,473 at the start, 297,914 after one hour: opening and closing sessions, the messages, and one reload of the connector list. `get_session`, a title change and an archive each return about 1,000 tokens: use them once, at closing.
@@ -109,7 +109,7 @@
 
 **Open pull requests into `pilot/development`**, 10:46 UTC: #954, #955, #956 (this record, joined last), #958 to #963 as drafts.
 
-**Exact next step:** wait for the builders' final SHAs and the verdicts of P387 and P393, merge by rank, rank again after each merge. The evening report (IST) to the founder is due.
+**Exact next step:** #959 and #964 have MERGE and wait only for GitHub's full run on e39a29e90 and c30a64c9b; merge each when `ready-to-merge` is green, #959 first, then ask the founder for /approve on `main` for it. After #964: tell P391 to bring #954 up to date, then P394. GitHub's machines are full (runs queued since 11:09 UTC): push this record seldom, each push starts five or more runs; P391 and P378 were asked to cancel their runs on #954 (52507297257) and the rejected head of #961 (52507398937). The evening report (IST) to the founder is due.
 
 ## History
 Everything before this block, with the old session, branch and gate registers: [archive](../archive/product/SESSION_STATE-before-2026-12-29.md). Search it only to investigate; it is never an instruction. Fold this block when it passes about 80 lines.
