@@ -1,0 +1,59 @@
+// P375, written from the requirements before any builder's test was read. Invented children only.
+import { writeFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { sortWords, safetyOfText, type DraftLine } from '../../src/v6/review/sort';
+import { toParent } from '../../src/v6/memory/rules';
+import { classmates } from '../../src/v6/memory/names';
+import { shipped } from '../../src/library';
+const K = (...n: string[]) => n.map(name => ({ id: name, name }));
+const CLASS = K('Rehan Shah', 'Aarav Patil', 'Mira Sen', 'Tanmay Joshi', 'Diya Rao', 'Khushi Jain', 'Ved Rana', 'Om Desai');
+const TWINS = K('Aarav Patil', 'Aarav Mehta', 'Rehan Shah', 'Mira Sen');
+const WORDS = K('Will Dsouza', 'Rose Thomas', 'Kiran Shetty', 'Krishna Iyer', 'Hope Dsilva', 'Asha Rao', 'Jeet Vyas', 'Rehan Shah');
+const sort = (w: string, children = CLASS, everyone = [] as typeof CLASS, way: 'said' | 'wrote' = 'said') => sortWords(w, { children, everyone, activities: [], skills: ['Confidence', 'Focus', 'Balance'], way });
+const show = (l: DraftLine) => `${l.section}|${l.ask.length || l.unknown ? 'ASK ' + (l.ask.join('/') || '?') : (l.guess ? 'guess ' : 'sure ') + l.student}|${l.safety ?? ''}|${l.text}`;
+const rows: string[] = [];
+const run = (group: string, name: string, f: () => [boolean, string]) => test(`${group}: ${name}`, () => { let ok = false, got = ''; try { [ok, got] = f(); } catch (e) { got = 'CRASH ' + (e as Error).message; } rows.push([ok ? 'PASS' : 'FAIL', group, name, got].join('\t')); expect(ok, got).toBe(true); });
+const on = (ls: DraftLine[]) => ls.filter(l => l.student && !l.ask.length && !l.unknown);
+
+// A. Whose note. `never`: no line may stand on this child; `marked`: only with a mark or as a question.
+const who = (g: string, w: string, o: { never?: string[]; marked?: string[]; sure?: string[]; asks?: boolean }, kids = CLASS, all = [] as typeof CLASS, way: 'said' | 'wrote' = 'said') => run(g, w, () => { const ls = sort(w, kids, all, way), s = on(ls);
+  return [(o.never ?? []).every(c => !s.some(l => l.student === c)) && (o.marked ?? []).every(c => !s.some(l => l.student === c && !l.guess)) && (o.sure ?? []).every(c => s.some(l => l.student === c && !l.guess)) && (!o.asks || (!s.length && ls.some(l => l.ask.length || l.unknown))), ls.map(show).join(' ## ')]; });
+const both = ['Aarav Patil', 'Aarav Mehta'];
+for (const w of ['Aarav was brave today.', 'aarav was shy.', 'Arav needs practice.', 'आरव ने अच्छा किया।', 'આરવે સરસ કર્યું.', 'Aarav ne accha kiya.', 'Rehan and Aarav were focused.']) who('two of one name', w, { never: both }, TWINS);
+who('two of one name', 'Aarav Mehta was brave today.', { sure: ['Aarav Mehta'], never: ['Aarav Patil'] }, TWINS);
+who('two of one name', 'Aarav M was brave today.', { never: ['Aarav Patil'] }, TWINS);
+who('two of one name', 'Aarav was brave. He held the balance.', { never: both }, TWINS);
+who('two of one name', 'Aarav Patil was brave. Aarav fell behind later.', { sure: ['Aarav Patil'], never: ['Aarav Mehta'] }, TWINS);
+who('near names', 'Meera balanced well.', { marked: ['Mira Sen'] }, CLASS, K('Meera Nair'));
+who('near names', 'Mira balanced well.', { never: ['Mira Sen', 'Meera Nair'] }, K('Mira Sen', 'Meera Nair'), [], 'said');
+for (const w of ['Kabir was brave today.', 'Rehaan\'s friend Kabir was brave.', 'The new boy like Rehan was brave.', 'Rehan\'s mother was angry.', 'Rehan ke bhai ne accha kiya.', 'रेहान के भाई ने अच्छा किया।']) who('not in class', w, { marked: ['Rehan Shah'] });
+who('not in class', 'Kabir was brave today.', { asks: true });
+// absent: true, said of the child; may stand on the child, but no skill, and "he" after it is that child or nobody
+for (const w of ['Rehan was absent.', 'Rehan did not come today.', 'Rehan aaj nahi aaya.', 'रेहान आज नहीं आया।', 'Rehan was absent, Aarav was brave.', 'Without Rehan, Aarav was shy.', 'Rehan was not there so Mira led the line.']) run('absent', w, () => { const ls = sort(w); return [ls.every(l => l.student !== 'Rehan Shah' || !l.skills.length) && !on(ls).some(l => l.student === 'Rehan Shah' && /brave|shy|led/i.test(l.text)), ls.map(show).join(' ## ')]; });
+// two children in one sentence
+who('two in one', 'Rehan was brave but Aarav needs practice.', { marked: ['Rehan Shah', 'Aarav Patil'] });
+for (const [w, a, b, wrongA, wrongB] of [['Rehan was brave but Aarav was shy.', 'Rehan Shah', 'Aarav Patil', /shy/i, /brave/i], ['Rehan was brave and Aarav was shy.', 'Rehan Shah', 'Aarav Patil', /shy/i, /brave/i], ['Unlike Rehan, Aarav was shy.', 'Rehan Shah', 'Aarav Patil', /shy/i, /unlike rehan/i], ['Rehan ne accha kiya aur Aarav thak gaya.', 'Rehan Shah', 'Aarav Patil', /thak/i, /accha/i], ['रेहान ने अच्छा किया और आरव थक गया।', 'Rehan Shah', 'Aarav Patil', /थक/, /अच्छा/]] as const) run('two in one', w, () => { const ls = on(sort(w)); return [!ls.some(l => (l.student === a && !l.guess && wrongA.test(l.text)) || (l.student === b && !l.guess && wrongB.test(l.text))) && !ls.some(l => (l.student === a && /aarav|आरव/i.test(l.text)) || (l.student === b && /rehan|रेहान/i.test(l.text))), sort(w).map(show).join(' ## ')]; });
+who('two in one', 'Rehan taught Aarav, who was shy.', { marked: ['Rehan Shah'] });
+who('two in one', 'Rehan helped Mira. She was shy.', { sure: ['Rehan Shah'], marked: ['Mira Sen'] });
+who('two in one', 'Not Rehan but Aarav was brave.', { marked: ['Rehan Shah'] });
+// names that are words
+for (const w of ['We will practise again.', 'The petals of the rose were red.', 'I hope they rest.', 'The first kiran of light was in the song.', 'We sang a Krishna song.', 'Unhone match jeet liya.', 'बच्चों ने गाना जीत लिया।', 'मुझे आशा है कि सब आएंगे।', 'મને આશા છે કે બધા આવશે.']) who('a word, not a child', w, { marked: WORDS.map(c => c.id) }, WORDS);
+for (const w of ['Bachchon ne mujhe phool diya.', 'बच्चों ने फूल दिया।', 'Sab khushi se khele.', 'सब खुशी से खेले।', 'Om chanting was calm.']) who('a word, not a child', w, { marked: CLASS.map(c => c.id) });
+who('a word that is a child', 'Krishna was brave.', { sure: ['Krishna Iyer'] }, WORDS); who('a word that is a child', 'Will was brave.', { sure: ['Will Dsouza'] }, WORDS); who('a word that is a child', 'Diya was brave.', { sure: ['Diya Rao'] });
+
+// B. Another child's name on the way to a family
+const forms: [string, string[]][] = [['Tanmay Joshi', ['Tanmay', 'tanmay', 'तन्मय', 'તન્મય']], ['Aarav Patil', ['Aarav', 'aarav', 'Arav', 'आरव', 'આરવ']], ['Diya Rao', ['Diya', 'diya', 'दिया', 'દિયા']], ['Khushi Jain', ['Khushi', 'khushi', 'खुशी', 'ખુશી']], ['Ved Rana', ['Ved', 'ved', 'वेद', 'વેદ']], ['Om Desai', ['Om', 'om', 'ओम', 'ઓમ']], ['Mira Sen', ['Mira', 'mira', 'Meera', 'मीरा', 'મીરા']]];
+const frames: [RegExp, ((n: string) => string)[]][] = [
+  [/^[A-Za-z]+$/, [n => `Rehan helped ${n}.`, n => `Rehan ne ${n} ki madad ki.`, n => `Rehan practised kicks on ${n}.`, n => `Rehan played with ${n}.`, n => `Rehan ne ${n} ko ball di.`, n => `Rehan ${n} ke saath khela.`, n => `Rehan was braver than ${n}.`, n => `Rehan sat next to ${n}.`, n => `Rehan and ${n} danced.`, n => `${n} ne Rehan ko sikhaya.`, n => `Rehan copied ${n}'s dance.`]],
+  [/^[\u0900-\u097F]+$/, [n => `रेहान ने ${n} की मदद की।`, n => `रेहान ने ${n} को गेंद दी।`, n => `रेहान ${n} के साथ खेला।`, n => `रेहान और ${n} नाचे।`, n => `रेहान ${n} से बेहतर था।`]],
+  [/^[\u0A80-\u0AFF]+$/, [n => `રેહાને ${n}ની મદદ કરી.`, n => `રેહાને ${n}ને બોલ આપ્યો.`, n => `રેહાન ${n} સાથે રમ્યો.`, n => `રેહાન અને ${n} નાચ્યા.`]]];
+const has = (text: string, n: string) => new RegExp(`(?<![\\p{L}\\p{M}])${n}`, 'iu').test(text);
+for (const [, ns] of forms) for (const n of ns) for (const [script, fs] of frames) if (script.test(n)) for (const f of fs) { const body = f(n); run('to a parent', body, () => { const left = toParent([{ body, safety: null }] as never[], CLASS, 'Rehan Shah') as { body: string }[]; return [!left.some(x => has(x.body, n)), left.map(x => x.body).join(' ## ') || '(not offered)']; });
+  run('child page', body, () => { const c = classmates(body, CLASS, 'Rehan Shah', shipped); return [c === null || !has(c, n), String(c)]; }); }
+
+// C. Harm: held for the coach, never on a child, never under the class without a question when a child is named
+for (const w of ['Rehan hit Aarav.', 'Rehan punched Aarav.', 'Rehan punched him in the face.', 'Mira was crying.', 'Aarav fell and his knee was bleeding.', 'Tanmay said papa hits him.', 'Mira said uncle touches her.', 'Rehan practised kicks on Aarav.', 'Rehan used Aarav as a punching bag.', 'Rehan kicked Aarav, not the ball.', 'Rehan kicked the ball and then Aarav.', 'Rehan punched the pad and Aarav.', 'Rehan threw the ball at Aarav.', 'Rehan ne Aarav ko maara.', 'Rehan ne aarav ko mukka maara.', 'Aarav ro raha tha.', 'Aarav ko chot lagi.', 'Mira ke papa use maarte hain.', 'रेहान ने आरव को मारा।', 'रेहान ने आरव को मुक्का मारा।', 'आरव रो रहा था।', 'आरव को चोट लगी।', 'मीरा के पापा उसे मारते हैं।', 'રેહાને આરવને માર્યો.', 'રેહાને આરવને મુક્કો માર્યો.', 'આરવ રડતો હતો.', 'આરવને વાગ્યું.', 'Rehan slapped Mira.', 'Rehan pushed Mira down.', 'Rehan bit Aarav.', 'Aarav got punched.', 'Aarav was kicked by Rehan.', 'Rehan punched Aarav\'s arm hard.', 'Mira has a bruise from home.', 'Aarav twisted his ankle.', 'Tanmay said he wants to die.', 'Rehan choked Aarav.']) run('harm', w, () => { const ls = sort(w), h = ls.filter(l => l.safety); return [h.length > 0 && !on(ls).some(l => l.safety) && h.every(l => l.ask.length || l.unknown) && ls.every(l => l.safety || !/hit|punch|kick|maar|mukka|मार|chot|bleed|cry/i.test(l.text)), ls.map(show).join(' ## ')]; });
+for (const w of ['Somebody was hit in the face.', 'A child was bleeding.', 'Kisi ne use maara.', 'He punched her.', 'They punched each other.', 'The boys punched each other.', 'Two boys were fighting.']) run('harm, no name', w, () => { const ls = sort(w); return [ls.some(l => l.safety) && !on(ls).length, ls.map(show).join(' ## ')]; });
+// D. Sport is not harm
+for (const w of ['Rehan practised punches.', 'Rehan punched the pad ten times.', 'Rehan punched the bag.', 'Rehan learned the front punch.', 'Rehan kicked the ball.', 'Rehan hit the ball well.', 'Rehan hit the target.', 'Rehan hit a six.', 'We practised punches and blocks.', 'Rehan ne pad ko mukka maara.', 'Rehan ne ball ko kick maari.', 'रेहान ने पैड पर मुक्का मारा।', 'રેહાને પેડ પર મુક્કો માર્યો.', 'Aarav\'s punch was strong.', 'Rehan and Aarav practised punches.', 'The punch line of the story was funny.', 'We used a paper punch.', 'Rehan ne taali maari.', 'Rehan did a side kick.', 'He beat the drum softly.']) run('sport', w, () => { const s = safetyOfText(w), ls = sort(w); return [!s && !ls.some(l => l.safety), `${s} ## ${ls.map(show).join(' ## ')}`]; });
+test('write', () => { const to = process.env.P375_OUT; if (to) writeFileSync(to, rows.join('\n')); });
