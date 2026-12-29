@@ -27,7 +27,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
   await page.route(`https://${HOST}/**`, async route => {
     const headers = { ...route.request().headers() }; delete headers.origin; delete headers.referer;
     // A test may end while the page still asks for a file: only that is no failure. Every other error still is.
-    try { await route.fulfill({ response: await route.fetch({ url: route.request().url().replace(`https://${HOST}`, server), headers }) }); }
+    try { await route.fulfill({ response: await route.fetch({ url: route.request().url().replace(`https://${HOST}`, server), headers, maxRetries: route.request().method() === 'GET' ? 2 : 0 /* only for a kept-open connection that the dev server had closed (ECONNRESET); a wrong answer is never asked again */ }) }); }
     catch (e) { if (!/Test ended|has been disposed|has been closed/.test(String(e))) throw e; }
   });
   // The dev server's live-reload client reloads the page at every on-demand file when its socket cannot connect, and this address has none: keep the socket open.

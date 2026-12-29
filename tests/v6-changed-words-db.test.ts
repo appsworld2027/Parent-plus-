@@ -6,6 +6,9 @@ import { supabaseDatabase } from './support/supabaseDatabase';
 vi.mock('../src/auth/client', () => ({ supabase: null })); vi.mock('../src/today/pushNotify', () => ({ notifyFamilies: async () => undefined }));
 import type { ReviewClient } from '../src/voice/service';
 import { numberFor, sendApproved, saveForOwner, type First, type Outgoing } from '../src/v6/students/send';
+import { createForms, numbered } from '../src/v6/students/formStore';
+import { emptyForm } from '../src/v6/students/model';
+import { oneNumber } from '../src/v6/students/oneSend';
 import { askOwner, returnedToMe, savedForOwner } from '../src/v6/students/ownerReview';
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
@@ -102,6 +105,25 @@ describe('the feedback form: the first answer was lost and the words are changed
   });
   it('the save itself was lost, or was refused: the new words simply go', async () => {
     const a = await press(owner, undefined, about(ria, RED), client(owner, async (n, _a, run) => { if (n === 'save_observation') throw new TypeError('Failed to fetch'); return run(); })); expect(a.said).toBe('review.notes-not-saved'); expect((await press(owner, a.number, about(dev, 'Drew a tree.'), client(owner))).said).toBe('sent'); expect(await told()).toEqual(['Drew a tree.']);
+  });
+});
+// The ruling of P397 for #955: the server says that the first did not go, so the new words go over it under the same number; the first was only late. With the real store, the real choice of a number and the real functions.
+describe('the first request is only late: one message, and the coach is told truthfully which (QA-DEF-15078)', () => {
+  const start = () => { const kept = new Map<string, string>(), store = createForms({ getItem: async k => kept.get(k) ?? null, setItem: async (k, v) => { kept.set(k, v); }, removeItem: async k => { kept.delete(k); } }), U = [owner, academy, batch] as const, ids: string[] = [];
+    const go = async (text: string, c: ReviewClient, anyway = false) => {
+      const was = store.written(...U); store.keep(...U, numbered({ ...was, form: { ...emptyForm(ria), mode: 'type', text }, openedFor: ria })); const now = store.written(...U), m = about(ria, text);
+      let id = ''; try { const n = await oneNumber(store, { user: owner, place: academy, batch, now }, m, { anyway }, c, t as never); id = n.id; ids.push(id); const going = store.approve(...U, now, n); await sendApproved({ ...m, id }, c, t as never); store.forget(...U, going); return 'sent'; }
+      catch (e) { const how = (e as { how?: string }).how; if (id) { if (how === 'went') store.over(owner, academy, id, { batch, w: now }); else store.failed(owner, academy, id, false); } return how ?? (e as Error).message; } };
+    return { go, ids }; };
+  for (const when of ['the first look', 'the second look', 'the save', 'the end'] as const) it(`it arrives after ${when}`, async () => {
+    const way = onTheWay(), app = start(); expect(await app.go(RED, client(owner, way.hook))).toBe('review.not-known'); expect(await told()).toEqual([]); let looks = 0, arrived = false; const late = async () => { arrived = true; await way.late(); };
+    const c = client(owner, async (n, _a, run) => { const x = await run(); if (when === 'the save' && n === 'save_observation' && !x.error) await late(); return x; }, async n => { const s = await stored(owner, n); if (++looks === (when === 'the first look' ? 1 : when === 'the second look' ? 2 : 0)) await late(); return s; });
+    const said = await app.go(NEW, c); if (when === 'the end') await late(); expect(arrived).toBe(true); expect(new Set(app.ids).size).toBe(1);
+    if (when.endsWith('look')) { expect([said, await told()]).toEqual(['went', [RED]]); expect(await app.go(NEW, client(owner), true)).toBe('sent'); expect(await told()).toEqual([NEW, RED]); } else expect([said, await told()]).toEqual(['sent', [NEW]]);
+  });
+  it('the first save itself is only late: it cannot take the place of the new words', async () => {
+    let late = async () => {}; const app = start(), hook: Hook = async (n, a, run) => { if (n !== 'save_observation') return run(); late = async () => { await rpc(owner, n, a); }; throw new TypeError('Failed to fetch'); };
+    await app.go(RED, client(owner, hook)); expect(await app.go(NEW, client(owner))).toBe('sent'); await late(); expect([await told(), (await note(app.ids.at(-1)!)).note]).toEqual([[NEW], NEW]);
   });
 });
 describe('a voice note: what the coach reads is true', () => {

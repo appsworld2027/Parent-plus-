@@ -23,7 +23,7 @@ import { begun, startFrom, wordsFrom } from './fromReview';
 import { Heading } from './Heading';
 import { VoicePanel, childOf } from './VoicePanel';
 import { feedbackForms, keep, written, type Written } from './forms';
-import { choose, chosenIn } from './formStore';
+import { choose, chosenIn, numbered } from './formStore';
 import { classFor, compose, fieldsOf, inClassToday, offersOf, tellApart, type Form } from './model';
 import { dayIn } from './service';
 import { notedOf, saidTo, usePast } from './past';
@@ -46,11 +46,13 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
   const aboutChild = params.student ?? '', /** `Saved.tsx` names the class date and the child; the child's own page says `pane`, and starts empty. */ review = (aboutChild && (params.review ?? (params.pane ? null : params.session))) || null, memory = useMemory(review ? null : undefined), kept = useSoon(!review || memory.days !== null || memory.failed, `${review} ${aboutChild}`);
   // What was being written comes back after a reload.
   useEffect(() => { let live = true; setNow(null); setBegins(''); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (!live) return; const chosen = chosenIn(params, batch); setNow(chosen !== undefined ? feedbackForms.openFor(userId, academy, batch, chosen) : review ? begun(written, userId, academy, batch, aboutChild) : written(userId, academy, batch, params.student, true)); }); return () => { live = false; }; }, [academy, userId, batch, params, review, aboutChild]);
-  const inClass = !!people && !!batch && inClassToday(people.roster, batch, today).some(k => k.id === aboutChild), words = useMemo(() => (review && memory.days && inClass && !feedbackForms.used(userId, academy ?? '', review, aboutChild) ? wordsFrom(memory.rows, review, aboutChild, everyoneIn(memory.children, memory.rows), t) : null), [review, aboutChild, memory.days, memory.rows, memory.children, inClass, t]);
+  // An answer to an earlier message may come while the coach writes here.
+  useEffect(() => feedbackForms.onAnswer(() => { if (academy && batch) setNow(was => was && feedbackForms.openFor(userId, academy, batch, was.form.who)); }), [academy, userId, batch]);
+  const inClass = !!people && !!batch && inClassToday(people.roster, batch, today).some(k => k.id === aboutChild), words = useMemo(() => (review && memory.days && inClass ? wordsFrom(memory.rows, review, aboutChild, everyoneIn(memory.children, memory.rows), t) : null), [review, aboutChild, memory.days, memory.rows, memory.children, inClass, t]);
   const [begins, setBegins] = useState('');
   useEffect(() => {
     const ask = `${batch} ${review} ${aboutChild}`; if (!review || !now || !kept || !academy || begins === ask) return;
-    const next = now.form.who === aboutChild ? startFrom(now, aboutChild, review, words) : now /* another child was chosen here before */; if (next !== now) { keep(userId, academy, batch, next); setNow(next); } setBegins(ask);
+    const next = now.form.who === aboutChild ? startFrom(now, aboutChild, review, feedbackForms.used(userId, academy, review, aboutChild) ? null : words) : now /* another child was chosen here before */; if (next !== now) { const begins = numbered(next); keep(userId, academy, batch, begins); setNow(begins); } setBegins(ask);
   }, [review, aboutChild, now, kept, words, academy, batch, userId, begins]);
   if (failed || people?.teach.unread) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
   if (!people || (found && (!now || (review && begins !== `${batch} ${review} ${aboutChild}`) || !past || (!course.pack && !course.failed) || (found.session && !lesson.ready && !lesson.failed)))) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
@@ -63,9 +65,9 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
   if (!kids.length) return <TabScreen><Heading sub={sub}>{t('common.feedback')}</Heading>{tabs}
     <EmptyCard icon="🙂" title={t(owner ? 'feedback.no-students-yet' : 'addstudents.owner-adds')} message={t(owner ? 'feedback.add-the-children-first' : 'addstudents.owner-adds-message')} action={owner ? t('addstudents.add-students') : undefined} onPress={() => shell.go('addstudents', { batch })} /></TabScreen>;
 
-  const put = (next: Written) => { keep(userId, academy, batch, next); setNow(next); }, form = now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
+  const put = (to: Written) => { const next = numbered(to); keep(userId, academy, batch, next); setNow(next); }, form = now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
   const turn = (who: string) => { choose(params, batch, who); keep(userId, academy, batch, now); setNow(feedbackForms.turnTo(userId, academy, batch, who)); };
-  const child = kids.find(k => k.id === form.who) ?? null, pack = course.pack ?? getPack('general'), about = child ? forChild(facts, people.roster.students.find(s => s.id === child.id)?.age_years) : facts;
+  const child = kids.find(k => k.id === form.who) ?? null, /** Its child has left this class or is paused: the words stay, but they are not the group's (QA-DEF-15067). */ nobody = !!form.who && !child, pack = course.pack ?? getPack('general'), about = child ? forChild(facts, people.roster.students.find(s => s.id === child.id)?.age_years) : facts;
   const suggested = suggestedFor({ pack, facts: about, plan: lesson.plan, lib, tapped: form.skills, said: saidTo(past, batch, child?.id ?? null), child: !!child }), fields = fieldsOf(form, suggested), offers = { ...offersOf(form, suggested, t), milestone: suggested.milestone ?? '', home: '' }, skills = skillsFor(pack, about, { plan: lesson.plan, noted: child ? notedOf(past, child.id) : [], keep: form.skills });
   const one = (value: string, of: 'conf' | 'eff', title = value) => <Chip key={value} title={title} on={form[of] === value} onPress={() => set({ [of]: form[of] === value ? '' : value })} />;
   const preview = () => {
@@ -75,8 +77,9 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
       const settled = Object.fromEntries(now.voice.draft.items.filter(i => !isSafetyFlag(i.flag)).map(i => [i.id, childOf(i, now.voice!.settled, child?.id ?? '', kids)]).filter((x): x is [string, string] => !!x[1]));
       put({ ...now, voice: { ...now.voice, settled } }); shell.go('review', { ...where, draft: now.voice.draft.draftId }); return;
     }
+    if (nobody) { shell.toast(t('review.choose-who-first')); return; }
     if (!compose(form, suggested, child?.name ?? null, t)) { shell.toast(t('feedback.write-something-first')); return; }
-    put({ ...now, form, offered: suggested }); shell.go('review', { ...where, from: 'form' });
+    put({ ...now, form, offered: suggested }); shell.go('review', { ...where, from: 'form', way: form.mode });
   };
   const field = (key: 'topic' | 'milestone' | 'next' | 'home', label: string) => {
     // A topic and a next step are offered in grey until the coach takes them, by a tap or Enter, or writes something else (V6.6-CHG-52). The milestone's grey words are only an example.
@@ -87,7 +90,8 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
     <Heading sub={sub}>{t('common.feedback')}</Heading>{tabs}<SharedPictures />
     <Segments label={t('feedback.to-parents')} items={[{ id: 'quick' as const, name: t('feedback.quick') }, { id: 'voice' as const, name: t('common.voice') }, { id: 'type' as const, name: t('feedback.type') }]} value={form.mode} onChange={mode => set({ mode })} />
     <Quiet style={{ marginTop: 10 }}>{t('feedback.for')}</Quiet>
-    <Chips><Chip title={t('common.whole-group')} on={!child} onPress={() => turn('')} />{kids.map(k => <Chip key={k.id} title={shown(k.id)} on={child?.id === k.id} onPress={() => turn(k.id)} />)}</Chips>
+    <Chips><Chip title={t('common.whole-group')} on={!child && !nobody} onPress={() => turn('')} />{kids.map(k => <Chip key={k.id} title={shown(k.id)} on={child?.id === k.id} onPress={() => turn(k.id)} />)}</Chips>
+    {nobody && form.mode !== 'voice' && <Quiet style={{ marginTop: 10 }}>{t('review.choose-who-first')}</Quiet>}
     <Space high={12.4} />
     {form.mode === 'quick' && <>
       <Quiet style={{ pointerEvents: 'none' } /* the last row of names above answers in 44 */}>{t('feedback.skills-i-saw')}</Quiet>
