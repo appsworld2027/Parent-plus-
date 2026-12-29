@@ -1,7 +1,7 @@
 // Feedback by voice (V6-SCR-28, Voice): record, read what was heard, settle an unclear name. The sound goes to the words service and is kept nowhere (spoken.ts, V6-R-77).
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { T } from '../../ui/v6/kit';
+import { Btn, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Card, Quiet, RoundButton } from '../../ui/v6/parts';
 import { createWebEngine, type RecorderEngine } from '../../voice/Recorder';
@@ -9,6 +9,8 @@ import { MAX_VOICE_SECONDS, isSafetyFlag, type PendingDraft } from '../../voice/
 import { REVIEW_FUNCTIONS } from '../../contracts/reviewAi';
 import { resting, wakeServices } from '../review/quiet';
 import { reviewServices } from '../review/services';
+import type { WordsPart } from '../../contracts/reviewAi';
+import { isHere, type SpokenDraft } from './onPhone';
 import type { Services } from '../review/prepare';
 import { useShell } from '../shell/context';
 import { useTight } from '../../ui/v6/dock';
@@ -33,13 +35,14 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
   const off = !busy && !listening && resting(REVIEW_FUNCTIONS.words), [, look] = useState(0);
   useEffect(() => { if (!off) return; const timer = setInterval(() => look(n => n + 1), 5000); return () => clearInterval(timer); }, [off]);
   useEffect(() => { live.current = true; return () => { live.current = false; clearTimeout(cap.current); engine?.cancel(); letGo.current?.(); letGo.current = null; }; }, [engine]);
-  /** Nothing was recorded, or nothing heard, and no words stand here. */ const nothing = () => { if (voice) return; letGo.current?.(); letGo.current = null; };
+  /** Nothing was recorded, and no words stand here. */ const nothing = () => { if (voice) return; letGo.current?.(); letGo.current = null; };
   async function read(said: Blob) {
     sound.current = said; setWaits(false); setBusy(true);
     try {
-      const text = await heardWords(academy, said, services); sound.current = null;
-      if (!text) { nothing(); if (live.current) toast(t('feedback.say-something-first')); return; }
-      const next = { draft: spokenDraft({ academy, batch, kids, text }, newId), transcript: text, settled: {} }; if (live.current) onVoice(next); else onLate(next);
+      let missed = false; const parts: WordsPart[] = [], text = await heardWords(academy, said, services, p => { missed ||= !p.length; parts.push(...p); });
+      // The recording goes only when its words are with the coach.
+      if (!text) { if (live.current) toast(t('feedback.no-words'), 6000); return; }
+      const next = { draft: spokenDraft({ academy, batch, kids, text, parts }, newId), transcript: text, settled: {} }; sound.current = null; if (live.current) { onVoice(next); if (missed) toast(t('rev.part-empty'), 6000); } else onLate(next);
     } catch { if (live.current && !resting(REVIEW_FUNCTIONS.words)) toast(t('feedback.voice-unavailable')); /* else it stands on the card */ } finally { if (live.current) { setBusy(false); setWaits(!!sound.current); } }
   }
   async function stop() {
@@ -64,6 +67,7 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
     stopping.current = false; setListening(true); cap.current = setTimeout(() => { void hush.current(); }, MAX_VOICE_SECONDS * 1000);
   }
   const ask = voice?.draft.items.find(i => !isSafetyFlag(i.flag) && childOf(i, voice.settled, chosen, kids) === undefined);
+  const doubt = voice && isHere(voice.draft) ? voice.draft as SpokenDraft : null;
   return <Card top={10}>
     <RoundButton icon={listening ? '■' : '🎙'} size={74} iconSize={28} label={t(listening ? 'feedback.stop-recording' : waits && off ? 'shell.try-again' : waits ? 'feedback.recording-waits' : 'feedback.record-feedback')} disabled={busy || (off && !waits)} onPress={() => { void tap(); }} />
     <View aria-live="polite"><Quiet center style={{ marginTop: 10 }}>{t(off ? 'feedback.voice-unavailable' : busy ? 'feedback.reading' : listening ? 'feedback.listening' : waits ? 'feedback.recording-waits' : 'feedback.tap-and-talk')}</Quiet></View>
@@ -71,6 +75,9 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
     {/* Stop sends the sound, so it is said before the first tap (V6-R-79); V6 does not draw it. Gone when words stand there, so that "Which Mira?" keeps its place. */}
     {(!voice || waits) && (!off || waits) && <Quiet size={11} center style={{ marginTop: 6 }}>{t('feedback.sound-goes')}</Quiet>}
     {voice && <Card><T>{`“${voice.transcript}”`}</T></Card>}
+    {waits && !busy && <Btn small kind="ghost" title={t('feedback.remove-recording')} onPress={() => { sound.current = null; setWaits(false); }} style={{ alignSelf: 'center' }} />}
+    {!!doubt?.unsure?.length && <Quiet center style={{ marginTop: 6 }}>{t('rev.heard-unsure', { words: doubt.unsure.join(', ') })}</Quiet>}
+    {!!doubt?.other?.length && <Quiet center style={{ marginTop: 6 }}>{t('rev.heard-other', { words: doubt.other.join(' ') })}</Quiet>}
     {voice && ask && <View style={{ marginTop: tight ? 0 : 3 }}><WhoIsIt text={ask.text} kids={kids} shown={shown} onPick={id => onVoice({ ...voice, settled: { ...voice.settled, [ask.id]: id } })} /></View>}
   </Card>;
 }

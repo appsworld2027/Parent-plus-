@@ -43,6 +43,7 @@ describe('which checks a change gets', () => {
     // one other file is enough to bring them back, and so is a list that could not be read
     for (const more of ['src/lonely.ts', 'docs/product/coach-v6/reference/a.webp', 'docs/product/coach-plus/prototype/coach-plus-prototype.html', 'supabase/candidates/1.sql', '.github/workflows/checks.yml', 'something-new.txt']) expect(pr(false, ['docs/README.md', more]).browsers, more).toBe(true);
     expect(pr(false, []).browsers).toBe(true);
+    expect(pr(false, ['docs/README.md'], 'pilot/development').browsers).toBe(false); // the integration branch since 29 Dec 2026, itself fully checked at every merge
     expect(pr(false, ['docs/README.md'], 'v6/some-work').browsers).toBe(true); // what lies beneath it there may never have been in a browser
   });
   it('a merge, a run by hand and the agents\' own pull requests always get everything', () => {

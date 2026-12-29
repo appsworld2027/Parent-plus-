@@ -11,7 +11,7 @@ const SHARED = /^(package(-lock)?\.json|App\.tsx|index\.ts|app\.(json|config\.[j
 /** Files that neither the app nor a browser test reads: documents and test results. Prototypes, pictures and SQL are read by browser tests. Anything not named here brings the browsers: a new kind of file is never skipped by accident. */
 const NO_BROWSER = /^(docs\/.*\.(md|csv)|testing\/results\/.*|testing\/([^/]+|v6\/p\d+\/.*)\.(md|csv|txt)|[A-Z_]+\.md)$/;
 /** Only for a change into one of these: each was itself fully checked. Into a working branch, code that no browser has seen may lie beneath the document. */
-const CHECKED = ['main', 'MM/development', 'v6/integration'];
+const CHECKED = ['main', 'MM/development', 'v6/integration', 'pilot/development'];
 const SPECS_PER_PART = 8, MOST_PARTS = 8;
 
 const imports = (text) => [...text.matchAll(/(?:from|import|require\()\s*\(?\s*['"](\.[^'"]+)['"]/g)].map((m) => m[1]);

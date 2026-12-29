@@ -54,7 +54,7 @@ export type AiSkill = { skill: string; value: 'up' | 'work' };
 /* ---------- review-words: sound to words ---------- */
 /** Form fields: `academy`; `audio` (the file); for the sound of a video also `moment`, JSON of MomentWho: the same agreement counts as for its pictures. */
 export type MomentWho = { visible: string[]; none: boolean };
-export type WordsPart = { /** Second in the recording. */ at: number; text: string };
+export type WordsPart = { /** Second in the recording. */ at: number; text: string; /** Words only one of two listeners heard, as they stand in `text`: shown to the coach as unsure. */ unsure?: string[]; /** The same words as the other listener heard them, where it heard them differently: both are shown. */ other?: string };
 /** `text` is the parts joined with one space. A service may leave words out without a sign, above all in long recordings: never show it as complete. The coach reads and corrects it before notes are made. */
 export type WordsAnswer = { text: string; parts: WordsPart[] };
 
