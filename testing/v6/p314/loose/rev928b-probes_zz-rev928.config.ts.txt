@@ -1,0 +1,2 @@
+import base from './playwright.v6.config';
+export default { ...base, use: { ...base.use, launchOptions: { ...(base.use as any)?.launchOptions, executablePath: '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell' } } };

@@ -1,0 +1,2 @@
+import { mergeConfig } from 'vitest/config'; import base from '/tmp/claude-0/s/944996014535/scratchpad/db-proof/mainwt/qa/lab/vitest.lab.config.mts';
+export default mergeConfig(base, { root: '/tmp/claude-0/s/944996014535/scratchpad/db-proof/mainwt', resolve: { alias: { '@electric-sql/pglite': '/tmp/claude-0/s/944996014535/scratchpad/db-proof/mainwt/testing/v6/p342v/pglite-with-v66.ts' } } });

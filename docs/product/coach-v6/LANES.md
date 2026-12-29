@@ -1,8 +1,10 @@
 # Coach Plus V6: lanes, owners and working rules
 
-Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orchestrator since 26 Dec 2026** (before: P313, P309, P125). This is the V6 branch and session register; only the orchestrator edits it. The product is in [README.md](README.md); the waves are in [04-BUILD-PLAN.md](04-BUILD-PLAN.md).
+Status: live. Owner: **P367, the next and only orchestrator** (before: P314, P366) (before: P313, P309, P125). This is the V6 branch and session register; only the orchestrator edits it. The product is in [README.md](README.md); the waves are in [04-BUILD-PLAN.md](04-BUILD-PLAN.md).
 
 ## 0. Handover of the orchestrator: P125 to its successor, 25 Dec 2026, 04:30 UTC
+
+**NOW: the state, the order of work and the next step are only in [../SESSION_STATE.md](../SESSION_STATE.md), block "NOW" (since 29 Dec 2026). Everything below is history: search it, do not read it.**
 
 **START HERE. V6.6 IS THE CURRENT WORK (P314, the only orchestrator, 28 Dec 2026, 01:15 UTC).** Founder, typed in P314 on 28 Dec: "V6.6 is the founder-approved final prototype (28 Dec 2026). The app's own avatars stay. Proceed with development now." The master is [10-V6.6-CHANGES.md](10-V6.6-CHANGES.md): section 0 the order, section 12 when it is done.
 
@@ -45,6 +47,8 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P314's agent (P362 is closed unused) | Founder's pages, rules book, phone test | `v6.6/founder-pack` | the scripts of those | Active |
 
   Next free index P365; next free defect 15033 (P361 uses 15150 to 15199). **Merged into `v6.6/development`:** #945 with all lanes (6d7e331a0); #927 records; #929 lock on V6.6 and documents (503898e1b, P344 MERGE).
+
+**CHECKPOINT BEFORE THE RELEASE, 29 Dec 2026, 03:58 UTC.** #951 is merged: `v6.6/development` = d2afbb338 (same files as 9b96e2daa, green, yeses of P358, P363 and P314's reviewer). **#952 `v6.6/development` to `main` is open;** merge only on its green ready-to-merge and the lines of P357 and P358. Today's `main` 8713d7467 is the way back: Vercel rollback to its deployment, no database step. After the merge: P363 walks the live address, then the list of branches for the founder. New for after main: 15056, 15057 and the four S3 of the hosted walk (15058 Home grey on a slow `class_lessons`, 15059 offline "2 notes saved", 15060 My teaching misses a child of a quick note, 15061 Voice off offers a tap that fails). Next free defect 15062.
 
 **THE FOUNDER'S WORD FOR `main`, typed in P314, 29 Dec 2026, about 02:48 UTC:** "Merge all branches with main. Do no touch mm development and once merged safely. Give me list of all branches to delete". Way: `v6.6/final` (P359: ai-2 746234502, records, reviews, qa) into `v6.6/development`, then one pull request `v6.6/development` to `main`, each on a green ready-to-merge and the reviewers' yes; then a read-only look at the live address. Way back: Vercel rollback to the deployment of 8713d7467, no database step (202612281900 is not applied before the live app is proved). `MM/development` is not touched. Not merged on purpose: `v6/lib-lessons-3` (parked, not reviewed), `qa/reports` (test pictures). `review-words` version 2 is installed with the right byte (compared, equal to the tested file) and OFF: the request to set REVIEW_WORDS_AI was declined; not asked again without the founder.
 
