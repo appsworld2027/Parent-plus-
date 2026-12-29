@@ -19,6 +19,9 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
       browsers: ${{ steps.plan.outputs.browsers }}
@@ -38,6 +41,8 @@ jobs:
           EVENT: ${{ github.event_name }}
           DRAFT: ${{ github.event.pull_request.draft }}
           BASE: ${{ github.event.pull_request.base.ref }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
   workspace-concurrency:
     runs-on: ubuntu-latest
     timeout-minutes: 8

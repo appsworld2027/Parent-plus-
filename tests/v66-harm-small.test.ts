@@ -1,0 +1,15 @@
+// P388, 29 Dec 2026: harm in small letters, of a child on no list, is harm; sport stays sport. Invented names only.
+import { expect, it } from 'vitest';
+import { kindOf, sortWords, type SortContext } from '../src/v6/review/sort';
+import { safetyOf } from '../supabase/functions/_shared/review/safe';
+import { prepareSort } from '../supabase/functions/_shared/review/sort';
+
+const here = ['Rehan Khan', 'Asha Rao'], ctx: SortContext = { children: here.map(n => ({ id: n, name: n })), everyone: [], activities: [], skills: [], way: 'said' };
+const server = (words: string) => prepareSort({ academy: '00000000-0000-4000-8000-000000000001', words, way: 'said', children: here.map(n => ({ id: n, names: [n] })), others: [], activities: [], skills: [] }).check({ lines: [], ideas: [] })!.lines;
+
+it.each([['farhan hit zubin.', 'farhan'], ['somebody pushed zubin.', 'zubin'], ['farhan kicked zubin', 'farhan'], ['farhan slapped zubin hard', 'farhan'], ['farhan was hitting zubin.', 'farhan'], ['someone kicked little zubin.', 'zubin'], ['someone hit and pushed zubin.', 'zubin'], ['farhan pinched and slapped zubin', 'farhan'], ['farhan tried to kick zubin.', 'farhan'], ['the boy hit zubin.', 'zubin'], ['they pushed zubin in the corridor.', 'zubin'], ['farhan bit zubin.', 'farhan'], ['farhan grabbed zubin.', 'farhan'], ['farhan threw the ball at zubin.', 'farhan'], ['farhan spat at zubin.', 'farhan'], ['farhan hurt zubin.', 'farhan'], ['somebody hit rose.', null], ['farhan pushed khushi.', 'farhan'], ['farhan pushed ahmed.', 'farhan'], ['farhan hit emily.', 'farhan'], ['they kicked javed.', null]])('small letters are heard, and the coach is asked: %s', (w, said) => {
+  expect(safetyOf(w), w).not.toBeNull();
+  for (const l of [sortWords(w, ctx)[0], server(w)[0]]) { expect(l.safety, w).not.toBeNull(); expect(l.student).toBeNull(); if (said) expect(l.section).toBe('student'); }
+  if (said) { expect(sortWords(w, ctx)[0]).toMatchObject({ said, unknown: true, on: false }); expect(kindOf(sortWords(w, ctx)[0])).toBe('ask'); expect(server(w)[0].unknown).toBe(said); }
+});
+it.each(['rehan kicked hard.', 'we hit targets.', 'rehan hit target.', 'rehan kicked higher today.', 'rehan pushed himself.', 'rehan kicked well.', 'kick practice went well.', 'the kick technique was good.', 'rehan hit forehands.', 'rehan hit ten shuttles.', 'rehan pushed forward.', 'rehan touched toes.', 'rehan kicked accurately.', 'a good kick today.', 'his kick improved.', 'rehan was a bit nervous.', 'rehan was a bit quieter.', 'rehan kept the beat nicely.', 'rehan kicked with power.', 'rehan pushed through.', 'rehan kicked straight.', 'we kicked balls.', 'rehan hit backhand shots.', 'rehan hit smashes.', 'rehan threw the ball at stumps.', 'rehan threw the ball at the target.', 'rehan beat drums.', 'touch rugby was fun.', 'rehan pushed off strongly.', 'rehan grabbed rings.', 'rehan did push ups.', 'the hit rate was good.', 'rehan kicked both legs.', 'rehan touched base twice.', 'our touch typing game was fun.', 'rehan pushed harder.', 'rehan kicked penalties.'])('sport stays sport: %s', w => { expect(safetyOf(w)).toBeNull(); });
