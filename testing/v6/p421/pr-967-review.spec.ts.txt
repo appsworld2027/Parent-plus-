@@ -1,0 +1,20 @@
+// P421 browser probe for #967: the class review opened without a class (from Class history), and Home's class card, when the staff list is not known. Fictional.
+import { appendFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { SUBJECTS, at, button, openToday } from './w6-support';
+import { goTo } from './memoryFixture';
+import { PHONE } from './record-support';
+test.use(PHONE);
+const ASHA = [{ user_id: 'coach-asha', role: 'coach', batch_ids: ['b2'], granted_at: at('2026-12-01', '09:00') }], FAIL = { fail: 500 };
+const say = (n: string, x: string) => appendFileSync(process.env.OUTB!, `${n}\n    ${x}\n`), text = async (p: Page) => (await p.locator('body').innerText()).split('\n').filter(x => /Beginners|Intermediate|try again|couldn|Review class|no class|How did/i.test(x)).slice(-8).join(' / ');
+for (const [name, first] of [['list works', ASHA], ['list never known', FAIL]] as const) test(`review, ${name}`, async ({ page }) => {
+  test.setTimeout(60_000); await openToday(page, SUBJECTS[0], { now: at('2026-12-21', '17:20'), tables: { academy_staff: first as never, class_runs: [{ session_id: 's0211', started_at: at('2026-12-21', '16:58'), ended_at: null }] }, rpcs: { class_memory: [] } });
+  await goTo(page, 'chist', { batch: 'b1' }); await button(page, 'Review a class').click(); await page.waitForTimeout(2500); await page.screenshot({ path: `${process.env.OUTB}.${name.replaceAll(' ', '-')}.png` });
+  say(`review, ${name}`, await text(page)); const again = page.getByRole('button', { name: /try again|retry/i }).last();
+  if (await again.count()) { await again.click(); await page.waitForTimeout(1500); say('   Try again, still failing', await text(page)); await page.evaluate(x => { (window as any).__data.tables.academy_staff = x; }, ASHA); await again.click(); await page.waitForTimeout(2000); say('   Try again, the list works', await text(page)); }
+});
+test('Home, list fails, Asha’s class runs: Moment', async ({ page }) => {
+  await openToday(page, SUBJECTS[0], { now: at('2026-12-21', '17:20'), tables: { academy_staff: FAIL as never, class_runs: [{ session_id: 's0211', started_at: at('2026-12-21', '16:58'), ended_at: null }] } });
+  await page.getByRole('button', { name: /Quick note/ }).click(); await page.waitForTimeout(800); await page.getByRole('textbox').first().fill('A fictional note.'); say('Home > Quick note, buttons', (await page.getByRole('button').evaluateAll(b => b.map(x => x.getAttribute('aria-label') ?? x.textContent))).slice(-8).join(' | '));
+  await button(page, /^(Next|Review|Continue|Check and choose|Go on)/).last().click({ timeout: 4000 }).catch(() => undefined); await page.waitForTimeout(3000); if (await page.getByTestId('v6-check').count()) { await button(page, 'Class').click().catch(() => undefined); say('   check page', (await page.getByTestId('v6-check').innerText()).split('\n').filter(x => /21 Dec|Goes to/.test(x)).join(' / ')); }
+});
