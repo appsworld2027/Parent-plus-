@@ -120,7 +120,7 @@ jobs:
           path: test-results/
 
   # Every V6 screen next to the locked prototype. Parts run at the same time; the machines are free for a public repository, 20 at once.
-  # When a part passes 12 minutes, add one: the list and the number after the slash change together (CI-05).
+  # When a part passes 20 minutes, add one: the list, the number after the slash and the time weights in playwright.v6.config.ts change together (CI-05, tests/v6-shares.test.ts).
   v6-screens:
     needs: plan
     if: needs.plan.outputs.browsers == 'true'
@@ -129,7 +129,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
     env:
       EXPO_NO_TELEMETRY: '1'
       EXPO_PUBLIC_APP_ENV: test
@@ -141,7 +141,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:v6 -- --shard=${{ matrix.part }}/10 --reporter=list
+      - run: npm run test:v6 -- --shard=${{ matrix.part }}/13 --reporter=list
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
