@@ -4,6 +4,7 @@ import { SUBJECTS, button, calls, compare, cutOff, go, open, likeSafari, slowly 
 
 for (const who of SUBJECTS) for (const live of [false, true]) test(`Your page, ${live ? 'live' : 'draft'}, ${who.id}: matches V6`, async ({ page, browser }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page, who, { live }); await go(page, 'page');
+  if (live) await expect(page.getByText(/^Added to your page: /)).toBeVisible(); // it comes a moment after the page; without this "gone" was true before it had come, and it stood in the picture
   await page.addStyleTag({ content: '[data-testid=v6-correct-row]{display:none!important}' }); // the one row V6 does not draw, below the page (05-DECISIONS section 23); page-correct.spec.ts
   await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 }); expect(await compare(page, browser, who, 'page', n => info.outputPath(n), live)).toEqual([]);
 });
