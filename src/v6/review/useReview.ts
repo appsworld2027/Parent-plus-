@@ -14,8 +14,9 @@ import { seen } from '../shell/seen';
 import type { ClassRef } from '../shell/sheets';
 import { todayKey, type TodayRows } from '../today/model';
 import type { DraftFacts, ReviewClass } from './draft';
+import { whyNone, type None } from './none';
 
-export type ReviewWorld = { /** null: there is no class to review. undefined: still reading. */ about: ReviewClass | null | undefined; facts: DraftFacts; /** The words of the lesson and its stages are there. */ ready: boolean; failed: boolean; again: () => void; memory: Memory; timeZone: string; academy: string; owner: string; away: ReadonlySet<string> };
+export type ReviewWorld = { /** null: there is no class to review. undefined: still reading. */ about: ReviewClass | null | undefined; /** What is said when there is none. */ none: None | null; facts: DraftFacts; /** The words of the lesson and its stages are there. */ ready: boolean; failed: boolean; again: () => void; memory: Memory; timeZone: string; academy: string; owner: string; away: ReadonlySet<string> };
 const refOf = (c: OneClass): ReviewClass => ({ session: c.id, batch: c.batchId, name: c.name, startsAt: c.session.starts_at, endsAt: c.session.ends_at });
 /** The class running now, else the one just finished or the last without a review, else the last that is over (10-V6.6-CHANGES 4.1). */
 export function classToReview(all: readonly OneClass[], rows: Memory['rows'], now: Date): OneClass | null {
@@ -51,6 +52,7 @@ export function useReview(ask: ClassRef | undefined): ReviewWorld {
     void supabase.from('attendance').select('student_id,status').eq('academy_id', academy).eq('session_id', session).then(r => { if (live && !r.error) setAway(new Set((r.data as { student_id: string; status: string }[]).filter(a => a.status !== 'present' && a.status !== 'late').map(a => a.student_id))); });
     return () => { live = false; };
   }, [academy, session]);
-  return { about, facts, ready: one === null || lesson.ready || cut, failed: unread && !about, again: () => { data.reload(); memory.again(); }, memory, timeZone: data.timezone, academy, owner: data.userId, away };
+  const none = about === null ? whyNone(rows?.batches ?? [], !!ask, data) : null;
+  return { about, none, facts, ready: one === null || lesson.ready || cut, failed: unread && !about, again: () => { data.reload(); memory.again(); }, memory, timeZone: data.timezone, academy, owner: data.userId, away };
 }
 const NOBODY: ReadonlySet<string> = new Set();

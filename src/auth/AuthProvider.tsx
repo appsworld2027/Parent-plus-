@@ -250,6 +250,10 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     setAcademyLoading(true); setAcademy(null); setError('');
     void (async () => {
       try {
+        // The user and their own academy are asked side by side. Nothing of the academy is used, or its failure heard, before the server has confirmed this very user.
+        // R6 C and G: a short first try, then one retry with the full budget (retry.ts). Refusals are never retried.
+        const own = (id: string) => retryAfterShortFirstTry(signal => { const query = supabase!.from('academies').select('id,name,timezone,currency').eq('owner_id', id); return (signal ? query.abortSignal(signal) : query).maybeSingle(); });
+        const early = module === 'parent' ? null : own(session.user.id); early?.catch(() => undefined);
         const user = await supabase.auth.getUser();
         if (user.error || !user.data.user) throw new Error('Session validation failed');
         if (!user.data.user.email_confirmed_at) {
@@ -258,8 +262,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         }
         if (module === 'parent') return;
         const ownerId = user.data.user.id;
-        // R6 C and G: a short first try, then one retry with the full budget (retry.ts). Refusals are never retried.
-        const result = await retryAfterShortFirstTry(signal => { const query = supabase!.from('academies').select('id,name,timezone,currency').eq('owner_id', ownerId); return (signal ? query.abortSignal(signal) : query).maybeSingle(); });
+        const result = await (early && ownerId === session.user.id ? early : own(ownerId));
         if (result.error) throw result.error;
         // Owners load through their own row (scoped to owner_id); anyone else asks the database for the academy they were granted as Admin or Coach.
         const staff = result.data ? null : await loadStaffAcademy(supabase).catch(() => null); // a failed lookup shows the setup screen (creating one's own academy grants nothing); it never grants a staff role

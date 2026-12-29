@@ -37,11 +37,12 @@ describe('saveWeek', () => {
     expect(w.classes.size).toBe(32);
     expect([...w.classes.values()].map(c => c.startDate)).toEqual(expect.arrayContaining(['2026-12-25', '2027-01-26']));
   });
-  test('a time already past today is not created as a class', async () => {
-    const w = world(); await save(w.deps, 'Wed 9am Early, Wed 4pm Later');
+  test('a class of today that has ended is not made; one still to come or running now is (P377)', async () => {
+    const w = world(), r = await save(w.deps, 'Wed 8:15am Ended, Wed 9am Just ended, Wed 9:30am Running, Wed 4pm Later');
     const today = [...w.classes.values()].filter(c => c.startDate === '2026-12-23');
-    expect(today.map(c => c.startTime)).toEqual(['16:00']);
+    expect(today.map(c => [c.startTime, c.endTime]).sort()).toEqual([['09:30', '10:30'], ['16:00', '17:00']]); expect(r.failed).toBe(0); expect(w.classes.size).toBe(30);
   });
+  test('a class running now starts today, so no later first date is told', async () => { expect((await save(world().deps, 'Wed 9:30am Running')).startsLater).toBeNull(); });
   test('an hour already gone today: the first date is told; later today or another day is not', async () => {
     expect((await save(world().deps, 'Wed 9am Early')).startsLater).toEqual({ day: 'Wed', date: '2026-12-30' });
     expect((await save(world().deps, 'Wed 4pm Later')).startsLater).toBeNull(); expect((await save(world().deps, 'Mon 9am Art')).startsLater).toBeNull();
