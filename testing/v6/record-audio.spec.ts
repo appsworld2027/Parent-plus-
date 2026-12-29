@@ -1,6 +1,6 @@
 // V6.6-CHG-33, V6-SHT-01 to 04, 11, 12, 23 to 25: Record audio with Chromium's own pretend microphone, beside the locked prototype. Fictional data only.
 import { expect, test, type Page } from '@playwright/test';
-import { SUBJECTS, button, calls, openToday, type Subject } from './w6-support';
+import { SUBJECTS, at, button, calls, openToday, type Subject } from './w6-support';
 import { PHONE, allOff, asDrawn, away, kept, later, openRecord, refuse, sheet, watch } from './record-support';
 
 test.use(PHONE);
@@ -57,4 +57,20 @@ test('Finish later: the sound waits on this phone, also after the page was loade
   const rows = await kept(page); expect(rows).toHaveLength(1); expect(rows[0].types[0]).toMatch(/^audio\//); expect(rows[0].words).not.toMatch(/blob:/);
   await openRecord(page); await expect(page.getByText('You have an unfinished recording')).toBeVisible(); await asDrawn(page, browser, info, SUBJECTS[0], `act('crdemo:audio',1);S.cr.sim=false;S.cr.step='review';S.cr.ctx=null;crO.ask='draft';render()`); await button(page, 'Continue my draft').click(); await expect(check(page).getByText('0:00 / 0:09')).toBeVisible();
   await button(page, 'Close').click(); await button(page, 'Discard').click(); await expect.poll(() => kept(page)).toEqual([]); await openRecord(page); await expect(button(page, /^Record audio/)).toBeVisible();
+});
+// QA-DEF-15085: the owner teaches Beginners from 4 to 5 PM; another coach has Intermediate, at 5 PM, and starts it at 4:40.
+for (const [who, staff, name, not] of [['another coach', [{ user_id: 'coach-asha', role: 'coach', batch_ids: ['b2'], granted_at: at('2026-12-01', '09:00') }], 'Beginners', 'Intermediate'], ['the coach, who works alone,', [], 'Intermediate', 'Beginners']] as const) test(`${who} started the next class early: the recording is offered ${name}`, async ({ page }) => {
+  await watch(page); await openToday(page, SUBJECTS[0], { now: at('2026-12-21', '16:45'), tables: { academy_staff: [...staff], class_runs: [{ session_id: 's0211', started_at: at('2026-12-21', '16:40'), ended_at: null }] } });
+  await openRecord(page); await audio(page); await record(page); await page.waitForTimeout(700); await page.clock.setFixedTime(new Date(Date.parse(at('2026-12-21', '16:45')) + 12_000)); await button(page, 'Stop and review').click();
+  await expect(check(page)).toBeVisible(); await button(page, 'Class').click(); await expect(check(page).getByText(new RegExp(`^${name}, .*21 Dec`))).toBeVisible(); await expect(check(page).getByText(new RegExp(`^${not}, `))).toHaveCount(0);
+});
+// P413, B1 on #967: a staff list that cannot be read is not "nobody else teaches here". Home reads it first; the class rows, read behind the check, get `later`.
+const ASHA = [{ user_id: 'coach-asha', role: 'coach', batch_ids: ['b2'], granted_at: at('2026-12-01', '09:00') }], FAILS = { fail: 500 };
+for (const [name, first, later, offered] of [['Home read it, then it fails: the coach’s own class', ASHA, FAILS, 'Beginners'], ['known to work alone, then it fails: the class they started', [], FAILS, 'Intermediate'], ['it was never read: no class, and the recording is kept', FAILS, FAILS, null]] as const) test(`the staff list. ${name}`, async ({ page }) => {
+  await watch(page); await openToday(page, SUBJECTS[0], { now: at('2026-12-21', '16:45'), tables: { academy_staff: first as never, class_runs: [{ session_id: 's0211', started_at: at('2026-12-21', '16:40'), ended_at: null }] } });
+  await page.evaluate(x => { (window as any).__data.tables.academy_staff = x; }, later as unknown);
+  await openRecord(page); await audio(page); await record(page); await page.waitForTimeout(700); await page.clock.setFixedTime(new Date(Date.parse(at('2026-12-21', '16:45')) + 12_000)); await button(page, 'Stop and review').click(); await expect(check(page)).toBeVisible();
+  if (offered) { await button(page, 'Class').click(); await expect(check(page).getByText(new RegExp(`^${offered}, .*21 Dec`))).toBeVisible(); await expect(button(page, /^(Prepare my review|Add a few words, or keep the original)$/)).toBeVisible(); /* the server has answered */ await expect(check(page).getByText(new RegExp(`^${offered}, .*21 Dec`))).toBeVisible(); return; }
+  await expect(check(page).getByText('Goes to Recordings, not linked to a class or child.')).toBeVisible(); await expect(button(page, 'Class')).toHaveCount(0); await expect(check(page).getByText(/^(Beginners|Intermediate), /)).toHaveCount(0);
+  await page.getByRole('checkbox', { name: /parent’s agreement/ }).click(); await button(page, 'Save').click(); await expect.poll(async () => (await calls(page)).filter(([n]) => n === 'save_capture').length).toBe(1);
 });

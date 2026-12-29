@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 
 // DG: the documentation framework stays true (AGENTS.md A12). Scenario IDs DG-01 to DG-05.
 describe('documentation governance', () => {
@@ -62,5 +64,30 @@ describe('documentation governance', () => {
     const dirs = execFileSync('bash', ['-c', "ls -d docs/product/*/ | xargs -n1 basename"], { encoding: 'utf8' }).trim().split('\n');
     for (const d of dirs) expect(slugs.has(d), `TRACEABILITY.csv lacks ${d}; run python3 scripts/qa_traceability.py`).toBe(true);
     expect(readFileSync('testing/test-pack/ID_RECONCILIATION.csv', 'utf8')).toContain('FEATURE_ID_NOT_IN_PACK');
+  });
+  // Founder's Job 3 (29 Dec 2026): GitHub runs these tests on every push, so a lost core rule or a raw report is a red check.
+  const check = (files: Record<string, string>) => {
+    const dir = mkdtempSync(join(tmpdir(), 'docs-')), git = (...a: string[]) => execFileSync('git', a, { cwd: dir }); git('init', '-q');
+    for (const [f, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), text); }
+    git('add', '-A'); return spawnSync('node', [resolve('scripts/check-docs.mjs')], { cwd: dir, encoding: 'utf8' }).stdout;
+  };
+  const rules = readFileSync('AGENTS.md', 'utf8'), DETAIL = 'docs/session-handover/RULES-DETAIL.md', detail = existsSync(DETAIL) ? readFileSync(DETAIL, 'utf8') : '';
+  it('DG-10 each core rule taken out of AGENTS.md is reported, and so is a rule without its detail', () => {
+    expect(check({ 'AGENTS.md': rules, [DETAIL]: detail })).not.toMatch(/CORE RULE|^RULE/m);
+    for (const core of ['/approve', 'Never skip, delete or weaken a test', 'No real child', 'force-push', 'Build only what V6.6', 'Never pay for anything', 'delete a branch or data', 'close a pull request', 'No passwords, keys or model names', 'No scheduled tasks', 'prompt to paste', 'is done; anything else', 'child content only inside the app', 'coach approval, guardian identity and academy separation', '150,000', '350,000', 'success', 'phone-tested', 'Quality wins'])
+      expect(check({ 'AGENTS.md': rules.replaceAll(core, '...'), [DETAIL]: detail }), core).toContain('CORE RULE MISSING');
+    expect(rules).not.toMatch(/frozen/); // the founder lifted the freeze on 29 Dec 2026
+    expect(check({ 'AGENTS.md': rules.replace('| A9 |', '| |'), [DETAIL]: detail })).toContain('RULE A9 is not in AGENTS.md');
+    expect(check({ 'AGENTS.md': rules, [DETAIL]: detail.replace('| C10 |', '| |') })).toContain('RULE C10 is not in docs/session-handover/RULES-DETAIL.md');
+  });
+  it('DG-11 AGENTS.md is loaded into every session: more than 1,600 words is reported', () => {
+    expect(check({ 'AGENTS.md': `${rules}\n${'word '.repeat(1600)}` })).toMatch(/AGENTS\.md has [\d,]+ words/);
+  });
+  it('DG-12 a raw test result or daily report after 29 Dec 2026 is reported; the one-page summary and the earlier ones are not', () => {
+    for (const f of ['testing/results/2026-12-30/Q1-x/RESULTS.csv', 'testing/results/2027-01-02/Q1-x/evidence/a.png', 'testing/results/reports/2026-12-30/QA_Report.html']) expect(check({ [f]: 'x' }), f).toContain(`RAW REPORT ${f}`);
+    for (const f of ['testing/results/2026-12-30/SUMMARY.md', 'testing/results/2026-12-28/Q1-x/RESULTS.csv', 'testing/results/reports/2026-12-28/QA_Report.html']) expect(check({ [f]: 'x' }), f).not.toContain('RAW REPORT');
+  });
+  it('DG-13 check:qa asks for no report for a day that has only its summary', () => {
+    expect(readFileSync('scripts/check-qa-reports.mjs', 'utf8')).toContain('const newest = laneFiles.at(-1).d;');
   });
 });

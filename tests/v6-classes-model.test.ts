@@ -7,7 +7,7 @@ import { atOnce } from '../src/v6/record/check/around';
 
 const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
 const s = (id: string, date: string, from = '16:00', to = '17:00', more = {}) => ({ id, batch_id: 'b1', starts_at: at(date, from), ends_at: at(date, to), room: 'Hall, Indiranagar', status: 'scheduled' as const, attendance_revision: 0, ...more });
-const rows = (sessions: ClassRows['sessions'], more: Partial<ClassRows> = {}): ClassRows => ({ timezone: 'Asia/Kolkata', sessions, runs: [], pauses: [], courses: [], style: 'playful',
+const rows = (sessions: ClassRows['sessions'], more: Partial<ClassRows> = {}): ClassRows => ({ timezone: 'Asia/Kolkata', sessions, runs: [], pauses: [], courses: [], style: 'playful', theirs: [],
   batches: [{ id: 'b1', name: 'Beginners', room: '', monthly_fee_paise: 0, archived_at: null }, { id: 'old', name: 'Old', room: '', monthly_fee_paise: 0, archived_at: '2026-01-01' }],
   students: [{ id: 'k1', name: 'Aarav', age_years: 6, archived_at: null }, { id: 'k2', name: 'Mira S', age_years: 6, archived_at: null }],
   enrolments: [{ id: 'e1', student_id: 'k1', batch_id: 'b1', starts_on: '2026-01-01', ends_on: null }, { id: 'e2', student_id: 'k2', batch_id: 'b1', starts_on: '2026-01-01', ends_on: '2026-12-22' }], ...more } as ClassRows);
