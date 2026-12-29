@@ -20,3 +20,21 @@ Repair: when the page is hidden, stop, keep the sound in memory and send nothing
 Typecheck clean; 2,079 unit tests (`v66-*`, `v6-voice-words`), 221 component tests; browser: 10 Voice tests of `feedback.spec.ts` and `class-review-talk.spec.ts`, and five of my own (temporary, not kept). All pass.
 v6.6/capture de87192d0 and v6.6/small-rules 652108ded are not in it yet; both have my MERGE. Each conflicts in one place: `unfinished.ts`, where the same two constants stand in another order (either side; without a rest the file is then de87192d0's), and `public/admin/copy-seed.json`, which is made by a script and has to be made again.
 NOT RUN: the hosted function, the real AI service, Safari, a real phone, the full suites.
+
+---
+
+# Which other places go on in the background (asked by P314)
+
+Tried in the browser with the page said to be hidden, on bf08537e5:
+
+| Place | While hidden | At its limit |
+|---|---|---|
+| Voice, To parents (`VoicePanel.tsx`) | microphone on | after 186 s: **sent, one request, no tap** |
+| Class setup, Tap to speak (`src/v6/week/ClassSheet.tsx`) | microphone on | after 95 s: **sent to `week-voice`, and read, no tap** |
+| Class setup, Photo (`src/v6/week/Camera.tsx`) | camera on | nothing is sent |
+| Speak of the app before V6 (`src/voice/Recorder.tsx`) | not tried | by reading: **uploads to the cloud** |
+| Record anything, class review | stop, by reading and by their own tests | nothing is sent |
+
+`ClassSheet.tsx` also sends when another app takes the microphone (`engine.start(ended)`).
+Rule for all of them: hidden means stop and give back; what was said stays in memory; nothing is sent without a tap, also at the limit.
+Not known: how a real phone treats a hidden page; it may stop the microphone earlier by itself.

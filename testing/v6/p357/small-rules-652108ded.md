@@ -14,3 +14,9 @@ P357, 29 Dec 2026. QA-DEF-15052 (the picture of a shared link without a gender) 
 ## Ran
 Typecheck clean; 192 unit and component tests together (`link-picture`, `v6-own-nothing`, `server-head-handler`, `V6PublicHead`, `AuthGate*`), all pass.
 NOT RUN by me: browser tests, the first-download limit on an export, the real preview of a link in WhatsApp, the hosted service, the full suites.
+
+---
+
+# Second reading, 481b9a1c2: MERGE, no findings
+
+`linkPicture` gets the coach's details as they came, so the page's own subject no longer counts. Ran: typecheck clean; 62 unit and component tests (`link-picture`, `v6-own-nothing`, `V6PublicHead`) pass.
