@@ -90,7 +90,7 @@ Authority level is the item number in AGENTS.md section 2 (1 platform, 2 founder
 | `testing/workbooks/, testing/results/, testing/archive/` | Generated workbooks; run evidence and reports; superseded runs | 5/6 | APPROVED (workbooks generated); archive = ARCHIVED | QA Specialist | folder | Evidence lookup | testing/INDEX.md | - |
 
 ### E. Operations and history
-| `docs/session-handover/ (HANDOVER_TEMPLATE, PROMPTS, HANDOVER-2026-12-17-P125)` | Handover template, interface prompts, last orchestrator handover | 3/5 | APPROVED | Project Manager | 2026-12-19 | Session switch | SESSION_STATE.md | - |
+| `docs/session-handover/ (HANDOVER_TEMPLATE, PROMPTS, HANDOVER-2026-12-17-P125, JOB-3-RULES)` | Handover template, interface prompts, last orchestrator handover, and the founder order of 29 Dec 2026 for Job 3 (rules that enforce themselves) | 3/5 | APPROVED | Project Manager | 2026-12-19 | Session switch | SESSION_STATE.md | - |
 | `docs/ai-memory/` | AI Org memory pack: brief, code map, test knowledge, lessons | 5 | APPROVED (reference) | Engineering Lead | folder | Fixtures, orientation | - | - |
 | `docs/superpowers/` | 4 Dec voice-feedback plan and home-tutor design spec | 4 | APPROVED | Product Manager | folder | Voice and Coach work | PRODUCT_MASTER.md section 2 row 7 | - |
 | `docs/records/` | Move log, change log, consolidation report, scenario-ID baseline, dated QA records | 6 | ARCHIVED (history, except the ID baseline which is checked) | Project Manager | folder | Tracing a change | docs/records/DOCS_CONSOLIDATION_REPORT.md | - |
