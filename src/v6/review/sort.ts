@@ -113,6 +113,10 @@ const WORKED = /^(?:the |our )?(.+?)\s+(worked|works|went|did not work|didn[’'
 const actNamed = (name: string, ctx: SortContext): Act | null => { const key = ownActivityKey(name); return key ? ctx.activities.find(a => ownActivityKey(a.name) === key) ?? { key, name: capital(name.trim()) } : null; };
 const actIn = (text: string, ctx: SortContext): Act | null => { const words = ` ${partsOf(text).join(' ')} `; return [...ctx.activities].sort((a, b) => b.name.length - a.name.length).find(a => partsOf(a.name).length && words.includes(` ${partsOf(a.name).join(' ')} `)) ?? null; };
 
+/** The next class, and the coach about themself, in Hindi and Gujarati as well (P385). No native speaker has read these words. */
+const NEXT = /\bnext (?:time|class|session|week)\b|(?<![\p{L}\p{M}])(?:अगली (?:बार|क्लास|कक्षा)|अगले (?:हफ़्ते|हफ्ते|सप्ताह|सेशन|सत्र)|agl[ie] (?:baar|bar|class|hafte|session)|(?:આગલી|આવતી|હવેની) (?:વખતે|વાર|ક્લાસ|વખત)|(?:આવતા|આગલા) (?:અઠવાડિયે|ક્લાસમાં)|a+vti vakhte|a+gli vakhte)(?![\p{L}\p{M}])/iu;
+const MYSELF = /^(?:(?:आज|और|aaj|aur|આજે|અને),?\s+)?(?:मैंने|मैने|मैं|मुझे|मुझको|maine|mujhe|mujhko|મેં|મને|હું)(?![\p{L}\p{M}])/iu;
+
 const PIECE = 480; // the database takes 500 letters a line
 /** Dictation without a stop: cut between words, so that nothing is cut off later. */
 function inPieces<S extends { text: string; from: number; to: number }>(s: S): S[] {
@@ -151,8 +155,8 @@ export function sortWords(words: string, ctx: SortContext): DraftLine[] {
     }
     if (guess) { const how = standingOf(bare, null); out.push({ ...base, ...later(before!, s.text, how), section: 'student', text: capital(bare.replace(/^(he|she)\s+(?:(?:was|is|seemed)\s+)?/i, '')), skills: skillsIn(s.text, ctx.skills), activity: actIn(s.text, ctx) }); if (how === 'ask') before = null; continue; }
     before = null;
-    if (/\bnext (time|class|session|week)\b/i.test(s.text)) { out.push({ ...base, section: 'next' }); continue; }
-    if (/(?<![\p{L}])i(?![\p{L}.])/iu.test(s.text) && ABOUT_ME.test(s.text)) { out.push({ ...base, section: 'you', text: capital(base.text.replace(/^(I think|I feel|I felt|Maybe)\s+(that\s+)?/i, '')), theme: themeOf(s.text) }); continue; }
+    if (NEXT.test(s.text)) { out.push({ ...base, section: 'next' }); continue; }
+    if (/(?<![\p{L}])i(?![\p{L}.])/iu.test(s.text) && ABOUT_ME.test(s.text) || MYSELF.test(s.text)) { out.push({ ...base, section: 'you', text: capital(base.text.replace(/^(I think|I feel|I felt|Maybe)\s+(that\s+)?/i, '')), theme: themeOf(s.text) }); continue; }
     const w = WORKED.exec(shown(bare).replace(SAYING, ''));
     if (w && w[1].length < 40 && !NO_ACTIVITY.test(w[1])) { const activity = actIn(w[1], ctx) ?? actNamed(w[1], ctx); out.push({ ...base, activity, worked: activity ? !(/n[’']t|not|never/i.test(w[2]) || /\b(badly|poorly|slowly|wrong|nowhere|too (?:long|slow|fast))\b/i.test(w[3])) : null, text: capital(base.text.replace(SAYING, '').replace(/^the /i, '')) }); continue; }
     out.push({ ...base, activity: actIn(s.text, ctx), text: capital(base.text.replace(/^today,?\s+/i, '').replace(/^we\s+(?=worked)/i, '')) });
