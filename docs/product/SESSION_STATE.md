@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P377 takes over from P368 as the only orchestrator (29 Dec 2026, 09:55 UTC)
-**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15069. Next free session number: P383. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
+**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15076. Next free session number: P384. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
 
 **Founder mandate, 29 Dec 2026 (newest; replaces the V6.6 freeze and every earlier task or session list).** Goal: Coach Plus ready for a first pilot with real coaches: everything in V6.6 and the approved documents works correctly, fast and safely. The orchestrator decides tracks, order, sessions and methods, and ranks: wrong child or privacy > lost work > the core promise (a coach speaks, correct notes appear) > speed > parent experience > the rest; ranked again after every merge. Build only what V6.6 and the approved documents describe; new ideas go to a list for the founder. Free tools only, no real children's data, no scheduled tasks, no branch deleted. Every change gets tests and an independent review. **No fixed number of sessions** ("Remove 6 limits ... open up as many needed to move fast", later the same day): as many as have work of their own and share no files. **Reviewed, green work is merged into `pilot/development` by the orchestrator.** `main` needs the founder's /approve, asked at most once a day, or at once for wrong child, privacy or lost work. Reports twice a day. "Run multiple sessions and agents to move fast."
 
@@ -26,11 +26,11 @@
 | P371 Independent reviewer, `session_01GSzEdeLRDU2dxjzSzh1xRH` | `review/p371` | testing/v6/p371 | has #954, #955, #957 |
 | P372 (names) `session_01GSzEdgVEM5naJZZekdMqYY`, P373 (Home, speed) `session_01GSzEdfC1yCQ1ZimwNf4Fpj`, P374 (voice) `session_01GSzEdhSzRk4utZXAGJ9coo` | see their successors | | handed over; over their token line; close when idle and pushed |
 | P375 Independent reviewer 2, `session_01GSzEdePCtnBm7HwD7oFRzX` | `review/p375` | testing/v6/p375 | ready; 595 own cases in HARD-CASES.md, 22 fail on ad7ceaf80 |
-| P376 Claude QA pilot walk, `session_01GSzEdh5Mvet8GpDdCAN1wc` | `qa/pilot-walk` | testing/v6/p376 | walking the live address |
+| P376 Claude QA pilot walk, `session_01GSzEdh5Mvet8GpDdCAN1wc` | `qa/pilot-walk`, 50f06e26e | testing/v6/p376 | handed over (REPORT.md: 15068, 15070 to 15075); a successor walks again after the first merges, loading pages slowly (the live address checks for robots) |
 | P378 Builder: right child (after P372), `session_01GSzEdfdk3BUa2DXL6vBqBm` | `fix/right-child-names`, 1ebfe54aa | src/shared/childNames.ts, src/v6/memory/names.ts, src/v6/names, src/v6/review/sort.ts, _shared/review | opening |
 | P379 Builder: speed (after P373), `session_01GSzEddzrUJnRzSrUCRMuNy` | `perf/first-open`, 67db1dc52, cut from #957 | src/v6/today, rest of src/v6/memory, src/v6/shell, src/start, src/auth, teachFacts.ts, src/onboarding/HomeGateMount.tsx, src/v6/week/start.ts; #957 repairs | opening |
 | P380 Builder: voice (after P374), `session_01GSzEddWXtxzNVh9wuSFSPy` | `fix/voice-notes-quality`, 70b937068 | review-words, review-sort, moment-notes, src/v6/record, review/prepare.ts, testing/v6/ai-measure | opening |
-| P381 Builder: review entry (after P370), `session_01GSzEdfVyxUyLXmAbrrky9X` | `fix/review-entry` | src/v6/students, rest of src/v6/review, src/v6/classes, testing/v6 specs and fixtures | opening |
+| P383 Builder: review entry (after P381 `session_01GSzEdfVyxUyLXmAbrrky9X`, handed over), `session_01GSzEdf6LQLF839McNNmcS5` | `fix/review-entry`, 9587abf69, draft #958 | src/v6/students, src/v6/review but sort.ts and prepare.ts, src/v6/classes, src/v6/week/save.ts, their specs and fixtures | opened 10:12 UTC: today's running class, 15070, 15069 after #957, full check |
 | P382 Builder: nothing saved offline is lost, `session_01GSzEdeKmGQvvsNRUXshgz7` | `fix/outbox-survives-close` | src/v6/outbox | opening |
 
 **Decisions by P368, 29 Dec**
@@ -39,6 +39,10 @@
 - 15059 on Feedback: after #957, P381 adds `waits={ownRow(memory.rows, last.session)?.waits}` in `students/AfterClass.tsx:59`.
 - The set-up question asked twice at each opening may be joined into one by P379; the rule stays the same.
 - `review-sort` stays off: no measurement on heard words yet.
+
+**Decision by P377, 29 Dec:** a class of today is left out at set-up only once its END has passed (`week/save.ts:80`), so a new coach can review the class that is running. No document covers it; reversible; the changed test is judged by the reviewer.
+
+**#957:** P371 says MERGE at 89888f5fe (`testing/v6/p371/REVIEW-957.md`).
 
 **Voice:** the founder approved it, but the switch is NOT on: the Supabase window got no answer (09:33 UTC). Open `create_edge_function_secret` (project zcgcnycnanqkbdlwojln, `REVIEW_WORDS_AI`) again when the founder says "ready"; the founder types `on`. P374's dry run on a local copy: 111 of 621 words wrong; 45 children named: 19 right, 8 asked, 18 not offered, 2 wrong, both marked. Gujarati and mixed speech are weak; a noisy room gave an invented sentence.
 
