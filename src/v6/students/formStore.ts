@@ -1,5 +1,5 @@
 // The feedback being written, kept while the coach goes to the preview and back, and on this phone so a reload does not lose it (QA-DEF-13304).
-// It holds words about a child: for one coach in one academy, removed when it is sent, when either changes and at every sign-out (SO-01). Of Voice the words are kept, never the sound; a voice note of the server (before V6.6) stays there.
+// It holds words about a child: for one coach, each academy apart; removed when it is sent, when another coach signs in and at every sign-out (SO-01). Of Voice the words are kept, never the sound; a voice note of the server (before V6.6) stays there.
 // Nothing is sent from here: a message leaves only by the coach's own Approve and send.
 import type { StorageDriver } from '../../auth/storage';
 import type { PendingDraft } from '../../voice/service';
@@ -9,7 +9,8 @@ import { isHere, type SpokenDraft } from './onPhone';
 
 export const FORMS_KEY = 'parentplus.feedback-forms.v1';
 export type Written = { form: Form; /** What the empty fields showed when Preview was pressed: the message is made of exactly that. */ offered?: Suggested; /** The child the form was opened for, so opening it for another starts afresh. */ openedFor: string; /** The message the owner gave back, which these words replace. */ replaces?: string; /** The class date whose review gave the first words, the child they are about, and those words (fromReview.ts).  */ from?: { review: string; child: string; text: string }; /** What was approved last (numberFor in send.ts). */ sendId?: First; voice?: { draft: PendingDraft; transcript: string; /** Item id to child id, where the coach settled an unclear name. */ settled: Record<string, string> } };
-type Kept = { owner: string; academy: string; forms: Record<string, Written> };
+type Forms = Map<string, Written>;
+type Kept = { owner: string; /** By academy. */ places: Record<string, Record<string, Written>> };
 /** Anything a coach would miss: more than who it is for and how it is written. */
 export const worth = ({ form: f }: Written) => !!(f.skills.length || f.conf || f.eff || f.topic !== undefined || f.next !== undefined || f.home !== undefined || f.milestone || f.text);
 /** What was heard, split on this phone: nowhere else is it kept (QA-DEF-15048). */
@@ -22,25 +23,28 @@ export const untouched = (w: Written) => !!w.from?.text && w.form.mode === 'type
 const isWritten = (v: unknown): v is Written => { const f = (v as Written | null)?.form; return !!f && ['mode', 'who', 'conf', 'eff', 'milestone', 'text'].every(k => typeof f[k as 'text'] === 'string') && Array.isArray(f.skills) && Object.values((v as Written).offered ?? {}).every(x => typeof x === 'string'); };
 
 export function createForms(store: StorageDriver) {
-  let owner = '', academy = '', queue: Promise<unknown> = Promise.resolve(); const forms = new Map<string, Written>(), sent = new Set<string>();
+  let owner = '', loaded = false, queue: Promise<unknown> = Promise.resolve(); const places = new Map<string, Forms>(), sent = new Set<string>();
   /** Where the words about one child wait while the class's form is about another. */
   const besides = (batch: string, who: string) => `${batch}|${who}`;
   const next = <T,>(work: () => Promise<T>): Promise<T> => { const run = queue.then(work); queue = run.catch(() => undefined); return run; };
-  /** Another account or academy on this phone never sees them. */
-  const mine = (user: string, place: string) => { if (user !== owner || place !== academy) { forms.clear(); sent.clear(); owner = user; academy = place; } };
+  /** Another account on this phone never sees them; another academy of the same coach has its own place, and the first one's stays (P358). */
+  const mine = (user: string, place: string): Forms => { if (user !== owner) { places.clear(); sent.clear(); owner = user; loaded = false; } let forms = places.get(place); if (!forms) places.set(place, forms = new Map()); return forms; };
+  /** What the phone kept for this coach, once: also before the first write, or that would write over another academy's words. */
+  const load = async () => {
+    if (loaded || !owner) return; const user = owner, raw = await store.getItem(FORMS_KEY); if (user !== owner) return; loaded = true; if (!raw) return;
+    let kept: Partial<Kept> & { academy?: string; forms?: Record<string, Written> } = {}; try { kept = JSON.parse(raw) as Kept; } catch { /* damaged: removed below */ }
+    if (kept?.owner !== user) { await store.removeItem(FORMS_KEY); return; }
+    for (const [place, all] of Object.entries(kept.places ?? (kept.academy ? { [kept.academy]: kept.forms ?? {} } : {}))) { const forms = mine(user, place); for (const [batch, w] of Object.entries(all ?? {})) if (isWritten(w) && !forms.has(batch)) forms.set(batch, isHeard(w.voice) ? w : { ...w, voice: undefined }); }
+  };
   const write = () => void next(async () => {
-    const keep = [...forms].filter(([, w]) => worth(w) || !!w.from || !!heard(w)).map(([batch, w]) => [batch, { ...w, voice: heard(w) }] as const);
-    if (keep.length) await store.setItem(FORMS_KEY, JSON.stringify({ owner, academy, forms: Object.fromEntries(keep) } satisfies Kept)); else await store.removeItem(FORMS_KEY);
+    await load(); const keep = [...places].map(([place, forms]) => [place, Object.fromEntries([...forms].filter(([, w]) => worth(w) || !!w.from || !!heard(w)).map(([batch, w]) => [batch, { ...w, voice: heard(w) }]))] as const).filter(([, forms]) => Object.keys(forms).length);
+    if (keep.length) await store.setItem(FORMS_KEY, JSON.stringify({ owner, places: Object.fromEntries(keep) } satisfies Kept)); else await store.removeItem(FORMS_KEY);
   }).catch(() => undefined); // no room on the phone: it is still in memory
   return {
     /** Once per opening of the screen, before the first form is shown. */
-    restore: (user: string, place: string) => { mine(user, place); return next(async () => {
-      const raw = await store.getItem(FORMS_KEY); if (!raw) return; let kept: Partial<Kept> = {}; try { kept = JSON.parse(raw) as Kept; } catch { /* damaged: removed below */ }
-      if (kept?.owner !== user || kept.academy !== place) { await store.removeItem(FORMS_KEY); return; }
-      if (user === owner && place === academy) for (const [batch, w] of Object.entries(kept.forms ?? {})) if (isWritten(w) && !forms.has(batch)) forms.set(batch, isHeard(w.voice) ? w : { ...w, voice: undefined });
-    }).catch(() => undefined); },
+    restore: (user: string, place: string) => { mine(user, place); return next(load).catch(() => undefined); },
     written(user: string, place: string, batch: string, openFor = '', /** Feedback itself: with an empty form, words that waited come back. Never where a message is approved. */ back = false): Written {
-      mine(user, place); const now = forms.get(batch);
+      const forms = mine(user, place), now = forms.get(batch);
       if (back && !openFor && !(now && (busy(now) || now.from))) { const key = [besides(batch, ''), ...forms.keys()].find(k => k.startsWith(`${batch}|`) && forms.has(k)); if (key) { const w = forms.get(key)!; forms.delete(key); forms.set(batch, w); return w; } }
       if (now && (!openFor || now.openedFor === openFor)) return now;
       if (now && busy(now) && !untouched(now)) forms.set(besides(batch, now.form.who), { ...now, openedFor: now.form.who });
@@ -48,29 +52,29 @@ export function createForms(store: StorageDriver) {
     },
     /** Another child, or the whole group, is chosen for the message. Words a review gave about one child, changed or not, stay with that child; other words go along, as before V6.6. */
     turnTo(user: string, place: string, batch: string, who: string): Written {
-      mine(user, place); const now = forms.get(batch) ?? { form: emptyForm(who), openedFor: who }, own = now.form.who, key = besides(batch, who); if (own === who) return now;
+      const forms = mine(user, place), now = forms.get(batch) ?? { form: emptyForm(who), openedFor: who }, own = now.form.who, key = besides(batch, who); if (own === who) return now;
       const theirs = !!now.from && now.from.child === own && !!now.form.text, waits = forms.get(key), back = !!waits && (theirs || !!waits.from); let next: Written = { ...now, form: { ...now.form, who } };
       if (theirs || back) { if (busy(now)) forms.set(besides(batch, own), { ...now, openedFor: own }); next = waits ?? { form: { ...emptyForm(who), mode: 'type' }, openedFor: who }; forms.delete(key); }
       forms.set(batch, next); write(); return next;
     },
-    keep(user: string, place: string, batch: string, w: Written) { mine(user, place); forms.set(batch, w); write(); },
+    keep(user: string, place: string, batch: string, w: Written) { mine(user, place).set(batch, w); write(); },
     /** What was heard after the coach left the screen: put with their writing, unless they have signed out or somebody else is here. */
-    late(user: string, place: string, batch: string, voice: NonNullable<Written['voice']>) { if (user !== owner || place !== academy) return; const now = forms.get(batch) ?? { form: emptyForm(''), openedFor: '' }; forms.set(batch, { ...now, voice, form: { ...now.form, mode: 'voice' } }); write(); },
+    late(user: string, place: string, batch: string, voice: NonNullable<Written['voice']>) { if (user !== owner) return; const forms = mine(user, place), now = forms.get(batch) ?? { form: emptyForm(''), openedFor: '' }; forms.set(batch, { ...now, voice, form: { ...now.form, mode: 'voice' } }); write(); },
     /** What was heard and has not been sent: for Home, the bell and Review, with the names the coach settled. */
     async waiting(user: string, place: string): Promise<SpokenDraft[]> {
-      await this.restore(user, place); if (user !== owner || place !== academy) return [];
-      return [...forms.values()].flatMap(w => { const v = heard(w); return v && isHere(v.draft) ? [{ ...v.draft, items: v.draft.items.map(i => (v.settled[i.id] ? { ...i, studentId: v.settled[i.id], nameUnclear: false } : i)) }] : []; });
+      if (owner && user !== owner) return []; await this.restore(user, place); if (user !== owner) return []; // a late answer never touches what another coach has here
+      return [...mine(user, place).values()].flatMap(w => { const v = heard(w); return v && isHere(v.draft) ? [{ ...v.draft, items: v.draft.items.map(i => (v.settled[i.id] ? { ...i, studentId: v.settled[i.id], nameUnclear: false } : i)) }] : []; });
     },
     /** These heard words were sent or thrown away: they wait nowhere, and what was typed beside them stays. */
     gone(user: string, place: string, draft: string) {
-      mine(user, place); for (const [key, w] of forms) if (w.voice?.draft.draftId === draft) { const { voice: _, ...rest } = w; if (worth(rest) || rest.from) forms.set(key, rest); else forms.delete(key); }
+      const forms = mine(user, place); for (const [key, w] of forms) if (w.voice?.draft.draftId === draft) { const { voice: _, ...rest } = w; if (worth(rest) || rest.from) forms.set(key, rest); else forms.delete(key); }
       write();
     },
-    forget(user: string, place: string, batch: string) { mine(user, place); const from = forms.get(batch)?.from; if (from) sent.add(`${from.review} ${from.child}`); forms.delete(batch); write(); },
+    forget(user: string, place: string, batch: string) { const forms = mine(user, place), from = forms.get(batch)?.from; if (from) sent.add(`${from.review} ${from.child}`); forms.delete(batch); write(); },
     /** The words of this review were sent, or given to the owner, already: they are not filled in a second time. */
     used(user: string, place: string, review: string, child: string) { mine(user, place); return sent.has(`${review} ${child}`); },
-    any: () => next(async () => { const raw = await store.getItem(FORMS_KEY); if (!raw) return false; try { return Object.values((JSON.parse(raw) as Partial<Kept>).forms ?? {}).some(w => isWritten(w) && (worth(w) || isHeard(w.voice))); } catch { return true; } }),
-    wipe: () => { forms.clear(); sent.clear(); owner = ''; academy = ''; return next(() => store.removeItem(FORMS_KEY)); },
+    any: () => next(async () => { const raw = await store.getItem(FORMS_KEY); if (!raw) return false; try { return Object.values((JSON.parse(raw) as Partial<Kept>).places ?? {}).flatMap(f => Object.values(f ?? {})).some(w => isWritten(w) && (worth(w) || isHeard(w.voice))); } catch { return true; } }),
+    wipe: () => { places.clear(); sent.clear(); owner = ''; loaded = false; return next(() => store.removeItem(FORMS_KEY)); },
     settled: () => next(async () => undefined),
   };
 }

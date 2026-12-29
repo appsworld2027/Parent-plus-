@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import type { CaptureOut } from '../src/contracts/classReview';
 import { shipped } from '../src/library';
 import { saveRequest, startValues } from '../src/v6/record/check/model';
+import { saveCheck } from '../src/v6/record/check/save';
 import type { Around, CheckValues, Point, Taken } from '../src/v6/record/check/types';
 import { newId } from '../src/v6/students/newId';
 import { academy, admin, art, coach, dev, id, kabir, mira, other, owner, s2, tara, v66World, type World } from './v66-database';
@@ -42,6 +43,10 @@ it('a child who joined after that day is refused with the reason the screen know
   expect(await about(dev, 'Dev Nair', taken('text'))).toBe('22023:child'); expect(await about(tara, 'Tara Bose', taken('photo'))).toBe('22023:child'); expect(await about(tara, 'Tara Bose', taken('text'))).toMatchObject({ state: 'waiting' });
 });
 it('the same request twice is one recording; another one under its id is refused', async () => { const r = request({ words: 'once' }, taken('text')); const a = await w.fn('save_capture', r); expect(await w.fn('save_capture', r)).toEqual(a); expect(await w.rows('select id from public.captures')).toHaveLength(1); expect(await w.fn('save_capture', request({ words: 'other' }, taken('text')))).toBe('P0409:different'); });
+it('one put-aside sound saved in two tabs: one recording, and the sound that was kept stays on this phone', async () => {
+  const phone = new Map<string, Blob>(), save = (words: string) => { const r = request({ words, agreed: true }, taken('audio')); return saveCheck({ capture: { ...r.p_capture, has_sound: true }, lines: r.p_lines, skills: r.p_skills, reflections: r.p_reflections, shown: {} as never }, blob, { keepSound: async (i, b) => { phone.set(i, b); }, removeSound: async i => { phone.delete(i); }, save: async d => { const a = await w.fn('save_capture', { p_capture: d.capture, p_lines: d.lines, p_skills: d.skills, p_reflections: d.reflections }); if (typeof a === 'string') throw { hint: a.split(':')[1] }; return { how: 'saved', state: (a as { state: 'waiting' }).state }; } }); };
+  expect(await save('the shapes worked')).toMatchObject({ how: 'saved' }); const again = await save('the shapes worked'); expect(await w.rows('select id from public.captures')).toHaveLength(1); expect(again).toHaveProperty('problem'); expect([...phone.keys()]).toEqual([id(900)]);
+});
 it('Recordings: remove the sound, delete, and nobody else reads them', async () => {
   await w.fn('save_capture', request({ purpose: 'keep', agreed: true, words: 'mine' }, taken('audio'))); expect(await w.fn('change_capture', { p_capture: id(900), p_title: null, p_words: null, p_has_sound: false, p_expected_revision: null })).toMatchObject({ id: id(900) });
   for (const who of [owner, admin, other]) { await w.as(who); expect((await w.db.query('select * from public.my_captures($1, null, 50)', [academy])).rows, who).toEqual([]); }

@@ -10,6 +10,7 @@ const heard = 'Mira did really well today. Aarav needs to keep going with focus.
 const spoken = (who: Who, more: object = {}) => ({ data: people(who, { 'fn review-words': [{ text: heard, parts: [{ at: 0, text: heard }], ...more }] }) });
 /** Said by the app before the first tap, not drawn by V6 (V6-R-79). */
 const GOES = 'The recording is sent once to be turned into words, and is not kept there.';
+const withoutIt = (page: Page) => page.getByText(GOES, { exact: true }).evaluate(e => { (e as HTMLElement).style.display = 'none'; });
 /** Nothing of a voice note reaches the server: no sound in the store, no note, no draft (V6-R-77, QA-DEF-15048). */
 const nothingKept = async (page: Page) => expect((await sent(page)).map(x => x[0]).filter(n => /upload|voice/.test(n))).toEqual([]);
 const record = async (page: Page) => { await expect(page.getByText(GOES, { exact: true })).toBeVisible(); await button(page, 'Record feedback').click(); await expect(button(page, 'Stop recording')).toBeVisible(); await page.waitForTimeout(400); expect(await sent(page, 'review-words')).toEqual([]); await button(page, 'Stop recording').click(); };
@@ -26,7 +27,8 @@ for (const who of SUBJECTS) {
   });
   test(`Voice matches V6, ${who.id}`, async ({ page, browser }, info) => {
     await open(page, who); await button(page, '🎙 Voice').click();
-    expect(await same(page, await v6On(browser, who, 'feedback', `S.fb.mode='voice'`), 'feedback', n => info.outputPath(n), [new RegExp(`^${GOES}`)])).toEqual([]);
+    await withoutIt(page); // everything else stands as V6 draws it
+    expect(await same(page, await v6On(browser, who, 'feedback', `S.fb.mode='voice'`), 'feedback', n => info.outputPath(n))).toEqual([]);
   });
 }
 test('during a class started early, Feedback is about that class, and Quick note opens Record', async ({ page }) => {
@@ -49,7 +51,8 @@ test('Quick with choices made matches V6', async ({ page, browser }, info) => {
 });
 test('Voice: an unclear name is asked as V6 asks it, never guessed (V6-ACT-48)', async ({ page, browser }, info) => {
   await open(page, SUBJECTS[0], spoken(SUBJECTS[0])); await button(page, '🎙 Voice').click(); await record(page); await expect(page.getByText('Which Mira?', { exact: true })).toBeVisible();
-  expect(await same(page, await v6On(browser, SUBJECTS[0], 'feedback', `S.f.fbq=1;S.fb.mode='voice';S.fb.amb=true;S.fb.tr=${JSON.stringify(heard)}`), 'feedback', n => info.outputPath(n), [new RegExp(`^${GOES}`)])).toEqual([]);
+  await expect(page.getByText(GOES, { exact: true })).toHaveCount(0);
+  expect(await same(page, await v6On(browser, SUBJECTS[0], 'feedback', `S.f.fbq=1;S.fb.mode='voice';S.fb.amb=true;S.fb.tr=${JSON.stringify(heard)}`), 'feedback', n => info.outputPath(n))).toEqual([]);
   await nothingKept(page); expect(await sent(page, 'review-words')).toHaveLength(1);
   await button(page, 'Mira K').last().click(); await expect(page.getByText('Which Mira?', { exact: true })).toHaveCount(0);
   await button(page, 'Preview message').click(); await expect(page.getByText('Private to Mira K’s parent. Parents must have consented to updates.', { exact: true })).toBeVisible(); await expect(page.getByText('Private to Aarav’s parent.', { exact: false })).toBeVisible();
@@ -57,7 +60,7 @@ test('Voice: an unclear name is asked as V6 asks it, never guessed (V6-ACT-48)',
   await button(page, 'Approve and send').click(); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect((await sent(page, 'save_observation')).map(x => [x[1].recipient_ids, x[1].note_text])).toEqual([[[KID(0)], 'Aarav needs to keep going with focus.'], [[KID(2)], 'Mira did really well today.']]); await nothingKept(page);
 });
 test('Voice: what was heard is still there after a reload, with the name that was settled, and gone once it is sent', async ({ page }) => {
-  await open(page, SUBJECTS[0], spoken(SUBJECTS[0])); await button(page, '🎙 Voice').click(); await record(page); await button(page, 'Mira K').last().click(); await expect(page.getByText('Which Mira?', { exact: true })).toHaveCount(0);
+  await open(page, SUBJECTS[0], spoken(SUBJECTS[0])); await button(page, '🎙 Voice').click(); await record(page); await expect(page.getByText('Which Mira?', { exact: true })).toBeVisible(); await button(page, 'Mira K').last().click(); await expect(page.getByText('Which Mira?', { exact: true })).toHaveCount(0);
   await page.reload(); await tab(page, 'Feedback'); await toParents(page); await expect(page.getByText(`“${heard}”`, { exact: true })).toBeVisible(); await expect(page.getByText('Which Mira?', { exact: true })).toHaveCount(0);
   await button(page, 'Preview message').click(); await button(page, 'Approve and send').click(); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain('Mira did really well');
 });
