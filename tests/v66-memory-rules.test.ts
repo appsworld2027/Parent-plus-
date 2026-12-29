@@ -6,7 +6,7 @@ import { actsOf, childClasses, childNotes, classDays, covered, coveredLine, dots
 
 const RIA = 'ria', DEV = 'dev';
 let n = 0;
-const note = (o: Partial<NoteLineOut> = {}): NoteLineOut => ({ id: `n${++n}`, section: 'student', student: RIA, student_name: 'Ria', activity_key: null, activity_name: null, worked: null, body: 'Tried again', source: 'said', quote: null, at_seconds: null, edited: false, safety: null, capture: null, created_at: `2026-12-01T10:00:${String(n % 60).padStart(2, '0')}Z`, skills: [], ...o });
+const note = (o: Partial<NoteLineOut> = {}): NoteLineOut => ({ id: `n${++n}`, section: 'student', student: RIA, student_name: 'Ria', activity_key: null, activity_name: null, worked: null, body: 'Tried again', source: 'said', quote: null, at_seconds: null, edited: false, safety: null, capture: null, created_at: `2026-12-01T10:${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}Z`, skills: [], ...o });
 const skill = (value: SkillValue, name = 'Balance', o: Partial<NoteLineOut> = {}) => note({ skills: [{ pack: 'gymnastics', skill: name, value }], body: `${name} ${value}`, ...o });
 const you = (theme: string | null, body = 'I talked too long'): ReflectionOut => ({ id: `y${++n}`, body, theme, source: 'said', quote: null, at_seconds: null, capture: null, created_at: '2026-12-01T10:00:00Z' });
 const row = (day: number, o: Partial<ClassMemoryRow> = {}): ClassMemoryRow => ({ session_id: `s${day}`, batch_id: 'b1', class_name: 'Saplings', starts_at: `2026-12-${String(day).padStart(2, '0')}T10:30:00Z`, ends_at: `2026-12-${String(day).padStart(2, '0')}T11:30:00Z`, cancelled: false, coach_id: 'c1', coach_name: 'Asha', mine: true, review: null, notes: [], reflections: [], done: [], ...o });
@@ -100,6 +100,32 @@ describe('my teaching', () => {
   it('who the notes mention: a count of the last five classes, in the order of the list', () => {
     const d = classDays([1, 2, 3, 4, 5, 6].map(i => row(i, { notes: i % 2 ? [note(), note()] : [note({ student: DEV })] })));
     expect(mentions(d, [{ id: RIA, name: 'Ria' }, { id: DEV, name: 'Dev' }, { id: 'zoya', name: 'Zoya' }])).toEqual({ classes: 5, children: [{ id: DEV, name: 'Dev', count: 3 }, { id: RIA, name: 'Ria', count: 2 }, { id: 'zoya', name: 'Zoya', count: 0 }] });
+  });
+  // QA-DEF-15060: a quick note for the class names a child in its words only.
+  const all = [{ id: RIA, name: 'Ria Rao' }, { id: DEV, name: 'Dev Shah' }], about = (body: string, o = {}) => note({ section: 'class', student: null, student_name: null, body, ...o }), count = (rows: ClassMemoryRow[], list = all, known = all) => Object.fromEntries(mentions(classDays(rows), list, known).children.map(c => [c.id, c.count]));
+  it('a child named in the words of a class note is mentioned, once a class however often', () => {
+    expect(count([row(1, { notes: [about('Dev Shah mixed two colours')] })])).toEqual({ ria: 0, dev: 1 });
+    expect(count([row(1, { notes: [about('Dev and Ria built a tower'), about('Dev helped to clean up'), note({ student: DEV })] }), row(2, { notes: [about('Good energy')] })])).toEqual({ ria: 1, dev: 1 });
+  });
+  it('another coach\'s words, and a child who is not on the list, are not counted', () => {
+    expect(count([row(1, { notes: [note()] }), row(1, { mine: false, coach_id: 'c2', notes: [about('Dev mixed two colours')] })])).toEqual({ ria: 1, dev: 0 });
+    expect(count([row(1, { notes: [about('Dev mixed two colours')] })], [all[0]])).toEqual({ ria: 0 });
+  });
+  it('one first name, two children: nobody is guessed; the full name says who; one from another class does not hide the one of this class', () => {
+    const w = { id: 'w', name: 'Mira Wren' }, p = { id: 'p', name: 'Mira Plover' }, two = [w, p];
+    expect(count([row(1, { notes: [about('Mira mixed two colours')] })], two, two)).toEqual({ w: 0, p: 0 });
+    expect(count([row(1, { notes: [about('Mira Plover mixed two colours')] })], two, two)).toEqual({ w: 0, p: 1 });
+    expect(count([row(1, { notes: [about('Mira Plover mixed two colours')] })], [w], two)).toEqual({ w: 0 });
+    expect(count([row(1, { notes: [about('Mira mixed two colours')] })], [w], two)).toEqual({ w: 1 });
+  });
+  it('an idea for the next class, and a reflection, mention nobody, as in V6', () => {
+    expect(count([row(1, { notes: [note({ section: 'next', student: null, body: 'Give Dev more time on colour', source: 'ai_idea' }), about('Good energy')], reflections: [you(null, 'I rushed Dev')] })])).toEqual({ ria: 0, dev: 0 });
+  });
+  it('one line ends where the next begins: names never join over two lines, and each counts for its own class', () => {
+    const w = { id: 'w', name: 'Mira Wren' }, p = { id: 'p', name: 'Mira Plover' }, two = [w, p, ...all];
+    expect(count([row(1, { notes: [about('Good work by Mira'), about('Wren feathers were drawn')] })], two, two)).toMatchObject({ p: 0 });
+    expect(count([row(1, { notes: [about('Good work by Dev'), about('Ria sang')] }), row(2, { notes: [about('Dev sang')] }), row(3, { notes: [about('Good energy')] })], two, two)).toMatchObject({ dev: 2, ria: 1 });
+    expect(count([row(1, { notes: [note({ student: 'w', body: 'Mira tried again' })] })], [p], two)).toEqual({ p: 0 });
   });
 });
 

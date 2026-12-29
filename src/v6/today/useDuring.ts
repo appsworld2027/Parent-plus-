@@ -1,9 +1,9 @@
 // What Home shows of the memory: the ticks of the running class and what was said last time, and whether the class that just ended is reviewed (V6.6-CHG-43, 44). Read only while there is such a class.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ClassMemoryRow } from '../../contracts/classReview';
 import { useLook } from '../../ui/v6/look';
 import type { ClassActivity } from '../classes/activities';
 import { lastTime, memoryChanged, useMemory } from '../memory';
+import type { MemoryRow } from '../memory/rules';
 import { keepTick, onLostTick, queuedTicks, savedTicks, useKept } from '../outbox';
 import { tickedNow } from '../outbox/ticks';
 import { seen, useReturned } from '../shell/seen';
@@ -11,7 +11,7 @@ import type { TodayView } from './model';
 
 /** Home does not wait longer than this for the memory: it is shown without it, and it comes by itself. */
 const WAIT_MS = 2500;
-export type During = { ready: boolean; /** null: not known, also on a server without the tables of V6.6. */ rows: ClassMemoryRow[] | null; done: ReadonlySet<string>; lastTime: (a: ClassActivity) => string | null; onDone: (a: ClassActivity, done: boolean) => void };
+export type During = { ready: boolean; /** null: not known, also on a server without the tables of V6.6. */ rows: MemoryRow[] | null; done: ReadonlySet<string>; lastTime: (a: ClassActivity) => string | null; onDone: (a: ClassActivity, done: boolean) => void };
 /** The ticks as Home last showed them, for the next time it opens. Signing out empties it. */
 let last: { of: string; ticks: Ticks } | null = null;
 seen.onForget(() => { last = null; });

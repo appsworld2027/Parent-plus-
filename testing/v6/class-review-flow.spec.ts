@@ -96,6 +96,11 @@ test('no connection: the words are sorted on the phone, kept, said so, and sent 
   await openReview(page, SUBJECTS[0], OFF); await context.setOffline(true); await prepareWords(page, WORDS); await save(page).click(); await notYet(page); expect(only(...ASKED)).toEqual([]); expect(await waiting(page)).toContain(AARAV); expect(await kept(page)).toEqual([]);
   await context.setOffline(false); await expect.poll(async () => (await saves(page)).length).toBe(1); await expect.poll(() => waiting(page)).toBe(''); await saved(page); await says(page, /^Done, Coach/); await expect(button(page, 'Write to a parent')).toBeVisible(); await expect(sheet(page).getByText('Not saved yet')).toHaveCount(0); await page.evaluate(() => { window.dispatchEvent(new Event('online')); }); await page.waitForTimeout(6500); expect(await saves(page)).toHaveLength(1); expect(bodies((await saves(page))[0])).toEqual([AARAV, WALK, DIYA]);
 });
+test('no connection: Home does not call the waiting review saved, and does once it is sent (QA-DEF-15059)', async ({ page, context }) => {
+  await openReview(page, SUBJECTS[0], OFF); await context.setOffline(true); await prepareWords(page, WORDS); await save(page).click(); await notYet(page); await button(page, 'Done').click(); await expect(page.getByTestId('v6-review-sheet')).toHaveCount(0);
+  const home = page.getByTestId('v6-today'); await expect(home.getByText('⏳ Not saved yet', { exact: true })).toBeVisible(); await expect(home.getByText('3 notes', { exact: true })).toBeVisible(); await expect(home.getByText(/notes? saved|Class reviewed/i)).toHaveCount(0);
+  await context.setOffline(false); await expect.poll(async () => (await saves(page)).length).toBe(1); await expect(home.getByText('⏳ Not saved yet', { exact: true })).toHaveCount(0);
+});
 test('saved without a connection and refused later: the page never says Saved, it says why (15047)', async ({ page, context }) => {
   await openReview(page, SUBJECTS[0], OFF); await context.setOffline(true); await prepareWords(page, WORDS); await save(page).click(); await notYet(page); await set(page, '__refuse', ['22023', 'child']); await context.setOffline(false);
   await says(page, /A child in it was not in this class/); await says(page, 'Not saved yet'); await expect(sheet(page).getByText(/^(Saved|✓)$|^As soon as/)).toHaveCount(0);
