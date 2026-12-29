@@ -46,12 +46,15 @@ afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(
 const openReset = async () => { await mount(); await click('I already have an account'); await click('Forgot password?'); };
 const sendReset = async () => { await openReset(); await type('Email address', 'coach@example.test'); await click('Send recovery email'); };
 
+/** The screen the support mail names. */
+const mailScreen = () => /Screen: ([^\n\r]*)/.exec(decodeURIComponent(host.querySelector('[data-testid=support-link]')!.getAttribute('href')!))![1];
+
 describe('Reset password', () => {
   it('has the V6 look and every word it had before', async () => {
     await openReset(); expect(at('v6-recover')).not.toBeNull(); noOldLook();
     const { title, line } = greeting('recover', 'first', false);
     expect(heading()).toBe(title); expect(host.textContent).toContain(line); expect(host.textContent).toContain(AUTH_COPY.SUPPORT);
-    expect(btn('Back to sign in')).toBeDefined(); expect(host.querySelector('[data-testid=support-link]')!.textContent).toBe('Contact support'); expect(btn('Enter the code from the email')).toBeUndefined();
+    expect(btn('Back to sign in')).toBeDefined(); expect(host.querySelector('[data-testid=support-link]')!.textContent).toBe('Contact support'); expect(mailScreen()).toBe('Reset password'); expect(btn('Enter the code from the email')).toBeUndefined();
   });
   it('explains a bad address under the field and sends nothing', async () => {
     await openReset(); await type('Email address', 'coach'); await click('Send recovery email');
@@ -81,7 +84,7 @@ describe('Enter the code', () => {
 describe('New password', () => {
   const open = async () => { state.recovery = true; state.session = { user: { id: 'coach-1', email: 'coach@example.test' } }; await mount(); };
   it('says whose password is changed: the account of the link, as the login service gave it (founder, 25 Dec 2026)', async () => {
-    await open(); expect(host.textContent).toContain('This changes the password of coach@example.test only.');
+    await open(); expect(host.textContent).toContain('This changes the password of coach@example.test only.'); expect(mailScreen()).toBe('New password');
   });
   it('names the account of the link, and keeps what was typed, when somebody else signs in in another tab (QA-DEF-14970)', async () => {
     await open(); await type('New password', 'eight888'); state.session = { user: { id: 'coach-2', email: 'other@example.test' } }; state.busy = true; await mount(); state.busy = false; await mount();
