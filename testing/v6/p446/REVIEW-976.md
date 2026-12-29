@@ -1,6 +1,6 @@
 # PR #976, small faults 15030, 15023, 15083 (contains #975)
 
-**DRAFT, NO VERDICT YET: the wider browser run and the browser parts on GitHub have not ended.** Head 9fb460b7f6ac3f1fea89ebe707c690f1ac3b806f. Reviewer P446, 29 Dec 2026, wrote none of it. Whole diff judged against `pilot/development` 1f0d8b5ca; joins it without conflict. Fictional data, robot only.
+**Verdict: MERGE on f125c6482619e3a54b92a668e28680c9b734ad0a.** The probes ran on 9fb460b7f; the one commit since then adds one line to `page.spec.ts`, no app code. Reviewer P446, 29 Dec 2026, wrote none of it. Whole diff judged against `pilot/development` 1f0d8b5ca; joins it without conflict. Fictional data, robot only.
 
 **The new tests are real.** Run against the old `src` they fail, with the repair they pass: `record-bar.spec.ts` "large words from the start" (390 and 320), `lost-answers.spec.ts` 15083, and 15 cases in `v6-week-sentences.test.ts`. No old test was changed or removed.
 
@@ -20,7 +20,10 @@
 - **L5. Older, not made here:** just before the bar folds Record is 8 to 14 points off (text 1.2 times at 320, 1.4 at 360, 1.6 at 390, 1.8 at 430); from 2.4 times at 320 the bar is a little wider than the screen. The old app does the same. TRACE says V6-R-75 is Done: true for normal and 200 percent text.
 
 **Tests on this head (robot)**
-Running, not reported yet.
+- PASS: typecheck; 644 unit tests of the week; 330 component tests of the bar, the message and Record; `lost-answers` and `record-bar`.
+- Wider browser run: 353 of 354 passed. The one, `page.spec.ts` "live, drawing", met the usual "Added to your page" note, which came just after the test had looked for it. Alone 5 of 5 on the new and on the old app. f125c6482 makes the test wait for the note first, which is stricter, not weaker: 42 of 42 with four at a time.
+- A run of 256 (`access.big-text`, `page*`) was stopped by my own time limit after 194, no failure seen; the wider run covers the page files from there on.
+- GitHub on 9fb460b7f: every check that ran is green, both `touched-screens` too; the full round was skipped (draft). On f125c6482 the checks were still queued: they and the full round must be green before the merge.
 
 **NOT RUN:** the whole browser suite here, a phone's own text setting (large text was made by style in the browser), Safari, Android build, a real screen reader. **Phone-tested: NOT RUN. Coach-tested: NOT RUN.**
 
