@@ -8,7 +8,7 @@ import { useStill } from '../../ui/v6/still';
 import { useShell } from '../shell/context';
 import { justMoved } from '../shell/moved';
 import { messageWent, seen, useReturned } from '../shell/seen';
-import { keep } from './forms';
+import { feedbackForms } from './forms';
 import { emptyForm } from './model';
 import { NameUnanswered } from '../../voice/service';
 import { NameQuestion, useNameAnswers, useRefusal } from '../names/NameQuestion';
@@ -43,7 +43,7 @@ export function SavedNotes({ spelt, academy, userId, owner, everyone, pausedIn, 
   const unchecked = (under: boolean) => owner && <NotChecked spelt={spelt} under={under} items={[{ text: note.text, child: child?.id }]} everyone={everyone} />;
   const back = () => run(async () => { await giveBack(note.id); shell.toast(t('review.given-back')); shell.tab('today'); }, t('student.not-saved'));
   const rewrite = () => run(async () => {
-    keep(userId, academy, note.batch, { form: { ...emptyForm(child?.id ?? ''), mode: 'type', text: note.text }, openedFor: '', replaces: note.id }); shell.replace('feedback', { batch: note.batch });
+    feedbackForms.again(userId, academy, note.batch, { form: { ...emptyForm(child?.id ?? ''), mode: 'type', text: note.text }, openedFor: '', replaces: note.id }); shell.replace('feedback', { batch: note.batch });
   }, t('student.not-saved'));
   const leave = () => run(async () => { await giveBackSeen(note.id); shell.tab('today'); }, t('student.not-saved'));
   return <>

@@ -31,10 +31,25 @@ const apart = (draft: string) => `heard ${draft}`;
 /** Something else takes its place, or its form is done with: what was heard there waits on, whole, with the names the coach settled. It goes only when it is sent, removed, or at a sign-out (P358). */
 const setAside = (forms: Forms, was: Written | undefined, voice?: Written['voice']) => { const v = was && heard(was); if (v && v.draft.draftId !== voice?.draft.draftId) forms.set(apart(v.draft.draftId), { form: emptyForm(''), openedFor: '', voice: v }); };
 
+const choices = new WeakMap<object, Map<string, string>>();
+/** Whom the coach chose in one opening of the screen, for each class. The shell makes a new `params` for every opening and gives the same one back on the way back (nav.ts): so a new opening is about the child it names, and Edit or Back finds the child chosen there (QA-DEF-15062). */
+export const choose = (params: object, batch: string, who: string) => { const all = choices.get(params) ?? new Map<string, string>(); choices.set(params, all); all.set(batch, who); };
+/** '' is the whole group; undefined: nobody was chosen in this opening yet. */
+export const chosenIn = (params: object, batch: string): string | undefined => choices.get(params)?.get(batch);
+
 export function createForms(store: StorageDriver, clock: () => number = Date.now) {
   let owner = '', loaded = false, queue: Promise<unknown> = Promise.resolve(); const places = new Map<string, Forms>(), sent = new Set<string>();
-  /** Where the words about one child wait while the class's form is about another. */
+  /** Where the words about one child wait while the class's form is about another; what was put there first comes back first. */
   const besides = (batch: string, who: string) => `${batch}|${who}`;
+  const waitsFor = (forms: Forms, batch: string, who: string) => { const key = besides(batch, who); return [...forms.keys()].find(k => k === key || k.startsWith(`${key}|`)); };
+  /** What the coach began waits under its own child, beside anything that waits there already: never over it (QA-DEF-15062). */
+  const park = (forms: Forms, batch: string, w: Written | undefined) => { if (!w || !busy(w)) return; const place = besides(batch, w.form.who); let key = place; for (let n = 2; forms.has(key); n++) key = `${place}|${n}`; const v = heard(w); if (v) forms.delete(apart(v.draft.draftId)); /* one recording waits in one place */ forms.set(key, { ...w, openedFor: w.form.who }); };
+  /** The class's form is now about this child, or the whole group: with what was begun for them, else afresh. Untouched words of a review need not wait, the review gives them again. */
+  const about = (forms: Forms, batch: string, who: string): Written => {
+    const now = forms.get(batch), same = now?.form.who === who, key = waitsFor(forms, batch, who); if (now && same && (busy(now) || now.from || !key)) return now;
+    if (now && !same && !untouched(now)) park(forms, batch, now);
+    const next = key ? forms.get(key)! : { form: emptyForm(who), openedFor: who }; if (key) forms.delete(key); forms.set(batch, next); return next;
+  };
   const next = <T,>(work: () => Promise<T>): Promise<T> => { const run = queue.then(work); queue = run.catch(() => undefined); return run; };
   /** Another account on this phone never sees them; another academy of the same coach has its own place, and the first one's stays (P358). */
   const mine = (user: string, place: string): Forms => { if (user !== owner) { places.clear(); sent.clear(); owner = user; loaded = false; } let forms = places.get(place); if (!forms) places.set(place, forms = new Map()); return forms; };
@@ -56,18 +71,23 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
   return {
     /** Once per opening of the screen, before the first form is shown. */
     restore: (user: string, place: string) => { mine(user, place); return next(load).catch(() => undefined).then(() => { if (user === owner && aged()) write(); }); },
-    written(user: string, place: string, batch: string, openFor = '', /** Feedback itself: with an empty form, words that waited come back. Never where a message is approved. */ back = false): Written {
-      const forms = mine(user, place), now = forms.get(batch);
-      if (back && !openFor && !(now && (busy(now) || now.from))) { const key = [besides(batch, ''), ...forms.keys()].find(k => k.startsWith(`${batch}|`) && forms.has(k)); if (key) { const w = forms.get(key)!; forms.delete(key); forms.set(batch, w); return w; } }
-      if (now && (!openFor || now.openedFor === openFor)) return now;
-      if (now && busy(now) && !untouched(now)) setAside(forms, forms.get(besides(batch, now.form.who)), now.voice), forms.set(besides(batch, now.form.who), { ...now, openedFor: now.form.who });
-      const key = besides(batch, openFor), waits = openFor ? forms.get(key) : undefined, fresh: Written = waits ?? { form: emptyForm(openFor), openedFor: openFor }; if (waits) forms.delete(key); forms.set(batch, fresh); return fresh;
+    written(user: string, place: string, batch: string, /** The child it is asked for; left out: whatever stands there. */ openFor = '', /** Feedback itself: with an empty form, words that waited come back. Never where a message is approved. */ back = false): Written {
+      const forms = mine(user, place), now = forms.get(batch); if (openFor) return about(forms, batch, openFor);
+      if (back && !(now && (busy(now) || now.from))) { const key = [besides(batch, ''), ...forms.keys()].find(k => k.startsWith(`${batch}|`) && forms.has(k)); if (key) { const w = forms.get(key)!; forms.delete(key); forms.set(batch, w); return w; } }
+      if (now) return now; const fresh: Written = { form: emptyForm(''), openedFor: '' }; forms.set(batch, fresh); return fresh;
     },
-    /** Another child, or the whole group, is chosen for the message. Words a review gave about one child, changed or not, stay with that child; other words go along, as before V6.6. */
+    /** The way back to an opening in which this child, or the whole group (''), was chosen. */
+    openFor: (user: string, place: string, batch: string, who: string): Written => about(mine(user, place), batch, who),
+    /** A message the owner gave back is written again (`replaces`): beside what was begun in that class, never over it. Already being written, it is that one, as the coach left it. */
+    again(user: string, place: string, batch: string, w: Written) {
+      const forms = mine(user, place), key = [...forms.keys()].find(k => (k === batch || k.startsWith(`${batch}|`)) && forms.get(k)!.replaces === w.replaces && worth(forms.get(k)!)); if (key === batch) return;
+      const next = key ? forms.get(key)! : w, was = forms.get(batch); if (key) forms.delete(key); if (was && !untouched(was)) park(forms, batch, was); forms.set(batch, next); write();
+    },
+    /** Another child, or the whole group, is chosen for the message. Words a review gave about one child, changed or not, stay with that child, and so do any words when others wait for the one chosen now: those come back. Else words go along, as before V6.6. */
     turnTo(user: string, place: string, batch: string, who: string): Written {
-      const forms = mine(user, place), now = forms.get(batch) ?? { form: emptyForm(who), openedFor: who }, own = now.form.who, key = besides(batch, who); if (own === who) return now;
-      const theirs = !!now.from && now.from.child === own && !!now.form.text, waits = forms.get(key), back = !!waits && (theirs || !!waits.from); let next: Written = { ...now, form: { ...now.form, who } };
-      if (theirs || back) { if (busy(now)) setAside(forms, forms.get(besides(batch, own)), now.voice), forms.set(besides(batch, own), { ...now, openedFor: own }); next = waits ?? { form: { ...emptyForm(who), mode: 'type' }, openedFor: who }; forms.delete(key); }
+      const forms = mine(user, place), now = forms.get(batch) ?? { form: emptyForm(who), openedFor: who }, own = now.form.who; if (own === who) return now;
+      const theirs = !!now.from && now.from.child === own && !!now.form.text, key = waitsFor(forms, batch, who); let next: Written = { ...now, form: { ...now.form, who } };
+      if (theirs || key) { park(forms, batch, now); next = key ? forms.get(key)! : { form: { ...emptyForm(who), mode: 'type' }, openedFor: who }; if (key) forms.delete(key); }
       forms.set(batch, next); write(); return next;
     },
     keep(user: string, place: string, batch: string, w: Written) { const forms = mine(user, place); setAside(forms, forms.get(batch), w.voice); forms.set(batch, w); write(); },
@@ -87,7 +107,12 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
     sent(user: string, place: string, draft: string) {
       const forms = mine(user, place), v = [...forms.values()].map(heard).find(x => x?.draft.draftId === draft), harm = v && only(v, isHarm); this.gone(user, place, draft); if (harm) { forms.set(apart(draft), { form: emptyForm(''), openedFor: '', voice: harm }); write(); }
     },
-    forget(user: string, place: string, batch: string) { const forms = mine(user, place), from = forms.get(batch)?.from; if (from) sent.add(`${from.review} ${from.child}`); setAside(forms, forms.get(batch)); forms.delete(batch); write(); },
+    /** The class's form is done with. `went`: the message that was sent, which may be answered long after the coach went on: only that very form goes, wherever it waits, never what was changed in it since nor another child's words. */
+    forget(user: string, place: string, batch: string, went?: Written) {
+      const forms = mine(user, place), from = (went ?? forms.get(batch))?.from; if (from) sent.add(`${from.review} ${from.child}`);
+      const same = (w: Written) => w.sendId?.id === went?.sendId?.id && JSON.stringify(w.form) === JSON.stringify(went?.form), key = went ? [...forms.keys()].find(k => (k === batch || k.startsWith(`${batch}|`)) && same(forms.get(k)!)) : batch;
+      if (key) { setAside(forms, forms.get(key)); forms.delete(key); } write();
+    },
     /** The words of this review were sent, or given to the owner, already: they are not filled in a second time. */
     used(user: string, place: string, review: string, child: string) { mine(user, place); return sent.has(`${review} ${child}`); },
     any: () => next(async () => { const raw = await store.getItem(FORMS_KEY); if (!raw) return false; try { return Object.values((JSON.parse(raw) as Partial<Kept>).places ?? {}).flatMap(f => Object.values(f ?? {})).some(w => isWritten(w) && (worth(w) || isHeard(w.voice))); } catch { return true; } }),
