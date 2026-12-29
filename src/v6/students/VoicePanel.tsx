@@ -9,6 +9,8 @@ import { MAX_VOICE_SECONDS, isSafetyFlag, type PendingDraft } from '../../voice/
 import { REVIEW_FUNCTIONS } from '../../contracts/reviewAi';
 import { resting, wakeServices } from '../review/quiet';
 import { reviewServices } from '../review/services';
+import type { WordsPart } from '../../contracts/reviewAi';
+import { isHere, type SpokenDraft } from './onPhone';
 import type { Services } from '../review/prepare';
 import { useShell } from '../shell/context';
 import { useTight } from '../../ui/v6/dock';
@@ -32,9 +34,9 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
   async function read(said: Blob) {
     sound.current = said; setWaits(false); setBusy(true);
     try {
-      const text = await heardWords(academy, said, services); sound.current = null;
+      const parts: WordsPart[] = [], text = await heardWords(academy, said, services, p => parts.push(...p)); sound.current = null;
       if (!text) { if (live.current) toast(t('feedback.say-something-first')); return; }
-      const next = { draft: spokenDraft({ academy, batch, kids, text }, newId), transcript: text, settled: {} }; if (live.current) onVoice(next); else onLate(next);
+      const next = { draft: spokenDraft({ academy, batch, kids, text, parts }, newId), transcript: text, settled: {} }; if (live.current) onVoice(next); else onLate(next);
     } catch { if (live.current) toast(t('feedback.voice-unavailable')); } finally { if (live.current) { setBusy(false); setWaits(!!sound.current); } }
   }
   async function stop() {
@@ -66,6 +68,7 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
     {/* Stop sends the sound, so it is said before the first tap (V6-R-79); V6 does not draw it. Gone when words stand there, so that "Which Mira?" keeps its place. */}
     {(!voice || waits) && <Quiet size={11} center style={{ marginTop: 6 }}>{t('feedback.sound-goes')}</Quiet>}
     {voice && <Card><T>{`“${voice.transcript}”`}</T></Card>}
+    {!!voice && isHere(voice.draft) && !!(voice.draft as SpokenDraft).unsure?.length && <Quiet center style={{ marginTop: 6 }}>{t('rev.heard-unsure', { words: (voice.draft as SpokenDraft).unsure!.slice(0, 6).join(', ') })}</Quiet>}
     {voice && ask && <View style={{ marginTop: tight ? 0 : 3 }}><WhoIsIt text={ask.text} kids={kids} shown={shown} onPick={id => onVoice({ ...voice, settled: { ...voice.settled, [ask.id]: id } })} /></View>}
   </Card>;
 }

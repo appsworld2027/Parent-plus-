@@ -249,6 +249,7 @@
  "rev.not-them": "Not {name}",
  "rev.marked-away": "{name} is marked away in the register.",
  "rev.no-mastered": "Kept as what you saw in this class. One class doesn’t record a skill as mastered.",
+ "rev.part-empty": "We heard no words in part of your recording. Please check that nothing is missing.",
  "rev.heard-unsure": "Heard unclearly: {words}. Please check this line.",
  "rev.heard-badly": "Most of this was not heard clearly. Tick it only if it is right.",
  "rev.stays-with-you": "This line stays with you. It is never offered for a parent.",

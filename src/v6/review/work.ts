@@ -21,7 +21,7 @@ import { newId } from '../students/newId';
 import { countKept, newDraft, onDeleted, onNewer, onSaved, plainLine, questions, rootOf, secondsOf, standing, toSave, waitingLines, withHanded, withMoments, withRefused, worthKeeping, type ReviewClass, type ReviewDraft } from './draft';
 import { drafts } from './drafts';
 import { keepSoundRows } from './keepSounds';
-import { prepare, sorted, type Problem } from './prepare';
+import { heardIn, prepare, sorted, type Problem } from './prepare';
 import { reviewServices } from './services';
 import { safetyOfText } from './sort';
 import { useReview } from './useReview';
@@ -136,9 +136,9 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
     if (sending()) return; const mine = busy.current = ++turn.current, stopped = () => !live.current || mine !== turn.current, way = from.mode === 'write' ? 'wrote' as const : 'said' as const; setD(from); setSteps(0); setPage('read');
     const r = await prepare({ onStep: n => { if (!stopped()) setSteps(n); }, academy, way, typed: from.words, facts, coach: coach.name, stopped, heard: heard.current, sounds: way === 'said' ? from.sounds.filter(s => !s.done).flatMap(s => { const sound = sounds.current.get(s.id); return sound ? [{ ...s, sound }] : []; }) : [] }, reviewServices);
     if (stopped()) return; busy.current = 0; if ('problem' in r) return fail(r.problem);
-    parts.current = r.parts; go({ ...from, words: r.words, lines: [...r.lines, ...others(from)], offered: r.offered, ideas: {}, step: 'review' });
+    parts.current = r.parts; go({ ...from, words: r.words, lines: [...r.lines, ...others(from)], offered: r.offered, ideas: {}, step: 'review' }); if (r.missed) setMessage(t('rev.part-empty'));
   }
-  const again = async (words: string) => { if (!d || sending()) return; const mine = busy.current = ++turn.current, from = { ...d, box: words }; setD(from); setSteps(2); setPage('read'); /* the cross brings the coach back to these words */ const r = await sorted({ academy, way: from.mode === 'write' ? 'wrote' : 'said', facts, coach: coach.name, stopped: () => !live.current || mine !== turn.current }, words, parts.current, reviewServices); if (!live.current || mine !== turn.current) return; busy.current = 0; go({ ...from, words, box: null, lines: [...r.lines, ...others(from)], offered: r.offered, ideas: {} }); };
+  const again = async (words: string) => { if (!d || sending()) return; const mine = busy.current = ++turn.current, from = { ...d, box: words }; setD(from); setSteps(2); setPage('read'); /* the cross brings the coach back to these words */ const r = await sorted({ academy, way: from.mode === 'write' ? 'wrote' : 'said', facts, coach: coach.name, stopped: () => !live.current || mine !== turn.current }, words, parts.current.length ? parts.current : heardIn(d.lines) /* a kept draft has the marks on its lines */, reviewServices); if (!live.current || mine !== turn.current) return; busy.current = 0; go({ ...from, words, box: null, lines: [...r.lines, ...others(from)], offered: r.offered, ideas: {} }); };
   const write = () => { if (d) go({ ...d, mode: 'write', step: 'write' }); }, taps = () => { if (d) go({ ...d, mode: 'taps', step: 'review' }); };
   /** "Save my words as they are": lines for the class, unsorted. */
   const plain = () => { if (!d) return; const text = d.words.trim(), bits = text.match(/[\s\S]{1,480}(?:\s|$)|[\s\S]{1,480}/g) ?? [text]; go({ ...d, words: '', step: 'review', lines: [...bits.map(b => plainLine({ section: 'class', text: b.trim(), source: 'added', safety: safetyOfText(b) })), ...others(d)] }); };
