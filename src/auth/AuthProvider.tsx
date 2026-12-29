@@ -256,6 +256,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         const own = (id: string) => retryAfterShortFirstTry(signal => { const query = supabase!.from('academies').select('id,name,timezone,currency').eq('owner_id', id); return (signal ? query.abortSignal(signal) : query).maybeSingle(); });
         const early = module === 'parent' ? null : own(session.user.id); early?.catch(() => undefined);
         const user = await supabase.auth.getUser();
+        // The server refuses this very sign-in (ended, or the account is gone): asked once more, then the sign-in page. Closing the page no longer ends it, so "Let's reconnect" would stand there for ever.
+        if (user.error?.status === 401 || user.error?.status === 403) reportSessionRejected();
         if (user.error || !user.data.user) throw new Error('Session validation failed');
         if (!user.data.user.email_confirmed_at) {
           if (active) setError(shipped('auth.verify-email'));

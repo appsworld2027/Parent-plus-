@@ -1,5 +1,9 @@
 test_id,feature_hierarchy,test_type,preconditions,steps,input,expected_result,actual_result,evidence,status,issue_id,environment,commit_sha,date
 fb16-s5-session-X-001,Master QA>Account>Session,Acceptance,"[P1] [Basis: S5-A4-02] Development web build, signed in (not the automated test build)","Reload the page, then open the app in a new tab",—,"still signed in, no sign-in screen",,,NOT RUN,,,,
-fb16-s5-session-X-002,Master QA>Account>Session,Boundary,"[P0] [Basis: S5-A4-02] Production build, signed in",Open the app in a new tab,—,new tab asks to sign in (per-tab session kept),,,NOT RUN,,,,
+fb16-s5-session-X-002,Master QA>Account>Session,Boundary,"[P0] [Basis: S5-A4-05] Production build, signed in","Close the page, then open the app again",—,"still signed in, no sign-in screen (founder, 29 Dec 2026)",,,NOT RUN,,,,
 fb16-s5-session-X-003,Master QA>Account>Session,Acceptance,"[P1] [Basis: S5-A4-03] Signed in, Settings and account open",Tap Sign out,—,"signed out on this device, sign-in screen shows",,,NOT RUN,,,,
 fb16-s5-session-X-004,Master QA>Account>Session,Failure,[P1] [Basis: S5-A4-03] Unsent attendance draft on device,Tap Sign out,—,warning about unsent drafts before signing out,,,NOT RUN,,,,
+fb16-s5-session-X-005,Master QA>Account>Session,Privacy,[P0] [Basis: S5-A4-11] Coach A signed in with a review waiting; the server ended the sign-in,"Open the app, press Back, then sign in as coach B",—,"sign-in page, nothing of A anywhere; nothing of A is sent for B",,,NOT RUN,,,,
+fb16-s5-session-X-006,Master QA>Account>Session,Recovery,"[P0] [Basis: S5-A4-12] A review saved without a connection, page closed",Open the app again with a connection,—,the review is sent once,,,NOT RUN,,,,
+fb16-s5-session-X-007,Master QA>Account>Session,Boundary,"[P1] [Basis: S5-A4-06] Signed in, app not opened for 31 days",Open the app,—,the sign-in is asked for,,,NOT RUN,,,,
+fb16-s5-session-X-008,Master QA>Account>Session,Security,"[P0] [Basis: S5-A4-08] Reset link opened, no new password saved, page closed",Open the app again,—,"the new-password page, never the workspace",,,NOT RUN,,,,
