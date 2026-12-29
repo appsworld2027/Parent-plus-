@@ -14,6 +14,15 @@ function parseManifest(raw: string | null): Manifest | null {
   return value;
 }
 
+/** When a value was last written, read at once: the name of its pieces begins with that time. Null: nothing whole is there. */
+export function signInWritten(area: Pick<Storage, 'getItem'>, key: string): number | null {
+  try {
+    const m = parseManifest(area.getItem(key)); if (!m) return null;
+    const at = parseInt(m.generation.split('-')[0]!, 36);
+    return Number.isFinite(at) && Array.from({ length: m.count }, (_, i) => area.getItem(`${key}.${m.generation}.${i}`)).every(x => x !== null) ? at : null;
+  } catch { return null; }
+}
+
 // Used for auth sessions and separately named private-metadata keys. The driver
 // supplies platform protection; this adapter only coordinates chunks and commits.
 // SecureStore values have platform-dependent size limits. Commit a manifest only
@@ -69,8 +78,8 @@ export function createSessionStorage(driver: StorageDriver) {
 
 // Email apps commonly open a new tab. Share only each addressed PKCE proof,
 // with an expiry, so that tab can redeem its one-time code. Sessions go to the tab
-// driver: per-tab sessionStorage in production and test, localStorage in development
-// (sessionPolicy.ts, FB16 S5). This shared driver never receives a password/access/refresh token.
+// driver: the browser's localStorage, per-tab sessionStorage in the automated tests
+// (sessionPolicy.ts). This shared driver never receives a password/access/refresh token.
 export function createWebAuthStorage(tabDriver:StorageDriver,sharedDriver:StorageDriver,storageKey:string,options:{projectStorageKey?:string;now?:()=>number;ttlMs?:number}={}):StorageDriver {
   const {projectStorageKey=storageKey,now=Date.now,ttlMs=60*60*1000}=options;
   const tab=createSessionStorage(tabDriver),prefix='parentplus.pkce.v1.';

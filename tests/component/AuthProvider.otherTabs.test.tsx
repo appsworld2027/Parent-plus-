@@ -58,3 +58,14 @@ it('however the session ends here, the other tabs are told at once, and again wh
   let done = () => {}; fake.emptied = new Promise<void>(ok => { done = ok; }); await act(async () => { fake.state.cb!('SIGNED_OUT', null); }); await flush(); expect(Channel.sent).toEqual(['left']); done(); await flush(); expect(Channel.sent).toEqual(['left', 'left']); fake.emptied = null;
 });
 it('a phone that could not be emptied: they are told again all the same', async () => { fake.emptied = Promise.reject(new Error('busy')); fake.emptied.catch(() => undefined); await act(async () => { fake.state.cb!('SIGNED_OUT', null); }); await flush(); expect(Channel.sent).toEqual(['left', 'left']); fake.emptied = null; });
+it('S5-A4-09: another coach signs in here: the other tabs are told, so that none beside it goes on as the coach before; a renewed sign-in of the same coach tells nobody', async () => {
+  await act(async () => { fake.state.cb!('SIGNED_IN', fake.session); fake.state.cb!('TOKEN_REFRESHED', fake.session); }); await flush(); expect(Channel.sent).toEqual([]);
+  await act(async () => { fake.state.cb!('SIGNED_IN', { ...fake.session, user: { ...fake.session.user, id: 'ben' } }); }); await flush(); expect(Channel.sent).toEqual(['came']);
+});
+it('S5-A4-10: the coach signs out while this tab is just renewing the same sign-in, which so comes back: when the server has ended it, this tab asks the server and leaves', async () => {
+  await act(async () => { await auth.logout(); }); await flush(); expect(Channel.sent.filter(x => x === 'ended')).toHaveLength(1);
+});
+for (const [answer, end] of [['it has ended', 'nobody'], ['nobody can say, there is no connection', 'ana']] as const) it(`S5-A4-10: told that a sign-in was ended, and the server says: ${answer}`, async () => {
+  const before = fake.auth.getUser; fake.auth.getUser = async () => ({ data: { user: null }, error: end === 'nobody' ? { status: 403 } : { status: 0, name: 'AuthRetryableFetchError' } }) as never;
+  await act(async () => { Channel.all.forEach(c => c.onmessage?.({ data: 'ended' })); }); await flush(); fake.auth.getUser = before; expect(text()).toContain(end);
+});

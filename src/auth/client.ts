@@ -7,9 +7,10 @@ import * as SecureStore from 'expo-secure-store';
 import { appConfig } from '../config';
 import { createSessionStorage, createWebAuthStorage } from './storage';
 import { webSessionScope } from './sessionPolicy';
+import { settleSignIn } from './keptSignIn';
 import { isSessionRejected, reportSessionRejected } from './sessionSignals';
 
-// Native auth stays in SecureStore. Web sessions stay per-tab; only expiring
+// Native auth stays in SecureStore. Web sessions stay in this browser (sessionPolicy.ts); expiring
 // email-link proofs are shared within this browser origin for new-tab callbacks.
 const storageKey=appConfig.url?`sb-${new URL(appConfig.url).hostname.split('.')[0]}-auth-token`:'sb-unconfigured-auth-token';
 // auth-js broadcasts full sessions on its storageKey channel. A per-document
@@ -17,8 +18,10 @@ const storageKey=appConfig.url?`sb-${new URL(appConfig.url).hostname.split('.')[
 // The adapter maps persisted keys back to the stable project key, so reloads and
 // already-signed-in tabs retain their own sessions. This ID is not a credential.
 const clientStorageKey=Platform.OS==='web'?`${storageKey}-context-${globalThis.crypto?.randomUUID?.()??`${Date.now()}-${Math.random()}`}`:storageKey;
-// FB16-S5 A4: test builds keep the web session in localStorage (no expiry, survives reload and new tabs); production stays per tab.
-const tabArea = () => webSessionScope(appConfig.environment, process.env.EXPO_PUBLIC_WEB_PERSIST_SESSION) === 'persistent' ? globalThis.localStorage : globalThis.sessionStorage;
+// The founder's yes of 29 Dec 2026: the sign-in outlives the page. Only the automated tests keep one per tab.
+const stays = Platform.OS === 'web' && webSessionScope(appConfig.environment, process.env.EXPO_PUBLIC_WEB_PERSIST_SESSION) === 'persistent';
+if (stays) settleSignIn({ get kept() { return globalThis.localStorage; }, get tab() { return globalThis.sessionStorage; }, key: storageKey });
+const tabArea = () => stays ? globalThis.localStorage : globalThis.sessionStorage;
 const storage = Platform.OS === 'web' ? createWebAuthStorage({
   getItem: async key => tabArea().getItem(key),
   setItem: async (key, value) => { tabArea().setItem(key, value); },
