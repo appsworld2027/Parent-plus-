@@ -3,14 +3,14 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-const box = vi.hoisted(() => ({ words: [] as unknown[], sort: [] as unknown[], saves: [] as any[], fail: [] as unknown[], back: null as unknown, online: true, engine: null as unknown, rows: [] as any[], wait: null as null | Promise<void>, go: [] as unknown[], captures: [] as any[], noRow: false, unread: false, late: null as null | Promise<void>, hold: null as null | Promise<void>, phone: { rows: new Map<string, any>(), full: false, silent: false, slow: null as null | Promise<void> }, role: 'owner' }));
+const box = vi.hoisted(() => ({ words: [] as unknown[], sort: [] as unknown[], saves: [] as any[], fail: [] as unknown[], back: null as unknown, online: true, engine: null as unknown, rows: [] as any[], wait: null as null | Promise<void>, go: [] as unknown[], captures: [] as any[], noRow: false, unread: false, late: null as null | Promise<void>, hold: null as null | Promise<void>, heard: null as unknown, phone: { rows: new Map<string, any>(), full: false, silent: false, slow: null as null | Promise<void> }, role: 'owner' }));
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ academy: { id: 'a1', role: box.role } }) }));
 vi.mock('../../src/v6/shell/context', () => ({ useShell: () => ({ go: (...a: unknown[]) => box.go.push(a), record: () => undefined, review: () => undefined }) }));
 vi.mock('../../src/v6/record/store/here', async () => { const r = { ...await import('../../src/v6/record/store/store'), ...await import('../../src/v6/record/store/memory') }; return { onThisPhone: r.phoneStore((() => { const shelf = r.memoryShelf(); shelf.all = box.phone.rows; // the browser's store is a shelf in memory; `rows` is what a test looks at
   return { ...shelf, rows: async () => { if (box.phone.silent) throw new r.PhoneError('failed', 'no answer'); if (box.phone.slow) await box.phone.slow; return [...box.phone.rows.values()]; }, change: async (work: Parameters<typeof shelf.change>[0]) => { const c = work([...box.phone.rows.values()]); if (box.phone.full && c.put?.length) throw new Error('full'); c.drop?.forEach(k => box.phone.rows.delete(k)); c.put?.forEach(x => box.phone.rows.set(x.key, x)); await shelf.change(() => ({ sounds: c.sounds, dropSounds: c.dropSounds })); } }; })()) }; });
 vi.mock('../../src/voice/Recorder', () => ({ createWebEngine: () => box.engine }));
-vi.mock('../../src/v6/review/services', () => ({ reviewServices: { online: () => box.online, words: async (...a: unknown[]) => { box.words.push(a); if (box.hold) await box.hold; return { text: 'Rehan was brave.', parts: [{ at: 1, text: 'Rehan was brave.' }] }; }, sort: async (r: unknown) => { box.sort.push(r); if (box.late) await box.late; throw Object.assign(new Error('x'), { code: 'OFF' }); } } }));
+vi.mock('../../src/v6/review/services', () => ({ reviewServices: { online: () => box.online, words: async (...a: unknown[]) => { box.words.push(a); if (box.hold) await box.hold; if (box.heard) return (box.heard as () => unknown)(); return { text: 'Rehan was brave.', parts: [{ at: 1, text: 'Rehan was brave.' }] }; }, sort: async (r: unknown) => { box.sort.push(r); if (box.late) await box.late; throw Object.assign(new Error('x'), { code: 'OFF' }); } } }));
 vi.mock('../../src/v6/outbox', () => ({ keepReview: async (d: unknown) => { box.saves.push(d); if (box.wait) await box.wait; const e = box.fail.shift(); if (e) throw e; return 'saved'; }, queuedReview: async () => box.back, dropReview: async () => undefined, queuedReviews: async () => [], useKept: () => '', KEPT: () => 'outbox.kept', useOutbox: () => ({ refused: [] }), keepCapture: async (d: unknown) => { box.captures.push(d); if (box.noRow) throw new Error('x'); return { how: 'saved', state: 'alone' }; } }));
 vi.mock('../../src/v6/memory/service', async real => ({ ...(await real<object>()), loadClasses: async () => box.rows }));
 vi.mock('../../src/v6/review/useReview', () => {
@@ -29,7 +29,7 @@ const all = () => [...document.querySelectorAll<HTMLElement>('[role=button],butt
 const press = async (n: string, at = 0) => { const b = named(n)[at]; if (!b) throw new Error(`no "${n}" in: ${all().map(x => x.getAttribute('aria-label') ?? x.textContent).join(' | ')}`); await act(async () => { b.click(); }); await settle(); };
 const type = async (text: string) => { const f = document.querySelector('textarea')!; await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(f, text); f.dispatchEvent(new Event('input', { bubbles: true })); }); };
 const text = () => document.body.textContent ?? '';
-beforeEach(() => { Object.assign(box, { words: [], sort: [], saves: [], fail: [], back: null, online: true, engine: null, rows: [], wait: null, go: [], captures: [], noRow: false, unread: false, hold: null, role: 'owner' }); box.phone.rows.clear(); box.phone.full = false; box.phone.silent = false; box.phone.slow = null; closed = 0; drafts.forget(); host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
+beforeEach(() => { Object.assign(box, { words: [], sort: [], saves: [], fail: [], back: null, online: true, engine: null, rows: [], wait: null, go: [], captures: [], noRow: false, unread: false, hold: null, heard: null, role: 'owner' }); box.phone.rows.clear(); box.phone.full = false; box.phone.silent = false; box.phone.slow = null; closed = 0; drafts.forget(); host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); host.remove(); });
 
 it('write, prepare, answer who is meant, save: only then something is saved, and where it went is said', async () => {
@@ -156,4 +156,25 @@ it('the store gave up and comes back: a new review is saved, and the older unfin
   await open({ start: 'taps' }); await press('Rehan Khan'); await press('Quiet today'); await press('Close'); await press('Finish later'); drafts.forget(); box.phone.silent = true;
   await open({ start: 'write' }); await type('Mira Iyer sang.'); await press('Prepare my review'); box.phone.silent = false; await press('Save 1 note'); expect(box.saves[0].lines.map((l: any) => l.body)).toEqual(['Sang']); await press('Done');
   expect(drafts.of('u1', 'a1')?.draft.lines.map(l => l.text)).toEqual(['Quiet today']); await open(); expect(text()).toContain('You have an unfinished review');
+});
+/* P392: what was badly heard stays marked, and missing words are told. */
+const handedSounds = (...ids: string[]) => ({ start: 'prepare', sounds: ids.map(id => ({ id, sound: new Blob(['s'], { type: 'audio/webm' }), seconds: 5, fromFile: false })) });
+it('a kept draft opened and sorted again: a badly heard name stays unticked and marked', async () => {
+  const bad = { text: 'Rehan was shy.', parts: [{ at: 1, text: 'Rehan was shy.', unsure: ['Rehan', 'was', 'shy'] }] }; box.heard = () => bad;
+  await open(handedSounds('u1')); const kept = () => all().filter(b => b.getAttribute('role') === 'checkbox').map(b => b.getAttribute('aria-checked')); expect(kept()).toEqual(['false']);
+  await press('Close'); await press('Finish later'); await open({ start: 'resume' }); await press('See or edit'); await type('Rehan was shy. We sang.'); await press('Sort my words again');
+  expect(kept().sort()).toEqual(['false', 'true']); expect(text()).toContain('Heard unclearly: ');
+});
+it('one recording of two gave no words: the coach is told', async () => {
+  let n = 0; box.heard = () => { if (n++) throw Object.assign(new Error(), { code: 'NO_WORDS' }); return { text: 'Rehan was brave.', parts: [{ at: 1, text: 'Rehan was brave.' }] }; };
+  await open(handedSounds('n1', 'n2')); expect(text()).toContain('We heard no words in part of your recording'); expect(text()).toContain('Brave');
+});
+/* P409: a page that was reloaded has the marks of an earlier recording on the kept lines only. */
+const doubtful = () => ({ text: 'Rehan was shy today.', parts: [{ at: 0, text: 'Rehan was shy today.', unsure: ['Rehan'] }] }), rehan = () => [...box.phone.rows.values()].flatMap(r => JSON.parse(r.words).draft?.lines ?? []).filter((l: any) => l.student === 'rehan');
+const kept = async (change: (draft: any) => void = () => undefined) => { box.engine = { start: async () => undefined, stop: async () => ({ blob: new Blob(['s'], { type: 'audio/webm' }), seconds: 1, mime: 'audio/webm' }), cancel: () => undefined, pause: () => undefined, resume: () => undefined, seconds: () => 1, soFar: async () => null }; box.heard = doubtful; await open(); await press('Start recording'); await press('Stop and listen'); await press('Prepare my review'); await press('Close'); await press('Finish later'); const r = [...box.phone.rows.values()].find(x => JSON.parse(x.words).draft)!, data = JSON.parse(r.words); change(data.draft); r.words = JSON.stringify(data); drafts.forget(); box.heard = () => ({ text: 'We sang.', parts: [{ at: 0, text: 'We sang.' }] }); await open({ start: 'resume' }); };
+it('reloaded, then "Add more" to the kept words: a badly heard name is not ticked', async () => {
+  await kept(x => { x.step = 'hear'; x.sounds[0].done = true; }); await press('Add more'); await press('Stop and listen'); await press('Prepare my review'); expect(text()).toContain('We sang'); await press('Close'); await press('Finish later'); expect(rehan()).toMatchObject([{ guess: true, on: false, unsure: ['Rehan'] }]);
+});
+it('reloaded, then another recording from Record: the same', async () => {
+  await kept(); await act(async () => root.unmount()); root = createRoot(host); drafts.forget(); await open({ start: 'prepare', sounds: [{ id: 'h2', sound: new Blob(['s'], { type: 'audio/webm' }), seconds: 3, fromFile: false }] }); await press('Continue my draft'); if (named('Prepare my review').length) await press('Prepare my review'); expect(text()).toContain('We sang'); await press('Close'); await press('Finish later'); expect(rehan()).toMatchObject([{ guess: true, on: false, unsure: ['Rehan'] }]);
 });
