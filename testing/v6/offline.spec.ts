@@ -2,10 +2,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { KIDS, open, press, sent, toClass, toClasses, week } from './classesFixture';
 
-const SAVE = 'save_class_attendance_checked', SHARED = process.env.V6_SHARED_SIGN_IN === '1';
-/** Where the outbox outlives the page, V6's own sentence; else to keep the page open. */
-const PROMISE = SHARED ? '📡 You’re offline. Changes are saved on this phone and sync later.' : '📡 You’re offline. Keep this page open: your changes are saved when you’re online again.', KEPT = SHARED ? 'Kept on this phone. It saves by itself when you’re online' : 'Not saved yet. Keep this page open: it saves by itself when you’re online';
-const WAITS = SHARED ? '⏳ Not saved yet. It’s kept on this phone and tried again by itself.' : '⏳ Not saved yet. Keep this page open: it’s tried again by itself.';
+const SAVE = 'save_class_attendance_checked', SHARED = process.env.V6_SHARED_SIGN_IN === '1'/* two tabs then have one sign-in */;
+/** The outbox outlives the page, however the sign-in is kept: V6's own sentence (QA-DEF-15068). */
+const PROMISE = '📡 You’re offline. Changes are saved on this phone and sync later.', KEPT = 'Kept on this phone. It saves by itself when you’re online';
+const WAITS = '⏳ Not saved yet. It’s kept on this phone and tried again by itself.';
 const chip = (page: Page, child: string, mark: string) => page.getByRole('group', { name: child, exact: true }).getByRole('button', { name: mark, exact: true });
 const toAttendance = async (page: Page) => { await toClass(page); await page.getByText('Attendance', { exact: true }).click(); await expect(chip(page, 'Aarav', 'Present')).toBeVisible(); };
 const markAll = async (page: Page) => { for (const k of KIDS.drawing) await chip(page, k, k === 'Kabir' ? 'Absent' : 'Present').click(); };
@@ -72,7 +72,7 @@ test('signing out while marks wait asks first; then nothing is left and nothing 
   await expect(page.getByText(/Drafts kept only on this phone are removed when you sign out/)).toBeVisible(); expect(await onPhone(page)).not.toBe('');
   const before = (await sent(page, SAVE)).length; await press(page, 'Remove drafts and sign out'); await expect(page.getByRole('button', { name: 'Get started', exact: true })).toBeVisible(); expect(await sent(page, SAVE)).toHaveLength(before); expect(await onPhone(page)).toBe('');
 });
-// Where sign-in is per tab, each tab has its own outbox. Where it is shared (as on the preview), the outbox is shared too: V6_SHARED_SIGN_IN=1 builds the app that way (playwright.v6.config.ts), and GitHub runs both.
+// The outbox is one for every tab, also where sign-in is per tab (QA-DEF-15068). Where sign-in is shared too, as on the preview: V6_SHARED_SIGN_IN=1 builds the app that way (playwright.v6.config.ts), and GitHub runs both.
 test('a correction arrives late, after the coach took it back: the server ends with what the coach sees', async ({ page }) => {
   const data = week(); data.class_sessions.find(s => s.id === 'mon1')!.attendance_revision = 1; data.attendance = KIDS.drawing.map((_, i) => ({ student_id: `k${i}`, status: 'present', session_id: 'mon1' })); await open(page, { data }); await toAttendance(page);
   await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__cut = true; window.fetch = async (i: any, o?: any) => { if (w.__cut && String(i?.url ?? i).endsWith('/rpc/correct_class_attendance')) throw new TypeError('Failed to fetch'); return inner(i, o); }; });
@@ -104,7 +104,7 @@ test('two tabs open: one register is sent once, and signing out leaves nothing i
   const shared = SHARED, two = await context.newPage(); await open(page);
   if (shared) { two.setDefaultTimeout(4000); await open(two).catch(() => undefined); await expect(two.getByTestId('v6-today')).toBeVisible(); two.setDefaultTimeout(0); } else await open(two);
   await page.bringToFront(); await toAttendance(page); await context.setOffline(true); await markAll(page); await press(page, 'Done', 'class');
-  await expect(two.getByText(shared ? PROMISE : '📡 You’re offline.', { exact: true })).toBeVisible();
+  await expect(two.getByText(PROMISE, { exact: true })).toBeVisible();
   await context.setOffline(false); await expect.poll(() => onPhone(page)).toBe(''); await page.waitForTimeout(500);
   expect((await sent(page, SAVE)).length + (await sent(two, SAVE)).length).toBe(1);
   await toClasses(page); await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: /Settings/ }).click(); await page.getByRole('button', { name: 'Sign out', exact: true }).click();
