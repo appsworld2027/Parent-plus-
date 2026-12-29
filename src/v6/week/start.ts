@@ -24,6 +24,7 @@ export const start: NonNullable<LaneModule['start']> = async ({ userId, academyI
   // A week typed and not yet saved comes first: the coach confirms it, and nothing typed is lost. Put aside, it waits under Classes.
   if ((await keptWeek(userId)).length || making.length) { ahead(); return (await keptAside(userId)) ? null : 'b_review'; }
   if (next) return 'b_schedule';
-  if (!(await (known ?? checkHomeGate(liveGateDeps(academyId, role)))).ready) return 'b_schedule';
+  const ask = () => checkHomeGate(liveGateDeps(academyId, role)), told = await (known ?? ask()); // the gate opens when it could read nothing: then it is asked once more, before a new coach lands on an empty Home
+  if (!(known && told.source === 'open-on-failure' ? await ask() : told).ready) return 'b_schedule';
   ahead(); return null;
 };

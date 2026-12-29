@@ -18,6 +18,8 @@ vi.mock('../../src/auth/client', () => ({ supabase: {
       then: (done: any) => { if (db.broken) return done({ data: null, error: { code: '57014' } }); const hit = !!db.row && eq.every(([k, v]) => db.row[k] === v); if (hit) db.row = { ...db.row, ...change }; return done({ data: hit ? [{ id: db.row.id }] : [], error: null }); } };
     return q;
   } } }));
+const facts = vi.hoisted(() => ({ now: null as any, asked: 0 }));
+vi.mock('../../src/v6/classes/teachFacts', async real => ({ ...await real<object>(), loadTeachFacts: async () => { facts.asked++; return facts.now; } }));
 vi.mock('../../src/v6/outbox', () => ({ queuedPlan: async () => null, keepPlan: async () => 'saved', useKept: () => 0 }));
 
 import { loadPack } from '../../src/curriculum';
@@ -65,4 +67,11 @@ describe('the owner answers, and the old plan is of the invited coach (S3)', () 
     const { pack, was } = await theirs(), answer = () => freezeTaught(who, rows(7, 'drawing', was), 'b1', pack, ['drawing'], now); for (const code of ['PGRST202', '42883']) { db.rpcError = code; await expect(answer()).resolves.toBeUndefined(); } db.rpcError = '57014'; await expect(answer()).rejects.toThrow('Taught lessons not saved');
   });
   it('asks nothing where no plan is old', async () => { const { pack } = await theirs(), teach = rows(7, 'drawing', 'x'); (teach.taught!.s1 as any).at = '2026-12-11T06:00:00Z'; await freezeTaught(who, teach, 'b1', pack, ['drawing'], now); expect(db.asked).toEqual([]); });
+});
+it('facts that are only remembered are read again before a taught lesson is saved from them; not readable, nothing is saved and the answer waits (F1 of #962)', async () => {
+  const { pack, was } = await old('drawing'), seen = rows(7, 'drawing', was) as any, before = db.row; facts.asked = 0;
+  facts.now = { kit: seen.kit, started: {}, weeks: {}, months: seen.months, taught: seen.taught, remembered: true }; await expect(freezeTaught(who, { ...seen, remembered: true }, 'b1', pack, ['drawing'], now)).rejects.toThrow('Taught lessons not saved'); expect(db.row).toBe(before);
+  const { remembered: _, ...fresh } = facts.now, at = '2026-12-11T06:00:00Z'; facts.now = { ...fresh, taught: { s1: { ...fresh.taught.s1, at } } }; // another phone has saved it since
+  await freezeTaught(who, { ...seen, remembered: true }, 'b1', pack, ['drawing'], now); expect(facts.asked).toBe(2); expect(db.row).toBe(before);
+  facts.now = fresh; await freezeTaught(who, { ...seen, remembered: true }, 'b1', pack, ['drawing'], now); expect(db.row.plan.templateId).not.toBe(was);
 });

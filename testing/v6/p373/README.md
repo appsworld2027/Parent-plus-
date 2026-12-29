@@ -21,3 +21,13 @@ Build as the live site (settings as in `testing/v6/productionSite.ts`), then `no
 4. 15058: `loadTodayRows` (`src/v6/today/load.ts`) waits for `loadTeachFacts` with everything else, so a slow `class_lessons` keeps Home grey. `loadTeachFacts` already has an answer for a failure (the last good one, else `unread: true`); a slow one needs the same after a short wait, and the real answer must follow by itself.
 
 `getUser` and the academy stay the gate: anything asked earlier may be shown only after both have answered.
+
+## Repair after the review of #962 (P402)
+Findings: `testing/v6/p394/REVIEW-962.md` on `review/p394`.
+- **F1.** Lesson facts that are only remembered carry `teach.remembered` (`src/v6/classes/teachFacts.ts`). They are shown; `src/v6/classes/lesson.ts` never pins or settles a lesson from them. That covers: slower than one second; Home opened again the same day; asked again after coming back to the app or after a lost connection; an answer that was refused. The answer never comes: nothing is saved, the next opening asks again. An answer about ages or kit (`freezeTaught`) first reads the facts again.
+- **F2.** `teach.waits`: nothing is known only because the answer is slow. No failure is shown until it failed.
+- **F3.** A late answer goes into the memory with `seen.fill`, which leaves a newer read under way alone.
+- **F4.** Where the gate opened because nothing could be read, `week/start.ts` asks once more.
+- **Open, old, same on the base:** `src/v6/classes/useClasses.ts` shows its last rows without this mark (another owner's file); a Home left open in the foreground saves, when a class begins, from its last read.
+- **Speed, robot, seconds, median, 54cbd3a21 and then the repair:** slow line, 5 runs: sign-in 14.4 / 14.4, Home 26.5 / 26.6. 4G, 5 runs: sign-in 3.4 / 3.3, Home 5.6 / 5.8; Home again, two rounds of 8 runs each: 6.5 and 7.1 / 6.5 and 6.1. No difference beyond noise. This machine is slower than the one of the table above; the base was not measured again.
+- **Checked:** the new browser tests fail on 54cbd3a21 (it saves the lesson for the old ages) and pass here. NOT RUN: a real phone, a coach, Safari.
