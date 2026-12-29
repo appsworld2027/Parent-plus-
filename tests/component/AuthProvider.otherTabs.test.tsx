@@ -36,6 +36,10 @@ it('S5-A4-09: told by the browser while this tab is still looking: it looks once
   let answer = (_: unknown) => {}; const before = fake.auth.getSession; fake.auth.getSession = () => new Promise(ok => { answer = ok as never; }); await told(); fake.auth.getSession = before; stored(ben); await kept(); expect(text()).toContain('ana');
   await act(async () => { answer({ data: { session: fake.session }, error: null }); }); await flush(); expect(text()).toContain('nobody');
 });
+it('S5-A4-09: told twice of the same change, it opens again once: two at the same moment made the browser give the page up', async () => {
+  const answers: ((v: unknown) => void)[] = [], before = fake.auth.getSession; fake.auth.getSession = () => new Promise(ok => { answers.push(ok as never); }); await act(async () => { reportSignInChanged(); reportSignInChanged(); });
+  await act(async () => { while (answers.length) { answers.shift()!({ data: { session: ben }, error: null }); for (let i = 0; i < 5; i++) await Promise.resolve(); } }); await flush(); fake.auth.getSession = before; await new Promise(r => setTimeout(r, 5)); expect(text()).toContain('nobody'); expect(fake.reopen).toHaveBeenCalledTimes(1);
+});
 it('signed out elsewhere and no sign-in is left: this tab signs out too', async () => { stored(null); await told(); expect(fake.auth.signOut).toHaveBeenCalledWith({ scope: 'local' }); expect(text()).toContain('nobody'); });
 it('this tab has its own sign-in of the same coach: it goes on, and may keep sounds again', async () => { await told(); expect(fake.auth.signOut).not.toHaveBeenCalled(); expect(text()).toContain('ana'); expect(fake.arrive).toHaveBeenCalledWith('ana'); });
 it('another coach has signed in meanwhile: this tab lets go at once and opens again, and their sign-in is not touched', async () => { stored({ ...fake.session, user: { ...fake.session.user, id: 'ben' } }); await told(); expect(text()).toContain('nobody'); await new Promise(r => setTimeout(r, 5)); expect(fake.reopen).toHaveBeenCalledTimes(1); expect(fake.auth.signOut).not.toHaveBeenCalled(); });
