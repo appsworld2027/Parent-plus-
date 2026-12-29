@@ -3,6 +3,7 @@
 import type { Words } from '../../library';
 import { ENDINGS, PLAIN_ENGLISH, SMALL_WORDS, childNamesOf, namesIn } from '../../shared/childNames';
 import { COURSE_WORDS } from './courseWords';
+import { somebodyInGujarati } from '../names/gujarati';
 import { HANDS, aThing, standsAsPerson } from '../names/place';
 import { isThing, isWay } from '../../../supabase/functions/_shared/review/doer';
 import { alsoAName, disguise, doesIt, endingWritten, isRole, nobodysName, soundsLike } from '../../../supabase/functions/_shared/review/names';
@@ -97,7 +98,8 @@ const MOSTLY_WORDS = set('an am as art basil bill can dawn do drew faith gene go
 const NO_PERSON = /(?:s|ing|ed|ly|ness|tion|sion|ment|ity|ence|ance|ful|less|ure|est)$/iu;
 /** May a word in here be another person's name? Names cannot all be known, so this asks the other way round: a capital inside the sentence, or a word nobody knows where a person stands, is somebody (P314, 28 Dec 2026). Too strict costs one line in the coach's draft; too loose names a child to another family. */
 export function maybeSomebody(text: string, own: string): boolean {
-  if (standsAsPerson(text, own, w => THINGS.has(w) || CAPITALS.has(w) || COURSE_WORDS.has(w))) return true;
+  const ofAClass = (w: string) => THINGS.has(w) || CAPITALS.has(w) || COURSE_WORDS.has(w); if (standsAsPerson(text, own, ofAClass)) return true;
+  if (somebodyInGujarati(text, own, k => ofAClass(k) || nobodysName(k) || aThing(k) || isThing(k) || isWay(k) || isRole(k) || doesIt(k))) return true;
   const mine = new Set(own.toLocaleLowerCase().split(/[^\p{L}\p{M}]+/u)), sounds = new Set(partsOf(own).map(bones).filter(b => b.length > 1)), all = [...text.matchAll(WORD)].map(m => ({ w: m[0].normalize('NFC'), from: m.index, to: m.index + m[0].length }));
   return all.some(({ w, from }, i) => {
     const k = w.toLocaleLowerCase(); if (mine.has(k) || (INDIAN.test(w) !== INDIAN.test(own) && sounds.has(bones(w))) || [...w].length < 2 || (/['’]$/.test(text.slice(0, from)) && k.length < 3)) return false;
