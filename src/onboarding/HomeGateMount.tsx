@@ -13,7 +13,8 @@ import { deviceStorage } from '../deviceStorage';
 import { SUBJECT_KEY, recallSubject, setOnboardingStep, type GateDeps } from './homeGate';
 import { askHomeGate } from './homeGateOnce';
 import { later } from '../start/Later';
-import { SET_UP } from '../start/parts';
+import { HOME, SET_UP } from '../start/parts';
+import { appRole } from '../auth/role';
 import { coachV6 } from '../ui/v6/flag';
 import { CoachArriving } from '../start/Arriving';
 import { Opening } from '../v6/more/Opening';
@@ -44,6 +45,8 @@ export function HomeGateMount({ render }: { render: () => React.ReactNode }) {
     if (!academy) return;
     if (passed.current === key) { setState({ key, view: 'open' }); return; }
     let live = true;
+    // Home's facts, asked meanwhile: the coach and the academy are known here. Home takes them if it is what opens (v6/today/ahead.ts).
+    if (coachV6() && userId) void HOME.load().then(m => { if (live && passed.current !== key) m.askAhead({ academyId: academy.id, userId, timezone: academy.timezone, asks: appRole(academy) === 'Owner' }); }).catch(() => undefined);
     void (async () => {
       const g = await askHomeGate(userId ?? '', academy.id, liveGateDeps(academy.id, academy.role));
       if (!live) return;

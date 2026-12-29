@@ -34,13 +34,15 @@ describe('before the first screen comes only what it needs', () => {
     expect(bad).toEqual([]);
   });
   it('“Let’s reconnect” comes with the sign-in: a coach without a connection meets it, and nothing can be fetched then', () => { expect(comes('src/start/Coach.tsx').has('src/v6/extra/Reconnect.tsx')).toBe(true); });
-  it('the walk itself finds what is there', () => { const seen = comes('src/v6/shell/V6Shell.tsx'); for (const f of ['src/v6/today/TodayScreen.tsx', 'src/auth/AuthProvider.tsx', 'src/library/data/copy/app.en.json']) expect(seen.has(f), f).toBe(true); expect(seen.has('src/v6/growth/Growth.tsx')).toBe(false); });
+  it('the walk itself finds what is there', () => { const seen = comes('src/v6/shell/V6Shell.tsx'); for (const f of ['src/v6/today/TodayScreen.tsx', 'src/auth/AuthProvider.tsx', 'src/library/data/copy/home.en.json']) expect(seen.has(f), f).toBe(true); expect(seen.has('src/v6/growth/Growth.tsx')).toBe(false); });
 });
 describe('Home comes without what it does not show: each is fetched when it is opened (PR #965)', () => {
   const NOT_FOR_HOME: Record<string, RegExp> = {
     'set-up, an invitation, the screens of an assistant': /^src\/(onboarding\/(SetupWizard|SetupV6|SetupSteps|LinkAcademy|Launchpad)|spaces\/CoachInviteScreen|staff\/Assistant\w+|v6\/invited\/(InvitedFlow|AccessEnded))\.tsx$/,
     'the makers of pictures, PDFs and QR codes': /^src\/(creative\/|sharing\/(index|channels|messages)\.ts)/, 'saving a week': /^src\/v6\/week\/(service|save|week|topUp|spoken)\.ts$/,
     'the courses of single subjects': /^src\/curriculum\/(index\.ts|packs\/(drawing|phonetics|gymnastics)\.ts)$/, 'the rules that sort a review': /^src\/v6\/review\/(sort|draft)\.ts$/,
+    'the rules about names in a review': /^(supabase\/functions\/_shared\/review\/(names|doer|words)|src\/v6\/memory\/(names|courseWords|rules|index))\.ts$/,
+    'the words of every other screen': /^src\/library\/late\.ts$/,
     'the cards and headlines of the app before V6': /^src\/(experience\/(index|registry|context)|identity\/(index|copy|strings|headlinesHi))\.ts$/,
   };
   for (const [what, start] of [['the gate to Home', 'src/auth/inside.ts'], ['Home', 'src/v6/shell/V6Shell.tsx']] as const) it(what, () => {
@@ -48,7 +50,7 @@ describe('Home comes without what it does not show: each is fetched when it is o
     expect(bad.join('\n')).toBe('');
   });
   it('every file named here is still there, so the test cannot pass on an old name', () => {
-    for (const f of ['src/onboarding/SetupWizard.tsx', 'src/onboarding/Launchpad.tsx', 'src/spaces/CoachInviteScreen.tsx', 'src/staff/AssistantGate.tsx', 'src/v6/invited/AccessEnded.tsx', 'src/creative/index.ts', 'src/sharing/index.ts', 'src/v6/week/service.ts', 'src/curriculum/index.ts', 'src/v6/review/sort.ts', 'src/v6/review/draft.ts', 'src/experience/index.ts', 'src/identity/index.ts']) expect(existsSync(f), f).toBe(true);
+    for (const f of ['src/onboarding/SetupWizard.tsx', 'src/onboarding/Launchpad.tsx', 'src/spaces/CoachInviteScreen.tsx', 'src/staff/AssistantGate.tsx', 'src/v6/invited/AccessEnded.tsx', 'src/creative/index.ts', 'src/sharing/index.ts', 'src/v6/week/service.ts', 'src/curriculum/index.ts', 'src/v6/review/sort.ts', 'src/v6/review/draft.ts', 'src/experience/index.ts', 'src/identity/index.ts', 'supabase/functions/_shared/review/names.ts', 'src/v6/memory/names.ts', 'src/v6/memory/courseWords.ts', 'src/v6/memory/rules.ts']) expect(existsSync(f), f).toBe(true);
   });
   it('the letters: one small file with every weight', () => {
     const files = [...readFileSync('src/start/fonts.web.ts', 'utf8').matchAll(/require\('([^']*PlusJakarta[^']*)'\)/g)].map(m => normalize(join('src/start', m[1])));

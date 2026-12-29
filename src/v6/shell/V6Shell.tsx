@@ -1,8 +1,9 @@
 // Opens V6 screens by route, draws the background and the bars around them, and shows the earlier app for a screen V6 has not replaced yet.
-import '../../library/late'; // its words, before anything that shows them
+import '../../library/home'; // its words, before anything that shows them
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
+import { homeStands } from '../../start/stands';
 import { onThisPhone } from '../record/store/here';
 import { startTidy } from '../record/store/tidy';
 import { useFeedback } from '../../ui/ActionFeedback';
@@ -35,6 +36,7 @@ export type EarlierBridge = {
   back: () => boolean;
 };
 export { SHELL_PARTS } from './registry';
+export { askAhead } from '../today/ahead';
 export const START_LIMIT_MS = 4000;
 type Props = { earlier: (bridge: EarlierBridge | null) => React.ReactNode };
 export function V6Shell(props: Props) { return coachV6() ? <><OutboxHost /><Shelled {...props} /></> : <>{props.earlier(null)}</>; }
@@ -58,6 +60,7 @@ function Shelled({ earlier }: Props) {
     return () => { live = false; };
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps -- once per signed-in coach
   useEffect(() => seen.reached(), [state.at]); // the next screen says itself whether it could be read
+  useEffect(() => { if (ready && state.at.route !== 'today') homeStands(); }, [ready, state.at]); // Today says it itself, once its facts are here
   useEffect(() => setAsking(null), [state.at]); // a save that finished meanwhile has left the screen: the question goes with it
   const at = state.at, Screen = at.route ? screenFor(at.route) : more[at.earlier] ?? null;
   // Each opening is a new sheet, also when one opens the other. A sheet that has gone closes nothing that came after it.

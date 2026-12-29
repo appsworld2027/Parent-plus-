@@ -22,9 +22,10 @@ import { putOffBare } from './putOff';
 import { TodayBody } from './TodayBody';
 import { useDuring } from './useDuring';
 import { foresee } from '../students/service';
-import { ownRow } from '../memory';
+import { ownRow } from '../memory/days';
 import { DraftCard, ReviewCard } from '../memory/parts';
 import { drafts, useDraftReview } from '../review/drafts';
+import { homeStands } from '../../start/stands';
 import { buildToday } from './model';
 import { useToday } from './useToday';
 
@@ -84,6 +85,7 @@ export function TodayScreen() {
     if ((await endClass(sessionId)).ok) { setEnded(e => [...e, sessionId]); over(sessionId); } else shell.toast(t('today.end-failed'));
     setEnding(null); reload();
   });
+  useEffect(() => { if (failed) homeStands(); }, [failed]); // else TodayBody says it, with its lesson
   return <TabScreen>
     {failed ? <ErrorCard onRetry={reload} /> : !view || (type && !ready) || !during.ready ? <Loading />
       : <TodayBody reload={reload} view={view} asked={rows!.asked ?? 0} entry={type && entry} teach={rows!.teach} userId={userId} owns={role === 'Owner'} grows={role !== 'Coach'} busy={busy} ending={ending} ended={endedHere} during={during} record={shell.record} review={{ card: ended ? reviewCard() : null, saved }} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { if (academy && !view.next) putOffBare.add(userId, academy.id, localParts(new Date().toISOString(), academy.timezone).date); later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} />}
