@@ -6,7 +6,7 @@ vi.mock('../src/start/polyfills', () => ({}));
 vi.mock('../src/config', () => ({ appConfig: { configured: true, url: 'https://example.supabase.co', publishableKey: 'sb_publishable_example_public_test_key', environment: 'production' } }));
 
 const KEY = 'sb-example-auth-token', b = (v: object) => Buffer.from(JSON.stringify(v)).toString('base64url');
-const of = (sid: string, n: number, seconds: number) => { const at = Math.floor(Date.now() / 1000) + seconds; return { access_token: `${b({ alg: 'HS256' })}.${b({ exp: at, iat: at - 3600, session_id: sid })}.s${n}`, refresh_token: `secret-${sid}-${n}`, expires_in: 3600, expires_at: at, token_type: 'bearer', user: { id: 'u1', aud: 'authenticated', email: 'coach@example.test' } }; };
+const of = (sid: string, n: number, seconds: number, user = 'u1') => { const at = Math.floor(Date.now() / 1000) + seconds; return { access_token: `${b({ alg: 'HS256' })}.${b({ exp: at, iat: at - 3600, session_id: sid, sub: user })}.s${n}`, refresh_token: `secret-${sid}-${n}`, expires_in: 3600, expires_at: at, token_type: 'bearer', user: { id: user, aud: 'authenticated', email: 'coach@example.test' } }; };
 class Area { m = new Map<string, string>(); room = Infinity; get length() { return this.m.size; } key(i: number) { return [...this.m.keys()][i] ?? null; } getItem(k: string) { return this.m.get(k) ?? null; } removeItem(k: string) { this.m.delete(k); }
   setItem(k: string, v: string) { if ([...this.m].reduce((n, [x, y]) => n + (x === k ? 0 : x.length + y.length), k.length + v.length) > this.room) throw new DOMException('full', 'QuotaExceededError'); this.m.set(k, v); } }
 let kept: Area, tab: Area, asked: string[], server: (url: string) => Promise<Response>, heard: Set<(e: { key: string | null }) => void>;
@@ -42,6 +42,15 @@ it('a late write of another tab: it is refused, and a new sign-in of the same co
 it('a tab that had not yet heard of the sign-out when it wrote: it goes as soon as any tab hears of it, or at the next opening', async () => {
   const a = await signedIn('one', 3600), before = kept.getItem(KEY)!; await a.signOut({ scope: 'local' }); kept.setItem(KEY, before); heard.forEach(f => f({ key: KEY })); expect(left()).toBe(0);
   kept.setItem(KEY, before); await start(); expect(left()).toBe(0);
+});
+for (const [what, ask] of [['a read', (c: Client) => c.from('academies').select('id')], ['a write', (c: Client) => c.rpc('save_class_review', { words: 'x' })], ['a new password', (c: Client) => c.auth.updateUser({ password: 'fictional-1' })]] as const) it(`S5-A4-17: a second coach has signed in beside this window: ${what} of the first one's page does not leave as the second, and the page is told to look`, async () => {
+  await signedIn('one', 3600); const c = open.at(-1)!, { showing } = await import('../src/auth/shown'), { onSignInChanged } = await import('../src/auth/sessionSignals'), look = vi.fn(); onSignInChanged(look); server = async () => Response.json({ id: 'u1' });
+  showing('u1'); asked = []; await ask(c); expect(asked).toHaveLength(1); expect(look).not.toHaveBeenCalled();
+  await (c.auth as any)._saveSession(of('two', 1, 3600, 'u2')); asked = []; const { error } = await ask(c); expect(error).toBeTruthy(); expect(asked).toEqual([]); expect(look).toHaveBeenCalled();
+  showing('u2'); await ask(c); expect(asked).toHaveLength(1); // this page is the second coach's now
+});
+it('S5-A4-09: the browser tells of a sign-in that was written beside this window: the page is told to look, and not for other entries', async () => {
+  await start(); const { onSignInChanged } = await import('../src/auth/sessionSignals'), look = vi.fn(); onSignInChanged(look); heard.forEach(f => f({ key: 'other' })); expect(look).not.toHaveBeenCalled(); heard.forEach(f => f({ key: KEY })); expect(look).toHaveBeenCalledTimes(1);
 });
 it('no room in the browser: the coach signs in all the same, the page can be loaded again, and signing out empties the tab too', async () => {
   kept.room = 200; const auth = await signedIn('one', 3600); expect(await who(auth)).toBe('secret-one-1'); const again = await start(tab); expect(await who(again)).toBe('secret-one-1'); await again.signOut({ scope: 'local' }); expect(left()).toBe(0);

@@ -24,7 +24,8 @@ async function answers(page: Page, { second, ended, days = 0, hours = 0, slow = 
           r = Response.json({ ...b, refresh_token: `secret.${sid}.${crypto.randomUUID()}`, access_token: `${h}.${btoa(JSON.stringify({ ...JSON.parse(atob(p)), session_id: sid, iat: b.expires_at - 3600 })).replace(/=/g, '')}.${crypto.randomUUID()}` });
         }
         if (!o.second || !/\/auth\/v1\/(token|user)/.test(url)) return r;
-        const b = await r.json(), id = '00000000-0000-0000-0000-000000000002', of = (u: any) => ({ ...u, id, email: 'second@example.test' }); return Response.json(b.user ? { ...b, user: of(b.user) } : of(b));
+        const b = await r.json(), id = '00000000-0000-0000-0000-000000000002', of = (u: any) => ({ ...u, id, email: 'second@example.test' }), [h, p, s] = String(b.access_token ?? '').split('.'); // the key names its coach, as the real one
+        return Response.json(b.user ? { ...b, access_token: `${h}.${btoa(JSON.stringify({ ...JSON.parse(atob(p!)), sub: id })).replace(/=/g, '')}.${s}`, user: of(b.user) } : of(b));
       };
     }, { second, ended, slow }); const r = await go(...a); if (!form) throw new Error(OPENED); return r;
   };
@@ -80,4 +81,13 @@ test('S5-A4-14: another tab is just renewing when the coach signs out: its late 
   const phone = phoneOf(info.outputPath('phone'), site.url), first = await phone.open(), page = await come(first, true); await home(page); await settings(page);
   const late = await come(first, false, { hours: 2, slow: 2_500 }); await page.waitForTimeout(500); await button(page, 'Sign out').click(); await out(page); await out(late); await page.waitForTimeout(3_000); expect(await left(page)).toEqual([]); await out(late);
   const again = await come(await phone.open(), false, { hours: 2 }); await out(again); expect(await left(again)).toEqual([]); await phone.close();
+});
+const form = async (page: Page) => { await button(page, 'I already have an account').click(); await page.getByLabel('Email', { exact: true }).fill('second@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password'); await button(page, 'Sign in').click(); };
+for (const [how, deaf] of [['hears of it from the browser alone', false], ['hears of it from nobody', true]] as const) test(`S5-A4-09, 17: a second coach signs in in a window beside the first one, which ${how}: it lets go, nothing of the first goes out as the second, and the words stay the first one's`, async ({ site }, info) => {
+  const phone = phoneOf(info.outputPath('phone'), site.url), both = await phone.open(), went: string[] = []; await both.addInitScript(silent => { BroadcastChannel.prototype.postMessage = () => undefined; if (silent) { const add = window.addEventListener; window.addEventListener = function (this: Window, n: string, ...rest: any[]) { if (n !== 'storage') (add as any).call(this, n, ...rest); } as typeof add; } }, deaf);
+  const b = await come(both, false, { second: true }); await out(b); const a = await come(both, true); await home(a); await a.getByText('Review Beginners', { exact: true }).click(); await prepareWords(a, WORDS);
+  await a.exposeFunction('__went', (who: string) => { went.push(who); }); await a.evaluate(() => { const w = window as any, inner = w.fetch; w.__first = true; w.fetch = (i: any, o?: any) => { try { w.__went(JSON.parse(atob(new Headers(o?.headers).get('authorization')!.split('.')[1]!)).sub); } catch { /* nobody's key */ } return inner(i, o); }; });
+  await form(b); await home(b); if (deaf) { await expect(a.getByText('Check your review', { exact: true })).toBeVisible(); await button(a, /^Save \d+ notes?$/).click(); }
+  await expect.poll(() => a.evaluate(() => (window as any).__first ?? 'opened again').catch(() => null)).toBe('opened again'); await home(a); await expect(a.getByText(/crayons/)).toHaveCount(0); expect(went.filter(x => x.endsWith('2'))).toEqual([]);
+  if (deaf) { expect(await a.evaluate(() => localStorage.getItem('parentplus.outbox.v1'))).toContain('crayons'); await a.waitForTimeout(1_000); } for (const p of [a, b]) expect(await saves(p)).toBe(0); await phone.close();
 });

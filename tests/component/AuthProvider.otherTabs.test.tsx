@@ -21,6 +21,7 @@ vi.mock('../../src/auth/linkKey', async real => ({ ...(await real() as object), 
 vi.mock('../../src/onboarding/location', async real => ({ ...(await real() as object), clearPendingLocation: fake.place }));
 vi.mock('../../src/auth/reopen', () => ({ reopen: fake.reopen }));
 import { AuthProvider, useAuth } from '../../src/auth/AuthProvider';
+import { reportSignInChanged } from '../../src/auth/sessionSignals';
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 class Channel { static all = new Set<Channel>(); static sent: unknown[] = []; onmessage: ((e: { data: unknown }) => void) | null = null; constructor(readonly name: string) { Channel.all.add(this); } postMessage(data: unknown) { Channel.sent.push(data); } close() { Channel.all.delete(this); } }
@@ -29,6 +30,12 @@ const flush = async () => { for (let i = 0; i < 20; i++) await act(async () => {
 beforeEach(async () => { vi.stubGlobal('BroadcastChannel', Channel); Channel.all.clear(); Channel.sent = []; vi.clearAllMocks(); stored(fake.session); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); await act(async () => { root.render(<FeedbackProvider><AuthProvider><Who /></AuthProvider></FeedbackProvider>); }); await flush(); expect(text()).toContain('ana'); });
 afterEach(() => { act(() => root.unmount()); host.remove(); expect(Channel.all.size).toBe(0); vi.unstubAllGlobals(); });
 
+const kept = async () => { await act(async () => { reportSignInChanged(); }); await flush(); }, ben = { ...fake.session, user: { ...fake.session.user, id: 'ben' } };
+it('S5-A4-09: the message came before the browser showed the new sign-in here: told by the browser itself, this tab looks again and lets go', async () => { await told(); expect(text()).toContain('ana'); stored(ben); await kept(); expect(text()).toContain('nobody'); await new Promise(r => setTimeout(r, 5)); expect(fake.reopen).toHaveBeenCalledTimes(1); expect(fake.auth.signOut).not.toHaveBeenCalled(); });
+it('S5-A4-09: told by the browser while this tab is still looking: it looks once more', async () => {
+  let answer = (_: unknown) => {}; const before = fake.auth.getSession; fake.auth.getSession = () => new Promise(ok => { answer = ok as never; }); await told(); fake.auth.getSession = before; stored(ben); await kept(); expect(text()).toContain('ana');
+  await act(async () => { answer({ data: { session: fake.session }, error: null }); }); await flush(); expect(text()).toContain('nobody');
+});
 it('signed out elsewhere and no sign-in is left: this tab signs out too', async () => { stored(null); await told(); expect(fake.auth.signOut).toHaveBeenCalledWith({ scope: 'local' }); expect(text()).toContain('nobody'); });
 it('this tab has its own sign-in of the same coach: it goes on, and may keep sounds again', async () => { await told(); expect(fake.auth.signOut).not.toHaveBeenCalled(); expect(text()).toContain('ana'); expect(fake.arrive).toHaveBeenCalledWith('ana'); });
 it('another coach has signed in meanwhile: this tab lets go at once and opens again, and their sign-in is not touched', async () => { stored({ ...fake.session, user: { ...fake.session.user, id: 'ben' } }); await told(); expect(text()).toContain('nobody'); await new Promise(r => setTimeout(r, 5)); expect(fake.reopen).toHaveBeenCalledTimes(1); expect(fake.auth.signOut).not.toHaveBeenCalled(); });
