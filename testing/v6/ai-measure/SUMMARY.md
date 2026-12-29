@@ -35,9 +35,24 @@ Status: built and tested with recorded answers. Recordings as above; two listene
 | Gujarati and mixed, 6 notes | 37 to 80 of 100 |
 | Nobody speaks, 3 rooms | 0 to 50; the 50 is "Thank you" against "you", which was dropped before too |
 
-- The three rooms without a speaker give no note. The limit is a third; the nearest real note has 37, so few recordings stand behind it.
+- Until P399 the three rooms without a speaker gave no note; now each gives an unticked line (next chapter). The limit is a third; the nearest real note has 37, so few recordings stand behind it.
 - Both listeners can make the same mistake ("Kabir" as Kavya, "Vihaan" as Birhan): then no mark comes, only "Who is this?".
 - **Asked in Gujarati, Gujarati becomes readable**: "કબીરે આજે બોહું સરસ પકડ્યો", before "कब्बीरे आजे बोल सरस पकड़ेओ". gu08 is not recognised as Gujarati and stays bad.
 - **To try next, for mixed speech:** a neutral example sentence without names. Seen once: "आज की class बहुत अच्छी थी, लेकिन warm up थोड़ा लंग हो गया", before "वाम अब"; "she was very focused", before "शीवुस जईफुकस्ट". In noise it invents fluent English, so only behind the comparison.
 - **Next steps, in order:** (1) let the second listener have the neutral sentence and, for mixed speech, take its words when the two agree enough; measure with the same recordings, first listener against that. (2) Live function, about 50 questions. (3) `PATH_SORT=yes`, at most 20. Each listener had about 65 and 20 questions left on 29 Dec, 10:00 UTC; the day fills up again by one every 15 minutes.
 - **Deployment, by the orchestrator only, not run:** deploy `review-words` (its folder now holds `ears.ts`) with `_shared/review`. No database step and no new setting. Both services must be confirmed (`CLOUDFLARE_ZDR_CONFIRMED`, `GROQ_ZDR_CONFIRMED`): with only one, lines start unticked unless that one is Groq. The switch `REVIEW_WORDS_AI` must not be on with the version before this one: it has no comparison.
+
+# Nothing is dropped: what it costs (P399, 29 Dec 2026)
+
+22 recorded answers of both listeners (P395; 11 short invented notes, computer voices, two loudnesses of gym noise), through the app's own code with the fixed rules. Before is 829ebd924.
+
+| Gym noise below the voice | | Notes lost | Lines | Waiting for a tick | "Who is this?" | Ticked, with a mark |
+|---|---|---|---|---|---|---|
+| 10 dB, 11 notes | before | 0 | 12 | 1 | 7 | 2 |
+| | now | 0 | 11 | 2 | 6 | 1 |
+| 2 dB, 11 notes | before | **5** | 6 | 0 | 3 | 3 |
+| | now | **0** | 11 | 7 | 3 | 1 |
+
+- In ordinary noise the coach ticks one line more in 11 notes. In loud noise 7 of 11 lines wait for a tick, and no note is lost; most of those lines are badly heard and will be rewritten or left.
+- **A room where nobody speaks now gives an unticked line with invented words**, where it said "no words heard" before. That is the price of dropping nothing.
+- Not measured: long notes, Hindi or Gujarati in noise, people's voices, Cloudflare's own answers.

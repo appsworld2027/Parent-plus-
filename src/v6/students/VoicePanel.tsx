@@ -1,7 +1,7 @@
 // Feedback by voice (V6-SCR-28, Voice): record, read what was heard, settle an unclear name. The sound goes to the words service and is kept nowhere (spoken.ts, V6-R-77).
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { T } from '../../ui/v6/kit';
+import { Btn, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Card, Quiet, RoundButton } from '../../ui/v6/parts';
 import { createWebEngine, type RecorderEngine } from '../../voice/Recorder';
@@ -34,9 +34,10 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
   async function read(said: Blob) {
     sound.current = said; setWaits(false); setBusy(true);
     try {
-      const parts: WordsPart[] = [], text = await heardWords(academy, said, services, p => parts.push(...p)); sound.current = null;
-      if (!text) { if (live.current) toast(t('feedback.say-something-first')); return; }
-      const next = { draft: spokenDraft({ academy, batch, kids, text, parts }, newId), transcript: text, settled: {} }; if (live.current) onVoice(next); else onLate(next);
+      let missed = false; const parts: WordsPart[] = [], text = await heardWords(academy, said, services, p => { missed ||= !p.length; parts.push(...p); });
+      // The recording goes only when its words are with the coach.
+      if (!text) { if (live.current) toast(t('feedback.no-words'), 6000); return; }
+      const next = { draft: spokenDraft({ academy, batch, kids, text, parts }, newId), transcript: text, settled: {} }; sound.current = null; if (live.current) { onVoice(next); if (missed) toast(t('rev.part-empty'), 6000); } else onLate(next);
     } catch { if (live.current) toast(t('feedback.voice-unavailable')); } finally { if (live.current) { setBusy(false); setWaits(!!sound.current); } }
   }
   async function stop() {
@@ -61,6 +62,7 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
     stopping.current = false; setListening(true); cap.current = setTimeout(() => { void hush.current(); }, MAX_VOICE_SECONDS * 1000);
   }
   const ask = voice?.draft.items.find(i => !isSafetyFlag(i.flag) && childOf(i, voice.settled, chosen, kids) === undefined);
+  const doubt = voice && isHere(voice.draft) ? voice.draft as SpokenDraft : null;
   return <Card top={10}>
     <RoundButton icon={listening ? '■' : '🎙'} size={74} iconSize={28} label={t(listening ? 'feedback.stop-recording' : waits ? 'feedback.recording-waits' : 'feedback.record-feedback')} disabled={busy} onPress={() => { void tap(); }} />
     <Quiet center style={{ marginTop: 10 }}>{t(busy ? 'feedback.reading' : listening ? 'feedback.listening' : waits ? 'feedback.recording-waits' : 'feedback.tap-and-talk')}</Quiet>
@@ -68,7 +70,9 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
     {/* Stop sends the sound, so it is said before the first tap (V6-R-79); V6 does not draw it. Gone when words stand there, so that "Which Mira?" keeps its place. */}
     {(!voice || waits) && <Quiet size={11} center style={{ marginTop: 6 }}>{t('feedback.sound-goes')}</Quiet>}
     {voice && <Card><T>{`“${voice.transcript}”`}</T></Card>}
-    {!!voice && isHere(voice.draft) && !!(voice.draft as SpokenDraft).unsure?.length && <Quiet center style={{ marginTop: 6 }}>{t('rev.heard-unsure', { words: (voice.draft as SpokenDraft).unsure!.slice(0, 6).join(', ') })}</Quiet>}
+    {waits && !busy && <Btn small kind="ghost" title={t('feedback.remove-recording')} onPress={() => { sound.current = null; setWaits(false); }} style={{ alignSelf: 'center' }} />}
+    {!!doubt?.unsure?.length && <Quiet center style={{ marginTop: 6 }}>{t('rev.heard-unsure', { words: doubt.unsure.join(', ') })}</Quiet>}
+    {!!doubt?.other?.length && <Quiet center style={{ marginTop: 6 }}>{t('rev.heard-other', { words: doubt.other.join(' ') })}</Quiet>}
     {voice && ask && <View style={{ marginTop: tight ? 0 : 3 }}><WhoIsIt text={ask.text} kids={kids} shown={shown} onPick={id => onVoice({ ...voice, settled: { ...voice.settled, [ask.id]: id } })} /></View>}
   </Card>;
 }

@@ -4,7 +4,7 @@ import { childNamesOf } from '../../shared/childNames';
 import { soundsLike } from '../../../supabase/functions/_shared/review/names';
 import type { DraftFacts } from './draft';
 import { partsOf } from './sound';
-import { fromAnswer, sortWords, type Child, type DraftLine, type Idea, type SortContext } from './sort';
+import { fromAnswer, safetyOfText, saidHe, sortWords, type Child, type DraftLine, type Idea, type SortContext } from './sort';
 
 export type Heard = { id: string; seconds: number; sound: Blob; fromFile: boolean; own?: string };
 /** Both throw with `code` of src/contracts/reviewAi.ts, or without one when nothing answered. */
@@ -44,24 +44,32 @@ export async function prepare(ask: Ask, services: Services): Promise<Prepared | 
   return { words, parts, missed, ...(await sorted(ask, words, parts, services)) };
 }
 const WORD = /[\p{L}\p{M}\p{N}]+/gu, bare = (t: string) => t.normalize('NFC').match(WORD) ?? [];
-type Said = { from: number; word: string; /** Null: the coach wrote it. */ part: WordsPart | null; unsure: boolean; also: string[] };
+type Said = { from: number; word: string; /** Null: the coach wrote it. */ part: WordsPart | null; unsure: boolean };
 /** Each word that stands there now, beside the heard word it is. What the coach put before, behind or between is their own; from the end, because what was said last stands last. */
 function saidIn(words: string, parts: readonly WordsPart[]): Said[] {
-  const now = [...words.matchAll(WORD)].map((m): Said => ({ from: m.index, word: m[0].normalize('NFC'), part: null, unsure: false, also: [] })), heard = parts.flatMap(part => { const doubt = new Set(part.unsure); return bare(part.text).map((word, n, all) => ({ word, part, unsure: doubt.has(word), also: (part.also ?? []).filter(a => Math.min(Math.max(a.after, 1), all.length) === n + 1).map(a => a.text) })); });
+  const now = [...words.matchAll(WORD)].map((m): Said => ({ from: m.index, word: m[0].normalize('NFC'), part: null, unsure: false })), heard = parts.flatMap(part => { const doubt = new Set(part.unsure); return bare(part.text).map(word => ({ word, part, unsure: doubt.has(word) })); });
   const d = Array.from({ length: now.length + 1 }, () => new Uint16Array(heard.length + 1)); for (let i = 1; i <= now.length; i++) for (let j = 1; j <= heard.length; j++) d[i][j] = now[i - 1].word === heard[j - 1].word ? d[i - 1][j - 1] + 1 : Math.max(d[i - 1][j], d[i][j - 1]);
-  for (let i = now.length, j = heard.length; i && j;) if (now[i - 1].word === heard[j - 1].word) { const { part, unsure, also } = heard[--j]; Object.assign(now[--i], { part, unsure, also }); } else if (d[i][j - 1] >= d[i - 1][j]) j--; else i--;
+  for (let i = now.length, j = heard.length; i && j;) if (now[i - 1].word === heard[j - 1].word) { const { part, unsure } = heard[--j]; Object.assign(now[--i], { part, unsure }); } else if (d[i][j - 1] >= d[i - 1][j]) j--; else i--;
   return now;
 }
 /** The marks of a draft that was kept: its lines have them, the recording's words are gone. */
-export const heardIn = (lines: readonly DraftLine[]): WordsPart[] => [...new Map(lines.flatMap(l => (l.quote && l.from !== null && !l.own ? [[l.from, l] as const] : [])))].sort(([a], [b]) => a - b).map(([, l]) => { const own = new Set(bare(l.quote!)), all = lines.filter(x => x.from === l.from && x.quote === l.quote).flatMap(x => x.unsure ?? []), unsure = [...new Set(all.filter(w => own.has(w)))], also = [...new Set(all.filter(w => !own.has(w)))].map(text => ({ after: own.size, text })); return { at: l.at ?? 0, text: l.quote!, ...(unsure.length && { unsure }), ...(also.length && { also }) }; });
-/** What only one listener heard (review-words) is shown on its line. A line of which hardly a word is sure waits for the coach's tick, and a child whose name is unsure is a marked guess, also where the name stands in an earlier sentence. */
+export const heardIn = (lines: readonly DraftLine[]): WordsPart[] => [...new Map(lines.flatMap(l => (l.quote && l.from !== null && !l.own ? [[l.from, l] as const] : [])))].sort(([a], [b]) => a - b).map(([, l]) => { const own = new Set(bare(l.quote!)), all = lines.filter(x => x.from === l.from && x.quote === l.quote), unsure = [...new Set(all.flatMap(x => x.unsure ?? []).filter(w => own.has(w)))], other = all.find(x => x.other)?.other; return { at: l.at ?? 0, text: l.quote!, ...(unsure.length && { unsure }), ...(other && { other }) }; });
+/** What the listeners heard differently (review-words) is shown on its line. The line waits for the coach's tick when hardly a word of it is sure, when one word of the child's name is unsure (then it is a marked guess, also behind "he"), and when one of the two heard harm: then it is a harm line. */
 export function doubted(lines: readonly DraftLine[], parts: readonly WordsPart[], children: readonly Child[] = [], words = parts.map(p => p.text).join(' '), all = saidIn(words, parts)): DraftLine[] {
-  if (!all.some(w => w.unsure || w.also.length)) return [...lines];
+  if (!all.some(w => w.unsure || w.part?.other)) return [...lines]; const runs = new Map<string, Said[][]>();
+  /** Each place where a word of this child's name stands, with the words of the name side by side. */
+  const calls = (id: string): Said[][] => {
+    const had = runs.get(id); if (had) return had; const child = children.find(c => c.id === id), own = new Set(child ? names(child).flatMap(bare).map(soundsLike) : []), out: Said[][] = [];
+    all.forEach((w, n) => { if (!own.has(soundsLike(w.word))) return; const last = out[out.length - 1]; if (last && last[last.length - 1] === all[n - 1]) last.push(w); else out.push([w]); }); runs.set(id, out); return out;
+  };
   return lines.map(l => {
-    if (!l.quote || l.from === null) return l; const from = l.from, to = from + l.quote.length, said = all.filter(w => w.from >= from && w.from < to), child = children.find(c => c.id === l.student), own = new Set(child ? names(child).flatMap(bare).map(soundsLike) : []);
-    const named = all.filter(w => w.from < to && own.has(soundsLike(w.word))), here = named.filter(w => w.from >= from), called = here.length ? here : named.slice(-1), name = called.length && called.every(w => w.unsure) ? called[0].word : null;
-    const unsure = [...new Set([...(name && !here.length ? [name] : []), ...said.flatMap(w => w.also).filter(a => !l.quote!.includes(a)), ...said.filter(w => w.unsure).map(w => w.word)])]; if (!unsure.length) return l;
-    return { ...l, unsure, ...(name && !l.guess && !l.safety && { guess: true, said: name }), ...(said.filter(w => w.unsure).length > said.length * 2 / 3 && { on: false }) };
+    if (!l.quote || l.from === null) return l; const from = l.from, to = from + l.quote.length, said = all.filter(w => w.from >= from && w.from < to), other = [...new Set(said.flatMap(w => w.part?.other ?? []))].join(' ');
+    const before = l.student ? calls(l.student).filter(r => r[0].from < to) : [], here = before.filter(r => r[0].from >= from), called = here.length ? here : before.slice(-1), he = !here.length && l.said && saidHe(l) ? said.filter(w => w.unsure && w.word.toLowerCase() === l.said!.toLowerCase()) : [];
+    const doubt = [...called.filter(r => r.some(w => w.unsure)), ...(he.length ? [he] : [])][0], name = doubt?.map(w => w.word).join(' ');
+    const unsure = [...new Set([...(doubt && !here.length ? doubt.map(w => w.word) : []), ...said.filter(w => w.unsure).map(w => w.word)])]; if (!unsure.length && !other) return l;
+    // Harm is asked about the whole sentence as each of the two heard it.
+    const safety = l.safety ?? (other ? safetyOfText(other) : null), wait = !!doubt || !!safety || said.filter(w => w.unsure).length > said.length * 2 / 3;
+    return { ...l, ...(unsure.length && { unsure }), ...(other && { other }), safety, ...(safety && !l.safety && { skills: [] }), ...(name && !l.guess && { guess: true, said: name }), ...(wait && { on: false }) };
   });
 }
 /** The words sorted, again too when the coach has changed them. `parts`: the words as they were heard. */

@@ -163,7 +163,7 @@ it('a kept draft opened and sorted again: a badly heard name stays unticked and 
   const bad = { text: 'Rehan was shy.', parts: [{ at: 1, text: 'Rehan was shy.', unsure: ['Rehan', 'was', 'shy'] }] }; box.heard = () => bad;
   await open(handedSounds('u1')); const kept = () => all().filter(b => b.getAttribute('role') === 'checkbox').map(b => b.getAttribute('aria-checked')); expect(kept()).toEqual(['false']);
   await press('Close'); await press('Finish later'); await open({ start: 'resume' }); await press('See or edit'); await type('Rehan was shy. We sang.'); await press('Sort my words again');
-  expect(kept().sort()).toEqual(['false', 'true']); expect(text()).toContain('Most of this was not heard clearly');
+  expect(kept().sort()).toEqual(['false', 'true']); expect(text()).toContain('Heard unclearly: ');
 });
 it('one recording of two gave no words: the coach is told', async () => {
   let n = 0; box.heard = () => { if (n++) throw Object.assign(new Error(), { code: 'NO_WORDS' }); return { text: 'Rehan was brave.', parts: [{ at: 1, text: 'Rehan was brave.' }] }; };

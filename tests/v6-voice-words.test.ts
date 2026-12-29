@@ -126,7 +126,7 @@ describe('no screen of V6 puts sound or video into the store (V6-R-77)', () => {
 
 describe('badly heard words before Approve (P392)', () => {
   const kids = [{ id: 'k', name: 'Karan Joshi' }, { id: 'r', name: 'Rehan Shah' }], text = 'Karan was shy today. Rehan was brave today.';
-  it('a child whose name only one listener heard is asked, and the words are told', () => { const d = spokenDraft({ academy: 'a1', batch: 'b1', kids, text, parts: [{ at: 0, text, unsure: ['Karan'], also: [{ after: 6, text: 'not' }] }] }, id); expect(d.unsure).toEqual(['not', 'Karan']); expect(d.items.map(i => [i.studentId, i.nameUnclear])).toEqual([[null, true], ['r', false]]); });
+  it('a child whose name only one listener heard is asked, and the words are told', () => { const d = spokenDraft({ academy: 'a1', batch: 'b1', kids, text, parts: [{ at: 0, text, unsure: ['Karan'], other: 'Kiran was not shy today.' }] }, id); expect(d.unsure).toEqual(['Karan']); expect(d.other).toEqual(['Kiran was not shy today.']); expect(d.items.map(i => [i.studentId, i.nameUnclear])).toEqual([[null, true], ['r', false]]); });
   it('nothing in doubt: as before', () => { const d = spokenDraft({ academy: 'a1', batch: 'b1', kids, text, parts: [{ at: 0, text }] }, id); expect(d.unsure).toBeUndefined(); expect(d.items.map(i => i.studentId)).toEqual(['k', 'r']); });
   it('the marks come along with the words', async () => { const parts = [{ at: 0, text: 'Karan.', unsure: ['Karan'] }], got: unknown[] = []; await heardWords('a1', new Blob(['x']), { online: () => true, words: async () => ({ text: 'Karan.', parts }) }, p => got.push(...p)); expect(got).toEqual(parts); });
 });
