@@ -98,3 +98,29 @@ it('tells listeners, and which items arrived behind the coach’s back', async (
   const box = make(); let changes = 0; const late: string[] = []; box.subscribe(() => { changes++; }); box.onSent(i => late.push(i.key)); await put(box, 's1', 1); expect(late).toEqual([]); online = false; await put(box, 's2', 2); online = true; await box.flush(); expect(late).toEqual(['s2']); expect(changes).toBeGreaterThan(0);
 });
 it('a damaged store starts empty instead of stopping the app', async () => { disk.raw = '[{"id":1},null]'; const box = make(); await box.refresh(); expect(box.state().waiting).toBe(0); expect(await put(box, 's1', 1)).toBe('saved'); });
+
+// QA-DEF-15088, review of #974: a Save that must first look something up puts the words on the phone before it looks, and what it found takes their place.
+describe('held on the phone while something is looked up', () => {
+  const item = (n: number, owner = 'u1') => ({ kind: 'attendance', key: 's1', owner, academy: 'a1', data: { n } });
+  it('is on the phone at once and not sent yet; what was found goes in its place, once', async () => {
+    const box = make(), id = await box.hold(item(1)); expect(disk.raw).toContain('"n":1'); expect(sent).toEqual([]); expect(await box.unsent('u1')).toBe(true); expect(box.state().waiting).toBe(1);
+    expect(await box.replace(id!, item(2))).toBe('saved'); expect(sent).toEqual(['s1:2']); expect(disk.raw).toBeNull();
+  });
+  it('the app closes before anything was found: it is sent as it was held when the app opens again', async () => {
+    await make().hold(item(1)); const again = make(); await again.refresh(); await again.flush(); expect(sent).toEqual(['s1:1']); expect(disk.raw).toBeNull();
+  });
+  it('what was held is gone, sent by another tab or taken away by signing out: nothing is put in its place', async () => {
+    const box = make(), first = await box.hold(item(1)); await make().flush(); expect(await box.replace(first!, item(2))).toBe('gone'); expect(sent).toEqual(['s1:1']);
+    const second = await box.hold(item(3)); await box.wipe('u1'); me = null; expect(await box.replace(second!, item(4))).toBe('gone'); expect(disk.raw).toBeNull(); expect(sent).toEqual(['s1:1']);
+  });
+  it('newer words were saved meanwhile: they stay', async () => {
+    const box = make(), id = await box.hold(item(1)); online = false; await put(box, 's1', 5); expect(await box.replace(id!, item(2))).toBe('gone'); online = true; await box.flush(); expect(sent).toEqual(['s1:5']);
+  });
+  it('the sign-in ended meanwhile: what was found stays locked to its coach, and another coach neither sees nor sends it', async () => {
+    const box = make(), id = await box.hold(item(1)); me = 'u2'; await box.refresh('u2'); expect(await box.replace(id!, item(2))).toBe('kept'); expect(sent).toEqual([]); expect(box.state()).toMatchObject({ waiting: 0, kept: {} }); me = 'u1'; await box.flush(); expect(sent).toEqual(['s1:2']);
+  });
+  it('it was on its way when something was found: the sender knows it may have arrived', async () => {
+    const box = make(), id = await box.hold(item(1)); answer = () => { throw lost(); }; await box.flush(); let before: Data[] = []; answer = i => { before = i.before; }; await box.replace(id!, item(2)); expect(before).toEqual([{ n: 1 }]);
+  });
+  it('the phone is full: nothing is called held', async () => { disk.full = true; expect(await make().hold(item(1))).toBeNull(); });
+});
