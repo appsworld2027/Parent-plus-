@@ -1,5 +1,6 @@
 // Gujarati lines for a parent, the other way round (P426, 29 Dec 2026). No list can hold every name, so none is looked for: a word that is not known to be NO name is somebody, and the line is not offered.
 // A word missing here costs one line of a draft; it can never let a name through. So add words freely, but a word any child could be called goes into BOTH, never into THINGS, PLAIN or QUALITIES.
+import { IN_GUJARATI } from './withdrawn';
 import { alsoAName, calledToo, soundsLike } from '../../../supabase/functions/_shared/review/names';
 
 const nfc = (s: string) => s.normalize('NFC'), list = (s: string): string[] => nfc(s).trim().split(/\s+/), set = (s: string): ReadonlySet<string> => new Set(list(s));
@@ -25,9 +26,10 @@ const THINGS = set(`
 દિવસ દિવસે દિવસો અઠવાડિયું અઠવાડિયા અઠવાડિયે મહિનો મહિના મહિને વર્ષ મિનિટ મિનિટો સેકન્ડ સેકંડ કલાક સવાર સવારે બપોરે સાંજ સાંજે રાત્રે સોમવાર સોમવારે મંગળવાર મંગળવારે બુધવાર બુધવારે ગુરુવાર ગુરુવારે શુક્રવાર શુક્રવારે શનિવાર શનિવારે રવિવાર રવિવારે શરૂઆત શરૂઆતમાં અંત અંતે અંતમાં છેવટે છેલ્લે પહેલી પહેલીવાર પહેલેથી બીજે વચલા ગણતરી ગણતરીમાં કાઉન્ટ રાઉન્ડ ચક્કર ભાગમાં સેશન વસ્તુ વસ્તુઓ સામાન સાધન સાધનો સફાઈ જગ્યા જગ્યાએ જગ્યામાં ખૂણો ખૂણામાં બાબત નવું કસરત કસરતો વ્યાયામ
 વોર્મઅપ્સ સાદડીઓ પ્રવૃત્તિ પ્રવૃત્તિઓ રજૂઆત કેનવાસ પહાડ ઝાડ સૂર્યાસ્ત સૂર્યોદય વાદળ વાદળાં માછલી પાંદડાં પીંછાં પીંછું સાથિયો સાથિયા સાથિયાની ભાત તીનતાલ તાલમેલ મંજીરાં ઝાંઝ ખંજરી હાર્મની કરાટે જુડો ટેકવોન્ડો કબડ્ડી ખોખો ફૂટબોલ ક્રિકેટ બેડમિન્ટન બાસ્કેટબોલ વોલીબોલ ટેનિસ હોકી સ્વિમિંગ સ્કેટ સ્કેટિંગ સ્કેટ્સ જિમ્નાસ્ટિક્સ હર્ડલ હર્ડલ્સ રિલે બેટન બ્લોક બ્લોક્સ સરક કૂદ લાંબીકૂદ ઊંચીકૂદ મૂડ નમન નમસ્તે અભિવાદન પદ્માસન વજ્રાસન શવાસન ત્રિકોણાસન વીરભદ્રાસન સેતુબંધાસન ખેલદિલી સરળતા સ્વચ્છતા નાજુકાઈ ઉતાવળ ઉતાવળે સંયમ પહેલ પહેલવાર કોરિયોગ્રાફી લેઝીમ દાંડિયા ડાંડિયા રાસ ઘૂમર ભરતનાટ્યમ કથક બોલીવુડ હિપહોપ ફ્રીઝ ટર્ન સ્પિન્સ ચક્કરો જમ્પિંગ જમ્પ્સ લંજ લંજીસ પ્લાન્ક હેડસ્ટેન્ડ હેન્ડસ્ટેન્ડ ફોરવર્ડ બેકવર્ડ રોલ્સ કિક્સ પંચીસ પાસીસ કેચીસ શોટ્સ ગોલકીપિંગ ગોલકીપર પેનલ્ટી વિકેટકીપિંગ યોર્કર સિક્સ ફોર ચોગ્ગો છગ્ગો ઇનિંગ્સ ડાઇવિંગ બ્રેસ્ટસ્ટ્રોક બેકસ્ટ્રોક બટરફ્લાય સ્વિમ લેપ લેપ્સ શેડિંગ આઉટલાઇન વોટરકલર ક્રેયોન ક્રેયોન્સ માસ્ક માળખું ઓરિગામિ ગડી કાગળકામ છાપકામ છાપ પતંગિયું ઘર તંબુ પુલ હોડી ટ્રેન કાર રોકેટ રોબોટ કોડ કોડિંગ પ્રોજેક્ટ પ્રયોગ પઝલ્સ ઓપનિંગ ચેકમેટ પ્યાદાં હાથો તાર તારો કી સ્વરો આલાપ તાન લોકગીત બાળગીત કવિતાઓ જોડણી ઉચ્ચાર વાંચન લેખન અક્ષરજ્ઞાન ગુણાકાર સરવાળો બાદબાકી રમકડું રમકડાં સમયસર ખુશખુશાલ એકધારું એકધારો બેધડક નિર્ભય આગેવાની નેતૃત્વ સાંભળવાની જોડાણ વિવિધતા નવીનતા કલ્પના કલ્પનાશક્તિ યાદશક્તિ યાદ ધ્યેય પ્રતિભાવ પ્રતિક્રિયા ફીડબેક ઓફર રિધમમાં ટેમ્પો ગોઠવણ સહનશક્તિ સહનશીલતા પરસેવો આંખે ઘૂંટણે કમાન પંજો હથેળી હથેળીઓ મુઠ્ઠી નખ વાળ ગાલ નાક જીભ દાંત અઠવાડિયામાં વીકએન્ડ ડેમો પરીક્ષા ટેસ્ટ ગ્રેડ બેલ્ટ પટ્ટો સન્માનપત્ર રાજા રાણી પ્યાદા પોઈન્ટ્સ પોઇન્ટ્સ ટાઇમ ટાઈમ સમયપત્રક બ્રેક રિહર્સલ પરફોર્મ ફોકસ કમાન્ડ ઓર્ડર ફાઇનલ સેમિફાઇનલ પ્રથમ દ્વિતીય નંબરે ક્રમ ક્રમમાં`);
 /** Words of a class that children are called as well: a word only where no person can stand. In doubt a word belongs here. */
-const BOTH = set(`
+const BOTH = set(`${IN_GUJARATI}
 ગીત ગીતો તાલ સૂર સુર લય રંગ ધ્યાન કલા કળા નૃત્ય ચિત્ર ચિત્રા અક્ષર ગતિ શક્તિ પ્રગતિ ખુશી ખુશ હિંમત હિમ્મત ઉત્સાહ ધીરજ શાંતિ શાંત પ્રેમ તેજ આનંદ સ્મિત સાધના અભ્યાસ વિશ્વાસ મન દિલ કવિતા રચના આકાર ફૂલ કમળ પતંગ સંગીત રાગ સ્વર સરગમ મુદ્રા યોગ આરામ સમય વિરામ નિયમ નિયમો સન્માન જોશ સફળ સફળતા ઉમંગ સાહસ અભિનય કુશળ ચપળ નિપુણ સરળ સુંદર મધુર ગૌરવ ગર્વ સંતોષ પ્રયાસ લક્ષ્ય પ્રેરણા સ્પર્શ સહજ વિકાસ કદમ કમર પક્ષી મોર કાબૂ ખંત લગન પ્રશંસા વખાણ રંગોળી આરંભ વિશ્રામ મુસ્કાન કમાલ તાજગી સૂરજ ચાંદ તારા નદી આકાશ મીઠાશ મોજ મસ્તી ભાવ લાગણી વિચાર સંકલ્પ ઉન્નતિ કૃષ્ણ ગણેશ`);
 /** "With care", "gladly": how it was done. But "learned from Dhyan", "faster than Khushi" with any of the words behind it. */
+const TAKEN = set(IN_GUJARATI);
 const HOW = set('ધ્યાનથી જોશથી શાંતિથી ધીરજથી હિંમતથી હિમ્મતથી ઉત્સાહથી પ્રેમથી ખુશીથી આનંદથી ખંતથી આરામથી'), FROM_ONE = /^(?:જલદી|જલ્દી|તરત|શીખ|પૂછ|લીધ|લે|લઈ|માંગ|માગ|મેળવ|મળ|ડર|બચ|છૂટ|હાર|જીત|શરમા|ઝડપી|વધુ|વધારે|ઓછ|આગળ|પાછળ|દૂર|નજીક|પહેલ|સાર|મોટ|નાન|ઊંચ|ઉંચ|અલગ|જુદ|ધીમ|મોડ|વહેલ)/u;
 /** Adjectives, without the last vowel. */
 const QUALITIES = set('સાર મોટ નાન ઊંચ ઉંચ નીચ સીધ ઝીણ જૂન નવ બીજ ત્રીજ ચોથ પાંચમ છેલ્લ ધીમ પાક લાંબ ટૂંક મીઠ ડાબ જમણ પૂર અડધ બધ આખ ઘણ થોડ એવ કેવ જેવ આવ તેવ કેટલ એટલ જેટલ આટલ સાચ ખોટ લીલ પીળ કાળ ભૂર ઊંડ ચોખ્ખ પહોળ સાંકડ ગોળ ઢીલ જાડ પાતળ હળવ ભાર અઘર સહેલ પહેલ આગલ પાછલ વચલ ઉપલ અલગ જુદ જુદાજુદ સરખ તાજ ગમત માનીત મનપસંદ'), VOWEL = /^(.+?)(?:ો|ી|ું|ા|ાં|ે)$/u;
@@ -48,7 +50,7 @@ const ENDINGS = list('ઓમાંથી ઓમાં ઓને ઓની ઓન
 const BESIDE = set('સાથે જોડે પાસે પાસેથી માટે પછી પહેલાં પહેલા કરતાં કરતા કરતાંય જેવું જેવો જેવી જેવા જેટલું જેટલો જેટલી જેટલા જેમ વગર વિના સિવાય વિશે વિષે તરફ તરફથી પાછળ આગળ સામે બાજુ બાજુમાં બાજુએ વચ્ચે નજીક બદલે દ્વારા મુજબ પ્રમાણે સહિત સમેત વતી બાદ ઉપર પર પણ પાસેના જેવુંજ અને તથા તેમજ ને કે અથવા sathe saathe jode pase pasethi mate maate pachi pachhi karta karata jevu jevo jevi ane');
 const AND = set('અને તથા તેમજ ને કે અથવા and ane aur'), NEW_CLAUSE = set('અને પણ પરંતુ કે કારણ કારણકે જ્યારે ત્યારે એટલે તેથી તો જો પછી જ્યાં છતાં');
 
-const known = (w: string) => PLAIN.has(w) || THINGS.has(w);
+const known = (w: string) => !TAKEN.has(w) && (PLAIN.has(w) || THINGS.has(w));
 /** "સૂર્ય" is a boy too, "સૂર્ય નમસ્કાર" is not. */
 const quality = (w: string) => { const m = VOWEL.exec(w); return !!m && QUALITIES.has(m[1]); };
 /** The word, and the word without one or two endings, with what was cut off. */
@@ -71,10 +73,10 @@ export function somebodyInGujarati(line: string, own: string, other: (word: stri
     if (!GUJARATI.test(w)) { const k = w.toLocaleLowerCase(); return [...w].length > 1 && (!other(k) || ((joined || beside || AND.has(before)) && (alsoAName(w) || calledToo(w)))); }
     if ([...w].length < 2 || known(w) || (/^સૂર્ય$/u.test(w) && /^નમસ્કાર/u.test(next))) return false;
     if (HOW.has(w)) return joined || beside || all.slice(i + 1).some(x => FROM_ONE.test(x.w));
-    const cut = stems(w); if (cut.some(s => s.end && (THINGS.has(s.stem) || PEOPLE.has(s.stem)))) return false;
+    const cut = stems(w); if (cut.some(s => s.end && !TAKEN.has(s.stem) && (THINGS.has(s.stem) || PEOPLE.has(s.stem)))) return false;
     const both = cut.find(s => BOTH.has(s.stem));
     if (both) {
-      const starts = !before || NEW_CLAUSE.has(before) || (BESIDE.has(before) && (i === 1 || !!me(all[i - 2]?.w ?? ''))) /* "than Rehan, Taal ..." */ || /[.,!?;:।\n]\s*$/.test(text.slice(0, from)), rest = all.slice(i + 1).map(x => x.w), last = rest[rest.length - 1] ?? '';
+      const starts = !before || /^(?:આજે|કાલે|ત્યારે|હવે)$/u.test(before) || NEW_CLAUSE.has(before) || (BESIDE.has(before) && (i === 1 || !!me(all[i - 2]?.w ?? ''))) /* "than Rehan, Taal ..." */ || /[.,!?;:।\n]\s*$/.test(text.slice(0, from)), rest = all.slice(i + 1).map(x => x.w), last = rest[rest.length - 1] ?? '';
       if (both.end === 'માં') return beside || /^(?:છે|હતો|હતી|હતું|હતા|નથી)$/u.test(last);
       if (both.end || joined || beside || AND.has(before) || alone.test(next) || (BESIDE.has(before) && !next) /* "on the harmonium Tara," */) return true;
       return starts && !(i === 0 && rest.some(x => MADE.test(x)) && !rest.some(x => me(x)));

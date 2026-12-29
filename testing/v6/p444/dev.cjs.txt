@@ -1,0 +1,2 @@
+const A=require('./'+process.argv[2]+'.cjs'),L=JSON.parse(require('fs').readFileSync('/home/user/Parent-plus-/testing/v6/p438/dev-lines.json'));const K=['Rehan Shah','Mira Sen','Tanvi Iyer'].map(n=>({id:n.split(' ')[0],name:n}));
+for(const v in L){const h=L[v].filter(l=>A.heldForParent([{body:l,safety:null}],K,'Rehan').length);console.log(v,'held',h.length,'/',L[v].length)}

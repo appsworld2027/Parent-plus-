@@ -5,21 +5,22 @@ import { alsoAName, calledToo, endingWritten, ofAClass, soundsLike } from '../..
 import { ENGLISH, OF_A_CLASS } from './english';
 import { BENGALI, BENGALI_THINGS, HINDI, plainly, type Everyday } from './everyday';
 import { CALLED_IN_HINDI, CALLED_LIKE_A_WORD, ENGLISH_MORE, HINGLISH } from './more';
+import { IN_INDIAN, IN_LATIN } from './withdrawn';
 
 const set = (s: string): ReadonlySet<string> => new Set(s.split(' '));
 const WORD = /[\p{L}\p{M}]+/gu, UNSEEN = /[\u00AD\u200B-\u200F\u2060-\u2064\uFEFF]/gu, DEVANAGARI = /[\u0900-\u097F]/, BENGALI_LETTERS = /[\u0980-\u09FF]/, GUJARATI = /[\u0A80-\u0AFF]/, LATIN = /^\p{Script=Latin}+$/u;
 /** English and Hindi words that children are called too: with a capital inside a sentence they are asked about. Small, the place decides (maybeSomebody). */
-const ALSO_NAMES = set('harsh zara kamal sargam deep lay taal tal sur raag geet dhun ray dip chase cliff amber crystal noble storm star sterling rusty honey harmony charity trinity chip penny pearl gem jay daisy olive violet ginger hunter carter cooper mason taylor parker fisher roman lane brook river heath reed stone jasmine melody aria viola haven journey phoenix navy sari kit bunny teddy buddy junior cherry candy sugar guru man sage van zeal victor miles christian frank gene harry jack jean bill bob dick don drew terry wade warren dean earl duke baron bishop champion prince princess king queen angel dawn sunny lucky happy grace hope faith joy rose lily iris ruby jade ivy will mark art ash sky dream love sweety pinky golden goldie silky rocky max rob pat nick grant guy rich robin sandy patience constant destiny eve noel sangeet himmat vishwas dhyan utsah josh swar laya');
+const ALSO_NAMES = set('major harsh zara kamal sargam deep lay taal tal sur raag geet dhun ray dip chase cliff amber crystal noble storm star sterling rusty honey harmony charity trinity chip penny pearl gem jay daisy olive violet ginger hunter carter cooper mason taylor parker fisher roman lane brook river heath reed stone jasmine melody aria viola haven journey phoenix navy sari kit bunny teddy buddy junior cherry candy sugar guru man sage van zeal victor miles christian frank gene harry jack jean bill bob dick don drew terry wade warren dean earl duke baron bishop champion prince princess king queen angel dawn sunny lucky happy grace hope faith joy rose lily iris ruby jade ivy will mark art ash sky dream love sweety pinky golden goldie silky rocky max rob pat nick grant guy rich robin sandy patience constant destiny eve noel sangeet himmat vishwas dhyan utsah josh swar laya');
 /** Hindi doings that are names as well (Mili, Sunny, Rakhi): somebody where only somebody stands. */
-const DOING_OR_NAME = set('मिली मिले सुनी बनी रखी जीता हंसा गिनी खिली मानी सजा सजी जानी मीना जया मिला खिला खिल सजाई चली हंस फूल निखार रम जान गुण'), ONE_BEFORE = /(?:^|[.,!?;:।]|(?<![\p{L}\p{M}])(?:और|जब|तो|कि|लेकिन|अगर|फिर))\s*$/u, ONE_BEHIND = /^\s*(?:ने|को|का|की|के|से|और|भी)(?![\p{L}\p{M}])/u;
+const DOING_OR_NAME = set('मिली मिले सुनी बनी रखी जीता हंसा गिनी खिली मानी सजा सजी जानी मीना जया मिला खिला खिल सजाई चली हंस फूल निखार रम जान गुण किया लिया रहा जीत'), CLOSES = /^\s*(?:$|[.,!?;:।\n]|(?:है|हैं|था|थी|थे|हो|हुआ|हुई|गया|गई|गए|रहा|रही|रहे|जाए|और|तो|कि|लेकिन|पर|फिर|जब|क्योंकि|इसलिए|नहीं|भी|ही|कर)(?![\p{L}\p{M}]))/u, LATIN_DOING = set('kiya liya diya raha mila'), LATIN_CLOSES = /^\s*(?:$|[.,!?;:\n]|(?:hai|hain|tha|thi|the|ho|hua|hui|gaya|gayi|raha|jaye|aur|to|toh|ki|lekin|par|phir|jab|kyunki|isliye|nahi|bhi|hi|kar)(?!\p{L}))/iu, ONE_BEFORE = /(?:^|[.,!?;:।]|(?<![\p{L}\p{M}])(?:और|जब|तो|कि|लेकिन|अगर|फिर))\s*$/u, ONE_BEHIND = /^\s*(?:ने|को|का|की|के|से|और|भी)(?![\p{L}\p{M}])/u;
 /** Said like a Hindi word, and a name in Latin letters. */
 const NOT_BY_SOUND = set('harsh zara kamal kamaal khushi mira meera sara tara mina mili milly mily rakhi sunny sunni bunny bani bunni jita jeeta geeta gita hansa gini jaya jia jiya kia kiya dia diya lia liya aya maya rohan ravi hari hari lal lali neela nila neeli hira heera sona mona soni rani raja anu manu tanu sonu monu golu chintu pinky lily ali aru ila isha');
 
 /** Said like a name of another language, and in Indian letters only ever the word (खेल, मिट्टी). As `plainly` writes them. */
 const ONLY_WORDS = set('इंसान उम्मीद किनारा डरा माह लड्डू हवा खाली मां खेल मिट्टी काला पाठ कहानी तरह स्तर मोटी गेम'), nameToo = (w: string): boolean => calledToo(w) && !ONLY_WORDS.has(plainly(w));
-const CALLED = new Set(CALLED_IN_HINDI.trim().split(/\s+/));
+const CALLED = new Set([...CALLED_IN_HINDI.trim().split(/\s+/), ...IN_INDIAN.trim().split(/\s+/).map(plainly)]), WITHDRAWN = new Set(IN_LATIN.trim().split(/\s+/));
 const fits = (w: string, s: Everyday): boolean => { if (CALLED.has(w)) return false; if (s.words.has(w)) return true; for (let n = w.length; n > 0; n--) { const b = w.slice(0, n), e = w.slice(n); if ((s.stems.has(b) && s.tails.test(e)) || (s === HINDI && n > 2 && s.onThing!.test(e) && [b, `${b}ा`, `${b}ी`].some(x => s.words.has(x)))) return true; } return false; };
-const aThing = (w: string): boolean => { for (let n = w.length; n > 1; n--) if (BENGALI_THINGS.has(w.slice(0, n)) && (n === w.length || BENGALI.onThing!.test(w.slice(n)))) return true; return false; };
+const aThing = (w: string): boolean => { if (CALLED.has(w)) return false; for (let n = w.length; n > 1; n--) if (BENGALI_THINGS.has(w.slice(0, n)) && (n === w.length || BENGALI.onThing!.test(w.slice(n)))) return true; return false; };
 /** How a Hindi word is said when it is written in Latin letters: "usko" and उसको, "rehta" and रहता are one. */
 const said = (w: string): string => soundsLike(w).replace(/ei/gu, 'e').replace(/aye/gu, 'ae').replace(/eh/gu, 'ah').replace(/(?<=[aeiou][^aeiou])a(?=[^aeiou]+[aeiou])/gu, '');
 let hindi: { words: ReadonlySet<string>; doings: ReadonlySet<string>; tails: ReadonlySet<string>; called: ReadonlySet<string>; /** The longer ones however they are written. */ calledLong: ReadonlySet<string> } | null = null;
@@ -61,12 +62,12 @@ export function unaccounted(line: string, own: string, other: (word: string) => 
       if ((/^surya$/iu.test(w) && /^\s+namaskar/iu.test(after)) || /(?<!\p{L})raaga?\s+$/iu.test(before) || (/^raaga?$/iu.test(w) && /^\s+\p{Lu}/u.test(after))) continue; // "Raag Yaman"
       const k = w.toLocaleLowerCase(), known = (x: string) => english(x) || other(x); if (/['’]$/.test(before) && k.length < 3) continue;
       if (/^\p{Lu}/u.test(w) && w !== w.toLocaleUpperCase() && !starts && ALSO_NAMES.has(k)) return w;
-      if (calledSo(k, after, plain)) return w;
+      if (WITHDRAWN.has(k) || (LATIN_DOING.has(k) && !(/^\p{Ll}/u.test(w) && before.trim() && LATIN_CLOSES.test(after))) || calledSo(k, after, plain)) return w;
       if (known(k) || ALSO_NAMES.has(k) || alsoAName(k) || formed(k, known) || (!(/^\p{Lu}/u.test(w) && !starts) && saidInHindi(k))) continue; return w;
     }
     const p = plainly(w), is = DEVANAGARI.test(w) ? HINDI : BENGALI_LETTERS.test(w) ? BENGALI : null; if (!is) return w;
     if (is.both.has(p)) { if (theWord(w, after)) continue; return w; }
-    if (DOING_OR_NAME.has(p) || (nameToo(w) && fits(p, is))) { if (ONE_BEFORE.test(before) || ONE_BEHIND.test(after)) return w; continue; }
+    if (DOING_OR_NAME.has(p) || (nameToo(w) && fits(p, is))) { if (ONE_BEFORE.test(before) || ONE_BEHIND.test(after) || (DOING_OR_NAME.has(p) && !CLOSES.test(after))) return w; continue; }
     if (fits(p, is) || (is === BENGALI && aThing(p)) || (is === HINDI && !CALLED.has(p) && other(w) && !calledToo(w) && !alsoAName(w))) continue;
     return w;
   }

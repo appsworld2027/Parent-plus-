@@ -1,0 +1,3 @@
+const S=__dirname,a=require(S+'/now.cjs'),b=require(S+'/fix.cjs'),fs=require('fs'),R='/home/user/Parent-plus-/';const K=['Rehan Shah','Mira Sen','Tanvi Iyer'].map(n=>({id:n.split(' ')[0],name:n}));
+const h=(A,l)=>A.heldForParent([{body:l,safety:null}],K,'Rehan')[0];const H=JSON.parse(fs.readFileSync(R+'tests/v66-names-heldout.json')).harmless,L=JSON.parse(fs.readFileSync(R+'testing/v6/p438/dev-lines.json'));
+for(const [n,s] of [['heldout',H],['dev',L]])for(const v in s)for(const l of s[v]){const x=h(a,l),y=h(b,l);if(!!x!==!!y)console.log(n,v,y?'NEW '+y.word:'gone','|',l)}

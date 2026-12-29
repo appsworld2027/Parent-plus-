@@ -41,5 +41,5 @@ describe('lines of tests/v66-names-heldout.json', () => {
   const H = JSON.parse(readFileSync('tests/v66-names-heldout.json', 'utf8')) as Record<'unlisted' | 'harmless', Record<string, string[]>> & { names: Record<'en' | 'hi', string>[] };
   const through = (lang: string, key: 'en' | 'hi', apart = false) => H.unlisted[lang].flatMap(f => H.names.map(n => f.replace(/\{N\}(?=\p{L})/gu, apart ? '{N} ' : '{N}').replace(/\{N\}/g, n[key]))).filter(l => goes(l));
   it.each([['en', 'en', false], ['hl', 'en', false], ['hi', 'hi', false], ['hi', 'hi', true]] as const)('%s: no child on no list gets through', (l, k, a) => expect(through(l, k, a)).toEqual([]), 60_000);
-  it('the price in questions is known (3, 12 and 16 before)', () => expect(Object.fromEntries(['en', 'hl', 'hi'].map(l => [l, H.harmless[l].filter(x => !goes(x)).length]))).toEqual({ en: 1, hl: 11, hi: 11 }));
+  it('the price in questions is known (3, 12 and 16 before; a word that is a name too costs four Hinglish lines since P444)', () => expect(Object.fromEntries(['en', 'hl', 'hi'].map(l => [l, H.harmless[l].filter(x => !goes(x)).length]))).toEqual({ en: 1, hl: 12, hi: 11 }));
 });
