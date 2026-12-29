@@ -34,7 +34,7 @@
 | P402 Builder: speed, first step, `session_01GSzEdf5XnqTA1H2dqjRW9o` | `perf/first-open`, #962, c528e9ef4 | nothing more | **MERGE by P407 at c528e9ef4**, full local check PASS; waits for GitHub's full run. Done, close it. 15088, open: Home left open, the coach's own Save, and To parents (usePeople.ts) can save an old lesson |
 | P410 Builder: speed, second step, `session_01GSzEdepnXfesGPhr3BU3Fv` | `perf/first-open-2`, draft #965, 157173c91 | src/v6/today, src/v6/memory but names.ts, src/v6/shell, src/start, src/auth, teachFacts.ts, HomeGateMount.tsx, week/start.ts, fonts, file splitting | opened 12:29 UTC |
 | P409 Builder: voice, last hole, `session_01GSzEdgM3xy4R63uyJuwLMp` | `fix/voice-notes-quality`, #960, 0b9e6ad99 | review/work.ts, prepare.ts, ears.ts, review-words (new turned.ts goes with the function), src/v6/record but check/ | handed in 12:51 UTC, full local check PASS: **needs a review of the difference after 15ce80f19**; has room (232,000, line 290,000) to join after #958 |
-| Review entry (P383, closed) | `fix/review-entry`, #958, d9c0f66b1 | src/v6/students, src/v6/review but sort.ts and prepare.ts, src/v6/week/save.ts | **MERGE by P398** at d9c0f66b1 (`testing/v6/p398/REVIEW-958.md`); its first run was only the quick one, full run 52511168776 started again 12:10 UTC. Shares VoicePanel.tsx and review.en.json with #960, 05-DECISIONS.md with #955 |
+| Review entry (P383, closed) | `fix/review-entry`, #958 | nothing more | **MERGED** 9f34f173f, about 13:15 UTC, MERGE by P398 on d9c0f66b1, full run 52511168776 green |
 
 **Decisions by P368, 29 Dec**
 - **15068 (S1, lost work, found by P376 on the live address):** a review saved offline is gone when the page is closed. 10-V6.6, row "Offline at Save", asks for the browser's local storage; `outbox/live.ts` uses per-tab storage. Repair by the document (P382): kept for its own coach, sent once after the same coach signs in, never shown to another. Whether a coach stays signed in after closing the page is a product decision: look for an approved rule first, then ask the founder with a recommendation.
@@ -61,7 +61,7 @@
 
 **Costs seen by P377:** 145,473 at the start, 297,914 after one hour: opening and closing sessions, the messages, and one reload of the connector list. `get_session`, a title change and an archive each return about 1,000 tokens: use them once, at closing.
 
-**Merged into `pilot/development`:** #957 (15059 on Home, 15060), 212db8267, 10:44 UTC; P371 MERGE, full GitHub run green on 89888f5fe. #959 (15068), 55b20aa81, 12:27 UTC; #964 (15076), f727a8ef3, 12:33 UTC: each with an independent MERGE and a green full run on its head.
+**Merged into `pilot/development`:** #957 (15059 on Home, 15060), 212db8267, 10:44 UTC; P371 MERGE, full GitHub run green on 89888f5fe. #959 (15068), 55b20aa81, 12:27 UTC; #964 (15076), f727a8ef3, 12:33 UTC; #958 (a new coach's first review), 9f34f173f, about 13:15 UTC: each with an independent MERGE and a green full run on its head.
 
 **Release #966**, `release/pilot-1` = f727a8ef3 into `main` (a fixed copy). No database step. **The founder gave /approve in P405's own chat, about 13:00 UTC.** P405 merges it when full run 52520922010 is green and the preview is checked, then checks the live address and reports. P412 does not touch it.
 
