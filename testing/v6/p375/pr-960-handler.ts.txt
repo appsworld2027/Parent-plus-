@@ -1,0 +1,43 @@
+// V6.6 (10-V6.6-CHANGES 6.4 to 6.6; section 12 lines 10 and 11): the three functions as the app meets them. The services and the database are answers written in this file. Invented people only.
+import { readdirSync, readFileSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { APP_WAITS_MS, ERRORS, LIMITS, REVIEW_FUNCTIONS, SERVER_MS, sortWaitMs } from '../../src/contracts/reviewAi';
+import { agreements, childNames, reserved, type Deps } from '../../supabase/functions/_shared/review/http';
+import { createReviewWords } from '../../supabase/functions/review-words/handler';
+import { createReviewSort } from '../../supabase/functions/review-sort/handler';
+import { createMomentNotes } from '../../supabase/functions/moment-notes/handler';
+import { jpeg, mp4, wav, webm } from '../support/reviewMedia';
+
+const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`, academy = uuid(1), user = uuid(2), mira = uuid(3), rehan = uuid(4);
+const ENV = { REVIEW_WORDS_AI: 'on', REVIEW_SORT_AI: 'on', MOMENT_NOTES_AI: 'on', CLOUDFLARE_ACCOUNT_ID: 'acc00000000000000000', CLOUDFLARE_API_TOKEN: 't', CLOUDFLARE_ZDR_CONFIRMED: 'yes' };
+const WORDS = 'Mira was brave on the beam. Marigold corner was loud.', children = [{ id: mira, names: ['Mira Shah'] }, { id: rehan, names: ['Rehan Khan'] }];
+const lines = { lines: [{ section: 'student', child: 'Child A', text: 'Brave on the beam', quote: 'Child A was brave on the beam', activity: null, worked: null, skills: [], theme: null }], ideas: [] };
+const service = (content: unknown) => async () => new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(content) } }] }));
+const heard = (text: string) => async () => new Response(JSON.stringify({ success: true, result: { text, segments: text ? [{ start: 0, text, no_speech_prob: 0, avg_logprob: -0.1, compression_ratio: 1 }] : [] } }));
+const note = { title: 'On the beam', happened: [{ at: 3, text: 'Child A steps on the beam' }], points: [] };
+const deps = (over: Partial<Deps> = {}): Deps => ({ env: ENV, verifyUser: vi.fn(async (t: string) => (t === 'good' ? { id: user } : null)), coach: vi.fn(async () => new Set([mira, rehan])), names: vi.fn(async () => [{ id: mira, names: ['Mira Shah', 'मीरा'] }, { id: rehan, names: ['Rehan Khan'] }, { id: uuid(7), names: ['Zoya Shaikh', 'ज़ोया'] }]), reserve: vi.fn(async () => 'ok' as const), fetch: vi.fn(service(lines)) as unknown as typeof fetch, ...over });
+type Handler = (r: Request) => Promise<Response>;
+const send = async (h: Handler, body: BodyInit | null, { token = 'good', method = 'POST' } = {}) => { const r = await h(new Request('https://f.test/x', { method, headers: token ? { Authorization: `Bearer ${token}` } : {}, body })); return { status: r.status, body: await r.json(), headers: r.headers }; };
+const form = (o: Record<string, string | Blob | Blob[] | undefined>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) for (const x of Array.isArray(v) ? v : [v]) if (x !== undefined) f.append(k, x); return f; };
+const blob = (b: Uint8Array, type = 'audio/webm') => new Blob([b as BlobPart], { type });
+const wordsForm = (over = {}) => form({ academy, audio: blob(webm({ seconds: 40 })), ...over }), sortBody = (over: object = {}) => JSON.stringify({ academy, words: WORDS, way: 'said', children, activities: [{ key: 'a/1/0', name: 'Beam walk' }], skills: ['Balance'], ...over });
+const request = { academy, at: [1, 3, 6], seconds: 7, said: 'Arms out Mira.', wrote: '', subject: 'Gymnastics', theme: 'Balance', activity: null, skills: ['Balance'], children, visible: [mira], none: false };
+const stills = [0, 1, 2].map(() => blob(jpeg(1080, 600, { exif: 'GPS here' }), 'image/jpeg')), momentForm = (over: object = {}, picture: Blob[] = stills) => form({ request: JSON.stringify({ ...request, ...over }), picture });
+const all: [string, (d: Deps) => Handler, () => BodyInit, unknown][] = [['review-words', createReviewWords, () => wordsForm(), 'Good class.'], ['review-sort', createReviewSort, () => sortBody(), lines], ['moment-notes', createMomentNotes, () => momentForm(), note]];
+const good = (name: string, over: Partial<Deps> = {}) => deps({ fetch: vi.fn(name === 'review-words' ? heard('Good class.') : service(name === 'review-sort' ? lines : note)) as unknown as typeof fetch, ...over });
+const untouched = (d: Deps) => { expect(d.fetch).not.toHaveBeenCalled(); expect(d.reserve).not.toHaveBeenCalled(); };
+
+let spies: ReturnType<typeof vi.spyOn>[] = [];
+import { appendFileSync } from 'node:fs';
+import { prepare } from '../../src/v6/review/prepare';
+const LOG = (s: string) => appendFileSync(process.env.OUT!, s + '\n');
+const kids = ['Rehan Shah', 'Aarav Patil'].map(name => ({ id: name, name })), facts = { children: kids, everyone: kids, activities: [], done: [], skills: [], pack: 'x' } as never;
+const call = async (cf: string, gq: string) => { const f = async (u: unknown) => { const s = String(u).includes('cloudflare') ? cf : gq, segments = [{ start: 0, text: s, no_speech_prob: 0, avg_logprob: -0.1, compression_ratio: 1 }]; return new Response(JSON.stringify({ success: true, segments, result: { segments } })); };
+  const d = deps({ env: { ...ENV, REVIEW_WORDS_AI: 'on', CLOUDFLARE_ZDR_CONFIRMED: 'yes', GROQ_API_KEY: 'k', GROQ_ZDR_CONFIRMED: 'yes' }, fetch: f as never } as never); return send(createReviewWords(d), wordsForm()); };
+test('x', async () => {
+  const L = 'Rehan was brave on the beam today. Aarav needs practice with balance. The warm up was calm. The beam walk worked well for everybody. Next time we start with the long rope.';
+  for (const [n, a, b] of [['Urdu second', 'रेहान ने आज बहुत अच्छा किया और सबकी मदद की।', 'ریحان نے آج بہت اچھا کیا اور سب کی مدد کی۔'], ['second stops early', L, 'Rehan was brave on the beam today.'], ['second in English', 'रेहान ने आज बहुत अच्छा किया।', 'Rehan did very well today.']]) { const r = await call(a, b); LOG(`${n}: ${r.status} ${JSON.stringify(r.body).slice(0, 200)}`); }
+  const go = async (typed: string, answers: (object | null)[]) => { let i = 0; const p = await prepare({ academy: 'a', coach: '', way: 'said', typed, facts, sounds: answers.map((_, n) => ({ id: 's' + n, seconds: 5, sound: new Blob(['x']) })) } as never, { online: () => true, sort: async () => { throw new Error('off'); }, words: async () => { const a = answers[i++]; if (!a) throw Object.assign(new Error(), { code: 'NO_WORDS' }); return a; } } as never); return JSON.stringify('lines' in p ? { problem: 'none told', lines: p.lines.map(l => [l.on, l.guess, l.text, (l as { unsure?: string[] }).unsure]) } : p); };
+  const bad = { text: 'Rehan was shy today.', parts: [{ at: 0, text: 'Rehan was shy today.', unsure: ['Rehan', 'was', 'shy'] }] }, ok = { text: 'Aarav was brave.', parts: [{ at: 0, text: 'Aarav was brave.' }] };
+  LOG('two recordings, one refused: ' + await go('', [ok, null])); LOG('unsure, nothing typed: ' + await go('', [bad])); LOG('unsure, beside typed words: ' + await go('Mats were wet.', [bad]));
+});
