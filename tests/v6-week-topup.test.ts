@@ -24,6 +24,10 @@ function world() {
 }
 
 describe('the weekly timetable is kept topped up', () => {
+  test('opened again while a class runs: the one of today is made; one that has ended today is not (P377)', async () => {
+    const w = world(); await w.save('Wed 9:30am Art, Wed 9am Clay'); expect([w.dates('09:30').at(-1), w.dates('09:00').at(-1)]).toEqual(['2027-02-10', '2027-02-10']);
+    w.later(56); await w.top(); expect(w.dates('09:30')).toContain('2027-02-17'); expect(w.dates('09:00')).not.toContain('2027-02-17'); expect(w.dates('09:00')).toContain('2027-02-24');
+  });
   test('a month later there are eight weeks ahead again, and nothing is doubled', async () => {
     const w = world(); await w.save('Mon 4pm Art'); expect(w.dates().at(-1)).toBe('2027-02-15');
     w.later(30); await w.top();
