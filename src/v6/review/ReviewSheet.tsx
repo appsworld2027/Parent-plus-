@@ -16,6 +16,8 @@ import { useLookFirst } from './inSight';
 import { Saved } from './Saved';
 import { Choose, Listening, Preparing, Recording, Trouble, Writing } from './Talk';
 import { useWork } from './work';
+import type { None } from './none';
+import { useShell } from '../shell/context';
 
 const PAGES = { draft: FoundDraft, leave: Leaving, trouble: Trouble, record: Recording, read: Preparing, kept: Saved } as const, STEPS = { choose: Choose, hear: Listening, write: Writing, review: Check } as const;
 /** It comes up once: the pages after the first stand still. */
@@ -23,10 +25,15 @@ export function ReviewSheet(props: ReviewSheetProps) { return <Opened.Provider v
 function Pages(props: ReviewSheetProps) {
   const work = useWork(props), { t, world, d, page } = work, { about } = world, frame = { title: t('rev.review-class'), testID: 'v6-review-sheet', onClose: props.onClose };
   const found = !!d && page !== 'kept' && about === null && !world.failed; // the class of an unfinished review is gone
-  if (about === null && !world.failed && !d) return <CaptureSheet {...frame} size="half"><Middle><Head>{t('rev.no-class')}</Head></Middle></CaptureSheet>;
+  if (about === null && !world.failed && !d) return <CaptureSheet {...frame} size="half"><Nothing none={world.none!} onClose={props.onClose} /></CaptureSheet>;
   if (!d || (!found && page !== 'kept' && page !== 'draft' && (!about || !work.matches))) return <CaptureSheet {...frame} size="half" step={0}>{world.failed || world.memory.failed ? <ErrorCard part onRetry={world.again} /> : <Loading />}</CaptureSheet>;
   const Page = found ? FoundDraft : page === 'work' ? STEPS[d.step] : PAGES[page];
   return <Page work={work} d={d} sheet={{ testID: 'v6-review-sheet', onClose: work.close, at: `${page} ${d.step}`, ...(work.message && { message: work.message }) }} />;
+}
+/** No class to review: why, and what can be written meanwhile. */
+function Nothing({ none, onClose }: { none: None; onClose: () => void }) {
+  const { t } = useLook(), shell = useShell();
+  return <Middle><Head>{t(none.title)}</Head>{!!none.line && <Quiet center>{t(none.line)}</Quiet>}{none.write && <Btn title={t('rev.write-to-parent')} onPress={() => { onClose(); shell.go('feedback', { pane: 'msg' }); }} />}</Middle>;
 }
 /** Delete or keep the recording: V6's chips of the foot, a little smaller than the others. */
 function Keep({ title, on, onPress }: { title: string; on: boolean; onPress: () => void }) { const { c } = useLook(); return <Tap reach={{ top: 7, bottom: 7, left: 2, right: 2 }} aria-pressed={on} onPress={onPress} style={{ paddingVertical: 7, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.accent : c.chip }}><T size={12} weight={600} color={on ? c.onAccent : c.ink}>{title}</T></Tap>; }

@@ -58,7 +58,7 @@ export function AfterClass({ tabs }: { tabs: React.ReactNode }) {
     : waiting.length ? waiting.map((c, i) => { const row = ownRow(memory.rows, c.id); return <ReviewCard key={c.id} top={i ? undefined : TOP} name={called(c)} startsAt={c.startsAt} timeZone={timezone} notes={null} moments={new Set(row?.notes.map(n => n.capture ?? n.id)).size} onReview={() => shell.review(at(c))} onTalk={() => shell.review({ ...at(c), start: 'talk' })} onOpen={() => undefined} />; })
     : last ? <><ReviewCard top={TOP} name={last.className} startsAt={last.startsAt} timeZone={timezone} notes={last.notes.length} moments={0} onReview={() => undefined} onTalk={() => undefined} onOpen={() => shell.go('crec', { session: last.session })} />
       <Btn title={t('feedback.add-to-review')} onPress={() => shell.review({ class: { sessionId: last.session, batchId: last.batch }, start: 'add' })} style={{ marginTop: 11 }} /></>
-    : <EmptyCard icon="🎙" title={t('feedback.first-review')} message={t(admin ? 'feedback.coaches-review' : 'feedback.first-review-waits')} />;
+    : <EmptyCard icon="🎙" title={t('feedback.first-review')} message={t(admin ? 'feedback.coaches-review' : 'feedback.first-review-waits')} {...(!admin && { action: t('rev.write-to-parent'), onPress: () => shell.go('feedback', { pane: 'msg' }) })} />;
   if ((none || empty) && !draft && !count) return frame(card);
   const batch = waiting[0]?.batchId ?? last?.batch ?? groups[0]?.id;
   return frame(<>{card}
