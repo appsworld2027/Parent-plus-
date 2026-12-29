@@ -148,6 +148,7 @@
  "review.choose-who-first": "Choose who this is about first",
  "review.message-for": "Message for {student}",
  "review.leave-out": "Don’t send this one",
+ "review.harm-stays": "It stays on this phone until you remove it, and is deleted after 24 hours.",
  "review.left-out": "Not sent. Tap to bring it back.",
  "review.read-below": "Please read the note below",
  "review.left-out-gone": "Already gone, with the words you approved first.",

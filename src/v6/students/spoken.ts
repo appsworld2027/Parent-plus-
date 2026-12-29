@@ -2,13 +2,13 @@
 // the words are split by child here, by the rules voice-draft used, and nothing leaves before the coach approves (V6-R-24).
 import { draftRows } from '../../../supabase/functions/voice-draft/draftRows';
 import { flagsOf, splitByChild } from '../../../supabase/functions/voice-draft/splitByChild';
-import type { SpokenDraft } from './onPhone';
+import { isHarm, type SpokenDraft } from './onPhone';
 import type { Services } from '../review/prepare';
 import { partsOf } from '../review/sound';
 import { safetyOfText } from '../review/sort';
 
-/** Harm by the words of the class review as well as by the older ones (QA-DEF-15054): in doubt a sentence stays with the coach. */
-const flagged = (s: string) => { const own = flagsOf(s), more = safetyOfText(s); return more ? [more, ...own.filter(f => f !== more)] : own; };
+/** Harm by the rule of the class review alone, as everywhere in V6.6: "kicked the ball" is sport, "kicked him" is not (QA-DEF-15054; P314, 29 Dec 2026). Of the older list only the wording is asked about. */
+const flagged = (s: string) => { const harm = safetyOfText(s), wording = flagsOf(s).filter(f => !isHarm(f)); return harm ? [harm, ...wording] : wording; };
 
 /** The number of each item becomes the number of its message, so a second tap or a retry sends nothing twice. */
 export function spokenDraft({ academy, batch, kids, text }: { academy: string; batch: string; kids: { id: string; name: string }[]; text: string }, id: () => string, now = new Date()): SpokenDraft {

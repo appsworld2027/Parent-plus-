@@ -8,6 +8,7 @@ import { draftRows } from '../supabase/functions/voice-draft/draftRows';
 import { splitByChild } from '../supabase/functions/voice-draft/splitByChild';
 import { heardWords, spokenDraft } from '../src/v6/students/spoken';
 import { FORMS_KEY, createForms } from '../src/v6/students/formStore';
+import { REVIEW_SAFETY_WORDS } from './support/reviewSafetyWords';
 import { emptyForm } from '../src/v6/students/model';
 import { approveVoiceDraft, isSafetyFlag, type ReviewClient } from '../src/voice/service';
 
@@ -29,7 +30,10 @@ describe('the words', () => {
       expect(all.filter(i => i.text.includes(harm)).map(i => isSafetyFlag(i.flag)), harm).toEqual([true]);
     }
     expect(say('Everybody sang. Papa ne sabko maara, everybody saw it.').filter(i => i.scope === 'batch').map(i => i.text)).toEqual(['Everybody sang.']);
-    // What the older words held back is held back still, and good news stays good news.
+    // The class review's rule, whole and alone: each of its sentences, and sport is no harm (P358, P314).
+    const all = [{ id: 'r', name: 'Rehan' }, { id: 'a', name: 'Aarav' }]; for (const [s, kind] of REVIEW_SAFETY_WORDS) expect(spokenDraft({ academy: 'a1', batch: 'b1', kids: all, text: s }, id).items.map(i => isSafetyFlag(i.flag)).includes(true), s).toBe(!!kind);
+    for (const sport of ['Rehan kicked the ball well.', 'Rehan learned the front kick.', 'Rehan ne goal maara.', 'Rehan hit the target twice.']) expect(say(sport).map(i => [i.studentId, i.flag]), sport).toEqual([['r', null]]);
+    expect(say('Rehan was lazy today.').map(i => i.flag)).toEqual(['label-word']); // the wording is still asked about
     expect(say('Rehan fell and hurt his knee.').map(i => i.flag)).toEqual(['injury']); expect(say('Rehan drew a cat with bright colours.').map(i => i.flag)).toEqual([null]);
   });
   it('come from the words service alone; nothing said is not a failure of the service', async () => {
@@ -78,6 +82,18 @@ describe('words that wait on this phone count as waiting, as a draft of the serv
     const early = createForms(p as never); early.keep('u', 'a2', 'b8', { form: { ...form, text: 'new' }, openedFor: '' }); await early.settled(); expect(await createForms(p as never).waiting('u', 'a1')).toHaveLength(1);
     // A late answer for a coach who has gone changes nothing for the one who is here.
     a.keep('v', 'a1', 'b1', { form: { ...form, text: 'of v' }, openedFor: '' }); await a.settled(); expect(await a.waiting('u', 'a1')).toEqual([]); expect(a.written('v', 'a1', 'b1').form.text).toBe('of v'); expect([...p.kept.values()].join()).not.toContain('Aarav'); await a.wipe(); expect(p.kept.size).toBe(0);
+  });
+  it('a line about harm does not go with the notes that were sent: it stays, marked, until the coach removes it or 24 hours have passed (P314)', async () => {
+    let now = Date.parse('2026-12-28T10:00:00Z'); const p = phone(), clock = () => now, a = createForms(p as never, clock), d = spokenDraft({ academy: 'a1', batch: 'b1', kids: KIDS, text: TEXT }, id, new Date(now)), voice = { draft: d, transcript: TEXT, settled: {} };
+    a.keep('u', 'a1', 'b1', { form, openedFor: '', voice }); a.sent('u', 'a1', d.draftId); await a.settled();
+    for (const s of [a, createForms(p as never, clock)]) { const [left, ...more] = await s.waiting('u', 'a1'); expect(more).toEqual([]); expect(left.items.map(i => [i.text, i.flag])).toEqual([['Aarav fell and hurt his knee.', 'injury']]); expect(left.batchId).toBe('b1'); expect(s.written('u', 'a1', 'b1', '', true).voice).toBeUndefined(); expect(await s.any()).toBe(true); }
+    expect(p.kept.get(FORMS_KEY)).not.toContain('really well');
+    const b = createForms(p as never, clock), [left] = await b.waiting('u', 'a1'); b.gone('u', 'a1', left.draftId); await b.settled(); expect(await b.waiting('u', 'a1')).toEqual([]); expect(p.kept.size).toBe(0);
+    now += 24 * 3600_000 - 1; expect(await a.waiting('u', 'a1')).toHaveLength(1); now += 1; expect(await a.waiting('u', 'a1')).toEqual([]); await a.settled(); expect(p.kept.size).toBe(0);
+  });
+  it('after 24 hours a line about harm goes from words that were never sent too, and the rest stays', async () => {
+    let now = Date.parse('2026-12-28T10:00:00Z'); const p = phone(), a = createForms(p as never, () => now), d = spokenDraft({ academy: 'a1', batch: 'b1', kids: KIDS, text: TEXT }, id, new Date(now)); a.keep('u', 'a1', 'b1', { form, openedFor: '', voice: { draft: d, transcript: TEXT, settled: {} } }); await a.settled();
+    now += 24 * 3600_000; const b = createForms(p as never, () => now); expect((await b.waiting('u', 'a1'))[0].items.map(i => i.flag)).toEqual([null, null, null]); await b.settled(); expect(JSON.stringify(b.written('u', 'a1', 'b1'))).not.toContain('knee'); expect(p.kept.get(FORMS_KEY)).not.toContain('knee'); expect(p.kept.get(FORMS_KEY)).toContain('really well');
   });
   it('sent, they wait no longer, also where they waited beside the words for one child; what the coach typed stays', async () => {
     const p = phone(), a = createForms(p as never), d = made(), voice = { draft: d, transcript: TEXT, settled: {} };

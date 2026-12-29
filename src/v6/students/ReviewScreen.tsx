@@ -123,7 +123,7 @@ function Waiting({ params, here, spelt }: { params: Params; here: Here; spelt: S
   if (!drafts) return <Loading />;
   if (!drafts[0]) return <Saved here={here} spelt={spelt} />;
   const done = (d: PendingDraft, result: Done | null) => {
-    if (isHere(d)) { feedbackForms.gone(here.userId, academy, d.draftId); seen.outdate('today '); /* Home counts it no longer */ } else forget(here.userId, academy, d.batchId); const left = drafts.length - 1;
+    if (isHere(d)) { feedbackForms[onlyHarm(d) ? 'gone' : 'sent'](here.userId, academy, d.draftId); /* about harm: only their own Remove ends it */ seen.outdate('today '); /* Home counts it no longer */ } else forget(here.userId, academy, d.batchId); const left = drafts.length - 1;
     if (result) went.current = { message: result.message, kids: [...new Set([...(went.current?.kids ?? []), ...result.kids])] };
     if (result && !result.waits) told.current = false;
     // Voice opened its own draft; "one by one" goes on to the next.
@@ -133,6 +133,8 @@ function Waiting({ params, here, spelt }: { params: Params; here: Here; spelt: S
   return <OneDraft key={drafts[0].draftId} draft={drafts[0]} here={here} spelt={spelt} onDone={r => done(drafts[0], r)} />;
 }
 
+/** Nothing in it may be sent. */
+const onlyHarm = (d: PendingDraft) => d.items.every(i => isSafetyFlag(i.flag));
 /** `waits`: an invited coach's words are shown to the owner by this server. */
 type Done = { message: string; kids: string[]; waits: boolean };
 /** The words as they were approved, by draft: a note that was saved but not sent (left, or no answer) goes only with those very words, so they are shown again. */
@@ -160,7 +162,7 @@ function OneDraft({ draft, here, spelt, onDone }: { draft: PendingDraft; here: H
   const close = () => run(async () => { if (!isHere(draft)) await discardVoiceNote(draft.noteId, undefined, t); onDone(null); });
   return <>
     {rows.map(r => { const item = draft.items.find(i => i.id === r.id)!, child = kids.find(k => k.id === r.child) ?? null, names = namesOf(r), place = placeOf(r, names);
-      if (isSafetyFlag(item.flag)) return <View key={r.id}><Card><Label>{t('review.only-for-you')}</Label><T style={{ marginTop: 6 }}>{item.text}</T></Card><Banner>{sends ? t('review.never-sent') : `${t('review.never-sent')} ${t('review.tell-the-owner')}`}</Banner></View>;
+      if (isSafetyFlag(item.flag)) return <View key={r.id}><Card><Label>{t('review.only-for-you')}</Label><T style={{ marginTop: 6 }}>{item.text}</T></Card><Banner>{sends ? t('review.never-sent') : `${t('review.never-sent')} ${t('review.tell-the-owner')}`}</Banner>{isHere(draft) && <Quiet style={{ marginTop: 6 }}>{t('review.harm-stays')}</Quiet>}</View>;
       if (r.skip) return <Card key={r.id} onPress={() => change(r.id, { skip: false })}><Quiet>{t(gone.includes(r.id) ? 'review.left-out-gone' : 'review.left-out')}</Quiet></Card>;
       return <View key={r.id}><Card><Label>{t('common.draft')}</Label>
         {editing ? <View style={{ marginTop: 6 }}><FieldBox showLabel={false} label={child ? t('review.message-for', { student: tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)(child.id) }) : t('common.whole-group')} value={r.text} onChangeText={text => change(r.id, { text })} multiline numberOfLines={5} maxLength={NOTE_BOX} editable={!busy} /><LaterLink top={6} title={t('review.leave-out')} onPress={() => change(r.id, { skip: true })} /></View>
@@ -172,7 +174,7 @@ function OneDraft({ draft, here, spelt, onDone }: { draft: PendingDraft; here: H
     {!!problem && problem !== t('names.answer-first') && <Banner>{problem}</Banner>}
     {!sends && !!going.length && <Banner>{t('review.the-owner-sends')}</Banner>}
     {going.length ? <Btn kind="main" title={t(!sends ? 'review.approve-and-save' : busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || editing || asking || going.some(r => tooManyLetters(r.text) > 0)} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
-      : <><Quiet style={{ marginTop: 11 }}>{t('review.nothing-to-send')}</Quiet><Btn kind="main" title={t('review.close')} disabled={busy} onPress={() => { void close(); }} style={{ marginTop: 10 }} /></>}
+      : <><Quiet style={{ marginTop: 11 }}>{t('review.nothing-to-send')}</Quiet><Btn kind="main" title={t(isHere(draft) && onlyHarm(draft) ? 'rev.remove' : 'review.close')} disabled={busy} onPress={() => { void close(); }} style={{ marginTop: 10 }} /></>}
     {rows.some(r => !isSafetyFlag(draft.items.find(i => i.id === r.id)!.flag)) && <Btn title={t(editing ? 'review.done' : 'review.edit')} disabled={busy} onPress={() => setEditing(v => !v)} style={{ marginTop: 10 }} />}
     {going.map(r => { const names = namesOf(r); return placeOf(r, names).under && stops(r, names); })}{!editing && unchecked(true)}
   </>;

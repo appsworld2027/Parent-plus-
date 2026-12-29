@@ -149,13 +149,13 @@ Capture (on the phone) ──▶ Review (the coach checks every line) ──▶ 
 | V6-R-05 | Theme and palette choices are offered by subject taught, never by gender |
 | V6-R-06 | Screens never contain theme values; they read them from one theme service |
 | V6-R-07 | Pictures: relevant to the activity; no picture is used for two different activities; no schedule or people-in-class photos |
-| V6-R-08 | Reduced motion stops every slide, flip and celebration; the first picture stays |
+| V6-R-08 | Reduced motion stops every slide, flip and celebration; the first picture stays. The time to the next class is said without seconds |
 | V6-R-09 | Up to 3 subjects; the first one drives theme, copy and course |
-| V6-R-10 | An "Other" subject maps by a fixed table to the nearest ready course and theme |
+| V6-R-10 | An "Other" subject maps by a fixed table to one of the four ready looks. Its lessons are its own course, or the general course until it has one; never another subject's |
 | V6-R-11 | Academy search needs 3 letters, shows name and area only, and never shows an academy that did not choose to be found |
 | V6-R-12 | Coaches see classes, not sessions: one row per class name and time |
 | V6-R-13 | The first week given by voice, photo or text goes from Save my classes straight to building; a week given by hand, or added to one, goes through Your week. Then: building, parent-page snapshot, Today. Make it yours is opened from the snapshot with Edit my profile look, and from Today with Personalize (V6.4) |
-| V6-R-14 | The coach can skip: "I'll add this later" and "Skip to Today" always work |
+| V6-R-14 | The coach can skip: "I'll add this later" and "Skip to Home" always work, also without a connection |
 | V6-R-15 | Today is chosen by lifecycle stage from facts (classes, students, course, live class, updates waiting, time away), never by a setting |
 | V6-R-16 | At most one card on Today carries the blue "next step" outline |
 | V6-R-17 | The next-class timer ticks every second and the whole band opens the plan |
