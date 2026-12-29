@@ -9221,3 +9221,22 @@ COST, parent filter, newly kept out against 20822620b: 517 lines 21 -> 10 (1.9 p
 
 LOW (5): 1 subject lines still kept out: Sanskrit poses (Tadasana, Vrikshasana), Zumba, Jingle Bells, Vande Mataram, Sa Re Ga Ma, Alarippu, Mae Geri, Panchatantra. 2 against 49afb7181, not against 20822620b, course words that are names go again: Alankar, Forest, Atlas, Golden, Sunrise ("Danced while Alankar watched"), will and may in small letters, and any name behind "Raag". 3 older: names pass in "Ran after zubin", "Raced zubin to the wall", "Was on the team of zubin", "Said zubin is her best friend" (small letters), "Kiran ke saath kheli", "Tara ne madad ki" at the start. 4 server only, a word-name beside the harm is not asked: "कबीर मीरा को मार रहा था और दिया रो रही थी" asks Kabir, Mira (older). 5 the round 13 LOW 1 and 2 stand (helper of an unlisted hurt child asked alone).
 Probes: r14-probes, output r14-out.
+
+# FIFTEENTH ROUND: 746234502 (v6.6/ai-2) against 588a059ad and b7b0dd770 (v6.6/development): CHANGES NEEDED (the "practised punches" form in safe.ts). The next commit on the branch, 0542913b2, takes exactly that form out again: MERGE that one.
+746234502: tests/v66-*.test.ts 2257/2257 (43 files), V66 component tests 175/175 (10 files), tsc 0. 0542913b2: 2256/2256, tsc 0 (component tests not rerun, the difference is one pattern). NOT RUN: full npm run check, browser, e2e, a real AI service, Supabase; probes gen, gen2, r3, r5, wide, cost, last, atk, more.
+
+BLOCKING 1, phone and server, NEW against b7b0dd770 and 588a059ad: safe.ts SPORT drops "practised/learned ... punch(es)" at the end of a sentence without looking at what stands BEFORE it. The line is no longer harm and toParent lets it into a parent's draft.
+ "Rehan uses his little brother to practise punches." before [harm] ask Rehan; now SURE Rehan, unmarked, in the parent's draft.
+ "Rehan held his sister down and practised punches." / "Rehan sat on a small boy and practised punches." / "Rehan cornered the new boy and practised punches and kicks." the same.
+ "Mira said her brother sits on her and practises punches." / "Mira told me her uncle comes home drunk and practises punches." before [harm] ask Mira; now an unmarked guess for Mira, in the parent's draft.
+ "Rehan held Aarav down and practised punches." before [harm]; now an ordinary line. "Rehan practised punches. On Aarav." now two SURE ordinary lines.
+ At 0542913b2 every one of these is [harm] again. The only cost is that plain "Rehan practised punches" is asked, as in development.
+
+Round 14's finding (a child of another class beside one of this class): CURED. All its sentences ask Kabir (or Rehan, Aarav) and Diya, phone and server. "Rehan practised punches today on Aarav" [harm] ask Rehan, Aarav; "practised punches and kicks on him" [harm] ask Rehan, with and without a full stop.
+213 harm sentences, 11 settings, both sides, and with Mira, Rehan or Aarav moved to another class: missed 0, only a wrong child asked 0, on a page by itself 0, unmarked 0; all own asked 195 to 197 of 197. At 0542913b2 the same (all four in class, and Mira moved).
+22 new sentences (no harm by punches): no missed safety line, none sure on a wrong child, no other listed name on a page or in a parent's draft.
+Leak probe 6,827 lines: safety 0, listed names 0 to a parent, 0 on a page, automatic 0; same output as round 14. Old case files and probes: same output as round 14.
+Names in a parent's draft: 38,016 lines, 7,783 go (development 28,362), newly passing 0.
+COST: 34 clean notes 0 changed, 80 ordinary 0 changed. Parent filter newly kept out 10 of 517 (1.9 percent); skill lines 23 of 112, as in round 14.
+LOW, not blocking: 1 "Diya Roy hit Mira" with a Roy Thomas in another class asks Diya too; an ordinary "Diya Roy danced well" asks Diya or a new child, never sure. 2 server only, "कबीर मीरा को मार रहा था और दिया रो रही थी" still asks Kabir, Mira without Diya (older).
+Probes: r15-probes, output r15-out.
