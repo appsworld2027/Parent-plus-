@@ -1,4 +1,4 @@
-// QA-DEF-15030, still open: the words are large BEFORE a screen opens, as with a phone's own text size. FAILS on de4efbafc: the bar wraps by itself and never folds, so Record stands beside the middle.
+// QA-DEF-15030, repaired by P439 on fix/small-faults-1 (the permanent test is in testing/v6/record-bar.spec.ts): the words are large BEFORE a screen opens, as with a phone's own text size. FAILED on de4efbafc: the bar wraps by itself and never folds, so Record stands beside the middle.
 // The repo's own test (record-bar.spec.ts) enlarges the words after the screen has opened, and there the bar folds.
 import { expect, test, type Page } from '@playwright/test';
 import { goTo } from '../memoryFixture';
