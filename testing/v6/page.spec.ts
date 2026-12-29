@@ -19,6 +19,11 @@ for (const who of SUBJECTS) test(`the coach looks at Ask & learn, ${who.id}: mat
 for (const width of [320, 360, 430]) for (const screen of ['page', 'published', 'pubshare'] as const) test(`${screen}: nothing is cut off at ${width} wide`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[2], { live: screen === 'pubshare' }); await go(page, screen); expect(await cutOff(page, screen)).toEqual([]);
 });
+for (const [width, height] of [[320, 568], [360, 640], [390, 812]]) for (const live of [false, true]) test(`Your page at ${width} x ${height}, ${live ? 'live' : 'draft'}: its buttons are free of the menu without scrolling, and the page above them can be read (QA-DEF-15050)`, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width, height }); await open(page, SUBJECTS[0], { live }); await go(page, 'page'); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 }); await page.waitForTimeout(300);
+  const menu = (await page.getByTestId('v6-bottombar').boundingBox())!.y; for (const name of live ? ['Unpublish', 'Share'] : ['Publish my page']) { const b = button(page, name).last(), r = (await b.boundingBox())!; expect(r.y + r.height, name).toBeLessThanOrEqual(menu); expect(await b.evaluate(e => { const q = e.getBoundingClientRect(); return [q.top + 3, q.bottom - 3].every(y => e.contains(document.elementFromPoint(q.left + q.width / 2, y))); }), name).toBe(true); }
+  expect(await page.getByTestId('v6-body').last().evaluate(e => e.scrollTop)).toBe(0); expect(await readable(page)).toBeGreaterThanOrEqual(200);
+});
 test('publish, celebrate, share, and Back returns to Your page; the coach’s own view counts no visit', async ({ page }) => {
   await open(page, SUBJECTS[0]); await go(page, 'published'); await expect(page.getByTestId('v6-bottombar')).toHaveCount(0); await expect(page.getByTestId('v6-pubshare')).toBeVisible({ timeout: 9000 });
   await button(page, 'Back').click(); await expect(page.getByTestId('v6-page')).toContainText('Your page is live'); expect((await calls(page)).filter(c => /event|enquiry/.test(c.name))).toEqual([]);
