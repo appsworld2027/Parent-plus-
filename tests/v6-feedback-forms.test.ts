@@ -102,3 +102,19 @@ describe('QA-DEF-15063: a transcript that arrives while a typed message is being
   it('only another way of writing was tapped: the sent text goes all the same', () => { const a = createForms(disk()), went = sending(a); a.keep(...U, { ...went, form: { ...went.form, mode: 'quick' } }); a.forget(...U, went); expect(a.written(...U).form.text).toBe(''); });
   it('a recording that was there before the send and a new one both wait', async () => { const a = createForms(disk()), went = sending(a, { voice: voice('phone-1') }); a.late(...U, voice('phone-2')); a.forget(...U, went); expect(a.written(...U).form.text).toBe(''); expect((await a.waiting('u1', 'a1')).map(x => x.draftId).sort()).toEqual(['phone-1', 'phone-2']); });
 });
+
+describe('QA-DEF-15066: words of a review that the coach cleared stay cleared', () => {
+  const U = ['u1', 'a1', 'b1'] as const, from = { review: 'n1', child: 'k1', text: 'Kept trying' };
+  const write = (a: ReturnType<typeof createForms>, review = 'n1', text = 'Kept trying') => { const w = startFrom(begun((...x) => a.written(...x), ...U, 'k1'), 'k1', review, text); a.keep(...U, w); return w.form.text; };
+  const cleared = (a: ReturnType<typeof createForms>) => a.keep(...U, typed('', { from }));
+  it('after another child was opened, also after a reload', async () => {
+    const d = disk(), a = createForms(d); cleared(a); a.written(...U, 'k2'); a.keep(...U, { ...a.written(...U), form: { ...emptyForm('k2'), mode: 'type', text: 'For Mira' } }); await a.settled(); expect(write(a)).toBe('');
+    const b = createForms(d); await b.restore('u1', 'a1'); b.written(...U, 'k2'); expect(write(b)).toBe(''); expect(b.written(...U, 'k2').form.text).toBe('For Mira');
+  });
+  it('after another child’s name was tapped in the form', () => { const a = createForms(disk()); cleared(a); a.turnTo(...U, 'k2'); expect(a.written(...U).form).toMatchObject({ who: 'k2', text: '' }); expect(write(a)).toBe(''); });
+  it('another review still gives its own words', () => { const a = createForms(disk()); cleared(a); a.written(...U, 'k2'); expect(write(a, 'n2', 'Sang along')).toBe('Sang along'); });
+  it('a cleared form is no waiting work: Feedback opened for no child does not bring it, and words typed for that child since are not hidden by it', () => {
+    const a = createForms(disk()); cleared(a); a.written(...U, 'k2'); expect(a.written(...U, '', true).form.who).toBe('k2');
+    a.written(...U, 'k1'); a.keep(...U, { ...a.written(...U), form: { ...emptyForm('k1'), mode: 'type', text: 'My own' } }); a.written(...U, 'k2'); a.written(...U, 'k3'); expect(a.written(...U, 'k1').form.text).toBe('My own');
+  });
+});

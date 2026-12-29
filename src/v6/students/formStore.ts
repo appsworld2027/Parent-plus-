@@ -41,9 +41,12 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
   let owner = '', loaded = false, queue: Promise<unknown> = Promise.resolve(); const places = new Map<string, Forms>(), sent = new Set<string>();
   /** Where the words about one child wait while the class's form is about another; what was put there first comes back first. */
   const besides = (batch: string, who: string) => `${batch}|${who}`;
-  const waitsFor = (forms: Forms, batch: string, who: string) => { const key = besides(batch, who); return [...forms.keys()].find(k => k === key || k.startsWith(`${key}|`)); };
+  /** Words, before the mark that there are none. */
+  const waitsFor = (forms: Forms, batch: string, who: string) => { const key = besides(batch, who), all = [...forms.keys()].filter(k => k === key || k.startsWith(`${key}|`)); return all.find(k => busy(forms.get(k)!)) ?? all[0]; };
+  /** The coach emptied what a review gave for this child: that is remembered under the child, or the review would give it again (QA-DEF-15066). It is no waiting work. */
+  const markCleared = (forms: Forms, batch: string, { from, form }: Written) => { if (from?.text && !form.text && from.child === form.who) forms.set(`${besides(batch, form.who)}|0`, { form: { ...emptyForm(form.who), mode: 'type' }, openedFor: form.who, from }); };
   /** What the coach began waits under its own child, beside anything that waits there already: never over it (QA-DEF-15062). */
-  const park = (forms: Forms, batch: string, w: Written | undefined) => { if (!w || !busy(w)) return; const place = besides(batch, w.form.who); let key = place; for (let n = 2; forms.has(key); n++) key = `${place}|${n}`; const v = heard(w); if (v) forms.delete(apart(v.draft.draftId)); /* one recording waits in one place */ forms.set(key, { ...w, openedFor: w.form.who }); };
+  const park = (forms: Forms, batch: string, w: Written | undefined) => { if (!w) return; if (!busy(w)) { markCleared(forms, batch, w); return; } const place = besides(batch, w.form.who); let key = place; for (let n = 2; forms.has(key); n++) key = `${place}|${n}`; const v = heard(w); if (v) forms.delete(apart(v.draft.draftId)); /* one recording waits in one place */ forms.set(key, { ...w, openedFor: w.form.who }); };
   /** The class's form is now about this child, or the whole group: with what was begun for them, else afresh. Untouched words of a review need not wait, the review gives them again. */
   const about = (forms: Forms, batch: string, who: string): Written => {
     const now = forms.get(batch), same = now?.form.who === who, key = waitsFor(forms, batch, who); if (now && same && (busy(now) || now.from || !key)) return now;
@@ -75,7 +78,7 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
     restore: (user: string, place: string) => { mine(user, place); return next(load).catch(() => undefined).then(() => { if (user === owner && aged()) write(); }); },
     written(user: string, place: string, batch: string, /** The child it is asked for; left out: whatever stands there. */ openFor = '', /** Feedback itself: with an empty form, words that waited come back. Never where a message is approved. */ back = false): Written {
       const forms = mine(user, place), now = forms.get(batch); if (openFor) return about(forms, batch, openFor);
-      if (back && !(now && (busy(now) || now.from))) { const key = [besides(batch, ''), ...forms.keys()].find(k => k.startsWith(`${batch}|`) && forms.has(k)); if (key) { const w = forms.get(key)!; forms.delete(key); forms.set(batch, w); return w; } }
+      if (back && !(now && (busy(now) || now.from))) { const key = [besides(batch, ''), ...forms.keys()].find(k => k.startsWith(`${batch}|`) && forms.has(k) && busy(forms.get(k)!)); if (key) { const w = forms.get(key)!; forms.delete(key); forms.set(batch, w); return w; } }
       if (now) return now; const fresh: Written = { form: emptyForm(''), openedFor: '' }; forms.set(batch, fresh); return fresh;
     },
     /** The way back to an opening in which this child, or the whole group (''), was chosen. */
@@ -88,8 +91,9 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
     /** Another child, or the whole group, is chosen for the message. Words a review gave about one child, changed or not, stay with that child, and so do any words when others wait for the one chosen now: those come back. Else words go along, as before V6.6. */
     turnTo(user: string, place: string, batch: string, who: string): Written {
       const forms = mine(user, place), now = forms.get(batch) ?? { form: emptyForm(who), openedFor: who }, own = now.form.who; if (own === who) return now;
-      const theirs = !!now.from && now.from.child === own && !!now.form.text, key = waitsFor(forms, batch, who); let next: Written = { ...now, form: { ...now.form, who } };
-      if (theirs || key) { park(forms, batch, now); next = key ? forms.get(key)! : { form: { ...emptyForm(who), mode: 'type' }, openedFor: who }; if (key) forms.delete(key); }
+      const theirs = !!now.from && now.from.child === own && !!now.form.text, key = waitsFor(forms, batch, who), words = !!key && busy(forms.get(key)!); let next: Written = { ...now, form: { ...now.form, who } };
+      if (now.from?.child === own && !now.form.text) { markCleared(forms, batch, now); delete next.from; }
+      if (theirs || words) { park(forms, batch, now); next = key ? forms.get(key)! : { form: { ...emptyForm(who), mode: 'type' }, openedFor: who }; if (key) forms.delete(key); }
       forms.set(batch, next); write(); return next;
     },
     keep(user: string, place: string, batch: string, w: Written) { const forms = mine(user, place); setAside(forms, forms.get(batch), w.voice); forms.set(batch, w); write(); },
