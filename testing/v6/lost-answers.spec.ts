@@ -23,3 +23,10 @@ test('Publish, and nothing can be read either: not known', async ({ page }) => {
 test('Unpublish: the page went off although the answer was lost', async ({ page }) => {
   await open(page, SUBJECTS[0], { live: true }); await go(page, 'page'); await lose(page, ['unpublish_coach_page']); await button(page, 'Unpublish').click(); await said(page, 'Your page is off. Its link opens again when you publish.');
 });
+test('"Your page was not changed" stays until it is dismissed, does not cover the button, and goes with the next try and with the screen (QA-DEF-15083)', async ({ page }) => {
+  const words = page.getByText('Your page was not changed. Try again.', { exact: true }), again = () => button(page, 'Publish my page').click(), dismiss = button(page, 'Dismiss notification');
+  await open(page, SUBJECTS[0]); await go(page, 'page'); await lose(page, [], ['publish_coach_page']); await again(); await expect(words).toBeVisible();
+  await page.waitForTimeout(3500); await expect(words).toBeVisible(); await dismiss.click(); await expect(words).toHaveCount(0);
+  await again(); await expect(words).toBeVisible(); await button(page, 'Back').click(); await expect(page.getByTestId('v6-page')).toHaveCount(0); await expect(words).toHaveCount(0);
+  await go(page, 'page'); await again(); await expect(words).toBeVisible(); await lose(page, [], []); await again(); await expect(page.getByTestId('v6-published')).toBeVisible(); await expect(words).toHaveCount(0);
+});

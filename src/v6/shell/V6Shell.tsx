@@ -26,6 +26,8 @@ import { EARLIER_ROUTE, ROUTES, type EarlierScreen } from './routes';
 import type { SheetAsk } from './sheets';
 
 /** How the earlier app talks to the shell. null while V6 is switched off. */
+/** Where a failure that stays comes from: leaving its screen takes only this away. */
+const FAILED = 'v6-failed';
 export type EarlierBridge = {
   screen: EarlierScreen;
   /** A V6 screen opened it, so Back is shown and returns there. */
@@ -42,7 +44,7 @@ type Props = { earlier: (bridge: EarlierBridge | null) => React.ReactNode };
 export function V6Shell(props: Props) { return coachV6() ? <><OutboxHost /><Shelled {...props} /></> : <>{props.earlier(null)}</>; }
 
 function Shelled({ earlier }: Props) {
-  const auth = useAuth(), { show } = useFeedback(), look = useLook();
+  const auth = useAuth(), { show, dismiss } = useFeedback(), look = useLook();
   const [state, move] = useReducer(step, START), [waiting, setWaiting] = useState(false), [asking, setAsking] = useState<(() => void) | null>(null), [sheet, setSheet] = useState<(SheetAsk & { n: number }) | null>(null);
   const held = useRef(false), hold = useCallback((on: boolean) => { held.current = on; }, []);
   const now = useRef(state); now.current = state;
@@ -63,6 +65,7 @@ function Shelled({ earlier }: Props) {
   useEffect(() => { if (ready && state.at.route !== 'today') homeStands(); }, [ready, state.at]); // Today says it itself, once its facts are here
   useEffect(() => setAsking(null), [state.at]); // a save that finished meanwhile has left the screen: the question goes with it
   const at = state.at, Screen = at.route ? screenFor(at.route) : more[at.earlier] ?? null;
+  useEffect(() => () => dismiss(FAILED), [at, dismiss]); // a failure that stays belongs to its screen
   // Each opening is a new sheet, also when one opens the other. A sheet that has gone closes nothing that came after it.
   const opened = useRef(0), openSheet = useCallback((next: SheetAsk) => setSheet({ ...next, n: ++opened.current }), []), record = useCallback(() => openSheet({ sheet: 'record', ask: {} }), [openSheet]);
   const closeSheet = (n: number) => setSheet(now => (now?.n === n ? null : now));
@@ -80,8 +83,8 @@ function Shelled({ earlier }: Props) {
     route: at.route, params: at.params, waiting, setWaiting, hold, leave, go: mine((route, params) => attempt({ type: 'go', route, params })), to: mine(route => attempt({ type: 'to', route })), replace: mine((route, params) => { held.current = false; move({ type: 'replace', route, params }); }),
     back, behind: behind > 0, tab: mine(route => attempt({ type: 'tab', route })), earlier: mine((screen, params) => attempt({ type: 'earlier', screen, params })),
     record: (ask = {}) => openSheet({ sheet: 'record', ask }), review: (ask = {}) => openSheet({ sheet: 'review', ask }),
-    toast: (message, ms = 2300) => show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: ms }),
-  }; }, [at, n, behind, back, waiting, attempt, hold, leave, show, openSheet]);
+    toast: (message, ms = 2300) => { if (ms !== 'stays') { show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: ms }); return; } const failed = { kind: 'error', title: '', message, source: FAILED } as const; show(failed); return () => dismiss(failed); },
+  }; }, [at, n, behind, back, waiting, attempt, hold, leave, show, dismiss, openSheet]);
   if (!ready) return <Opening inside timeZone={auth.academy?.timezone} />;
   if (!Screen) {
     const screen = at.route ? ROUTES[at.route].earlier : at.earlier;

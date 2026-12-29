@@ -370,3 +370,12 @@ describe('whose home it is, with "of" and for two children (W5 of P333)', () => 
     ['Beginners Monday 4 pm at Community hall and my home', ['Beginners and my home Mon 16:00 @ Community hall']],
   ])('%s: as before', (text, want) => { expect(read(text as string)).toEqual(want); });
 });
+describe('a place with "and" in its name is one place (QA-DEF-15023)', () => {
+  test.each([
+    ...['Rose and Lily Hall', 'Lotus and Tulip Hall', 'Little Stars and Big Dreams Hall', 'Rose and Lily School', 'Rose and Lily Hall in Baner'].flatMap(p => [[`Beginners Monday 4 pm at ${p}`, [`Beginners Mon 16:00 @ ${p}`]], [`Beginners at ${p} on Monday at 4 pm`, [`Beginners Mon 16:00 @ ${p}`]], [`Beginners Monday 4 pm at the ${p}. Advanced Friday 6 pm at Kothrud`, [`Beginners Mon 16:00 @ ${p}`, 'Advanced Fri 18:00 @ Kothrud']]]),
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+  test.each([
+    ['Beginners Monday 4 pm at Kothrud and Happy Hands Studio Tuesday 5 pm', ['Beginners Mon 16:00 @ Kothrud', 'Happy Hands Studio Tue 17:00']], ['Beginners Monday 4 pm at Kothrud and Advanced Tuesday 5 pm at Lily Hall', ['Beginners Mon 16:00 @ Kothrud', 'Advanced Tue 17:00 @ Lily Hall']],
+    ['Beginners Monday 4 pm at Riya and Om’s home', ['Beginners Mon 16:00 @ Home']],
+  ])('%s: as before', (text, want) => { expect(read(text as string)).toEqual(want); });
+});
