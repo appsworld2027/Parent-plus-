@@ -10,6 +10,7 @@ vi.mock('../src/v6/today/load', () => ({ loadTodayRows: load }));
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { GOOD_MS, askAhead, todayRows } from '../src/v6/today/ahead';
 import { seen } from '../src/v6/shell/seen';
+import { tellingWrites } from '../src/auth/writes';
 
 const who = { academyId: 'a1', userId: 'u1', timezone: 'Asia/Kolkata', asks: true }, none = () => undefined;
 beforeEach(() => { vi.useRealTimers(); seen.forget(); load.mockReset().mockImplementation(async () => ({ n: load.mock.calls.length })); });
@@ -23,6 +24,13 @@ describe('Home’s facts, asked ahead', () => {
   });
   it('set-up came first and took its time: Home asks anew', async () => { vi.useFakeTimers(); askAhead(who); vi.advanceTimersByTime(GOOD_MS + 1); expect(await todayRows(who, none)).toEqual({ n: 2 }); });
   it('signed out meanwhile: it is forgotten', async () => { askAhead(who); seen.forget(); expect(await todayRows(who, none)).toEqual({ n: 2 }); });
+  // P420 on #965: a kept week was confirmed right after opening, and Home said that there are no classes.
+  const sends = (path: string) => tellingWrites(async () => new Response('{}'))(`https://example.supabase.co/rest/v1/${path}`, { method: 'POST', body: '{}' });
+  it.each(['rpc/save_week_classes', 'class_sessions'])('something Home shows was saved meanwhile (%s): Home asks anew', async path => { askAhead(who); await sends(path); expect(await todayRows(who, none)).toEqual({ n: 2 }); });
+  it('the save was under way when the facts were asked, and ended after: Home asks anew', async () => {
+    let end: (r: Response) => void = none; const saving = tellingWrites(() => new Promise(r => { end = r; }))('https://example.supabase.co/rest/v1/class_sessions', { method: 'POST', body: '{}' }); askAhead(who); end(new Response('{}')); await saving; expect(await todayRows(who, none)).toEqual({ n: 2 });
+  });
+  it.each(['rpc/coach_onboarding_set', 'rpc/coach_home_ready', 'coach_look'])('the gate’s own mark, a question or something Home never shows (%s) keeps it', async path => { askAhead(who); await sends(path); expect(await todayRows(who, none)).toEqual({ n: 1 }); });
   it('a refusal is Home’s refusal, and nobody else hears of it', async () => { load.mockRejectedValueOnce(new Error('refused')); askAhead(who); await new Promise(r => setTimeout(r, 0)); await expect(todayRows(who, none)).rejects.toThrow('refused'); });
   it('a slow answer about the courses reaches Home, whether it came before Home opened or after', async () => {
     let tell: (f: unknown) => void = none; load.mockImplementation(async (i: { later: (f: unknown) => void }) => { tell = i.later; return {}; });

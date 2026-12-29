@@ -1,6 +1,7 @@
 // The one way Home's facts are read. The gate in front of the shell may ask for them while it still waits for its own answer; Home then takes that answer instead of asking a second time (PR #965).
-// Nothing is shown from here: the coach and the academy are known before it is asked, and only Home shows it. Set-up or a kept week opens instead: it is not taken, and is soon too old.
+// Nothing is shown from here: the coach and the academy are known before it is asked, and only Home shows it. Set-up or a kept week may open instead and save something Home shows: then it is dropped, and Home asks anew.
 import { supabase } from '../../auth/client';
+import { onWrite } from '../../auth/writes';
 import { loadCoachTypeWords } from '../../library';
 import { batchNames } from '../../staff/staffBatches';
 import { staffQuestion } from '../coachType/staff';
@@ -8,6 +9,7 @@ import { academyMembers } from '../growth/academyRead';
 import { seen } from '../shell/seen';
 import { feedbackForms } from '../students/forms';
 import { savedForOwner } from '../students/ownerReview';
+import { changesHome } from './changes';
 import { loadTodayRows, type LoadInput } from './load';
 import type { TodayRows } from './model';
 import { loadTeam } from './team';
@@ -23,6 +25,8 @@ const read = ({ academyId, userId, timezone, asks }: TodayAsk, later: Later): Pr
 export const GOOD_MS = 10_000;
 let ahead: { of: string; at: number; rows: Promise<TodayRows>; hear: (later: Later) => void } | null = null;
 seen.onForget(() => { ahead = null; });
+// The rule of changes.ts, but for the gate's own mark that set-up is done: it is sent at such openings while the answer is on its way, and nothing Home reads depends on it.
+onWrite(w => { if (w.name !== 'coach_onboarding_set' && changesHome(w)) ahead = null; });
 export function askAhead(ask: TodayAsk): void {
   let home: Later | null = null; const early: Parameters<Later>[0][] = [], rows = read(ask, f => { if (home) home(f); else early.push(f); });
   rows.catch(() => undefined); // Home hears it
