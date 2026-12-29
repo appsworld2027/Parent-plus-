@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P390 is the only orchestrator (29 Dec 2026, 11:10 UTC; P377 confirmed and closed)
-**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15083. Next free session number: P394. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
+**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15083. Next free session number: P395. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
 
 **Founder mandate, 29 Dec 2026 (newest; replaces the V6.6 freeze and every earlier task or session list).** Goal: Coach Plus ready for a first pilot with real coaches: everything in V6.6 and the approved documents works correctly, fast and safely. The orchestrator decides tracks, order, sessions and methods, and ranks: wrong child or privacy > lost work > the core promise (a coach speaks, correct notes appear) > speed > parent experience > the rest; ranked again after every merge. Build only what V6.6 and the approved documents describe; new ideas go to a list for the founder. Free tools only, no real children's data, no scheduled tasks, no branch deleted. Every change gets tests and an independent review. **No fixed number of sessions** ("Remove 6 limits ... open up as many needed to move fast", later the same day): as many as have work of their own and share no files. **Reviewed, green work is merged into `pilot/development` by the orchestrator.** `main` needs the founder's /approve, asked at most once a day, or at once for wrong child, privacy or lost work. Reports twice a day. "Run multiple sessions and agents to move fast."
 
@@ -26,6 +26,7 @@
 | P387 Independent reviewer 3 (after P371 `session_01GSzEdeLRDU2dxjzSzh1xRH`), `session_01GSzEdfeZdvYcCkodhfFbcB` | `review/p387` | testing/v6/p387 | #954, then 15076, #955 round two, #958, #960, #962 |
 | P368 to P374, P376, P377, P379, P381, P385 | | | closed |
 | P393 Independent reviewer 4 (after P375 `session_01GSzEdePCtnBm7HwD7oFRzX`, handing over), `session_01GSzEdhQ6nqfs6uuesiRBRw` | `review/p393`, cut from `review/p375` | testing/v6/p393 | opened 11:03 UTC: #959, #961, then #960 round two, #963; 595 own cases in testing/v6/p375/HARD-CASES.md |
+| P394 Independent reviewer 5, `session_01GSzEdf9gpp4ZgXS5Yy7FSz` | `review/p394` | testing/v6/p394 | opened 11:13 UTC: #962 at 54cbd3a21, then #955 round two, #958 |
 | Next pilot walk: not opened yet | `qa/pilot-walk` | testing/v6 | after the next merges; load pages slowly (the live address checks for robots); done so far: testing/v6/p376/REPORT.md |
 | P378 Builder: right child, part 1, `session_01GSzEdfdk3BUa2DXL6vBqBm` | `fix/right-child-names`, #961 | only #961 | built; full check running; then P375 reviews; repairs only |
 | P388 Builder: right child, parts 2 and 3 (after P385), `session_01GSzEdhGKUkPxVp3uGcGyxX` | `fix/right-child-names-2`, draft #963, cut from #961 | src/shared/childNames.ts, src/v6/memory/names.ts, src/v6/names, src/v6/review/sort.ts, _shared/review, name candidates | Hindi and Gujarati built; harm in small letters, 15056, 15162 open |
