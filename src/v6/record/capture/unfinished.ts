@@ -10,9 +10,9 @@ import { alone, openTabs, type Tabs } from './oneTab';
 export type Whose = { owner: string; academy: string };
 export type Unfinished = { taken: Taken; values: CheckValues | null; ask: Omit<RecordAsk, 'back' | 'way'>; /** The class as it was called, for the question next time. */ className?: string };
 type Store = Pick<typeof onThisPhone, 'saveDraft' | 'draft' | 'readDraft' | 'readWords' | 'dropDraft'>;
+/** Record opens at once: longer it does not wait for the phone to say what became of a draft it has itself. */ const SOON_MS = 1_500;
 /** The phone gave no answer: what was dropped is deleted later, or a finished recording would be offered again after a reload. */
 const AGAIN_MS = 15_000;
-/** Record opens at once: longer it does not wait for the phone to say what became of a draft it has itself. */ const SOON_MS = 1_500;
 const idIn = (kept: { data: unknown } | null): string | undefined => (kept?.data as Unfinished | null | undefined)?.taken?.id;
 export function unfinishedStore(phone: Store, now: () => number = Date.now, tabs: Tabs = alone) {
   let here: { whose: Whose; at: number; what: Unfinished; /** The phone has it too. */ kept?: boolean } | null = null, queue: Promise<unknown> = Promise.resolve(), left = 0;
@@ -31,9 +31,10 @@ export function unfinishedStore(phone: Store, now: () => number = Date.now, tabs
   const next = (work: () => Promise<unknown>): Promise<boolean> => { const run = queue.then(work).then(() => true, () => false); queue = run; return run; };
   const forget = () => { clearTimeout(over); if (here?.what.taken.uri) URL.revokeObjectURL(here.what.taken.uri); here = null; };
   /** What was put aside here may have been taken up in another tab since: changed, saved or thrown away. The phone knows. Not asked for a photo or video, which is only here, nor for what the phone did not keep; a phone that does not answer soon changes nothing. */
-  const since = async (was: NonNullable<typeof here>): Promise<'same' | 'gone' | 'changed'> => {
+  const since = async (was: NonNullable<typeof here>): Promise<'same' | 'open' | 'gone' | Unfinished> => {
     const { whose: w, what: { taken } } = was; if (!was.kept || taken.mode === 'photo' || taken.mode === 'video' || (taken.blob && !mayStay(taken.blob))) return 'same'; let timer: ReturnType<typeof setTimeout> | undefined;
-    const look = (async () => { await queue; if (await theirs(w)) return 'gone'; const there = await phone.readDraft(w.owner, sheet(w)); if (idIn(there) !== taken.id) return 'gone'; return JSON.stringify((there!.data as Unfinished).values) === JSON.stringify(was.what.values && { ...was.what.values, share: null }) ? 'same' : 'changed'; })();
+    const look = (async () => { await queue; if (await theirs(w)) return 'open'; const there = await phone.readDraft(w.owner, sheet(w)); if (idIn(there) !== taken.id) return 'gone'; const it = there!.data as Unfinished; if (it.taken.mode === taken.mode && JSON.stringify(it.values) === JSON.stringify(was.what.values && { ...was.what.values, share: null })) return 'same';
+      const sound = there!.sounds.find(s => s.id === taken.id)?.blob; return { ...it, taken: it.taken.mode === 'text' ? it.taken /* only the words were kept there */ : sound ? { ...it.taken, blob: sound, sound } : { ...it.taken, blob: taken.blob, sound: taken.sound, uri: taken.uri } /* the phone lost it: the one from here */ }; })();
     try { return await Promise.race([look, new Promise<'same'>(done => { timer = setTimeout(() => done('same'), SOON_MS); })]); } catch { return 'same'; } finally { clearTimeout(timer); }
   };
   const store = {
@@ -48,7 +49,7 @@ export function unfinishedStore(phone: Store, now: () => number = Date.now, tabs
     /** "Finish later": the original waits in memory too. */
     hold(whose: Whose, what: Unfinished) { if (here && here.what.taken.uri !== what.taken.uri) forget(); here = { whose, at: now(), what }; clearTimeout(over); over = setTimeout(forget, UNFINISHED_MS); /* also in a page that stays open */ const mine_ = here; return store.write(whose, what).then(kept => { mine_.kept = kept; return kept; }); },
     async read(whose: Whose): Promise<Unfinished | null> {
-      if (here && (!same(here.whose, whose) || now() - here.at >= UNFINISHED_MS)) forget(); const was = here; if (was) { const now_ = await since(was); if (here !== was) return here?.what ?? null; /* signed out meanwhile */ if (now_ === 'same') return was.what; forget(); }
+      if (here && (!same(here.whose, whose) || now() - here.at >= UNFINISHED_MS)) forget(); const was = here; if (was) { const now_ = await since(was); if (here !== was) return here?.what ?? null; /* signed out meanwhile */ if (now_ === 'same') return was.what; if (now_ === 'open') return null; if (now_ === 'gone') forget(); else { was.what = now_; return now_; } }
       await queue; if (await theirs(whose)) return null; const kept = await phone.draft<Unfinished>(whose.owner, sheet(whose)); if (!kept?.data?.taken) return null;
       const { taken } = kept.data; if (gone.has(taken.id)) { void store.drop(whose, taken.id); return null; } const sound = kept.sounds.find(s => s.id === taken.id)?.blob ?? null;
       return { ...kept.data, taken: taken.mode === 'text' ? taken : sound ? { ...taken, blob: sound, sound } : { ...taken, lost: true } };
