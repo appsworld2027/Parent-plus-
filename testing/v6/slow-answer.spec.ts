@@ -45,3 +45,10 @@ test('a running class: a slow answer is not a failed one, and a failed one says 
   await page.evaluate(() => { const d = (window as any).__data; d.tables.batch_teaching_paths = { fail: 500 }; d.rpcs.class_teaching = { fail: 500 }; }); await answer(page, { fail: 500 }); await expect(card(page)).toBeVisible(); expect(await saved(page)).toEqual([]);
   await page.evaluate(t => { const d = (window as any).__data; d.tables.batch_teaching_paths = []; d.rpcs.class_teaching = t; d.rpcs.class_lessons = []; }, told('9-12')); await home(page).getByRole('button', { name: /Try again/ }).click(); await expect(card(page)).toHaveCount(0); await expect.poll(async () => (await saved(page)).length).toBe(1);
 });
+test('the Classes screens: ages changed on another phone, slow answer, the class opened there saves the lesson for the new ages only', async ({ page, browser }) => {
+  const right = await lessonFor(await browser.newPage(), '9-12', RUNS); await openToday(page, SUBJECTS[2], { rpcs: { class_teaching: told('3-5'), class_lessons: [] }, tables: { batch_teaching_paths: paths } });
+  await page.getByRole('tab', { name: /Classes/ }).or(button(page, 'Classes')).first().click(); const row = page.getByRole('button', { name: /^Open Beginners/ }).first(); await expect(row).toBeVisible(); await page.waitForTimeout(1500); await page.clock.setFixedTime(new Date(RUNS));
+  await page.evaluate(t => { const d = (window as any).__data; d.rpcs.class_teaching = t; d.rpcs.class_lessons = 'never'; (window as any).__calls.length = 0; }, told('9-12'));
+  await row.click(); await expect(page.getByTestId('v6-class')).toBeVisible(); await page.waitForTimeout(3000); expect(await saved(page)).toEqual([]); await expect(page.getByText(/We couldn.t load this/)).toHaveCount(0);
+  await answer(page); await expect.poll(async () => (await saved(page)).map(p => p.templateId)).toEqual([right]);
+});

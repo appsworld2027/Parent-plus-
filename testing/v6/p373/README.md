@@ -28,6 +28,7 @@ Findings: `testing/v6/p394/REVIEW-962.md` on `review/p394`.
 - **F2.** `teach.waits`: nothing is known only because the answer is slow. No failure is shown until it failed.
 - **F3.** A late answer goes into the memory with `seen.fill`, which leaves a newer read under way alone.
 - **F4.** Where the gate opened because nothing could be read, `week/start.ts` asks once more.
-- **Open, old, same on the base:** `src/v6/classes/useClasses.ts` shows its last rows without this mark (another owner's file); a Home left open in the foreground saves, when a class begins, from its last read.
+- The Classes screens (`useClasses.ts`) mark their last rows the same way; the student screen names only classes still to come, so it saves none.
+- **Open, old, same on the base:** a Home left open in the foreground saves, when a class begins, from its last read.
 - **Speed, robot, seconds, median, 54cbd3a21 and then the repair:** slow line, 5 runs: sign-in 14.4 / 14.4, Home 26.5 / 26.6. 4G, 5 runs: sign-in 3.4 / 3.3, Home 5.6 / 5.8; Home again, two rounds of 8 runs each: 6.5 and 7.1 / 6.5 and 6.1. No difference beyond noise. This machine is slower than the one of the table above; the base was not measured again.
 - **Checked:** the new browser tests fail on 54cbd3a21 (it saves the lesson for the old ages) and pass here. NOT RUN: a real phone, a coach, Safari.
