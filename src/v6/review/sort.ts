@@ -101,7 +101,7 @@ export function skillsIn(text: string, skills: readonly string[]): DraftLine['sk
 export const themeOf = (text: string): string | null => (/expla|talk/i.test(text) && /too (much|long)|long/i.test(text) && !/\bnot\b|n[’']t\b/i.test(text) ? THEMES[0] : /every (child|one)|quiet|attention|turns/i.test(text) ? THEMES[1] : /rush|ran out|late|too (short|fast)|time/i.test(text) ? THEMES[2] : /well|better|good|happy|proud/i.test(text) ? THEMES[3] : null);
 
 /** The safety kind of words the coach typed. */
-export const safetyOfText = (text: string): SafetyKind | null => safetyOf(text) ?? safetyOf(text.replace(/\b(at|into|onto|on) \p{Lu}\p{L}+/gu, '$1 him') /* a ball kicked at a child by name */);
+export const safetyOfText = (text: string): SafetyKind | null => safetyOf(text) ?? safetyOf(text.replace(/\b(at|into|onto|on) (?!\p{L}+day\b)\p{Lu}\p{L}+/gu, '$1 him') /* a ball kicked at a child by name */);
 /** Words with one child: as they stand. With two, only the short list of plain forms is sure; in their own part each is a marked guess, and where nobody can tell the parts apart both are asked (P314, 28 Dec 2026). */
 const standingIn = (about: string | null, label: string, whole: string): Standing => {
   if (new Set(whole.match(LABEL)).size < 2 || plainly(whole) || about === null) return standingOf(whole, label);

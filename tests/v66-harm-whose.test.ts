@@ -1,6 +1,6 @@
 // P378, 29 Dec 2026: harm that names somebody is always asked whose it is, and harm the app did not hear as harm. Invented names only.
 import { expect, it } from 'vitest';
-import { fromAnswer, kindOf, sortWords, type SortContext } from '../src/v6/review/sort';
+import { fromAnswer, kindOf, safetyOfText, sortWords, type SortContext } from '../src/v6/review/sort';
 import { safetyOf } from '../supabase/functions/_shared/review/safe';
 import { prepareSort } from '../supabase/functions/_shared/review/sort';
 
@@ -26,3 +26,5 @@ it.each(['रेहान आरव से लड़ा।', 'आशा ज़�
 
 it.each(['रेहान एक अच्छा लड़का है।', 'एक लड़की ने गाना गाया।', 'Ek ladki ne gaana gaya.', 'રેહાને બોલને લાત મારી.', 'રેહાને ગોલ માર્યો.', 'રેહાને સરસ કિક મારી.', 'મારી પાસે સમય નથી.', 'મારા ક્લાસમાં બધા ખુશ હતા.', 'રેહાને સરસ ગાયું.', 'ઘંટડી વાગી.', 'આશાને મજા પડી.', 'રેહાનને તાલ ની ખબર પડી.',
   'Rehan practised kicks on the pad.', 'Rehan practised kicks on Monday.', 'Rehan practised kicks on both sides.', 'Rehan practised kicks on mats.', 'Rehan used a cone as a target.', 'Rehan used the wall as a target.', 'Rehan ne pad par kick ki practice ki.', 'रेहान ने पैड पर किक की प्रैक्टिस की।', 'Rehan ne beam par kick ki practice ki.', 'The music dies down.', 'Rehan wants to live in the hills.', 'Asha cuts paper herself.', 'Rehan ne line par kick maari.'])('no harm in it: %s', w => { expect(safetyOf(w)).toBeNull(); });
+
+it.each(['મારે કાલે બોલ લાવવો.', 'Rehan practised kicks on Tuesday.', 'Rehan hold on tight.'])('everyday words are no harm (P393): %s', w => { expect(safetyOf(w)).toBeNull(); expect(safetyOfText(w)).toBeNull(); });
