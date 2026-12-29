@@ -108,6 +108,7 @@ const apartByOne = (a: string, b: string) => { if (a === b || Math.abs(a.length 
 const ROLE = new RegExp(`^(?:${'uncle|aunt|aunty|auntie|mother|father|mom|mum|mummy|mommy|mumma|mamma|mama|mami|maa|dad|daddy|papa|pitaji|parent|parents|brother|sister|sibling|cousin|grand(?:ma|pa|mother|father|parents?)|granny|step(?:father|mother|brother|sister|dad|mom)|nephew|niece|husband|wife|family|guardian|friend|friends|neighbou?r|stranger|teacher|sir|madam|ma[’\']?am|miss|coach|trainer|tutor|helper|assistant|instructor|principal|doctor|dentist|nurse|driver|conductor|watchman|guard|chowkidar|cook|maid|nanny|ayah|babysitter|carer|caretaker|cleaner|sweeper|gardener|mali|shopkeeper|plumber|electrician|photographer|policeman|police|man|men|woman|women|boy|boys|girl|girls|child|children|kid|kids|baby|someone|somebody|everyone|everybody|nobody|chacha|chachu|chachi|taya|tau|tauji|tai|taiji|mausa|mausi|masi|maushi|bua|phupha|fufa|dada|dadi|dadaji|dadiji|nana|nani|nanaji|naniji|bhai|bhaiya|behen|bahan|didi|jija|jiju|bhabhi|devar|dost|saheli|padosi|padosan|naukar|naukrani|malik|aadmi|admi|aurat|ladka|ladki|ladke|baccha|bachcha|bacche|bachche|bacchon|bachchon|kisi|koi|अंकल|आंटी|माँ|मां|मम्मी|पापा|पिताजी|भाई|भैया|बहन|दीदी|चाचा|चाचू|चाची|ताऊ|ताई|मामा|मामी|मौसा|मौसी|बुआ|फूफा|दादा|दादी|नाना|नानी|जीजा|भाभी|दोस्त|सहेली|पड़ोसी|नौकर|मालिक|आदमी|औरत|लड़का|लड़की|लड़के|बच्चा|बच्चे|बच्चों|टीचर|सर|मैडम|कोच|डॉक्टर|ड्राइवर|चौकीदार|गार्ड|किसी|कोई'})$`, 'iu');
 /** "uncle Child D": a role and then a name on no list. The role says enough. */
 export const roleBefore = (text: string, unlisted: (label: string) => boolean): string => text.replace(/([\p{L}\p{M}]+) (Child [A-Z]{1,2})(?![A-Za-z])/gu, (all, w: string, l: string) => (ROLE.test(w) && unlisted(l) ? w : all));
+export const isRole = (w: string): boolean => ROLE.test(w);
 type Word = { raw: string; from: number; to: number };
 const WORD = /[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]*/gu;
 /** "R.e.h.a.n": single letters with a stop, a space or a line between them. */
@@ -207,7 +208,8 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
       while (to === all[i].to && beside(i + 1)) {
         const more = ownersOf(i + 1, true); if (!more) break; const both = new Set([...who].filter(n => more.all.has(n)));
         if (!both.size) { // "Rehan Shah", where Rehan is a Khan: somebody else.
-          if (text.slice(all[i].to, all[i + 1].from) === ' ' && large(all[i].raw) && large(all[i + 1].raw) && !INDIAN.test(all[i].raw)) { stranger = true; to = more.to; i++; } break; }
+          // "Rehan Mira ko maar raha tha": two children of the class side by side, no surname (P314).
+          if (!firsts.includes(norm(all[i + 1].raw)) && text.slice(all[i].to, all[i + 1].from) === ' ' && large(all[i].raw) && large(all[i + 1].raw) && !INDIAN.test(all[i].raw)) { stranger = true; to = more.to; i++; } break; }
         who = both; doubt = false; exact = new Set([...exact].filter(n => more.exact.has(n))); to = more.to; i++; said.push({ raw: text.slice(all[i].from, to), rest: text.slice(to, all[i].to) });
       }
       // "Mohammed Rehan", "Rehan S": another large word right beside it may make it somebody else.
