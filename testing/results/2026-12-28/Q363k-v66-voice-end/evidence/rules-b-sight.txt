@@ -1,0 +1,24 @@
+PASS  R73  Your page, draft, drawing, 320 by 693: all of "Publish my page" in sight and free  ->  {"button":[537,580],"menuFrom":612,"free":100}
+PASS  R73  Your page, draft, drawing, 320 by 568: all of "Publish my page" in sight and free  ->  {"button":[412,455],"menuFrom":487,"free":100}
+PASS  R73  Your page, draft, drawing, 320 by 640: all of "Publish my page" in sight and free  ->  {"button":[484,527],"menuFrom":559,"free":100}
+PASS  R73  Your page, live, drawing, 320 by 693: all of "Share" in sight and free  ->  {"button":[531,565],"menuFrom":612,"free":100}
+PASS  R73  Your page, live, drawing, 320 by 640: all of "Share" in sight and free  ->  {"button":[478,512],"menuFrom":559,"free":100}
+PASS  R73  Your page, live, drawing, 320 by 568: all of "Share" in sight and free  ->  {"button":[406,440],"menuFrom":487,"free":100}
+PASS  R73  Your page, draft, phonetics, 320 by 568: all of "Publish my page" in sight and free  ->  {"button":[412,455],"menuFrom":487,"free":100}
+PASS  R73  Your page, draft, phonetics, 320 by 640: all of "Publish my page" in sight and free  ->  {"button":[484,527],"menuFrom":559,"free":100}
+PASS  R73  Your page, draft, phonetics, 320 by 693: all of "Publish my page" in sight and free  ->  {"button":[537,580],"menuFrom":612,"free":100}
+PASS  R73  Your page, live, phonetics, 320 by 568: all of "Share" in sight and free  ->  {"button":[406,440],"menuFrom":487,"free":100}
+PASS  R73  Your page, live, phonetics, 320 by 640: all of "Share" in sight and free  ->  {"button":[478,512],"menuFrom":559,"free":100}
+PASS  R73  Your page, live, phonetics, 320 by 693: all of "Share" in sight and free  ->  {"button":[531,565],"menuFrom":612,"free":100}
+PASS  R73  Your page, draft, gymnastics, 320 by 640: all of "Publish my page" in sight and free  ->  {"button":[484,527],"menuFrom":559,"free":100}
+PASS  R73  Your page, draft, gymnastics, 320 by 568: all of "Publish my page" in sight and free  ->  {"button":[412,455],"menuFrom":487,"free":100}
+PASS  R73  Your page, draft, gymnastics, 320 by 693: all of "Publish my page" in sight and free  ->  {"button":[537,580],"menuFrom":612,"free":100}
+PASS  R73  Your page, live, gymnastics, 320 by 640: all of "Share" in sight and free  ->  {"button":[478,512],"menuFrom":559,"free":100}
+PASS  R73  Your page, live, gymnastics, 320 by 568: all of "Share" in sight and free  ->  {"button":[406,440],"menuFrom":487,"free":100}
+PASS  R73  Your page, live, gymnastics, 320 by 693: all of "Share" in sight and free  ->  {"button":[531,565],"menuFrom":612,"free":100}
+PASS  R73  Your page, draft, football, 320 by 568: all of "Publish my page" in sight and free  ->  {"button":[412,455],"menuFrom":487,"free":100}
+PASS  R73  Your page, draft, football, 320 by 640: all of "Publish my page" in sight and free  ->  {"button":[484,527],"menuFrom":559,"free":100}
+PASS  R73  Your page, draft, football, 320 by 693: all of "Publish my page" in sight and free  ->  {"button":[537,580],"menuFrom":612,"free":100}
+PASS  R73  Your page, live, football, 320 by 640: all of "Share" in sight and free  ->  {"button":[478,512],"menuFrom":559,"free":100}
+PASS  R73  Your page, live, football, 320 by 568: all of "Share" in sight and free  ->  {"button":[406,440],"menuFrom":487,"free":100}
+PASS  R73  Your page, live, football, 320 by 693: all of "Share" in sight and free  ->  {"button":[531,565],"menuFrom":612,"free":100}
