@@ -1,0 +1,90 @@
+// Independent review of #955 by P407. Random walks over the real form store, the real choice of a number (oneNumber) and the real sending (sendApproved), with a pretend server that follows save_observation and queue_parent_feedback, and a network on which a request may arrive after the app gave up. Fictional data. RUNS, STEPS, SEED, OUT, MODE from the environment.
+import { writeFileSync } from 'node:fs';
+import { expect, it, vi } from 'vitest';
+vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
+vi.mock('../src/auth/client', () => ({ supabase: {} }));
+vi.mock('../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
+import { createForms, numbered, type Written } from '../src/v6/students/formStore';
+import { begun, startFrom } from '../src/v6/students/fromReview';
+import { emptyForm } from '../src/v6/students/model';
+import { oneNumber } from '../src/v6/students/oneSend';
+import { sendApproved } from '../src/v6/students/send';
+import { FirstMessage, mayHaveGone } from '../src/voice/service';
+import { Left } from '../src/ui/v6/still';
+const RUNS = Number(process.env.RUNS ?? 1500), STEPS = Number(process.env.STEPS ?? 45), SEED = Number(process.env.SEED ?? 1), OUT = process.env.OUT, ONE = process.env.ONE, PLAIN = process.env.MODE === 'plain';
+const rng = (s: number) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const KIDS = ['k1', 'k2'], BATCHES = ['b1', 'b2'], REVIEWS = ['n1', 'n2'], P = 'a1', FOLK = [{ id: 'k1', name: 'Aarav' }, { id: 'k2', name: 'Mira' }];
+type Tok = { user: string; child: string; batch: string; dead?: string; /** How often a family may read it. */ may: number; written: number; got: number[] };
+type Req = { name: string; a: any; done?: { data: unknown; error: unknown }; arrived: boolean; closed: boolean; ok: (v: any) => void; no: (e: unknown) => void };
+const count: Record<string, number> = {}, tick = (k: string) => { count[k] = (count[k] ?? 0) + 1; };
+class Stop extends Error {}
+async function walk(seed: number, report: (kind: string, trace: string[]) => void) {
+  const r = rng(seed), pick = <T,>(a: readonly T[]) => a[Math.floor(r() * a.length)], trace: string[] = [], say = (s: string) => trace.push(s), bad = (k: string, more = ''): never => { report(k, more ? [...trace, more] : trace); throw new Stop(k); };
+  let failed: Error | null = null, time = 0, n = 0, life = 0, blind = false;
+  // ---- the server
+  const notes = new Map<string, { rev: number; note: string; to: string; batch: string; aud: string }>(), reqs = new Map<string, string>(), went = new Map<string, { note: string; to: string }>(), net: Req[] = [], toks = new Map<string, Tok>();
+  const tokensOf = (s: string) => s.split(/[\s.]+/).filter(x => /^T\d+$/.test(x)), err = (code: string, message: string) => ({ data: null, error: { code, message } });
+  const serve = (q: Req) => { const a = q.a; if (q.name === 'save_observation') { const id = a.target_observation, e = notes.get(id), to = [...a.recipient_ids].sort().join();
+      if (e && (e.to !== to || e.batch !== a.target_batch || e.aud !== a.audience_kind)) return err('22023', 'Recorded observation recipients and class are locked'); if (!e && a.expected_revision !== 0) return err('40001', 'Observation changed; reload');
+      if (!e) notes.set(id, { rev: 1, note: a.note_text, to, batch: a.target_batch, aud: a.audience_kind }); else { if (a.expected_revision > e.rev) return err('40001', 'Observation changed; reload'); if (e.note !== a.note_text) { if (a.expected_revision !== e.rev) return err('40001', 'Observation changed; reload'); e.note = a.note_text; e.rev++; } }
+      return { data: { id, revision: notes.get(id)!.rev, status: 'recorded' }, error: null }; }
+    if (q.name === 'queue_parent_feedback') { const id = a.target_request, to = [...a.selected_students].sort().join(), body = `${a.expected_revision} ${to}`, was = reqs.get(id), e = notes.get(a.target_observation); if (was !== undefined) return was === body ? { data: a.selected_students, error: null } : err('40001', 'Review retry changed'); if (!e || e.rev !== a.expected_revision) return err('40001', 'Reopen saved feedback before reviewing');
+      if (e.to !== to) bad('SERVER other recipients'); reqs.set(id, body); went.set(id, { note: e.note, to }); time++; say(`    >> family ${to} gets '${e.note}' (${id.slice(-6)})`); tick('delivered'); for (const t of tokensOf(e.note)) { const k = toks.get(t)!; k.got.push(time); if (k.got.length > k.may) { failed ??= new Stop('x'); report(`TWICE (${k.got.length} for ${k.may})`, [...trace, t]); } } return { data: a.selected_students, error: null }; }
+    return { data: null, error: null }; };
+  const rc = { rpc: (name: string, a: any) => new Promise((ok, no) => { net.push({ name, a, arrived: false, closed: false, ok, no }); }), stored: async (id: string) => { if (blind) throw new Error('Failed to fetch'); const e = notes.get(id); return e ? { revision: e.rev, gone: went.has(id) } : null; } } as never;
+  const breathe = async (ms = 0) => { for (let i = 0; i < 6; i++) await vi.advanceTimersByTimeAsync(i ? 0 : ms); };
+  /** One thing happens on the network. */
+  const step = async (kind = r()) => { const open = net.filter(q => !q.closed || !q.arrived); const q = pick(open); if (!q) return; const id = String(q.a.target_observation).slice(-6), what = `${q.name === 'save_observation' ? 'save' : 'queue'} ${id}`;
+    if (!q.arrived) { if (kind < 0.7 || q.closed) { q.arrived = true; q.done = serve(q) as never; say(`    ${what} arrives${q.closed ? ' LATE' : ''}: ${(q.done!.error as any)?.message ?? 'ok'}`); } else { q.closed = true; if (kind < 0.85) q.arrived = true; say(`    ${what} no answer, ${q.arrived ? 'never arrives' : 'still on its way'}`); q.no(new Error('Failed to fetch')); } }
+    else { q.closed = true; if (kind < 0.8) q.ok(q.done); else { say(`    ${what} answer lost`); q.no(new Error('Failed to fetch')); } } await breathe(); };
+  // ---- the app
+  const m = new Map<string, string>(), start = () => { const at = life; return createForms({ getItem: async (k: string) => m.get(k) ?? null, setItem: async (k: string, v: string) => { if (at === life) m.set(k, v); }, removeItem: async (k: string) => { if (at === life) m.delete(k); } }); };
+  let a = start(), user = 'A', batch = 'b1', epoch = 0; await a.restore(user, P);
+  type Screen = { batch: string; way: 'type' | 'quick'; lock: boolean; first: 'went' | 'unknown' | null; about: string }; let screen: Screen | null = null; const cleared = new Map<string, string>(), past: { user: string; batch: string; child: string; text: string }[] = [], texts = new Map<string, Set<string>>();
+  const Q = (w: Written) => w.form.next ?? '', body = (w: Written) => `${w.form.text} ${Q(w)}`, cur = () => a.written(user, P, batch), put = (w: Written) => a.keep(user, P, batch, numbered(w)), leave = () => { if (screen) { screen = null; say('leaves the preview'); } };
+  const all = async () => { await a.settled(); const raw = m.get('parentplus.feedback-forms.v1'); if (!raw) return [] as { key: string; w: Written }[]; const k = JSON.parse(raw); if (k.owner !== user) bad('PRIVACY owner'); return Object.entries(k.places[P] ?? {}).map(([key, w]) => ({ key, w: w as Written })); };
+  const send = (s: Screen, anyway: boolean) => { if (s.lock) return; const stands = a.written(user, P, s.batch), now = { ...stands, form: { ...stands.form, mode: s.way } }, text = s.way === 'type' ? now.form.text : Q(now), child = now.form.who, store = a, me = user, still = () => screen === s && store === a; if (!text) return; s.lock = true; s.first = null; const begunAt = time; let told = ''; tick('approvals');
+    if (anyway) { for (const t of tokensOf(text)) toks.get(t)!.may++; tick('anyway'); } say(`APPROVE ${anyway ? 'ANYWAY ' : ''}${s.way} '${text}' to ${child || 'group'} (${s.batch})`); past.push({ user, batch: s.batch, child, text });
+    void (async () => { const words = { academy: P, batch: s.batch, child: child || null, text, starts: [], own: [], inClass: child ? FOLK.filter(k => k.id === child) : FOLK, everyone: FOLK, skills: [], milestone: '', ordinary: [] };
+      try { const first = await oneNumber(store, { user: me, place: P, batch: s.batch, now }, words as never, { anyway, sends: true }, rc); if (!still()) throw new Left();
+        say(`  number ${first.id.slice(-6)}`); const going = store.approve(me, P, s.batch, now, first);
+        await sendApproved({ ...words, id: first.id } as never, rc, undefined, still).catch(e => { if (e instanceof FirstMessage && e.how === 'went') store.over(me, P, first.id); else store.failed(me, P, first.id, !mayHaveGone(e)); throw e; });
+        store.forget(me, P, s.batch, going); say(`  SENT '${text}' ${first.id.slice(-6)}`); tick('sent'); const g = went.get(first.id); if (!g) bad('SENT, nothing went'); if (g!.note.trim() !== text.trim() || g!.to !== (child || KIDS.join())) bad('SENT, other words or family');
+        for (const t of tokensOf(text)) { const k = toks.get(t)!; if (k.written <= begunAt && !(k.got.at(-1)! >= k.written)) bad('SENT, but this writing of it never went', t); }
+        if (store === a && me === user) { const left = await all(); for (const t of tokensOf(text)) { const at = left.filter(f => body(f.w).split(' ').includes(t)); if (at.some(f => (s.way === 'type' ? f.w.form.text : Q(f.w)) === text && f.w.form.who === child) && toks.get(t)!.written <= begunAt) bad('sent words stay in the form', t); if (at.length) toks.get(t)!.may++; /* changed while it was on its way: stays by design (15063) */ else if (toks.get(t)!.dead !== 'signed out') toks.get(t)!.dead = 'delivered'; } }
+        if (screen === s) screen = null;
+      } catch (e) { if (e instanceof Stop) { failed ??= e; return; } if (e instanceof Left) { say('  left before it went'); return; }
+        if (e instanceof FirstMessage) { told = e.how; tick(`told ${e.how}`); say(`  TOLD ${e.how} ${e.item.slice(-6)}`); if (e.how === 'went') { if (!went.has(e.item)) { try { bad(`SAID GONE, it had not (${still() ? 'on the screen' : 'toast'})`); } catch (x) { failed ??= x as Error; } return; } for (const t of tokensOf(went.get(e.item)!.note)) toks.get(t)!.may++; /* after leaving it is said in a toast */ if (!still()) tick('told after leaving'); } if (still()) s.first = e.how; }
+        else { say(`  problem: ${(e as Error).message}`); tick('problem'); if (/cannot|undefined|not a function/i.test((e as Error).message)) { report('CRASH', [...trace, String((e as Error).stack)]); failed ??= e as Error; } }
+      } finally { s.lock = false; } })(); };
+  const settleAll = async (good: boolean) => { for (let i = 0; i < 40 && (net.some(q => !q.closed || !q.arrived) || screen?.lock); i++) { await step(good ? 0.1 : undefined); if (!net.some(q => !q.closed)) await breathe(i % 5 ? 800 : 11_000); } };
+  for (let i = 0; i < STEPS && !failed; i++) {
+    const x = r(); blind = !PLAIN && r() < 0.12; time++;
+    if (x < 0.12) { leave(); const c = pick(KIDS); batch = r() < 0.75 ? 'b1' : 'b2'; a.written(user, P, batch, c, true); say(`open ${batch} ${c}`); }
+    else if (x < 0.15) { leave(); a.written(user, P, batch, '', true); say(`open ${batch} (no child) -> ${cur().form.who}`); }
+    else if (x < 0.20) { leave(); const c = pick(KIDS), n1 = pick(REVIEWS); batch = pick(BATCHES); const review = `${n1}${batch}`, words = a.used(user, P, review, c) ? null : `R:${review}:${c}`, w0 = begun((...y) => a.written(...y), user, P, batch, c), w = startFrom(w0, c, review, words); if (w !== w0) put(w); say(`review ${review} ${c} -> '${w.form.text}'`); if (cleared.get(`${user} ${batch} ${c}`) === review && w.form.text === words) bad('15066 cleared review words came back'); }
+    else if (x < 0.36) { leave(); const w = cur(), t = `T${++n}`; if (!w.form.who && r() < 0.6) continue; toks.set(t, { user, child: w.form.who, batch, may: 1, written: time, got: [] }); const quick = r() < 0.4; put({ ...w, form: { ...w.form, ...(quick ? { mode: 'quick' as const, next: `${Q(w)} ${t}`.trim() } : { mode: 'type' as const, text: `${w.form.text} ${t}`.trim() }) } }); say(`${quick ? 'quick' : 'type'} ${t} (${batch} ${w.form.who})`); }
+    else if (x < 0.40) { leave(); const w = cur(), quick = r() < 0.4, s = quick ? Q(w) : w.form.text; if (!s) continue; for (const t of tokensOf(s)) toks.get(t)!.dead ??= 'cleared'; if (!quick && w.from && w.from.child === w.form.who) cleared.set(`${user} ${batch} ${w.form.who}`, w.from.review); put({ ...w, form: { ...w.form, ...(quick ? { next: undefined } : { text: '' }) } }); say(`clear ${quick ? 'quick' : 'type'} (${batch} ${w.form.who})`); }
+    else if (x < 0.47) { leave(); const w = cur(), old = pick(past.filter(p => p.user === user && p.child === w.form.who)); if (!old || !tokensOf(old.text).length || tokensOf(old.text).some(t => !toks.get(t)!.dead || toks.get(t)!.dead === 'signed out')) continue; const quick = r() < 0.5; if (quick ? Q(w) : w.form.text) continue;
+      for (const t of tokensOf(old.text)) { const k = toks.get(t)!; k.dead = undefined; k.child = w.form.who; k.batch = batch; k.written = time; if (k.got.length) k.may = Math.max(k.may, k.got.length + 1); /* what is not known yet must be asked first: no allowance */ if (!k.got.length && net.every(q => q.arrived)) { /* nothing went */ } } cleared.delete(`${user} ${batch} ${w.form.who}`); put({ ...w, form: { ...w.form, ...(quick ? { mode: 'quick' as const, next: old.text } : { mode: 'type' as const, text: old.text }) } }); say(`the same again '${old.text}' ${quick ? 'quick' : 'type'} (${batch} ${w.form.who})`); tick('again'); }
+    else if (x < 0.52) { leave(); const to = pick([...KIDS, '']), w = cur(), text = body(w); a.keep(user, P, batch, w); const after = a.turnTo(user, P, batch, to); if (body(after) === text) for (const t of tokensOf(text)) toks.get(t)!.child = to; say(`turn ${batch} ${w.form.who}->${to} -> '${body(after)}'`); }
+    else if (x < 0.72) { // Preview and Approve, or once more on the same screen
+      if (screen) { const s: Screen = screen; if (s.lock) { await step(); continue; } send(s, s.first === 'went' ? true : s.first === 'unknown' ? r() < 0.3 : false); }
+      else { const w = cur(), ways = (['type', 'quick'] as const).filter(k => (k === 'type' ? w.form.text : Q(w))); if (!ways.length) continue; const way = pick(ways); put({ ...w, form: { ...w.form, mode: way } }); screen = { batch, way, lock: false, first: null, about: '' }; say(`preview ${way}`); send(screen, false); }
+      await breathe(); if (r() < (PLAIN ? 0.9 : 0.55)) { const good = r() < 0.6; await settleAll(good); } }
+    else if (x < 0.88) { const k = 1 + Math.floor(r() * 3); for (let j = 0; j < k; j++) await step(); if (r() < 0.4) { const ms = pick([800, 11_000]); say(`${ms} ms pass`); await breathe(ms); } }
+    else if (x < 0.90) leave();
+    else if (x < 0.945) { leave(); await a.settled(); life++; const gone = net.splice(0); net.push(...gone.filter(q => !q.arrived).map(q => ({ ...q, closed: true, ok: () => {}, no: () => {} }))); a = start(); epoch++; await a.restore(user, P); say('restart'); tick('restart'); }
+    else if (x < 0.955) { leave(); await a.wipe(); for (const t of toks.values()) { t.dead ??= 'signed out'; t.may += 9; } for (const t of toks.values()) t.dead = 'signed out'; cleared.clear(); user = pick(['A', 'B']); await a.restore(user, P); say(`sign out, in as ${user}`); }
+    else leave();
+    await breathe(); if (failed) break;
+    const now = await all(); for (const [t, k] of toks) { const at = now.filter(f => body(f.w).split(' ').includes(t)); if (k.user !== user && at.length) bad('PRIVACY words of another coach'); if (k.dead) continue; if (!at.length) { bad('LOST typed words', t); } if (k.user === user && at.some(f => f.w.form.who !== k.child)) bad('WRONG child', t); if (at.some(f => !f.key.startsWith(k.batch))) bad('WRONG group', t); if (at.length > 1) bad('COPIED', t); }
+  }
+  void epoch;
+}
+it('random walks', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }); const found = new Map<string, { count: number; seed: number; trace: string[] }>();
+  for (let s = 0; s < (ONE ? 1 : RUNS); s++) { const seed = ONE ? Number(ONE) : SEED * 1e6 + s; await walk(seed, (k, trace) => { const f = found.get(k); if (!f) found.set(k, { count: 1, seed, trace: [...trace] }); else { f.count++; if (trace.length < f.trace.length) { f.trace = [...trace]; f.seed = seed; } } }).catch(e => { if (!(e instanceof Stop)) throw e; }); }
+  const text = `${JSON.stringify(count)}\n\n` + ([...found].map(([k, f]) => `## ${k}: ${f.count} of ${RUNS} walks; shortest (seed ${f.seed}):\n  ${f.trace.join('\n  ')}`).join('\n\n') || 'nothing found');
+  if (OUT) writeFileSync(OUT, text); expect([...found.keys()]).toEqual([]);
+}, 170_000);
