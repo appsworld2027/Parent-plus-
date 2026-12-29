@@ -24,7 +24,7 @@ import { FeedbackHeading as Heading } from './FeedbackHeading';
 import { VoicePanel, childOf } from './VoicePanel';
 import { feedbackForms, keep, written, type Written } from './forms';
 import { choose, chosenIn, numbered } from './formStore';
-import { classFor, compose, fieldsOf, inClassToday, offersOf, tellApart, type Form } from './model';
+import { classFor, compose, fieldsOf, inClassToday, offersOf, onlyTheirs, tellApart, type Form } from './model';
 import { dayIn } from './service';
 import { notedOf, saidTo, usePast } from './past';
 import { forChild, skillsFor, suggestedFor } from './taught';
@@ -40,7 +40,7 @@ export function FeedbackScreen({ params }: { params: Params }) {
 }
 function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) {
   const { t, lib } = useLook(), shell = useShell(), { academy, userId, timezone, role, people, failed, reload } = usePeople(true), /** Adding students and classes is the owner's alone in the database. */ owner = appRole(role) === 'Owner', today = dayIn(timezone);
-  const found = useMemo(() => people && classFor(people.roster, people.sessions, Date.now(), params.review && !params.session ? { ...params, session: params.review } : params, today, people.runs), [people, params, today]), batch = found?.batch.id ?? '', facts = useGroupFacts(people?.teach, batch, found?.session), course = useCourse(facts.course), lesson = useLesson(found?.session ? { id: found.session.id, batchId: batch, session: found.session } : null, people?.teach);
+  const found = useMemo(() => people && classFor(people.roster, people.sessions, Date.now(), params.review && !params.session ? { ...params, session: params.review } : params, today, people.runs, people.theirs), [people, params, today]), batch = found?.batch.id ?? '', facts = useGroupFacts(people?.teach, batch, found?.session), course = useCourse(facts.course), lesson = useLesson(found?.session ? { id: found.session.id, batchId: batch, session: found.session } : null, people?.teach);
   const [now, setNow] = useState<Written | null>(null), past = usePast(academy);
   // From a class review the message starts with that child's kept lines (V6.6-CHG-52): asked for a moment, never waited for longer.
   const aboutChild = params.student ?? '', /** `Saved.tsx` names the class date and the child; the child's own page says `pane`, and starts empty. */ review = (aboutChild && (params.review ?? (params.pane ? null : params.session))) || null, memory = useMemory(review ? null : undefined), kept = useSoon(!review || memory.days !== null || memory.failed, `${review} ${aboutChild}`);
@@ -56,6 +56,8 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
   }, [review, aboutChild, now, kept, words, academy, batch, userId, begins]);
   if (failed || people?.teach.unread) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
   if (!people || (found && (!now || (review && begins !== `${batch} ${review} ${aboutChild}`) || !past || (!course.pack && !course.failed) || (found.session && !lesson.ready && !lesson.failed)))) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
+  /* There are classes, but not known whose (P413, B1). */ if (!found && !people.theirs && people.roster.batches.some(b => !b.archived_at)) return <TabScreen><Heading>{t('common.feedback')}</Heading>{tabs}<ErrorCard onRetry={reload} /></TabScreen>;
+  if (!found && onlyTheirs(people.roster, people.theirs)) return <TabScreen><Heading>{t('common.feedback')}</Heading>{tabs}<EmptyCard icon="💬" title={t('feedback.no-own-class')} message={t('feedback.no-own-class-message')} action={t('feedback.open-students')} onPress={() => shell.go('students')} /></TabScreen>;
   if (!found || !now || !past || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading>{tabs}<EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t(owner ? 'feedback.no-class-yet-message' : appRole(role) === 'Admin' ? 'a_assigned.owner-adds' : 'a_assigned.none-yet')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
 
   const kids = inClassToday(people.roster, batch, today), shown = tellApart(people.roster, { today, timezone }, t), day = found.session && localParts(found.session.starts_at, timezone).date;

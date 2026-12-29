@@ -9,6 +9,8 @@ import { namesInList } from './photoList';
 import { scanRoster } from '../../onboarding/service';
 import { localParts } from '../../classes/model';
 import type { ClassRun } from '../today/model';
+import { staffRole } from '../../staff/staffBatches';
+import { whoTeaches } from '../classes/whoTeaches';
 import type { FactRows } from '../classes/picked';
 import { LESSONS_BACK, loadTeachFacts, WEEK_MARGIN } from '../classes/teachFacts';
 import type { NewChild } from './send';
@@ -22,9 +24,9 @@ export const dayIn = (timezone: string, at = new Date()) => localParts(at.toISOS
 /** Only the name, and only while it is still the one on the screen (supabase/candidates/202612231950_v6_rename_student.sql). */
 export async function rename(student: string, was: string, name: string): Promise<void> { const r = await client().rpc('v6_rename_student', { target_student: student, was, new_name: name }); if (r.error) throw r.error; }
 
-export type People = { roster: Roster; sessions: Session[]; /** Classes the coach started or ended by hand. */ runs: ClassRun[]; /** What a class's lesson and skills are chosen from. */ teach: FactRows };
+export type People = { roster: Roster; sessions: Session[]; /** Classes the coach started or ended by hand. */ runs: ClassRun[]; /** What a class's lesson and skills are chosen from. */ teach: FactRows; /** Groups that another coach of the academy teaches. Left out: not asked for, or not known, which is not "none". */ theirs?: string[] };
 /** The list, and the classes of the last two weeks and the next day (for "which class is this feedback about"). */
-export async function loadPeople(academy: string, timezone: string, withSessions = false): Promise<People> {
+export async function loadPeople(academy: string, timezone: string, withSessions = false, userId = '', admin = false): Promise<People> {
   const since = new Date(Date.now() - LESSONS_BACK).toISOString();
   const sessions = async () => {
     if (!withSessions) return [];
@@ -37,9 +39,11 @@ export async function loadPeople(academy: string, timezone: string, withSessions
     const r = await client().from('class_runs').select('session_id,started_at,ended_at').eq('academy_id', academy).gte('started_at', new Date(Date.now() - 14 * DAY).toISOString()).order('started_at', { ascending: false }).limit(500);
     return r.error ? [] : (r.data ?? []) as ClassRun[];
   };
-  const [roster, dates, begun, facts] = await Promise.all([loadRoster(academy), sessions(), runs().catch(() => []), loadTeachFacts(academy)]), now = Date.now();
+  const lists = Promise.all([loadRoster(academy), sessions(), runs().catch(() => []), loadTeachFacts(academy)]);
+  const who = withSessions && userId ? whoTeaches({ client: client(), academyId: academy, userId, timezone, now: new Date(), classes: lists }) : undefined; who?.catch(() => undefined); // heard below
+  const [roster, dates, begun, facts] = await lists, now = Date.now(), theirs = who && (admin ? roster.batches.map(b => b.id) : await staffRole(academy).catch(() => null) === 'coach' ? [] : await who); // an invited coach is given only their own groups; an administrator teaches none, and may not read who does (QA-DEF-15095)
   const s = dates.filter(x => Date.parse(x.starts_at) >= now - 14 * DAY && Date.parse(x.starts_at) <= now + DAY);
-  return { roster, sessions: s, runs: begun, teach: { timezone, academy, since, now: new Date(now).toISOString(), batches: roster.batches, students: roster.students, enrolments: roster.enrolments, sessions: dates, ...facts } };
+  return { roster, sessions: s, runs: begun, teach: { timezone, academy, since, now: new Date(now).toISOString(), batches: roster.batches, students: roster.students, enrolments: roster.enrolments, sessions: dates, ...facts }, ...(theirs && { theirs }) };
 }
 
 export const newChildren = (names: string[]): NewChild[] => names.map(name => ({ id: newId(), name }));
