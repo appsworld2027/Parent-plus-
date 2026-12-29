@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P377 takes over from P368 as the only orchestrator (29 Dec 2026, 09:55 UTC)
-**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15077. Next free session number: P386. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
+**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15083. Next free session number: P390. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
 
 **Founder mandate, 29 Dec 2026 (newest; replaces the V6.6 freeze and every earlier task or session list).** Goal: Coach Plus ready for a first pilot with real coaches: everything in V6.6 and the approved documents works correctly, fast and safely. The orchestrator decides tracks, order, sessions and methods, and ranks: wrong child or privacy > lost work > the core promise (a coach speaks, correct notes appear) > speed > parent experience > the rest; ranked again after every merge. Build only what V6.6 and the approved documents describe; new ideas go to a list for the founder. Free tools only, no real children's data, no scheduled tasks, no branch deleted. Every change gets tests and an independent review. **No fixed number of sessions** ("Remove 6 limits ... open up as many needed to move fast", later the same day): as many as have work of their own and share no files. **Reviewed, green work is merged into `pilot/development` by the orchestrator.** `main` needs the founder's /approve, asked at most once a day, or at once for wrong child, privacy or lost work. Reports twice a day. "Run multiple sessions and agents to move fast."
 
@@ -22,15 +22,15 @@
 |---|---|---|---|
 | P377 Orchestrator, `session_01GSzEdgDjBe1LRcZ8vLKyp5` | `claude/trusting-hawking-2kmh8f`, #956 | this file, `testing/QA_SESSION_STATE.md`, `LANES.md`, `coach-build/BRANCH_REGISTER.md`; hosted steps; joins PRs one at a time | took over 09:52 UTC at 145,473 tokens (measured from the transcript), hands over near 295,000; P368 `session_01GSzEdewS8TNkxQ6jHu8BCd` closes |
 | P369 Builder: rules, `session_01GSzEddXUSY2thtoz2j5BUo` | `job3/self-enforcing-rules`, #954 | AGENTS.md, CLAUDE.md, BRANCH_MANAGEMENT.md, docs/session-handover, .claude/, .agents/, scripts, workflows, package.json, rule tests | ready at 2afb9822d, waits for P371 and the full run; stays for repairs only. After the merge: a fresh builder for part 2 (smaller start, short AGENTS.md, start and end hook, rule check, check:qa, 10 questions) |
-| P370 Builder: feedback, `session_01GSzEdguCF5Jw2rRYu9rxr6` | `fix/feedback-send-safety`, #955 | only #955 | ready at c619e612b: 15063 to 15067, 15050 at 320 x 568 (1 opening in 10), ECONNRESET retry (cause not proven); local check PASS as reported; waits for P371; at 289,831 tokens, repairs only |
-| P371 Independent reviewer, `session_01GSzEdeLRDU2dxjzSzh1xRH` | `review/p371` | testing/v6/p371 | has #954, #955, #957 |
-| P372, P373, P374 | | | closed 10:20 UTC, nothing unpushed |
-| P375 Independent reviewer 2, `session_01GSzEdePCtnBm7HwD7oFRzX` | `review/p375` | testing/v6/p375 | ready; 595 own cases in HARD-CASES.md, 22 fail on ad7ceaf80 |
-| P376 Claude QA pilot walk, `session_01GSzEdh5Mvet8GpDdCAN1wc` | `qa/pilot-walk`, 50f06e26e | testing/v6/p376 | handed over (REPORT.md: 15068, 15070 to 15075); a successor walks again after the first merges, loading pages slowly (the live address checks for robots) |
+| P386 Builder: messages to parents (after P370 `session_01GSzEdguCF5Jw2rRYu9rxr6`), `session_01GSzEdeCWwpKQXtcsiz14VX` | `fix/feedback-send-safety`, #955 | src/v6/students/formStore.ts, fromReview.ts, the Feedback writing screens | round two with another approach: each way of writing keeps its own words; the message number stays with the child until the server answers |
+| P387 Independent reviewer 3 (after P371 `session_01GSzEdeLRDU2dxjzSzh1xRH`), `session_01GSzEdfeZdvYcCkodhfFbcB` | `review/p387` | testing/v6/p387 | #954, then 15076, #955 round two, #958, #960, #962 |
+| P368, P372, P373, P374, P376, P381, P385 | | | closed |
+| P375 Independent reviewer 2, `session_01GSzEdePCtnBm7HwD7oFRzX` | `review/p375` | testing/v6/p375 | #959, #961, #963; 595 own cases in HARD-CASES.md |
+| Next pilot walk: not opened yet | `qa/pilot-walk` | testing/v6 | after the next merges; load pages slowly (the live address checks for robots); done so far: testing/v6/p376/REPORT.md |
 | P378 Builder: right child, part 1, `session_01GSzEdfdk3BUa2DXL6vBqBm` | `fix/right-child-names`, #961 | only #961 | built; full check running; then P375 reviews; repairs only |
-| P385 Builder: right child, part 2, `session_01GSzEddnkiLjUot5mKtodph` | `fix/right-child-names-2`, cut from #961 | src/shared/childNames.ts, src/v6/memory/names.ts, src/v6/names, src/v6/review/sort.ts, _shared/review, name candidates | opened 10:24 UTC: Hindi and Gujarati cases, 15162, 15056 |
+| P388 Builder: right child, parts 2 and 3 (after P385), `session_01GSzEdhGKUkPxVp3uGcGyxX` | `fix/right-child-names-2`, draft #963, cut from #961 | src/shared/childNames.ts, src/v6/memory/names.ts, src/v6/names, src/v6/review/sort.ts, _shared/review, name candidates | Hindi and Gujarati built; harm in small letters, 15056, 15162 open |
 | P384 Builder: the missing "Saved", `session_01GSzEdg4Mcnd5ftAFMRfn8u` | `fix/saved-word-missing` | src/ui/ActionFeedback.tsx, src/ui/v6/Toast.tsx, testing/v6/typed-back.spec.ts | opened 10:21 UTC: 15076 |
-| P379 Builder: speed (after P373), `session_01GSzEddzrUJnRzSrUCRMuNy` | `perf/first-open`, draft #962, cut from #957 | src/v6/today, rest of src/v6/memory, src/v6/shell, src/start, src/auth, teachFacts.ts, src/onboarding/HomeGateMount.tsx, src/v6/week/start.ts; #957 repairs | opening |
+| P389 Builder: speed (after P379 `session_01GSzEddzrUJnRzSrUCRMuNy`), `session_01GSzEdfJsUaz9FGfkKHi12F` | `perf/first-open`, draft #962; then `perf/first-open-2` | src/v6/today, src/v6/memory but names.ts, src/v6/shell, src/start, src/auth, teachFacts.ts, src/onboarding/HomeGateMount.tsx, src/v6/week/start.ts, fonts | 15058 built; slow line sign-in 16.0 to 14.1 s, Home 28.8 to 26.2 s, 4G Home 5.5 to 4.8 s (robot); about 1 MB of files is left |
 | P380 Builder: voice (after P374), `session_01GSzEddWXtxzNVh9wuSFSPy` | `fix/voice-notes-quality`, draft #960 | review-words, review-sort, moment-notes, src/v6/record, review/prepare.ts, testing/v6/ai-measure | opening |
 | P383 Builder: review entry (after P381 `session_01GSzEdfVyxUyLXmAbrrky9X`, handed over), `session_01GSzEdf6LQLF839McNNmcS5` | `fix/review-entry`, 9587abf69, draft #958 | src/v6/students, src/v6/review but sort.ts and prepare.ts, src/v6/classes, src/v6/week/save.ts, their specs and fixtures | opened 10:12 UTC: today's running class, 15070, 15069 after #957, full check |
 | P382 Builder: nothing saved offline is lost, `session_01GSzEdeKmGQvvsNRUXshgz7` | `fix/outbox-survives-close`, draft #959 | src/v6/outbox | opening |
@@ -44,13 +44,17 @@
 
 **Decision by P377, 29 Dec:** a class of today is left out at set-up only once its END has passed (`week/save.ts:80`), so a new coach can review the class that is running. No document covers it; reversible; the changed test is judged by the reviewer.
 
-**#954:** one browser test of 153 failed in its full run (15076); the PR holds no app code, so the failed part is run once more while P384 looks for the cause.
+**#954:** one browser test of 153 failed in its full run (15076); the PR holds no app code, so it waits for the repair by P384 and is then brought up to date.
 
 **Full local check in about 10 minutes** instead of 25 or more: three shards at once (`npx vitest run --shard=1/3`, 2/3, 3/3), then component, typecheck and `check:*`. Vitest is set to one worker. On b98c03e3f: 14,617 unit and 3,411 component tests passed.
 
-**#957:** P371 says MERGE at 89888f5fe (`testing/v6/p371/REVIEW-957.md`).
+**Merged into `pilot/development`:** #957 (15059 on Home, 15060), 212db8267, 10:44 UTC; P371 MERGE, full GitHub run green on 89888f5fe.
 
-**Voice:** the founder approved it, but the switch is NOT on: the Supabase window got no answer (09:33 UTC). Open `create_edge_function_secret` (project zcgcnycnanqkbdlwojln, `REVIEW_WORDS_AI`) again when the founder says "ready"; the founder types `on`. P374's dry run on a local copy: 111 of 621 words wrong; 45 children named: 19 right, 8 asked, 18 not offered, 2 wrong, both marked. Gujarati and mixed speech are weak; a noisy room gave an invented sentence.
+**#955 round one: CHANGES** (`testing/v6/p371/REVIEW-955.md`): F1, new and blocking, loses typed words; F2 to F4 are 15077 to 15079.
+
+**Founder question to come:** does a coach stay signed in after the page is closed? REQUIREMENTS_LOGIN.md:144 says closing the tab ends it, and fb16-s5-session/ACCEPTANCE.md keeps it so until the launch review; the founder's FB16 wish was never to sign in again on the own phone. Recommendation: stay signed in on the own phone.
+
+**Voice:** the founder approved it and wrote "ready" at about 10:39 UTC, but the switch is NOT on: the Supabase window got no answer twice (09:33 and 10:44 UTC). The founder may also set it on the Supabase page Edge Functions > Secrets; read the result back before saying it is on. Open `create_edge_function_secret` (project zcgcnycnanqkbdlwojln, `REVIEW_WORDS_AI`) again when the founder says "ready"; the founder types `on`. P374's dry run on a local copy: 111 of 621 words wrong; 45 children named: 19 right, 8 asked, 18 not offered, 2 wrong, both marked. Gujarati and mixed speech are weak; a noisy room gave an invented sentence.
 
 **Finding, needs watching:** P368's first measured call was already **135,011** tokens, before any work, and about 185,000 after opening the sessions. The founder therefore changed the limit to work above the starting size. What fills the start is not measured yet; P369 measured it by characters: claude-code-remote tools 140,009, built-in tools 95,643, AGENTS.md and CLAUDE.md 40,911, connector names 37,000, skills 31,235, Artifact and Docs tools 31,215. P372 and P373 saw their limit too late (312,000 and 360,000). Never call `list_sessions` with a large limit (26,000 tokens).
 
