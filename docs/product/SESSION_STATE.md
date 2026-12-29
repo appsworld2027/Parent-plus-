@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-## NOW: P368 is the only orchestrator, the permanent hub (29 Dec 2026)
-**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15068. Next free session number: P377. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
+## NOW: P377 takes over from P368 as the only orchestrator (29 Dec 2026, 09:55 UTC)
+**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15069. Next free session number: P383. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
 
 **Founder mandate, 29 Dec 2026 (newest; replaces the V6.6 freeze and every earlier task or session list).** Goal: Coach Plus ready for a first pilot with real coaches: everything in V6.6 and the approved documents works correctly, fast and safely. The orchestrator decides tracks, order, sessions and methods, and ranks: wrong child or privacy > lost work > the core promise (a coach speaks, correct notes appear) > speed > parent experience > the rest; ranked again after every merge. Build only what V6.6 and the approved documents describe; new ideas go to a list for the founder. Free tools only, no real children's data, no scheduled tasks, no branch deleted. Every change gets tests and an independent review. **No fixed number of sessions** ("Remove 6 limits ... open up as many needed to move fast", later the same day): as many as have work of their own and share no files. **Reviewed, green work is merged into `pilot/development` by the orchestrator.** `main` needs the founder's /approve, asked at most once a day, or at once for wrong child, privacy or lost work. Reports twice a day. "Run multiple sessions and agents to move fast."
 
@@ -18,19 +18,31 @@
 
 **Founder directive, 29 Dec 2026 (how sessions work; replaces the 13 Dec directive and wins over JOB-3-RULES.md):** never give the founder a prompt to paste; the orchestrator opens, names, briefs, monitors and closes all sessions with `create_session` (if it really fails: subagents, and the exact error to the founder). The orchestrator is the permanent hub, workers rotate; it writes no product code. Loop: task, brief, worker's report (branch, SHA, PASS / FAIL / NOT RUN), independent review, after two failed rounds another approach, merge one PR at a time, next task or close and successor. Hand over after **150,000 tokens above the starting size; never pass 350,000 in total**; an orchestrator first confirms its successor read the record and took over the workers. Normally two builders and one reviewer; more, without a fixed limit, when tasks share no files. After a usage-limit stop, resume every open session. No scheduled tasks. Contact the founder only for /approve on `main`, a login, a payment or a real product decision.
 
-| Session | Branch (parent `pilot/development`) | Owns | Status, 08:05 UTC |
+| Session | Branch (parent `pilot/development`) | Owns | Status, 09:55 UTC |
 |---|---|---|---|
-| P368 Orchestrator, `session_01GSzEdewS8TNkxQ6jHu8BCd` | `claude/trusting-hawking-2kmh8f` | this file, `testing/QA_SESSION_STATE.md`, `LANES.md`; joins PRs one at a time | active; the handover was cancelled by the founder |
-| P369 Builder: self-enforcing rules, `session_01GSzEddXUSY2thtoz2j5BUo` | `job3/self-enforcing-rules` | AGENTS.md, CLAUDE.md, BRANCH_MANAGEMENT.md, docs/session-handover, docs/MASTER_INDEX.md, docs/README.md, .claude/, .agents/, scripts, workflows, package.json, rule-lock tests | active, draft #954: the new directive into the rules, then the token hook, then the starting size below 50,000, then the rest of Job 3 |
-| P370 Builder: feedback safety and speed, `session_01GSzEdguCF5Jw2rRYu9rxr6` | `fix/feedback-send-safety`, then `fix/review-entry` | src/v6/students, src/v6/review but sort.ts, src/v6/classes, testing/v6 specs and fixtures | #955: 15064 and 15065 repaired, not reviewed; 15063, 15066, 15067 and an unsteady screen test under way; then `fix/review-entry` |
-| P372 Builder: right child, names and safety, `session_01GSzEdgVEM5naJZZekdMqYY` | `fix/right-child-names` | src/v6/memory/names.ts, src/v6/names, src/v6/review/sort.ts, supabase/functions/_shared/review | opened 09:11 UTC |
-| P373 Builder: fast opening, Home and memory, `session_01GSzEdfC1yCQ1ZimwNf4Fpj` | `fix/home-honest-counts`, then `perf/first-open` | the rest of src/v6/memory, src/v6/today, src/v6/shell, src/start, src/auth, teachFacts.ts | opened 09:11 UTC |
-| P374 Builder: voice to correct notes | `fix/voice-notes-quality` | supabase/functions/review-words, review-sort, moment-notes, voice measurement | opening |
-| P375 Independent reviewer 2 | `review/p375` | testing/v6/p375 | opening; P372 and P374 |
-| P376 Claude QA: pilot walk | `qa/pilot-walk` | testing/v6/p376 | opening |
-| P371 Independent reviewer, `session_01GSzEdeLRDU2dxjzSzh1xRH` | `review/p371` | testing/v6/p371 | active: reviews each PR as it arrives |
+| P377 Orchestrator | its own record branch, continued from `claude/trusting-hawking-2kmh8f` | this file, `testing/QA_SESSION_STATE.md`, `LANES.md`, `coach-build/BRANCH_REGISTER.md`; hosted steps; joins PRs one at a time | opening; P368 `session_01GSzEdewS8TNkxQ6jHu8BCd` closes after it has taken over |
+| P369 Builder: rules, `session_01GSzEddXUSY2thtoz2j5BUo` | `job3/self-enforcing-rules`, #954 | AGENTS.md, CLAUDE.md, BRANCH_MANAGEMENT.md, docs/session-handover, .claude/, .agents/, scripts, workflows, package.json, rule tests | ready at 2afb9822d, waits for P371 and the full run; stays for repairs only. After the merge: a fresh builder for part 2 (smaller start, short AGENTS.md, start and end hook, rule check, check:qa, 10 questions) |
+| P370 Builder: feedback, `session_01GSzEdguCF5Jw2rRYu9rxr6` | `fix/feedback-send-safety`, #955 | only #955 | ready at c619e612b: 15063 to 15067, 15050 at 320 x 568 (1 opening in 10), ECONNRESET retry (cause not proven); local check PASS as reported; waits for P371; at 289,831 tokens, repairs only |
+| P371 Independent reviewer, `session_01GSzEdeLRDU2dxjzSzh1xRH` | `review/p371` | testing/v6/p371 | has #954, #955, #957 |
+| P372 (names), P373 (Home, speed), P374 (voice) | see their successors | | handed over; over their token line; close when idle and pushed |
+| P375 Independent reviewer 2, `session_01GSzEdePCtnBm7HwD7oFRzX` | `review/p375` | testing/v6/p375 | ready; 595 own cases in HARD-CASES.md, 22 fail on ad7ceaf80 |
+| P376 Claude QA pilot walk, `session_01GSzEdh5Mvet8GpDdCAN1wc` | `qa/pilot-walk` | testing/v6/p376 | walking the live address |
+| P378 Builder: right child (after P372) | `fix/right-child-names`, 1ebfe54aa | src/shared/childNames.ts, src/v6/memory/names.ts, src/v6/names, src/v6/review/sort.ts, _shared/review | opening |
+| P379 Builder: speed (after P373) | `perf/first-open`, 67db1dc52, cut from #957 | src/v6/today, rest of src/v6/memory, src/v6/shell, src/start, src/auth, teachFacts.ts, src/onboarding/HomeGateMount.tsx, src/v6/week/start.ts; #957 repairs | opening |
+| P380 Builder: voice (after P374) | `fix/voice-notes-quality`, 70b937068 | review-words, review-sort, moment-notes, src/v6/record, review/prepare.ts, testing/v6/ai-measure | opening |
+| P381 Builder: review entry (after P370) | `fix/review-entry` | src/v6/students, rest of src/v6/review, src/v6/classes, testing/v6 specs and fixtures | opening |
+| P382 Builder: nothing saved offline is lost | `fix/outbox-survives-close` | src/v6/outbox | opening |
 
-**Finding, needs watching:** P368's first measured call was already **135,011** tokens, before any work, and about 185,000 after opening the sessions. The founder therefore changed the limit to work above the starting size. What fills the start is not measured yet; P369 has it as its second step. Never call `list_sessions` with a large limit (26,000 tokens).
+**Decisions by P368, 29 Dec**
+- **15068 (S1, lost work, found by P376 on the live address):** a review saved offline is gone when the page is closed. 10-V6.6, row "Offline at Save", asks for the browser's local storage; `outbox/live.ts` uses per-tab storage. Repair by the document (P382): kept for its own coach, sent once after the same coach signs in, never shown to another. Whether a coach stays signed in after closing the page is a product decision: look for an approved rule first, then ask the founder with a recommendation.
+- 15067: Preview saying "Choose who this is about first" for a child who left or is paused: accepted.
+- 15059 on Feedback: after #957, P381 adds `waits={ownRow(memory.rows, last.session)?.waits}` in `students/AfterClass.tsx:59`.
+- The set-up question asked twice at each opening may be joined into one by P379; the rule stays the same.
+- `review-sort` stays off: no measurement on heard words yet.
+
+**Voice:** the founder approved it, but the switch is NOT on: the Supabase window got no answer (09:33 UTC). Open `create_edge_function_secret` (project zcgcnycnanqkbdlwojln, `REVIEW_WORDS_AI`) again when the founder says "ready"; the founder types `on`. P374's dry run on a local copy: 111 of 621 words wrong; 45 children named: 19 right, 8 asked, 18 not offered, 2 wrong, both marked. Gujarati and mixed speech are weak; a noisy room gave an invented sentence.
+
+**Finding, needs watching:** P368's first measured call was already **135,011** tokens, before any work, and about 185,000 after opening the sessions. The founder therefore changed the limit to work above the starting size. What fills the start is not measured yet; P369 measured it by characters: claude-code-remote tools 140,009, built-in tools 95,643, AGENTS.md and CLAUDE.md 40,911, connector names 37,000, skills 31,235, Artifact and Docs tools 31,215. P372 and P373 saw their limit too late (312,000 and 360,000). Never call `list_sessions` with a large limit (26,000 tokens).
 
 **Founder's orders in force:** "Stop starting new work ... A new session takes over as the only orchestrator" (29 Dec, about 05:00 UTC). "Merge all branches with main. Do no touch mm development and once merged safely. Give me list of all branches to delete" (02:48). "spend tokens on building than reading" (04:40; AGENTS.md C7 and C12). Nothing that costs money, no real child data, no scheduled tasks, no force-push, no branch deleted without the founder's yes.
 
@@ -71,7 +83,7 @@
 
 **Open pull requests:** none at 08:05 UTC; P369 and P370 will open drafts.
 
-**Exact next step:** P368 waits for the workers' messages without polling, sends each finished PR to P371, and asks the founder for /approve for each PR that has MERGE and a green check, with robot-tested, phone-tested and coach-tested shown separately.
+**Exact next step:** P377 confirms this block, tells every active session that it is the orchestrator, then merges #957, #955 and #954 one at a time as each has MERGE and a green `ready-to-merge`, and ranks again. First report of the day to the founder is given; the second one is due in the evening (IST). 15068 and wrong-child repairs go to `main` with an /approve asked at once.
 
 ## History
 Everything before this block, with the old session, branch and gate registers: [archive](../archive/product/SESSION_STATE-before-2026-12-29.md). Search it only to investigate; it is never an instruction. Fold this block when it passes about 80 lines.
