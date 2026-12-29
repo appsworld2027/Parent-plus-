@@ -63,8 +63,9 @@ export function tellApart(list: Pick<Roster, 'students' | 'enrolments' | 'batche
   return id => shown.get(id) ?? list.students.find(k => k.id === id)?.name ?? '';
 }
 
-/** Which class the feedback is about: the one asked for, else the one running or started last, else the first. A class the coach started early has begun. */
-export function classFor(roster: Roster, sessions: Session[], now: number, ask: { session?: string; batch?: string; student?: string }, today: string, runs: ClassRun[] = []): { batch: { id: string; name: string }; session: Session | null } | null {
+/** Which class the feedback is about: the one asked for, else the one running or started last, else the first. A class the coach started early has begun.
+ *  `theirs`: groups another coach teaches. Not named, they are chosen only by who has no group of their own (QA-DEF-15085, 15089). */
+export function classFor(roster: Roster, sessions: Session[], now: number, ask: { session?: string; batch?: string; student?: string }, today: string, runs: ClassRun[] = [], theirs: string[] = []): { batch: { id: string; name: string }; session: Session | null } | null {
   const live = roster.batches.filter(b => !b.archived_at), named = (id?: string) => live.find(b => b.id === id);
   const run = new Map(runs.map(r => [r.session_id, r])), begun = (s: Session) => Date.parse(run.get(s.id)?.started_at ?? s.starts_at);
   // Past its planned end a class left open is only one that began, so it never takes over from a later one.
@@ -74,13 +75,14 @@ export function classFor(roster: Roster, sessions: Session[], now: number, ask: 
   if (asked) return { batch: named(asked.batch_id)!, session: asked };
   const one = (id: string) => ({ batch: named(id)!, session: started.find(s => s.batch_id === id) ?? null });
   if (named(ask.batch)) return one(ask.batch!);
+  const own = (all: typeof live) => { const mine = all.filter(b => !theirs.includes(b.id)); return mine.length ? mine : all; };
   if (ask.student) {
-    const theirs = live.filter(b => inClassToday(roster, b.id, today).some(k => k.id === ask.student)).map(b => b.id);
-    const last = started.find(s => theirs.includes(s.batch_id));
-    return last ? { batch: named(last.batch_id)!, session: last } : theirs[0] ? one(theirs[0]) : null;
+    const its = own(live.filter(b => inClassToday(roster, b.id, today).some(k => k.id === ask.student))).map(b => b.id);
+    const last = started.find(s => its.includes(s.batch_id));
+    return last ? { batch: named(last.batch_id)!, session: last } : its[0] ? one(its[0]) : null;
   }
-  if (started[0]) return { batch: named(started[0].batch_id)!, session: started[0] };
-  const first = live.find(b => inClassToday(roster, b.id, today).length) ?? live[0];
+  const mine = own(live), last = started.find(s => mine.some(b => b.id === s.batch_id)); if (last) return { batch: named(last.batch_id)!, session: last };
+  const first = mine.find(b => inClassToday(roster, b.id, today).length) ?? mine[0];
   return first ? { batch: { id: first.id, name: first.name }, session: null } : null;
 }
 

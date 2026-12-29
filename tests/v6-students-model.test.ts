@@ -40,6 +40,17 @@ describe('a class started early', () => {
     expect(classFor(roster, planned, NOW, { batch: 'b2' }, TODAY, [run('s2')])?.session?.id).toBe('s2'); expect(classFor(roster, planned, NOW, { student: 'k3' }, TODAY, [run('s2')])?.session?.id).toBe('s2');
     expect(classFor(roster, planned, NOW, { session: 's1' }, TODAY, [run('s2')])?.session?.id).toBe('s1');
   });
+  it('by another coach is never chosen by itself; named, it is (QA-DEF-15089)', () => {
+    const pick = (ask: Parameters<typeof classFor>[3], theirs: string[] | null = ['b2'], list = planned) => { const found = classFor(roster, list, NOW, ask, TODAY, [run('s2')], theirs ?? undefined); return found && [found.batch.id, found.session?.id]; };
+    expect(pick({})).toEqual(['b1', 's1']); expect(pick({}, ['b2'], [planned[1]])).toEqual(['b1', undefined]);
+    expect(pick({ session: 's2' })).toEqual(['b2', 's2']); expect(pick({ batch: 'b2' })).toEqual(['b2', 's2']); expect(pick({ student: 'k3' })).toEqual(['b2', 's2']);
+    expect(pick({}, null)).toEqual(['b2', 's2']); // the staff list could not be read: as before
+    expect(pick({}, ['b1', 'b2'])).toEqual(['b2', 's2']); // no class of their own: as before, for the owner may write to every family
+  });
+  it('a child in two classes: the coach’s own one, also when another coach started theirs early (QA-DEF-15089)', () => {
+    const both = { ...roster, enrolments: [...roster.enrolments, { student_id: 'k1', batch_id: 'b2', starts_on: '2026-01-01', ends_on: null }] };
+    expect(classFor(both, planned, NOW, { student: 'k1' }, TODAY, [run('s2')], ['b2'])?.session?.id).toBe('s1'); expect(classFor(both, [planned[1]], NOW, { student: 'k1' }, TODAY, [run('s2')], ['b2'])).toMatchObject({ batch: { id: 'b1' }, session: null });
+  });
   it('a class left open by mistake does not take over from one that began after it', () => {
     const open = s('s0', 'b2', '2026-12-23T09:00:00Z'); expect(classFor(roster, [open, planned[0]], NOW, {}, TODAY, [{ session_id: 's0', started_at: '2026-12-23T09:00:00Z', ended_at: null }])?.session?.id).toBe('s1');
   });

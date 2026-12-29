@@ -20,7 +20,7 @@ export function usePeople(withSessions = false, orList = false) {
   useEffect(() => {
     let live = true; const { lists } = last; setFailed(false);
     if (!academy) { setRead({ key, people: NONE }); return; }
-    loadPeople(academy, timezone, withSessions).then(people => { lists.set(key, people); if (live) { seen.got('people'); setRead({ key, people }); } }).catch(() => { if (!live) return; const before = lists.get(key); if (before) { seen.missed('people'); setRead({ key, people: before }); } setFailed(true); });
+    loadPeople(academy, timezone, withSessions, userId).then(people => { lists.set(key, people); if (live) { seen.got('people'); setRead({ key, people }); } }).catch(() => { if (!live) return; const before = lists.get(key); if (before) { seen.missed('people'); setRead({ key, people: before }); } setFailed(true); });
     return () => { live = false; };
   }, [academy, key, withSessions, timezone, again, added, returned]);
   const people = read?.key === key ? read.people : last.lists.get(key) ?? (failed && orList ? last.lists.get(`${academy} ${!withSessions}`) : null) ?? null;
