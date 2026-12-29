@@ -22,5 +22,5 @@ export type Problem = { problem: AppTextKey; who?: string };
 export async function saveCheck(data: CaptureData, sound: Blob | null, io: SaveIO, name?: string): Promise<Saved | Problem> {
   const { id, has_sound, seconds, mode } = data.capture;
   if (has_sound) { if (!sound) return { problem: mode === 'video' ? 'check.not-stored-sound' : 'check.not-stored' }; try { await io.keepSound(id, sound, { seconds: seconds ?? null, ...(name && { name }) }); } catch { return { problem: mode === 'video' ? 'check.not-stored-sound' : 'check.not-stored' }; } }
-  try { return await io.save(data); } catch (e) { if (has_sound) await io.removeSound(id).catch(() => undefined); const { hint, details } = (e ?? {}) as { hint?: unknown; details?: unknown }; return { problem: refusedAs(String(hint ?? '')), ...(hint === 'agreement' && !!details && { who: String(details) }) }; }
+  try { return await io.save(data); } catch (e) { const { hint, details } = (e ?? {}) as { hint?: unknown; details?: unknown }; if (has_sound && hint !== 'different') /* `different`: this recording is saved already, for example from another tab, and the sound is its own */ await io.removeSound(id).catch(() => undefined); return { problem: refusedAs(String(hint ?? '')), ...(hint === 'agreement' && !!details && { who: String(details) }) }; }
 }

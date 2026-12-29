@@ -1,4 +1,5 @@
 // V6-SCR-15, route `today`: reads the coach's facts and wires every control to where V6 sends it.
+import { feedbackForms } from '../students/forms';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { sharingEntitlements, type ShareRole } from '../../sharing';
@@ -71,7 +72,7 @@ export function TodayScreen() {
     const before = lastSpellings.get(academy.id), known = before && !before.unread ? before : (await newestSpellings(academy.id)).s; if (!here()) return;
     if (rows.forOwner?.length) seen.drop(`notes ${academy.id} true`); // what Review remembers of them
     foresee(academy.id);
-    const r = await sendAll({ academyId: academy.id, drafts: now.drafts, saved: now.forOwner, kids: now.draftKids, everyone: now.everyone, owner: appRole(academy) === 'Owner', spellings: known, t, still: here });
+    const r = await sendAll({ academyId: academy.id, drafts: now.drafts, saved: now.forOwner, kids: now.draftKids, everyone: now.everyone, owner: appRole(academy) === 'Owner', spellings: known, t, still: here, gone: draft => feedbackForms.gone(userId, academy.id, draft) });
     if ('left' in r) return;
     if (r.ok) { reload(); shell.go('sent', { kids: r.children.join() }); }
     else if ('review' in r) shell.go('review');

@@ -1,4 +1,5 @@
 // V6-SCR-50 Notifications, route `notif`: what waits, or "All caught up". An owner also sees an urgent support case here: V6 has no other place for it (05-DECISIONS ruling 3).
+import { feedbackForms } from '../students/forms';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
@@ -25,7 +26,7 @@ export function Notif() {
   const { t } = useLook(), shell = useShell(), { academy, session } = useAuth(), user = session?.user.id ?? '';
   // "Not yet. Remind me later" on the welcome back opens this page: what was put off waits here until the next opening or the next day, when Today asks again. No red dot for it: "We won't nag".
   const day = academy ? localParts(new Date().toISOString(), academy.timezone).date : '', later = !!academy && putOff.has(user, academy.id, day), bare = !!academy && putOffBare.has(user, academy.id, day), owns = appRole(academy) === 'Owner';
-  const { value: w, failed, stale, reload } = useRead(academy?.id ?? '', async () => academy ? loadWaiting(academy.id, appRole(academy) === 'Owner', undefined, sharingEntitlements(academy.role as ShareRole).identityAssets, off => offRead.fresh(user, off)) : { updates: 0, enquiries: 0, joins: 0, urgent: [], messages: [], connects: [], saved: [], returned: [], roles: [], page: null, off: [], news: 0 }, 'waiting');
+  const { value: w, failed, stale, reload } = useRead(academy?.id ?? '', async () => academy ? loadWaiting(academy.id, appRole(academy) === 'Owner', undefined, sharingEntitlements(academy.role as ShareRole).identityAssets, off => offRead.fresh(user, off), () => feedbackForms.waiting(user, academy.id)) : { updates: 0, enquiries: 0, joins: 0, urgent: [], messages: [], connects: [], saved: [], returned: [], roles: [], page: null, off: [], news: 0 }, 'waiting');
   const [thread, setThread] = useState<InboxRow | null>(null); // the existing conversation, opened in place: V6 draws none (05-DECISIONS ruling 3)
   // Read here once, a cancelled class no longer lights the bell; its line stays until the class would have begun.
   const waits = w ? anythingWaits({ ...w, news: 0 }) : null, off = w?.off ?? [], lines = waits || off.length > 0;

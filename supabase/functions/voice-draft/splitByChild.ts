@@ -73,11 +73,12 @@ function oneNotePerChild(items:SplitItem[]):SplitItem[]{
   }
   return out;
 }
-export function splitByChild(text:string,roster:RosterChild[]):SplitResult{
+// flagged: V6.6 on the phone knows more words for harm than this live list (spoken.ts); the function itself asks as before.
+export function splitByChild(text:string,roster:RosterChild[],flagged:(sentence:string)=>string[]=flagsOf):SplitResult{
   const kids=knownOf(roster),sentences=sentencesOf(text,kids);
   const items:SplitItem[]=[];const loose:string[]=[];const batch:string[]=[];const flags=new Set<string>();const looseFlags:string[]=[];
   for(const sentence of sentences){
-    const found=flagsOf(sentence);found.forEach(f=>flags.add(f));
+    const found=flagged(sentence);found.forEach(f=>flags.add(f));
     const {ids,unclear}=namedIn(sentence,kids);
     // A sentence naming two or more children is never copied to each parent: the tutor decides (privacy, A8).
     if(ids.length===1&&!unclear)items.push({studentId:ids[0],text:sentence,...(found.length?{flag:found[0]}:{})});

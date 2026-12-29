@@ -63,8 +63,17 @@ describe('the microphone, tapped twice while the browser asks', () => {
     vi.stubGlobal('MediaRecorder', Rec); Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: () => new Promise(done => { allow.push(() => done({ getTracks: () => [{ stop: stopped }] })); }) } }); return { allow: async () => { await act(async () => { allow.forEach(f => f()); }); await settle(); }, started, stopped }; };
   const services = (): SheetServices => ({ engine: createWebEngine(), hear: vi.fn(), see: vi.fn(), read: vi.fn() } as never), schedule = () => <ScheduleScreen academy="a1" added={[]} week={[]} onBack={() => {}} onRead={() => true} onAdd={() => true} onPreview={() => {}} onLater={() => {}} services={services()} />;
   const inSheet = async (name: string) => { const b = [...document.querySelectorAll<HTMLElement>('[role=dialog] [role=button]')].find(e => (e.getAttribute('aria-label') ?? e.textContent) === name)!; await act(async () => { b.click(); }); await settle(); };
-  it.each([['Tell us when you teach', schedule], ['Feedback by voice', () => <VoicePanel batch="b1" kids={[]} shown={() => ''} chosen="" voice={undefined} onVoice={() => {}} engine={createWebEngine()} />]] as const)('%s: it records once, and nobody reads that it cannot', async (_, screen) => {
+  it.each([['Tell us when you teach', schedule], ['Feedback by voice', () => <VoicePanel academy="a1" batch="b1" kids={[]} shown={() => ''} chosen="" voice={undefined} onVoice={() => {}} onLate={() => {}} engine={createWebEngine()} />]] as const)('%s: it records once, and nobody reads that it cannot', async (_, screen) => {
     const b = browser(); await draw(screen()); await act(async () => { const mic = find(/record|speak/i)!; mic.click(); mic.click(); }); await b.allow(); expect(b.started).toHaveBeenCalledTimes(1); expect(toast.mock.calls).toEqual([]);
+  });
+  it('Voice at its 3 minutes stops and waits: nothing is sent before the coach taps (P357, P314)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }); try {
+      const said = new Blob(['said']), engine = { start: vi.fn(async () => {}), stop: vi.fn(async () => ({ blob: said, seconds: 180 })), cancel: vi.fn() }, words = vi.fn(async () => ({ text: 'Aarav drew.', parts: [] })), onVoice = vi.fn();
+      await draw(<VoicePanel academy="a1" batch="b1" kids={[{ id: 'k', name: 'Aarav' }]} shown={() => 'Aarav'} chosen="" voice={undefined} onVoice={onVoice} onLate={() => {}} engine={engine as never} services={{ online: () => true, words } as never} />);
+      const press = async (name: RegExp) => { await act(async () => { find(name)!.click(); await vi.advanceTimersByTimeAsync(0); }); }; await press(/^Record feedback$/); expect(engine.start).toHaveBeenCalledTimes(1);
+      await act(async () => { await vi.advanceTimersByTimeAsync(180_000); }); expect(engine.stop).toHaveBeenCalledTimes(1); expect(words).not.toHaveBeenCalled(); expect(document.body.textContent).toContain('Your recording waits here. Tap to turn it into words.');
+      await press(/turn it into words/); expect(engine.start).toHaveBeenCalledTimes(1); expect(words).toHaveBeenCalledTimes(1); expect(onVoice).toHaveBeenCalledTimes(1);
+    } finally { vi.useRealTimers(); }
   });
   it('closed while the browser asks: it does not record, and nothing is said', async () => { const b = browser(); await draw(schedule()); await tap(/speak/i); await inSheet('Close'); await b.allow(); expect(b.started).not.toHaveBeenCalled(); expect(b.stopped).toHaveBeenCalled(); expect(toast.mock.calls).toEqual([]); });
   it('closed and opened again while the first request still waits: the second one records, and nobody reads that it cannot (P306, #894)', async () => {

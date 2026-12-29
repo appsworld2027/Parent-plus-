@@ -10,6 +10,7 @@ const CUT = { x: 5, y: 35, width: 380, height: 686 };
 test.use({ deviceScaleFactor: 2 });
 async function take(page: Page, name: string) {
   await expect(page.getByTestId('v6-loading')).toHaveCount(0);
+  await page.addStyleTag({ content: '[data-testid=v6-bottombar], [data-testid=v6-bottombar] * { visibility: hidden !important }' }); // Record stands over the menu, and its glow would lie in the picture (V6.6)
   await page.mouse.move(0, 0); await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.waitForLoadState('networkidle'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(600);
   await page.screenshot({ path: `${process.env.V6_WELCOME_PHOTOS}/${name}.png`, clip: CUT });

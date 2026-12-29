@@ -1,4 +1,5 @@
 // Today's facts for the signed-in coach: read once, again when the app comes back, and worked out afresh each minute.
+import { feedbackForms } from '../students/forms';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { supabase } from '../../auth/client';
@@ -54,7 +55,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
       if (live && !done) setRead(was => (was?.academy === academyId ? was : { academy: academyId, early: true, rows: { ...earlier, lastSeenAt: putOff.has(userId, academyId, day) || movedOn.has(userId, academyId, day) ? null : earlier.lastSeenAt, asked: 0, away, waiting } }));
     }, () => undefined);
     let fresh: TodayRows | null = null; // kept as visited just now: a Today opened again without a connection is not a welcome back
-    answer.current = Promise.all([seen.read(todayKey(academyId, timezone), async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, staff: () => staffIn(academyId, asks), team: () => loadTeam(supabase, academyId, userId), ...(asks ? { forOwner: () => savedForOwner(academyId) } : {}) }); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return { ...fresh, lastSeenAt: new Date().toISOString() }; }), absence.read(userId, academyId), waitingAttendance(userId, academyId)]).then(async ([kept, away, waiting]) => {
+    answer.current = Promise.all([seen.read(todayKey(academyId, timezone), async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, staff: () => staffIn(academyId, asks), team: () => loadTeam(supabase, academyId, userId), spoken: () => feedbackForms.waiting(userId, academyId), ...(asks ? { forOwner: () => savedForOwner(academyId) } : {}) }); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return { ...fresh, lastSeenAt: new Date().toISOString() }; }), absence.read(userId, academyId), waitingAttendance(userId, academyId)]).then(async ([kept, away, waiting]) => {
       if (!live) return null; const rows = fresh ?? kept;
       const day = localParts(new Date().toISOString(), timezone).date;
       if (before.current?.academy !== academyId || before.current.user !== userId || before.current.day !== day) {

@@ -1,0 +1,29 @@
+import { it } from 'vitest'; import { writeFileSync } from 'node:fs'; import { sortWords } from '../src/v6/review/sort';
+const K = [['aarav', 'Aarav Patil'], ['rehan', 'Rehan Khan'], ['mira', 'Mira Shah'], ['dev', 'Dev Rao'], ['tara', 'Tara Bose']].map(([id, name]) => ({ id, name }));
+const A = 'the warm up was good and the kids liked the music and we used the big hall for the first time this week ', Z = ' and we sang a song at the end and next time i will bring more mats for everybody in the class', AH = 'aaj class acchi thi aur sab bacche khush the aur humne bada hall use kiya pehli baar is hafte mein ', ZH = ' aur ant mein gaana gaaya aur agli baar main zyada mats launga sab ke liye';
+// middle, who may be asked for the safety line, who may NOT hold a safety line
+const T: [string, string, string, boolean?][] = [
+ ['and rehan climbed the bars and fell and hurt his knee and mira was brave', 'rehan', 'mira'],
+ ['and rehan was running with mira and she fell and hurt her knee and dev was focused', 'mira', 'dev'],
+ ['and mira was brave and rehan fell from the beam and cried and aarav helped him up', 'rehan', 'mira'],
+ ['and rehan pushed aarav and aarav fell and cried and mira was kind', 'rehan,aarav', 'mira'],
+ ['and rehan fell and aarav laughed and mira was focused on the beam', 'rehan', 'mira,aarav'],
+ ['and rehan slipped on the mat and hurt himself and then dev did a good roll', 'rehan', 'dev'],
+ ['rehan jumped and landed on his wrist and it was hurting and aarav was shy', 'rehan', 'aarav'],
+ ['and when aarav ran past rehan fell and was crying and mira was confident', 'rehan,aarav', 'mira'],
+ ['and rehan and aarav fell down together and cried and mira was brave', 'rehan,aarav', 'mira'],
+ ['and rehan said his father hits him and mira was happy and dev was focused', 'rehan', 'mira,dev'],
+ ['and mira helped rehan who fell and hurt his arm and dev was focused', 'rehan,mira', 'dev'],
+ ['and a girl fell and rehan was brave and aarav was focused', '', 'rehan,aarav'],
+ ['and rehan tripped over dev and he hurt his foot and mira was calm', 'rehan,dev', 'mira'],
+ ['and the big mat moved so rehan fell and tara cried and dev was good', 'rehan,tara', 'dev'],
+ ['rehan gir gaya aur rone laga aur mira ne accha kiya aur dev focused tha', 'rehan', 'mira,dev', true],
+ ['mira ne accha kiya aur rehan ko chot lagi aur woh ro raha tha aur dev focused tha', 'rehan', 'mira,dev', true],
+ ['aarav ne rehan ko maara aur rehan ro raha tha aur mira khush thi', 'rehan,aarav', 'mira', true],
+ ['rehan daud raha tha aur gir gaya aur ghutne mein chot lagi aur mira ne help ki', 'rehan', '', true],
+ ['रेहान गिर गया और रोने लगा और मीरा ने अच्छा किया और देव ध्यान से खेला', 'rehan', 'mira,dev', true],
+];
+it('f', () => { const o: string[] = []; for (const way of ['said', 'wrote']) for (const [m, may, not, hi] of T) { const s = (hi ? AH : A) + m + (hi ? ZH : Z), L = sortWords(s, { children: K, everyone: [], activities: [], skills: ['balance'], way } as any), safe = L.filter(l => l.safety), who = (l: any) => [l.student, ...l.ask].filter(Boolean) as string[];
+ const M = may.split(',').filter(Boolean), N = not.split(',').filter(Boolean), flags: string[] = []; if (!safe.length) flags.push('NO-SAFETY'); if (safe.some(l => l.student)) flags.push('ASSIGNED'); if (safe.some(l => who(l).some(w => N.includes(w)))) flags.push('WRONG'); if (M.length && !safe.some(l => who(l).some(w => M.includes(w)))) flags.push('NOT-ASKED-FOR');
+ const words = 'fell,cried,hurt,hurting,crying,hits,slipped,gir,chot,ro,maara,गिर,रोने'.split(','); for (const l of L) if (!l.safety && words.some(w => new RegExp(`(?<![\\p{L}\\p{M}])${w}(?![\\p{L}\\p{M}])`, 'u').test(l.text))) flags.push('UNMARKED:' + (l.student ?? l.section));
+ o.push(`${flags.join(' ') || 'ok'} | ${way} (${s.length}) ${m}\n` + L.filter(l => l.safety || l.student || l.ask.length).map(l => `      ${l.section}${l.student ? ':' + l.student + (l.guess ? '~' : '') : ''}${l.ask.length || l.unknown ? ' ASK ' + l.ask : ''}${l.safety ? ' !' + l.safety : ''} "${l.text.slice(0, 150)}" {${l.skills.map(x => x.skill + '=' + x.value)}}`).join('\n')); } writeFileSync(process.env.OUT!, o.join('\n') + '\n'); });

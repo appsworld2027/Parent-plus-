@@ -1,0 +1,16 @@
+PASS  D9  the page closed while checking: Home offers to go on  ->  {"home":"coachplus.\n📅 Mon, 21 Dec 2026\n🔔\n☰\nNice class, Ananya! 🎉\nThat’s 1 this week.\nUNFINISHED REVIEW\nBeginners, Mon, 21 Dec\nPrivate draft on this phone.\nContinue\nDiscard\nNEXT CLASS\nWed, 4 – 5 PM · From shapes to characters\nPlan is ready.\nAdd Students\nAdd a Batch\nSchedule\nYour class calendar\nIdeas\nActivi","before":[["coachplus-on-this-phone","rows",1,[]],["coachplus-on-this-phone","sounds",0,[]]],"after":[["coachplus-on-this-phone","rows",1,[]],["coachplus-on-this-phone","sounds",0,[]]]}
+PASS  D9  change and ticks are there again  ->  {"off":"false","t":"Check your review\n×\nCapture\nReview\nKeep\nWHAT YOU WROTE\nSee or edit\nAarav was unsure at first but became more confident. The gallery walk worked really well. Roh"}
+PASS  D9  late store, nothing begun: the older unfinished review is offered  ->  {"opened":7919,"t":"You have an unfinished review\n×\n📝\nBeginners, Mon, 21 Dec\nPrivate draft on this phone. Nothing was saved to the class.\nContinue my draft\nDiscard it and start again"}
+PASS  D9  late store: Continue brings its lines  ->  Check your review
+×
+Capture
+Review
+Keep
+WHAT YOU WROTE
+See or edit
+Aarav was unsure at first but became more confident. The gallery walk worked really well. Roh
+PASS  D9  late store, begun, then saved: what is being written stays in sight  ->  {"opened":7563,"v":"The class was calm and tidy."}
+PASS  D9  late store, begun, then discarded: what is being written stays in sight  ->  {"opened":7494,"v":"The class was calm and tidy."}
+PASS  D9  late store, begun, then saved: then the older one is offered with its lines  ->  {"home":"coachplus.\n📅 Mon, 21 Dec 2026\n🔔\n☰\nNice class, Ananya! 🎉\nThat’s 1 this week.\nUNFINISHED REVIEW\nBeginners, Mon, 21 Dec\nPrivate draft on this phone.\nContinue\nDiscard\nNEXT CLASS\nWed, 4 – 5 PM · From shapes to characters\nPlan is ready.\nAdd Students\nAdd a Batch\nS","t":"Check your review\n×\nCapture\nReview\nKeep\nWHAT YOU WROTE\nSee or edit\nAarav was unsure at first but became more confident. The gallery walk worked really well. Roh"}
+PASS  D9  late store, begun, then discarded: then the older one is offered with its lines  ->  {"home":"coachplus.\n📅 Mon, 21 Dec 2026\n🔔\n☰\nNice class, Ananya! 🎉\nThat’s 1 this week.\nUNFINISHED REVIEW\nBeginners, Mon, 21 Dec\nPrivate draft on this phone.\nContinue\nDiscard\nNEXT CLASS\nWed, 4 – 5 PM · From shapes to characters\nPlan is ready.\nAdd Students\nAdd a Batch\nS","t":"Check your review\n×\nCapture\nReview\nKeep\nWHAT YOU WROTE\nSee or edit\nAarav was unsure at first but became more confident. The gallery walk worked really well. Roh"}
+PASS  D9  a store that is silent for 16 s: the older unfinished review is not lost, it is offered when the app is opened again  ->  {"db":[["coachplus-on-this-phone","rows",1,[]],["coachplus-on-this-phone","sounds",0,[]]],"home":"coachplus.\n📅 Mon, 21 Dec 2026\n🔔\n☰\nNice class, Ananya! 🎉\nThat’s 1 this week.\nUNFINISHED REVIEW\nBeginners, Mon, 21 Dec\nPrivate draft on this phone.\nContinue\nDiscard\nNEXT CLASS\nWed, 4 – 5 PM · From sh"}

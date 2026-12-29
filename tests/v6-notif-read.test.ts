@@ -44,6 +44,7 @@ describe('what waits', () => {
     const coach = await loadWaiting('a1', false, c); expect(coach.page).toBeNull(); expect(anythingWaits(coach)).toBe(false); expect(c.asked).not.toContain('get_my_coach_page');
     expect((await loadWaiting('a1', false, c, true)).page).toBe('taken');
   });
+  it('words of Voice on this phone wait too (QA-DEF-15048)', async () => { const w = await loadWaiting('a1', false, client({}), undefined, undefined, async () => [{ items: [1, 2] }]); expect(w.updates).toBe(2); expect(anythingWaits(w)).toBe(true); });
   it('nothing waits', async () => expect(anythingWaits(await loadWaiting('a1', true, client({})))).toBe(false));
   for (const t of ['voice_drafts', 'visitor_requests', 'owner_notices']) it(`a failure in ${t} is a failure`, async () => { await expect(loadWaiting('a1', true, client({ [t]: { data: null, error: { code: 'x' } } }))).rejects.toBeTruthy(); });
   it('no connection is a failure', async () => { await expect(countEnquiries(null)).rejects.toThrow(); });

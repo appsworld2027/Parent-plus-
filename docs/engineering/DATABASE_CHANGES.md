@@ -752,7 +752,7 @@ Checkpoint before it: LANES.md in 9d3492917. Read back at once: the fingerprints
 ## 27 Dec 2026 (Coach Plus V6, avatars): `202612271000_v6_avatars`, LIVE on `parentplus-dev` as 20261227205557
 [202612271000_v6_avatars.sql](../../supabase/candidates/202612271000_v6_avatars.sql). Additive: twelve avatar ids a coach may save, one more picture kind, the register of 78 pictures. No function, right or policy. Read back: 18 avatars to choose, 18 avatar, 50 character and 50 scene pictures, the 78 rows the same as `media.json` (md5 01dfa85b), the check with `avatar`, rights unchanged (read only). Test: `tests/library-candidate.test.ts`, applied twice. Way back in the file.
 
-## 28 Dec 2026 (Coach Plus V6.6: class review, class memory, recordings, a picture for a parent): 1000 to 1050 LIVE on `parentplus-dev`, 1060, 1070 and 1900 NOT APPLIED
+## 28 Dec 2026 (Coach Plus V6.6: class review, class memory, recordings, a picture for a parent): 1000 to 1070 LIVE on `parentplus-dev`, 1900 NOT APPLIED
 **Applied by P314, 28 Dec 2026, last one 05:05 UTC,** from `v6.6/database` 6e97f31b6, without the comment at the head of each file (the files themselves still say CANDIDATE):
 
 | Version | Name | File, blob |
@@ -931,7 +931,7 @@ Files, in the order to apply:
 
 ### 12. Section 6.7, the old ways: `202612281900_v66_close_old_ways`, NOT APPLIED
 Nobody can make a voice note or upload to `voice-notes`; `prepare_class_media` refuses a video; the bucket takes pictures only. Nothing is deleted, the sweep runs on. Way back: `202612281900_v66_close_old_ways.down.txt`. Tests: `tests/v66-close-old-ways-candidate.test.ts`.
-**Before it is applied, besides V6.6 in `main`:** "To parents" uses `create_voice_note` for Voice **and for "Type instead"** (`src/voice/service.ts`). Both must be moved first, or typed messages stop too.
+**Before it is applied, besides V6.6 in `main`:** "To parents" uses `create_voice_note` for Voice **and for "Type instead"** (`src/voice/service.ts`). Both must be moved first, or typed messages stop too. **Done in the code, 28 Dec 2026 (P359, QA-DEF-15048):** no V6 screen calls it any more, for Voice or for typed words. Two screens from before V6 still do (`ObservationsScreen`, `SpeakLauncher`); a coach sees them only with `EXPO_PUBLIC_COACH_V6` off, and then Voice and "Type instead" there stop once this is applied: use the way back first.
 
 ### 13. A last day that was put back: `202612281070_v66_child_left_early`, APPLIED to parentplus-dev 28 Dec 2026
 QA-DEF-15108 (S3, P360, 28 Dec 2026). A coach saves a class review or a moment; meanwhile the owner set the last day of a child in it to before that class (`end_enrolment` allows it when no attendance is recorded after that day). `v66_children` then no longer holds the child, and the **whole** request was refused with `child`, on every retry.
@@ -951,3 +951,6 @@ QA-DEF-15108 (S3, P360, 28 Dec 2026). A coach saves a class review or a moment; 
 - **What it replaces:** the texts of `coach_private.v66_put_lines` and `public.save_capture` (same signatures and rights, checked by md5 first, `v66_children` too); new `coach_private.v66_joined`, which nobody can call from outside. Whoever runs 1020 again must run 1070 after it. Way back: `202612281070_v66_child_left_early.down.txt` gives back the two texts of 1020.
 - **Not repaired here:** a class date that the owner moves into **another group** before the coach saves. Its children never belonged to that group, so the review is still refused.
 - **Tested:** `tests/v66-child-left-early-candidate.test.ts`, 31 tests, seen failing first (the refused request goes through unchanged after the file; two phones; retry; child back in class, archived; who stays refused; pictures; readers; twice, guard, way back). Three older expectations in `tests/v66-class-review-candidate.test.ts` follow the new rule; all V6.6 database tests: 207 of 207. PostgreSQL 17.11: `testing/v6/p342/race-1070.mts` passes and fails with the way back in; `race.mts` 16 of 16. P360's own probe of changing classes: every line passes, the three that failed before too (a class moved past a last day; two classes joined into one). The 253 older test files with a database, with this file among those of V6.6: 3,260 passed, 2 expected to fail, none failed (most build only a part of the schema and do not get these functions, section 11). NOT RUN: anything hosted.
+
+## 28 Dec 2026 (Coach Plus V6.6, the four Welcome pictures taken again): NOT APPLIED
+`202612282000_library_welcome_photos_3` (P354; QA-DEF-15051): data only, four addresses in `library_picture` (Today, Attendance, Feedback, Fees). Nothing in the app reads them, so it can be applied at any time after `202612253200`. Re-runnable; rollback in the file. Test: `tests/library-candidate.test.ts`.
