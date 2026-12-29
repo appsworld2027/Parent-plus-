@@ -23,7 +23,7 @@ import { begun, startFrom, wordsFrom } from './fromReview';
 import { Heading } from './Heading';
 import { VoicePanel, childOf } from './VoicePanel';
 import { feedbackForms, keep, written, type Written } from './forms';
-import { firstTime } from './formStore';
+import { choose, chosenIn } from './formStore';
 import { classFor, compose, fieldsOf, inClassToday, offersOf, tellApart, type Form } from './model';
 import { dayIn } from './service';
 import { notedOf, saidTo, usePast } from './past';
@@ -45,12 +45,12 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
   // From a class review the message starts with that child's kept lines (V6.6-CHG-52): asked for a moment, never waited for longer.
   const aboutChild = params.student ?? '', /** `Saved.tsx` names the class date and the child; the child's own page says `pane`, and starts empty. */ review = (aboutChild && (params.review ?? (params.pane ? null : params.session))) || null, memory = useMemory(review ? null : undefined), kept = useSoon(!review || memory.days !== null || memory.failed, `${review} ${aboutChild}`);
   // What was being written comes back after a reload.
-  useEffect(() => { let live = true; setNow(null); setBegins(''); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (!live) return; const opening = firstTime(params, batch); setNow(review ? begun(written, userId, academy, batch, aboutChild, opening) : written(userId, academy, batch, params.student, true, opening)); }); return () => { live = false; }; }, [academy, userId, batch, params, review, aboutChild]);
+  useEffect(() => { let live = true; setNow(null); setBegins(''); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (!live) return; const chosen = chosenIn(params, batch); setNow(chosen !== undefined ? feedbackForms.openFor(userId, academy, batch, chosen) : review ? begun(written, userId, academy, batch, aboutChild) : written(userId, academy, batch, params.student, true)); }); return () => { live = false; }; }, [academy, userId, batch, params, review, aboutChild]);
   const inClass = !!people && !!batch && inClassToday(people.roster, batch, today).some(k => k.id === aboutChild), words = useMemo(() => (review && memory.days && inClass && !feedbackForms.used(userId, academy ?? '', review, aboutChild) ? wordsFrom(memory.rows, review, aboutChild, everyoneIn(memory.children, memory.rows), t) : null), [review, aboutChild, memory.days, memory.rows, memory.children, inClass, t]);
   const [begins, setBegins] = useState('');
   useEffect(() => {
     const ask = `${batch} ${review} ${aboutChild}`; if (!review || !now || !kept || !academy || begins === ask) return;
-    const next = startFrom(now, aboutChild, review, words); if (next !== now) { keep(userId, academy, batch, next); setNow(next); } setBegins(ask);
+    const next = now.form.who === aboutChild ? startFrom(now, aboutChild, review, words) : now /* another child was chosen here before */; if (next !== now) { keep(userId, academy, batch, next); setNow(next); } setBegins(ask);
   }, [review, aboutChild, now, kept, words, academy, batch, userId, begins]);
   if (failed || people?.teach.unread) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
   if (!people || (found && (!now || (review && begins !== `${batch} ${review} ${aboutChild}`) || !past || (!course.pack && !course.failed) || (found.session && !lesson.ready && !lesson.failed)))) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
@@ -64,7 +64,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
     <EmptyCard icon="🙂" title={t(owner ? 'feedback.no-students-yet' : 'addstudents.owner-adds')} message={t(owner ? 'feedback.add-the-children-first' : 'addstudents.owner-adds-message')} action={owner ? t('addstudents.add-students') : undefined} onPress={() => shell.go('addstudents', { batch })} /></TabScreen>;
 
   const put = (next: Written) => { keep(userId, academy, batch, next); setNow(next); }, form = now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
-  const turn = (who: string) => { keep(userId, academy, batch, now); setNow(feedbackForms.turnTo(userId, academy, batch, who)); };
+  const turn = (who: string) => { choose(params, batch, who); keep(userId, academy, batch, now); setNow(feedbackForms.turnTo(userId, academy, batch, who)); };
   const child = kids.find(k => k.id === form.who) ?? null, pack = course.pack ?? getPack('general'), about = child ? forChild(facts, people.roster.students.find(s => s.id === child.id)?.age_years) : facts;
   const suggested = suggestedFor({ pack, facts: about, plan: lesson.plan, lib, tapped: form.skills, said: saidTo(past, batch, child?.id ?? null), child: !!child }), fields = fieldsOf(form, suggested), offers = { ...offersOf(form, suggested, t), milestone: suggested.milestone ?? '', home: '' }, skills = skillsFor(pack, about, { plan: lesson.plan, noted: child ? notedOf(past, child.id) : [], keep: form.skills });
   const one = (value: string, of: 'conf' | 'eff', title = value) => <Chip key={value} title={title} on={form[of] === value} onPress={() => set({ [of]: form[of] === value ? '' : value })} />;

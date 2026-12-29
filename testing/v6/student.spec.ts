@@ -91,6 +91,21 @@ test('Edit after Preview keeps the child who was chosen in Feedback, not the one
   await turned(page, 'Mira mixed two greens'); await button(page, 'Preview message').click(); await expect(page.getByText('Private to Mira S’s parent. Parents must have consented to updates.', { exact: true })).toBeVisible(); await button(page, 'Edit').click();
   await expect(button(page, 'Mira S')).toHaveAttribute('aria-pressed', 'true'); await expect(page.getByLabel('Write feedback', { exact: true })).toHaveValue('Mira mixed two greens');
 });
+const asks = async (page: Page, name: string, say = name) => { await tab(page, 'Students'); await page.getByText(name, { exact: true }).click(); await button(page, `Share feedback for ${say}`).click(); await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true'); };
+const writing = (page: Page) => page.getByLabel('Write feedback', { exact: true }), types = async (page: Page) => { if (!await writing(page).isVisible()) await button(page, '⌨ Type').click(); };
+test('words that wait for a child come back at a tap on the name and are never written over (QA-DEF-15062)', async ({ page }) => {
+  await turned(page, 'one'); await asks(page, 'Aarav'); await types(page); await expect(writing(page)).toHaveValue(''); await button(page, 'Mira S').click(); await expect(writing(page)).toHaveValue('one'); await writing(page).fill('one two');
+  await asks(page, 'Aarav'); await types(page); await expect(writing(page)).toHaveValue(''); await asks(page, 'Mira S', 'Mira'); await expect(writing(page)).toHaveValue('one two');
+});
+test('two children named Mira: each page opens its own child, on the form and on the preview, also after a reload (QA-DEF-15062)', async ({ page }) => {
+  await open(page); await asks(page, 'Mira S', 'Mira'); await types(page); await writing(page).fill('Mixed two greens'); await asks(page, 'Mira K', 'Mira'); await expect(button(page, 'Mira S')).toHaveAttribute('aria-pressed', 'false'); await types(page); await expect(writing(page)).toHaveValue(''); await writing(page).fill('Cut a long strip');
+  await page.reload(); await asks(page, 'Mira S', 'Mira'); await expect(writing(page)).toHaveValue('Mixed two greens'); await button(page, 'Preview message').click(); await expect(page.getByText(/^Private to Mira S’s parent/)).toBeVisible(); await expect(page.getByText('Cut a long strip')).toHaveCount(0);
+  await asks(page, 'Mira K', 'Mira'); await expect(writing(page)).toHaveValue('Cut a long strip'); await button(page, 'Preview message').click(); await expect(page.getByText(/^Private to Mira K’s parent/)).toBeVisible();
+});
+test('Feedback opened from the bar, for no child: the words that stand there keep the name they were written for (QA-DEF-15062)', async ({ page }) => {
+  await turned(page, 'Mira mixed two greens'); await asks(page, 'Aarav'); await tab(page, 'Home'); await tab(page, 'Feedback'); await button(page, 'To parents').click();
+  await expect(button(page, 'Mira S')).toHaveAttribute('aria-pressed', 'true'); await expect(writing(page)).toHaveValue('Mira mixed two greens'); await button(page, 'Preview message').click(); await expect(page.getByText(/^Private to Mira S’s parent/)).toBeVisible();
+});
 test('a child without a class: put in one here, and only then feedback', async ({ page }) => {
   await open(page, SUBJECTS[0], { data: { ...seen(SUBJECTS[0]), enrolments: [] } });
   await button(page, 'Share feedback for Aarav').click(); await expect(page.getByText('Add Aarav to a class first', { exact: true })).toBeVisible();
