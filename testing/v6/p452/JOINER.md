@@ -6,7 +6,7 @@ Fictional data only. `release/train-2` is the same chain as `release/train-1` wi
 |---|---|---|
 | #981 class-safety test over midnight | 2da152c5e | MERGE, REVIEW-981.md |
 | #980 waiting picture, contains #977 | f9cb1fbd2, and 7ec1ab754 (one test waits for the video's first frame; for the reviewer of the join) | MERGE, REVIEW-980.md. Its join with #978 is void: that folder was overwritten during the run |
-| #978 stay signed in | @@978HEAD@@ | @@978V@@ |
+| #978 stay signed in | bc0504b07 | CHANGES in tests at 5e87ac4e2 (REVIEW-978.md); the difference to bc0504b07 is judged together with the join |
 | #968, #973 the right class | cbaf28d1f, 4dbe831ec | MERGE, REVIEW-968-973.md |
 | #971 names in Gujarati, held lines | 3cc8b10a6 | MERGE, REVIEW-971.md |
 | #974 lessons only from fresh facts | 4059e8452, then 28d01ec5b | **LEFT OUT.** CHANGES at 4059e8452 (REVIEW-974.md, lost words). At 28d01ec5b `offline-work.spec.ts:43` fails 2 of 8, 4 of 10 on the join, 0 of 8 on b2aff0730 just before. In the backlog (15088) |

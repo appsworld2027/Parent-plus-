@@ -111,6 +111,7 @@ Written when the workstream was closed on the founder's word. Nothing here is st
 | `testing/v6/today.spec.ts:121`, "stage 8, gymnastics", fails about 1 time in 12 on a slow machine | Home may tighten its spacing only in its first second (`OPENS_MS`, `src/ui/v6/body.tsx`) |
 | About 30 browser specs with the `readyClass` fixture can fail when their run crosses midnight in India, as `e2e/class-safety.spec.ts` did | The same repair as #981: hold the clock of the page in one India day. Files in `e2e/acceptance/**` only through a contract PR |
 | No permanent test says that a class can still be marked, with its safety note, after midnight (tried by hand: it can) | Add one beside `e2e/class-safety.spec.ts` (p452/REVIEW-981) |
+| `testing/v6/look-signout.spec.ts:7` fails about 1 time in 25: its `page.reload()` is stopped by the browser (2 of 65 before #978, 3 of 66 after) | Likely the step back of the closing sheet, not proved: wait for the browser's history to rest before the reload |
 | `v6-feedback-late-answers.test.tsx` needs 132 seconds alone | Split it |
 | Old wording "per tab" about signing in | 10-V6.6-CHANGES.md:242, `src/v6/outbox/README.md`, ARCHITECTURE.md, AUTH_SETUP.md, `week/kept.ts`, `two-tabs.offline.spec.ts` |
 | The rule files still ask for `/approve` before `main`, against the founder's word of 29 Dec 2026 | AGENTS.md, RULES-DETAIL.md, JOB-3-RULES.md, PROMPTS.md, `scripts/check-docs.mjs`, `.ai-org/manifest.json`. BLOCKED: the permission check refused the edit; the founder allows it or not |
