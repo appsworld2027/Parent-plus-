@@ -20,18 +20,18 @@
 
 | Session | Branch (parent `pilot/development`) | Owns | Status, 09:55 UTC |
 |---|---|---|---|
-| P377 Orchestrator | its own record branch, continued from `claude/trusting-hawking-2kmh8f` | this file, `testing/QA_SESSION_STATE.md`, `LANES.md`, `coach-build/BRANCH_REGISTER.md`; hosted steps; joins PRs one at a time | opening; P368 `session_01GSzEdewS8TNkxQ6jHu8BCd` closes after it has taken over |
+| P377 Orchestrator, `session_01GSzEdgDjBe1LRcZ8vLKyp5` | `claude/trusting-hawking-2kmh8f`, #956 | this file, `testing/QA_SESSION_STATE.md`, `LANES.md`, `coach-build/BRANCH_REGISTER.md`; hosted steps; joins PRs one at a time | took over 09:52 UTC at 145,473 tokens (measured from the transcript), hands over near 295,000; P368 `session_01GSzEdewS8TNkxQ6jHu8BCd` closes |
 | P369 Builder: rules, `session_01GSzEddXUSY2thtoz2j5BUo` | `job3/self-enforcing-rules`, #954 | AGENTS.md, CLAUDE.md, BRANCH_MANAGEMENT.md, docs/session-handover, .claude/, .agents/, scripts, workflows, package.json, rule tests | ready at 2afb9822d, waits for P371 and the full run; stays for repairs only. After the merge: a fresh builder for part 2 (smaller start, short AGENTS.md, start and end hook, rule check, check:qa, 10 questions) |
 | P370 Builder: feedback, `session_01GSzEdguCF5Jw2rRYu9rxr6` | `fix/feedback-send-safety`, #955 | only #955 | ready at c619e612b: 15063 to 15067, 15050 at 320 x 568 (1 opening in 10), ECONNRESET retry (cause not proven); local check PASS as reported; waits for P371; at 289,831 tokens, repairs only |
 | P371 Independent reviewer, `session_01GSzEdeLRDU2dxjzSzh1xRH` | `review/p371` | testing/v6/p371 | has #954, #955, #957 |
-| P372 (names), P373 (Home, speed), P374 (voice) | see their successors | | handed over; over their token line; close when idle and pushed |
+| P372 (names) `session_01GSzEdgVEM5naJZZekdMqYY`, P373 (Home, speed) `session_01GSzEdfC1yCQ1ZimwNf4Fpj`, P374 (voice) `session_01GSzEdhSzRk4utZXAGJ9coo` | see their successors | | handed over; over their token line; close when idle and pushed |
 | P375 Independent reviewer 2, `session_01GSzEdePCtnBm7HwD7oFRzX` | `review/p375` | testing/v6/p375 | ready; 595 own cases in HARD-CASES.md, 22 fail on ad7ceaf80 |
 | P376 Claude QA pilot walk, `session_01GSzEdh5Mvet8GpDdCAN1wc` | `qa/pilot-walk` | testing/v6/p376 | walking the live address |
-| P378 Builder: right child (after P372) | `fix/right-child-names`, 1ebfe54aa | src/shared/childNames.ts, src/v6/memory/names.ts, src/v6/names, src/v6/review/sort.ts, _shared/review | opening |
-| P379 Builder: speed (after P373) | `perf/first-open`, 67db1dc52, cut from #957 | src/v6/today, rest of src/v6/memory, src/v6/shell, src/start, src/auth, teachFacts.ts, src/onboarding/HomeGateMount.tsx, src/v6/week/start.ts; #957 repairs | opening |
-| P380 Builder: voice (after P374) | `fix/voice-notes-quality`, 70b937068 | review-words, review-sort, moment-notes, src/v6/record, review/prepare.ts, testing/v6/ai-measure | opening |
-| P381 Builder: review entry (after P370) | `fix/review-entry` | src/v6/students, rest of src/v6/review, src/v6/classes, testing/v6 specs and fixtures | opening |
-| P382 Builder: nothing saved offline is lost | `fix/outbox-survives-close` | src/v6/outbox | opening |
+| P378 Builder: right child (after P372), `session_01GSzEdfdk3BUa2DXL6vBqBm` | `fix/right-child-names`, 1ebfe54aa | src/shared/childNames.ts, src/v6/memory/names.ts, src/v6/names, src/v6/review/sort.ts, _shared/review | opening |
+| P379 Builder: speed (after P373), `session_01GSzEddzrUJnRzSrUCRMuNy` | `perf/first-open`, 67db1dc52, cut from #957 | src/v6/today, rest of src/v6/memory, src/v6/shell, src/start, src/auth, teachFacts.ts, src/onboarding/HomeGateMount.tsx, src/v6/week/start.ts; #957 repairs | opening |
+| P380 Builder: voice (after P374), `session_01GSzEddWXtxzNVh9wuSFSPy` | `fix/voice-notes-quality`, 70b937068 | review-words, review-sort, moment-notes, src/v6/record, review/prepare.ts, testing/v6/ai-measure | opening |
+| P381 Builder: review entry (after P370), `session_01GSzEdfVyxUyLXmAbrrky9X` | `fix/review-entry` | src/v6/students, rest of src/v6/review, src/v6/classes, testing/v6 specs and fixtures | opening |
+| P382 Builder: nothing saved offline is lost, `session_01GSzEdeKmGQvvsNRUXshgz7` | `fix/outbox-survives-close` | src/v6/outbox | opening |
 
 **Decisions by P368, 29 Dec**
 - **15068 (S1, lost work, found by P376 on the live address):** a review saved offline is gone when the page is closed. 10-V6.6, row "Offline at Save", asks for the browser's local storage; `outbox/live.ts` uses per-tab storage. Repair by the document (P382): kept for its own coach, sent once after the same coach signs in, never shown to another. Whether a coach stays signed in after closing the page is a product decision: look for an approved rule first, then ask the founder with a recommendation.
@@ -81,7 +81,7 @@
 - `v6.6/rules` (P367, 4931b4412) held only record lines; they are folded in here. Not used further.
 - 62 branches are fully inside `main`: `fix/feedback-right-child`, every `v6.6/*` but rules, qa/v66, review/v66-screens, review/v66-record, qa/v66-failures, qa/v66-privacy, review/v66, v6/avatars, v6/development. The founder was asked and has not answered: **delete nothing**.
 
-**Open pull requests:** none at 08:05 UTC; P369 and P370 will open drafts.
+**Open pull requests into `pilot/development`**, 09:52 UTC: #957, #955, #954 (full runs going, reviews by P371 open), #956 (this record; joined last, so that it does not make the others run again).
 
 **Exact next step:** P377 confirms this block, tells every active session that it is the orchestrator, then merges #957, #955 and #954 one at a time as each has MERGE and a green `ready-to-merge`, and ranks again. First report of the day to the founder is given; the second one is due in the evening (IST). 15068 and wrong-child repairs go to `main` with an /approve asked at once.
 
