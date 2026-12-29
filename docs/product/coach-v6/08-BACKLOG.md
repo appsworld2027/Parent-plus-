@@ -65,7 +65,7 @@ A1 to A10 (14990 to 14998, 14985 and the item without a number) were repaired by
 
 Written when the workstream was closed on the founder's word. Nothing here is started. "-" under Sev.: nobody has set one. The proof of each line is in the report that is named (`testing/v6/<reviewer>/`). Repaired and merged on 29 Dec, waiting only for a retest: 15023, 15030, 15083 (#976); 15056 to 15061, 15063 to 15068, 15076 to 15079 (#955, #957 to #959, #961 to #964).
 
-@@TRAIN@@
+**With the release of 29 and 30 Dec 2026 (`release/train-1`):** done are the first opening step two (#965), the three small faults (#976), the waiting picture (15097, #977 with #980), Feedback and Home never starting with another coach's class (15089, 15095, 15096, #968, #973), names in Gujarati and held lines with "Add" (#971), @@974@@@@978@@and the class-safety test over midnight (#981). The names check on the server (#972) is in the repository only.
 
 | Rank | Item | Sev. | What is open, and the first step | Proof |
 |---|---|---|---|---|
@@ -97,6 +97,8 @@ Written when the workstream was closed on the founder's word. Nothing here is st
 | 5 | Video without its first frame | - | "Pause the video first, then try again" is shown when the video has no first frame yet, although it already stands still (`src/v6/picture/sharePart.tsx`, `readyState < 2`) | P452's builder |
 | 5 | A parent's Home | S3 | No sign that a message was answered; the answer comes only when the page is loaded anew. "Connection request sent" stays above "Your coach is connected" | p376/REPORT |
 | 5 | Held lines | - | A line changed by hand after "Add" is offered again at the next opening; one that was added and taken out by hand is not offered again; with two reviews of one child only the lines of one follow the form; an untouched draft loses its held lines when another child is opened from the review. Many questions stay for Gujarati and Bengali (53 and 85 of 120) | p449 and p452, REVIEW-971 |
+| 5 | An administrator on Home | - | The card of a coach's running class stands there with Quick note, Moment and End class, although an administrator teaches no class. Decide first what an administrator may do there; Home does not use the `admin` mark of `loadTeam` | p452/REVIEW-968-973, later 1 |
+| 5 | A class that changed hands | - | Back from Preview shows "No class of your own yet"; the words are kept and are found through the child, but the page does not say so | p452/REVIEW-968-973, later 2 |
 | 5 | Staff list | - | A late, older answer can overwrite a newer staff list (`whoTeaches.ts:15`); when only the staff list fails, Home may offer no class instead of the coach's own | p421/REVIEW-967 |
 
 **The five rows of V6.6 that are not finished (TRACE.csv, "In progress"):** V6-R-83 (a verdict in new words from the AI can pass, 15156), V6-R-84 (above), V6-R-87 (a shared picture: the server's part of the name check, 15162), V6-R-89 (zero retention of the real services is confirmed by a person), V6-GAP-26 (an invited coach's picture waits for the owner's approval: the approval is not built, only the owner shares).
