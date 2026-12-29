@@ -1,0 +1,12 @@
+PASS  13-3  control: the files change something  ->  49 functions more
+PASS  13-3  way back 202612281050_v66_moment_pictures  ->  ok
+PASS  13-3  way back 202612281000_v66_class_notes  ->  ok
+PASS  13-3  functions as before  ->  634
+PASS  13-3  columns as before  ->  1376
+PASS  13-3  checks as before  ->  2195
+PASS  13-3  row rules as before  ->  167
+PASS  13-3  triggers as before  ->  74
+PASS  13-3  indexes as before  ->  354
+PASS  13-3  views as before  ->  3
+PASS  13-3  no data of main touched  ->  ["7 6 1","7 6 1",1]
+PASS  13-3  and there once more  ->  ok

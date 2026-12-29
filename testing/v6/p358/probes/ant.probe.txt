@@ -1,0 +1,4 @@
+import { it } from 'vitest'; import { writeFileSync } from 'node:fs'; import { sortWords } from '../src/v6/review/sort';
+it('t',()=>{ const o:string[]=[];
+ for(const [n,w] of [['Mira Shah','आरव शांत था।'],['Mira Shah','आरव शांति से बैठा।'],['Mira Shah','आरव शान्त रहा।'],['Mira Shah','आरव शाम को आया।'],['Mira Shah','Aarav shaant tha.'],['Mira Das','आरव ने दांत दिखाए।'],['Mira Rao','आरव रात को आया।'],['Mira Roy','आरव रोया।'],['Jaya Kale','आरव काला रंग लाया।'],['Mira Khan','आरव ने खाना खाया।'],['Mira Vora','आरव शांत था।']]) o.push(n+' | '+w+' => '+sortWords(w,{children:[{id:'a',name:'Aarav Patil'},{id:'m',name:n}],everyone:[],activities:[],skills:[],way:'said'} as any).map((l:any)=>(l.student??'ASK '+l.ask)+' "'+l.text+'"').join(' / '));
+ writeFileSync(process.env.OUT!,o.join('\n')+'\n'); });

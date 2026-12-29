@@ -1,0 +1,85 @@
+NOTE  Of the FAIL lines here three ("Record, check") are a wrong button name in the probe, the picture shows the button whole; two are "Share your page", which has no main button defined; two are QA-DEF-15050.
+PASS  R55  while the coach speaks nothing of the sound is stored  ->  []
+PASS  R55  after a failed reading the recording is in memory only  ->  []
+PASS  R55  at the check step: no recording and no words stored  ->  []
+PASS  R55  after saving: nothing stored, no sound left in memory  ->  {"t":[],"m":[]}
+PASS  R57  the record was sent once, as voice, and the coach reads nothing of it  ->  {"way":["voice"],"body":"‹\nOne moment, Ananya.\nBuilding your coaching space\n✓\nDrafted your own page for parents\n✓\nCreated 1 class and 1 weekly session\n✓\nPrepared your plan for the next class\n✓\nFound a few smart observations for your week\nYour profile is ready →"}
+PASS  R56  photo, check step: nothing stored (saved)  ->  {"stored":[],"memory":["image/png"]}
+PASS  R56  photo saved: nothing stored and the picture let go in memory  ->  {"t":[],"m":[]}
+PASS  R56  photo, check step: nothing stored (left)  ->  {"stored":[],"memory":["image/png"]}
+PASS  R56  photo left: nothing stored and the picture let go in memory  ->  {"t":[],"m":[]}
+PASS  R56  text, left at the check step: nothing stored, the content of the databases included  ->  []
+PASS  R56  text, left: the sheet opens empty
+PASS  R46  no gender, today: no woman and no man, only neutral  ->  {"people":["/library/avatar-n1"],"named":["Neutral, wavy hair avatar"]}
+PASS  R46  no gender, page: no woman and no man, only neutral  ->  {"people":["/library/avatar-n1"],"named":["Neutral, wavy hair avatar"]}
+PASS  R46  no gender, published: no woman and no man, only neutral  ->  {"people":["/library/avatar-n1"],"named":["Neutral, wavy hair avatar"]}
+PASS  R46  no gender, pubshare: no woman and no man, only neutral  ->  {"people":["/library/avatar-n1","/library/avatar-n1-s"],"named":["Neutral, wavy hair avatar","Neutral, wavy hair avatar","Neutral, wavy hair avatar","Neutral, wavy hair avatar","Neutral, wavy hair avatar"]}
+PASS  R46  no gender, card: no woman and no man, only neutral  ->  {"people":["/library/avatar-n1"],"named":["Neutral, wavy hair avatar"]}
+PASS  R46  no gender, creative: no woman and no man, only neutral  ->  {"people":["/library/avatar-n1"],"named":["Neutral, wavy hair avatar"]}
+PASS  R46  no gender, wa: no woman and no man, only neutral  ->  {"people":["/library/avatar-n1"],"named":["Neutral, wavy hair avatar","Neutral, wavy hair avatar"]}
+PASS  R46  no gender, kit: no woman and no man, only neutral  ->  {"people":[],"named":[]}
+PASS  R46  the page a parent opens, gender F  ->  {"people":["/library/character-drawing-female"],"named":[]}
+PASS  R46  the page a parent opens, gender M  ->  {"people":["/library/character-drawing-male"],"named":[]}
+PASS  R46  the page a parent opens, gender null  ->  {"people":["/library/avatar-n1"],"named":["Neutral, wavy hair avatar"]}
+PASS  R46  drawing, M: Today, Your page and Share your page show that subject and gender only  ->  {"today":["/library/character-drawing-male"],"page":["/library/character-drawing-male"],"pubshare":["/library/character-drawing-male","/library/avatar-m1-s"]}
+PASS  R46  football, F: Today, Your page and Share your page show that subject and gender only  ->  {"today":["/library/character-football-female"],"page":["/library/character-football-female"],"pubshare":["/library/character-football-female","/library/avatar-f1-s"]}
+PASS  R66  publish 1: the celebration
+PASS  R71  Unpublish says that the link opens again
+PASS  R66  publish 2: the celebration
+PASS  R71  the same address both times  ->  ["coach.example.test/c/ananya-drawing","coach.example.test/c/ananya-drawing"]
+PASS  R68  drawing: every tab has the same words for the coach and for a parent  ->  []
+PASS  R70  drawing: a signed-in coach at the public address sees no bar and no menu of the coach  ->  {"e":[]}
+PASS  R68  gymnastics: every tab has the same words for the coach and for a parent  ->  []
+PASS  R70  gymnastics: a signed-in coach at the public address sees no bar and no menu of the coach  ->  {"e":[]}
+PASS  R65  Library: Skip goes to Home
+PASS  R73  Welcome, 320 by 568  ->  Get started 424 to 467 of 568
+PASS  R73  Welcome, 360 by 640  ->  Get started 496 to 539 of 640
+PASS  R73  Welcome, 390 by 812  ->  Get started 668 to 711 of 812
+PASS  R73  Create account, 320 by 568  ->  Create account 405 to 448 of 568
+PASS  R73  Create account, 360 by 640  ->  Create account 405 to 448 of 640
+PASS  R73  Create account, 390 by 812  ->  Create account 405 to 448 of 812
+PASS  R73  Sign in, 320 by 568  ->  Sign in 360 to 403 of 568
+PASS  R73  Sign in, 360 by 640  ->  Sign in 360 to 403 of 640
+PASS  R73  Sign in, 390 by 812  ->  Sign in 360 to 403 of 812
+PASS  R73  Tell us, voice, 320 by 568  ->  🎙 324 to 402 of 568
+PASS  R73  Tell us, voice, 360 by 640  ->  🎙 288 to 366 of 640
+PASS  R73  Tell us, voice, 390 by 812  ->  🎙 288 to 366 of 812
+PASS  R73  sheet, voice, 320 by 568  ->   401 to 479 of 568
+PASS  R73  sheet, voice, 360 by 640  ->   473 to 551 of 640
+PASS  R73  sheet, voice, 390 by 812  ->   645 to 723 of 812
+PASS  R73  by hand, nothing added, 320 by 568  ->  + Add this class 427 to 461 of 568
+PASS  R73  by hand, nothing added, 360 by 640  ->  + Add this class 391 to 425 of 640
+PASS  R73  by hand, nothing added, 390 by 812  ->  + Add this class 391 to 425 of 812
+PASS  R73  by hand, the time row open, 320 by 568  ->  + Add this class 478 to 512 of 568
+PASS  R73  by hand, the time row open, 360 by 640  ->  + Add this class 451 to 485 of 640
+PASS  R73  by hand, the time row open, 390 by 812  ->  + Add this class 451 to 485 of 812
+PASS  R73  sheet, three classes to check, 320 by 568  ->  Save my classes 460 to 503 of 568
+PASS  R73  sheet, three classes to check, 360 by 640  ->  Save my classes 550 to 593 of 640
+PASS  R73  sheet, three classes to check, 390 by 812  ->  Save my classes 722 to 765 of 812
+FAIL  R73  Your page, draft, 320 by 568  ->  Publish my page 464 to 507 of 568
+PASS  R73  Your page, draft, 360 by 640  ->  Publish my page 484 to 527 of 640
+PASS  R73  Your page, draft, 390 by 812  ->  Publish my page 656 to 699 of 812
+PASS  R73  Page published, 320 by 568  ->  Share it now 460 to 502 of 568
+PASS  R73  Page published, 360 by 640  ->  Share it now 496 to 538 of 640
+PASS  R73  Page published, 390 by 812  ->  Share it now 582 to 624 of 812
+FAIL  R73  Your page, live, 320 by 568  ->  Share 458 to 492 of 568
+PASS  R73  Your page, live, 360 by 640  ->  Share 489 to 522 of 640
+PASS  R73  Your page, live, 390 by 812  ->  Share 669 to 702 of 812
+FAIL  R73  Share your page, 320 by 568  ->  Coach ArjunGymnastics classescoach.example.testHello! Here is my class page.9:41 ✓✓WhatsApp 276 to 508 of 568
+PASS  R73  Share your page, 360 by 640  ->  Coach ArjunGymnastics classescoach.example.testHello! Here is my class page.9:41 ✓✓WhatsApp 230 to 462 of 640
+PASS  R73  Share your page, 390 by 812  ->  Coach ArjunGymnastics classescoach.example.testHello! Here is my class page.9:41 ✓✓WhatsApp 230 to 462 of 812
+FAIL  R73  Share your page, the link, 320 by 568  ->  Copy page linkcoach.example.test/c/arjun-gymnasticsCopy 760 to 839 of 568
+PASS  R73  Share your page, the link, 360 by 640  ->  Copy page linkcoach.example.test/c/arjun-gymnasticsCopy 473 to 534 of 640
+PASS  R73  Share your page, the link, 390 by 812  ->  Copy page linkcoach.example.test/c/arjun-gymnasticsCopy 473 to 534 of 812
+PASS  R73  Record, the choice, 320 by 568  ->  🎙Record audioYour voice, or a class moment 329 to 435 of 568
+PASS  R73  Record, the choice, 360 by 640  ->  🎙Record audioYour voice, or a class moment 365 to 437 of 640
+PASS  R73  Record, the choice, 390 by 812  ->  🎙Record audioYour voice, or a class moment 529 to 601 of 812
+PASS  R73  Record, audio, 320 by 568  ->  🎙 485 to 547 of 568
+PASS  R73  Record, audio, 360 by 640  ->  🎙 557 to 619 of 640
+PASS  R73  Record, audio, 390 by 812  ->  🎙 729 to 791 of 812
+PASS  R73  Record, running, 320 by 568  ->   485 to 547 of 568
+PASS  R73  Record, running, 360 by 640  ->   557 to 619 of 640
+PASS  R73  Record, running, 390 by 812  ->   729 to 791 of 812
+FAIL  R73  Record, check, 320 by 568  ->  no such button
+FAIL  R73  Record, check, 360 by 640  ->  no such button
+FAIL  R73  Record, check, 390 by 812  ->  no such button

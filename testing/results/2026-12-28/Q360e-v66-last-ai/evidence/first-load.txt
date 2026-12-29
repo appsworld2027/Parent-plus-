@@ -1,0 +1,3 @@
+PASS  K1  first download, coach: 394 KB compressed in 25 files (limit 450)
+PASS  K1  first download, parent: 388 KB compressed in 21 files (limit 450)
+PASS  K1  first download, visitor: 535 KB compressed in 35 files (limit 600)

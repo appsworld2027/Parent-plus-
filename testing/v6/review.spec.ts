@@ -4,7 +4,8 @@ import { BATCH, KID, SIZES, SUBJECTS, button, cutOff, people, same, sent, signIn
 
 const TOPIC: Record<string, string> = { drawing: 'Shapes to characters', phonetics: 'Letter sounds A, B, C', gymnastics: 'Balance and body control', football: 'Ball control and confidence' };
 const HOME: Record<string, string> = { drawing: 'Draw one circle and turn it into three things.', phonetics: 'Find three things at home that start with the sound A.', gymnastics: 'Hold a one-leg balance for ten seconds, near a wall.', football: 'Ten minutes of ball juggling with either foot.' };
-/** The same choices as V6's own sample message. */
+/** V6.6 chooses nothing by itself: the coach's choices, as `preview` makes them. */
+const chose = (who: Who) => `S.fb.skills=[${JSON.stringify(who.skills[0])}];S.fb.conf='Steady';S.fb.eff='Good'`;
 async function preview(page: Page, who: Who = SUBJECTS[0], setup: Setup = {}, child?: string) {
   await signIn(page, who, setup); await tab(page, 'Feedback'); for (const b of [...(child ? [child] : []), who.skills[0], 'Steady', 'Effort: Good']) await button(page, b).click();
   await page.getByLabel('Topic covered', { exact: true }).fill(TOPIC[who.id]); await page.getByLabel('Next step', { exact: true }).fill('keep practising');
@@ -17,8 +18,8 @@ const waiting = async (page: Page, drafts: unknown[], extra: Data = {}) => { awa
 const approve = (page: Page) => button(page, 'Approve and send').click();
 
 for (const who of SUBJECTS) {
-  test(`a group message matches V6, ${who.id}`, async ({ page, browser }, info) => { await preview(page, who); expect(await same(page, await v6On(browser, who, 'review'), 'review', n => info.outputPath(n))).toEqual([]); });
-  test(`a child’s message matches V6, ${who.id}`, async ({ page, browser }, info) => { await preview(page, who, {}, who.kids[1]); expect(await same(page, await v6On(browser, who, 'review', `S.fb.who=${JSON.stringify(who.kids[1])}`), 'review', n => info.outputPath(n))).toEqual([]); });
+  test(`a group message matches V6, ${who.id}`, async ({ page, browser }, info) => { await preview(page, who); expect(await same(page, await v6On(browser, who, 'review', chose(who)), 'review', n => info.outputPath(n))).toEqual([]); });
+  test(`a child’s message matches V6, ${who.id}`, async ({ page, browser }, info) => { await preview(page, who, {}, who.kids[1]); expect(await same(page, await v6On(browser, who, 'review', `${chose(who)};S.fb.who=${JSON.stringify(who.kids[1])}`), 'review', n => info.outputPath(n))).toEqual([]); });
 }
 test('nothing leaves before Approve and send, then exactly the words on the screen do, once (V6-R-24)', async ({ page }) => {
   await preview(page); expect(await sent(page)).toEqual([]); const words = await page.getByText(/^Today the group worked on/).textContent();
@@ -80,7 +81,7 @@ test('an invited coach is told plainly that the words wait for the owner, never 
   await preview(page, SUBJECTS[0], { role: 'coach', data: people(SUBJECTS[0], { families: null }) }); await expect(button(page, 'Approve and send')).toHaveCount(0);
   await expect(page.getByText('Your academy’s owner sends messages to parents. Yours is saved for them.', { exact: true })).toBeVisible(); await button(page, 'Approve and save for the owner').click();
   await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible(); await expect(page.getByText('No parent has seen it.', { exact: false })).toBeVisible(); await expect(page.getByText(/^Sent/)).toHaveCount(0); await expect(page.getByTestId('v6-sent')).toHaveCount(0);
-  expect((await sent(page)).map(x => x[0])).toEqual(['save_observation', 'v6_ask_owner']); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  expect((await sent(page)).map(x => x[0])).toEqual(['save_observation', 'v6_ask_owner']); await button(page, 'Back to Home').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
 test('an invited coach with voice drafts of their own: one by one, saved for the owner; Today offers no "send all" (QA-DEF-14206)', async ({ page }) => {
   await signIn(page, SUBJECTS[0], { role: 'coach', data: people(SUBJECTS[0], { class_sessions: [], voice_drafts: [draft(701, [note(711, KID(1), 'Showed real focus today.')]), draft(702, [note(721, KID(2), 'Tried a new brush.')])] }) });

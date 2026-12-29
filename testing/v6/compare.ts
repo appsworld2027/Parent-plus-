@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, type Browser, type Page } from '@playwright/test';
-import { GALLERY, hang, portrait, remember, type Portrait } from './gallery';
+import { GALLERY, hang, hangSheet, portrait, remember, seeSheet, type Portrait } from './gallery';
 import { hint, html, versions } from './notYet';
 import { NO_CASE, isScreen, photoDifferences, photograph, type Photo } from './pixels';
 
@@ -30,21 +30,21 @@ export const serverRefused = (v6: Page) => v6.evaluate(() => { const walk = docu
 /** Founder, 27 Dec 2026: many painted Indian avatars in place of V6's six small drawings. V6 shows the same pictures, names and two lines here, so the place, size and ground of every avatar is still compared with it. */
 const LIBRARY = (f: string) => JSON.parse(readFileSync(resolve('src/library/data', f), 'utf8'));
 let faces: { id: string; name: string; urls: { width: number; url: string }[] }[] | undefined;
-async function avatars(page: Page) {
+async function avatars(page: Page, firstTab: 'Today' | 'Home') {
   // Every size, and below the one the app takes for that place (src/library/media.ts, three dots to a point): the same file, or the edges of a small face differ.
   faces ??= (LIBRARY('look.json').avatars as { id: string; name: string }[]).map(a => ({ id: a.id, name: a.name, urls: (LIBRARY('media.json').find((m: { id: string }) => m.id === `avatar/${a.id}`).files as { width: number; path: string }[]).map(f => ({ width: f.width, url: `data:image/webp;base64,${readFileSync(resolve(`public${f.path}`)).toString('base64')}` })) }));
   await page.evaluate(`(all => { AVKEYS.splice(0, 99, ...all.map(a => a.id)); all.forEach(a => { AVD[a.id] = { ...AVD.f1, ...AVD[a.id], n: a.name, urls: a.urls }; });
     let n = 0; av = (key, size, exp) => { const d = AVD[key] || AVD.f1, x = exp || S.exp, id = 'av' + ++n; return '<svg viewBox="0 0 64 64" width="' + size + '" height="' + size + '" role="img" aria-label="' + d.n + ' avatar" style="border-radius:50%"><defs><clipPath id="' + id + '"><circle cx="32" cy="32" r="32"/></clipPath></defs><circle cx="32" cy="32" r="32" fill="' + (PALS[x][S.pal] || PALS[x][0])[1] + '" opacity=".35"/><image href="' + (d.urls.find(f => f.width >= size * 3) || d.urls.at(-1)).url + '" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + ')"/></svg>'; };
-    const lines = [[/likeness\\. .* outfit and accessory\\./, 'likeness. Pick the one you like.'], [/^Other subjects get their own outfit and props automatically\\.$/, 'The big picture on Today follows your subject.']], drawn = render;
+    const lines = [[/likeness\\. .* outfit and accessory\\./, 'likeness. Pick the one you like.'], [/^Other subjects get their own outfit and props automatically\\.$/, 'The big picture on ${firstTab} follows your subject.']], drawn = render;
     render = function () { drawn.apply(this, arguments); document.querySelectorAll('#p1 p.m').forEach(e => { for (const [from, to] of lines) if (from.test(e.textContent)) e.textContent = e.textContent.replace(from, to); }); }; })(${JSON.stringify(faces)})`);
 }
-export async function prototype(browser: Browser, route: string, { state = '', ms }: { state?: string; ms?: number } = {}): Promise<Page> {
+export async function prototype(browser: Browser, route: string, { state = '', ms, is = versions(route) }: { state?: string; ms?: number; /** Only the founder's pictures of V6.6 itself ask for a version (gallery.states.ts); a comparison never does. */ is?: ReturnType<typeof versions> } = {}): Promise<Page> {
   const now = await closeEarlier(), page = await browser.newPage({ viewport: { width: 1200, height: 1000 }, ...(GALLERY ? { deviceScaleFactor: 2 } : {}) }); opened.set(now, [...opened.get(now) ?? [], page]);
   await page.route(/^https?:/, r => r.abort());
-  await page.route(PROTO, r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html(versions(route)) }));
+  await page.route(PROTO, r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html(is) }));
   await page.goto(PROTO); screenOf.set(page, route);
   await page.addStyleTag({ content: `${FONTS} ${NO_CASE(812)} /* V6-FIX-15 */ #p1 .toast{right:auto!important;width:362px!important} .frb,.frn{display:none!important} /* drawn after the glass cards, or their blur takes some of the button's blue into the photograph; V6's own reference picture shows none */ #p1 .dock{will-change:transform} /* and, as in the app (88eda63d5), no card blurs while the main button stands in the bar: on GitHub the haze still came into one photograph of V6 (#908) */ #p1 .scr:has(~.dock) *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}` });
-  await avatars(page);
+  await avatars(page, is.bar === 'V6.5' ? 'Today' : 'Home'); // the app's own sentence names the first tab as the bar does
   // V6-FIX-14, approved 23 Dec 2026: Football's Purple is a little lighter, so the words on its buttons can be read.
   await page.evaluate(`PALS.football[1][0]='#966cf6';S.fr=false;${state};L[1]={route:${JSON.stringify(route)},stack:[]};render()`);
   await page.evaluate(() => { for (let i = 1; i < 50; i++) clearInterval(i); }); // the prototype turns its page tabs by itself every 3 seconds; a comparison holds one still
@@ -132,7 +132,8 @@ export async function measure(page: Page, root: string): Promise<Item[]> {
     taps.remove();
     return out;
   }, root);
-  if (GALLERY) { const seen = isScreen(root) ? await portrait(page, root) : undefined; return seen ? items.map(i => ({ ...i, [PORTRAIT]: seen })) : items; }
+  if (GALLERY) { if (await seeSheet(page, root)) return items; const seen = isScreen(root) || root.startsWith('#p1 .cap') ? await portrait(page, isScreen(root) ? root : '#p1') : undefined; // a sheet of V6 is shown with the screen behind it
+    return seen ? items.map(i => ({ ...i, [PORTRAIT]: seen })) : items; }
   const photo = isScreen(root) ? await photograph(page, root) : undefined, screen = screenOf.get(page);
   return photo || screen ? items.map(i => ({ ...i, ...(photo && { [PHOTO]: photo }), ...(screen && { [SCREEN]: screen }) })) : items;
 }
@@ -175,7 +176,7 @@ export function differences(want: Item[], all: Item[], skip: string[] = [], adde
     }
   }
   for (const g of left) out.push(`not in V6: ${g.kind} "${g.text}"`);
-  hang(want[0]?.[PORTRAIT], all[0]?.[PORTRAIT]);
+  hang(want[0]?.[PORTRAIT], all[0]?.[PORTRAIT], out); hangSheet(out);
   const every = [...out, ...photoDifferences(want[0]?.[PHOTO], got[0]?.[PHOTO], extra)], why = every.length ? hint(want[0]?.[SCREEN] ?? '') : undefined;
   if (why) console.log(why);
   return every;

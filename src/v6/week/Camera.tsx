@@ -2,21 +2,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, View, type ViewStyle } from 'react-native';
 import { useLook } from '../../ui/v6/look';
+import { useInSight } from './hidden';
 
 export type CameraState = 'asking' | 'live' | 'off' | 'none';
 const WEB = Platform.OS === 'web', LONGEST = 1600; // enough for small handwriting, and far below the reader's 5 MB
 const refused = (e: unknown) => /NotAllowed|Security|Permission/i.test(`${(e as Error)?.name} ${(e as Error)?.message}`);
 
-/** Starts the camera while `on`, and gives it back. `video` goes on the picture; `shoot` answers with the address of the photo in memory. */
-export function useCamera(on: boolean) {
-  const video = useRef<HTMLVideoElement | null>(null), stream = useRef<MediaStream | null>(null), [state, setState] = useState<CameraState>('asking');
+/** Starts the camera while `on` and the app is before the coach, and gives it back; in sight again, it opens again (QA-DEF-15055). `video` goes on the picture; `shoot` answers with the address of the photo in memory. */
+export function useCamera(wanted: boolean) {
+  const here = useInSight(), on = wanted && here, video = useRef<HTMLVideoElement | null>(null), stream = useRef<MediaStream | null>(null), [state, setState] = useState<CameraState>('asking');
   useEffect(() => {
     if (!on) return; const devices = WEB ? globalThis.navigator?.mediaDevices : undefined; if (!devices?.getUserMedia) { setState('none'); return; }
     let live = true; setState('asking'); const release = (s: MediaStream | null) => s?.getTracks().forEach(t => t.stop());
     devices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: LONGEST } } }).then(s => {
       if (!live) return release(s); stream.current = s; if (video.current) { video.current.srcObject = s; void video.current.play?.()?.catch(() => undefined); } setState('live'); s.getTracks().forEach(t => t.addEventListener?.('ended', () => { if (live) setState('none'); })); // another app took it
     }, e => { if (live) setState(refused(e) ? 'off' : 'none'); });
-    return () => { live = false; release(stream.current); stream.current = null; };
+    return () => { live = false; release(stream.current); stream.current = null; if (video.current) video.current.srcObject = null; };
   }, [on]);
   async function shoot(): Promise<string | null | 'off'> {
     if (!WEB) {

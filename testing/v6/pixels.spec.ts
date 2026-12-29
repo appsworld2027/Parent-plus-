@@ -25,7 +25,7 @@ for (const [what, made] of [
   ['an untouched copy', {}],
   ['an untouched copy of a long screen', { route: 'share' }],
   ['an untouched copy of the parent page', { route: 'par_open' }],
-  ['everything one point further down', { css: '#p1 .scr{padding-top:7px!important}' }],
+  ['everything one point further down' /* not on Today: there a card ends right above Record, which hides where it goes on */, { route: 'classes', css: '#p1 .scr{padding-top:7px!important}' }],
   ['words drawn smoother', { css: '#p1{-webkit-font-smoothing:none!important;text-rendering:geometricPrecision}' }],
 ] as [string, Made][]) test(`passes: ${what}`, async ({ browser }) => { expect(await check(browser, made)).toEqual([]); });
 

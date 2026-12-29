@@ -1,0 +1,1 @@
+PASS  K4  V6.5 and the new specs on the development server at 758ad5055 (offline, console, walk, reconnect, leaving, sign-out, attendance, more-student, growth, verify, looks, parts, class, plan, opening, pixels): 353 passed, none failed; all offline and two-tab specs with the shared sign-in: 72 passed, none failed

@@ -65,6 +65,8 @@ export function AddStudentsScreen({ params }: { params: Params }) {
       {left > 0 && <Banner>{left === 1 ? t('outbox.one-name-refused') : t('addstudents.not-all-saved', { count: left })}</Banner>}
       <Btn kind="main" title={t('addstudents.add-these-students')} disabled={!!busy || !people} onPress={() => { void add(); }} />
       <Btn title={t(busy === 'photo' ? 'addstudents.reading' : 'addstudents.import-from-a-photo')} disabled={!!busy} onPress={() => { void photo(); }} style={{ marginTop: 10 }} />
+      {/* The photo goes as soon as one is chosen: said before the tap, as for classes from a photo (V6-R-79). */}
+      <Quiet size={11} center style={{ marginTop: 8 }}>{t('addstudents.photo-note')}</Quiet>
       {/* Under V6's two buttons: it comes while the coach may be reaching for them. */}
       {busy !== 'save' && <View style={{ marginTop: 8 }}>{spelt.row}</View>}
     </>}

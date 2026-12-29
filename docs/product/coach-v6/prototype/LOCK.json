@@ -21,13 +21,6 @@
     "change": 54,
     "fix": 7,
     "sheet state": 45,
-    "gap": 10
-  },
-  "before": {
-    "version": "V6.5",
-    "file": "coach-plus-v6.5.html",
-    "bytes": 1035674,
-    "sha256": "8d615b6620e70040d035446c00ed59354ebff296ada7b7be558dce15d6b3ce67",
-    "why": "Until the last screen is built: testing/v6/not-yet-v66.json lists what is still compared with it. Then this part and the file go."
+    "gap": 11
   }
 }

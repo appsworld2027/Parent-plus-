@@ -54,7 +54,7 @@ Four ways to give the week: Voice, Photo, Text, Manual. In add mode: the manual 
 
 | Step | Voice | Photo | Text |
 |---|---|---|---|
-| 1 Speak / Snap / Write | "I’m listening", moving bars, timer to 90 seconds, Done speaking, Start again | Live camera with corner marks, Take photo, Choose from my photos; then Take it again, Use this photo | Text box, 2,000 characters; Set up my classes |
+| 1 Speak / Snap / Write | "I’m listening", moving bars, timer to 90 seconds, Done speaking, Start again. Ended without Done speaking (90 seconds, in the background, a call): "What you said" and "Your recording waits here. Tap to turn it into words."; nothing is sent before that tap (QA-DEF-15055) | Live camera with corner marks (off while the app is in the background), Take photo, Choose from my photos; then Take it again, Use this photo | Text box, 2,000 characters; Set up my classes |
 | 2 AI reads | "Setting up your classes", three lines that light one after another | same | same |
 | 3 You check | "What you said" with Say it again | "Your photo" with Take it again; tap to enlarge | "What you wrote" with Change my words |
 
@@ -681,7 +681,7 @@ What the parent sees: picture, coach, class, activity, caption. The coach can ta
 
 For lanes D to G: which function of the prototype draws each part, and how to bring it into each state. Open `prototype/coach-plus-v6.html` and type the line into the browser's console, or give it as `state` to `prototype(browser, route, { state })` in `testing/v6/compare.ts`. In that `state` the screen is drawn afterwards; for a sheet, run the line with `page.evaluate` after `prototype(...)` has returned. `setStage(9);render()` is a class that is over, `setStage(8);render()` one in progress. `S` holds the coach's data, `L[1].route` the open screen.
 
-**Not yet V6.6.** What the app does not have yet stands in `testing/v6/not-yet-v66.json`, a line for each screen and one for the bottom bar. A screen on it is compared with V6.5 (`prototype/coach-plus-v6.5.html`), every other one with V6.6. **Take the line out in the change that builds the screen**: from then on the comparison asks for V6.6. `V6_NOT_YET=off npm run test:v6 -- <spec>` shows what is still missing. A new screen gets its route in `src/v6/shell/routes.ts`, its spec, and "In progress" in TRACE.csv in the same change.
+**Not yet V6.6.** Nothing is left on the list since train 2 (28 Dec 2026); this is how it was kept. What the app does not have yet stands in `testing/v6/not-yet-v66.json`, a line for each screen and one for the bottom bar. A screen on it is compared with V6.5 (`prototype/coach-plus-v6.5.html`), every other one with V6.6. **Take the line out in the change that builds the screen**: from then on the comparison asks for V6.6. `V6_NOT_YET=off npm run test:v6 -- <spec>` shows what is still missing. A new screen gets its route in `src/v6/shell/routes.ts`, its spec, and "In progress" in TRACE.csv in the same change.
 
 | Screen | Drawn by | States and how to reach them |
 |---|---|---|

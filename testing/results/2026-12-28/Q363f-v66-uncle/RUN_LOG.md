@@ -1,0 +1,4 @@
+# Q363f: #948 with v6.6/ai-2 ef43e1ff7, 8bed5a8ce (P363, 28 Dec 2026, 20:03 to 20:40 UTC)
+- Everything of Q363e again. Slow phone: in the first run the class of the test ended within a minute ("End class" had nothing to end); it now began 20 minutes ago, all four tests of `train` were run again and that output is kept.
+- What changed: in a line about harm an adult stays as the coach said it. Eleven sentences, evidence/harm-and-adults.txt: all marked, "uncle" and "papa" stay, none on a child's page without a question. Eight of them, those with two people of the list or in Hindi, stand under the class without a question whose line it is: the same observation as in Q363d.
+- GitHub: parent-shared-picture.spec.ts:35 is a fault of the test (letters of the page before the reload are counted); the app was right 40 of 40 times.

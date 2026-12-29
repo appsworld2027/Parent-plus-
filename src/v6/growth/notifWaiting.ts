@@ -22,7 +22,7 @@ export async function countEnquiries(client: Client | null = supabase): Promise<
   return r.count ?? 0;
 }
 /** Any read that fails fails the whole answer: "All caught up" is said only when it is known. */
-export async function loadWaiting(academyId: string, owner: boolean, client: Client | null = supabase, /** They can open Your coaching page: the owner and an admin. */ managesPage = owner, /** For a coach of the academy: how many of these they have not read yet. */ fresh?: (off: OffClass[]) => Promise<number>): Promise<Waiting> {
+export async function loadWaiting(academyId: string, owner: boolean, client: Client | null = supabase, /** They can open Your coaching page: the owner and an admin. */ managesPage = owner, /** For a coach of the academy: how many of these they have not read yet. */ fresh?: (off: OffClass[]) => Promise<number>, /** Words of Voice that wait on this phone. */ spoken?: () => Promise<{ items: unknown[] }[]>): Promise<Waiting> {
   if (!client) throw new Error('Client unavailable');
   const drafts = async () => {
     const r = await client.from('voice_drafts').select('id,voice_draft_items!inner(id,status)').eq('academy_id', academyId).eq('status', 'draft').eq('voice_draft_items.status', 'pending').order('created_at').limit(500);
@@ -54,6 +54,7 @@ export async function loadWaiting(academyId: string, owner: boolean, client: Cli
     return rows.filter(s => names.has(s.batch_id)).map(s => ({ id: s.id, name: names.get(s.batch_id)!, at: s.starts_at, ...(s.status === 'scheduled' ? { on: true as const } : {}) }));
   };
   const notes = client as unknown as Parameters<typeof savedForOwner>[1];
-  const [updates, enquiries, joins, urgent, messages, connects, saved, returned, roles, page, off] = await Promise.all([drafts(), countEnquiries(client), owner ? askingToJoin() : 0, owner ? loadOwnerNotices(client, academyId) : [], unread(), owner ? asking() : [], owner ? savedForOwner(academyId, notes) : [], owner ? [] : returnedToMe(academyId, notes), owner ? askingRole() : [], managesPage ? trouble() : null, fresh && !owner && !managesPage ? changed() : []]);
+  const [onServer, enquiries, joins, urgent, messages, connects, saved, returned, roles, page, off] = await Promise.all([drafts(), countEnquiries(client), owner ? askingToJoin() : 0, owner ? loadOwnerNotices(client, academyId) : [], unread(), owner ? asking() : [], owner ? savedForOwner(academyId, notes) : [], owner ? [] : returnedToMe(academyId, notes), owner ? askingRole() : [], managesPage ? trouble() : null, fresh && !owner && !managesPage ? changed() : []]);
+  const updates = onServer + (spoken ? await spoken() : []).reduce((n, d) => n + d.items.length, 0);
   return { updates, enquiries, joins, urgent, messages, connects, saved, returned, roles, page, off, news: off.length ? await fresh!(off) : 0 };
 }

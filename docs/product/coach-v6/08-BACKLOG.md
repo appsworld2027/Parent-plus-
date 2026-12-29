@@ -30,7 +30,7 @@ Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's wor
 | V6.5: an age group for a class (OPEN-1) | Waits | The founder shows the screen in the prototype first |
 | V6.6: Record button and Record anything; Recordings; what Record starts with | To do | CHG-32, 33, 34, 41, 53 (lane D); a real microphone and camera |
 | V6.6: Fill in the notes for a video | To do | CHG-35 (lanes C, D); off until a free service with zero data retention is measured |
-| V6.6: Class review, by voice, writing or taps | To do | CHG-36 (lanes C, E) |
+| V6.6: Class review, by voice, writing or taps | Built (P356), in review | CHG-36; NOT RUN: a real phone, Safari, a real speech or AI service (off) |
 | V6.6: Class history, Saved class review, Activity memory, My teaching | To do | CHG-37 to 40 (lane E) |
 | V6.6: Home, Class, Plan, Roadmap, Student, Feedback and the message to parents | To do | CHG-43 to 52 (lane F) |
 | V6.6: a picture for a parent | To do | CHG-42 (lane G); agreement text needs a lawyer before real families |
@@ -125,6 +125,7 @@ Retested on 26 Dec 2026: 1902, 2104, 4101 and 6205 pass. Open on the earlier scr
 | 3704 | S4 | Offline photo error says "your text is retained" and "Reopen this record" | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
 | 3708 | S4 | Double-tap on a WhatsApp button opens WhatsApp twice | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
 | 4003 | S4 | Group class update draft differs from the v4 recap | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
+| 15043 | S4 | Inside the coach's app the font of the app before V6 (Bricolage) never loads, so the older pieces there stand in the phone's own letters. `src/start/parts.ts`, `letters`: `loadAsync(earlierFont() as never)` gives expo-font one family where it wants a list | Repaired on `v6.6/console` (P365, 28 Dec): the bare object also made the browser ask for a font at the address `/Bricolage`. Now a list, asked for only when a screen of the app before V6 is opened; no V6 screen asks or waits (P314). On that first opening the letters change once. `testing/v6/console.spec.ts`, `tests/fonts-asked-for.test.ts` |
 
 ## 4. Before real families use it
 

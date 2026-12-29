@@ -88,14 +88,16 @@ export function classFor(roster: Roster, sessions: Session[], now: number, ask: 
 export type Mode = 'quick' | 'voice' | 'type';
 export type Form = {
   mode: Mode; /** '' is the whole group. */ who: string; skills: string[]; conf: string; eff: string;
-  /** undefined: still the suggestion shown in the field. */ topic?: string; next?: string; home?: string; milestone: string; text: string;
+  /** undefined: not touched yet. */ topic?: string; next?: string; home?: string; milestone: string; text: string;
 };
 export const emptyForm = (who = ''): Form => ({ mode: 'quick', who, skills: [], conf: '', eff: '', milestone: '', text: '' });
 export type Suggested = { topic: string; home: string; /** The course's next step for what the coach saw. '' or left out: V6's own, about the topic. */ next?: string; /** Shown as a grey example only; never part of the message. */ milestone?: string };
-/** What the four fields hold now: the coach's words, or the suggestion. */
-export function fieldsOf(form: Form, suggested: Suggested, t: Say) {
-  const topic = form.topic ?? suggested.topic;
-  return { topic, milestone: form.milestone, next: form.next ?? ((form.topic === undefined && suggested.next) || (topic.trim() ? t('feedback.practise-topic', { topic: topic.trim().toLowerCase() }) : '')), home: form.home ?? suggested.home };
+/** What the four fields hold now, which is what goes into the message. A topic and a next step are there only once the coach took or wrote them (V6.6-CHG-52): nobody else knows what was done in class. */
+export const fieldsOf = (form: Form, suggested: Pick<Suggested, 'home'>) => ({ topic: form.topic ?? '', milestone: form.milestone, next: form.next ?? '', home: form.home ?? suggested.home });
+/** The topic and the next step that stand in grey in their empty fields. A tap takes them. */
+export function offersOf(form: Form, suggested: Suggested, t: Say): { topic: string; next: string } {
+  const topic = (form.topic ?? suggested.topic).trim();
+  return { topic: suggested.topic, next: ((form.topic === undefined || topic === suggested.topic.trim()) && suggested.next) || (topic ? t('feedback.practise-topic', { topic: topic.toLowerCase() }) : '') };
 }
 const bare = (s: string) => s.replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, '');
 const wordy = (s: string) => /[\p{L}\p{N}]/u.test(s.replace(/\p{Default_Ignorable_Code_Point}/gu, ''));
@@ -107,17 +109,16 @@ export function tidy(text: string): string {
   return /[\p{L}\p{N}]$/u.test(up) ? `${up}.` : up;
 }
 /** The exact message, or null when there is nothing in it. A part the coach left empty is left out: nothing is made up for it (V6-R-27). */
-export function compose(form: Form, suggested: Suggested, child: string | null, t: Say): { text: string; starts: string[]; /** Its sentences that are the app's own suggestion, untouched by the coach (QA-DEF-15020). */ own: string[] } | null {
+export function compose(form: Form, suggested: Suggested, child: string | null, t: Say): { text: string; starts: string[]; /** Its sentences that are the app's own suggestion, word for word (QA-DEF-15020). */ own: string[] } | null {
   if (form.mode === 'type') { const text = tidy(form.text); return text ? { text, starts: [], own: [] } : null; }
-  const f = fieldsOf(form, suggested, t), topic = bare(f.topic), next = bare(f.next), milestone = bare(f.milestone), home = f.home.replace(/\s+/g, ' ').trim(), out: string[] = [], own: string[] = [];
+  const f = fieldsOf(form, suggested), topic = bare(f.topic), next = bare(f.next), milestone = bare(f.milestone), home = f.home.replace(/\s+/g, ' ').trim(), out: string[] = [], own: string[] = [];
   if (wordy(topic)) out.push(child ? t('feedback.say-child-topic', { student: child, topic: topic.toLowerCase() }) : t('feedback.say-group-topic', { topic: topic.toLowerCase() }));
   if (form.skills.length) out.push(t('feedback.say-skills', { skills: form.skills.join(', ').toLowerCase() }));
   const confidence = form.conf.toLowerCase(), effort = form.eff.toLowerCase();
-  if (confidence && effort) out.push(t('feedback.say-confidence-effort', { confidence, effort }));
-  else if (confidence) out.push(t('feedback.say-confidence', { confidence })); else if (effort) out.push(t('feedback.say-effort', { effort }));
+  if (confidence) out.push(t('feedback.say-confidence', { confidence })); if (effort) out.push(t('feedback.say-effort', { effort }));
   if (wordy(milestone)) out.push(t('feedback.say-milestone', { milestone }));
-  if (wordy(next)) { const said = t('feedback.say-next', { next }); out.push(said); if (form.next === undefined && form.topic === undefined) own.push(said); }
-  if (wordy(home)) { const said = t('feedback.say-home', { home }); out.push(said); if (form.home === undefined) own.push(said); }
+  if (wordy(next)) { const said = t('feedback.say-next', { next }); out.push(said); if (next === bare(offersOf(form, suggested, t).next)) own.push(said); }
+  if (wordy(home)) { const said = t('feedback.say-home', { home }); out.push(said); if (home === suggested.home.replace(/\s+/g, ' ').trim()) own.push(said); }
   return out.length ? { text: out.join(' '), starts: [milestone, next, home].filter(wordy), own } : null;
 }
 
@@ -129,13 +130,8 @@ export function whichOf(text: string, kids: { id: string; name: string }[]): { n
   return { name: null, kids };
 }
 
-// ---------- progress ----------
+/** Lately noted in a message: what Feedback does not offer again at once (past.ts). */
 export type SeenFact = { skills: string[]; milestone: string; at: string };
-/** How many of the course's skills the coach has seen in this child, and the last thing worth a headline. `known`: the course's other names for a skill; one that was noted counts as well, so nothing noted is lost. */
-export function progressOf(facts: SeenFact[], skills: string[], known: string[] = []): { done: number; total: number; headline: string | null; } {
-  const low = (s: string) => s.toLowerCase(), seen = new Set(facts.flatMap(f => f.skills).map(low)), newest = [...facts].sort((a, b) => b.at.localeCompare(a.at)), all = [...new Set([...skills.map(low), ...known.map(low).filter(s => seen.has(s))])];
-  return { done: all.filter(s => seen.has(s)).length, total: all.length, headline: newest.find(f => f.milestone.trim())?.milestone.trim() ?? newest.find(f => f.skills.length)?.skills[0] ?? null };
-}
 /** Classes that got feedback this week (Monday first). Feedback is about the last class held before it was sent, so the evening and the next morning are one class (QA-DEF-14204); without a timetable one class on one day counts once. */
 export function classesThisWeek(rows: { batch_id: string; recorded_at: string | null }[], now: Date, timezone: string, sessions: readonly Pick<Session, 'id' | 'batch_id' | 'starts_at' | 'status'>[] = []): number {
   const about = (r: { batch_id: string; recorded_at: string | null }) => sessions.filter(s => s.batch_id === r.batch_id && s.status !== 'cancelled' && Date.parse(s.starts_at) <= Date.parse(r.recorded_at!)).reduce<{ id: string; at: number } | null>((last, s) => (last && last.at >= Date.parse(s.starts_at) ? last : { id: s.id, at: Date.parse(s.starts_at) }), null)?.id;

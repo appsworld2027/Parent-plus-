@@ -1,6 +1,6 @@
 {
  "reminders.title": "Reminders",
- "reminders.about": "Reminders never include a child or family detail. Your choices are saved on this device and sent to your account so a scheduled reminder can reach you once it is switched on. Notices show on Today while the app is open.",
+ "reminders.about": "Reminders never include a child or family detail. Your choices are saved on this device and sent to your account so a scheduled reminder can reach you once it is switched on. Notices show on Home while the app is open.",
  "reminders.before-class": "30 minutes before class",
  "reminders.before-class-hint": "A notice with the batch name and time",
  "reminders.end-of-day": "End-of-day feedback",
@@ -55,7 +55,7 @@
  "access.signing-out": "Signing out…",
  "access.drafts-title": "Remove unsent device drafts and sign out?",
  "access.drafts-list": "Unsent on this device: {items}.",
- "access.drafts-message": "Device-only attendance and observation drafts are removed on sign-out. Keep editing to save them to your workspace first. Records already saved in your workspace are kept.",
+ "access.drafts-message": "What is only on this phone is removed on sign-out: unfinished attendance, feedback and recordings, and sound you kept. Keep editing to save your work to your workspace first. Records already saved in your workspace are kept.",
  "crash.title": "Let’s reopen this screen",
  "crash.why": "Something interrupted the app. You can try again.",
  "crash.reference": "Error reference: {reference}",

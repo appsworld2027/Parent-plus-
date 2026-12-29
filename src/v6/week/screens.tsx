@@ -8,7 +8,7 @@ import { supabase } from '../../auth/client';
 import { PACK_LOADERS } from '../../curriculum/lessons';
 import { setOnboardingStep, checkHomeGate, takeStepThree } from '../../onboarding/homeGate';
 import { firstNameFor } from '../../onboarding/academyNaming';
-import { v6SubjectLabel } from '../../onboarding/v6Subjects';
+import { drawnSubject } from '../../onboarding/v6Subjects';
 import { createLibrary, type AppTextKey } from '../../library';
 import { liveGateDeps } from '../../onboarding/HomeGateMount';
 import { Btn, Stage } from '../../ui/v6/kit';
@@ -60,8 +60,8 @@ function withCoach(Screen: React.ComponentType<Ready>, title?: AppTextKey): V6Sc
     const who = useMemo(() => {
       if (!coach) return null;
       const base = coachFrom({ name: coach.name.trim().split(/\s+/)[0] ?? '', called: calledFrom(coach.callName, coach.name), subjects: coach.expertise, gender: coach.gender });
-      // V6 shows the subject as it was picked on Your profile ("Drawing & Art"); a subject from "Other" keeps its own label.
-      return v6SubjectLabel(base.subject) ? base : { ...base, subjectName: createLibrary({ subject: base.home, subjectName: '' }).text(`b_profile.${base.home}` as never) };
+      // V6 shows the subject as it was picked on Your profile ("Drawing & Art"); a subject from "Other" keeps its own label, and one that is not known gets none of them.
+      return !drawnSubject(base.subject) ? base : { ...base, subjectName: createLibrary({ subject: base.home, subjectName: '' }).text(`b_profile.${base.home}` as never) };
     }, [coach]);
     if (coach && who && auth.academy && kept) return <LookPreview coach={who}><Themed><Screen coach={coach} academy={auth.academy.id} timezone={auth.academy.timezone} user={user} params={params} /></Themed></LookPreview>;
     // V6 draws no loading or failure for the setup steps: its shimmer under the step's own title, and its card with the ways on (QA-DEF-13396).

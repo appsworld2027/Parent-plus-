@@ -1,0 +1,56 @@
+PASS  I1  Record is reached by Tab, focus seen  ->  {"inside":false,"name":"Record anything: audio, video, photo, file or word","seen":true,"body":false,"i":25}
+PASS  I6  opened: focus is in the sheet  ->  {"inside":true,"name":"Record anything","seen":false,"body":false}
+PASS  I1  Record audio: reached, inside, focus seen  ->  {"inside":true,"name":"🎙Record audioYour voice, or a class moment","seen":true,"body":false,"i":2}
+PASS  I1  Tab and Shift+Tab stay in the sheet  ->  []
+PASS  I6  after Record audio: focus in the sheet  ->  {"inside":true,"name":"Record audio","seen":false,"body":false}
+PASS  I1  Start recording: reached, inside, focus seen  ->  {"inside":true,"name":"Start recording","seen":true,"body":false,"i":4}
+PASS  I1  Escape: the focus is back on Record  ->  v6-record
+PASS  I6  after Start recording: focus in the sheet  ->  {"inside":true,"name":"Stop and review","seen":true,"body":false}
+PASS  I1  Pause: reached, inside, focus seen  ->  {"inside":true,"name":"Pause","seen":true,"body":false,"i":3}
+PASS  I6  after Pause: focus in the sheet  ->  {"inside":true,"name":"Resume","seen":true,"body":false}
+PASS  I1  Resume: reached, inside, focus seen  ->  {"inside":true,"name":"Resume","seen":true,"body":false,"i":0}
+PASS  I3  choose: every control has a name  ->  button "Close"; button "🎙Record audioYour voice, or a class moment"; button "🎥Record videoA short activity"; button "📷Take a photoWork, equipment, a setup"; button "📄Choose a fileAudio, video, image or PDF"; button "✎ Write it instead"; switch "Start this way next timeAfter you choose audio, vi" checked=false
+PASS  I3  choose: the switch tells on or off
+PASS  I3  ready: every control has a name  ->  button "Close"; switch "Write down my words as I talkUses your browser’s s" checked=false; button "Change"; button "Start recording"; button "Write"
+PASS  I6  after Resume: focus in the sheet  ->  {"inside":true,"name":"Pause","seen":true,"body":false}
+PASS  I1  Stop: reached, inside, focus seen  ->  {"inside":true,"name":"Stop and review","seen":true,"body":false,"i":1}
+PASS  I6  after Stop: focus in the sheet  ->  {"inside":true,"name":"Check and choose","seen":false,"body":false}
+PASS  I3  recording: every control has a name  ->  button "Close"; button "Pause"; button "Stop and review"
+PASS  I4  Recording is in a live region  ->  ["status/ \"● Recording on this device\"","timer/ \"0:00\""]
+PASS  I4  the time is a timer without a live region that speaks  ->  ["status/ \"● Recording on this device\"","timer/ \"0:00\""]
+PASS  I6  the check is there: focus in the sheet  ->  {"inside":true,"name":"Check and choose","seen":false,"body":false}
+PASS  I1  Play the sound: reached, inside, focus seen  ->  {"inside":true,"name":"Play","seen":true,"body":false,"i":1}
+PASS  I6  after Play the sound: focus in the sheet  ->  {"inside":true,"name":"Pause","seen":true,"body":false}
+PASS  I1  the agreement: reached, focus seen  ->  {"inside":true,"name":"Any child who can be heard or named has a parent’s","seen":true,"body":false,"i":3}
+PASS  I1  Save: reached, inside, focus seen  ->  {"inside":true,"name":"Save","seen":true,"body":false,"i":3}
+PASS  I6  after Save: focus in the sheet  ->  {"inside":true,"name":"Saved","seen":false,"body":false}
+PASS  I4  nothing is read out while the seconds go on  ->  []
+PASS  I6  Saved: focus in the sheet  ->  {"inside":true,"name":"Saved","seen":false,"body":false}
+PASS  I1  Done: reached, focus seen  ->  {"inside":true,"name":"Done","seen":true,"body":false,"i":2}
+PASS  I3  paused: every control has a name  ->  button "Close"; button "Resume"; button "Stop and review"
+PASS  I4  Paused is read out  ->  ["status/ \"❚❚ Paused\"","timer/ \"0:05\""]
+PASS  I4  going on is read out  ->  ["❚❚ Paused","● Recording on this device"]
+PASS  I3  leave: every control has a name  ->  button "Close"; button "Keep recording"; button "Stop and review"; button "Discard"
+PASS  I1  closed: the focus is back on Record  ->  {"id":"v6-record","name":"Record anything: audio, video, photo, file or words"}
+PASS  I1  no error of the page  ->  []
+PASS  I3  check, class review: every control has a name  ->  button "Close"; button "Play"; button "Class" pressed=true; button "My teaching" pressed=false; button "A student" pressed=false; button "Others" pressed=false; switch "Make it a class reviewAI sorts your words into cla" checked=true; textarea "Your words"; button "Download original"; button "Record again"; button "Prepare my review"
+PASS  I3  check: chosen and not chosen told  ->  button "Close"; button "Play"; button "Class" pressed=true; button "My teaching" pressed=false; button "A student" pressed=false; button "Others" pressed=false; switch "Make it a class reviewAI sorts your words into cla" checked=true; textarea "Your words"; button "Download original"; button "Record again"; button "Prepare my review"
+PASS  I3  check, a student: every control has a name  ->  button "Close"; button "Play"; button "Class" pressed=false; button "My teaching" pressed=false; button "A student" pressed=true; button "Others" pressed=false; button "Line game" pressed=false; button "Pattern strips" pressed=false; button "Pattern animal" pressed=false; button "Share one favourite" pressed=false; button "Aarav" pressed=false; button "Mira S" pressed=false; button "Mira K" pressed=false; button "Kabir" pressed=false; button "Diya" pressed=false; button "Rohan" pressed=false; textarea "What happened?"; input "Title (optional)"; switch "Keep the originalOff: only your words are saved. O" checked=false; button "Download original"; button "Record again"; button "Choose a studen
+PASS  I3  check: a child tells whether chosen  ->  button "Aarav" pressed=false
+PASS  I3  check, Aarav: every control has a name  ->  button "Close"; button "Play"; button "Class" pressed=false; button "My teaching" pressed=false; button "A student" pressed=true; button "Others" pressed=false; button "Line game" pressed=false; button "Pattern strips" pressed=false; button "Pattern animal" pressed=false; button "Share one favourite" pressed=false; button "Aarav" pressed=true; button "Mira S" pressed=false; button "Mira K" pressed=false; button "Kabir" pressed=false; button "Diya" pressed=false; button "Rohan" pressed=false; textarea "What happened?"; button "Line control: not noted. Tap to change"; button "Focus: not noted. Tap to change"; button "Patience: not noted. Tap to change"; input "Title (optional)"; switch "Keep t
+PASS  I3  check: chosen child told  ->  button "Aarav" pressed=true
+PASS  I3  leave the check: every control has a name  ->  button "Close"; button "Finish later"; button "Keep reviewing"; button "Discard"
+PASS  I3  camera ready: every control has a name  ->  button "Close"; button "Cancel"; button "Start recording"; button "Flip"; switch "Write down what is saidFor the transcript. Uses yo" checked=false
+PASS  I5  microphone refused: read out  ->  {"there":true,"live":true,"focus":"Record anything","described":false}
+PASS  I3  refused: every control has a name  ->  button "Close"; button "Try again"; button "Choose a file"; button "Write instead"
+PASS  I5  what is missing at Save: a name of the button itself, off  ->  {"there":true,"live":true,"focus":"Check and choose","described":false}
+PASS  I5  what is missing at Save is read out, or can be reached by Tab  ->  {"there":true,"live":true,"focus":"Check and choose","described":false}
+PASS  I5  the server says no at Save: read out  ->  {"h":{"there":true,"live":true,"focus":"Save","described":false},"t":"Check and choose | × | Capture | Review | Keep | What is it for? | My teaching | A student | Others | Goes to Recordings, not linked to a class or child. | What happened? | Title (optional) | Record instead | Not saved. Everything is still here. Please try again | Save | Nothing goes to parents."}
+PASS  I3  check, not saved: every control has a name  ->  button "Close"; button "My teaching" pressed=false; button "A student" pressed=false; button "Others" pressed=true; textarea "What happened?"; input "Title (optional)"; button "Record instead"; button "Save"
+PASS  I3  check of a video: every control has a name  ->  button "Close"; button "Play video"; button "Discard"; button "Record again"; button "My teaching" pressed=false; button "A student" pressed=false; button "Others" pressed=true; button "Aarav" pressed=false; button "Mira S" pressed=false; button "Mira K" pressed=false; button "Kabir" pressed=false; button "Diya" pressed=false; button "Rohan" pressed=false; button "No child" pressed=false; textarea "What was said"; textarea "What happened?"; input "Title (optional)"; switch "Keep the soundThe video is deleted when you save. " checked=true; checkbox "Any child who can be heard or named has a parent’s" checked=false; button "Say who can be seen" disabled=true
+PASS  J1  Record in the bar stands still  ->  {"changed":[],"running":0}
+PASS  J1  choose stands still  ->  {"changed":[],"running":0}
+PASS  J1  control: without the wish it does move  ->  {"changed":["<div class=\"css-g5y9jx\" style=\"width: 5px; height: 100%; border-radius: 4px; background-co","<div class=\"css-g5y9jx\" style=\"width: 5px; height: 100%; border-radius: 4px; background-co","<div class=\"css-g5y9jx\" style=\"width: 5px; height: 100%; border-radius: 4px; background-co","<div class=\"css-g5y9jx\" style=\"width: 5px; height: 100%; border-radius: 4px; background-co","<div class=\"css-g5y9jx\" style=\"width: 5px; height: 100%; border-radius: 4px; background-co"],"running":20}
+PASS  J1  ready stands still  ->  {"changed":[],"running":0}
+PASS  J1  recording: ring, bars, dot stand still, said in words  ->  {"changed":[],"running":0}
+PASS  J1  video recording stands still  ->  {"changed":[],"running":0}

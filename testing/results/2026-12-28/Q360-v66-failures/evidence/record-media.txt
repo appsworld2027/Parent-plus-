@@ -1,0 +1,12 @@
+PASS  G1  live picture of a video: no native controls, download, full screen, casting, picture-in-picture  ->  {"l":[{"tag":"VIDEO","controls":false,"list":null,"pip":true,"cast":false,"drag":false,"inline":true,"href":null}],"n":"Close, Cancel, Start recording, Flip"}
+PASS  G2  live picture of a video: menu stopped, dragging stopped, nothing opens  ->  {"menu":[true,"wtrue"],"opened":[]}
+PASS  G1  video while recording: no native controls, download, full screen, casting, picture-in-picture  ->  {"l":[{"tag":"VIDEO","controls":false,"list":null,"pip":true,"cast":false,"drag":false,"inline":true,"href":null}],"n":"Close, Pause recording, Discard, Stop and review"}
+PASS  G1  recorded video: no native controls, download, full screen, casting, picture-in-picture  ->  {"l":[{"tag":"VIDEO","controls":false,"list":"nodownload nofullscreen noremoteplayback","pip":true,"cast":true,"drag":false,"inline":true,"href":null}],"n":"Close, Play video, Discard, Record again, My teaching, A student, Others, Aarav, Mira S, Mira K, Kabir, Diya, Rohan, No child, Say who can be seen"}
+PASS  G2  recorded video: menu stopped, dragging stopped, nothing opens  ->  {"menu":[true,"wtrue"],"opened":["nothing in it"]}
+PASS  G1  video plays inside the page, its size stays
+PASS  G1  live picture of a photo: no native controls, download, full screen, casting, picture-in-picture  ->  {"l":[{"tag":"VIDEO","controls":false,"list":null,"pip":true,"cast":false,"drag":false,"inline":true,"href":null}],"n":"Close, Cancel, Take photo, Flip"}
+PASS  G2  live picture of a photo: menu stopped, dragging stopped, nothing opens  ->  {"menu":[true,"wtrue"],"opened":[]}
+PASS  G1  taken photo: no native controls, download, full screen, casting, picture-in-picture  ->  {"l":[{"tag":"IMG","controls":null,"list":null,"pip":null,"cast":null,"drag":false,"inline":null,"href":null}],"n":"Close, Discard, Take again, My teaching, A student, Others, Aarav, Mira S, Mira K, Kabir, Diya, Rohan, No child, Say who can be seen"}
+PASS  G2  taken photo: menu stopped, dragging stopped, nothing opens  ->  {"menu":[true,true,"wtrue","wtrue"],"opened":["nothing in it","nothing in it"]}
+PASS  G1  recorded sound: no native controls, download, full screen, casting, picture-in-picture  ->  {"l":[],"n":"Close, Play, My teaching, A student, Others, Download original, Record again, Confirm the agreement above"}
+PASS  G1  sound is played by the page itself, no player of the browser

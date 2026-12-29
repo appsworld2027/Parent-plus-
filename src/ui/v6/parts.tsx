@@ -93,13 +93,17 @@ function HeroTile({ icon, title, onPress, alone = false, onCrowded }: { icon: Ic
 export function HeroMain({ onPersonalize, onPage, items }: { onPersonalize: () => void; onPage?: () => void; items: React.ComponentProps<typeof HeroTiles>['items'] }) {
   const { scale } = useLook(), { width } = useWindowDimensions(), big = useBigText(), at = `${scale}-${width}`, [full, setFull] = React.useState(''), crowd = React.useCallback(() => setFull(at), [at]), crowded = big || full === at;
   const beside = !crowded && (Math.min(width, 430) - 186) / 2 - 22 >= 62 * scale;
-  return <View style={beside ? { flexDirection: 'row', gap: 12, alignItems: 'center' } : { gap: 12 }}><HeroPerson onPersonalize={onPersonalize} onPage={onPage} beside={beside} /><View style={beside ? { flex: 1 } : undefined}><HeroTiles items={items} crowded={crowded} onCrowded={crowd} /></View></View>;
+  return <View style={beside ? { flexDirection: 'row', gap: 12, alignItems: 'center' } : { gap: 12 }}><HeroPerson onPersonalize={onPersonalize} onPage={onPage} beside={beside} onCrowded={crowd} /><View style={beside ? { flex: 1 } : undefined}><HeroTiles items={items} crowded={crowded} onCrowded={crowd} /></View></View>;
 }
-function HeroPerson({ onPersonalize, onPage, beside }: { onPersonalize: () => void; onPage?: () => void; beside: boolean }) {
+/** How wide the column of the character is beside the tiles. */
+const PERSON = 104;
+function HeroPerson({ onPersonalize, onPage, beside, onCrowded }: { onPersonalize: () => void; onPage?: () => void; beside: boolean; /** The words of a button are wider than the column. */ onCrowded: () => void }) {
   const { c, t } = useLook();
-  return <View style={beside ? { width: 104, alignItems: 'center', gap: 8 } : { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 8, columnGap: 14 }}><CharacterRing size={beside ? 96 : 72} onPress={onPersonalize} label={t('today.personalize-your-profile')} />
-    <Tap reach={{ top: 22, right: 0, bottom: 1, left: 0 }} accessibilityLabel={t('today.personalize-your-profile')} onPress={onPersonalize} style={{ padding: 4 }}><T size={11.5} weight={700} line={1.2} color={c.accent} numberOfLines={1}>{t('today.personalize')}</T></Tap>
-    {onPage && <Tap reach={{ top: 7, right: 0, bottom: 9, left: 0 }} onPress={onPage} style={{ marginHorizontal: beside ? -10 : 0, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: c.line, backgroundColor: c.heroButton }}><T size={11} weight={700} numberOfLines={1}>{t('today.view-your-profile')}</T></Tap>}</View>;
+  // On a wide phone the tiles still have room when these two have none any more (QA-DEF-15109).
+  const measure = (e: { nativeEvent: object }) => { const word = (e.nativeEvent as { target?: HTMLElement }).target; if (beside && Platform.OS === 'web' && word && word.offsetWidth > PERSON) onCrowded(); };
+  return <View style={beside ? { width: PERSON, alignItems: 'center', gap: 8 } : { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 8, columnGap: 14 }}><CharacterRing size={beside ? 96 : 72} onPress={onPersonalize} label={t('today.personalize-your-profile')} />
+    <Tap reach={{ top: 22, right: 0, bottom: 1, left: 0 }} accessibilityLabel={t('today.personalize-your-profile')} onPress={onPersonalize} style={{ padding: 4 }}><T onLayout={measure} size={11.5} weight={700} line={1.2} color={c.accent} numberOfLines={1}>{t('today.personalize')}</T></Tap>
+    {onPage && <Tap reach={{ top: 7, right: 0, bottom: 9, left: 0 }} onPress={onPage} style={{ marginHorizontal: beside ? -10 : 0, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: c.line, backgroundColor: c.heroButton }}><T onLayout={measure} size={11} weight={700} numberOfLines={1}>{t('today.view-your-profile')}</T></Tap>}</View>;
 }
 /** The dark panel with the subject's activity picture (Try this today). */
 export function ActivityCard({ tag, title, sub, picture = false, onPress, top = 11, minHeight = picture ? 170 : 132 }: Touch & { tag?: string; title: string; sub?: string; picture?: boolean; top?: number; minHeight?: number }) {
@@ -114,13 +118,13 @@ export function ActivityCard({ tag, title, sub, picture = false, onPress, top = 
 // ---------- bands ----------
 /** The accent band with the running clock. The whole band is one button (V6-R-17). `timer`: "in 2 h 09 m 58 s", already worded. */
 /** `opens`: what a tap does, said after the words that stand on the band (QA-DEF-504). */
-export function NextClassBand({ title, timer, time, sub, onPress, opens, top = 8 }: { title: string; timer?: string; time: string; sub?: string; onPress: () => void; opens: string; top?: number }) {
+export function NextClassBand({ title, timer, time, theme, sub, onPress, opens, top = 8 }: { title: string; timer?: string; time: string; /** What the class is about (V6.6-CHG-45). */ theme?: string; sub?: string; onPress: () => void; opens: string; top?: number }) {
   const tight = useTight(), { c } = useLook(), ink = c.onAccent;
-  return <Tappable press="card" onPress={onPress} label={[title, timer, time, sub, opens].filter(Boolean).join(', ')} style={{ marginTop: tight && top === 11 ? 8 : top, /* 8 is its own; the card above has only 7 */ paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.accent }}><Between>
-    <View style={{ flexShrink: 1 }}><View style={[row, { gap: 10, flexWrap: 'wrap' }]}><T size={10} weight={700} track={0.16} color={ink} style={{ textTransform: 'uppercase' }}>{title}</T>
-      {!!timer && <View style={{ backgroundColor: c.timer, borderRadius: 999, paddingVertical: 2, paddingHorizontal: 9 }}><T size={12.5} weight={600} color={ink} style={{ fontVariant: ['tabular-nums'] }}>{timer}</T></View>}</View>
-      <T size={19} weight={700} track={-0.02} color={ink} style={{ marginVertical: 2 }}>{time}</T>{!!sub && <Quiet color={ink}>{sub}</Quiet>}</View>
-    <T size={22} weight={800} color={ink}>→</T></Between></Tappable>;
+  return <Tappable press="card" onPress={onPress} label={[title, timer, time, theme, sub, opens].filter(Boolean).join(', ')} style={{ marginTop: tight && top === 11 ? 8 : top, /* 8 is its own; the card above has only 7 */ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.accent }}><Between>
+    <View style={{ flex: 1, minWidth: 0 }}><View style={[row, { gap: 8, flexWrap: 'wrap' }]}><T size={10} line={1.4} weight={700} track={0.16} color={ink} style={{ textTransform: 'uppercase' }}>{title}</T>
+      {!!timer && <View style={{ backgroundColor: c.timer, borderRadius: 999, paddingHorizontal: 8 }}><T size={11} line={16 / 11} weight={600} color={ink} style={{ fontVariant: ['tabular-nums'] }}>{timer}</T></View>}</View>
+      <T size={19} weight={700} line={1.2} track={-0.02} color={ink} style={{ marginVertical: 1 }}>{time}</T>{!!theme && <T size={12.5} weight={600} line={1.28} color={ink}>{theme}</T>}{!!sub && <T size={12.5} line={1.28} color={ink}>{sub}</T>}</View>
+    <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.dot, alignItems: 'center', justifyContent: 'center' }}><T size={18} weight={800} line={1} color={ink}>→</T></View></Between></Tappable>;
 }
 /** The subject's band with the four week pictures. */
 export function RoadmapBand({ course, title, sub, action, onPress, top = 8 }: { /** Whose pictures stand beside the words. */ course: string; title: string; sub: string; action: string; onPress: () => void; top?: number }) {
@@ -165,12 +169,12 @@ export function Stats({ items, top = 8 }: { items: readonly { value: string; nam
 
 // ---------- lists ----------
 /** A round mark at the start of a row: a number, minutes or a sign. */
-export function Mark({ children, tone = 'good', size = 14 }: React.PropsWithChildren<{ tone?: 'good' | 'number' | 'done' | 'paper'; size?: number }>) {
-  const { c } = useLook(), back = { good: c.goodSoft, number: c.number, done: c.good, paper: c.white }[tone];
-  return <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: back, alignItems: 'center', justifyContent: 'center' }}><T size={size} weight={tone === 'good' ? 400 : 800} color={tone === 'done' ? c.onGood : tone === 'paper' ? c.paperInk : c.ink}>{children}</T></View>;
+export function Mark({ children, tone = 'good', size = 14, weight }: React.PropsWithChildren<{ tone?: 'good' | 'number' | 'done' | 'paper' | 'waits'; size?: number; weight?: 700 }>) {
+  const { c } = useLook(), back = { good: c.goodSoft, number: c.number, done: c.good, paper: c.white, waits: c.weekWaits }[tone];
+  return <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: back, alignItems: 'center', justifyContent: 'center' }}><T size={size} weight={weight ?? (tone === 'good' ? 400 : 800)} color={tone === 'done' ? c.onGood : tone === 'paper' ? c.paperInk : c.ink}>{children}</T></View>;
 }
 /** A child's first letter in the accent colour. */
-export function Initial({ name, size = 36 }: { name: string; size?: number }) { const { c } = useLook(); return <View aria-hidden style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color={c.onAccent}>{[...name.trim()][0]?.toUpperCase() ?? ''}</T></View>; }
+export function Initial({ name, size = 36, text = 14 }: { name: string; size?: number; /** The letter's size. */ text?: number }) { const { c } = useLook(); return <View aria-hidden style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}><T size={text} weight={800} color={c.onAccent}>{[...name.trim()][0]?.toUpperCase() ?? ''}</T></View>; }
 /** One line of a list. `last` has no line under it. */
 export function ListRow({ item, lead, title, plain, sub, right, last = false, paper = false, onPress, label, paddingVertical: high, gap = 12 }: Touch & { /** Whose row it is, when its buttons change it: an id. */ item?: string; /** On the cream parent page. */ paper?: boolean; lead?: React.ReactNode; title?: string; /** Normal weight instead of bold. */ plain?: string; sub?: string; right?: React.ReactNode; last?: boolean; paddingVertical?: number; gap?: number }) {
   const tight = useTight(), paddingVertical = high ?? (tight ? 8 : 12);

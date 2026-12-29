@@ -1,0 +1,5 @@
+# Q363c: the last full round, v6.6/last aa443602f, #947 (P363, 28 Dec 2026)
+- `testing/v6/p351/last.sh aa443602f...`: 320 SQL files without 202612281060 and 202612281900; stand-ins as in Q363a.
+- The rule for names changed on this commit (P314, P364; 10-V6.6-CHANGES 4.1 and 4.4): one child who fits is a marked guess, a line with a safety word is always asked, Save goes to a guess that was not seen. Row 07-2 asked for the old rule and failed in the first run of the probe; 07-10, 07-11 and 12-6 ask for the new one, their expected values are taken from the specification. The walk through the review (walk2) followed the old rule and failed for gymnastics and drawing; it was brought up to the new one and run again for all four subjects: that output is kept here.
+- New: `hosted`, the faults of the walk on the real database (15036 to 15040, 15042, 15111). First try of 37-2 used the number 42-1, which was taken.
+- P361's probes were run again; the lines marked BAD in their output are the same as in their own last round (known limits).

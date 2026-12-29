@@ -1,6 +1,6 @@
 // V6-SCR-15: everything Today says is computed from the coach's own rows (V6-FIX-11: nothing is a sample value).
 import { describe, expect, test } from 'vitest';
-import { buildToday, classTime, countdown, secondLine, type TodayRows } from '../src/v6/today/model';
+import { buildToday, classTime, countdown, ended, secondLine, type TodayRows } from '../src/v6/today/model';
 
 const IN = 'Asia/Kolkata';
 /** An instant from India wall time. */
@@ -28,6 +28,28 @@ describe('timer words', () => {
   test.each([[(2 * 3600 + 9 * 60 + 59) * 1000, '2 h 09 m 59 s'], [59_000, '0 h 00 m 59 s'], [50 * 3600_000, '50 h 00 m 00 s'], [-5000, '0 h 00 m 00 s'], [999, '0 h 00 m 01 s']] as const)('%s ms', (ms, words) => expect(countdown(ms)).toBe(words));
 });
 
+describe('a class just ended, with its review (V6.6-CHG-44)', () => {
+  const over = { sessions: [session('s', '2026-12-23')] }, told = { ...over, lastFeedbackAt: at('2026-12-23', '17:05') }, on = (r: Partial<TodayRows>, time: string, reviewed?: string[]) => buildToday(rows(r), new Date(at('2026-12-23', time)), reviewed && new Set(reviewed));
+  test('stays for two hours, until it is reviewed and the parents were told', () => {
+    expect(on(over, '17:10', []).stage).toBe(9); expect(on(over, '17:10', ['s']).stage).toBe(9); expect(on(told, '17:10', []).stage).toBe(9); expect(on(told, '17:10', ['other']).stage).toBe(9);
+    expect(on(told, '17:10', ['s']).stage).not.toBe(9); expect(on(over, '19:10', []).stage).not.toBe(9);
+  });
+  test('told and only not reviewed, it gives way to messages that wait for approval, and comes back after them (P355)', () => {
+    const waits = { drafts: [{ draftId: 'd', batchId: 'b1', items: [{ id: 'i', studentId: null, name: null, text: 'Mira was brave.', scope: 'student' as const, sendable: false }] }] };
+    expect(on({ ...told, ...waits }, '17:20', []).stage).toBe(10); expect(on(told, '17:20', []).stage).toBe(9);
+    expect(on({ ...over, ...waits }, '17:20', []).stage).toBe(9); // nobody was told yet: the class itself comes first, as before
+  });
+  test('a message to another class does not count as telling the parents of this one', () => {
+    const two = { batches: [{ id: 'b1', name: 'A' }, { id: 'b2', name: 'B' }], batchStudents: { b1: 2, b2: 2 }, sessions: [session('a', '2026-12-23'), session('b', '2026-12-23', '17:00', '18:00', { batch_id: 'b2' })], lastFeedbackAt: at('2026-12-23', '18:05'), feedbackBy: { b1: at('2026-12-23', '18:05') } };
+    expect(on(two, '18:10', ['a', 'b'])).toMatchObject({ stage: 9, ended: { id: 'b' } }); expect(on({ ...two, feedbackBy: { b2: at('2026-12-23', '18:05') } }, '18:10', ['a', 'b']).stage).not.toBe(9);
+  });
+  test('a class that was started and never ended is over at its end, as Classes says it (V6-GAP-24): it is offered for review and does not hide the next one', () => {
+    const open = { runs: [{ session_id: 's', started_at: at('2026-12-23', '16:00'), ended_at: null }], ...over }; expect(on(open, '16:59', [])).toMatchObject({ stage: 8 }); expect(on(open, '17:05', [])).toMatchObject({ stage: 9, live: null });
+    expect(on({ ...open, sessions: [...over.sessions, session('t', '2026-12-23', '17:00', '18:00')] }, '17:05').live?.sessionId).toBe('t');
+  });
+  test('where nothing is known about reviews it ends with the first feedback, as before', () => { expect(on(over, '17:10').stage).toBe(9); expect(on(told, '17:10').stage).not.toBe(9); });
+  test('says whether a class ended lately, so that its review is asked about, and not on any other day', () => { expect(on(told, '17:10').lately).toBe(true); expect(on(over, '16:30').lately).toBe(false); expect(on(over, '19:10').lately).toBe(false); });
+});
 describe('a running class and one just ended', () => {
   test('inside its hours it is running, with the minutes left and marks', () => {
     const v = build({ sessions: [session('s', '2026-12-23')] }, '2026-12-23', '16:20');
@@ -131,4 +153,10 @@ describe('QA-DEF-14005: marks that wait on the phone', () => {
 describe('QA-DEF-14009: a running class with nobody to mark', () => {
   const live = (batchStudents: Record<string, number>) => build({ sessions: [session('s', '2026-12-23')], batchStudents }, '2026-12-23', '16:20').live;
   test('no child in it, or everyone paused: the two are told apart', () => { expect(live({})).toMatchObject({ students: 0, allPaused: false }); expect(live({ b1: 0 })).toMatchObject({ students: 0, allPaused: true }); expect(live({ b1: 2 })).toMatchObject({ students: 2, allPaused: false }); });
+});
+
+test('a class that was ended just now is over in the facts Home has, whether it was started by hand or ran by its timetable', () => {
+  const now = new Date(at('2026-12-23', '16:20')), byHand = rows({ sessions: [session('s', '2026-12-23')], runs: [{ session_id: 's', started_at: at('2026-12-23', '16:02'), ended_at: null }] }), byTime = { ...byHand, runs: [] };
+  for (const r of [byHand, byTime]) { expect(buildToday(r, now).live?.sessionId).toBe('s'); const v = buildToday(ended(r, 's', now), now); expect(v.live).toBeNull(); expect(v.ended?.id).toBe('s'); expect(v.stage).toBe(9); }
+  expect(ended(byHand, 's', now).runs).toEqual([{ session_id: 's', started_at: at('2026-12-23', '16:02'), ended_at: now.toISOString() }]);
 });

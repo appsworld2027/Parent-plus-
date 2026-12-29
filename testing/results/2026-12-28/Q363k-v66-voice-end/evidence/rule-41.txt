@@ -1,0 +1,52 @@
+ ✓ |unit| tests/v6-own-nothing.test.ts > V6 screens own nothing > no file under src/v6 holds a colour, a font, a sentence or a picture 942ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > V6 screens own nothing > nor do the V6 screens that stand outside it: Welcome, Create account, Sign in and the password pages (QA-DEF-15053) 11ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > V6 screens own nothing > the shared parts take theirs from the library and the ink list too 80ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > V6 screens own nothing > the guard itself catches each kind, and lets keys, routes and errors through 2ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > has 20 palettes and 12 themes 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > drawing.mint: buttons, bands, chips, tabs and labels are at least 4.5 to 1 1ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > drawing.peach: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > drawing.rose: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > drawing.sky: buttons, bands, chips, tabs and labels are at least 4.5 to 1 1ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > drawing.gold: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > phonetics.lavender: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > phonetics.violet: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > phonetics.pink: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > phonetics.aqua: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > phonetics.gold: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > gymnastics.gold: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > gymnastics.mint: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > gymnastics.coral: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > gymnastics.sky: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > gymnastics.lilac: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > football.lime: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > football.purple: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > football.green: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > football.orange: buttons, bands, chips, tabs and labels are at least 4.5 to 1 2ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > football.gold: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > drawing.studio-peach: text and quiet text can be read on the background, a card and the panels 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > drawing.sketchbook: text and quiet text can be read on the background, a card and the panels 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > drawing.ink-night: text and quiet text can be read on the background, a card and the panels 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > phonetics.lavender-playroom: text and quiet text can be read on the background, a card and the panels 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > phonetics.story-corner: text and quiet text can be read on the background, a card and the panels 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > phonetics.sound-lab: text and quiet text can be read on the background, a card and the panels 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > gymnastics.mint-arena: text and quiet text can be read on the background, a card and the panels 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > gymnastics.sunrise-hall: text and quiet text can be read on the background, a card and the panels 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > gymnastics.night-court: text and quiet text can be read on the background, a card and the panels 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > football.pitch-purple: text and quiet text can be read on the background, a card and the panels 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > football.stadium-green: text and quiet text can be read on the background, a card and the panels 0ms
+ ✓ |unit| tests/v6-own-nothing.test.ts > every palette can be read > football.floodlight: text and quiet text can be read on the background, a card and the panels 0ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > the ready-made files > there is one for every drawn character and every avatar, 1200 x 630, under 300 KB, under the fingerprint of its content 25ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > which picture > goes by subject and gender 0ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > which picture > a subject drawn under another name shows the character of the app 0ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > which picture > shows the avatar the app shows inside when no gender is chosen: the neutral one, or the one the coach picked (V6-R-46, QA-DEF-15052) 1ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > which picture > stays the present picture for a subject nobody drew, or an answer that is not one 0ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > the link > carries the character in both tags, with its size, and asks for the page by its address only 6ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > the link > of a coach without a gender carries the avatar in both tags, and is kept like any other page 1ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > the link > keeps its words and shows the present picture when the character cannot be read: refused, broken, empty, too slow 63ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > the link > a closed page, or a page that cannot be read, tells nothing: the default page with the present picture, whatever the other answer says 2ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > the link > nothing else of that answer reaches the page 1ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > the link > a V6 page has a title and its picture without an area, an age group or a name on the page (V6-R-37) 2ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > the link > when only the character could not be read, that answer is not kept, so the next look can show it (P316 L2) 62ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > the link > without a name anywhere the title is the subject alone 1ms
+ ✓ |unit| tests/v4plus/link-picture.test.ts > the link > an answer without a page is not kept by the network, so a page just published is seen at once; one with a page is kept a minute at most, so a closed page is soon silent 1ms
+      Tests  51 passed (51)

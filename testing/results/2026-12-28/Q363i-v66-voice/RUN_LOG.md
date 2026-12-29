@@ -1,0 +1,3 @@
+# Q363i: the Voice tab without the server, on ee9aa63e8, #950 (P363, 28 Dec 2026)
+- leaves (15 ways), missed (10 tests), voice (5 tests, `testing/v6/p351/voice.screen.ts`) on the real local services; voicewords in the rules; review-offline of P360 on fixtures: D9 whole, the others until the time limit of the call (B2 to E5, D3 to D8; none failed).
+- The first run of voice.screen.ts had checks of mine that could not fail or looked in the wrong store (Home, the message when speech is away, the words in the session store, the Welcome page after sign-out). They were made strict and run again before anything was recorded.

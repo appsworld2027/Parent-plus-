@@ -1,7 +1,7 @@
-// The list of what is not V6.6 yet (not-yet-v66.json) says something true: each screen on it does look different in V6.5 and V6.6, so its comparison with V6.5 cannot stay green once the app is V6.6.
-// And the swapped bottom bar is whole: a screen that V6.6 did not change is the same in both prototypes, with either bar.
+// The list of what is not V6.6 yet (not-yet-v66.json) is empty since train 2 (28 Dec 2026), and the copy of V6.5 is gone (04-BUILD-PLAN, "The list of what is not V6.6 yet"; Git keeps it).
+// What still has to hold: every screen is compared with V6.6 itself, that prototype runs without an error, and its bar has the same four tabs with Record in the middle.
 import { expect, test, type Browser } from '@playwright/test';
-import { LIST, html, type Version } from './notYet';
+import { LIST, html, versions, type Version } from './notYet';
 
 const NOTHING = 'http://v6.prototype/';
 /** Everything drawn on the phone at a stage of the coach's life, with its place. */
@@ -21,23 +21,16 @@ async function drawn(browser: Browser, screen: Version, bar: Version) {
   return { page, look, broken };
 }
 const STAGES = [2, 5, 7, 8, 9];
-/** The stages at which two prototypes differ on a screen. */
-async function apart(a: Awaited<ReturnType<typeof drawn>>, b: typeof a, route: string) { const out: number[] = []; for (const s of STAGES) if (await a.look(route, s) !== await b.look(route, s)) out.push(s); return out; }
+const ROUTES = ['today', 'classes', 'class', 'plan', 'roadmap', 'students', 'student', 'feedback', 'review', 'attendance', 'growth', 'notif', 'sent', 'personalise', 'published', 'menu', 'settings', 'par_update'];
 
-test('each screen on the list looks different in V6.5 and V6.6', async ({ browser }) => {
-  const [old, now] = await Promise.all([drawn(browser, 'V6.5', 'V6.6'), drawn(browser, 'V6.6', 'V6.6')]);
-  for (const { route, trace } of LIST) if (route) expect((await apart(old, now, route)).length, `${trace} ${route}: the same in both, so it does not belong on the list`).toBeGreaterThan(0);
-  expect([...old.broken, ...now.broken]).toEqual([]);
+test('nothing is on the list: every screen and the bar are compared with V6.6', () => {
+  expect(LIST).toEqual([]); for (const route of ROUTES) expect(versions(route), route).toEqual({ screen: 'V6.6', bar: 'V6.6' });
 });
-for (const bar of ['V6.5', 'V6.6'] as const) test(`a screen V6.6 did not change is the same in both prototypes with the bar of ${bar}`, async ({ browser }) => {
-  const [old, now] = await Promise.all([drawn(browser, 'V6.5', bar), drawn(browser, 'V6.6', bar)]);
-  for (const route of ['classes', 'students', 'attendance', 'growth', 'notif', 'sent', 'personalise', 'published']) expect(await apart(old, now, route), route).toEqual([]);
-  expect([...old.broken, ...now.broken]).toEqual([]);
+test('the prototype the screens are compared with draws each of them without an error', async ({ browser }) => {
+  const { look, broken } = await drawn(browser, 'V6.6', 'V6.6'); for (const route of ROUTES) expect((await look(route, 7)).length, route).toBeGreaterThan(200);
+  expect(broken).toEqual([]);
 });
-test('the two bars differ: four tabs, and the same four with Record in the middle', async ({ browser }) => {
-  const names = async (screen: Version, bar: Version) => { const { page, look } = await drawn(browser, screen, bar); await look('students', 7); return page.locator('#p1 nav button').evaluateAll(all => all.map(b => (b.textContent ?? '').replace(/^[^\w]+/, '').trim())); };
-  for (const screen of ['V6.5', 'V6.6'] as const) {
-    expect(await names(screen, 'V6.5')).toEqual(['Today', 'Classes', 'Students', 'Feedback']);
-    expect(await names(screen, 'V6.6')).toEqual(['Home', 'Classes', 'Record', 'Students', 'Feedback']);
-  }
+test('its bar: the same four tabs with Record in the middle', async ({ browser }) => {
+  const { page, look } = await drawn(browser, 'V6.6', 'V6.6'); await look('students', 7);
+  expect(await page.locator('#p1 nav button').evaluateAll(all => all.map(b => (b.textContent ?? '').replace(/^[^\w]+/, '').trim()))).toEqual(['Home', 'Classes', 'Record', 'Students', 'Feedback']);
 });
