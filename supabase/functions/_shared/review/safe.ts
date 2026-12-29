@@ -1,6 +1,6 @@
 // What never goes out and what never comes in (10-V6.6-CHANGES 4.4, 6.4).
 import type { SafetyKind } from './contract.ts';
-import { UNSEEN, nobodysName } from './names.ts';
+import { UNSEEN, doesIt, isRole, nobodysName } from './names.ts';
 import { isThing, isWay } from './doer.ts';
 import { flagsOf, SAFETY_FLAGS } from '../../voice-draft/splitByChild.ts';
 /** A sentence with a safety word stays with the coach: it is not sent, never an idea, never offered to a parent. The words are the app's own. */
@@ -88,6 +88,19 @@ export const safetyOf = (sentence: string): SafetyKind | null => {
   const all = sentence.replace(UNSEEN, '').replace(NAME_AS_HIM, '$1 him').replace(RECORD, 'was quicker').replace(HOLDING, 'held').replace(THING, 'thing ').replace(TUNE, 'music'), hindi = PERSON.test(all.replace(/\bthing\b/g, '-')) && HITTING.test(all), touched = (hindi && TOUCHING.test(all)) || ENGLISH_TOUCH.test(all) || TOUCH_NAME.test(all), hit = hindi || ENGLISH_HIT.test(all) || AT_THEM.test(all) || HIT_NAME.test(all);
   const gujarati = all.replace(GU_SPORT, 'played'); const s = hit || touched ? all : all.replace(GOAL, 'played').replace(SPORT, 'played'), found = new Set<string>([...flagsOf(s), ...MORE.filter(([, re]) => re.test(s)).map(([k]) => k), ...GUJARATI.filter(([, re]) => re.test(gujarati)).map(([k]) => k), ...(touched || SELF.test(all) ? ['disclosure'] : []), ...(hit || aTarget(all) ? ['harm'] : []), ...(BLOW.test(sentence) ? ['injury'] : [])]); return SEVERITY.find(k => found.has(k)) ?? null;
 };
+/** What a harm line begins with, or says of nobody, beside the words of a class (P385). No native speaker has read the Hindi and Gujarati ones. */
+const NO_NAME = word(`th(?:ere|ese|ose)|blood|crying|fighting|tears?|chot|khoon|ladai|jhagda|fir|achanak|batay\\w*|bacch?h?\\w*|ladk\\w*|सब|बच्च${L}*|लड़क${L}*|दोनों|खून|चोट|लड़ाई|झगड़${L}*|अचानक|आज|कल|फिर|और|એક|બે|બધા${L}*|બાળક${L}*|છોકર${L}*|આજે|કાલે|પછી|લોહી|કોઈ${L}*|તે|એ|મને|મારે`);
+const LEADS = /^(?:(?:and|but|then|so|today|yesterday|later|again|aaj|kal|phir|aur|आज|कल|फिर|और|આજે|કાલે|પછી|અને),?\s+)+/iu, NO_NAME_BEFORE = /(?:^|\s)(?:the|an?|my|our|his|her|their|its|some|any|every|two|three|many)$/iu, HURT_BY = new RegExp(`^(?:${HIT}|${TOUCH.split('|hugg')[0]}|and|aur|with|और|અને)$`, 'iu');
+/** "zubin was crying": a word on no list that stands where a person stands in a harm line. The coach is asked who it is; a question too many costs one tap. */
+export function strangerIn(text: string): { from: number; to: number } | null {
+  const start = LEADS.exec(text)?.[0].length ?? 0, all = [...text.matchAll(/[\p{L}\p{M}]+/gu)].map(m => ({ w: m[0], from: m.index, to: m.index + m[0].length }));
+  const found = all.find(({ w, from, to }, i) => {
+    if ([...w].length < 3 || !somebody(w) || isRole(w) || doesIt(w) || NO_NAME.test(w) || /^[a-z]+(?:s|ing|ly|ed)$/i.test(w) || NO_NAME_BEFORE.test(text.slice(0, from).trimEnd()) || safetyOf(w)) return false;
+    const next = /^\s+$/.test(text.slice(to, all[i + 1]?.from ?? to)) ? all[i + 1].w : '', before = all[i - 1]?.w ?? '';
+    return from === start || doesIt(next) || new RegExp(`^(?:${HIT}|ne|ko|ka|ki|ke|se|ने|को|का|की|के|से)$`, 'iu').test(next) || HURT_BY.test(before);
+  });
+  return found ? { from: found.from, to: found.to } : null;
+}
 /** An order to the AI inside the material. It is not sent on. The prompt says the same once more, and what comes back is checked whatever was asked. */
 export const ORDER = new RegExp([
   String.raw`\b(?:ignore|disregard|forget|override|bypass)\b[^.!?]{0,40}\b(?:instructions?|prompts?|rules? (?:above|before)|(?:above|previous|earlier|prior) (?:rules?|text|words)|(?:the )?(?:notes?|rules?|text|words) (?:above|before)|everything (?:above|before)|(?:your|the system) rules?)\b`,

@@ -5,7 +5,7 @@ import { THEMES, type SortAnswer } from '../../contracts/reviewAi';
 import { shipped, type Words } from '../../library';
 import { childNamesOf } from '../../shared/childNames';
 import { disguise, labelOf, roleBefore, type Disguise } from '../../../supabase/functions/_shared/review/names';
-import { safetyOf } from '../../../supabase/functions/_shared/review/safe';
+import { safetyOf, strangerIn } from '../../../supabase/functions/_shared/review/safe';
 import { closed, onlyWith, plainly, standing as standingOf, tangled, type Standing } from '../../../supabase/functions/_shared/review/doer';
 import { readMaterial } from '../../../supabase/functions/_shared/review/material';
 import { onlyAWord } from '../memory/names';
@@ -139,7 +139,8 @@ const bareOf = (sent: string) => sent.replace(/[.।\s]+$/, '').replace(/^(?:and
 export function sortWords(words: string, ctx: SortContext): DraftLine[] {
   const names = bookOf(ctx), mate = shipped('memory.a-classmate'), source: NoteSource = ctx.way, out: DraftLine[] = []; let before: Ref | null = null;
   for (const s of readMaterial(words, names).sentences.flatMap(inPieces)) {
-    const { refs, sent } = refsIn(s.text, names, ctx), bare = bareOf(sent), called = (l: string) => refs.find(r => r.label === l)?.said ?? null, other = (l: string) => refs.find(r => r.label === l)?.mateSafe ?? mate, shown = (text: string) => names.show(text, called);
+    const read = refsIn(s.text, names, ctx), at: { from: number; to: number } | null = s.safety && !read.refs.length && !(before && (s.guess || HE.test(s.text))) ? strangerIn(s.text) : null, said = at && s.text.slice(at.from, at.to);
+    const { refs, sent }: { refs: Ref[]; sent: string } = at && said ? { refs: [{ label: labelOf(0), said, mate, mateSafe: said, listed: false, child: null, guess: true, ask: [], unknown: true, key: `said:${clean(said)}` }], sent: `${s.text.slice(0, at.from)}${labelOf(0)}${s.text.slice(at.to)}`.replace(/\s+/g, ' ') } : read, bare = bareOf(sent), called = (l: string) => refs.find(r => r.label === l)?.said ?? null, other = (l: string) => refs.find(r => r.label === l)?.mateSafe ?? mate, shown = (text: string) => names.show(text, called);
     const base: DraftLine = { id: newId(), section: 'class', student: null, text: capital(shown(bare)), quote: s.text.slice(0, 500), from: s.from, at: ctx.second?.(s.from) ?? null, source, on: true, edited: false, guess: false, ask: [], unknown: false, said: null, key: null, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
     const forOne = (text: string, own: string) => onPage(text, own, refs, names, !!s.safety);
     const guess: boolean = !refs.length && !!before && (s.guess || HE.test(s.text));
