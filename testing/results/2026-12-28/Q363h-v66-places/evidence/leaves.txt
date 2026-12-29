@@ -1,0 +1,47 @@
+PASS  79-1  Record, sound: nothing has left before the tap  ->  []
+PASS  79-1  Record, video: nothing has left before the tap  ->  []
+PASS  77-1  Record, sound: nothing goes to storage, no voice note is made  ->  {"storage":[],"notes":0,"sentToRead":["/functions/v1/review-words multipart/form-data 35181 bytes webm"]}
+PASS  77-1  and it was walked to its end  ->  coachplus. | 📅 Tue, 29 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Beginners | 4:14 – 5:14 AM · 4:35 AM now | 39 | min | 0 of 5 marked present | ✓ Mark attendanc
+PASS  77-2  Record, video: nothing goes to storage, no voice note is made  ->  {"storage":[],"notes":0,"sentToRead":["/functions/v1/review-words multipart/form-data 49064 bytes webm","/functions/v1/moment-notes multipart/form-data 37908 bytes jpeg"]}
+PASS  77-2  and it was walked to its end  ->  coachplus. | 📅 Tue, 29 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Beginners | 4:14 – 5:14 AM · 4:35 AM now | 39 | min | 0 of 5 marked present | ✓ Mark attendanc
+PASS  79-1  Record, photo: nothing has left before the tap  ->  []
+PASS  77-3  Record, photo kept to oneself: nothing goes to storage, no voice note is made  ->  {"storage":[],"notes":0,"sentToRead":[]}
+PASS  77-3  and it was walked to its end  ->  coachplus. | 📅 Tue, 29 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Beginners | 4:15 – 5:15 AM · 4:35 AM now | 40 | min | 0 of 5 marked present | ✓ Mark attendanc
+PASS  79-1  Record, a sound file chosen: nothing has left before the tap  ->  []
+PASS  42-11  a photo that was chosen: the screen says that the own one is not touched  ->  [" The photo is deleted when you save. Only your words stay. The one in your phone’s gallery is not touched. "]
+PASS  79-1  Record, a photo chosen: nothing has left before the tap  ->  []
+PASS  77-4  Record, a sound file chosen: nothing goes to storage, no voice note is made  ->  {"storage":[],"notes":0,"sentToRead":["/functions/v1/review-words multipart/form-data 16354 bytes wav"]}
+PASS  77-4  and it was walked to its end (a sound file)  ->  coachplus. | 📅 Tue, 29 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Beginners | 4:15 – 5:15 AM · 4:35 AM now | 40 | min | 0 of 5 marked present | ✓ Mark attendanc
+PASS  77-4  Record, a photo chosen: nothing goes to storage, no voice note is made  ->  {"storage":[],"notes":0,"sentToRead":[]}
+PASS  77-4  and it was walked to its end (a photo)  ->  coachplus. | 📅 Tue, 29 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Beginners | 4:15 – 5:15 AM · 4:35 AM now | 40 | min | 0 of 5 marked present | ✓ Mark attendanc
+PASS  42-11  a video file that was chosen: the screen says that the own one is not touched  ->  [" The video is deleted when you save. Only the notes stay. The one in your phone’s gallery is not touched. "]
+PASS  79-1  Record, a video file chosen: nothing has left before the tap  ->  []
+PASS  79-1  Record, a PDF chosen: nothing has left before the tap  ->  []
+PASS  77-4  Record, a PDF chosen: nothing goes to storage, no voice note is made  ->  {"storage":[],"notes":0,"sentToRead":[]}
+PASS  77-4  and it was walked to its end (a PDF)  ->  coachplus. | 📅 Tue, 29 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Beginners | 4:15 – 5:15 AM · 4:35 AM now | 40 | min | 0 of 5 marked present | ✓ Mark attendanc
+PASS  77-4  Record, a video file chosen: nothing goes to storage, no voice note is made  ->  {"storage":[],"notes":0,"sentToRead":["/functions/v1/moment-notes multipart/form-data 3535 bytes jpeg"]}
+PASS  77-4  and it was walked to its end (a video file)  ->  coachplus. | 📅 Tue, 29 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Beginners | 4:15 – 5:15 AM · 4:35 AM now | 40 | min | 0 of 5 marked present | ✓ Mark attendanc
+PASS  79-1  a picture for a parent: nothing has left before the tap  ->  []
+PASS  77-5  A picture shared with a parent: nothing goes to storage but the one shared picture, no voice note is made  ->  {"storage":["POST /storage/v1/object/parentplus-class-media/c6502363-e0f2-42c0-9ab6-e5b610587d1c/34a5faf9-485c-4acd-bf0c-bec33ff image/jpeg 12775 bytes jpeg"],"notes":0,"sentToRead":[]}
+PASS  77-5  it is one JPEG  ->  ["POST /storage/v1/object/parentplus-class-media/c6502363-e0f2-42c0-9ab6-e5b610587d1c/34a5faf9-485c-4acd-bf0c-bec33ff image/jpeg 12775 bytes jpeg"]
+PASS  79-1  Class review, voice: nothing has left before the tap  ->  []
+PASS  79-1  Class review, sound file: nothing has left before the tap  ->  []
+PASS  77-6  Class review, voice: nothing goes to storage, no voice note is made  ->  {"storage":[],"notes":0,"sentToRead":["/functions/v1/review-words multipart/form-data 40977 bytes webm"]}
+PASS  77-6  and it was walked to its end  ->  coachplus. | 📅 Tue, 29 Dec 2026 | 🔔 | ☰ | Nice class, Ananya! 🎉 | That’s 1 this week. | ✓ CLASS REVIEWED | Beginners, Tue, 29 Dec | 2 notes saved | › | Tell 
+PASS  77-7  Class review, sound file: nothing goes to storage, no voice note is made  ->  {"storage":[],"notes":0,"sentToRead":["/functions/v1/review-words multipart/form-data 16354 bytes wav"]}
+PASS  77-7  and it was walked to its end  ->  coachplus. | 📅 Tue, 29 Dec 2026 | 🔔 | ☰ | Nice class, Ananya! 🎉 | That’s 1 this week. | ✓ CLASS REVIEWED | Beginners, Tue, 29 Dec | 2 notes saved | › | Tell 
+FAIL  77-8  Feedback, To parents, Voice: nothing goes to storage, no voice note is made  ->  {"storage":["POST /storage/v1/object/voice-notes/bf5b10d1-6217-46ea-aa19-9c2e83f7dfb2/d690ecd9-0f64-4426-9fa5-04adbde9e311.audio multipart/form-data 30317 bytes webm"],"notes":1,"sentToRead":[]}
+FAIL  79-1  Feedback, voice: nothing leaves at Stop, a button whose text does not say so  ->  {"store":["POST /storage/v1/object/voice-notes/bf5b10d1-6217-46ea-aa19-9c2e83f7dfb2/d690ecd9-0f64-4426-9fa5-04adbde9e311.audio multipart/form-data 30317 bytes webm"],"out":[],"screen":"coachplus. | 📅 Tue, 29 Dec 2026 | 🔔 | ☰ | Feedback | Beginners · today | After class | To parents | ⚡ Quick | 🎙 Voice | ⌨ Type | For | Whole group | Aarav Mehta | Meera Iyer | Mira Das | Mira Shah | Rehan Khan | 🎙 | Tap and talk | Names are matched to your students. Anything unclear is shown for you to fix. | Preview message | Home | Classes | Record | Students | Feedback"}
+FAIL  77-8  no row of a voice note in the database
+PASS  79-1  Classes, voice: nothing has left while speaking  ->  []
+PASS  77-9  Classes, voice: nothing goes to storage, no voice note is made  ->  {"storage":[],"notes":0,"sentToRead":["/functions/v1/week-voice multipart/form-data 33247 bytes webm"]}
+PASS  77-9  and it was read  ->  anything is saved. | I’ll add this later | Check your classes | × | Speak | AI reads | You check | WHAT YOU SAID | Say it again | Story club on Friday at 5 pm | 1 class to check | Story club | Fri · 5 PM | Edit | + Add a class | Save my classes | 1 session a week. Recording is deleted when you save.
+PASS  79-1  Classes, photo (camera): nothing has left before "Use this photo"  ->  []
+PASS  77-10  Classes, photo from the camera: nothing goes to storage, no voice note is made  ->  {"storage":[],"notes":0,"sentToRead":["/functions/v1/scan-roster multipart/form-data 24148 bytes jpeg"]}
+PASS  77-10  and it was read  ->  fore anything is saved. | I’ll add this later | Check your classes | × | Snap | AI reads | You check | YOUR PHOTO | Take it again | Tap the photo to see all of it | 1 class to check | Story club | Fri · 5 PM | Edit | + Add a class | Save my classes | 1 session a week. Photo is deleted when you save.
+PASS  79-1  Classes, photo (gallery): nothing has left before "Use this photo"  ->  []
+PASS  77-11  Classes, photo from the gallery: nothing goes to storage, no voice note is made  ->  {"storage":[],"notes":0,"sentToRead":["/functions/v1/scan-roster multipart/form-data 23817 bytes png"]}
+PASS  77-11  and it was read  ->  fore anything is saved. | I’ll add this later | Check your classes | × | Snap | AI reads | You check | YOUR PHOTO | Take it again | Tap the photo to see all of it | 1 class to check | Story club | Fri · 5 PM | Edit | + Add a class | Save my classes | 1 session a week. Photo is deleted when you save.
+FAIL  79-1  Students from a photo: the screen says before the tap who reads the photo  ->  ‹ | Add students | Type, paste or import | Two children with the same name are both kept. We warn you and never merge. | Add these students | 📷 Import from a photo | Home | Classes | Record | Students | Feedback
+PASS  77-12  Students from a photo: nothing goes to storage, no voice note is made  ->  {"storage":[],"notes":0,"sentToRead":["/functions/v1/scan-roster multipart/form-data 23817 bytes png"]}
+PASS  77-12  and it was read  ->  ‹ | Add students | Type, paste or import | Two children with the same name are both kept. We warn you and never merge. | Add these students | 📷 Import from a photo | Home | Classes | Record | Students | Feedback

@@ -130,13 +130,15 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
   const others = (from: ReviewDraft) => from.lines.filter(standing);
   /** One at a time: a second tap sends nothing. */
   const sending = () => busy.current > 0 && busy.current === turn.current;
+  /** How many of the three steps of "Preparing your review" are done. */
+  const [steps, setSteps] = useState(0);
   async function ready(from: ReviewDraft) {
-    if (sending()) return; const mine = busy.current = ++turn.current, stopped = () => !live.current || mine !== turn.current, way = from.mode === 'write' ? 'wrote' as const : 'said' as const; setD(from); setPage('read');
-    const r = await prepare({ academy, way, typed: from.words, facts, coach: coach.name, stopped, heard: heard.current, sounds: way === 'said' ? from.sounds.filter(s => !s.done).flatMap(s => { const sound = sounds.current.get(s.id); return sound ? [{ ...s, sound }] : []; }) : [] }, reviewServices);
+    if (sending()) return; const mine = busy.current = ++turn.current, stopped = () => !live.current || mine !== turn.current, way = from.mode === 'write' ? 'wrote' as const : 'said' as const; setD(from); setSteps(0); setPage('read');
+    const r = await prepare({ onStep: n => { if (!stopped()) setSteps(n); }, academy, way, typed: from.words, facts, coach: coach.name, stopped, heard: heard.current, sounds: way === 'said' ? from.sounds.filter(s => !s.done).flatMap(s => { const sound = sounds.current.get(s.id); return sound ? [{ ...s, sound }] : []; }) : [] }, reviewServices);
     if (stopped()) return; busy.current = 0; if ('problem' in r) return fail(r.problem);
     parts.current = r.parts; go({ ...from, words: r.words, lines: [...r.lines, ...others(from)], offered: r.offered, ideas: {}, step: 'review' });
   }
-  const again = async (words: string) => { if (!d || sending()) return; const mine = busy.current = ++turn.current, from = { ...d, box: words }; setD(from); setPage('read'); /* the cross brings the coach back to these words */ const r = await sorted({ academy, way: from.mode === 'write' ? 'wrote' : 'said', facts, coach: coach.name, stopped: () => !live.current || mine !== turn.current }, words, parts.current, reviewServices); if (!live.current || mine !== turn.current) return; busy.current = 0; go({ ...from, words, box: null, lines: [...r.lines, ...others(from)], offered: r.offered, ideas: {} }); };
+  const again = async (words: string) => { if (!d || sending()) return; const mine = busy.current = ++turn.current, from = { ...d, box: words }; setD(from); setSteps(2); setPage('read'); /* the cross brings the coach back to these words */ const r = await sorted({ academy, way: from.mode === 'write' ? 'wrote' : 'said', facts, coach: coach.name, stopped: () => !live.current || mine !== turn.current }, words, parts.current, reviewServices); if (!live.current || mine !== turn.current) return; busy.current = 0; go({ ...from, words, box: null, lines: [...r.lines, ...others(from)], offered: r.offered, ideas: {} }); };
   const write = () => { if (d) go({ ...d, mode: 'write', step: 'write' }); }, taps = () => { if (d) go({ ...d, mode: 'taps', step: 'review' }); };
   /** "Save my words as they are": lines for the class, unsorted. */
   const plain = () => { if (!d) return; const text = d.words.trim(), bits = text.match(/[\s\S]{1,480}(?:\s|$)|[\s\S]{1,480}/g) ?? [text]; go({ ...d, words: '', step: 'review', lines: [...bits.map(b => plainLine({ section: 'class', text: b.trim(), source: 'added', safety: safetyOfText(b) })), ...others(d)] }); };
@@ -179,6 +181,6 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
   const pref = useRecordPrefs(owner);
   return { t, world, newer, /** null: this browser cannot write along. */ writesAlong: canWriteAlong() ? pref.words : null,
     writeAlong: (on: boolean) => { setMessage(''); setRecordPrefs(owner, { words: on }); if (on) void tryWriteAlong().then(yes => { if (!yes) { setRecordPrefs(owner, { words: false }); if (live.current) setMessage(t('rec.write-down-off')); } }); }, /** The children and activities belong to the class of this review. */ matches: !d || about?.session === d.class.session, d, setD, page, setPage, trouble, editing, setEditing, saving, message, asking, allowed, setAllowed, running, elapsed, done, soundOf: (id: string) => sounds.current.get(id) ?? null, record, pause, resume, stop, pick, ready, again, write, taps, plain, save, close, later, paused,
-retry, restart, /** "Continue my draft". */ goOn: () => { if (d) { setD(takeHanded(takeUnseen(d))); setPage('work'); } },
+retry, restart, steps, /** "Continue my draft". */ goOn: () => { if (d) { setD(takeHanded(takeUnseen(d))); setPage('work'); } },
     drop: () => { void discard(); onClose(); }, anew: () => { void discard().then(() => { if (!live.current) return; setBegun(n => n + 1); setWanted(first); setD(null); setPage('work'); }); }, onClose };
 }

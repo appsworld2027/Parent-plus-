@@ -1,0 +1,47 @@
+{
+ "dir": "testing/results/2026-12-28/Q360f-v66-last-names",
+ "id": "Q360F",
+ "phase": "last names commit before main, v6.6/last-ai (#948)",
+ "base": "87f1f9d6",
+ "sources": {
+  "review-ai": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "87f1f9d6"
+  ],
+  "review-access": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "87f1f9d6"
+  ],
+  "review-names": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "87f1f9d6"
+  ],
+  "record-ai": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "87f1f9d6"
+  ],
+  "record-offline": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "87f1f9d6"
+  ],
+  "first-load": [
+   "The finished web build",
+   "87f1f9d6"
+  ],
+  "last": [
+   "Two tabs, a class reviewed elsewhere, marks and Home, in Chromium",
+   "87f1f9d6"
+  ],
+  "silent": [
+   "Class review sheet in Chromium, nothing answers after Save",
+   "87f1f9d6"
+  ],
+  "long-notes": [
+   "The fixed rules on 889 long notes, asked directly",
+   "87f1f9d6"
+  ]
+ },
+ "defects": {},
+ "noted": {},
+ "others": {}
+}

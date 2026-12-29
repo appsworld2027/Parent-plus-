@@ -70,6 +70,12 @@ export function phoneStore(shelf: Shelf, now: () => number = Date.now) {
       });
     },
     draft: <T,>(owner: string, sheet: DraftSheet) => read(async (): Promise<Draft<T> | null> => { const r = await find(draftKey(owner, sheet), owner); return r ? { data: JSON.parse(r.words ?? 'null') as T, sounds: await blobs(r), at: r.at } : null; }, null),
+    /** The same, but throws when the store could not be read: that is not the same as "nothing there", and nobody may write over what could not be read (QA-DEF-15112). Null: nothing there, no store at all, or words nobody can read any more. */
+    async readDraft(owner: string, sheet: DraftSheet): Promise<Draft<unknown> | null> { const w = await store.readWords(owner, sheet); return w && { data: w.data, sounds: await blobs(w.row), at: w.row.at }; },
+    /** Its words without its sounds, for whoever only asks which one it is. Throws in the same way. */
+    async readWords(owner: string, sheet: DraftSheet): Promise<{ data: unknown; row: PhoneRow } | null> {
+      try { const row = await find(draftKey(owner, sheet), owner); if (!row) return null; try { return { data: JSON.parse(row.words ?? 'null'), row }; } catch { return null; } } catch (e) { if (blocked(e)) return null; throw e; }
+    },
     /** After the saves that were begun before it, so none of them brings the draft back. */
     dropDraft: (owner: string, sheet: DraftSheet) => inLine(() => drop(draftKey(owner, sheet))),
     /** Is a sound or a draft here that signing out would delete? Throws when that cannot be read: then the coach is asked. */

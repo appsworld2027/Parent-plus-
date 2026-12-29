@@ -19,6 +19,11 @@ for (const who of SUBJECTS) test(`the coach looks at Ask & learn, ${who.id}: mat
 for (const width of [320, 360, 430]) for (const screen of ['page', 'published', 'pubshare'] as const) test(`${screen}: nothing is cut off at ${width} wide`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[2], { live: screen === 'pubshare' }); await go(page, screen); expect(await cutOff(page, screen)).toEqual([]);
 });
+for (const [width, height] of [[320, 568], [360, 640], [390, 812]]) for (const live of [false, true]) test(`Your page at ${width} x ${height}, ${live ? 'live' : 'draft'}: its buttons are free of the menu without scrolling, and the page above them can be read (QA-DEF-15050)`, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width, height }); await open(page, SUBJECTS[0], { live }); await go(page, 'page'); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 }); await page.waitForTimeout(300);
+  const menu = (await page.getByTestId('v6-bottombar').boundingBox())!.y; for (const name of live ? ['Unpublish', 'Share'] : ['Publish my page']) { const b = button(page, name).last(), r = (await b.boundingBox())!; expect(r.y + r.height, name).toBeLessThanOrEqual(menu); expect(await b.evaluate(e => { const q = e.getBoundingClientRect(); return [q.top + 3, q.bottom - 3].every(y => e.contains(document.elementFromPoint(q.left + q.width / 2, y))); }), name).toBe(true); }
+  expect(await page.getByTestId('v6-body').last().evaluate(e => e.scrollTop)).toBe(0); expect(await readable(page)).toBeGreaterThanOrEqual(200);
+});
 test('publish, celebrate, share, and Back returns to Your page; the coach’s own view counts no visit', async ({ page }) => {
   await open(page, SUBJECTS[0]); await go(page, 'published'); await expect(page.getByTestId('v6-bottombar')).toHaveCount(0); await expect(page.getByTestId('v6-pubshare')).toBeVisible({ timeout: 9000 });
   await button(page, 'Back').click(); await expect(page.getByTestId('v6-page')).toContainText('Your page is live'); expect((await calls(page)).filter(c => /event|enquiry/.test(c.name))).toEqual([]);
@@ -68,4 +73,13 @@ test('under Safari’s rule: Copy page link, the Instagram story and Web page li
   await page.getByRole('button', { name: /^Copy page link/ }).click(); await expect(page.getByText('Link copied', { exact: true })).toBeVisible(); expect(await did()).toEqual([expect.stringMatching(LINK)]);
   await button(page, 'Share on Instagram').click(); await expect.poll(did).toEqual([expect.stringMatching(LINK), 'share coach-plus-story.png']);
   await page.getByRole('button', { name: /^More ways to share/ }).click(); await page.getByRole('button', { name: /Web page link/ }).click(); await expect.poll(did).toHaveLength(3); expect((await did())[2]).toMatch(LINK);
+});
+// The title takes more or less room after the page was measured, as when very large letters settle (QA-DEF-15035, reported by P314): the page fills the screen again, and "Correct what parents read" stays under it.
+test('Your page fills the screen again when its title grows or shrinks', async ({ page }) => {
+  await open(page, SUBJECTS[0]); await go(page, 'page'); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 });
+  const left = async () => { const body = (await page.getByTestId('v6-body').last().boundingBox())!, bar = (await page.getByTestId('v6-publish-bar').boundingBox())!; return { under: Math.round(body.y + body.height - bar.y - bar.height), room: Math.round(body.height) }; }, first = await left();
+  /** So many points more for the title bar, as a title in larger letters takes them. */
+  const title = (more: number) => page.getByTestId('v6-body').last().evaluate((e, n) => { let at: Element = e; while (!at.previousElementSibling) at = at.parentElement!; (at.previousElementSibling as HTMLElement).style.marginBottom = `${n}px`; }, more);
+  const fills = async (room: number) => { await expect.poll(async () => (await left()).room).toBe(room); await expect.poll(async () => Math.abs((await left()).under - first.under)).toBeLessThanOrEqual(1); };
+  await title(130); await fills(first.room - 130); await title(0); await fills(first.room); await expect(page.getByTestId('v6-correct-row')).toBeVisible();
 });

@@ -1,0 +1,8 @@
+PASS  R33  32 kit: offline is said once and the screen stays  ->  {"count":1,"text":"📡 You’re offline.","was":322,"kept":341,"other":""}
+PASS  R33  33 card: offline is said once and the screen stays  ->  {"count":1,"text":"📡 You’re offline.","was":195,"kept":214,"other":""}
+PASS  R33  34 qr: offline is said once and the screen stays  ->  {"count":1,"text":"📡 You’re offline.","was":107,"kept":126,"other":""}
+PASS  R33  35 wa: offline is said once and the screen stays  ->  {"count":1,"text":"📡 You’re offline.","was":198,"kept":217,"other":""}
+PASS  R33  36 brochure: offline is said once and the screen stays  ->  {"count":1,"text":"📡 You’re offline.","was":291,"kept":310,"other":""}
+PASS  R33  37 creative: offline is said once and the screen stays  ->  {"count":1,"text":"📡 You’re offline.","was":173,"kept":192,"other":""}
+PASS  R33  38 share: offline is said once and the screen stays  ->  {"count":1,"text":"📡 You’re offline.","was":239,"kept":258,"other":""}
+PASS  R33  39 page: offline is said once and the screen stays  ->  {"count":1,"text":"📡 You’re offline.","was":762,"kept":781,"other":""}

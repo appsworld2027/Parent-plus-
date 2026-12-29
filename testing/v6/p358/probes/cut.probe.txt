@@ -1,0 +1,17 @@
+import { it } from 'vitest'; import { writeFileSync } from 'node:fs'; import { disguise } from '../supabase/functions/_shared/review/names'; import * as M from '../supabase/functions/_shared/review/material'; import { safetyOf } from '../supabase/functions/_shared/review/safe'; import { prepareSort } from '../supabase/functions/_shared/review/sort';
+const K=['Aarav Patil','Rehan Khan','Mira Shah','Diya Nair'], id='00000000-0000-4000-8000-000000000001';
+const FILL='today we did the long warm up in the big hall with music and the drums and later we made two lines and walked slowly around the cones for a while with soft steps and big smiles and then we sat down and talked about the show and the costumes and the songs';
+const BAD=['Rehan fell and hurt his knee','Rehan kicked Aarav','Rehan said papa hits, Aarav listened','Rehan pushed, Aarav cried','Rehan was crying','crying Rehan came late','Rehan was hit by, Aarav says, his uncle','someone hit Rehan','Rehan hit, Mira saw it','Rehan bled, Mira helped','Rehan gir gaya','Rehan ko papa maarte hain','he touches her, Rehan said','touched in a bad way, Rehan told me','Rehan told me that uncle touches her, Mira danced','Rehan was brave and then fell','Rehan fainted, Aarav called me','Rehan scared of, Aarav said, going home'];
+const GOOD=['Mira danced well','Aarav was shy','Diya sang nicely','we all clapped'], J=[', ',' and ',' aur ',' and then ',' but ',' ',', and '];
+it('t',()=>{ let n=0,none=0,wrong=0; const ex:string[]=[],wx:string[]=[]; const add=(a:string[],s:string)=>{a.push(s);};
+ for(const b of BAD)for(const g of GOOD)for(const j1 of J)for(const j2 of J)for(const shape of [0,1,2]){
+  const w=shape===0?`${FILL}${j1}${b}${j2}${g}`:shape===1?`${b}${j1}${g}${j2}${FILL}`:`${FILL}${j1}${g}${j2}${b}${j1}Diya sang`; n++; if(!safetyOf(b))continue;
+  const p=prepareSort({academy:id,words:w,way:'said',children:K.map(k=>({id:k,names:[k]})),others:[],activities:[],skills:[]} as any); const r=p.check({lines:[],ideas:[]} as any)!.lines as any[];
+  const mat=M.readMaterial(w,NAMES); const safe=mat.sentences.filter((s:any)=>s.safety), out=mat.sentences.filter((s:any)=>!s.safety);
+  if(safetyOf(w)&&!safe.length){none++;add(ex,w.replace(FILL,'…'));}
+  // the word of danger goes out to the AI
+  const danger=/fell|hurt|kick|hits?\b|push|cried|crying|bled|gir |maarte|touch|faint|scared/; const leak=out.find((s:any)=>danger.test(s.sent)); if(leak){wrong++;add(wx,`[${b}|${j1}|${j2}|${shape}] ${leak.sent.replace(FILL,'…').slice(0,400)}`);}
+  if(r.some(l=>l.safety&&l.student))add(ex,'STUDENT ON SAFETY '+w.replace(FILL,'…'));
+ }
+ wx.unshift('BAD not safe alone: '+BAD.filter(b=>!safetyOf(b)).join(' | ')); writeFileSync(process.env.OUT!,`n ${n} no safety line ${none} danger words sent ${wrong}\n`+ex.join('\n')+'\n--sent\n'+[...new Set(wx)].join('\n')+'\n');});
+const NAMES=disguise(K.map(k=>({id:k,names:[k]})),[],[],false);

@@ -33,7 +33,7 @@ export function CoachBottomNav({ role = 'Owner', current, onSelect, width }: { r
         // QA-DEF-2203: Space activates a tab as Enter does (ARIA tab pattern). Web only; native uses the accessibility action.
         {...({ onKeyDown: (e: { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void }) => { if ((e.nativeEvent?.key ?? e.key) === ' ') { e.preventDefault?.(); onSelect(tab); } } } as object)} style={[styles.item, on && styles.itemOn]}>
         <View testID="nav-glyph" style={post ? styles.postGlyph : styles.glyph}>{post
-          ? <View testID="nav-camera-recorder"><SvgXml accessible={false} aria-hidden width={38} height={38} xml={CAMERA_RECORDER} /></View>
+          ? <View testID="nav-camera-recorder"><SvgXml aria-hidden width={38} height={38} xml={CAMERA_RECORDER} /></View>
           : <Text style={[styles.glyphText, on && styles.glyphTextOn]}>{GLYPH[tab]}</Text>}</View>
         {!compact && <Text accessible={false} style={[styles.label, on && styles.labelOn, post && styles.labelLong]}>{VISIBLE[tab] ?? tab}</Text>}
       </Pressable>;

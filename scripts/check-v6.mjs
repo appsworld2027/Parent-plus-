@@ -67,7 +67,7 @@ for (const r of rows) {
   if (r.status !== 'Done') continue;
   for (const col of ['code_paths', 'test_paths', 'evidence']) {
     if (!paths(r[col]).length) problems.push(`${r.id}: Done without ${col}`);
-    for (const p of paths(r[col])) if (!existsSync(join(root, p))) problems.push(`${r.id}: ${col} ${p} does not exist`);
+    for (const p of paths(r[col]).filter((p) => col !== 'evidence' || !/^(row|test|FAIL|NOT RUN):/.test(p))) if (!existsSync(join(root, p))) problems.push(`${r.id}: ${col} ${p} does not exist`); // row:, test:, FAIL:, NOT RUN: are answers for a rule, read by check:qa (scripts/rules-proved.mjs)
   }
 }
 // The app moves to a new version screen by screen. What is not built yet stands on one list and is compared with the version before (testing/v6/notYet.ts); the list, TRACE.csv and the lock agree, and nothing of the old version stays when it is empty.

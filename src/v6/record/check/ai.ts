@@ -2,14 +2,13 @@
 import { Platform } from 'react-native';
 import { supabase } from '../../../auth/client';
 import { APP_WAITS_MS, LIMITS, REVIEW_FUNCTIONS, type MomentAnswer, type WordsAnswer } from '../../../contracts/reviewAi';
+import { askService } from '../../review/quiet';
 import type { NotesIO, Still } from './notes';
 
 /** Answers, or throws with the server's `code`. */
 async function ask<T>(name: string, form: FormData, wait: number, signal: AbortSignal): Promise<T> {
-  if (!supabase) throw Object.assign(new Error('Client unavailable'), { code: 'UNAVAILABLE' });
-  const { data, error } = await supabase.functions.invoke(name, { body: form, signal, timeout: wait });
-  if (error) { const said = await (error as { context?: { json?: () => Promise<{ code?: string }> } }).context?.json?.().catch(() => null); throw Object.assign(new Error('No answer'), { code: said?.code ?? 'BUSY' }); }
-  return data as T;
+  const client = supabase; if (!client) throw Object.assign(new Error('Client unavailable'), { code: 'UNAVAILABLE' });
+  return askService<T>(name, () => client.functions.invoke(name, { body: form, signal, timeout: wait })).catch(e => { throw e.code ? e : Object.assign(e, { code: 'BUSY' }); });
 }
 const words: NotesIO['words'] = (a, signal) => { const f = new FormData(); f.append('academy', a.academy); f.append('audio', a.sound, 'sound'); f.append('moment', JSON.stringify(a.moment)); return ask<WordsAnswer>(REVIEW_FUNCTIONS.words, f, APP_WAITS_MS.words, signal); };
 const notes: NotesIO['notes'] = (a, signal) => { const f = new FormData(); f.append('request', JSON.stringify(a.request)); a.pictures.forEach(p => f.append('picture', p)); return ask<MomentAnswer>(REVIEW_FUNCTIONS.moment, f, APP_WAITS_MS.moment, signal); };

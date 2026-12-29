@@ -20,7 +20,7 @@ Start with `const days = classDays(rows)`: the rows of `class_memory`, in any or
 
 Drawn once, in `parts.tsx`, for every screen: `NoteLine`, `SourceTag`, `SkillTag`, `Quote`, `Dots`, `ThenNowCard`, `MomentList` (with `momentsOf(days)`), `ReviewRow`, `ReviewCard`, `DraftCard`, `TalkButton`; `dayName` and `dayShort` for a date.
 
-`useMemory(batch)` reads: one class, `null` for all, `undefined` while it is not known. What waits on the phone without a connection is in it. After saving a moment, a tick or a deletion call `memoryChanged()`. A server without the functions of V6.6 answers with nothing kept.
+`useMemory(batch)` reads: one class, `null` for all, `undefined` while it is not known. It shows at once what was read before; whoever saves by it asks `useMemory(batch, true)` and gets only the server's answer. What waits on the phone without a connection is in it. After saving a moment, a tick or a deletion call `memoryChanged()`. A server without the functions of V6.6 answers with nothing kept.
 
 Decided here, provisional: "worked" said twice on one date counts once; one date reviewed by two coaches is one class; a line with a safety word is not shown under Then and now, Remember for this class or Last time; "Your last classes" of My teaching are the classes the coach reviewed or recorded in.
 

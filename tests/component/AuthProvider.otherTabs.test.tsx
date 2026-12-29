@@ -8,7 +8,7 @@ const fake = vi.hoisted(() => {
   const chain: any = { select: () => chain, eq: () => chain, abortSignal: () => chain, maybeSingle: async () => ({ data: null, error: null }), limit: () => chain, order: () => chain, then: (f: any) => Promise.resolve({ data: [], error: null }).then(f) };
   const state = { cb: null as null | ((e: string, s: unknown) => void), answer: { data: { session: session as unknown }, error: null as unknown } };
   const auth = { onAuthStateChange: (cb: (e: string, s: unknown) => void) => { state.cb = cb; return { data: { subscription: { unsubscribe: () => {} } } }; }, getSession: async () => state.answer, getUser: async () => ({ data: { user: session.user }, error: null }), signOut: vi.fn(async () => { state.cb?.('SIGNED_OUT', null); return { error: null }; }), startAutoRefresh: () => {}, stopAutoRefresh: () => {} };
-  return { session, state, auth, arrive: vi.fn(), emptied: null as null | Promise<unknown>, reopen: vi.fn(), client: { auth, from: () => chain, rpc: async () => ({ data: null, error: null }) } };
+  return { session, state, auth, place: vi.fn(async () => undefined), arrive: vi.fn(), saving: () => {}, emptied: null as null | Promise<unknown>, reopen: vi.fn(), client: { auth, from: () => chain, rpc: async () => ({ data: null, error: null }) } };
 });
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 vi.mock('../../src/auth/client', () => ({ supabase: fake.client, authRedirect: () => 'https://example.test/' }));
@@ -17,7 +17,8 @@ vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () =
 vi.mock('../../src/v6/outbox/signOut', () => ({ removeNames: async () => fake.emptied, removeUnsentWork: async () => [], hasUnsentWork: async () => false }));
 vi.mock('../../src/v6/week/kept', () => ({ forgetKeptWeek: async () => undefined }));
 vi.mock('../../src/v6/record/store/here', () => ({ onThisPhone: { sweep: async () => null, arrive: fake.arrive } }));
-vi.mock('../../src/auth/linkKey', async real => ({ ...(await real() as object), setPasswordWithKey: async () => undefined, endSessionsWithKey: async () => true }));
+vi.mock('../../src/auth/linkKey', async real => ({ ...(await real() as object), setPasswordWithKey: async () => { fake.saving(); }, endSessionsWithKey: async () => true }));
+vi.mock('../../src/onboarding/location', async real => ({ ...(await real() as object), clearPendingLocation: fake.place }));
 vi.mock('../../src/auth/reopen', () => ({ reopen: fake.reopen }));
 import { AuthProvider, useAuth } from '../../src/auth/AuthProvider';
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
@@ -40,6 +41,17 @@ for (const [how, end] of [['saved', () => auth.saveNewPassword('fictional-1')], 
   await told(); await act(async () => { document.dispatchEvent(new Event('visibilitychange')); }); await flush(); await new Promise(r => setTimeout(r, 5)); expect(text()).toContain('ben'); expect(fake.reopen).not.toHaveBeenCalled(); expect(fake.auth.signOut).not.toHaveBeenCalled(); expect(fake.arrive).toHaveBeenLastCalledWith('ben');
   stored(null); await told(); expect(fake.auth.signOut).toHaveBeenCalledTimes(1); // the rule of before holds for them
 });
+for (const [how, end] of [['saved', () => auth.saveNewPassword('fictional-1')], ['cancelled', () => auth.logout({ keepDrafts: true })]] as const) it(`QA-DEF-15035: the link's password is ${how} after the sign-in was ended elsewhere: this tab is signed out, without a failure`, async () => {
+  await act(async () => { fake.state.cb!('PASSWORD_RECOVERY', fake.session); }); await flush(); stored(null); let said: unknown; await act(async () => { said = await end(); }); expect(said).toEqual(how === 'saved' ? { othersEnded: true, otherAccount: false, signedOut: true } : null);
+  if (how === 'saved') await act(async () => { auth.finishRecovery(); }); await flush(); expect(text()).toContain('nobody'); expect(auth.recovery).toBe(false); expect(auth.error).toBe('');
+});
+it('QA-DEF-15035: letting go clears what any sign-out clears in this tab: the place of a set-up, the child and the journey of a parent', async () => {
+  await act(async () => { fake.state.cb!('PASSWORD_RECOVERY', fake.session); }); await flush(); sessionStorage.setItem('parentplus.family-child.v1', 'x'); stored(null); expect(fake.place).not.toHaveBeenCalled(); await act(async () => { await auth.saveNewPassword('fictional-1'); auth.finishRecovery(); }); await flush(); expect(fake.place).toHaveBeenCalledTimes(1); expect(sessionStorage.getItem('parentplus.family-child.v1')).toBeNull();
+});
+it('QA-DEF-15035: somebody signs in elsewhere while the password is being saved: this tab is theirs, not the sign-in page', async () => {
+  await act(async () => { fake.state.cb!('PASSWORD_RECOVERY', fake.session); }); await flush(); stored(null); fake.saving = () => stored({ ...fake.session, user: { ...fake.session.user, id: 'ben' } }); let said: unknown; await act(async () => { said = await auth.saveNewPassword('fictional-1'); auth.finishRecovery(); }); fake.saving = () => {}; await flush(); expect(text()).toContain('ben'); expect(said).toEqual({ othersEnded: true, otherAccount: true });
+});
+it('QA-DEF-15035: the stored sign-in cannot be read just now: saving keeps this tab signed in, as before', async () => { await act(async () => { fake.state.cb!('PASSWORD_RECOVERY', fake.session); }); await flush(); stored(null, { name: 'AuthRetryableFetchError' }); await act(async () => { await auth.saveNewPassword('fictional-1'); auth.finishRecovery(); }); await flush(); expect(text()).toContain('ana'); });
 it('the sign-in cannot be read, for example without a connection: nothing changes', async () => { stored(null, { name: 'AuthRetryableFetchError' }); await told(); expect(fake.auth.signOut).not.toHaveBeenCalled(); expect(text()).toContain('ana'); });
 it('coming back to a tab that heard nothing finds it out', async () => { stored(null); await act(async () => { document.dispatchEvent(new Event('visibilitychange')); }); await flush(); expect(text()).toContain('nobody'); });
 it('however the session ends here, the other tabs are told at once, and again when the phone is emptied: a tab that goes on then counts as come after that; nothing about the coach is in it', async () => {

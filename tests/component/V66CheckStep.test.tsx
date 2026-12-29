@@ -12,6 +12,7 @@ import { startValues } from '../../src/v6/record/check/model';
 import type { CaptureData } from '../../src/v6/outbox/capture';
 import type { NotesIO } from '../../src/v6/record/check/notes';
 import { CheckView, type CheckViewProps } from '../../src/v6/record/check/CheckView';
+import { askService } from '../../src/v6/review/quiet';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -43,10 +44,17 @@ const end = () => act(async () => { document.querySelector('video')!.dispatchEve
 describe('nothing is saved before Save, and Save says what is missing', () => {
   it('a photo: who, then words, then Save; one tap saves once and the photo is let go after it', async () => {
     let done!: (v: { how: 'saved'; state: 'waiting' }) => void; const p = await show(taken('photo'), { save: vi.fn((_: CaptureData, __: Blob | null) => new Promise<{ how: 'saved'; state: 'waiting' }>(ok => { done = ok; })) });
-    expect(off('Say who can be seen')).toBe(true); await tap('No child'); expect(off('Add a few words first')).toBe(true); await type('What happened?', 'The circle worked'); expect(p.save).not.toHaveBeenCalled(); expect(p.onForget).not.toHaveBeenCalled();
+    expect(off('Say who can be seen')).toBe(true); await tap('No child'); expect(has('Add a few words first')).toBe(true); await type('What happened?', 'The circle worked'); expect(p.save).not.toHaveBeenCalled(); expect(p.onForget).not.toHaveBeenCalled();
     await tap('Save'); await act(async () => { all('[role=button],button').find(b => /Saving/.test(b.textContent ?? ''))?.click(); }); expect(p.save).toHaveBeenCalledTimes(1); expect(p.onForget).not.toHaveBeenCalled(); await act(async () => { done({ how: 'saved', state: 'waiting' }); });
     expect(p.onForget).toHaveBeenCalledTimes(1); expect(document.querySelector('[data-testid=v6-film]')).toBeNull(); expect(said()).toContain('Photo deleted'); expect(said()).toContain('Also waiting in the Mon, 21 Dec review'); await tap('Done'); expect(p.onDone).toHaveBeenCalledWith('c1');
   });
+  it('"Add a few words first" is a button that brings the empty box: into sight, with the cursor in it, and it says so to a screen reader; nothing is saved by it', async () => {
+    const looked = vi.fn(), was = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = looked; try {
+      const p = await show(taken('photo'), { start: { none: true } }); expect(off('Add a few words first')).toBe(false); await tap('Add a few words first'); expect(document.activeElement).toBe(field('What happened?')); expect(looked.mock.contexts).toContain(field('What happened?')); expect(p.save).not.toHaveBeenCalled();
+      await type('What happened?', 'x'); expect(off('Save')).toBe(false); } finally { Element.prototype.scrollIntoView = was; }
+  });
+  it('Save waits for the server’s word on the class, and says so only when nothing else is missing', async () => { const p = await show(taken('photo'), { settling: true, start: { none: true } }); expect(has('Add a few words first')).toBe(true); await type('What happened?', 'x'); expect(off('Finding your class…')).toBe(true); await tap('Finding your class…'); expect(p.save).not.toHaveBeenCalled(); });
+  it('a parent’s answer on its way: no warning, no AI, no Save', async () => { await show(taken('photo'), { agreement: () => 'asking', start: { who: ['k1'], words: 'x' } }); expect(document.querySelector('[role=alert]')).toBeNull(); expect(off('Finding your class…')).toBe(true); });
   it('refused or failed: everything stays, with the reason, and Save works again', async () => {
     const save = vi.fn<CheckViewProps['save']>(async () => ({ problem: 'check.not-saved' as const })), p = await show(taken('photo'), { save, start: { none: true, words: 'x' } }); await tap('Save'); expect(said()).toContain('Not saved. Everything is still here.'); expect(p.onForget).not.toHaveBeenCalled(); expect(field('What happened?').value).toBe('x'); expect(document.querySelector('[data-testid=v6-film]')).not.toBeNull(); expect(off('Save')).toBe(false);
   });
@@ -122,6 +130,11 @@ describe('a video', () => {
   it('while AI writes Save waits; Stop ends it and a late answer changes nothing', async () => {
     let late!: (a: MomentAnswer) => void; await show(taken('video'), { start: { none: true, words: 'Mine' }, notes: services({ notes: () => new Promise(ok => { late = ok; }) }) }); await end(); await tap('✨ Fill in the notes'); expect(said()).toContain('Writing the notes'); expect(off('AI is still writing')).toBe(true); await tap('Stop'); expect(said()).not.toContain('Writing the notes'); await act(async () => { late(ANSWER); }); expect(last.points).toEqual([]); expect(field('What happened?').value).toBe('Mine');
   });
+  it('no way to the service twice, then the coach fills in again: it is really asked (QA-DEF-15046)', async () => {
+    const blocked = async () => ({ data: null, error: { context: new TypeError('Failed to fetch') } }), there = vi.fn(async () => ({ data: 'answer', error: null })), busy = async () => { throw Object.assign(new Error('no'), { code: 'BUSY' }); };
+    await show(taken('video'), { start: { none: true, words: 'Mine', agreed: true }, notes: services({ notes: busy }) }); await end(); await tap('✨ Fill in the notes'); for (const _ of [1, 2]) await askService('moment-notes', blocked).catch(() => undefined);
+    await expect(askService('moment-notes', there)).rejects.toThrow(); expect(there).not.toHaveBeenCalled(); await tap('✨ Fill in the notes'); expect(await askService('moment-notes', there)).toBe('answer');
+  });
   it('a parent’s no to AI: nothing is sent', async () => { const p = await show(taken('video'), { start: { who: ['k2'], words: 'x' }, aiAgreed: () => false }); await end(); await tap('✨ Fill in the notes'); expect(said()).toContain('Diya’s parent hasn’t agreed to AI notes'); expect(p.notes!.stills).not.toHaveBeenCalled(); });
   it('no way to save the video: no controls, download, full screen, casting or picture-in-picture', async () => { await show(taken('video')); const v = document.querySelector('video')!; expect(v.hasAttribute('controls')).toBe(false); expect(v.getAttribute('controlslist')).toBe('nodownload nofullscreen noremoteplayback'); expect(v.hasAttribute('disablepictureinpicture')).toBe(true); expect(all('a[download]')).toEqual([]); expect(said()).not.toMatch(/download/i); });
   it('Discard and Record again are the capture step’s', async () => { const p = await show(taken('video')); await tap('Discard'); expect(p.onDiscard).toHaveBeenCalledTimes(1); await tap('Record again'); expect(p.onAgain).toHaveBeenCalledTimes(1); expect(p.save).not.toHaveBeenCalled(); });
@@ -149,6 +162,7 @@ it('the share that was sent is the one Saved speaks of, also when the box lets g
   const share = { Box: ({ onChange }: { onChange: (s: unknown) => void }) => { change = onChange; return null; }, missing: () => null, send, Line, to: () => 'Aarav’s parent' }, p = await show(taken('photo'), { share, start: { none: true, words: 'x', share: { n: 1 } } });
   await tap('Save and share the picture'); expect(send).toHaveBeenCalledTimes(1); await act(async () => { change(null); }); await tap('Close'); expect(p.onClose).not.toHaveBeenCalled(); await act(async () => { gone(); }); expect(send.mock.calls[0][1]).toEqual({ n: 1 }); expect(said()).toContain('LINE 1');
 });
+it('when nothing is known of the class it says so, and what can be done', async () => { await show(taken('text'), { around: { ...AROUND, class: null, kids: [], activities: [], skills: [], unread: true }, start: { purpose: 'keep' } }); expect(said()).toContain('Your class can’t be read without a connection. You can keep this without it.'); });
 it('says why a recording ended by itself', async () => { vi.useFakeTimers(); try { await show(taken('audio'), { notice: 'A call ended the recording' }); expect(said()).toContain('A call ended the recording'); await act(async () => { vi.advanceTimersByTime(6500); }); expect(said()).not.toContain('A call ended the recording'); } finally { vi.useRealTimers(); } });
 it('a lost original: the words are there and can be saved', async () => { const p = await show(taken('video', { blob: null, uri: null, sound: null, lost: true }), { start: { words: 'Still here' } }); expect(said()).toContain('The original was lost when the page closed.'); await tap('Save'); expect(p.calls()[0][0].capture.mode).toBe('text'); });
 it('skills of one child: going well, needs practice, off, said aloud', async () => { await show(taken('text'), { start: { purpose: 'student' } }); await tap('Aarav'); expect(said()).toContain('What did Aarav show? (optional)'); await tap('Confidence: not noted. Tap to change'); await tap('Confidence: going well. Tap to change'); expect(last.skills).toEqual([{ skill: 'Confidence', value: 'work' }]); expect(off('Save')).toBe(false); });

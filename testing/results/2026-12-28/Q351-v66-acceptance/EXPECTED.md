@@ -184,6 +184,44 @@ Screen rows are for four subjects (drawing, phonetics, gymnastics, football), wi
 | R86 | V6-R-86 | Coach | See 42-13 | The class is known before anything is written | M |
 | R88 | V6-R-88 | Coach | Roadmap, classes over without an answer | Not covered | M |
 | R89 | V6-R-89 | Server | A service without ZDR_CONFIRMED, without key, job off; Groq for pictures; stand-in | Never asked | M |
+| 77-1 | V6-R-77, 6.7 point 3 | Coach | Record, sound: record, prepare, save; read every request | Nothing goes to storage, no voice note is made | M |
+| 77-2 | V6-R-77 | Coach | Record, video with "Fill in the notes" | The same | M |
+| 77-3 | V6-R-77 | Coach | Record, photo kept to oneself | The same | M |
+| 77-4 | V6-R-77 | Coach | Record, a chosen sound file, photo, video file, PDF | The same | M |
+| 77-5 | V6-R-77, V6-R-87 | Coach | A picture shared with a parent | Exactly one JPEG goes to storage, nothing else | M |
+| 77-6 | V6-R-77 | Coach | Class review by voice | Nothing goes to storage, no voice note is made | M |
+| 77-7 | V6-R-77 | Coach | Class review from a sound file | The same | M |
+| 77-8 | V6-R-77 | Coach | Feedback, To parents, Voice | The same, and no row of a voice note in the database | M |
+| 77-9 | V6-R-77, V6-R-55 | Coach | Classes by voice | The same | M |
+| 77-10 | V6-R-77, V6-R-56 | Coach | Classes by photo, camera | The same | M |
+| 77-11 | V6-R-77, V6-R-56 | Coach | Classes by photo, gallery | The same | M |
+| 77-12 | V6-R-77 | Coach | Students from a photo | The same | M |
+| 79-1 | V6-R-79 | Coach | Each of these places: what has left before the tap on the button, and does the screen say so | Nothing; the screen says who gets it | M |
+| V1 | V6-R-77; 6.7 | Coach | Feedback, To parents, Voice: talk, stop | The words are shown; no voice note and no draft on the server | M |
+| V2 | V6-R-77; 5 | Coach | Look at Notifications, go elsewhere, load the page again | Notifications counts the messages; the words are still there | M |
+| V3 | V6-R-24 | Coach, parent | Preview, tap Approve and send twice | Each child has its own line once; nothing waits on the phone any more | M |
+| V4 | V6-R-77; SO-01 | Coach | Look into the phone, sign out | Words only, no sound; after sign-out nothing | M |
+| V5 | 6.7 | Coach | The speech service is away, then back | The coach is told; one tap reads the same recording again | M |
+| V6 | 4.4; V6-R-24 | Coach, parent | Say a line about harm under Voice | It stays with the coach, never in a draft for a parent | M |
+| V7 | V6-R-77 | Coach | Type instead, send | Arrives once, without a voice note | M |
+| V8 | 4.4 | Coach | 18 sentences about harm through Voice and through the class review | Voice holds back whatever the class review holds back | M |
+| 07-10 | 4.1, 4.4 as changed 28 Dec 2026 (P314, P364); replaces 07-2 | Coach | "Arav" with Aarav on the list, "Mira" with only Meera | The line stands on the one child who fits, marked as a guess, with the word the coach said and "Not Aarav" | M |
+| 07-11 | 4.4 as changed 28 Dec 2026 | Coach | A line with a safety word and one child's name | It never goes to a child by itself: it is asked whose it is | M |
+| 12-6 | 4.4 as changed 28 Dec 2026 | Coach | Save while a guess was never on the screen, by a double tap | The first press goes to the guess, nothing is saved; the next Save saves once | M |
+| 36-1 | 8, 15036 | Coach | A parent asked to connect: open the notice, then say yes | The request itself is in front, with the parent's name; yes connects them | M |
+| 36-2 | 8, 15036 | Coach | Student, Families, Invite, for the same child and for another | The invitation of that child is in front | M |
+| 37-1 | 4.7, 15037 | Coach | No connection during a class, Home was open: Record at an activity, a student's note, Save; then the connection comes back | Class, activity and children are offered; "Not saved yet"; the note arrives once, at its class, activity and child | M |
+| 37-2 | 4.7, 15042 | Coach | No connection, Home was open: review the class in writing, Save; then the connection comes back | The review opens, sorts and waits; "not saved yet"; then one review with its lines | M |
+| 38-1 | 4.6, 15038 | Coach | Share a picture, open the recording | A way to take it back | M |
+| 39-1 | 6.4, 15039 | Coach | AI off, class review with ideas | The ideas are not called AI | M |
+| 40-1 | 4.2, 15040 | Coach | A photo with one child marked, purpose Class | The line is on the child's page, or the app says where it stands | M |
+| 50-1 | 15043, 15044, 15045 | Coach | Sign in, four tabs, menu; read the browser's console and every answer | No error, no failed request; every font asked for is a font | M |
+| 50-2 | 15046 | Coach | A class review while the AI services are away | They are asked at most twice, then left alone | M |
+| 51-1 | 4.7, 12.12 | Coach | Home open on two phones; the second reviews the class; the first, not reloaded, records and reviews it too | One review; the lines of the other phone stay; no words are lost | M |
+| 52-1 | the slow-phone walk of P314 | Coach | Processor six times slower: Feedback, Home, which were open before | Back within 1.5 seconds | M |
+| 52-2 | the slow-phone walk of P314 | Coach | The same: End class | The tap is answered within a second | M |
+| 53-1 | 4.7, 87f1f9d60 | Coach | A class is running: add a student to it, lose the connection at once, Record in writing | Record finds the class, its activities and its children | M |
+| 07-12 | 4.4 as changed 28 Dec 2026 | Coach | A long note without stops in which one child falls | The fall is asked, it stands on no other child; the other children keep their lines | M |
 
 ## Section 3, the screens
 

@@ -1,0 +1,201 @@
+PASS  A1  sorting off: check step with the three lines of the coach  ->  {"ms":603,"n":3}
+PASS  A1  sorting off: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A2  sorting limit: check step with the three lines of the coach  ->  {"ms":588,"n":3}
+PASS  A2  sorting limit: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A10  after A1_off: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A10  after A2_limit: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A4  sorting refused: check step with the three lines of the coach  ->  {"ms":591,"n":3}
+PASS  A4  sorting refused: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A4  sorting signin: check step with the three lines of the coach  ->  {"ms":610,"n":3}
+PASS  A4  sorting signin: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A10  after A4_refused: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A10  after A4_signin: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A4  sorting cut: check step with the three lines of the coach  ->  {"ms":573,"n":3}
+PASS  A4  sorting cut: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A4  sorting broken: check step with the three lines of the coach  ->  {"ms":600,"n":3}
+PASS  A4  sorting broken: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A10  after A4_cut: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A10  after A4_broken: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A5  sorting empty: check step with the three lines of the coach  ->  {"ms":570,"n":3}
+PASS  A5  sorting empty: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A5  sorting html: check step with the three lines of the coach  ->  {"ms":601,"n":3}
+PASS  A5  sorting html: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A10  after A5_empty: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A10  after A5_html: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A5  sorting null: check step with the three lines of the coach  ->  {"ms":576,"n":3}
+PASS  A5  sorting null: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A5  sorting array: check step with the three lines of the coach  ->  {"ms":623,"n":3}
+PASS  A5  sorting array: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A10  after A5_null: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A10  after A5_array: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A5  sorting linesNull: check step with the three lines of the coach  ->  {"ms":565,"n":3}
+PASS  A5  sorting linesNull: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A5  sorting linesText: check step with the three lines of the coach  ->  {"ms":578,"n":3}
+PASS  A5  sorting linesText: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A10  after A5_linesNull: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A10  after A5_linesText: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A5  sorting holes: check step with the three lines of the coach  ->  {"ms":586,"n":3}
+PASS  A5  sorting holes: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A5  sorting strange: check step with the three lines of the coach  ->  {"ms":567,"n":3}
+PASS  A5  sorting strange: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A10  after A5_strange: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A10  after A5_holes: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A5  sorting many: check step with the three lines of the coach  ->  {"ms":585,"n":3}
+PASS  A5  sorting many: nothing invented, no word of a fault, no error of the page  ->  {"e":[]}
+PASS  A10  after A5_many: Save, one review with three lines  ->  [["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]]
+PASS  A3  sorting never answers: the lines within 15 s (16 with the drawing)  ->  {"ms":15449}
+PASS  A6  words off: "We couldn’t prepare that just now", Try again, Write it instead, nothing lost  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n⚠️\nWe couldn’t prepare that just now\nNothing is lost. Try again in a moment, or write it yourself.\nTry again\nWrite it instead\nBack to my words","e":[]}
+PASS  A6  words off: the sound is still there after closing the message  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Dis
+PASS  A6  words limit: "AI is busy or your limit is reached", Try again, Write it instead, nothing lost  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n⚠️\nAI is busy or your limit is reached\nNothing is lost. Try again in a moment, or write it yourself.\nTry again\nWrite it instead\nBack to my words","e":[]}
+PASS  A6  words limit: the sound is still there after closing the message  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Dis
+PASS  A3  an answer after the limit changes nothing the coach touched  ->  Check your review
+×
+Capture
+Review
+Keep
+WHAT YOU WROTE
+See or edit
+Aarav was unsure at first but became more confident. The gallery walk worked really well. Rohan helped a friend finish.
+The class
+✓
+G
+PASS  A6  words broken: "We couldn’t prepare that just now", Try again, Write it instead, nothing lost  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n⚠️\nWe couldn’t prepare that just now\nNothing is lost. Try again in a moment, or write it yourself.\nTry again\nWrite it instead\nBack to my words","e":[]}
+PASS  A6  words broken: the sound is still there after closing the message  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Dis
+PASS  A6  words refused: "We couldn’t prepare that just now", Try again, Write it instead, nothing lost  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n⚠️\nWe couldn’t prepare that just now\nNothing is lost. Try again in a moment, or write it yourself.\nTry again\nWrite it instead\nBack to my words","e":[]}
+PASS  A6  words refused: the sound is still there after closing the message  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Dis
+PASS  A6  words html: "We couldn’t prepare that just now", Try again, Write it instead, nothing lost  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n⚠️\nWe couldn’t prepare that just now\nNothing is lost. Try again in a moment, or write it yourself.\nTry again\nWrite it instead\nBack to my words","e":[]}
+PASS  A6  words html: the sound is still there after closing the message  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Dis
+PASS  A6  words empty: "We couldn’t prepare that just now", Try again, Write it instead, nothing lost  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n⚠️\nWe couldn’t prepare that just now\nNothing is lost. Try again in a moment, or write it yourself.\nTry again\nWrite it instead\nBack to my words","e":[]}
+PASS  A6  words empty: the sound is still there after closing the message  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Dis
+PASS  A6  words null: "We couldn’t prepare that just now", Try again, Write it instead, nothing lost  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n⚠️\nWe couldn’t prepare that just now\nNothing is lost. Try again in a moment, or write it yourself.\nTry again\nWrite it instead\nBack to my words","e":[]}
+PASS  A6  words null: the sound is still there after closing the message  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Dis
+PASS  A6  words noText: "We couldn’t prepare that just now", Try again, Write it instead, nothing lost  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n⚠️\nWe couldn’t prepare that just now\nNothing is lost. Try again in a moment, or write it yourself.\nTry again\nWrite it instead\nBack to my words","e":[]}
+PASS  A6  words noText: the sound is still there after closing the message  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Dis
+PASS  A6  words noParts: "We couldn’t prepare that just now", Try again, Write it instead, nothing lost  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n⚠️\nWe couldn’t prepare that just now\nNothing is lost. Try again in a moment, or write it yourself.\nTry again\nWrite it instead\nBack to my words","e":[]}
+PASS  A6  words noParts: the sound is still there after closing the message  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Dis
+PASS  A6  words cut: "We couldn’t prepare that just now", Try again, Write it instead, nothing lost  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n⚠️\nWe couldn’t prepare that just now\nNothing is lost. Try again in a moment, or write it yourself.\nTry again\nWrite it instead\nBack to my words","e":[]}
+PASS  A6  words cut: the sound is still there after closing the message  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Dis
+PASS  A8  words none: "We couldn’t hear any words", Try again, Write it instead, nothing lost  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n🔎\nWe couldn’t hear any words\nListen back, record again, or write a few words instead.\nTry again\nWrite it instead\nBack to my words","e":[]}
+PASS  A8  words none: the sound is still there after closing the message  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Dis
+PASS  A8  words spaces: "We couldn’t hear any words", Try again, Write it instead, nothing lost  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n🔎\nWe couldn’t hear any words\nListen back, record again, or write a few words instead.\nTry again\nWrite it instead\nBack to my words","e":[]}
+PASS  A8  words spaces: the sound is still there after closing the message  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Dis
+PASS  A8  words code: "We couldn’t hear any words", Try again, Write it instead, nothing lost  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n🔎\nWe couldn’t hear any words\nListen back, record again, or write a few words instead.\nTry again\nWrite it instead\nBack to my words","e":[]}
+PASS  A8  words code: the sound is still there after closing the message  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Dis
+PASS  A11  Try again works at the first tap, each line once  ->  Check your review
+×
+Capture
+Review
+Keep
+WHAT YOU SAID
+See or edit
+Aarav was unsure at first but became more confident. The gallery walk worked really well. Rohan helped a friend finish.
+The class
+✓
+Ga
+PASS  A10  after a failure and a second try: saved once  ->  [{"id":"7912f57e-7f5c-466c-9fb1-13ea50a33ac7","revision":1,"aim":null,"lines":["Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]}]
+PASS  A6  Write it instead, with the sound still there: lines from the words, nothing asks for the speech service again  ->  {"t":"","asked":1}
+PASS  A10  written instead: saved
+PASS  A7  speech service silent: Close works at once and the sound is there  ->  Listen back
+×
+Capture
+Review
+Keep
+0:40 recorded
+▶
+0:00 / 0:40
+Add more
+Record again
+If you tap Prepare my review
+The recording is sent once to be turned into wo
+PASS  A7  speech service silent: ends by itself  ->  {"seconds":46}

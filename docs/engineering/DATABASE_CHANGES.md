@@ -752,7 +752,7 @@ Checkpoint before it: LANES.md in 9d3492917. Read back at once: the fingerprints
 ## 27 Dec 2026 (Coach Plus V6, avatars): `202612271000_v6_avatars`, LIVE on `parentplus-dev` as 20261227205557
 [202612271000_v6_avatars.sql](../../supabase/candidates/202612271000_v6_avatars.sql). Additive: twelve avatar ids a coach may save, one more picture kind, the register of 78 pictures. No function, right or policy. Read back: 18 avatars to choose, 18 avatar, 50 character and 50 scene pictures, the 78 rows the same as `media.json` (md5 01dfa85b), the check with `avatar`, rights unchanged (read only). Test: `tests/library-candidate.test.ts`, applied twice. Way back in the file.
 
-## 28 Dec 2026 (Coach Plus V6.6: class review, class memory, recordings, a picture for a parent): 1000 to 1050 LIVE on `parentplus-dev`, 1060, 1070 and 1900 NOT APPLIED
+## 28 Dec 2026 (Coach Plus V6.6: class review, class memory, recordings, a picture for a parent): 1000 to 1070 LIVE on `parentplus-dev`, 1900 NOT APPLIED
 **Applied by P314, 28 Dec 2026, last one 05:05 UTC,** from `v6.6/database` 6e97f31b6, without the comment at the head of each file (the files themselves still say CANDIDATE):
 
 | Version | Name | File, blob |
@@ -763,9 +763,12 @@ Checkpoint before it: LANES.md in 9d3492917. Read back at once: the fingerprints
 | 20261228050226 | v66_class_notes_reads | 202612281030, 9475b177d |
 | 20261228050345 | v66_ai_uses | 202612281040, 739beb896 |
 | 20261228050526 | v66_moment_pictures | 202612281050, dfd257517 |
+| 20261228143047 | v66_moment_pictures_schedule | 202612281060, 76dc421f9 |
+| 20261228145915 | v66_child_left_early | 202612281070, 26a931561 |
 
 - **Read back (P314, from LANES.md on `v6.6/records` 5a3cd6337):** 52 of 52 functions have the text of the repository (one fingerprint, 043af86c5689); 11 new tables with row security; nothing for `anon`, no direct writing for signed-in people; 5 triggers; no picture row of before is marked; 55 of 55 messages that parents could read are still readable. Proof before it, on a local PostgreSQL 17.11: `testing/v6/p314/v66-database-live-proof.md` on the same branch.
-- **NOT applied:** `202612281060` (only after the Edge Function `picture-cleanup` is deployed), `202612281070` (a repair, section 13; needs only 1000 to 1050) and `202612281900` (only when V6.6 is in `main`, section 12). The switches of the three AI functions are off.
+- **The last two, 28 Dec 2026 (applied and read back by P314):** the Edge Function `picture-cleanup` is deployed (version 1, `verify_jwt` false; it answers 401 without the secret), then 1060; its first run at 14:40 UTC deleted 1 file, failed 0, the list is empty, the other 27 files untouched. 1070 read back by md5: `v66_put_lines` 8d271394041f6ba7362d20db1bc5dd5f, `save_capture` f1722bb69a0498e157ff6fab8a509607, `v66_children` unchanged.
+- **NOT applied:** only `202612281900` (not before V6.6 is in `main`, section 12). The switches of the three AI functions are off.
 - **Known and accepted, LOW:** `delete_class_review` and `delete_capture` (1020) let staff of any academy find out whether a number exists: an unknown one is answered and leaves a mark, one of somebody else is refused. The numbers are random, nothing else is told. The mark is needed: it stops a save that arrives after the delete.
 
 By P342 (lane B). Requirement: [10-V6.6-CHANGES.md](../product/coach-v6/10-V6.6-CHANGES.md) sections 4, 6, 7, 8, 9. The shapes of every request, answer and row, with the limits: [src/contracts/classReview.ts](../../src/contracts/classReview.ts). P314 alone applies, on `parentplus-dev` only, after the independent review and a checkpoint. `main` is live on the same database.
@@ -779,7 +782,7 @@ By P342 (lane B). Requirement: [10-V6.6-CHANGES.md](../product/coach-v6/10-V6.6-
 | `202612281030_v66_class_notes_reads` | `class_memory`, `student_memory`, `my_teaching`, `my_captures` | Nothing |
 | `202612281040_v66_ai_uses` | `ai_uses`, `reserve_ai_use`, `ai_child_names` | Nothing |
 | `202612281050_v66_moment_pictures` | `prepare_`, `share_`, `withdraw_moment_picture`; taking back by itself; the list of files to delete | `class_media` (two columns, two looser checks), four functions, two new triggers: section 7 |
-| `202612281060_v66_moment_pictures_schedule` | The job that calls the Edge Function `picture-cleanup` | Nothing. **Only after that function is deployed** |
+| `202612281060_v66_moment_pictures_schedule` | The job that calls the Edge Function `picture-cleanup` | Nothing. Applied after that function was deployed |
 | `202612281900_v66_close_old_ways` | Section 6.7 of the master | **NOT APPLIED until V6.6 is in `main`**; own checkpoint |
 
 **Apply each file as one transaction.** 1000, 1010, 1040 and 1050 wait at most half a second for a table of `main` and then give way (55P03, nothing done): run that file again. 1050 takes its three tables first, in the order in which `parent_media_permission` and `record_coach_media_consent` take them, so a parent's answer never ends in a deadlock.
@@ -922,15 +925,15 @@ Files, in the order to apply:
 | 9475b177d | `202612281030_v66_class_notes_reads.sql` |
 | 739beb896 | `202612281040_v66_ai_uses.sql` |
 | dfd257517 | `202612281050_v66_moment_pictures.sql` |
-| 76dc421f9 | `202612281060_v66_moment_pictures_schedule.sql` (after picture-cleanup is deployed) |
+| 76dc421f9 | `202612281060_v66_moment_pictures_schedule.sql` (applied after picture-cleanup was deployed) |
 | 26a931561 | `202612281070_v66_child_left_early.sql` (after 1050; does not need 1060; section 13) |
 | 0a972af72 | `202612281900_v66_close_old_ways.sql` (NOT before V6.6 is in main) |
 
 ### 12. Section 6.7, the old ways: `202612281900_v66_close_old_ways`, NOT APPLIED
 Nobody can make a voice note or upload to `voice-notes`; `prepare_class_media` refuses a video; the bucket takes pictures only. Nothing is deleted, the sweep runs on. Way back: `202612281900_v66_close_old_ways.down.txt`. Tests: `tests/v66-close-old-ways-candidate.test.ts`.
-**Before it is applied, besides V6.6 in `main`:** "To parents" uses `create_voice_note` for Voice **and for "Type instead"** (`src/voice/service.ts`). Both must be moved first, or typed messages stop too.
+**Before it is applied, besides V6.6 in `main`:** "To parents" uses `create_voice_note` for Voice **and for "Type instead"** (`src/voice/service.ts`). Both must be moved first, or typed messages stop too. **Done in the code, 28 Dec 2026 (P359, QA-DEF-15048):** no V6 screen calls it any more, for Voice or for typed words. Two screens from before V6 still do (`ObservationsScreen`, `SpeakLauncher`); a coach sees them only with `EXPO_PUBLIC_COACH_V6` off, and then Voice and "Type instead" there stop once this is applied: use the way back first.
 
-### 13. A last day that was put back: `202612281070_v66_child_left_early`, CANDIDATE, NOT APPLIED
+### 13. A last day that was put back: `202612281070_v66_child_left_early`, APPLIED to parentplus-dev 28 Dec 2026
 QA-DEF-15108 (S3, P360, 28 Dec 2026). A coach saves a class review or a moment; meanwhile the owner set the last day of a child in it to before that class (`end_enrolment` allows it when no attendance is recorded after that day). `v66_children` then no longer holds the child, and the **whole** request was refused with `child`, on every retry.
 
 **Rule (not separately approved):** in **words** about a class a child may be named who had **joined that class by its date**; the last day and the days away are not asked. The caller must be allowed to write for the class, as before.
@@ -948,3 +951,6 @@ QA-DEF-15108 (S3, P360, 28 Dec 2026). A coach saves a class review or a moment; 
 - **What it replaces:** the texts of `coach_private.v66_put_lines` and `public.save_capture` (same signatures and rights, checked by md5 first, `v66_children` too); new `coach_private.v66_joined`, which nobody can call from outside. Whoever runs 1020 again must run 1070 after it. Way back: `202612281070_v66_child_left_early.down.txt` gives back the two texts of 1020.
 - **Not repaired here:** a class date that the owner moves into **another group** before the coach saves. Its children never belonged to that group, so the review is still refused.
 - **Tested:** `tests/v66-child-left-early-candidate.test.ts`, 31 tests, seen failing first (the refused request goes through unchanged after the file; two phones; retry; child back in class, archived; who stays refused; pictures; readers; twice, guard, way back). Three older expectations in `tests/v66-class-review-candidate.test.ts` follow the new rule; all V6.6 database tests: 207 of 207. PostgreSQL 17.11: `testing/v6/p342/race-1070.mts` passes and fails with the way back in; `race.mts` 16 of 16. P360's own probe of changing classes: every line passes, the three that failed before too (a class moved past a last day; two classes joined into one). The 253 older test files with a database, with this file among those of V6.6: 3,260 passed, 2 expected to fail, none failed (most build only a part of the schema and do not get these functions, section 11). NOT RUN: anything hosted.
+
+## 28 Dec 2026 (Coach Plus V6.6, the four Welcome pictures taken again): NOT APPLIED
+`202612282000_library_welcome_photos_3` (P354; QA-DEF-15051): data only, four addresses in `library_picture` (Today, Attendance, Feedback, Fees). Nothing in the app reads them, so it can be applied at any time after `202612253200`. Re-runnable; rollback in the file. Test: `tests/library-candidate.test.ts`.

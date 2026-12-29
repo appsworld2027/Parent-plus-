@@ -23,10 +23,11 @@ import { TooLong } from '../names/TooLong';
 import { noAnswer } from '../../shared/noAnswer';
 import { NOTE_BOX, tooManyLetters } from '../../shared/noteLimit';
 import { WhoIsIt } from './WhoIsIt';
-import { forget, keep, written } from './forms';
+import { isHere, onlyHarm } from './onPhone';
+import { feedbackForms, forget, keep, written } from './forms';
 import { compose, inClassToday, tellApart } from './model';
 import { numberFor, saveForOwner, sendApproved } from './send';
-import { dayIn } from './service';
+import { dayIn, foresee } from './service';
 import { choosePane } from './feedbackPane';
 import { SavedNotes } from './SavedNotes';
 import { askOwner, giveBackSeen } from './ownerReview';
@@ -37,6 +38,7 @@ type Kid = { id: string; name: string; left?: boolean };
 const Perhaps = createContext<(on: boolean) => void>(() => undefined);
 export function ReviewScreen({ params }: { params: Params }) {
   const { t } = useLook(), here = usePeople(params.from === 'form'), spelt = useSpellings(here.academy), [perhaps, setPerhaps] = useState(false); // settled before a button is drawn
+  const owns = appRole(here.role) === 'Owner'; useEffect(() => { if (owns && here.academy) foresee(here.academy); }, [owns, here.academy]);
   return <Perhaps.Provider value={setPerhaps}><Page title={t('review.review-and-approve')} sub={t(perhaps ? 'review.read-below' : 'review.nothing-is-sent-yet')}>
     {here.failed ? <ErrorCard onRetry={here.reload} /> : !here.people || !spelt.settled ? <Loading /> : params.from === 'form' ? <FromForm params={params} here={here} spelt={spelt} /> : params.saved || params.returned ? <Saved here={here} spelt={spelt} id={params.saved ?? params.returned} /> : <Waiting params={params} here={here} spelt={spelt} />}
   </Page></Perhaps.Provider>;
@@ -60,9 +62,9 @@ function ForOwner({ waits }: { waits: boolean }) { const { t } = useLook(), { ta
 function Nothing() { const { t } = useLook(), { tab } = useShell(); return <EmptyCard icon="💬" title={t('review.nothing-waiting')} message={t('review.nothing-waiting-message')} action={t('feedback.write-feedback')} onPress={() => { choosePane('msg'); tab('feedback'); }} />; }
 
 /** Messages an invited coach saved: for the owner to send, or for that coach to hear about. */
-function Saved({ here, spelt, id }: { here: Here; spelt: Spelt; id?: string }) {
+function Saved({ here, spelt, id, none = <Nothing /> }: { here: Here; spelt: Spelt; id?: string; none?: React.ReactElement }) {
   const academy = here.academy ?? '';
-  return <SavedNotes spelt={spelt} academy={academy} userId={here.userId} owner={appRole(here.role) === 'Owner'} everyone={everyoneOf(here)} pausedIn={batch => inClassToday(here.people!.roster, batch, dayIn(here.timezone), true).filter(k => k.paused).map(k => k.id)} id={id} none={<Nothing />} audience={(child, sure) => <Audience child={child} here={here} sure={sure} />} />;
+  return <SavedNotes spelt={spelt} academy={academy} userId={here.userId} owner={appRole(here.role) === 'Owner'} everyone={everyoneOf(here)} pausedIn={batch => inClassToday(here.people!.roster, batch, dayIn(here.timezone), true).filter(k => k.paused).map(k => k.id)} id={id} none={none} audience={(child, sure) => <Audience child={child} here={here} sure={sure} />} />;
 }
 function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: Spelt }) {
   const { t } = useLook(), shell = useShell(), answers = useNameAnswers(), refusal = useRefusal(), [first, setFirst] = useState<FirstMessage['how'] | null>(null), { busy, problem, run } = useSending(e => { if (e instanceof FirstMessage) setFirst(e.how); if (e instanceof NameUnanswered && message) answers.add(message.text, e.words, child?.id); }), late = useLate(busy), { userId, timezone } = here, academy = here.academy ?? '', roster = here.people!.roster, today = dayIn(timezone);
@@ -108,27 +110,36 @@ function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: 
 }
 
 function Waiting({ params, here, spelt }: { params: Params; here: Here; spelt: Spelt }) {
-  const { t } = useLook(), shell = useShell(), academy = here.academy ?? '', [drafts, setDrafts] = useState<PendingDraft[] | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
+  const { t } = useLook(), shell = useShell(), academy = here.academy ?? '', /** Heard on this phone: nothing of it is on the server. */ [spoken] = useState(() => { const d = academy && params.batch ? written(here.userId, academy, params.batch).voice?.draft : undefined; return isHere(d) && d.draftId === params.draft ? d : null; }), [drafts, setDrafts] = useState<PendingDraft[] | null>(spoken && [spoken]), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
   /** What went, over all drafts of this visit: the last screen speaks of every family, not only of the last draft's (QA-DEF-14605). */
   const went = useRef<{ message: string; kids: string[] } | null>(null), sends = appRole(here.role) === 'Owner', [kept, setKept] = useState<boolean | null>(null), told = useRef(true);
   useEffect(() => {
-    let live = true; setFailed(false); if (!academy) { setDrafts([]); return; }
-    defaultReviewClient().pending().then(all => { if (live) setDrafts(all.filter(d => d.academyId === academy && d.items.length).sort((a, b) => Number(b.draftId === params.draft) - Number(a.draftId === params.draft))); }).catch(() => { if (live) setFailed(true); });
+    if (spoken) return; let live = true; setFailed(false); if (!academy) { setDrafts([]); return; }
+    Promise.all([defaultReviewClient().pending(), feedbackForms.waiting(here.userId, academy)]).then(both => both.flat()).then(all => { if (live) setDrafts(all.filter(d => d.academyId === academy && d.items.length).sort((a, b) => Number(b.draftId === params.draft) - Number(a.draftId === params.draft))); }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, [academy, params.draft, again]);
+  }, [academy, params.draft, again, spoken]); // eslint-disable-line react-hooks/exhaustive-deps -- the coach is the same as long as the screen stands
   if (failed) return <ErrorCard onRetry={() => setAgain(n => n + 1)} />;
   if (kept !== null) return <ForOwner waits={kept} />;
   if (!drafts) return <Loading />;
-  if (!drafts[0]) return <Saved here={here} spelt={spelt} />;
+  // Lines about harm wait last: neither another note nor the owner's saved messages stand behind them.
+  const harm = drafts.filter(d => isHere(d) && onlyHarm(d)), notes = drafts.filter(d => !harm.includes(d)), asked = harm.filter(d => d.draftId === params.draft);
+  const remove = (d: PendingDraft) => { feedbackForms.gone(here.userId, academy, d.draftId); seen.outdate('today '); if (asked.length) shell.tab('today'); else setDrafts(drafts.filter(x => x !== d)); };
+  const mine = (all: PendingDraft[]) => all.map(d => <React.Fragment key={d.draftId}>{d.items.map(i => <OnlyForYou key={i.id} text={i.text} sends={sends} here />)}<Btn title={t('rev.remove')} onPress={() => remove(d)} style={{ marginTop: 10 }} /></React.Fragment>);
+  if (asked.length) return <>{mine(asked)}</>;
+  if (!notes[0]) return <><Saved here={here} spelt={spelt} none={harm.length ? <></> : undefined} />{mine(harm)}</>;
   const done = (d: PendingDraft, result: Done | null) => {
-    forget(here.userId, academy, d.batchId); const left = drafts.length - 1;
+    if (isHere(d)) { feedbackForms.sent(here.userId, academy, d.draftId); /* what is about harm in it waits on */ seen.outdate('today '); /* Home counts it no longer */ } else forget(here.userId, academy, d.batchId); const left = notes.length - 1;
     if (result) went.current = { message: result.message, kids: [...new Set([...(went.current?.kids ?? []), ...result.kids])] };
     if (result && !result.waits) told.current = false;
     // Voice opened its own draft; "one by one" goes on to the next.
     if (params.draft || !left) { if (went.current && !sends) setKept(told.current); else if (went.current) shell.replace('sent', { message: went.current.message, kids: went.current.kids.join() }); else shell.tab('today'); return; }
-    setDrafts(drafts.slice(1)); if (result) shell.toast(left === 1 ? t(sends ? 'review.one-more' : 'review.saved-one-more') : t(sends ? 'review.count-more' : 'review.saved-count-more', { count: left }));
+    setDrafts(drafts.filter(x => x !== d)); if (result) shell.toast(left === 1 ? t(sends ? 'review.one-more' : 'review.saved-one-more') : t(sends ? 'review.count-more' : 'review.saved-count-more', { count: left }));
   };
-  return <OneDraft key={drafts[0].draftId} draft={drafts[0]} here={here} spelt={spelt} onDone={r => done(drafts[0], r)} />;
+  return <OneDraft key={notes[0].draftId} draft={notes[0]} here={here} spelt={spelt} onDone={r => done(notes[0], r)} />;
+}
+/** `here`: it is on this phone and nowhere else. */
+function OnlyForYou({ text, sends, here }: { text: string; sends: boolean; here: boolean }) {
+  const { t } = useLook(); return <View><Card><Label>{t('review.only-for-you')}</Label><T style={{ marginTop: 6 }}>{text}</T></Card><Banner>{sends ? t('review.never-sent') : `${t('review.never-sent')} ${t('review.tell-the-owner')}`}</Banner>{here && <Quiet style={{ marginTop: 6 }}>{t('review.harm-stays')}</Quiet>}</View>;
 }
 
 /** `waits`: an invited coach's words are shown to the owner by this server. */
@@ -146,19 +157,19 @@ function OneDraft({ draft, here, spelt, onDone }: { draft: PendingDraft; here: H
   const send = () => run(async still => {
     if (going.some(r => namesOf(r).next)) throw new Error(t('names.answer-first'));
     if (unsettled) throw new Error(t('review.choose-who-first'));
-    const items: ReviewItem[] = rows.map(r => { const was = draft.items.find(i => i.id === r.id)!; return { id: r.id, studentId: r.child ?? null, text: r.text, scope: was.scope, flag: was.flag, decision: r.skip ? 'skip' : 'approve', assign: !r.skip && was.scope !== 'batch' && was.studentId !== r.child }; });
+    const items: ReviewItem[] = rows.map(r => { const was = draft.items.find(i => i.id === r.id)!; return { id: r.id, studentId: r.child ?? null, text: r.text, scope: was.scope, flag: was.flag, decision: r.skip ? 'skip' : 'approve', assign: !isHere(draft) && !r.skip && was.scope !== 'batch' && was.studentId !== r.child }; });
     let waits = true; approved.set(draft.draftId, Object.fromEntries(going.map(r => [r.id, r.text])));
-    await approveVoiceDraft({ academy, batch: draft.batchId, draftId: draft.draftId, items, batchStudents: kids, everyone: everyoneOf(here), ordinary: Object.fromEntries(going.map(r => [r.id, namesOf(r).ordinary])), t, still,
+    await approveVoiceDraft({ academy, batch: draft.batchId, draftId: isHere(draft) ? null : draft.draftId, items, batchStudents: kids, everyone: everyoneOf(here), ordinary: Object.fromEntries(going.map(r => [r.id, namesOf(r).ordinary])), t, still,
       ...(!sends && { saveOnly: true, saved: async (id: string) => { if (!await askOwner(id, undefined, academy)) waits = false; } }) }); // only the owner sends to families (V6-R-24)
     approved.delete(draft.draftId); messageWent(); onDone({ waits, message: going[0].id, kids: going.some(r => r.child === null) ? kids.filter(k => !k.paused || going.some(r => r.child === k.id)).map(k => k.id) : going.map(r => r.child!) });
   });
   const unchecked = (under: boolean) => <NotChecked spelt={spelt} under={under} items={going} everyone={everyoneOf(here)} />;
   const placeOf = (r: Row, names: ReturnType<typeof namesOf>) => late(`${r.id} ${r.child ?? ''} ${r.text}`, !names.ready, !uncheckedIn(spelt, [{ text: r.text }], everyoneOf(here)).length);
   const stops = (r: Row, names: ReturnType<typeof namesOf>) => <React.Fragment key={r.id}>{!editing && <NameQuestion text={r.text.trim()} to={r.child} names={names} answers={answers} />}{names.stopped && <Banner>{refusal(t(r.child ? 'review.names-another-child' : 'review.group-names-a-child'), names.named)}</Banner>}</React.Fragment>;
-  const close = () => run(async () => { await discardVoiceNote(draft.noteId, undefined, t); onDone(null); });
+  const close = () => run(async () => { if (!isHere(draft)) await discardVoiceNote(draft.noteId, undefined, t); onDone(null); });
   return <>
     {rows.map(r => { const item = draft.items.find(i => i.id === r.id)!, child = kids.find(k => k.id === r.child) ?? null, names = namesOf(r), place = placeOf(r, names);
-      if (isSafetyFlag(item.flag)) return <View key={r.id}><Card><Label>{t('review.only-for-you')}</Label><T style={{ marginTop: 6 }}>{item.text}</T></Card><Banner>{sends ? t('review.never-sent') : `${t('review.never-sent')} ${t('review.tell-the-owner')}`}</Banner></View>;
+      if (isSafetyFlag(item.flag)) return <OnlyForYou key={r.id} text={item.text} sends={sends} here={isHere(draft)} />;
       if (r.skip) return <Card key={r.id} onPress={() => change(r.id, { skip: false })}><Quiet>{t(gone.includes(r.id) ? 'review.left-out-gone' : 'review.left-out')}</Quiet></Card>;
       return <View key={r.id}><Card><Label>{t('common.draft')}</Label>
         {editing ? <View style={{ marginTop: 6 }}><FieldBox showLabel={false} label={child ? t('review.message-for', { student: tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)(child.id) }) : t('common.whole-group')} value={r.text} onChangeText={text => change(r.id, { text })} multiline numberOfLines={5} maxLength={NOTE_BOX} editable={!busy} /><LaterLink top={6} title={t('review.leave-out')} onPress={() => change(r.id, { skip: true })} /></View>

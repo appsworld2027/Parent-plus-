@@ -10,6 +10,7 @@
  "check.me": "My teaching",
  "check.student": "A student",
  "check.keep": "Others",
+ "check.class-unread": "Your class can’t be read without a connection. You can keep this without it.",
  "check.others-line": "Goes to Recordings, not linked to a class or child.",
  "check.make-review": "Make it a class review",
  "check.make-review-sub": "AI sorts your words into class, students and you.",

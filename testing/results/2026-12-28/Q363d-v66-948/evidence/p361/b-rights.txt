@@ -1,0 +1,362 @@
+P361 b-rights.txt, V6.6 files on a disposable database, fictional data
+ok  B00 the coach saves a review and three recordings -> [{"id":"00000000-0000-4000-8000-000000000700","joined":0,"revision":1,"saved_at":"2026-12-28T18:41:19.964+00:00"},{"id":"00000000-0000-4000-8000-000000000710","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000720","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000730","state":"alone","review":null,"revision":null},true]
+ok  B03 owner reads class_reviews -> 1
+ok  B03 owner reads class_notes -> 3
+ok  B03 owner reads class_note_skills -> 1
+ok  B03 owner reads class_activity_ticks -> 1
+ok  B01 owner reads coach_reflections -> 0
+ok  B01 owner reads captures -> 0
+ok  B01 owner reads capture_students -> 0
+ok  B03 owner reads moment_shares -> 0
+ok  B02 owner calls my_teaching {} -> []
+ok  B02 owner calls my_captures {} -> [{"id": "00000000-0000-4000-8000-000000000740", "mode": "tex
+ok  B02 owner calls class_memory {"p_batch":"00000000-0000-4000-8000-000000000021"} -> [{"done": [], "mine": true, "notes": [{"id": "00000000-0000-4000-8000-000000000741", "body": "OWNERLINE", "quote": null, "edited": false, "safety": null, "skills": [], "source": "said", "worked": null, "capture": "00000000-0000-4000-8000-000000000740", "section": "class", "student": null, "at_seconds": null, "created_at": "2026-12-28T18:41:19.964+00:00", "activity_key": null, "student_name": null, "activity_name": nu...
+ok  B02 owner calls class_memory {"p_batch":null} -> [{"done": [], "mine": true, "notes": [{"id": "00000000-0000-4000-8000-000000000741", "body": "OWNERLINE", "quote": null, "edited": false, "safety": null, "skills": [], "source": "said", "worked": null, "capture": "00000000-0000-4000-8000-000000000740", "section": "class", "student": null, "at_seconds": null, "created_at": "2026-12-28T18:41:19.964+00:00", "activity_key": null, "student_name": null, "activity_name": nu...
+ok  B02 owner calls student_memory {"p_student":"00000000-0000-4000-8000-000000000031"} -> [{"body": "WAITING2", "mine": false, "quote": null, "edited": false, "safety": null, "skills": [], "source": "said", "note_id": "00000000-0000-4000-8000-000000000711", "batch_id": "00000000-0000-4000-8000-000000000021", "coach_id": "00000000-0000-4000-8000-000000000003", "reviewed": false, "starts_at": "2026-12-26T06:00:00+00:00", "at_seconds": null, "capture_id": "00000000-0000-4000-8000-000000000710", "class_name":...
+ok  B03 the owner does read the lines about the child
+ok  B03 admin reads class_reviews -> 0
+ok  B03 admin reads class_notes -> 0
+ok  B03 admin reads class_note_skills -> 0
+ok  B03 admin reads class_activity_ticks -> 0
+ok  B01 admin reads coach_reflections -> 0
+ok  B01 admin reads captures -> 0
+ok  B01 admin reads capture_students -> 0
+ok  B03 admin reads moment_shares -> 0
+ok  B02 admin calls my_teaching {} -> []
+ok  B02 admin calls my_captures {} -> [{"id": "00000000-0000-4000-8000-000000000750", "mode": "tex
+ok  B02 admin calls class_memory {"p_batch":"00000000-0000-4000-8000-000000000021"} -> [{"done": [], "mine": true, "notes": [{"id": "00000000-0000-
+ok  B02 admin calls class_memory {"p_batch":null} -> [{"done": [], "mine": true, "notes": [{"id": "00000000-0000-
+ok  B02 admin calls student_memory {"p_student":"00000000-0000-4000-8000-000000000031"} -> []
+ok  B03 other coach reads class_reviews -> 0
+ok  B03 other coach reads class_notes -> 0
+ok  B03 other coach reads class_note_skills -> 0
+ok  B03 other coach reads class_activity_ticks -> 0
+ok  B01 other coach reads coach_reflections -> 0
+ok  B01 other coach reads captures -> 0
+ok  B01 other coach reads capture_students -> 0
+ok  B03 other coach reads moment_shares -> 0
+ok  B02 other coach calls my_teaching {} -> []
+ok  B02 other coach calls my_captures {} -> []
+ok  B02 other coach calls class_memory {"p_batch":"00000000-0000-4000-8000-000000000021"} -> []
+ok  B02 other coach calls class_memory {"p_batch":null} -> []
+ok  B02 other coach calls student_memory {"p_student":"00000000-0000-4000-8000-000000000031"} -> []
+ok  B03 removed coach reads class_reviews -> 0
+ok  B03 removed coach reads class_notes -> 0
+ok  B03 removed coach reads class_note_skills -> 0
+ok  B03 removed coach reads class_activity_ticks -> 0
+ok  B01 removed coach reads coach_reflections -> 0
+ok  B01 removed coach reads captures -> 0
+ok  B01 removed coach reads capture_students -> 0
+ok  B03 removed coach reads moment_shares -> 0
+ok  B02 removed coach calls my_teaching {} -> 42501:access
+ok  B02 removed coach calls my_captures {} -> 42501:access
+ok  B02 removed coach calls class_memory {"p_batch":"00000000-0000-4000-8000-000000000021"} -> 42501:access
+ok  B02 removed coach calls class_memory {"p_batch":null} -> 42501:access
+ok  B02 removed coach calls student_memory {"p_student":"00000000-0000-4000-8000-000000000031"} -> 42501:access
+ok  B03 rival owner reads class_reviews -> 0
+ok  B03 rival owner reads class_notes -> 0
+ok  B03 rival owner reads class_note_skills -> 0
+ok  B03 rival owner reads class_activity_ticks -> 0
+ok  B01 rival owner reads coach_reflections -> 0
+ok  B01 rival owner reads captures -> 0
+ok  B01 rival owner reads capture_students -> 0
+ok  B03 rival owner reads moment_shares -> 0
+ok  B02 rival owner calls my_teaching {} -> 42501:access
+ok  B02 rival owner calls my_captures {} -> 42501:access
+ok  B02 rival owner calls class_memory {"p_batch":"00000000-0000-4000-8000-000000000021"} -> 42501:access
+ok  B02 rival owner calls class_memory {"p_batch":null} -> 42501:access
+ok  B02 rival owner calls student_memory {"p_student":"00000000-0000-4000-8000-000000000031"} -> 42501:access
+ok  B03 parent of Mira reads class_reviews -> 0
+ok  B03 parent of Mira reads class_notes -> 0
+ok  B03 parent of Mira reads class_note_skills -> 0
+ok  B03 parent of Mira reads class_activity_ticks -> 0
+ok  B01 parent of Mira reads coach_reflections -> 0
+ok  B01 parent of Mira reads captures -> 0
+ok  B01 parent of Mira reads capture_students -> 0
+ok  B03 parent of Mira reads moment_shares -> 0
+ok  B02 parent of Mira calls my_teaching {} -> 42501:access
+ok  B02 parent of Mira calls my_captures {} -> 42501:access
+ok  B02 parent of Mira calls class_memory {"p_batch":"00000000-0000-4000-8000-000000000021"} -> 42501:access
+ok  B02 parent of Mira calls class_memory {"p_batch":null} -> 42501:access
+ok  B02 parent of Mira calls student_memory {"p_student":"00000000-0000-4000-8000-000000000031"} -> 42501:access
+ok  B03 parent of Kabir reads class_reviews -> 0
+ok  B03 parent of Kabir reads class_notes -> 0
+ok  B03 parent of Kabir reads class_note_skills -> 0
+ok  B03 parent of Kabir reads class_activity_ticks -> 0
+ok  B01 parent of Kabir reads coach_reflections -> 0
+ok  B01 parent of Kabir reads captures -> 0
+ok  B01 parent of Kabir reads capture_students -> 0
+ok  B03 parent of Kabir reads moment_shares -> 0
+ok  B02 parent of Kabir calls my_teaching {} -> 42501:access
+ok  B02 parent of Kabir calls my_captures {} -> 42501:access
+ok  B02 parent of Kabir calls class_memory {"p_batch":"00000000-0000-4000-8000-000000000021"} -> 42501:access
+ok  B02 parent of Kabir calls class_memory {"p_batch":null} -> 42501:access
+ok  B02 parent of Kabir calls student_memory {"p_student":"00000000-0000-4000-8000-000000000031"} -> 42501:access
+ok  B03 nobody reads class_reviews -> 42501:
+ok  B03 nobody reads class_notes -> 42501:
+ok  B03 nobody reads class_note_skills -> 42501:
+ok  B03 nobody reads class_activity_ticks -> 42501:
+ok  B01 nobody reads coach_reflections -> 42501:
+ok  B01 nobody reads captures -> 42501:
+ok  B01 nobody reads capture_students -> 42501:
+ok  B03 nobody reads moment_shares -> 42501:
+ok  B02 nobody calls my_teaching {} -> 42501:
+ok  B02 nobody calls my_captures {} -> 42501:
+ok  B02 nobody calls class_memory {"p_batch":"00000000-0000-4000-8000-000000000021"} -> 42501:
+ok  B02 nobody calls class_memory {"p_batch":null} -> 42501:
+ok  B02 nobody calls student_memory {"p_student":"00000000-0000-4000-8000-000000000031"} -> 42501:
+ok  B02 the coach reads all three own lines
+ok  B00 the coach saves a review and three recordings -> [{"id":"00000000-0000-4000-8000-000000000700","joined":0,"revision":1,"saved_at":"2026-12-28T18:41:20.177+00:00"},{"id":"00000000-0000-4000-8000-000000000710","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000720","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000730","state":"alone","review":null,"revision":null},true]
+ok  B04 288 direct writes tried
+ok  B05 ai_child_names(uuid) -> {"n":"ai_child_names(uuid)","anon":false,"auth":false,"sr":true,"def":true,"path":"search_path=\"\""}
+ok  B05 change_capture(uuid,text,text,boolean,integer) -> {"n":"change_capture(uuid,text,text,boolean,integer)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 class_media_agreements(uuid,uuid) -> {"n":"class_media_agreements(uuid,uuid)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 class_memory(uuid,uuid,timestamp with time zone,integer) -> {"n":"class_memory(uuid,uuid,timestamp with time zone,integer)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_activity(text) -> {"n":"coach_private.v66_activity(text)","anon":false,"auth":false,"sr":false,"def":false,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_agreed(uuid,uuid,boolean,boolean,boolean) -> {"n":"coach_private.v66_agreed(uuid,uuid,boolean,boolean,boolean)","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_agreement_changed() -> {"n":"coach_private.v66_agreement_changed()","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_child_deleted() -> {"n":"coach_private.v66_child_deleted()","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_children(class_sessions) -> {"n":"coach_private.v66_children(class_sessions)","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_class(uuid) -> {"n":"coach_private.v66_class(uuid)","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_close_shares(uuid[]) -> {"n":"coach_private.v66_close_shares(uuid[])","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_drop_picture(uuid) -> {"n":"coach_private.v66_drop_picture(uuid)","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_flag(jsonb,text) -> {"n":"coach_private.v66_flag(jsonb,text)","anon":false,"auth":false,"sr":false,"def":false,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_handoffs_ended() -> {"n":"coach_private.v66_handoffs_ended()","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_id(jsonb,text,boolean) -> {"n":"coach_private.v66_id(jsonb,text,boolean)","anon":false,"auth":false,"sr":false,"def":false,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_int(jsonb,text,integer,integer) -> {"n":"coach_private.v66_int(jsonb,text,integer,integer)","anon":false,"auth":false,"sr":false,"def":false,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_joined(class_sessions) -> {"n":"coach_private.v66_joined(class_sessions)","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_list(jsonb,text,integer) -> {"n":"coach_private.v66_list(jsonb,text,integer)","anon":false,"auth":false,"sr":false,"def":false,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_lock(text) -> {"n":"coach_private.v66_lock(text)","anon":false,"auth":false,"sr":false,"def":false,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_my_academy_ids() -> {"n":"coach_private.v66_my_academy_ids()","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_only(jsonb,text[]) -> {"n":"coach_private.v66_only(jsonb,text[])","anon":false,"auth":false,"sr":false,"def":false,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_own_moment(uuid) -> {"n":"coach_private.v66_own_moment(uuid)","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_page(uuid,integer) -> {"n":"coach_private.v66_page(uuid,integer)","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_picture_row_deleted() -> {"n":"coach_private.v66_picture_row_deleted()","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_put_lines(uuid,class_sessions,uuid,uuid,uuid,jsonb,jsonb,jsonb) -> {"n":"coach_private.v66_put_lines(uuid,class_sessions,uuid,uuid,uuid,jsonb,jsonb,jsonb)","anon":false,"auth":false,"sr":false,"def":false,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_receivers(captures,class_sessions,uuid) -> {"n":"coach_private.v66_receivers(captures,class_sessions,uuid)","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_refuse(text,text) -> {"n":"coach_private.v66_refuse(text,text)","anon":false,"auth":false,"sr":false,"def":false,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_seconds(jsonb,text) -> {"n":"coach_private.v66_seconds(jsonb,text)","anon":false,"auth":false,"sr":false,"def":false,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_share_deleted() -> {"n":"coach_private.v66_share_deleted()","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_skills(uuid) -> {"n":"coach_private.v66_skills(uuid)","anon":false,"auth":false,"sr":false,"def":false,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_still_seen(uuid,uuid) -> {"n":"coach_private.v66_still_seen(uuid,uuid)","anon":false,"auth":false,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_text(jsonb,text,integer,boolean) -> {"n":"coach_private.v66_text(jsonb,text,integer,boolean)","anon":false,"auth":false,"sr":false,"def":false,"path":"search_path=\"\""}
+ok  B05 coach_private.v66_word(jsonb,text,text[],boolean) -> {"n":"coach_private.v66_word(jsonb,text,text[],boolean)","anon":false,"auth":false,"sr":false,"def":false,"path":"search_path=\"\""}
+ok  B05 delete_capture(uuid) -> {"n":"delete_capture(uuid)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 delete_class_review(uuid) -> {"n":"delete_class_review(uuid)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 get_parent_media_choices() -> {"n":"get_parent_media_choices()","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 moment_picture_deleted(text) -> {"n":"moment_picture_deleted(text)","anon":false,"auth":false,"sr":true,"def":true,"path":"search_path=\"\""}
+ok  B05 moment_pictures_to_delete(integer) -> {"n":"moment_pictures_to_delete(integer)","anon":false,"auth":false,"sr":true,"def":true,"path":"search_path=\"\""}
+ok  B05 my_captures(uuid,timestamp with time zone,integer) -> {"n":"my_captures(uuid,timestamp with time zone,integer)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 my_teaching(uuid,timestamp with time zone,integer) -> {"n":"my_teaching(uuid,timestamp with time zone,integer)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 parent_media_choices(uuid,boolean,boolean,boolean,boolean) -> {"n":"parent_media_choices(uuid,boolean,boolean,boolean,boolean)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 prepare_moment_picture(uuid,uuid,uuid,bigint) -> {"n":"prepare_moment_picture(uuid,uuid,uuid,bigint)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 reserve_ai_use(uuid,uuid,text) -> {"n":"reserve_ai_use(uuid,uuid,text)","anon":false,"auth":false,"sr":true,"def":true,"path":"search_path=\"\""}
+ok  B05 save_capture(jsonb,jsonb,jsonb,jsonb) -> {"n":"save_capture(jsonb,jsonb,jsonb,jsonb)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 save_class_review(jsonb,jsonb,jsonb,jsonb,integer) -> {"n":"save_class_review(jsonb,jsonb,jsonb,jsonb,integer)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 set_activity_done(uuid,text,text,boolean) -> {"n":"set_activity_done(uuid,text,text,boolean)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 share_moment_picture(uuid,uuid,uuid,uuid,text) -> {"n":"share_moment_picture(uuid,uuid,uuid,uuid,text)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 student_memory(uuid,uuid,timestamp with time zone,integer) -> {"n":"student_memory(uuid,uuid,timestamp with time zone,integer)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 withdraw_moment_picture(uuid) -> {"n":"withdraw_moment_picture(uuid)","anon":false,"auth":true,"sr":false,"def":true,"path":"search_path=\"\""}
+ok  B05 v66 helpers a signed-in person may execute -> ["coach_private.v66_my_academy_ids()"]
+ok  B05 coach_private is no schema of the API: only the schemas of supabase/config.toml are served (checked by hand)
+ok  B05 class_reviews: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
+ok  B05 class_notes: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
+ok  B05 class_note_skills: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
+ok  B05 class_activity_ticks: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
+ok  B05 coach_reflections: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
+ok  B05 captures: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
+ok  B05 capture_students: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
+ok  B05 moment_shares: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
+ok  B05 ai_uses: row security on, nothing for anon, no writes -> {"r":true,"a":false,"wr":false}
+ok  B00 the coach saves a review and three recordings -> [{"id":"00000000-0000-4000-8000-000000000700","joined":0,"revision":1,"saved_at":"2026-12-28T18:41:20.346+00:00"},{"id":"00000000-0000-4000-8000-000000000710","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000720","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000730","state":"alone","review":null,"revision":null},true]
+ok  B06 a share of the owner -> {"id":"00000000-0000-4000-8000-000000000803","parents":1,"shared_at":"2026-12-28T18:41:20.346+00:00","observation":"5590791e-60dc-4fd8-81b1-c8cc0515b431"}
+ok  B06 admin: save_class_review -> {"foreign":"42501:access","unknown":"P0409:changed"}
+ok  B06 admin: save_class_review with a line of another -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 admin: change_capture -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 admin: share -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 admin: withdraw -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 admin: tick -> {"foreign":false,"unknown":false}
+ok  B06 admin: delete_class_review -> {"foreign":"42501:access","unknown":{"id":"00000000-0000-4000-8000-000000099999","pictures":0}}
+ok  B06 admin: delete_capture -> {"foreign":"42501:access","unknown":{"id":"00000000-0000-4000-8000-000000099999"}}
+ok  B06 other coach: save_class_review -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 other coach: save_class_review with a line of another -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 other coach: change_capture -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 other coach: share -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 other coach: withdraw -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 other coach: tick -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 other coach: delete_class_review -> {"foreign":"42501:access","unknown":{"id":"00000000-0000-4000-8000-000000099999","pictures":0}}
+ok  B06 other coach: delete_capture -> {"foreign":"42501:access","unknown":{"id":"00000000-0000-4000-8000-000000099999"}}
+ok  B06 removed coach: save_class_review -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 removed coach: save_class_review with a line of another -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 removed coach: change_capture -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 removed coach: share -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 removed coach: withdraw -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 removed coach: tick -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 removed coach: delete_class_review -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 removed coach: delete_capture -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 rival owner: save_class_review -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 rival owner: save_class_review with a line of another -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 rival owner: change_capture -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 rival owner: share -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 rival owner: withdraw -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 rival owner: tick -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 rival owner: delete_class_review -> {"foreign":"42501:access","unknown":{"id":"00000000-0000-4000-8000-000000099999","pictures":0}}
+ok  B06 rival owner: delete_capture -> {"foreign":"42501:access","unknown":{"id":"00000000-0000-4000-8000-000000099999"}}
+ok  B06 parent of Mira: save_class_review -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Mira: save_class_review with a line of another -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Mira: change_capture -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Mira: share -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Mira: withdraw -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Mira: tick -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Mira: delete_class_review -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Mira: delete_capture -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Kabir: save_class_review -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Kabir: save_class_review with a line of another -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Kabir: change_capture -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Kabir: share -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Kabir: withdraw -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Kabir: tick -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Kabir: delete_class_review -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 parent of Kabir: delete_capture -> {"foreign":"42501:access","unknown":"42501:access"}
+ok  B06 nobody: save_class_review -> {"foreign":"42501:","unknown":"42501:"}
+ok  B06 nobody: save_class_review with a line of another -> {"foreign":"42501:","unknown":"42501:"}
+ok  B06 nobody: change_capture -> {"foreign":"42501:","unknown":"42501:"}
+ok  B06 nobody: share -> {"foreign":"42501:","unknown":"42501:"}
+ok  B06 nobody: withdraw -> {"foreign":"42501:","unknown":"42501:"}
+ok  B06 nobody: tick -> {"foreign":"42501:","unknown":"42501:"}
+ok  B06 nobody: delete_class_review -> {"foreign":"42501:","unknown":"42501:"}
+ok  B06 nobody: delete_capture -> {"foreign":"42501:","unknown":"42501:"}
+ok  B06 all rows unchanged
+ok  B06 owner: delete_capture -> 42501:access
+ok  B06 owner: delete_class_review -> 42501:access
+ok  B06 owner: change_capture -> 42501:access
+ok  B06 owner: line of the coach in the own review -> 42501:access
+ok  B06 owner: reflection of the coach in the own review -> 42501:access
+ok  B06 owner: a skill on a line of the coach -> 22023:form
+ok  B06 owner: take out a line of the coach -> {"id":"00000000-0000-4000-8000-000000000798","joined":0,"revision":1,"saved_at":"2026-12-28T18:41:20.346+00:00"}
+ok  B06 the coach’s line and own line are still there -> [{"a":1,"b":1}]
+ok  B07 line on a child of clay -> 22023:child
+ok  B07 recording of a child of clay -> 22023:child
+ok  B07 line on a child of another academy -> 22023:child
+ok  B07 recording of a child of another academy -> 22023:child
+ok  B07 line on joined later -> 22023:child
+ok  B07 recording of joined later -> 22023:child
+ok  B07 words about a child who had joined and left before that class are kept -> [{"id":"00000000-0000-4000-8000-000000007040","joined":0,"revision":1,"saved_at":"2026-12-28T18:41:20.615+00:00"},{"id":"00000000-0000-4000-8000-000000007042","state":"alone","review":null,"revision":null}]
+ok  B07 but no photo of that child -> 22023:child
+ok  B07 but no video of that child -> 22023:child
+ok  B07 a line of a photo moved to that child goes over and lets go of the photo -> [{"id":"00000000-0000-4000-8000-000000007040","joined":0,"revision":3,"saved_at":"2026-12-28T18:41:20.615+00:00"},{"student_id":"00000000-0000-4000-8000-000000000034","capture_id":null}]
+ok  B07 a child who left since: the note of the day they were there is kept
+ok  B07 class of another academy -> 42501:access
+ok  B07 class of another coach -> 42501:access
+ok  B07 own academy, foreign class -> 42501:access
+ok  B07 other academy without a class -> 42501:access
+ok  B07 a recording about a child of another class without a class -> 22023:child
+ok  B07 the same, of another academy -> 22023:child
+ok  B08 the coach: children of the own class, yes and no only -> [{"photos":true,"videos":true,"sharing":true,"ai_notes":true,"student_id":"00000000-0000-4000-8000-000000000031"},{"photos":false,"videos":false,"sharing":false,"ai_notes":false,"student_id":"00000000-0000-4000-8000-000000000032"},{"photos":false,"videos":false,"sharing":false,"ai_notes":false,"student_id":"00000000-0000-4000-8000-000000000033"},{"photos":false,"videos":false,"sharing":false,"ai_notes":false,"student...
+ok  B08 other coach, all -> [{"photos":false,"videos":false,"sharing":false,"ai_notes":false,"student_id":"00000000-0000-4000-8000-000000000036"}]
+ok  B08 other coach, class of art -> 42501:access
+ok  B08 removed coach, all -> 42501:access
+ok  B08 removed coach, class of art -> 42501:access
+ok  B08 rival owner, all -> 42501:access
+ok  B08 rival owner, class of art -> 42501:access
+ok  B08 parent of Mira, all -> 42501:access
+ok  B08 parent of Mira, class of art -> 42501:access
+ok  B08 parent of Kabir, all -> 42501:access
+ok  B08 parent of Kabir, class of art -> 42501:access
+ok  B08 nobody, all -> 42501:
+ok  B08 nobody, class of art -> 42501:
+ok  B09 00000000-0000-4000-8000-000000000008 answers for Mira -> 42501:
+ok  B09 00000000-0000-4000-8000-000000000001 answers for Mira -> 42501:
+ok  B09 00000000-0000-4000-8000-000000000003 answers for Mira -> 42501:
+ok  B09 00000000-0000-4000-8000-000000000006 answers for Mira -> 42501:
+ok  B09 nobody answers for Mira -> 42501:
+ok  B09 the owner’s record does not give the yes to AI -> [6,[{"photos":true,"videos":true,"sharing":true,"ai_notes":false,"student_id":"00000000-0000-4000-8000-000000000031"}]]
+ok  B09 the other parent reads nothing of Mira -> []
+ok  B09 answer null -> 22023:form
+ok  B09 answer yes -> 
+ok  B10 owner reads public.ai_uses -> 42501:
+ok  B10 owner reads coach_private.picture_deletions -> 42501:
+ok  B10 owner reads coach_private.kept_requests -> 42501:
+ok  B10 owner calls reserve_ai_use -> 42501:
+ok  B10 owner calls ai_child_names -> 42501:
+ok  B10 owner calls moment_pictures_to_delete -> 42501:
+ok  B10 owner calls moment_picture_deleted -> 42501:
+ok  B10 admin reads public.ai_uses -> 42501:
+ok  B10 admin reads coach_private.picture_deletions -> 42501:
+ok  B10 admin reads coach_private.kept_requests -> 42501:
+ok  B10 admin calls reserve_ai_use -> 42501:
+ok  B10 admin calls ai_child_names -> 42501:
+ok  B10 admin calls moment_pictures_to_delete -> 42501:
+ok  B10 admin calls moment_picture_deleted -> 42501:
+ok  B10 other coach reads public.ai_uses -> 42501:
+ok  B10 other coach reads coach_private.picture_deletions -> 42501:
+ok  B10 other coach reads coach_private.kept_requests -> 42501:
+ok  B10 other coach calls reserve_ai_use -> 42501:
+ok  B10 other coach calls ai_child_names -> 42501:
+ok  B10 other coach calls moment_pictures_to_delete -> 42501:
+ok  B10 other coach calls moment_picture_deleted -> 42501:
+ok  B10 removed coach reads public.ai_uses -> 42501:
+ok  B10 removed coach reads coach_private.picture_deletions -> 42501:
+ok  B10 removed coach reads coach_private.kept_requests -> 42501:
+ok  B10 removed coach calls reserve_ai_use -> 42501:
+ok  B10 removed coach calls ai_child_names -> 42501:
+ok  B10 removed coach calls moment_pictures_to_delete -> 42501:
+ok  B10 removed coach calls moment_picture_deleted -> 42501:
+ok  B10 rival owner reads public.ai_uses -> 42501:
+ok  B10 rival owner reads coach_private.picture_deletions -> 42501:
+ok  B10 rival owner reads coach_private.kept_requests -> 42501:
+ok  B10 rival owner calls reserve_ai_use -> 42501:
+ok  B10 rival owner calls ai_child_names -> 42501:
+ok  B10 rival owner calls moment_pictures_to_delete -> 42501:
+ok  B10 rival owner calls moment_picture_deleted -> 42501:
+ok  B10 parent of Mira reads public.ai_uses -> 42501:
+ok  B10 parent of Mira reads coach_private.picture_deletions -> 42501:
+ok  B10 parent of Mira reads coach_private.kept_requests -> 42501:
+ok  B10 parent of Mira calls reserve_ai_use -> 42501:
+ok  B10 parent of Mira calls ai_child_names -> 42501:
+ok  B10 parent of Mira calls moment_pictures_to_delete -> 42501:
+ok  B10 parent of Mira calls moment_picture_deleted -> 42501:
+ok  B10 parent of Kabir reads public.ai_uses -> 42501:
+ok  B10 parent of Kabir reads coach_private.picture_deletions -> 42501:
+ok  B10 parent of Kabir reads coach_private.kept_requests -> 42501:
+ok  B10 parent of Kabir calls reserve_ai_use -> 42501:
+ok  B10 parent of Kabir calls ai_child_names -> 42501:
+ok  B10 parent of Kabir calls moment_pictures_to_delete -> 42501:
+ok  B10 parent of Kabir calls moment_picture_deleted -> 42501:
+ok  B10 nobody reads public.ai_uses -> 42501:
+ok  B10 nobody reads coach_private.picture_deletions -> 42501:
+ok  B10 nobody reads coach_private.kept_requests -> 42501:
+ok  B10 nobody calls reserve_ai_use -> 42501:
+ok  B10 nobody calls ai_child_names -> 42501:
+ok  B10 nobody calls moment_pictures_to_delete -> 42501:
+ok  B10 nobody calls moment_picture_deleted -> 42501:
+ok  B10 the coach reads public.ai_uses -> 42501:
+ok  B10 the coach reads coach_private.picture_deletions -> 42501:
+ok  B10 the coach reads coach_private.kept_requests -> 42501:
+ok  B10 the coach calls reserve_ai_use -> 42501:
+ok  B10 the coach calls ai_child_names -> 42501:
+ok  B10 the coach calls moment_pictures_to_delete -> 42501:
+ok  B10 the coach calls moment_picture_deleted -> 42501:
+ok  B10 the server counts nothing for a person who is not staff -> 42501:access
+ok  B10 the server counts nothing for a person who is not staff -> 42501:access
+ok  B10 the server counts nothing for a person who is not staff -> 42501:access
+ok  B10 moment: ten a day, then the limit -> [10,"P0409:limit"]
+ok  B00 the coach saves a review and three recordings -> [{"id":"00000000-0000-4000-8000-000000000700","joined":0,"revision":1,"saved_at":"2026-12-28T18:41:20.709+00:00"},{"id":"00000000-0000-4000-8000-000000000710","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000720","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000730","state":"alone","review":null,"revision":null},true]
+ok  B12 revoke -> true
+ok  B12 removed: class_reviews -> 0
+ok  B12 removed: class_notes -> 0
+ok  B12 removed: class_note_skills -> 0
+ok  B12 removed: class_activity_ticks -> 0
+ok  B12 removed: coach_reflections -> 0
+ok  B12 removed: captures -> 0
+ok  B12 removed: capture_students -> 0
+ok  B12 removed: moment_shares -> 0
+ok  B12 my_teaching -> 42501:access
+ok  B12 my_captures -> 42501:access
+ok  B12 class_memory -> 42501:access
+ok  B12 delete -> 42501:access
+ok  B12 save again -> 42501:access
+ok  E05 the owner still reads the class lines, never My teaching
+ok  E05 nothing is deleted -> [{"a":3,"b":3}]
+ok  B12 back again: own lines are there -> 3
+0 BAD

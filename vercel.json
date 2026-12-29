@@ -10,7 +10,7 @@
       "destination": "/open.html"
     },
     {
-      "source": "/((?!_expo/|assets/).*)",
+      "source": "/((?!_expo/|assets/|.*\\.(?:ttf|otf|woff2?|eot)$).*)",
       "destination": "/index.html"
     }
   ],

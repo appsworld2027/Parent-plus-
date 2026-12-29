@@ -55,10 +55,12 @@ export function onNewer(d: ReviewDraft, row: ClassMemoryRow | null): ReviewDraft
 }
 /** The review was deleted, and the moments in it with it: a new one, with everything the coach said or changed here. */
 export const onDeleted = (d: ReviewDraft): ReviewDraft => ({ ...onNewer(d, null), id: newId(), base: 0, before: null });
+/** Where an added idea came from. A fixed rule's is the coach's own once they add it; only the service's is AI's, with the words behind it (15039). */
+const ideaFrom = (d: ReviewDraft, i: Idea): { source: 'ai_idea' | 'added'; quote: string | null } => { const why = d.lines.find(l => l.id === i.line); return i.ai ? { source: 'ai_idea', quote: why?.quote ?? why?.text ?? null } : { source: 'added', quote: null }; };
 /** Words or sounds that Record handed over join what is here. They are prepared by a tap; lines that stand already stay. */
 export function withHanded(d: ReviewDraft, given: { words?: string; sounds?: readonly DraftSound[] }, f: Pick<DraftFacts, 'children'>, t: Words): ReviewDraft {
   if (!given.sounds?.length && !given.words?.trim()) return d;
-  const was: ReviewDraft = d.step !== 'review' ? d : { ...d, words: '', offered: null, ideas: {}, sounds: d.sounds.map(s => ({ ...s, done: true })), lines: [...d.lines.map(l => (standing(l) ? l : { ...l, own: true })), ...chosen(d, f, t).map(i => plainLine({ section: 'next', text: i.text, source: 'ai_idea', own: true, quote: d.lines.find(l => l.id === i.line)?.quote ?? null }))] };
+  const was: ReviewDraft = d.step !== 'review' ? d : { ...d, words: '', offered: null, ideas: {}, sounds: d.sounds.map(s => ({ ...s, done: true })), lines: [...d.lines.map(l => (standing(l) ? l : { ...l, own: true })), ...chosen(d, f, t).map(i => plainLine({ section: 'next', text: i.text, own: true, ...ideaFrom(d, i) }))] };
   const sounds = [...was.sounds, ...(given.sounds ?? [])], open = sounds.some(s => !s.done), next = { ...was, sounds, words: [was.words.trim(), given.words?.trim() ?? ''].filter(Boolean).join('\n') };
   return open ? { ...next, step: 'hear', mode: sounds.some(s => s.fromFile) ? 'file' : 'voice' } : { ...next, step: 'write', mode: 'write' };
 }
@@ -104,7 +106,7 @@ export function toSave(d: ReviewDraft, f: DraftFacts, t: Words): ReviewData {
   // A moment that nobody changed joins on the server by itself.
   const lines = kept(d), sent = lines.filter(l => !l.waiting || l.touched), removed = [...new Set([...d.gone, ...d.lines.filter(l => l.waiting && !l.on).map(l => l.id)])], cut = (s: string | null, n: number) => (s ? [...s].slice(0, n).join('') : null);
   const notes = sent.filter(l => l.section !== 'you').map((l): NoteLineIn => ({ id: l.id, section: l.section as NoteLineIn['section'], student: l.section === 'student' ? l.student : null, activity_key: l.activity?.key ?? null, activity_name: cut(l.activity?.name ?? null, 160), worked: l.section === 'class' && l.activity ? l.worked : null, body: cut(l.text.trim(), 500)!, source: l.source, quote: cut(l.quote, 500), at_seconds: l.at === null ? null : Math.floor(l.at), edited: l.edited, safety: l.safety }));
-  const ideas = chosen(d, f, t).map((i): NoteLineIn => ({ id: ideaId(d, i.key), section: 'next', body: i.text, source: 'ai_idea', quote: cut(d.lines.find(l => l.id === i.line)?.quote ?? d.lines.find(l => l.id === i.line)?.text ?? null, 500), edited: false }));
+  const ideas = chosen(d, f, t).map((i): NoteLineIn => { const from = ideaFrom(d, i); return { id: ideaId(d, i.key), section: 'next', body: i.text, edited: false, ...from, quote: cut(from.quote, 500) }; });
   const about = new Set(lines.map(l => l.student));
   return {
     review: { id: d.id, session: d.class.session, mode: d.mode ?? 'taps', seconds: d.mode === 'voice' || d.mode === 'file' ? secondsOf(d) || null : null, aim: d.aim ?? d.before?.aim ?? null, pace: d.pace ?? d.before?.pace ?? null, topic: cut(f.topic, 200), course: f.course, course_month: f.month, course_week: f.week, lesson: cut(f.lesson, 120), ...(removed.length && { removed }) },

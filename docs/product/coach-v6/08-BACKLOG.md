@@ -125,6 +125,7 @@ Retested on 26 Dec 2026: 1902, 2104, 4101 and 6205 pass. Open on the earlier scr
 | 3704 | S4 | Offline photo error says "your text is retained" and "Reopen this record" | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
 | 3708 | S4 | Double-tap on a WhatsApp button opens WhatsApp twice | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
 | 4003 | S4 | Group class update draft differs from the v4 recap | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
+| 15043 | S4 | Inside the coach's app the font of the app before V6 (Bricolage) never loads, so the older pieces there stand in the phone's own letters. `src/start/parts.ts`, `letters`: `loadAsync(earlierFont() as never)` gives expo-font one family where it wants a list | Repaired on `v6.6/console` (P365, 28 Dec): the bare object also made the browser ask for a font at the address `/Bricolage`. Now a list, asked for only when a screen of the app before V6 is opened; no V6 screen asks or waits (P314). On that first opening the letters change once. `testing/v6/console.spec.ts`, `tests/fonts-asked-for.test.ts` |
 
 ## 4. Before real families use it
 

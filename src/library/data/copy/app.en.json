@@ -517,6 +517,7 @@
  "auth.new-password-line": "Enter your new password twice to finish resetting it.",
  "auth.new-password-account": "This changes the password of {email} only.",
  "auth.new-password": "New password",
+ "auth.reset-password": "Reset password",
  "auth.at-least-characters": "At least {count} characters.",
  "auth.save-new-password": "Save new password"
 }

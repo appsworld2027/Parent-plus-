@@ -22,7 +22,7 @@ import { activitiesOf, type ClassActivity } from '../classes/activities';
 import type { RecordAsk } from '../shell/sheets';
 
 export type TodayBodyProps = { /** Reads Today again. */ reload?: () => void;
-  view: TodayView; /** Questions about timings on their page while they were away. */ asked: number; /** Classes ended here that Today still shows as running. */ ended: readonly string[]; /** The library's words for this type of coach (V6-PER-01 to 13); null: V6's own words. */ entry: CoachTypeEntry | null; /** What the lesson and the idea are chosen from. */ teach: FactRows; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
+  view: TodayView; /** Questions about timings on their page while they were away. */ asked: number; /** Classes ended here that Today still shows as running. */ ended: readonly string[]; /** The class that is being ended: its button says so. */ ending: string | null; /** The library's words for this type of coach (V6-PER-01 to 13); null: V6's own words. */ entry: CoachTypeEntry | null; /** What the lesson and the idea are chosen from. */ teach: FactRows; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
   go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void; /** "Not yet. Remind me later". */ onLater: () => void;
   /** What the coach did and said in the running class (V6.6-CHG-43). */ during: { done: ReadonlySet<string>; lastTime: (a: ClassActivity) => string | null; onDone: (a: ClassActivity, done: boolean) => void };
   record: (ask: RecordAsk) => void; /** The review of the class that just ended: its card, and whether it is saved (V6.6-CHG-44). */ review: { card: React.ReactNode; saved: boolean };
@@ -90,7 +90,7 @@ export function TodayBody(p: TodayBodyProps) {
           {owns && !live.students && !live.allPaused && <Btn small rows kind="main" title={t('today.add-students')} onPress={() => go('addstudents', { batch: live.batchId })} />}
           <Btn small rows title={t('today.moment')} onPress={() => p.record({ way: 'photo', class: now })} />
           <Btn small rows title={t('today.quick-note')} onPress={() => p.record({ way: 'text', class: now })} />
-          <Btn small rows title={t('today.end-class')} disabled={p.busy || p.ended.includes(live.sessionId)} onPress={() => p.onEnd(live.sessionId)} />
+          <Btn small rows title={t(p.ending === live.sessionId ? 'auth.please-wait' : 'today.end-class')} disabled={p.busy || p.ended.includes(live.sessionId)} onPress={() => p.onEnd(live.sessionId)} />
         </P.Together>
       </P.Card>
       {/* The stages of the lesson (V6-GAP-23). A plan of the coach's own words has none: then the plan itself. */}
@@ -122,7 +122,7 @@ export function TodayBody(p: TodayBodyProps) {
       {/* Only words that "send all" would send are shown here; a note that needs a look is read in the review. */}
       {view.updates.filter((u: UpdateView) => u.sendable).map(u => <P.ListRow key={u.id} title={u.name ?? t('common.whole-group')} sub={u.text} />)}
       <P.Together style={{ marginTop: 8 }}>
-        {p.owns && <Btn small rows kind="main" title={t('today.approve-and-send-all')} disabled={p.busy} onPress={p.onApprove} />}
+        {p.owns && <Btn small rows kind="main" title={t(p.busy && !p.ending ? 'auth.please-wait' : 'today.approve-and-send-all')} disabled={p.busy} onPress={p.onApprove} />}
         <Btn small rows kind={p.owns ? undefined : 'main'} title={t('today.review-one-by-one')} onPress={() => go('review')} />
       </P.Together>
     </P.Card>

@@ -1,0 +1,61 @@
+PASS  J2  drawing, Studio Peach, Mint  ->  {}
+PASS  J2  drawing, Studio Peach, Peach  ->  {}
+PASS  J2  drawing, Studio Peach, Rose  ->  {}
+PASS  J2  drawing, Studio Peach, Sky  ->  {}
+PASS  J2  drawing, Studio Peach, Gold  ->  {}
+PASS  J2  drawing, Sketchbook, Mint  ->  {}
+PASS  J2  drawing, Sketchbook, Peach  ->  {}
+PASS  J2  drawing, Sketchbook, Rose  ->  {}
+PASS  J2  drawing, Sketchbook, Sky  ->  {}
+PASS  J2  drawing, Sketchbook, Gold  ->  {}
+PASS  J2  drawing, Ink Night, Mint  ->  {}
+PASS  J2  drawing, Ink Night, Peach  ->  {}
+PASS  J2  drawing, Ink Night, Rose  ->  {}
+PASS  J2  drawing, Ink Night, Sky  ->  {}
+PASS  J2  drawing, Ink Night, Gold  ->  {}
+PASS  J2  phonetics, Lavender Playroom, Lavender  ->  {}
+PASS  J2  phonetics, Lavender Playroom, Violet  ->  {}
+PASS  J2  phonetics, Lavender Playroom, Pink  ->  {}
+PASS  J2  phonetics, Lavender Playroom, Aqua  ->  {}
+PASS  J2  phonetics, Lavender Playroom, Gold  ->  {}
+PASS  J2  phonetics, Story Corner, Lavender  ->  {}
+PASS  J2  phonetics, Story Corner, Violet  ->  {}
+PASS  J2  phonetics, Story Corner, Pink  ->  {}
+PASS  J2  phonetics, Story Corner, Aqua  ->  {}
+PASS  J2  phonetics, Story Corner, Gold  ->  {}
+PASS  J2  phonetics, Sound Lab, Lavender  ->  {}
+PASS  J2  phonetics, Sound Lab, Violet  ->  {}
+PASS  J2  phonetics, Sound Lab, Pink  ->  {}
+PASS  J2  phonetics, Sound Lab, Aqua  ->  {}
+PASS  J2  phonetics, Sound Lab, Gold  ->  {}
+PASS  J2  gymnastics, Mint Arena, Gold  ->  {}
+PASS  J2  gymnastics, Mint Arena, Mint  ->  {}
+PASS  J2  gymnastics, Mint Arena, Coral  ->  {}
+PASS  J2  gymnastics, Mint Arena, Sky  ->  {}
+PASS  J2  gymnastics, Mint Arena, Lilac  ->  {}
+PASS  J2  gymnastics, Sunrise Hall, Gold  ->  {}
+PASS  J2  gymnastics, Sunrise Hall, Mint  ->  {}
+PASS  J2  gymnastics, Sunrise Hall, Coral  ->  {}
+PASS  J2  gymnastics, Sunrise Hall, Sky  ->  {}
+PASS  J2  gymnastics, Sunrise Hall, Lilac  ->  {}
+PASS  J2  gymnastics, Night Court, Gold  ->  {}
+PASS  J2  gymnastics, Night Court, Mint  ->  {}
+PASS  J2  gymnastics, Night Court, Coral  ->  {}
+PASS  J2  gymnastics, Night Court, Sky  ->  {}
+PASS  J2  gymnastics, Night Court, Lilac  ->  {}
+PASS  J2  football, Pitch Purple, Lime  ->  {}
+FAIL  J2  football, Pitch Purple, Purple  ->  {"check":["4.05 \"+ Add a line\" rgb(150, 108, 246)"]}
+PASS  J2  football, Pitch Purple, Green  ->  {}
+PASS  J2  football, Pitch Purple, Orange  ->  {}
+PASS  J2  football, Pitch Purple, Gold  ->  {}
+PASS  J2  football, Stadium Green, Lime  ->  {}
+FAIL  J2  football, Stadium Green, Purple  ->  {"check":["3.71 \"+ Add a line\" rgb(150, 108, 246)"]}
+PASS  J2  football, Stadium Green, Green  ->  {}
+PASS  J2  football, Stadium Green, Orange  ->  {}
+PASS  J2  football, Stadium Green, Gold  ->  {}
+PASS  J2  football, Floodlight, Lime  ->  {}
+FAIL  J2  football, Floodlight, Purple  ->  {"check":["4.23 \"+ Add a line\" rgb(150, 108, 246)"]}
+PASS  J2  football, Floodlight, Green  ->  {}
+PASS  J2  football, Floodlight, Orange  ->  {}
+PASS  J2  note: what the prototype itself has below the limit, football, Purple  ->  ["4.05 \"+ Add a line\" rgb(150, 108, 246)"]
+PASS  J2  football, Floodlight, Gold  ->  {}
