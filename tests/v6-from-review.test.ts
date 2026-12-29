@@ -65,6 +65,11 @@ describe('what a fresh reader broke (P355, 28 Dec 2026)', () => {
     }
   });
   it('words that did not come from a review go along, as before', () => { const store = createForms(memory()); store.keep('u', 'a', 'b', typed('m1', 'My own words')); expect(store.turnTo('u', 'a', 'b', 'm2').form).toMatchObject({ who: 'm2', text: 'My own words' }); });
+  it('own words begun under a review with only held lines go along too, and the review stays with its child (P454)', () => {
+    const store = createForms(memory()), from = { review: 's1', child: 'm1', text: '' }; store.keep('u', 'a', 'b', { ...typed('m1', 'My own words'), from }); const there = store.turnTo('u', 'a', 'b', 'm2'); expect(there.form).toMatchObject({ who: 'm2', text: 'My own words' }); expect(there.from).toBeUndefined();
+    expect(store.turnTo('u', 'a', 'b', 'm1')).toMatchObject({ form: { who: 'm1', text: 'My own words' }, from });
+  });
+  it('a review that had only held lines fills an empty message once it has a line for it (P454)', () => { const empty = { ...typed('m1', ''), from: { review: 's1', child: 'm1', text: '' } }; expect(startFrom(empty, 'm1', 's1', 'Mira: calm.').form.text).toBe('Mira: calm.'); expect(startFrom(empty, 'm1', 's1', '')).toBe(empty); });
   it('the same review, opened for another child, gives that child’s words', () => expect(startFrom({ ...fromS1(), form: { ...fromS1().form, who: 'm2' } }, 'm2', 's1', 'Mira: brave.').form).toMatchObject({ who: 'm2', text: 'Mira: brave.' }));
   it('untouched words follow the review; not known, they stay', () => { expect(startFrom(fromS1(), 'm1', 's1', 'Mira: calm.').form.text).toBe('Mira: calm.'); expect(startFrom(fromS1(), 'm1', 's1', '').form.text).toBe(''); expect(startFrom(fromS1(), 'm1', 's1', null).form.text).toBe('Mira: cried less.'); });
   it('what was written for another child, or the whole group, comes back', async () => {

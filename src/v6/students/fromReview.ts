@@ -37,17 +37,21 @@ export const wordsFrom = (...of: Parameters<typeof linesFrom>): string => joined
 /** The lines the coach is asked about, under the draft. */
 export const heldFrom = (...of: Parameters<typeof linesFrom>): KeptLine[] => linesFrom(...of).held;
 /** The coach's tap on a held line: it goes behind what stands there, and belongs to this child from then on, as the words of a review do. */
-export function withLine(now: Written, child: string, review: string, line: string): Written {
-  const was = now.form.text.trimEnd(); return { ...now, from: now.from ?? { review, child, text: '' }, form: { ...now.form, mode: 'type', text: was ? `${was} ${line}` : line } };
+export function withLine(now: Written, child: string, review: string, { id, line }: KeptLine): Written {
+  const was = now.form.text.trimEnd(), from = now.from ?? { review, child, text: '' }; return { ...now, from: { ...from, added: [...(from.added ?? []), id] }, form: { ...now.form, mode: 'type', text: was ? `${was} ${line}` : line } };
 }
 type Read = (user: string, academy: string, batch: string, openFor?: string) => Written;
 /** What stands in the form of this class for this child: what was begun for them, however it was opened, else a fresh one. */
 export function begun(read: Read, user: string, academy: string, batch: string, child: string): Written { const now = read(user, academy, batch); return now.form.who === child && (busy(now) || now.from?.child === child) ? now : read(user, academy, batch, child); }
 /** The form with the words of a review. What the coach wrote, chose or cleared stays; words nobody touched follow the review and give way to those of another review or child. `text` null: not known. */
 export function startFrom(now: Written, child: string, review: string, text: string | null): Written {
-  const old = now.from, same = old?.review === review && old.child === child, plain = untouched(now); if (text === null || (same && (!plain || old.text === text)) || (busy(now) && !plain)) return now;
+  const old = now.from, same = old?.review === review && old.child === child, plain = untouched(now); if (text === null || (same && (old.text === text || (!plain && !!old.text))) || (busy(now) && !plain)) return now;
   return text || plain ? { form: { ...emptyForm(child), ...(text && { mode: 'type' as const, text }) }, openedFor: child, ...(text && { from: { review, child, text } }) } : now;
 }
+/** The form knows its review also when that gave no words, only lines that are kept back: those follow the form, however it is opened later (P454). Words of another review keep theirs. */
+export const tied = (now: Written, child: string, review: string): Written => (now.from?.child === child && (now.from.review === review || busy(now)) ? now : { ...now, from: { review, child, text: '' } });
+/** Whose kept lines stand with this form: the review it came from, and the one this opening is about. */
+export const reviewsOf = (now: Written | null, child: string, review: string | null): string[] => (now && now.form.who ? [...new Set([now.from?.child === now.form.who ? now.from.review : null, now.form.who === child ? review : null])].filter((r): r is string => !!r) : []);
 type Held = { id: string; batchId: string; name: string; startsAt: string; endsAt: string; over: boolean; cancelled: boolean };
 /** The coach's own classes that wait for a review, and their own reviews, newest first. `team`: groups that another coach of the academy teaches, and since when this one does; null, not known: none waits. */
 export function afterClass<C extends Held>(classes: readonly C[], rows: readonly ClassMemoryRow[], team: Team | null, now: Date): { waiting: C[]; reviews: ClassDay[] } {

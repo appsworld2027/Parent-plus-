@@ -232,6 +232,12 @@ test('what is kept back from the message is shown: a line that may name another 
   await add(/^Add: .*Mira/).click(); await expect(box(page)).toHaveValue(`${WORDS} Aarav: helped Mira with the paint.`); await expect(add(/^Add: /)).toHaveCount(1); await expect(page.getByText('Cut a finger', { exact: true })).toBeVisible();
   await button(page, 'Diya').click(); await expect(page.getByText('Cut a finger', { exact: true })).toHaveCount(0); await expect(add(/^Add: /)).toHaveCount(0); expect((await sent(page)).filter(x => /save_observation|queue_parent/.test(x[0]))).toEqual([]);
 });
+test('what is kept back follows the draft: Home and the Feedback tab, the app started again, and Voice (P454)', async ({ page }, info) => {
+  await fromReview(page); const add = page.getByRole('button', { name: /^Add: / }), harm = page.getByText('Cut a finger', { exact: true }), there = async () => { await expect(box(page)).toHaveValue(WORDS); await expect(add).toHaveCount(2); await expect(harm).toBeVisible(); }; await there();
+  await tab(page, 'Home'); await tab(page, 'Feedback'); await toParents(page); await there();
+  await page.reload(); await tab(page, 'Feedback'); await toParents(page); await there(); await page.screenshot({ path: info.outputPath('kept-draft.png'), fullPage: true });
+  await button(page, '🎙 Voice').click(); await expect(harm).toBeVisible(); await expect(page.getByText('Some lines of your review are not in the message yet. See them under Type.', { exact: true })).toBeVisible(); await expect(add).toHaveCount(0); await page.screenshot({ path: info.outputPath('kept-voice.png'), fullPage: true });
+});
 test('words cleared by the coach stay cleared after a look elsewhere', async ({ page }) => { await fromReview(page); await box(page).fill(''); await button(page, 'After class').click(); await toParents(page); await expect(box(page)).toHaveValue(''); });
 test('what the coach had begun for this child stays', async ({ page }) => {
   await signIn(page, SUBJECTS[0], { data: { ...people(SUBJECTS[0], memory(...three)), 'rpc save_class_review': [{ id: 'r', revision: 1, saved_at: at('2026-12-23', '17:20'), joined: 0 }] } }); await tab(page, 'Feedback'); await button(page, 'Aarav').click(); await button(page, '⌨ Type').click(); await box(page).fill('My own words'); await button(page, 'After class').click();
