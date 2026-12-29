@@ -73,7 +73,9 @@ describe('token guard', () => {
     const s = JSON.parse(readFileSync('.claude/settings.json', 'utf8'));
     for (const e of ['PreToolUse', 'PostToolUse', 'UserPromptSubmit']) expect(JSON.stringify(s.hooks[e]), e).toContain('token-guard.mjs');
     for (const e of ['PreToolUse', 'PostToolUse']) expect(s.hooks[e].find((x: { matcher?: string }) => !x.matcher || x.matcher === '*'), e).toBeTruthy();
-    const at = Number(s.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW) * Number(s.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE) / 100;
-    expect(at).toBeGreaterThan(350_000); expect(at).toBeLessThanOrEqual(375_000);
+    // Claude Code keeps 20,000 of the window for itself and takes the percentage of the rest: a session with a window of 1,000,000 showed 980,000 and compacts at 784,000 (29 Dec 2026).
+    const at = (Number(s.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW) - 20_000) * Number(s.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE) / 100;
+    expect(at).toBeGreaterThanOrEqual(365_000); // 15,000 above the ceiling, so that one large answer does not reach it
+    expect(at).toBeLessThanOrEqual(375_000);
   });
 });
