@@ -105,10 +105,13 @@ const GROWN = (w: string): boolean => isRole(w) && !/^(?:boys?|girls?|child|chil
 /** The words without the punches of sport, or as they are where one of the punches may be harm. */
 function withoutSport(text: string): string {
   const s = text.replace(NO_BLOW, 'thing'); if (GUJ_PAD.test(s) && PUNCH_GUJARATI.test(s)) return s.replace(PUNCH_GUJARATI, 'played');
-  const hindi = PUNCH_HINDI.exec(s); if (hindi) { const head = s.slice(0, hindi.index); return /(?<![\p{L}\p{M}])(?:ko|को|usko|use|उसे|उसको)(?![\p{L}\p{M}])/iu.test(head) || [...head.matchAll(/[\p{L}\p{M}]+/gu)].some(m => GROWN(m[0])) ? s : s.replace(hindi[0], 'played'); }
-  for (const re of PUNCHING) { const m = re.exec(s); if (!m) continue; const head = s.slice(0, m.index + m[0].length); if (PUNCH_WORD.test(s.slice(0, m.index)) || /\b(?:was|were|is|are|got|gets?|been|being|be|gave|gives?|giving|with)\s*$/i.test(s.slice(0, m.index)) || [...head.matchAll(/[\p{L}\p{M}]+/gu)].some(x => GROWN(x[0]))) { PUNCH_WORD.lastIndex = 0; return s; } PUNCH_WORD.lastIndex = 0; return s.slice(0, m.index) + s.slice(m.index).replace(PUNCH_WORD, 'played'); }
+  const hindi = PUNCH_HINDI.exec(s); if (hindi) { const head = s.slice(0, hindi.index); return /(?<![\p{L}\p{M}])(?:ko|को|usko|use|उसे|उसको|se|से|ke|के|saath|sath|साथ|mil[aie]|मिल[ाीे]|kha\w*|खा[\p{L}\p{M}]*)(?![\p{L}\p{M}])/iu.test(head) || [...head.matchAll(/[\p{L}\p{M}]+/gu)].some(m => GROWN(m[0])) ? s : s.replace(hindi[0], 'played'); }
+  if (RECEIVED.test(s)) return s;
+  for (const re of PUNCHING) { const m = re.exec(s); if (!m) continue; if (/^punch(?:es)?\s/i.test(m[0]) && !/^\s*(?:(?:today|then|and|we|they|you|I),?\s*)*$/i.test(s.slice(0, m.index))) continue; const head = s.slice(0, m.index + m[0].length); if (PUNCH_WORD.test(s.slice(0, m.index)) || /\b(?:was|were|is|are|got|gets?|been|being|be|gave|gives?|giving|with)\s*$/i.test(s.slice(0, m.index)) || [...head.matchAll(/[\p{L}\p{M}]+/gu)].some(x => GROWN(x[0]))) { PUNCH_WORD.lastIndex = 0; return s; } PUNCH_WORD.lastIndex = 0; return s.slice(0, m.index) + s.slice(m.index).replace(PUNCH_WORD, 'played'); }
   return s;
 }
+/** A punch that somebody gets, or is given, is a blow, wherever it is said to have been (P400). */
+const RECEIVED = /\b(?:g[ai]ve[sn]?|giving|gets?|got|gotten|getting|took|takes?|taking|received?s?|receiving|felt|feels?|landed|lands?|landing|dealt|had|caught|suffered)\b/i;
 const GUJ_PAD = /પેડ|બેગ/u;
 /** "Kicked the ball and then Aarav": the ball first, then a child as the object, when nothing else follows. "And then Aarav kicked it", or a pass "to Mira and Aarav", is the game. */
 const A_BLOW = '(?:(?:hard|big|strong|little|small|good) )?(?:kick|push|punch|slap|shove|smack|hit|pinch|bite|blow)(?!\\p{L})(?! (?:start|ups?|pass))', GAVE_BLOW = word(`(?:gave|gives?|giving|given) ${WHO} an? ${A_BLOW}`), GAVE_BLOW_TO = new RegExp(`\\b(?:gave|gives?|giving|given) (\\p{L}+) an? ${A_BLOW}`, 'giu'), BALL_HIT = new RegExp(`\\b(?:${THINGS}|stick|racket|stone)s? hit (?!(?:Football|The|A|I)\\b)[A-Z][a-z]{2,}`);
