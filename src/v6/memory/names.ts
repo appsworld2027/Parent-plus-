@@ -114,7 +114,7 @@ export function maybeSomebody(text: string, own: string): boolean {
   });
 }
 
-const nobodys = (w: string): boolean => { const k = w.toLocaleLowerCase(); return THINGS.has(k) || CAPITALS.has(k) || COURSE_WORDS.has(k) || nobodysName(w) || aThing(k) || isThing(w) || isWay(w) || isRole(w) || doesIt(w); };
+const nobodys = (w: string): boolean => { const k = w.toLocaleLowerCase(); return THINGS.has(k) || CAPITALS.has(k) || COURSE_WORDS.has(k) || nobodysName(w) || aThing(k) || isThing(w) || isWay(w) || isRole(w) || (doesIt(w) && !/ed$/.test(k) /* Waleed; "jumped" is known by its word (P445) */); };
 /** What the coach is asked about before this line may go to the parent of `own`: the word, '' when the line as a whole is in doubt, null when nothing is (P432). One rule for a child on the list and on none: whatever the app cannot account for. */
 export function askedAbout(text: string, children: readonly KnownChild[], own: string): string | null {
   const name = nameOf(children, own) ?? '', found = namesIn(text, others(children, own), name || null); if (found.certain) return found.word ?? '';

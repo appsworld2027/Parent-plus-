@@ -36,10 +36,15 @@ describe('the proof: no word that excuses is a name the app knows', () => {
     H.names.forEach(n => known.add(n.hi)); expect([...HINDI.words, ...BENGALI.words].filter(w => known.has(w) && !calledToo(w) /* those count only where no person can stand */)).toEqual([]);
   });
 });
+/** "-ed" alone made any word a doing, so a child called so went to another parent (P445). Still let through, because a known word stands in them: Fareed (fare), Hameed (hame), Jared (jar). */
+describe('a name that ends in -ed', () => {
+  it.each(['Waleed', 'Rasheed', 'Saeed', 'Majed', 'Javed', 'Khaled', 'Zahed'])('%s is asked about, at the end of a clause too', n => { for (const l of [`Rehan played with ${n}`, `Rehan was faster than ${n}.`, `Rehan ran and ${n} fell`, `rehan sat near ${n.toLowerCase()}`]) expect(goes(l), l).toBe(false); });
+  it.each(['Rehan balanced and smiled', 'Rehan stopped, then clapped', 'Rehan tried and finished', 'Rehan listened well and followed', 'Rehan jumped, landed and laughed', 'Rehan copied the steps'])('a doing stays one: %s', l => expect(goes(l)).toBe(true));
+});
 /** Written by somebody who had not seen the rules (P426); tuned on here, so no unseen result. */
 describe('lines of tests/v66-names-heldout.json', () => {
   const H = JSON.parse(readFileSync('tests/v66-names-heldout.json', 'utf8')) as Record<'unlisted' | 'harmless', Record<string, string[]>> & { names: Record<'en' | 'hi', string>[] };
   const through = (lang: string, key: 'en' | 'hi', apart = false) => H.unlisted[lang].flatMap(f => H.names.map(n => f.replace(/\{N\}(?=\p{L})/gu, apart ? '{N} ' : '{N}').replace(/\{N\}/g, n[key]))).filter(l => goes(l));
   it.each([['en', 'en', false], ['hl', 'en', false], ['hi', 'hi', false], ['hi', 'hi', true]] as const)('%s: no child on no list gets through', (l, k, a) => expect(through(l, k, a)).toEqual([]), 60_000);
-  it('the price in questions is known (3, 12 and 16 before; a word that is a name too costs four Hinglish lines since P444)', () => expect(Object.fromEntries(['en', 'hl', 'hi'].map(l => [l, H.harmless[l].filter(x => !goes(x)).length]))).toEqual({ en: 1, hl: 12, hi: 11 }));
+  it('the price in questions is known (caps accepted by P441, 29 Dec 2026: a word that is a name too is asked about, and a question costs less than a wrong child)', () => expect(Object.fromEntries(['en', 'hl', 'hi'].map(l => [l, H.harmless[l].filter(x => !goes(x)).length]))).toEqual({ en: 4, hl: 18, hi: 12 }));
 });
