@@ -95,10 +95,15 @@ export const nobodysName = (raw: string): boolean => { const k = norm(raw); retu
 const IS_DOING = new Set([...PEOPLE_DO].filter(w => !/^(?:ka|ki|ke|se|का|की|के|से)$/.test(w))), TO_PERSON = words('give gave help helped ask asked tell told show showed remind praise encourage encouraged watched saw let paired');
 /** Also names, and nothing one says of a class: typed in small letters they are the child. */
 const HARDLY_WORDS = words('raj ravi akash aakash gaurav vijay vijaya ajay krishna ganesh lakshmi laxmi durga saraswati shiva hari shyam garima mahima vikas tejas anmol vir jeet aman chetan naina kiran suman');
+/** In no other list, but children are called so. */
+const CALLED_TOO = new Set([...words('diya jaya roshni रोशनी navin नवीन')].map(sound));
+const HARDLY_SOUNDS = new Set([...HARDLY_WORDS].map(sound));
 const COMMON_WORD = (w: string): boolean => !HARDLY_WORDS.has(norm(w));
 /** "Taught", "climbed", "was": behind a name it says what somebody does. */
 /** A word that is somebody's name as well: with a capital inside a sentence it is most likely the name. */
 export const alsoAName = (raw: string): boolean => EVERYDAY.has(norm(raw));
+/** A word of a class that children are called as well (kiran, दिया, आशा, vikas): where a person stands it is the child. */
+export const calledToo = (raw: string): boolean => ALSO_WORDS.has(sound(raw)) || HARDLY_WORDS.has(norm(raw)) || HARDLY_SOUNDS.has(sound(raw)) || CALLED_TOO.has(sound(raw));
 export const doesIt = (raw: string): boolean => { const k = norm(raw); return IS_DOING.has(k) || DID.has(k) || /^[a-z]{2,}ed$/.test(k); };
 /** Letters this rule cannot read (Urdu, Cyrillic and others): a name in them would not be found, so the sentence is not sent. */
 export const unreadable = (text: string): boolean => /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}\u0900-\u0D7F]/u.test(text.replace(UNSEEN, ''));

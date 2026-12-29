@@ -1,4 +1,4 @@
-// 15057, reproduced on ad7ceaf80, NOT FIXED. Counts lines offered for Rehan's parent although they name a child on no list. 60 invented names; 72 ordinary lines that must go (3 are held back today).
+// 15057, reproduced on ad7ceaf80. FIXED by P378: tests/v66-parent-names.test.ts. Counts lines offered for Rehan's parent although they name a child on no list. 60 invented names; 72 ordinary lines that must go (3 are held back today).
 // Cause: maybeSomebody (src/v6/memory/names.ts) knows no place for a person before "ki/ka madad, haath, saath, intezaar, dost" (WITH_HIM counts only with SAATH behind it), nor behind "on" ("practised kicks on tanmay").
 // Besides: names that are words in Hindi letters (15 of 60: किरण, दिया, आशा, राज) pass before को, ने, के साथ, के लिए, से; NO_PERSON lets names ending like English words pass (ved, anas, tejas, vikas, emily, mohammed, florence); "jeet" is in MOSTLY_WORDS.
 // Run from the root: mkdir -p tests/tmp/p372, copy this file there as x.test.ts, PROBE_OUT=/tmp/out.txt npx vitest run tests/tmp/p372; then remove tests/tmp.
