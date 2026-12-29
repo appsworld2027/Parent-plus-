@@ -19,7 +19,15 @@ Fictional data only. `release/train-2` is the same chain as `release/train-1` wi
 - `tests/component/V66WaitingPicture.interact.test.tsx`: its pretend list now says who teaches (`theirs: []`), because Feedback asks for it since #968. No expectation changed.
 - `testing/v6/p429/*.probe.test.*` are kept as `.txt`: written against an older model, they stopped the typecheck.
 
-## Runs by the joiner
+## Runs on release/train-2
+| What | Result |
+|---|---|
+| GitHub's draft run 52630586257 on d9bf11c22: types, every unit, database and component test, touched-screens 1 to 13, baseline and prototype trace | PASS, none failed |
+| Here: typecheck; unit shards 1 and 2 | PASS, 10,476 |
+| Here, the shared sign-in: every offline file and look-signout | PASS, 77 |
+After d9bf11c22 only papers were added.
+
+## Runs by the joiner on release/train-1 (the same with #974)
 | What | Result |
 |---|---|
 | Typecheck; every `check:*` | PASS |
