@@ -94,7 +94,7 @@ test('taps only: no service is asked', async ({ page }) => {
 
 test('QA-DEF-15068: saved without a connection and the page closed: the same coach signs in and it is sent once, word for word', async ({ page, context }) => {
   test.setTimeout(90_000); await openReview(page, SUBJECTS[0], OFF); await context.setOffline(true); await prepareWords(page, WORDS); await save(page).click(); await notYet(page); await page.close(); await context.setOffline(false);
-  const back = await context.newPage(); await signIn(back, SUBJECTS[0]); await expect.poll(async () => (await saves(back)).length).toBe(1); expect(bodies((await saves(back))[0])).toEqual([AARAV, WALK, DIYA]); await expect.poll(() => waiting(back)).toBe(''); await back.waitForTimeout(500); expect(await saves(back)).toHaveLength(1);
+  const back = await context.newPage(); await openHome(back, SUBJECTS[0], OFF); await expect.poll(async () => (await saves(back)).length).toBe(1); expect(bodies((await saves(back))[0])).toEqual([AARAV, WALK, DIYA]); await expect.poll(() => waiting(back)).toBe(''); await back.waitForTimeout(500); expect(await saves(back)).toHaveLength(1);
 });
 test('no connection: the words are sorted on the phone, kept, said so, and sent once when it returns', async ({ page, context }) => {
   await openReview(page, SUBJECTS[0], OFF); await context.setOffline(true); await prepareWords(page, WORDS); await save(page).click(); await notYet(page); expect(only(...ASKED)).toEqual([]); expect(await waiting(page)).toContain(AARAV); expect(await kept(page)).toEqual([]);
