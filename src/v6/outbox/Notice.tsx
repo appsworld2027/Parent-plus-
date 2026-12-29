@@ -1,6 +1,5 @@
 // The line at the top of a V6 screen about the connection. V6's own sentence promises that changes sync later, so it shows only while something really waits,
-// and never where a tap reaches a parent: that needs the coach, online;
-// and only where it outlives the page: on the production website it says to keep the page open instead (README.md).
+// and never where a tap reaches a parent: that needs the coach, online.
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
@@ -15,7 +14,7 @@ import { useMoves } from '../shell/moved';
 import { useLostRead } from '../shell/seen';
 import type { RouteName } from '../shell/routes';
 import type { CaptureData } from './capture';
-import { outbox, perTab } from './live';
+import { outbox } from './live';
 import type { Item } from './outbox';
 import { refusedReview, type ReviewData } from './review';
 import type { StudentsData } from './students';
@@ -30,15 +29,15 @@ export function OutboxNotice() {
   useMoves(`${online ? (!waits && !lost ? '' : waits ? 'waits' : 'lost') : waits ? 'offline waits' : 'offline'} ${no ? `${no.kind} ${no.key}` : ''}`);
   return <>
     {/* "Offline" only when the phone itself says so: a server that does not answer is not the coach's connection (QA-DEF-13506). */}
-    {online ? (waits || lost) && <OfflineBanner>{t(!waits ? 'outbox.no-answer' : parents ? 'outbox.waits-parents' : perTab ? 'outbox.waits-open' : 'outbox.waits')}</OfflineBanner>
-      : waits && !parents && !perTab ? <OfflineBanner /> : <OfflineBanner>{t(parents ? 'outbox.offline-parents' : waits ? 'outbox.offline-open' : 'outbox.offline')}</OfflineBanner>}
+    {online ? (waits || lost) && <OfflineBanner>{t(!waits ? 'outbox.no-answer' : parents ? 'outbox.waits-parents' : 'outbox.waits')}</OfflineBanner>
+      : waits && !parents ? <OfflineBanner /> : <OfflineBanner>{t(parents ? 'outbox.offline-parents' : 'outbox.offline')}</OfflineBanner>}
     {no && <View testID="v6-refused"><Refused item={no} /></View>}
   </>;
 }
 /** The same line where the app itself cannot open ("Let's reconnect"): what waits is not lost (QA-DEF-13584). */
 export function WaitsLine() {
   const { t } = useLook(), online = useOnline(); if (!useOutbox().waiting) return null;
-  return <View style={{ marginBottom: 8 }}>{online ? <OfflineBanner>{t(perTab ? 'outbox.waits-open' : 'outbox.waits')}</OfflineBanner> : perTab ? <OfflineBanner>{t('outbox.offline-open')}</OfflineBanner> : <OfflineBanner />}</View>;
+  return <View style={{ marginBottom: 8 }}>{online ? <OfflineBanner>{t('outbox.waits')}</OfflineBanner> : <OfflineBanner />}</View>;
 }
 function Refused({ item }: { item: Item }) {
   const { t } = useLook(), shell = useShell(), { go, route, params } = shell, here = route === 'prep' && params.session === item.key;

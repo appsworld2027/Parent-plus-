@@ -4,7 +4,7 @@ import React, { act, useEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaInsetsContext: R.createContext(null) }; }); // the kit reads the phone's safe area
-import { FeedbackProvider, useFeedbackMessage } from '../../src/ui/ActionFeedback';
+import { ActionFeedback, FeedbackProvider, useFeedback, useFeedbackMessage } from '../../src/ui/ActionFeedback';
 import { Toast } from '../../src/ui/v6/Toast';
 
 vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaInsetsContext: R.createContext(null) }; });
@@ -38,4 +38,20 @@ describe('V6 toast', () => {
     await act(async () => { (host.querySelector('[aria-label="Dismiss notification"]') as HTMLElement).click(); });
     expect(card()).toBeNull();
   });
+});
+// The older message and the new one have the same source ('v6' for every V6 screen), and the older one's time is over after the new one was asked for and before it is drawn.
+describe('a new message that comes as an older one ends (QA-DEF-15076)', () => {
+  let say: ReturnType<typeof useFeedback>['show'];
+  const Hold = () => { say = useFeedback().show; return null; };
+  const v6 = (message: string) => ({ kind: 'success' as const, title: '', message, source: 'v6', autoDismissMs: 2300 });
+  for (const [name, View, seen] of [['the V6 toast', Toast, card], ['the earlier app’s notice', ActionFeedback, () => host.querySelector('[data-testid="action-feedback"]')]] as const) for (const words of ['Saved', 'Not changed. Try again.', 'Added to your page: Beginners'])
+    it(`${name}: “${words}” stays its full time, then leaves`, async () => {
+      await act(async () => { root.render(<FeedbackProvider><Hold /><View /></FeedbackProvider>); });
+      await act(async () => { say(v6('Added to your page: Beginners')); });
+      await wait(2299); expect(seen()!.textContent).toBe('Added to your page: Beginners');
+      await act(async () => { say(v6(words)); vi.advanceTimersByTime(1); });
+      expect(seen()?.textContent).toBe(words);
+      await wait(2200); expect(seen()?.textContent).toBe(words);
+      await wait(200); expect(seen()).toBeNull();
+    });
 });
