@@ -28,7 +28,7 @@ Invented people only: P376 Test Studio, coach "Testa Marlow (P376 test)", childr
 | Unsaved note, page closed, signed in again | Offered again (section 5) | "Continue my draft" | PASS |
 | Send while offline | Nothing goes, words stay | "Nothing goes to parents until you are online and tap again"; it did not go by itself | PASS |
 | Weak line (1.5 s delay, 12 kB a second), three quick taps on Approve and send | One message | Sent in 5.4 s, one copy at the parent | PASS |
-| Two coaches one after the other on one phone, and back | Nothing of the other | Nine places of the second coach and the phone's storage clean; no e-mail filled in; the first coach's unfinished words were gone, as the sign-out question said | PASS |
+| Two coaches one after the other on one phone, and back | Nothing of the other | Ten screens of the second coach and the phone's storage clean; no e-mail filled in; the first coach's unfinished words were gone, as the sign-out question said | PASS |
 
 ## A new coach's first day
 
@@ -61,7 +61,7 @@ Invented people only: P376 Test Studio, coach "Testa Marlow (P376 test)", childr
 
 **Already on the list, seen again:** 15059 (Home "8 notes saved" while nothing was sent); a class set up while it should be running is not in today's list (P366, finding 1).
 
-**The test itself:** Vercel's own check refused the robot several times ("Failed to verify your browser", or single files with 403), each time after quick page loads. It passed again after a pause; nothing was done to get around it. Whether a real coach can meet it is not known.
+**The test itself:** Vercel's own check refused the robot several times ("Failed to verify your browser", or single files with 403), mostly after quick page loads. It passed again after a pause; nothing was done to get around it. Whether a real coach can meet it is not known.
 
 ## NOT RUN
 A real phone, Safari, Android, a screen reader, a real coach or parent; voice (waits for the orchestrator's word); a second child's parent, and a message to the whole group; "Write to a parent" from the review with the hurt line; attendance, plans and ticks waiting offline when the page is closed (same storage, so probably lost too); a video still shared with a parent; the parent takes the agreement back; first opening on a weak line; notifications to the phone; invited coach; fees, page, enquiries.
