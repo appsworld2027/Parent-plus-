@@ -1,0 +1,16 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { sortWords } from '../../src/v6/review/sort';
+import { toParent } from '../../src/v6/memory/rules';
+const EN = ['shared the mat with N', 'passed the shuttle to N', 'cheered for N', 'laughed along with N', 'partnered N in the drill', 'raced N to the wall', 'beat N in the race', 'taught N the new step', 'stood next to N', 'was faster than N', 'lent N a racket', 'copied N', 'followed N around the court', 'listened to N', 'waited while N tried', 'kept pace with N', 'asked N for help', "borrowed N's bottle", "played in N's team", 'won against N', 'let N go first', 'thanked N', 'and N practised together', 'showed N how to serve', 'N helped him up', 'sat between N and the wall', 'learned the turn from N', 'did better after N left', 'was paired with N today', 'smiled when N came', 'high-fived N', 'missed N today'];
+const HL = ['N se ball li', 'ne N ko haraya', 'ne N ko rasta dikhaya', 'N ki team mein khela', 'N ke liye ruka', 'aur N saath khele', 'N se tez dauda', 'N jaisa kiya', 'ne N ko dekhkar seekha', 'N ke baad khela', 'ne N ko hasaya', 'N ke peeche khada raha'];
+const HI = ['N से गेंद ली', 'ने N को हराया', 'ने N को रास्ता दिखाया', 'N की टीम में खेला', 'N के लिए रुका', 'और N साथ खेले', 'N से तेज़ दौड़ा', 'N जैसा किया', 'ने N को देखकर सीखा', 'N के बाद खेला', 'ने Nको हँसाया', 'N के पीछे खड़ा रहा'];
+const GU = ['N સાથે રમ્યો', 'એ N ને બોલ આપ્યો', 'એ Nને બોલ આપ્યો', 'N પાસેથી શીખ્યો', 'એ Nની મદદ કરી', 'N પછી રમ્યો', 'N કરતાં ઝડપી દોડ્યો', 'અને N સાથે રમ્યા', 'Nની ટીમમાં રમ્યો', 'એ Nને હસાવ્યો', 'N માટે રોકાયો', 'N જેવું કર્યું'];
+
+const K = ['Rehan Rao', 'Mira Sen'].map(name => ({ id: name.split(' ')[0], name }));
+test('class words', () => { const src = readFileSync('/tmp/claude-0/s/126525142935/scratchpad/head/src/v6/names/place.ts', 'utf8').split('\n').filter(l => /OF_A_CLASS\s*=|^for \(const \w+ of|OF_A_CLASS\.add/.test(l)).join(' ');
+ const full = readFileSync('/tmp/claude-0/s/126525142935/scratchpad/head/src/v6/names/place.ts', 'utf8'), W = [...new Set(full.slice(full.indexOf('const OF_A_CLASS')).split('`')[1].split(/\s+/))].filter(w => /^[\p{L}\p{M}]{3,}$/u.test(w)), o: string[] = [`WORDS ${W.length}`];
+ const AND = ['and N did well', 'and N shared the mat', 'and N played nicely', 'played and N helped him'];
+ for (const w of W) for (const f of /[a-z]/.test(w) ? [...EN, ...HL, ...AND] : /[\u0900-\u097F]/.test(w) ? HI : GU) { const b = f.replace('N', w); if (toParent([{ body: b, safety: null } as never], K, 'Rehan').length) o.push(`${w}\t${f}`); }
+ for (const [said, kid] of [['Aisha', 'Isha Rao'], ['Aisha', 'Asha Rao'], ['आयशा', 'Isha Rao'], ['आयशा', 'Asha Rao'], ['આયશા', 'Isha Rao'], ['આયશા', 'Asha Rao'], ['આયશા', 'Isha Shah'], ['ઈશા', 'Aisha Rao']]) for (const tail of ['X played well.', 'X ने अच्छा खेला।', 'X સારું રમ્યો.']) { const c = [{ id: 'A', name: kid }, K[1]], l = sortWords(tail.replace('X', said), { children: c, everyone: [], activities: [], skills: [], way: 'said' } as never) as any[]; o.push(`NEAR ${tail.replace('X', said)} {${kid}} ${l.map(z => `${z.on ? 'TICK' : 'open'}[${z.student ?? z.section}]`).join()}`); }
+ writeFileSync(process.env.OUT!, o.join('\n') + '\n'); });
