@@ -1,6 +1,35 @@
 # The joiner's status (release/train-1)
 
-- 29 Dec 2026, 20:17 UTC. `release/train-1` starts at pilot/development bc1036b0c. Joined, ON TRIAL until each has an independent MERGE for this head: #981 2da152c5e, #980 f9cb1fbd2, #978 5e87ac4e2, #968 cbaf28d1f, #973 4dbe831ec, #971 3cc8b10a6, #974 4059e8452, #972 1ad399a7d (MERGE by P436).
-- Joined by hand, for the reviewer of the join: `src/v6/memory/rules.ts` (toParent and heldForParent of #971 in the file that #965 split), `src/v6/students/FeedbackScreen.tsx` (heading with waiting pictures of #980, "no class of your own" of #968, held lines of #971), `src/v6/students/usePeople.ts` (the held page of #968/#973 first, then the "only remembered" of #974 over what is shown), `05-DECISIONS.md` (all rows), `copy-seed.json` (made by its script).
-- The SQL of #972 (202612253700, then 202612291000) is applied to no hosted database. It waits until the release is live and the founder allows it.
-- The joiner has no way to start helpers; it asked the orchestrator for the reviews of #974, #981 and the joins.
+Fictional data only. The joiner wrote none of the pieces and reviews nothing; it joined them and ran the tests below.
+
+| Piece | Head | Independent verdict |
+|---|---|---|
+| #981 class-safety test over midnight | 2da152c5e | MERGE, REVIEW-981.md |
+| #980 waiting picture, contains #977 | f9cb1fbd2, and 7ec1ab754 (one test waits for the video's first frame; for the reviewer of the join) | MERGE, REVIEW-980.md. Its join with #978 is void: that folder was overwritten during the run |
+| #978 stay signed in | @@978HEAD@@ | @@978V@@ |
+| #968, #973 the right class | cbaf28d1f, 4dbe831ec | MERGE, REVIEW-968-973.md |
+| #971 names in Gujarati, held lines | 3cc8b10a6 | MERGE, REVIEW-971.md |
+| #974 lessons only from fresh facts | @@974HEAD@@ | @@974V@@ |
+| #972 names check on the server | 1ad399a7d | MERGE, p436/REVIEW-972.md |
+
+## Joined by hand, for the reviewer of the join
+- `src/v6/memory/rules.ts`: `toParent` and `heldForParent` are those of #971 (`inDoubt`); what #965 moved to `days.ts` stays there.
+- `src/v6/students/FeedbackScreen.tsx`: the heading with the waiting pictures (#980), "no class of your own" and "not known whose" (#968), the held lines and the later loading rule (#971).
+@@974J@@- `05-DECISIONS.md`: every row of every side. `copy-seed.json`: made by `scripts/build-copy-seed.mjs`.
+- `tests/component/V66WaitingPicture.interact.test.tsx`: its pretend list now says who teaches (`theirs: []`), because Feedback asks for it since #968. No expectation changed.
+- `testing/v6/p429/*.probe.test.*` are kept as `.txt`: written against an older model, they stopped the typecheck.
+
+## Runs by the joiner
+| What | Result |
+|---|---|
+| Typecheck; every `check:*` | PASS |
+| Unit tests in 3 shards | PASS, 15,897 (2 expected fails) |
+| Component tests | 3,543 of 3,546 at first: two failed because #978's new head was joined during the run, one is the pretend list above; all three PASS after it |
+| Probes of P449 and P452 for held lines, joined head against 3cc8b10a6 alone | the same answers in all 23 |
+| Browser: feedback, feedback-stays, check-step, old-facts, letters-late | 131 of 133; two ran over time at load 27, PASS 3 of 3 each alone |
+| Browser: today, academy-today, record-ways, seen-offline, shr1, parent-shared-picture, leaving | 194 of 197; three picture comparisons 5 px off at load 21 (the known spacing in the first second), PASS alone |
+| Browser, #978 with #980: stay-signed-in, two-tabs, look-signout, settings, access, check-step | PASS, 102 |
+| The same with the shared sign-in: every offline file, look-signout, stay-signed-in | PASS, 88 |
+| `waiting-picture-joined.probe.ts.txt`, P1 to P3, shared sign-in | PASS. The first try failed: the pretend server gave the second coach the first one's key, which #978 now rightly refuses. The key names its coach here, as a real one does |
+
+NOT RUN here: the earlier browser tests (`e2e/`), the rest of the V6 browser tests, the builds for web and Android (GitHub's full run has them); a real phone; anything hosted. The SQL of #972 is applied to no hosted database by the joiner.
