@@ -13,8 +13,17 @@ P358, 29 Dec 2026.
 **Ran:** typecheck clean; unit 2,360 of 2,360; browser 147 of 147 (feedback, review, notifications, walk-back) and one of my own, above.
 
 ## ai-2 6440e2fa5: the words of the courses
-**MEDIUM, new since 49afb7181: a child on no list called Swara, Surya or Sruti reaches a parent's draft, also with a capital.** "Played with Swara", "Helped Surya finish", "Got a hug from Sruti": held at 49afb7181, offered now, because the three stand in `courseWords.ts` (music, Surya Namaskar, tuning). The same for Hunter, Chase, Scarlet, Harmony. 36 words of my two name lists pass; most of the rest nobody is called.
-- Repair, both: put swara, surya, sruti, hunter, chase, scarlet, harmony into `NAMES` of `tests/v66-course-words.test.ts` and write the list again; and let a word with a capital inside a sentence count as known only when it does not stand where a person stands ("with", "helped", "from").
+**MEDIUM, new since 49afb7181: a child on no list called Swara, Surya or Sruti reaches a parent's draft more often**, because the three stand in `courseWords.ts` (music, Surya Namaskar, tuning). The same for Hunter, Chase and Scarlet. Three sentences each:
+
+| | "Played with ..." | "Helped ... finish" | "Got a hug from ..." |
+|---|---|---|---|
+| Swara, with a capital, 49afb7181 | held | held | held |
+| Swara, with a capital, now | held | held | **offered** |
+| swara, in small letters, 49afb7181 | held | held | offered |
+| swara, in small letters, now | **offered** | **offered** | offered |
+
+36 words of my two name lists pass in at least one of them; most of the rest nobody is called.
+- Repair, both: put swara, surya, sruti, hunter, chase, scarlet, harmony into `NAMES` of `tests/v66-course-words.test.ts` and write the list again; and let a capital inside a sentence behind "from" count as a name, as behind "with" and "helped".
 **Right:** `par` 0 of 39 names offered (13 before) and 40 of 40 ordinary lines offered; `mate` 0 of 352; `normal` 188 of 196 offered (183 before), questions 4 as before; `khushi`, `cut` and `owner` 0.
 **Ran:** unit 2,197 of 2,197 (all v66), typecheck clean. Browser: not run by me.
 
