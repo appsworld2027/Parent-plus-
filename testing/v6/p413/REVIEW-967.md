@@ -47,3 +47,6 @@ An invited coach cannot be offered another's class: the database's rules give th
 - Browser: the PR's 2 new tests pass; my 3 as in the table.
 
 **NOT RUN:** full check by me; the other browser tests; a real server with two real accounts; an academy admin who records. **Phone-tested: NOT RUN. Coach-tested: NOT RUN.**
+
+## With #958 merged (9f34f173f)
+The merge is clean. My probes on the merged code give the same answers as on 2ce4e0682, the early start that #958 allows included: B1 stands. The verdict stays CHANGES.

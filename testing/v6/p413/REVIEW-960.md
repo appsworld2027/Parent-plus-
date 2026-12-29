@@ -28,3 +28,6 @@ On 15ce80f19: 14 of the new unit cases fail, and "reloaded, then Add more" in th
 `v66-two-ears` 72 of 72; `V66Review.interact` 45 of 45; typecheck clean; own probes on head and base (`pr-960-*.txt` here).
 
 **NOT RUN:** full check by me; browser by me (GitHub's screens were still running when this was written); live listeners and the live function. **Phone-tested: NOT RUN. Coach-tested: NOT RUN.** No native speaker has read the Hindi or Gujarati.
+
+## The join, 29 Dec 2026: MERGE on d717b056765409f0c3d94ff7e258a50de78f0a32
+0b9e6ad99 joined with `pilot/development` 9f34f173f (#958). I made the same merge again: only `VoicePanel.tsx` and the made file `copy-seed.json` differ from the automatic result. `read()` keeps #960's body (marks kept, the recording goes only when its words are with the coach) and #958's catch (no message while the service rests; the recording still waits). `build-copy-seed.mjs` gives the same file again. Typecheck clean; 293 unit and 13 component tests pass. NOT RUN: browser on the joined head by me, full check by me.
