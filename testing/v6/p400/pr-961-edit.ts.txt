@@ -1,0 +1,6 @@
+import { writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { editLine } from '../../src/v6/review/draft';
+import { sortWords } from '../../src/v6/review/sort';
+const K = ['Rehan Shah', 'Uday Rao'].map(name => ({ id: name.split(' ')[0], name }));
+test('e', () => { const o: string[] = []; const ls = (sortWords('Rehan was late.', { children: K, everyone: [], activities: [], skills: [], way: 'wrote' } as never) as any[]).map((l, i) => ({ ...l, id: 'a' + i })); for (const t of ['Rehan kicked the ball at Uday.', 'Rehan threw a stone at Uday.', 'Rehan threw a stone at Mira.']) o.push(t + '\t' + JSON.stringify((editLine(ls as never, 'a0', t) as any[]).map(l => ({ on: l.on, safety: l.safety, student: l.student })))); writeFileSync(process.env.OUT!, o.join('\n') + '\n'); });
