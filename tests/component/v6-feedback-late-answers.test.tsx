@@ -4,7 +4,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
-vi.mock('../../src/auth/client', () => { const q: any = new Proxy(() => q, { get: (_, k) => (k === 'then' ? (ok: (v: unknown) => void) => ok({ data: [], error: null }) : () => q) }); return { supabase: { rpc: (n: string, a: any) => (globalThis as any).__rpc(n, a), from: () => q, auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, functions: { invoke: async () => ({}) } } }; });
+vi.mock('../../src/auth/client', () => { const q: any = new Proxy(() => q, { get: (_, k) => (k === 'then' ? (ok: (v: unknown) => void) => ok({ data: [], error: null }) : () => q) }); return { supabase: { rpc: (n: string, a: any) => (globalThis as any).__rpc(n, a), from: (n: string) => (globalThis as any).__from?.(n) ?? q, auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, functions: { invoke: async () => ({}) } } }; });
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 const academy = { id: 'a1', role: 'owner', timezone: 'Asia/Kolkata' };
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } }, academy }) }));
@@ -145,3 +145,46 @@ it('the answer comes while the coach writes in Type for that child: the sent Qui
   let open = () => {}; gate = new Promise<void>(r => { open = r; }); await go('feedback', ask('k1')); await press('Growing'); await approve(); expect(queued()).toBe(1); await tab();
   await go('feedback', ask('k1')); await press('⌨'); await type('My typed'); open(); await settle(); expect(box()).toBe('My typed'); await type('My typed words'); await press('⚡'); expect(chip('Growing')?.getAttribute('aria-pressed')).toBe('false'); await tab(); await go('feedback', ask('k1')); if (box() === undefined) await press('⌨'); expect(box()).toBe('My typed words');
 });
+
+// ---- P401: a number belongs to one send. A pretend server that keeps what the real functions keep: notes with a revision, and what went out under which number.
+const server = () => {
+  const notes = new Map<string, { text: string; revision: number }>(), went = new Map<string, { text: string; to: string[] }>(), s = { notes, went, fail: '' as '' | 'before' | 'after' | 'no', blind: false, got: (child: string) => [...went.values()].filter(x => x.to.includes(child)).map(x => x.text) };
+  (globalThis as any).__from = (table: string) => { let id = ''; const q: any = { select: () => q, neq: () => q, limit: () => q, maybeSingle: () => q, eq: (_: string, v: string) => { id = v; return q; }, then: (ok: (v: unknown) => void) => ok(s.blind ? { data: null, error: { message: 'Failed to fetch' } } : table === 'observations' ? { data: notes.has(id) ? { revision: notes.get(id)!.revision } : null, error: null } : { data: went.has(id) ? [{ id }] : [], error: null }) }; return table === 'observations' || table === 'parent_feedback_handoffs' ? q : undefined; };
+  const old = (globalThis as any).__rpc; (globalThis as any).__rpc = async (n: string, a: any) => {
+    if (n === 'save_observation') { calls.push([n, a]); const id = a.target_observation, was = notes.get(id); if (went.has(id) ? was!.text !== a.note_text : (was?.revision ?? 0) !== a.expected_revision && was?.text !== a.note_text) return { data: null, error: { message: 'Observation changed' } }; if (was?.text !== a.note_text) notes.set(id, { text: a.note_text, revision: (was?.revision ?? 0) + 1 }); return { data: { id, revision: notes.get(id)!.revision, status: 'recorded' }, error: null }; }
+    if (n === 'queue_parent_feedback') { calls.push([n, a]); if (gate) await gate; if (s.fail === 'before') throw new Error('Failed to fetch'); if (s.fail === 'no') return { data: null, error: { code: '42501', message: 'Feedback unavailable' } }; if (!went.has(a.target_request)) went.set(a.target_request, { text: notes.get(a.target_observation)!.text, to: a.selected_students }); if (s.fail === 'after') throw new Error('Failed to fetch'); return { data: a.selected_students, error: null }; }
+    return old(n, a); };
+  return s; };
+afterEach(() => { delete (globalThis as any).__from; });
+const writeFor = async (child: string, text: string) => { await tab(); await go('feedback', ask(child)); await press('⌨'); await type(text); await approve(); };
+const page = () => document.body.textContent!, GONE = 'Your first message has already gone';
+const correct = async () => { await tap('Approve as a correction'); await draw(); };
+
+it('G1: after a correction the first words can be sent again, and "Sent" is true', async () => {
+  const s = server(); s.fail = 'after'; await writeFor('k1', 'Lovely work'); await refused(); s.fail = ''; await press('Edit'); await type('Lovely work today'); await approve(); expect(page()).toContain(GONE); await correct(); expect(nav.at.route).toBe('sent');
+  await writeFor('k1', 'Lovely work'); expect(nav.at.route).toBe('sent'); expect(s.got('k1')).toEqual(['Lovely work.', 'Lovely work today.', 'Lovely work.']);
+}, 20_000);
+it('G1: the same when the words were turned to another child in between', async () => {
+  const s = server(); s.fail = 'after'; await writeFor('k1', 'Lovely work'); await refused(); s.fail = ''; await press('Edit'); await press('Mira'); await approve(); expect(page()).toContain(GONE); await correct(); expect(nav.at.route).toBe('sent');
+  await writeFor('k1', 'Lovely work'); expect(nav.at.route).toBe('sent'); expect([s.got('k1'), s.got('k2')]).toEqual([['Lovely work.', 'Lovely work.'], ['Lovely work.']]);
+}, 20_000);
+for (const again of [false, true]) it(`G2: no answer, cleared, the same words written anew${again ? ' after a restart' : ''}: the coach reads that the first went, and only their own tap sends a second`, async () => {
+  const s = server(); s.fail = 'after'; await writeFor('k1', 'Lovely work'); await refused(); s.fail = ''; await press('Edit'); await type(''); if (again) await restart();
+  await writeFor('k1', 'Lovely work'); expect(nav.at.route).toBe('review'); expect(page()).toContain(GONE); expect(s.got('k1')).toHaveLength(1); await correct(); expect(nav.at.route).toBe('sent'); expect(s.got('k1')).toHaveLength(2);
+}, 20_000);
+it('G3: a message that is known to have gone, or was refused and then cleared, leaves no words on the phone', async () => {
+  const s = server(); s.fail = 'after'; await writeFor('k1', 'Lovely work'); await refused(); s.fail = ''; await press('Edit'); await type('Other words'); await approve(); expect(page()).toContain(GONE); await feedbackForms.settled(); expect([...phone.kept.values()].join()).not.toContain('Lovely work');
+  s.fail = 'no'; await writeFor('k2', 'Drew a cat'); await refused(); await press('Edit'); await type(''); await feedbackForms.settled(); expect([...phone.kept.values()].join()).not.toContain('Drew a cat');
+}, 20_000);
+it('nobody can say what became of the first: nothing goes, nothing is called Sent, the new words stay', async () => {
+  const s = server(); s.fail = 'after'; await writeFor('k1', 'Lovely work'); await refused(); s.fail = ''; s.blind = true; const before = queued(); await writeFor('k1', 'Quite new'); expect(nav.at.route).toBe('review'); expect(page()).toContain('We can’t check right now'); expect(queued()).toBe(before); await press('Edit'); expect(box()).toBe('Quite new');
+}, 20_000);
+it('it did not go: the new words go, once, and the first ones never', async () => { const s = server(); s.fail = 'before'; await writeFor('k1', 'Lovely work'); await refused(); s.fail = ''; await writeFor('k1', 'Quite new'); expect(nav.at.route).toBe('sent'); expect(s.got('k1')).toEqual(['Quite new.']); }, 20_000);
+it('a double tap, and a second try after a lost answer or a restart: one message', async () => {
+  const s = server(); s.fail = 'after'; await tab(); await go('feedback', ask('k1')); await press('⌨'); await type('Lovely work'); await press('Preview'); await new Promise(r => setTimeout(r, 700)); await act(async () => { chip('Approve')!.click(); chip('Approve')?.click(); }); await settle(); await refused();
+  await restart(); s.fail = ''; await go('feedback', ask('k1')); expect(box()).toBe('Lovely work'); await approve(); expect(nav.at.route).toBe('sent'); expect(s.got('k1')).toEqual(['Lovely work.']);
+}, 20_000);
+it('a second window with a copy of the form approves the same words: one message', async () => {
+  const s = server(); await go('feedback', ask('k1')); await press('⌨'); await type('Lovely work'); await feedbackForms.settled(); const copy = new Map(phone.kept); await approve(); expect(nav.at.route).toBe('sent'); await feedbackForms.settled();
+  phone.kept.clear(); copy.forEach((v, k) => phone.kept.set(k, v)); await act(async () => root.unmount()); root = createRoot(host); nav = START; phone.now.restart(); await go('feedback', ask('k1')); expect(box()).toBe('Lovely work'); await approve(); expect(s.got('k1')).toEqual(['Lovely work.']);
+}, 20_000);

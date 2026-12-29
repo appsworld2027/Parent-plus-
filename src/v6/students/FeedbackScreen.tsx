@@ -23,7 +23,7 @@ import { begun, startFrom, wordsFrom } from './fromReview';
 import { Heading } from './Heading';
 import { VoicePanel, childOf } from './VoicePanel';
 import { feedbackForms, keep, written, type Written } from './forms';
-import { choose, chosenIn } from './formStore';
+import { choose, chosenIn, numbered } from './formStore';
 import { classFor, compose, fieldsOf, inClassToday, offersOf, tellApart, type Form } from './model';
 import { dayIn } from './service';
 import { notedOf, saidTo, usePast } from './past';
@@ -52,7 +52,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
   const [begins, setBegins] = useState('');
   useEffect(() => {
     const ask = `${batch} ${review} ${aboutChild}`; if (!review || !now || !kept || !academy || begins === ask) return;
-    const next = now.form.who === aboutChild ? startFrom(now, aboutChild, review, feedbackForms.used(userId, academy, review, aboutChild) ? null : words) : now /* another child was chosen here before */; if (next !== now) { keep(userId, academy, batch, next); setNow(next); } setBegins(ask);
+    const next = now.form.who === aboutChild ? startFrom(now, aboutChild, review, feedbackForms.used(userId, academy, review, aboutChild) ? null : words) : now /* another child was chosen here before */; if (next !== now) { const begins = numbered(next); keep(userId, academy, batch, begins); setNow(begins); } setBegins(ask);
   }, [review, aboutChild, now, kept, words, academy, batch, userId, begins]);
   if (failed || people?.teach.unread) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
   if (!people || (found && (!now || (review && begins !== `${batch} ${review} ${aboutChild}`) || !past || (!course.pack && !course.failed) || (found.session && !lesson.ready && !lesson.failed)))) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
@@ -65,7 +65,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
   if (!kids.length) return <TabScreen><Heading sub={sub}>{t('common.feedback')}</Heading>{tabs}
     <EmptyCard icon="🙂" title={t(owner ? 'feedback.no-students-yet' : 'addstudents.owner-adds')} message={t(owner ? 'feedback.add-the-children-first' : 'addstudents.owner-adds-message')} action={owner ? t('addstudents.add-students') : undefined} onPress={() => shell.go('addstudents', { batch })} /></TabScreen>;
 
-  const put = (next: Written) => { keep(userId, academy, batch, next); setNow(next); }, form = now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
+  const put = (to: Written) => { const next = numbered(to); keep(userId, academy, batch, next); setNow(next); }, form = now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
   const turn = (who: string) => { choose(params, batch, who); keep(userId, academy, batch, now); setNow(feedbackForms.turnTo(userId, academy, batch, who)); };
   const child = kids.find(k => k.id === form.who) ?? null, /** Its child has left this class or is paused: the words stay, but they are not the group's (QA-DEF-15067). */ nobody = !!form.who && !child, pack = course.pack ?? getPack('general'), about = child ? forChild(facts, people.roster.students.find(s => s.id === child.id)?.age_years) : facts;
   const suggested = suggestedFor({ pack, facts: about, plan: lesson.plan, lib, tapped: form.skills, said: saidTo(past, batch, child?.id ?? null), child: !!child }), fields = fieldsOf(form, suggested), offers = { ...offersOf(form, suggested, t), milestone: suggested.milestone ?? '', home: '' }, skills = skillsFor(pack, about, { plan: lesson.plan, noted: child ? notedOf(past, child.id) : [], keep: form.skills });
