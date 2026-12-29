@@ -79,7 +79,7 @@ describe('QA-DEF-15064: a send that got no answer keeps its message number', () 
 });
 
 describe('QA-DEF-15065: an answer for a coach who signed out touches nothing of the coach who is here now', () => {
-  const A = ['u1', 'a1', 'b1'] as const, B = ['u2', 'a1', 'b1'] as const, spoken = { draft: { draftId: 'phone-1', batchId: 'b1', createdAt: new Date().toISOString(), expiresAt: '', items: [{ id: 'i1', text: 'Tried hard', studentId: 'k1', nameUnclear: false, flag: null }] }, transcript: 'Tried hard', settled: {} } as unknown as NonNullable<Written['voice']>;
+  const A = ['u1', 'a1', 'b1'] as const, B = ['u2', 'a1', 'b1'] as const, spoken = { draft: { here: true, draftId: 'phone-1', batchId: 'b1', createdAt: new Date().toISOString(), expiresAt: '', items: [{ id: 'i1', text: 'Tried hard', studentId: 'k1', nameUnclear: false, flag: null }] }, transcript: 'Tried hard', settled: {} } as unknown as NonNullable<Written['voice']>;
   const late: [string, (a: ReturnType<typeof createForms>, went: Written) => void][] = [['a message that was sent', (a, went) => a.forget(...A, went)], ['a form that is done with', a => a.forget(...A)], ['heard notes that were sent', a => a.sent('u1', 'a1', 'phone-1')], ['heard notes that are gone', a => a.gone('u1', 'a1', 'phone-1')]];
   it.each(late)('%s', async (_, answer) => {
     const d = disk(), a = createForms(d), went = typed('Lovely work', { sendId: { id: 'm1', words: 'w' } }); await a.restore('u1', 'a1'); a.keep(...A, went); await a.settled(); await a.wipe();
@@ -87,4 +87,18 @@ describe('QA-DEF-15065: an answer for a coach who signed out touches nothing of 
     expect(a.written(...B).form.text).toBe('Begun by the second coach'); expect(a.written('u2', 'a1', 'b2').voice).toBeTruthy();
     const b = createForms(d); await b.restore('u2', 'a1'); expect(b.written(...B).form.text).toBe('Begun by the second coach'); expect(d.m.get(FORMS_KEY)).not.toContain('Lovely work');
   });
+});
+
+describe('QA-DEF-15063: a transcript that arrives while a typed message is being sent', () => {
+  const U = ['u1', 'a1', 'b1'] as const, voice = (id: string) => ({ draft: { here: true, draftId: id, batchId: 'b1', createdAt: new Date().toISOString(), expiresAt: '', items: [{ id: `i-${id}`, text: 'Tried hard', studentId: 'k1', nameUnclear: false, flag: null }] }, transcript: 'Tried hard', settled: {} }) as unknown as NonNullable<Written['voice']>;
+  const sending = (a: ReturnType<typeof createForms>, more: Partial<Written> = {}) => { const w = typed('Lovely work', { sendId: { id: 'm1', words: 'w' }, ...more }); a.keep(...U, w); return w; };
+  it('the sent text goes from its form, and what was heard waits there, once', async () => {
+    const d = disk(), a = createForms(d), went = sending(a); a.late(...U, voice('phone-1')); a.forget(...U, went); await a.settled();
+    const b = createForms(d); await b.restore('u1', 'a1'); const now = b.written(...U); expect(now).toMatchObject({ form: { who: 'k1', mode: 'voice', text: '' }, voice: { transcript: 'Tried hard' } }); expect(now.sendId).toBeUndefined(); expect(now.from).toBeUndefined(); expect((await b.waiting('u1', 'a1')).map(x => x.draftId)).toEqual(['phone-1']);
+  });
+  it('also where the form waits, because another child was opened since', async () => {
+    const a = createForms(disk()), went = sending(a); a.late(...U, voice('phone-1')); a.written(...U, 'k2'); a.forget(...U, went); const now = a.written(...U, 'k1'); expect(now.form.text).toBe(''); expect(now.voice?.transcript).toBe('Tried hard'); expect(await a.waiting('u1', 'a1')).toHaveLength(1);
+  });
+  it('only another way of writing was tapped: the sent text goes all the same', () => { const a = createForms(disk()), went = sending(a); a.keep(...U, { ...went, form: { ...went.form, mode: 'quick' } }); a.forget(...U, went); expect(a.written(...U).form.text).toBe(''); });
+  it('a recording that was there before the send and a new one both wait', async () => { const a = createForms(disk()), went = sending(a, { voice: voice('phone-1') }); a.late(...U, voice('phone-2')); a.forget(...U, went); expect(a.written(...U).form.text).toBe(''); expect((await a.waiting('u1', 'a1')).map(x => x.draftId).sort()).toEqual(['phone-1', 'phone-2']); });
 });

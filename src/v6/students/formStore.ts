@@ -111,12 +111,12 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
       if (away(user)) return;
       const forms = mine(user, place), v = [...forms.values()].map(heard).find(x => x?.draft.draftId === draft), harm = v && only(v, isHarm); this.gone(user, place, draft); if (harm) { forms.set(apart(draft), { form: emptyForm(''), openedFor: '', voice: harm }); write(); }
     },
-    /** The class's form is done with. `went`: the message that was sent, which may be answered long after the coach went on: only that very form goes, wherever it waits, never what was changed in it since nor another child's words. */
+    /** The class's form is done with. `went`: the message that was sent, which may be answered long after the coach went on: only that very form goes, wherever it waits, never what was changed in it since nor another child's words. How it is written (`mode`) is no change: a transcript that came during the send turns it to Voice, and waits there without the sent text (QA-DEF-15063). */
     forget(user: string, place: string, batch: string, went?: Written) {
       if (away(user)) return;
       const forms = mine(user, place), from = (went ?? forms.get(batch))?.from; if (from) sent.add(`${from.review} ${from.child}`);
-      const same = (w: Written) => w.sendId?.id === went?.sendId?.id && JSON.stringify(w.form) === JSON.stringify(went?.form), key = went ? [...forms.keys()].find(k => (k === batch || k.startsWith(`${batch}|`)) && same(forms.get(k)!)) : batch;
-      if (key) { setAside(forms, forms.get(key)); forms.delete(key); } write();
+      const words = (w?: Written) => JSON.stringify({ ...w?.form, mode: '' }), same = (w: Written) => w.sendId?.id === went?.sendId?.id && words(w) === words(went), key = went ? [...forms.keys()].find(k => (k === batch || k.startsWith(`${batch}|`)) && same(forms.get(k)!)) : batch;
+      const done = key ? forms.get(key) : undefined, came = went && done && heard(done); if (key && done && came && came.draft.draftId !== went.voice?.draft.draftId) forms.set(key, { form: { ...emptyForm(done.form.who), mode: 'voice' }, openedFor: done.form.who, voice: came }); else if (key) { setAside(forms, done); forms.delete(key); } write();
     },
     /** The words of this review were sent, or given to the owner, already: they are not filled in a second time. */
     used(user: string, place: string, review: string, child: string) { mine(user, place); return sent.has(`${review} ${child}`); },

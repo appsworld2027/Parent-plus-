@@ -68,3 +68,10 @@ it('coach leaves while sending and writes for another child: those words stay', 
   await tab(); await go('feedback', { batch: 'b1', student: 'k2', pane: 'msg' }); await press('⌨'); await type('For Mira'); open(); await settle(); await tab();
   await go('feedback', { batch: 'b1', student: 'k2', pane: 'msg' }); const mira = box(); await tab(); await go('feedback', { batch: 'b1', student: 'k1', pane: 'msg' }); expect({ mira, aarav: box() }).toEqual({ mira: 'For Mira', aarav: undefined });
 });
+it('a transcript that arrives while the typed message is being sent: the sent words are gone, what was heard waits (QA-DEF-15063)', async () => {
+  let done = () => {}, open = () => {}; (globalThis as any).__hear = new Promise<void>(r => { done = r; }); gate = new Promise<void>(r => { open = r; });
+  const mark = async (part: string) => { const b = document.body.querySelector(`[aria-label*="${part}"]`) as HTMLElement; expect(b, part).toBeTruthy(); await act(async () => b.click()); await settle(); };
+  await go('feedback', ask('k1')); await press('🎙'); await mark('ecord'); await mark('top'); await press('⌨'); await type('Lovely work'); await press('Preview'); await new Promise(r => setTimeout(r, 700)); await press('Approve'); expect(calls.some(c => c[0] === 'queue_parent_feedback')).toBe(true);
+  done(); await settle(); open(); await settle(); await tab();
+  await go('feedback', ask('k1')); expect(document.body.textContent).toContain('Tried hard today'); await press('⌨'); expect(box()).toBe(''); expect((await feedbackForms.waiting('u1', 'a1')).map(d => d.items.map(i => i.text))).toEqual([['Tried hard today']]);
+});
