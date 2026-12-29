@@ -1,0 +1,18 @@
+import { expect, test } from '@playwright/test';
+import { SUBJECTS, button, calls, openReview, prepareWords, sheet } from './class-review.support';
+const DRAW = SUBJECTS[0];
+const words = ['We sang two songs.', 'The mats were dry.', 'Everybody tidied up.', 'The room was warm.', 'We had enough paper.', 'The paint was thick.', 'The tables were clean.', 'The colours were bright.', 'Arav was calm.', 'Diya was brave.', 'Diya drew a tree.', 'Diya used red.', 'Diya finished two pages.', 'Rohan sang well.', 'Rohan drew a car.', 'Rohan used blue.', 'Rohan drew a house.', 'Kabeer was patient.'].join(' ');
+const HAND = [0, 1];
+const inView = (page: any) => page.evaluate(() => [...document.querySelectorAll('[data-testid=v6-guess]')].map(e => { const r = e.getBoundingClientRect(), hit = (y: number) => { const a = document.elementFromPoint(r.left + r.width / 2, y); return !!a && e.contains(a); }; return { text: (e as HTMLElement).innerText.replace(/\n/g, ' | '), top: Math.round(r.top), bottom: Math.round(r.bottom), whole: hit(r.top + 4) && hit(r.bottom - 4) }; }));
+test('guesses below the fold', async ({ page }, info) => {
+  test.setTimeout(120_000); await openReview(page, DRAW, { functions: { 'review-sort': { fail: 503 } } } as any); await prepareWords(page, words); const saved = async () => (await calls(page)).filter((c: any) => c[0] === 'save_class_review');
+  console.log('viewport', JSON.stringify(page.viewportSize()), 'questions?', await page.getByTestId('v6-review-ask').count()); await page.clock.runFor(1000).catch(() => undefined);
+  const log = async (w: string) => console.log(w, 'saves', (await saved()).length, JSON.stringify(await inView(page)), 'focus', await page.evaluate(() => document.activeElement?.getAttribute('aria-label')));
+  await log('start'); await page.screenshot({ path: info.outputPath('0.png') });
+  for (let i = 1; i <= 4; i++) { const b = button(page, /^Save \d+ notes$/); if (!await b.count()) break; await b.click(); await page.waitForTimeout(500); await log(`press ${i}`); await page.screenshot({ path: info.outputPath(`${i}.png`) }); }
+  await expect(sheet(page).getByText('Saved', { exact: true })).toBeVisible(); const all = await saved(); console.log('sent', JSON.stringify((all[0] as any)[1]).slice(0, 200)); console.log('parent button', await sheet(page).getByText(/parent/i).allInnerTexts());
+});
+test('scrolled through by hand first: one press', async ({ page }) => {
+  test.setTimeout(120_000); await openReview(page, DRAW, { functions: { 'review-sort': { fail: 503 } } } as any); await prepareWords(page, words); for (const n of [0, 1]) { await page.getByTestId('v6-guess').nth(n).scrollIntoViewIfNeeded(); await page.waitForTimeout(300); console.log(JSON.stringify(await inView(page))); }
+  await button(page, /^Save \d+ notes$/).click(); await page.waitForTimeout(500); console.log('saves after one press', (await calls(page)).filter((c: any) => c[0] === 'save_class_review').length);
+});

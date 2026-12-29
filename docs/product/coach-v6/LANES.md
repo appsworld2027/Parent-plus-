@@ -1,17 +1,10 @@
 # Coach Plus V6: lanes, owners and working rules
 
-Status: live. Owner: **P366, the only orchestrator since 29 Dec 2026** (before: P314) (before: P313, P309, P125). This is the V6 branch and session register; only the orchestrator edits it. The product is in [README.md](README.md); the waves are in [04-BUILD-PLAN.md](04-BUILD-PLAN.md).
+Status: live. Owner: **P367, the next and only orchestrator** (before: P314, P366) (before: P313, P309, P125). This is the V6 branch and session register; only the orchestrator edits it. The product is in [README.md](README.md); the waves are in [04-BUILD-PLAN.md](04-BUILD-PLAN.md).
 
 ## 0. Handover of the orchestrator: P125 to its successor, 25 Dec 2026, 04:30 UTC
 
-**NOW (handover P314 to P366, 29 Dec 2026, 05:00 UTC). READ ONLY THIS BLOCK; everything below it in this file is history: search it, do not read it.**
-- **Goal:** Coach Plus V6.6 live on `main`, proved, then the founder's list of branches to delete. Founder, 29 Dec 02:48 UTC: "Merge all branches with main. Do no touch mm development and once merged safely. Give me list of all branches to delete". 04:40 UTC: "Apply database repair", and the token rules now in AGENTS.md C7 and C12.
-- **State: V6.6 IS IN `main` = 36801b691** (#952, 29 Dec 2026, 04:55 UTC, ready-to-merge green, P357 and P358 MERGE, same files as the tested d2afbb338). `MM/development` untouched. Way back: Vercel rollback to the deployment of 8713d7467, no database step.
-- **Next steps:** (1) NOT DONE YET: Vercel publishes `main` by itself: check that deployment, then walk the live address once with one short sub-agent and invented accounts (`p314-v66b-*@example.test` exist). (2) The full run on `main` after the merge: read its result. (3) `v6.6/records` into `main` by one small pull request (records, AGENTS.md; no app code). (4) The list of branches: `gh api .../compare/main...<branch>` ahead_by 0 = safe; keep `main` and `MM/development`; name `v6/lib-lessons-3` (parked, not merged) and `qa/reports` (test pictures) apart. Delete nothing without the founder's yes. (5) Then the database, below.
-- **Database (`parentplus-dev`, zcgcnycnanqkbdlwojln; each step asks the founder to press Allow):** every V6.6 file is live but 202612281900 (closes the old voice way; only after V6.6 is proved on `main`, own checkpoint, ends the easy way back) ; `202612282000` (library_welcome_photos_3) was applied 29 Dec, 04:50 UTC (success; not read back yet: four rows of library_picture, kind screen). Open repair: `class_lessons` once ended with "statement timeout" (15058): find the cause with `explain`, additive file, proof on a disposable database.
-- **Switches:** REVIEW_WORDS_AI off (the founder declined the prompt; voice messages to parents ask the coach to type; tell them, do not ask again unasked). `review-words` v2 installed; review-sort and moment-notes not. `v66-measure` ends itself 30 Dec 01:00 UTC.
-- **After main, in this order:** 15060 My teaching misses a child of a quick note; 15059 offline "2 notes saved"; 15057 and "kicks on Aarav"; 15061; 15058; 15056; 15162; first open 14 s on a slow phone. Next free defect 15062, session P367.
-- **Traps:** connectors stop on a prompt until the founder answers; a refused call is not tried another way; no force-push, no deleting; model names never in the repository; reply to the founder short and plain (A13).
+**NOW: the state, the order of work and the next step are only in [../SESSION_STATE.md](../SESSION_STATE.md), block "NOW" (since 29 Dec 2026). Everything below is history: search it, do not read it.**
 
 **START HERE. V6.6 IS THE CURRENT WORK (P314, the only orchestrator, 28 Dec 2026, 01:15 UTC).** Founder, typed in P314 on 28 Dec: "V6.6 is the founder-approved final prototype (28 Dec 2026). The app's own avatars stay. Proceed with development now." The master is [10-V6.6-CHANGES.md](10-V6.6-CHANGES.md): section 0 the order, section 12 when it is done.
 
