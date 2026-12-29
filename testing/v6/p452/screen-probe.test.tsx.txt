@@ -1,0 +1,61 @@
+// @vitest-environment happy-dom
+// QA-DEF-15062, 29 Dec 2026: Feedback opened for a child is about that child, also when another one was chosen in it before; on the way back the chosen one stays. Fictional data.
+import { appendFileSync } from 'node:fs';
+const P = (...a: unknown[]) => appendFileSync('/tmp/probe.txt', a.join(' ') + '\n');
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
+vi.mock('../../src/auth/client', () => { const q: any = new Proxy(() => q, { get: (_, k) => (k === 'then' ? (ok: (v: unknown) => void) => ok({ data: [], error: null }) : () => q) }); return { supabase: { rpc: async () => ({ data: [], error: null }), from: () => q, auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, functions: { invoke: async () => ({}) } } }; });
+const ph = vi.hoisted(() => new Map<string, string>());
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async (k: string) => ph.get(k) ?? null, setItem: async (k: string, v: string) => { ph.set(k, v); }, removeItem: async (k: string) => { ph.delete(k); } } }));
+const academy = { id: 'a1', role: 'owner', timezone: 'Asia/Kolkata' };
+vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } }, academy }) }));
+const kids = [{ id: 'k1', name: 'Aarav Rao' }, { id: 'k2', name: 'Mira Sen' }, { id: 'k3', name: 'Aarav Shah' }], enrolments = kids.map(k => ({ id: `e-${k.id}`, student_id: k.id, batch_id: 'b1', starts_on: '2026-01-01', ends_on: null }));
+const people = { roster: { students: kids, batches: [{ id: 'b1', name: 'Clay' }], enrolments, pauses: [], contacts: [] }, sessions: [], runs: [], teach: { timezone: 'Asia/Kolkata', batches: [], students: [], enrolments: [], sessions: [] } };
+vi.mock('../../src/v6/students/usePeople', () => ({ usePeople: () => ({ people, failed: false, reload: () => {}, academy: 'a1', userId: 'u1', role: academy, timezone: 'Asia/Kolkata' }) }));
+const memory = vi.hoisted(() => ({ rows: [] as unknown[], wait: null as Promise<void> | null, fail: false }));
+vi.mock('../../src/v6/memory/service', async real => ({ ...await real<object>(), loadClasses: async () => { await memory.wait; if (memory.fail) throw new Error("x"); return memory.rows; }, loadKnown: async () => kids }));
+const reviewed = { session_id: 's1', batch_id: 'b1', class_name: 'Clay', starts_at: '2026-12-23T10:30:00Z', ends_at: '2026-12-23T11:30:00Z', cancelled: false, coach_id: 'u1', coach_name: 'Asha', mine: true, reflections: [], done: [], review: { id: 'r1', revision: 1, mode: 'text', seconds: null, aim: null, pace: null, topic: null, course: null, course_month: null, course_week: null, lesson: null, saved_at: '2026-12-23T12:00:00Z' },
+  notes: [{ id: 'n1', section: 'student', student: 'k1', student_name: 'Aarav', activity_key: null, activity_name: null, worked: null, body: 'Calm today', source: 'said', quote: null, at_seconds: null, edited: false, safety: null, capture: null, created_at: '2026-12-23T12:00:00Z', skills: [] }] };
+vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-new' }));
+vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; });
+import { FeedbackProvider } from '../../src/ui/ActionFeedback';
+import { ShellContext } from '../../src/v6/shell/context';
+import { FeedbackScreen } from '../../src/v6/students/FeedbackScreen';
+import { feedbackForms } from '../../src/v6/students/forms';
+import { seen } from '../../src/v6/shell/seen';
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let host: HTMLDivElement, root: Root;
+const shell = { route: 'feedback', params: {}, behind: true, back: () => {}, go: () => {}, to: () => {}, tab: () => {}, replace: () => {}, toast: () => {}, hold: () => {}, leave: (f: () => void) => f(), earlier: () => {}, record: () => {}, review: () => {}, setWaiting: () => {}, waiting: false } as never;
+const settle = async () => { for (let i = 0; i < 12; i++) await act(async () => { await new Promise(r => setTimeout(r, 5)); }); };
+const show = async (params: Record<string, string> | null) => { await act(async () => { root.render(<FeedbackProvider><ShellContext.Provider value={shell}>{params && <FeedbackScreen params={params} />}</ShellContext.Provider></FeedbackProvider>); }); await settle(); };
+const chip = (name: string) => (Array.from(document.body.querySelectorAll('[role=button],button')) as HTMLElement[]).find(b => b.getAttribute('aria-label')?.startsWith(name) || b.textContent?.startsWith(name));
+const tap = async (name: string) => { const b = chip(name); expect(b, `${name} in ${document.body.textContent}`).toBeTruthy(); await act(async () => { b!.click(); }); await settle(); };
+const names = (pressed: string) => (Array.from(document.body.querySelectorAll('[role=button],button')) as HTMLElement[]).filter(b => b.getAttribute('aria-pressed') === pressed).map(b => b.getAttribute('aria-label') ?? b.textContent ?? '').filter(n => kids.some(k => n.startsWith(k.name)));
+const chosen = () => ['Aarav', 'Mira'].filter(n => chip(n)?.getAttribute('aria-pressed') === 'true');
+beforeEach(async () => { process.env.EXPO_PUBLIC_COACH_V6 = 'on'; await feedbackForms.wipe(); seen.forget(); memory.rows = []; memory.wait = null; memory.fail = false; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} })); });
+afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
+
+const type = async (text: string) => { const box = document.body.querySelector('textarea')!; await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(box, text); box.dispatchEvent(new Event('input', { bubbles: true })); }); await settle(); };
+const box = () => document.body.querySelector('textarea')?.value;
+const heldRow = (...bodies: string[]) => ({ ...reviewed, notes: bodies.map((body, i) => ({ ...reviewed.notes[0], id: `n${i}`, body, created_at: `2026-12-23T12:00:0${i}Z` })) }), opened = { batch: 'b1', student: 'k1', review: 's1' }, says = () => document.body.textContent ?? '';
+const see = (n: string) => P(`PROBE ${n} | held:${says().includes('“Zubin”')} harm:${says().includes('hurt his knee')} box:${JSON.stringify(box())} chosen:${names('true')}`);
+const R = () => { memory.rows = [heldRow('Calm today', 'Helped Zubin up', 'Fell and hurt his knee')]; };
+const voice = () => ({ draft: { draftId: 'd1', items: [{ id: 'i1', text: 'He was calm', studentId: 'k1' }] }, transcript: 'He was calm', settled: {} }) as never;
+import { memoryChanged } from '../../src/v6/memory';
+const TWO = () => [heldRow('Calm today', 'Helped Zubin up', 'Fell and hurt his knee')];
+const see2 = (n: string) => P(`P452 ${n} | held:${says().includes('“Zubin”')} harm:${says().includes('hurt his knee')} preview:${!!chip('Preview message')} err:${/try again|could not|offline|no connection/i.test(says())} box:${JSON.stringify(box())} chosen:${names('true')}`);
+const long = async () => { await act(async () => { await new Promise(r => setTimeout(r, 2700)); }); await settle(); };
+const tabbed = async () => { await show(null); await show({ pane: 'msg' }); };
+const restart = async () => { await show(null); await feedbackForms.settled(); feedbackForms.used('somebody else', 'a1', '', ''); seen.forget(); };
+it('A read fails after restart', async () => { memory.rows = TWO(); await show({ ...opened }); await restart(); memory.fail = true; await tabbed(); await long(); see2('read fails, tab'); P(says().slice(0, 900)); });
+it('B read fails from review', async () => { memory.rows = TWO(); memory.fail = true; await show({ ...opened }); await long(); see2('read fails, from review'); });
+it('C late', async () => { memory.rows = TWO(); await show({ ...opened }); await restart(); let come = () => {}; memory.wait = new Promise<void>(ok => { come = ok; }); await tabbed(); see2('before 2.5 s'); await long(); see2('after 2.5 s, not read'); P(says().slice(0, 900)); await act(async () => { come(); }); await settle(); see2('came'); await show(null); await tabbed(); see2('back from Preview'); });
+it('D harm added on another phone while early shown', async () => { memory.rows = [heldRow('Calm today')]; await show({ ...opened }); memory.rows = TWO(); await tabbed(); see2('server has a new harm line, tab 1'); await tabbed(); see2('tab 2'); });
+it('E review saved again with harm while draft kept', async () => { memory.rows = [heldRow('Calm today', 'Helped Zubin up')]; await show({ ...opened }); await tap('Add: '); await show(null); memory.rows = [heldRow('Calm today', 'Fell and hurt his knee')]; memoryChanged(); await tabbed(); see2('added line became harm under the same id'); await show({ ...opened }); see2('same, review'); });
+it('F another coach', async () => { memory.rows = TWO(); await show({ ...opened }); await show(null); await feedbackForms.settled(); const w = feedbackForms.written('u2', 'a1', 'b1', '', true); P('P452 other coach', JSON.stringify(w), feedbackForms.used('u2', 'a1', 'line', 'n1')); });
+it('G two children, untouched drafts', async () => { memory.rows = TWO(); await show({ ...opened }); await show({ batch: 'b1', student: 'k2', review: 's1' }); await tap('Aarav Rao'); see2('Aarav by the chip after another child was opened from the review'); });
+it('H own words for Mira, then review with only held lines, then tab', async () => { memory.rows = [heldRow('Helped Zubin up', 'Fell and hurt his knee')]; await show({ batch: 'b1', student: 'k2', pane: 'msg' }); await tap('⌨'); await type('For Mira'); await show({ ...opened }); see2('review'); await tabbed(); see2('tab'); await tap('Mira'); see2('Mira'); });
+it('I own words follow, held stay', async () => { memory.rows = [heldRow('Helped Zubin up', 'Fell and hurt his knee')]; await show({ ...opened }); await type('Good class'); await tap('Mira'); see2('Mira'); await tap('Aarav Rao'); see2('Aarav'); await tap('Whole group'); see2('group'); });
