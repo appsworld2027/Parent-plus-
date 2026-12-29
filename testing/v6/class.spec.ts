@@ -15,6 +15,10 @@ test('Start class records the start and shows the class in progress on Today (V6
   expect(await sent(page, 'start_class')).toEqual([{ target_session: 'mon1' }]); await expect(page.getByRole('button', { name: 'End class' })).toBeVisible();
   await toClass(page); await expect(page.getByRole('button', { name: '▶ Start class' })).toHaveCount(0); await expect(page.getByRole('button', { name: 'Back to the class' })).toBeVisible();
 });
+test('a class started before its time is the class of a recording from the bar (QA-DEF-15070)', async ({ page }) => {
+  await open(page, { now: at('2026-12-21', '15:50') }); await toClass(page); await press(page, '▶ Start class', 'today'); await expect(page.getByRole('button', { name: 'End class' })).toBeVisible();
+  await page.getByTestId('v6-record').click(); await page.getByRole('button', { name: /Write it instead/ }).click(); await expect(page.getByTestId('v6-check').getByText('Beginners, Mon, 21 Dec', { exact: true })).toBeVisible();
+});
 test('a class on another day says when it can start, and nothing changes', async ({ page }) => {
   await open(page, { refuse: { start_class: 'P0409' } }); await toClass(page); await press(page, '▶ Start class'); await expect(page.getByText('You can start it 30 minutes before the class')).toBeVisible(); await expect(page.getByTestId('v6-class')).toBeVisible();
 });
@@ -78,3 +82,16 @@ test('a line for next time that names a child who is not in this class any more 
   await page.evaluate(m => { (window as any).__data.class_memory = m; }, was.class_memory); await toClass(page); await expect(page.getByText(/Kabir/)).toHaveCount(0); await expect(page.getByText(/Diya|An older idea/)).toHaveCount(0);
 });
 for (const role of ['admin', 'coach']) test(`${role}: without a review of their own it says so, for a colleague may have one`, async ({ page }) => { await open(page, { role }); await toClass(page); await expect(page.getByText('None from you yet', { exact: true })).toBeVisible(); await expect(page.getByText('No reviews yet')).toHaveCount(0); });
+// P366, finding 3: the app knows the 30 minutes itself, so it does not ask a server that answers 500, and the message stays long enough to read.
+test('a class started too early: the server is not asked, and the message can be read', async ({ page }) => {
+  await open(page); await toClass(page); await press(page, '▶ Start class'); const early = page.getByText('You can start it 30 minutes before the class', { exact: true }); await expect(early).toBeVisible();
+  await page.waitForTimeout(4500); await expect(early).toBeVisible(); expect(await sent(page, 'start_class')).toEqual([]);
+});
+// P366, finding 1: under Monday 28 stands the class of the next Monday; its own screens say which Monday.
+test('the class of next week under a day that has gone by says its date, there and on its own screens', async ({ page }) => {
+  const data = week(); data.class_sessions = data.class_sessions.map(s => ({ ...s, starts_at: new Date(Date.parse(s.starts_at) + 14 * 86_400_000).toISOString(), ends_at: new Date(Date.parse(s.ends_at) + 14 * 86_400_000).toISOString() }));
+  await open(page, { data, now: at('2026-12-29', '10:22') }); await toClasses(page); await press(page, /^Mon 28/); await expect(page.getByRole('button', { name: /^Mon, 4 Jan · 4 – 5 PM, Beginners/ })).toBeVisible();
+  await press(page, 'Open Beginners', 'class'); await expect(page.getByTestId('v6-class').getByText('Mon, 4 Jan · 4 – 5 PM', { exact: true })).toBeVisible();
+  await page.getByText('Make it your own', { exact: true }).click(); await expect(page.getByTestId('v6-prep').getByText('Mon, 4 Jan · 4 – 5 PM', { exact: true })).toBeVisible(); await press(page, 'Back', 'class');
+  await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan').getByText('Mon, 4 Jan, 4 – 5 PM', { exact: true })).toBeVisible();
+});

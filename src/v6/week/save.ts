@@ -18,7 +18,7 @@ export type SaveDeps = {
   ungrouped?(): Promise<string[]>;
   enrol?(batch: string, students: string[]): Promise<void>;
 };
-/** A class whose hour has already gone today: the weekday, and the date of its first class. */
+/** A class that has already ended today: the weekday, and the date of its first class. */
 export type StartsLater = { day: Day; date: string };
 /** A weekly sitting that was not there before this save and is now. day: 0 Monday to 6 Sunday. */
 export type Created = { batch: string; day: number; start: string; way?: Sitting['way']; /** Begun by an earlier save. */ late?: true };
@@ -65,7 +65,7 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
     for (const item of plan.items) {
       const id = stableId(academy, 'class', batch, item.date, row.start);
       if (have.has(id)) old.add(slot(batch, item.date, row.start)); // also when it was moved to another day
-      const past = item.date === today && row.start <= nowTime;
+      const past = item.date === today && row.end <= nowTime; // one that runs now is made: the coach who sets up during it stands in it (P377)
       if (past) { const first = plan.items.find(i => i.date > today && weekday(i.date) === weekday(today)); if (first) startsLater ??= { day: DAYS[(weekday(today) + 6) % 7], date: first.date }; }
       if (past || queued.has(id)) continue;
       if (!have.has(id)) { queued.add(id); drafts.push({ ...item.draft, id }); } else gap ??= item.draft;

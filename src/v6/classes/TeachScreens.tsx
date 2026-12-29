@@ -13,7 +13,6 @@ import { KEPT, dropPlan } from '../outbox';
 import { useShell, useUnsaved } from '../shell/context';
 import { Page } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
-import { dayText } from '../week/text';
 import { NoClass, useClass } from './ClassScreen';
 import { CourseHeld, DraftNotice, isDraftSport } from './DraftNotice';
 import { OWN_MAX, addIdea, agesOf, asideIdea, confirmCourse, historyNow, keepIdea, saveOwn, useClassFacts, useCourses, useIdea, useIdeaHistory, useLesson, useOffered } from './lesson';
@@ -28,6 +27,7 @@ import { Remember, useKeptOf } from './Remember';
 import { covered } from '../memory';
 import { useTight } from '../../ui/v6/dock';
 import { useClasses, type Classes } from './useClasses';
+import { dayOfClass } from './day';
 
 const today = () => new Date().toISOString().slice(0, 10); // the same day Today uses for its idea
 export const PlanScreen: V6Screen = ({ params }) => {
@@ -35,7 +35,7 @@ export const PlanScreen: V6Screen = ({ params }) => {
   if (data.failed || lesson.failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); lesson.retry(); }} /></Page>;
   if (data.rows && !c) return <NoClass title={title} asked={params.session} />;
   if (!c || !lesson.ready || !kept.ready) return <Page title={title}><Loading /></Page>;
-  const { plan, pack, own } = lesson, sub = `${dayText(lib, c.day)}, ${c.hours}`, draft = isDraftSport(pack);
+  const { plan, pack, own } = lesson, sub = `${dayOfClass(lib, c, data.now, data.timezone)}, ${c.hours}`, draft = isDraftSport(pack);
   return <Page title={title} sub={sub}>
     {plan && <><Hero minHeight={150} top={4} maxWidth={300}><HeroWords label={t('common.theme')} title={plan.title} sub={agesOf(pack!, plan) ? t('plan.minutes-minutes-ages-ages', { minutes: plan.minutes, ages: agesOf(pack!, plan) }) : t('try.minutes-minutes', { minutes: plan.minutes })} /></Hero><View style={{ height: 12 }} /></>}
     {plan && madeForYounger(pack!, lesson.facts) && <Banner>{t('plan.none-for-ages')}</Banner>}
@@ -72,7 +72,7 @@ export const PrepScreen: V6Screen = ({ params }) => {
     const end = await saveOwn({ owner: data.userId, academy: data.academyId }, lesson.pack!, c, lesson.plan, shown, began.current ?? lesson.version).catch((e: { code?: unknown }) => (e.code === 'P0409' ? 'changed' as const : 'no' as const));
     setBusy(false); shell.toast(t(end === 'saved' ? (shown.trim() ? 'prep.plan-saved' : 'prep.words-gone') : end === 'kept' ? KEPT() : end === 'changed' ? 'outbox.plan-refused-message' : 'prep.not-saved')); if (end !== 'no') { began.current = null; lesson.retry(); }
   };
-  return <Page title={title} sub={`${dayText(lib, c.day)} · ${c.hours}`}>
+  return <Page title={title} sub={`${dayOfClass(lib, c, data.now, data.timezone)} · ${c.hours}`}>
     <T accessibilityRole="header" size={32} weight={700} track={-0.03} style={{ marginTop: 6, marginBottom: 6 }}>{t('prep.make-it-your-own')}</T><Quiet>{t('common.your-plan')}</Quiet>
     <View style={{ marginTop: 6, marginBottom: 16.5 }}><FieldBox showLabel={false} label={t('common.your-plan')} placeholder={t('prep.what-would-you-like-to-teach')} value={shown} onChangeText={type} multiline numberOfLines={4} maxLength={OWN_MAX} style={{ minHeight: 102.4 * scale }} /></View>
     <Btn kind="main" title={t('prep.save-my-plan')} disabled={busy} onPress={() => { void save(); }} />

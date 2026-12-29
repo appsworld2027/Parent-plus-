@@ -50,6 +50,10 @@ test('adding a class for an hour already gone today says from which date it star
   await open(page, { now: at('2026-12-22', '18:00') }); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class'); await pickTime(page, '4 PM'); await press(page, '+ Add this class');
   await expect(page.getByText('Class added. Tue classes start on Tue, 29 Dec', { exact: true })).toBeVisible(); expect((await sent(page, 'save_class_session')).map(a => a.begins_at).sort()[0]).toBe(at('2026-12-29', '16:00'));
 });
+test('adding a class while its hour runs makes the one of today too (P377)', async ({ page }) => {
+  await open(page, { now: at('2026-12-22', '16:20') }); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class'); await pickTime(page, '4 PM'); await press(page, '+ Add this class');
+  await expect(page.getByTestId('v6-classes')).toBeVisible(); await expect(page.getByText(/Tue classes start on/)).toHaveCount(0); expect((await sent(page, 'save_class_session')).map(a => a.begins_at).sort()[0]).toBe(at('2026-12-22', '16:00'));
+});
 test('a class that is on the schedule already is not called added (QA-DEF-14602)', async ({ page }) => {
   const fill = async () => { await pickTime(page, '4 PM'); await page.getByLabel('Class name', { exact: true }).fill('Sketching'); };
   await open(page); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class'); await fill(); await press(page, '+ Add this class'); await expect(page.getByTestId('v6-classes')).toBeVisible();
