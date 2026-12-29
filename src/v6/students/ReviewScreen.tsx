@@ -24,7 +24,7 @@ import { noAnswer } from '../../shared/noAnswer';
 import { NOTE_BOX, tooManyLetters } from '../../shared/noteLimit';
 import { WhoIsIt } from './WhoIsIt';
 import { isHere, onlyHarm } from './onPhone';
-import { feedbackForms, forget, keep, written } from './forms';
+import { feedbackForms, forget, written } from './forms';
 import { compose, inClassToday, tellApart } from './model';
 import { numberFor, saveForOwner, sendApproved } from './send';
 import { dayIn, foresee } from './service';
@@ -69,7 +69,7 @@ function Saved({ here, spelt, id, none = <Nothing /> }: { here: Here; spelt: Spe
 function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: Spelt }) {
   const { t } = useLook(), shell = useShell(), answers = useNameAnswers(), refusal = useRefusal(), [first, setFirst] = useState<FirstMessage['how'] | null>(null), { busy, problem, run } = useSending(e => { if (e instanceof FirstMessage) setFirst(e.how); if (e instanceof NameUnanswered && message) answers.add(message.text, e.words, child?.id); }), late = useLate(busy), { userId, timezone } = here, academy = here.academy ?? '', roster = here.people!.roster, today = dayIn(timezone);
   const sends = appRole(here.role) === 'Owner', [saved, setSaved] = useState<'' | 'waits' | 'tell'>('');
-  const now = written(userId, academy, params.batch ?? ''), kids = inClassToday(roster, params.batch ?? '', today), child = kids.find(k => k.id === now.form.who) ?? null;
+  const stands = written(userId, academy, params.batch ?? ''), /** The way of writing Preview was pressed in: words that are heard meanwhile turn the form to Voice (QA-DEF-15080). */ way = params.way === 'type' || params.way === 'quick' ? params.way : stands.form.mode, now = { ...stands, form: { ...stands.form, mode: way } }, kids = inClassToday(roster, params.batch ?? '', today), child = kids.find(k => k.id === now.form.who) ?? null;
   // Exactly what the form showed: nothing is chosen again here (V6-R-24).
   const message = now.offered ? compose(now.form, now.offered, child?.name ?? null, t) : null;
   if (saved) return <ForOwner waits={saved === 'waits'} />;
@@ -83,13 +83,13 @@ function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: 
   /** `anyway`: the coach has read what became of the first message, and sends these words as one of their own. */
   const send = (anyway = false) => run(async still => {
     if (names.next) throw new Error(t('names.answer-first'));
-    setFirst(null); const quick = now.form.mode === 'quick';
+    setFirst(null); const quick = way !== 'type';
     const words = { academy, batch: params.batch, child: child?.id ?? null, text: message.text, starts: message.starts, own: message.own, inClass: kids, everyone: everyoneOf(here), skills: quick ? now.form.skills : [], milestone: quick ? now.form.milestone : '', ordinary: names.ordinary };
-    const sendId = await numberFor(now.sendId, words, { fresh: newId(), anyway, sends }, undefined, t); if (!still()) throw new Left();
-    const going = { ...now, sendId }; keep(userId, academy, params.batch, going); const outgoing = { ...words, id: sendId.id };
+    const sendId = await numberFor(feedbackForms.numberOf(userId, academy, params.batch, now, about), words, { fresh: newId(), anyway, sends }, undefined, t); if (!still()) throw new Left();
+    const going = feedbackForms.approve(userId, academy, params.batch, now, sendId), outgoing = { ...words, id: sendId.id };
     /** What became of the first message is said in the form's own words: here the new ones can still go. */
     const plainly = (e: unknown) => { throw e instanceof FirstMessage ? new FirstMessage(t(e.how === 'went' ? 'review.first-went' : 'review.first-not-known'), e.how) : e; };
-    if (!sends) { await saveForOwner(outgoing, undefined, t, still).catch(plainly); if (!still()) throw new Left(); const waits = await askOwner(sendId.id, undefined, academy).catch(e => { throw new Error(t(noAnswer(e) ? 'review.owner-not-known' : 'review.not-for-owner')); }); for (const old of [now.replaces, sendId.after]) if (old) await giveBackSeen(old).catch(() => undefined); forget(userId, academy, params.batch, going); setSaved(waits ? 'waits' : 'tell'); return; }
+    if (!sends) { await saveForOwner(outgoing, undefined, t, still).catch(plainly); if (!still()) throw new Left(); const waits = await askOwner(sendId.id, undefined, academy).catch(e => { throw new Error(t(noAnswer(e) ? 'review.owner-not-known' : 'review.not-for-owner')); }); for (const old of [quick ? undefined : now.replaces, sendId.after]) if (old) await giveBackSeen(old).catch(() => undefined); forget(userId, academy, params.batch, going); setSaved(waits ? 'waits' : 'tell'); return; }
     await sendApproved(outgoing, undefined, t, still).catch(plainly);
     forget(userId, academy, params.batch, going); shell.replace('sent', { message: sendId.id, kids: (child ? [child.id] : kids.map(k => k.id)).join() });
   });

@@ -13,7 +13,12 @@ const people = { roster: { students: kids, batches: [{ id: 'b1', name: 'Clay' }]
 vi.mock('../../src/v6/students/usePeople', () => ({ usePeople: () => ({ people, failed: false, reload: () => {}, academy: 'a1', userId: 'u1', role: academy, timezone: 'Asia/Kolkata' }) }));
 const memory = vi.hoisted(() => ({ rows: [] as unknown[] }));
 vi.mock('../../src/v6/memory/service', async real => ({ ...await real<object>(), loadClasses: async () => memory.rows, loadKnown: async () => kids }));
-vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-new' }));
+const numbers = vi.hoisted(() => ({ given: 0 }));
+vi.mock('expo-crypto', () => ({ randomUUID: () => `uuid-${++numbers.given}` }));
+// The real store on a pretend phone, so that the app can be started again in between.
+const phone = vi.hoisted(() => ({ kept: new Map<string, string>(), now: null as any }));
+vi.mock('../../src/v6/students/forms', async () => { const { createForms } = await import('../../src/v6/students/formStore'), disk = { getItem: async (k: string) => phone.kept.get(k) ?? null, setItem: async (k: string, v: string) => { phone.kept.set(k, v); }, removeItem: async (k: string) => { phone.kept.delete(k); } };
+  phone.now = { store: createForms(disk), restart: () => { phone.now.store = createForms(disk); } }; const feedbackForms: any = new Proxy({}, { get: (_, k) => (...a: any[]) => phone.now.store[k](...a) }); return { feedbackForms, keep: feedbackForms.keep, written: feedbackForms.written, forget: feedbackForms.forget }; });
 vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; });
 vi.mock('../../src/voice/Recorder', async real => ({ ...await real<object>(), createWebEngine: () => ({ start: async () => {}, stop: async () => ({ blob: new Blob(['x']) }), cancel: () => {} }) }));
 vi.mock('../../src/v6/students/spoken', async real => ({ ...await real<object>(), heardWords: async () => { await (globalThis as any).__hear; return 'Tried hard today'; } }));
@@ -39,14 +44,14 @@ afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(
 
 const type = async (text: string) => { const box = document.body.querySelector('textarea')!; await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(box, text); box.dispatchEvent(new Event('input', { bubbles: true })); }); await settle(); };
 const box = () => document.body.querySelector('textarea')?.value;
-let nav: NavState = START, calls: [string, any][] = [], gate: Promise<void> | null = null;
+let nav: NavState = START, calls: [string, any][] = [], gate: Promise<void> | null = null, lost = false;
 const draw = async () => { const at = nav.at; const S = at.route === 'feedback' ? FeedbackScreen : at.route === 'review' ? ReviewScreen : () => null;
   const sh = { ...(shell as object), go: (route: any, params: any) => { nav = step(nav, { type: 'go', route, params }); }, back: () => { nav = step(nav, { type: 'back' }); }, replace: (route: any, params: any) => { if (nav.at === at) nav = step(nav, { type: 'replace', route, params }); } } as never;
   await act(async () => { root.render(<FeedbackProvider><ShellContext.Provider value={sh}><S key={at.route} params={at.params} /></ShellContext.Provider></FeedbackProvider>); }); await settle(); };
 const press = async (n: string) => { await tap(n); await draw(); };
 const go = async (route: any, params: any) => { nav = step(nav, { type: 'go', route, params }); await draw(); };
 const tab = async () => { nav = step(nav, { type: 'tab', route: 'today' }); await draw(); };
-beforeEach(() => { nav = START; calls = []; gate = null; (globalThis as any).__rpc = async (n: string, a: any) => { calls.push([n, a]); if (n === 'save_observation') return { data: { id: a.target_observation, revision: 1, status: 'recorded' }, error: null }; if (n === 'queue_parent_feedback') { if (gate) await gate; return { data: a.selected_students, error: null }; } return { data: [], error: null }; }; });
+beforeEach(() => { nav = START; calls = []; gate = null; lost = false; (globalThis as any).__rpc = async (n: string, a: any) => { calls.push([n, a]); if (n === 'save_observation') return { data: { id: a.target_observation, revision: 1, status: 'recorded' }, error: null }; if (n === 'queue_parent_feedback') { if (gate) await gate; if (lost) throw new Error('Failed to fetch'); return { data: a.selected_students, error: null }; } return { data: [], error: null }; }; });
 
 const ask = (student: string) => ({ batch: 'b1', student, pane: 'msg' });
 for (const [name, before] of [['Mira has typed words and stands in Voice', true], ['Mira has nothing', false]] as const) it(`tap a name while the recording is read: ${name}`, async () => {
@@ -87,4 +92,56 @@ it('words begun for a child who has since left stand under nobody, never under W
 it('and the group can still be chosen for them, by the coach’s own tap (QA-DEF-15067)', async () => {
   const first = enrolments[0] as { ends_on: string | null }; await go('feedback', ask('k1')); await press('⌨'); await type('We sang'); await tab(); first.ends_on = '2026-01-02';
   try { await go('feedback', { batch: 'b1', pane: 'msg' }); await press('Whole group'); expect(chip('Whole group')?.getAttribute('aria-pressed')).toBe('true'); expect(box()).toBe('We sang'); await press('Preview'); expect(nav.at.route).toBe('review'); } finally { first.ends_on = null; }
+});
+
+/** Preview, then Approve: what went to the server, as number and words. */
+const approve = async () => { await press('Preview'); await new Promise(r => setTimeout(r, 700)); await press('Approve'); };
+/** The app itself asks a lost request again before it says so. */
+const refused = async () => { for (let i = 0; i < 80 && document.body.textContent!.includes('Sending…'); i++) await settle(); expect(document.body.textContent).not.toContain('Sending…'); expect(nav.at.route).toBe('review'); await draw(); };
+const saves = () => calls.filter(c => c[0] === 'save_observation').map(c => ({ id: c[1].target_observation as string, words: c[1].note_text as string }));
+const queued = () => calls.filter(c => c[0] === 'queue_parent_feedback').length;
+const restart = async () => { await feedbackForms.settled(); await act(async () => root.unmount()); root = createRoot(host); nav = START; phone.now.restart(); };
+const review = (id: string, body: string) => ({ session_id: id, batch_id: 'b1', class_name: 'Clay', starts_at: '2026-12-23T10:30:00Z', ends_at: '2026-12-23T11:30:00Z', cancelled: false, coach_id: 'u1', coach_name: 'Asha', mine: true, reflections: [], done: [], notes: [{ id: `n-${id}`, section: 'student', student: 'k2', student_name: 'Mira', activity_key: null, activity_name: null, worked: null, body, source: 'said', quote: null, at_seconds: null, edited: false, safety: null, capture: null, created_at: '2026-12-23T12:00:00Z', skills: [] }], review: { id: `r-${id}`, revision: 1, mode: 'voice', seconds: 40, aim: null, pace: null, topic: null, course: null, course_month: null, course_week: null, lesson: null, saved_at: '2026-12-23T12:00:00Z' } });
+const fromReview = (id: string) => ({ batch: 'b1', review: id, student: 'k2' });
+
+it('words typed for a child stay when that child’s Quick message is answered late, with Type opened in between (P371, F1)', async () => {
+  let open = () => {}; gate = new Promise<void>(r => { open = r; });
+  await go('feedback', ask('k1')); await press('⌨'); await type('My typed words'); await press('⚡'); await press('Growing'); await approve(); expect(queued()).toBe(1);
+  await tab(); await go('feedback', ask('k1')); await press('⌨'); expect(box()).toBe('My typed words'); await tab(); open(); await settle();
+  await go('feedback', ask('k1')); if (box() === undefined) await press('⌨'); expect(box()).toBe('My typed words'); await press('⚡'); expect(chip('Growing')?.getAttribute('aria-pressed')).not.toBe('true');
+});
+it('a Quick message that is sent without any interruption leaves the typed words (QA-DEF-15077)', async () => {
+  await go('feedback', ask('k1')); await press('⌨'); await type('My typed words'); await press('⚡'); await press('Growing'); await approve(); expect(nav.at.route).toBe('sent');
+  await tab(); await go('feedback', ask('k1')); if (box() === undefined) await press('⌨'); expect(box()).toBe('My typed words');
+});
+it('and a typed message leaves the Quick choices (QA-DEF-15077)', async () => {
+  await go('feedback', ask('k1')); await press('Growing'); await press('⌨'); await type('My typed words'); await approve(); expect(nav.at.route).toBe('sent');
+  await tab(); await go('feedback', ask('k1')); expect(chip('Growing')?.getAttribute('aria-pressed')).toBe('true'); await press('⌨'); expect(box()).toBe('');
+});
+for (const again of [false, true]) it(`the same words, cleared and typed once more after a send without an answer, go under the first number${again ? ', also when the app was started again' : ''} (QA-DEF-15078)`, async () => {
+  lost = true; await go('feedback', ask('k1')); await press('⌨'); await type('Lovely work'); await approve(); await refused(); expect(queued()).toBeGreaterThan(0); const before = saves().length;
+  await press('Edit'); await type(''); await tab(); await go('feedback', ask('k2')); await press('⌨'); await type('For Mira'); await tab(); if (again) await restart();
+  lost = false; await go('feedback', ask('k1')); if (box() === undefined) await press('⌨'); expect(box()).toBe(''); await type('Lovely work'); await approve(); expect(nav.at.route).toBe('sent');
+  const all = saves(); expect(all.length).toBeGreaterThan(before); expect(new Set(all.map(s => s.words))).toEqual(new Set(['Lovely work.'])); expect(new Set(all.map(s => s.id)).size).toBe(1);
+});
+it('the same Quick choices too (QA-DEF-15078)', async () => {
+  lost = true; await go('feedback', ask('k1')); await press('Growing'); await approve(); await refused(); expect(queued()).toBeGreaterThan(0); const before = saves().length; await press('Edit'); await press('Growing'); await tab(); await go('feedback', ask('k2')); await tab();
+  lost = false; await go('feedback', ask('k1')); await press('Growing'); await approve(); const all = saves(); expect(all.length).toBeGreaterThan(before); expect(new Set(all.map(s => s.id)).size).toBe(1);
+});
+it('words that were answered are a new message when the coach writes them again', async () => {
+  for (let i = 0; i < 2; i++) { await go('feedback', ask('k1')); await press('⌨'); await type('Lovely work'); await approve(); expect(nav.at.route).toBe('sent'); await tab(); } const all = saves(); expect(all[1].id).not.toBe(all[0].id);
+});
+it('words of a review that were sent are not offered again after the app was started again; another review’s are (QA-DEF-15079)', async () => {
+  memory.rows = [review('s1', 'Kept trying'), review('s2', 'Sang along')]; await go('feedback', fromReview('s1')); expect(box()).toBe('Mira: kept trying.'); await approve(); expect(nav.at.route).toBe('sent');
+  await restart(); await go('feedback', fromReview('s1')); expect(box() ?? '').toBe(''); await tab(); await go('feedback', fromReview('s2')); expect(box()).toBe('Mira: sang along.');
+});
+it('a transcript that comes while Preview is open leaves the message there, and it can be sent (QA-DEF-15080)', async () => {
+  let done = () => {}; (globalThis as any).__hear = new Promise<void>(r => { done = r; });
+  const mark = async (part: string) => { const b = document.body.querySelector(`[aria-label*="${part}"]`) as HTMLElement; expect(b, part).toBeTruthy(); await act(async () => b.click()); await settle(); };
+  await go('feedback', ask('k1')); await press('🎙'); await mark('ecord'); await mark('top'); await press('⌨'); await type('Lovely work'); await press('Preview'); done(); await settle(); await draw(); expect(document.body.textContent).toContain('Lovely work.');
+  await new Promise(r => setTimeout(r, 700)); await press('Approve'); expect(saves().map(s => s.words)).toEqual(['Lovely work.']); await tab(); await go('feedback', ask('k1')); expect(document.body.textContent).toContain('Tried hard today'); await press('⌨'); expect(box()).toBe('');
+});
+it('the answer comes while the coach writes in Type for that child: the sent Quick choices go from the open form too, the words stay (QA-DEF-15077)', async () => {
+  let open = () => {}; gate = new Promise<void>(r => { open = r; }); await go('feedback', ask('k1')); await press('Growing'); await approve(); expect(queued()).toBe(1); await tab();
+  await go('feedback', ask('k1')); await press('⌨'); await type('My typed'); open(); await settle(); expect(box()).toBe('My typed'); await type('My typed words'); await press('⚡'); expect(chip('Growing')?.getAttribute('aria-pressed')).toBe('false'); await tab(); await go('feedback', ask('k1')); if (box() === undefined) await press('⌨'); expect(box()).toBe('My typed words');
 });
