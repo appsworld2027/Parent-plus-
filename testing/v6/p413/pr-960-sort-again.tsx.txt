@@ -1,0 +1,61 @@
+// @vitest-environment happy-dom
+// V6.6-CHG-36: the class review as a coach does it. Nothing is sent before "Prepare my review", nothing saved before Save; it works by taps only and without any service. Invented children.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+const box = vi.hoisted(() => ({ words: [] as unknown[], sort: [] as unknown[], saves: [] as any[], fail: [] as unknown[], back: null as unknown, online: true, engine: null as unknown, rows: [] as any[], wait: null as null | Promise<void>, go: [] as unknown[], captures: [] as any[], noRow: false, unread: false, late: null as null | Promise<void>, hold: null as null | Promise<void>, heard: null as unknown, phone: { rows: new Map<string, any>(), full: false, silent: false, slow: null as null | Promise<void> }, role: 'owner' }));
+vi.mock('../../src/auth/client', () => ({ supabase: null }));
+vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ academy: { id: 'a1', role: box.role } }) }));
+vi.mock('../../src/v6/shell/context', () => ({ useShell: () => ({ go: (...a: unknown[]) => box.go.push(a), record: () => undefined, review: () => undefined }) }));
+vi.mock('../../src/v6/record/store/here', async () => { const r = { ...await import('../../src/v6/record/store/store'), ...await import('../../src/v6/record/store/memory') }; return { onThisPhone: r.phoneStore((() => { const shelf = r.memoryShelf(); shelf.all = box.phone.rows; // the browser's store is a shelf in memory; `rows` is what a test looks at
+  return { ...shelf, rows: async () => { if (box.phone.silent) throw new r.PhoneError('failed', 'no answer'); if (box.phone.slow) await box.phone.slow; return [...box.phone.rows.values()]; }, change: async (work: Parameters<typeof shelf.change>[0]) => { const c = work([...box.phone.rows.values()]); if (box.phone.full && c.put?.length) throw new Error('full'); c.drop?.forEach(k => box.phone.rows.delete(k)); c.put?.forEach(x => box.phone.rows.set(x.key, x)); await shelf.change(() => ({ sounds: c.sounds, dropSounds: c.dropSounds })); } }; })()) }; });
+vi.mock('../../src/voice/Recorder', () => ({ createWebEngine: () => box.engine }));
+vi.mock('../../src/v6/review/services', () => ({ reviewServices: { online: () => box.online, words: async (...a: unknown[]) => { box.words.push(a); if (box.hold) await box.hold; if (box.heard) return (box.heard as () => unknown)(); return { text: 'Rehan was brave.', parts: [{ at: 1, text: 'Rehan was brave.' }] }; }, sort: async (r: unknown) => { box.sort.push(r); if (box.late) await box.late; throw Object.assign(new Error('x'), { code: 'OFF' }); } } }));
+vi.mock('../../src/v6/outbox', () => ({ keepReview: async (d: unknown) => { box.saves.push(d); if (box.wait) await box.wait; const e = box.fail.shift(); if (e) throw e; return 'saved'; }, queuedReview: async () => box.back, dropReview: async () => undefined, queuedReviews: async () => [], useKept: () => '', KEPT: () => 'outbox.kept', useOutbox: () => ({ refused: [] }), keepCapture: async (d: unknown) => { box.captures.push(d); if (box.noRow) throw new Error('x'); return { how: 'saved', state: 'alone' }; } }));
+vi.mock('../../src/v6/memory/service', async real => ({ ...(await real<object>()), loadClasses: async () => box.rows }));
+vi.mock('../../src/v6/review/useReview', () => {
+  const kids = [{ id: 'mira1', name: 'Mira Shah' }, { id: 'mira2', name: 'Mira Iyer' }, { id: 'rehan', name: 'Rehan Khan' }], world = { about: { session: 's1', batch: 'b1', name: 'Saplings', startsAt: '2026-12-21T10:30:00Z', endsAt: '2026-12-21T11:30:00Z' }, facts: { children: kids, everyone: [], activities: [{ key: 'own:beam walk', name: 'Beam walk' }], done: [], skills: ['balance'], pack: 'gymnastics', topic: 'Balancing', course: 'gymnastics', month: 1, week: 1, lesson: 'Balancing' }, ready: true, failed: false, again: () => undefined, timeZone: 'Asia/Kolkata', academy: 'a1', owner: 'u1', away: new Set<string>() };
+  return { useReview: () => ({ ...world, memory: { days: box.unread ? null : [], rows: box.rows, children: kids, failed: box.unread, again: () => undefined } }) };
+});
+import { LookPreview } from '../../src/ui/v6/look';
+import { drafts } from '../../src/v6/review/drafts';
+import { unfinished } from '../../src/v6/record/capture/unfinished';
+import { ReviewSheet } from '../../src/v6/review/ReviewSheet';
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let host: HTMLElement, root: Root, closed = 0;
+const settle = () => act(async () => { for (let i = 0; i < 12; i++) await new Promise(r => setTimeout(r, 0)); });
+const open = async (ask: object = {}) => { await act(async () => { root.render(<LookPreview><ReviewSheet ask={ask} onClose={() => { closed++; root.render(<LookPreview><React.Fragment /></LookPreview>); }} /></LookPreview>); }); await settle(); };
+const all = () => [...document.querySelectorAll<HTMLElement>('[role=button],button,[role=checkbox]')], named = (n: string) => all().filter(b => (b.getAttribute('aria-label') ?? b.textContent) === n);
+const press = async (n: string, at = 0) => { const b = named(n)[at]; if (!b) throw new Error(`no "${n}" in: ${all().map(x => x.getAttribute('aria-label') ?? x.textContent).join(' | ')}`); await act(async () => { b.click(); }); await settle(); };
+const type = async (text: string) => { const f = document.querySelector('textarea')!; await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(f, text); f.dispatchEvent(new Event('input', { bubbles: true })); }); };
+const text = () => document.body.textContent ?? '';
+beforeEach(() => { Object.assign(box, { words: [], sort: [], saves: [], fail: [], back: null, online: true, engine: null, rows: [], wait: null, go: [], captures: [], noRow: false, unread: false, hold: null, heard: null, role: 'owner' }); box.phone.rows.clear(); box.phone.full = false; box.phone.silent = false; box.phone.slow = null; closed = 0; drafts.forget(); host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
+afterEach(async () => { await act(async () => { root.unmount(); }); host.remove(); });
+
+
+const doubt = () => ({ text: 'Rehan was fit today.', parts: [{ at: 0, text: 'Rehan was fit today.', unsure: ['fit'], other: 'Rehan was hit today.' }] });
+const nameD = () => ({ text: 'Rehan was shy today.', parts: [{ at: 0, text: 'Rehan was shy today.', unsure: ['Rehan'], other: 'Aryan was shy today.' }] });
+const lines = () => [...box.phone.rows.values()].flatMap(r => JSON.parse(r.words).draft?.lines ?? []).map((l: any) => `${l.on ? 'TICK' : 'open'}${l.guess ? ' guess' : ''} [${l.student ?? l.section}] ${l.safety ?? '-'} "${l.text}" own:${!!l.own} u:${l.unsure ?? ''} o:${l.other ?? ''}`);
+const names = () => all().map(x => x.getAttribute('aria-label') ?? x.textContent).join(' | ');
+const flow = async (heard: any, change: 'none' | 'remove' | 'edit', reload: boolean) => {
+  box.engine = { start: async () => undefined, stop: async () => ({ blob: new Blob(['s'], { type: 'audio/webm' }), seconds: 1, mime: 'audio/webm' }), cancel: () => undefined, pause: () => undefined, resume: () => undefined, seconds: () => 1, soFar: async () => null };
+  box.heard = heard; await open(); await press('Start recording'); await press('Stop and listen'); await press('Prepare my review');
+  if (change !== 'none') { const b = all().find(x => /^Edit/i.test(x.getAttribute('aria-label') ?? '')); if (!b) throw new Error('no edit in ' + names()); await act(async () => { b.click(); }); await settle(); if (change === 'remove') await press('Remove'); else { await type('Came late'); await press('Done'); } }
+  if (change === 'edit' || change === 'none' || true) { }
+  box.heard = () => ({ text: 'We sang.', parts: [{ at: 0, text: 'We sang.' }] });
+  await press('Close'); await press('Finish later'); const a = lines();
+  if (reload) { await act(async () => root.unmount()); root = createRoot(host); drafts.forget(); }
+  await open({ start: 'prepare', sounds: [{ id: 'h2', sound: new Blob(['s'], { type: 'audio/webm' }), seconds: 3, fromFile: false }] }); await press('Continue my draft'); if (named('Prepare my review').length) await press('Prepare my review');
+  const shown = text().slice(0, 1500), offered = named('Save 2 notes').length ? 'Save 2 notes' : names().match(/Save[^|]*/)?.[0]; await press('Close'); await press('Finish later'); return { a, b: lines(), offered, shown };
+};
+
+const two = () => ({ text: 'Rehan was fit today. Mira Shah was calm.', parts: [{ at: 0, text: 'Rehan was fit today.', unsure: ['Rehan'], other: 'Aryan was fit today.' }, { at: 2, text: 'Mira Shah was calm.' }] });
+for (const c of ['none', 'remove', 'edit'] as const) it('sort again ' + c, async () => {
+  box.engine = { start: async () => undefined, stop: async () => ({ blob: new Blob(['s'], { type: 'audio/webm' }), seconds: 1, mime: 'audio/webm' }), cancel: () => undefined, pause: () => undefined, resume: () => undefined, seconds: () => 1, soFar: async () => null };
+  box.heard = two; await open(); await press('Start recording'); await press('Stop and listen'); await press('Prepare my review');
+  if (c !== 'none') { const b = all().find(x => /^Edit.*fit/i.test(x.getAttribute('aria-label') ?? ''))!; await act(async () => { b.click(); }); await settle(); if (c === 'remove') await press('Remove'); else { await type('Came late'); await press('Done'); } }
+  await press('Close'); await press('Finish later'); const a = lines(); await act(async () => root.unmount()); root = createRoot(host); drafts.forget(); await open({ start: 'resume' });
+  await press('See or edit');
+  let err = ''; try { const f = document.querySelector('textarea')!; await type(f.value + ' We sang.'); await press('Sort my words again'); } catch (e) { err = String(e).slice(0, 700); }
+  await press('Close'); await press('Finish later');
+  require('node:fs').appendFileSync(process.env.OUT!, `again ${c} ${err}\n  before: ${a.join('\n          ')}\n  after:  ${lines().join('\n          ')}\n`); });
