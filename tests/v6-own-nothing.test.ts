@@ -9,7 +9,7 @@ import { INK } from '../src/ui/v6/ink';
 
 const files = (dir: string): string[] => readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(f) ? [p] : []; });
 const COLOUR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(|^(?:white|black|red|green|blue|yellow|orange|purple|pink|gr[ae]y)$/i;
-const SHOWN = new Set(['title', 'sub', 'label', 'placeholder', 'message', 'name', 'tag', 'action', 'note', 'error', 'accessibilityLabel', 'accessibilityHint', 'aria-label', 'alt', 'accentTitle', 'time', 'timer', 'plain', 'value', 'right', 'yes', 'no', 'unit']);
+const SHOWN = new Set(['title', 'sub', 'label', 'placeholder', 'message', 'name', 'tag', 'action', 'note', 'error', 'accessibilityLabel', 'accessibilityHint', 'aria-label', 'alt', 'accentTitle', 'time', 'timer', 'plain', 'value', 'right', 'yes', 'no', 'unit', 'screen']);
 const letters = (s: string) => /\p{L}{2,}/u.test(s);
 /** What a source file holds that belongs in the library, in plain words. */
 export function ownThings(source: string, name = 'x.tsx'): string[] {
@@ -38,6 +38,10 @@ describe('V6 screens own nothing', () => {
   it('no file under src/v6 holds a colour, a font, a sentence or a picture', () => {
     expect(Object.fromEntries(files('src/v6').map(f => [f, ownThings(readFileSync(f, 'utf8'), f)]).filter(([, bad]) => bad.length))).toEqual({});
   });
+  it('nor do the V6 screens that stand outside it: Welcome, Create account, Sign in and the password pages (QA-DEF-15053)', () => {
+    const outside = ['src/onboarding/Welcome.tsx', 'src/auth/AccountForm.tsx', 'src/auth/PasswordForm.tsx'];
+    expect(Object.fromEntries(outside.map(f => [f, ownThings(readFileSync(f, 'utf8'), f)]).filter(([, bad]) => bad.length))).toEqual({});
+  });
   it('the shared parts take theirs from the library and the ink list too', () => {
     // ink.ts is the list itself; Sample.tsx is the page of examples; Avatar.tsx and tabPictures.tsx are drawings; Toast.tsx belongs to lane P271; kit.tsx and pictures.tsx are checked by name below.
     const apart = ['ink.ts', 'Sample.tsx', 'Avatar.tsx', 'tabPictures.tsx', 'Toast.tsx'].map(f => join('src/ui/v6', f));
@@ -46,7 +50,7 @@ describe('V6 screens own nothing', () => {
     expect(files('src/ui/v6').filter(f => !apart.includes(f)).flatMap(f => ownThings(readFileSync(f, 'utf8'), f).filter(x => !allowed.some(a => a.test(x))).map(x => `${f} ${x}`))).toEqual([]);
   });
   it('the guard itself catches each kind, and lets keys, routes and errors through', () => {
-    for (const bad of [`<T color="#fff">x</T>`, `const s = { color: 'white' }`, `const s = { backgroundColor: 'rgba(0,0,0,0.2)' }`, `const s = { fontFamily: face }`, `<T>Your week</T>`, `<Btn title="Save" />`, `<Btn title={'Save'} />`, `<T>{'Save'}</T>`, `<T>{ok ? 'Your week' : ''}</T>`, `const a = [{ name: 'Mon' }]`, '<T>{`Hello ${name}`}</T>', `<Image source={{ uri: '/library/a.jpg' }} />`]) expect(ownThings(bad), bad).not.toEqual([]);
+    for (const bad of [`<T color="#fff">x</T>`, `const s = { color: 'white' }`, `const s = { backgroundColor: 'rgba(0,0,0,0.2)' }`, `const s = { fontFamily: face }`, `<T>Your week</T>`, `<Btn title="Save" />`, `<Btn title={'Save'} />`, `<SupportMail screen="Sign in" />`, `<T>{'Save'}</T>`, `<T>{ok ? 'Your week' : ''}</T>`, `const a = [{ name: 'Mon' }]`, '<T>{`Hello ${name}`}</T>', `<Image source={{ uri: '/library/a.jpg' }} />`]) expect(ownThings(bad), bad).not.toEqual([]);
     for (const fine of [`<T>{t('common.today')}</T>`, `go('classes', { id })`, `throw new Error('V6 screens open inside V6Shell')`, `<View testID="v6-body" style={{ flexDirection: 'row' }} />`, `<T>›</T>`, `const c = useLook().c; <T color={c.main} />`, `supabase.from('coach_look').select('theme_id,palette_id')`]) expect(ownThings(fine), fine).toEqual([]);
   });
 });

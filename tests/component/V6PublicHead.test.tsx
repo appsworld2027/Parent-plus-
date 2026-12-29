@@ -32,6 +32,7 @@ it.each([
   ['with an age only', { age_group: '4 to 7' }, { ...EXTRA, gender: 'M' }],
   ['a subject nobody drew', { activity: 'Maths' }, { ...EXTRA, subject: 'maths' }],
   ['without the second answer', { coach_name: 'Ananya R' }, null],
+  ['no gender chosen: the avatar (V6-R-46, QA-DEF-15052)', {}, { ...EXTRA, gender: null, look: { avatar: 'avatar:n2' } }],
   ['the name typed in the earlier profile gives way to the one parents read', { coach_name: 'Ananya R' }, EXTRA],
 ])('%s: the page changes nothing the server wrote', async (_, page, extra) => {
   io.page = { ...PAGE, ...page }; io.extra = extra;
@@ -40,5 +41,8 @@ it.each([
 it('says no empty places, shows the coach’s character and the name', async () => {
   io.page = PAGE; io.extra = EXTRA; const { after } = await open('slug');
   expect(after.description).toBe('Drawing.'); expect(after.title).toBe('Ananya · Drawing'); expect(after['og:image']).toMatch(/\/library\/link-drawing-female\.\w+\.jpg$/); expect(after['og:image:alt']).toBe('Drawing by Ananya'); expect(after['og:url']).toBe(`${HOME}/c/${SLUG}`);
+});
+it('without a gender it shows the avatar the coach picked, or the neutral one', async () => {
+  io.page = PAGE; for (const [avatar, file] of [['avatar:n2', 'n2'], [null, 'n1']]) { io.extra = { ...EXTRA, gender: null, look: { avatar } }; const { after } = await open('slug'); expect(after['og:image']).toMatch(new RegExp(`/library/link-avatar-${file}\\.\\w+\\.jpg$`)); await act(async () => { root.unmount(); }); root = createRoot(host); }
 });
 it('a closed page tells nothing, before and after it opens', async () => { io.page = null; io.extra = EXTRA; const { after } = await open('slug'); expect(JSON.stringify(after)).not.toMatch(/Ananya|Drawing/); expect(after.robots).toBe('noindex,nofollow'); });

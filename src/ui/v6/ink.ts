@@ -10,6 +10,8 @@ export const INK = {
   // V6.6: where a line came from, how a skill is going, then and now.
   aim: 'rgba(255,255,255,0.08)', aimPart: 'rgba(242,194,107,0.2)', dotUp: 'rgba(127,216,165,0.2)', dotWork: 'rgba(242,194,107,0.18)', thenLine: 'rgba(127,216,165,0.35)', thenFrom: 'rgba(58,190,255,0.2)', thenTo: 'rgba(127,216,165,0.16)',
   paper: '#f7f3ee', paperInk: '#251d16', paperMuted: '#6d6257', paperLine: '#e4dccf', paperLabel: '#9a5b1e', browser: '#1a2735', browserField: '#0f1a25', toastBack: '#eaf3fa', toastInk: '#0b1b29', whatsapp: '#25d366', whatsappCard: '#0f2a24', whatsappBubble: '#1f6b4f', qr: '#0b1b29',
+  // Welcome: the shadows behind the words on a picture, and under the phone.
+  leadShade: 'rgba(0,0,0,0.55)', lineShade: 'rgba(0,0,0,0.6)', phoneShade: '0 18px 50px rgba(0,0,0,0.6), 0 0 90px rgba(143,227,196,0.18)',
   // The Record button and what belongs to it (V6.6-CHG-32).
   recordFace: '#f8fafd', recordInk: '#111217', recordShade: 'rgba(0,0,0,0.45)', tabOn: 'rgba(255,255,255,0.12)', ringMask: 'radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))', ring: ['#4285f4', '#7b6cf6', '#c46be0', '#f0627e', '#fbab4a', '#4fcf8f', '#35b8f5', '#4285f4'],
   // The two sheets, Record anything and Class review (V6.6-CHG-33 to 36).

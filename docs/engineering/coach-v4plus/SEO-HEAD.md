@@ -16,7 +16,7 @@
 - All values are HTML-escaped; control and format characters stripped; lengths capped; origin must be `https` with host characters only.
 - `robots` is `index,follow` for a published slug page (`SERVER_HEAD_INDEXING = true` since 17 Dec, QA-DEF-6311: D-V4P-03 was decided on 14 Dec and the client head already said index,follow) and `noindex,nofollow` for every token page; the `X-Robots-Tag` header for token links is untouched. Setting the constant back to false is the one-line rollback.
 - The client-side head (`PublicCoachPage.tsx`) still runs and overwrites the same tags for browsers.
-- The preview image (V6.5 section 5.2) is the coach's drawn character for the subject and gender, a ready-made file (`public/library/link-*.jpg`, listed in `src/library/data/link-pictures.json`, made by `scripts/build-link-pictures.mjs`); for a subject nobody drew, no gender or any failure `/og-coach-page.png`. Never the coach photo.
+- The preview image (V6.5 section 5.2) is the coach's drawn character for the subject and gender, a ready-made file (`public/library/link-*.jpg`, listed in `src/library/data/link-pictures.json`, made by `scripts/build-link-pictures.mjs`); without a gender it is the avatar the app shows inside, the coach's own choice or the neutral one (V6-R-46); for a subject nobody drew or any failure `/og-coach-page.png`. Never the coach photo.
 - No database change, no candidate migration.
 
 **Technical appendix.** *What:* a serverless function that rewrites HTML on request. *Why:* link-preview bots do not run scripts. *Where:* between Vercel's router and the static export. *PM model:* a receptionist who writes the name on the envelope before it leaves, instead of the recipient writing it after opening.

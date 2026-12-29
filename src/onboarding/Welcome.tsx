@@ -11,13 +11,13 @@ import { SLIDES, SLIDE_MS, fadeStops, slideTimes, type Slide } from './welcomeSl
 
 const LOOP = SLIDES.length * SLIDE_MS, DOT_MS = 360;
 const fill = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 } as const;
-const shade = { textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 18 };
+const shade = { textShadowColor: v6.leadShade, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 18 };
 
 function SlidePicture({ slide, source }: { slide: Slide; source: ImageSourcePropType }) {
   // In a browser it is the frame's own background, as in V6, where the picture starts again at the very bottom, under the fade.
   const web = Platform.OS === 'web', uri = web && typeof source === 'object' && !Array.isArray(source) && 'uri' in source ? source.uri : '', paint = (web ? { backgroundImage: `url("${uri}")`, backgroundSize: '100% auto', backgroundPosition: 'top' } : {}) as ViewStyle;
   if (slide.screen) return <><Glow x={0.5} y={0.24} rx={0.9} ry={0.5} end={0.75} />
-    <View style={{ position: 'absolute', left: '50%', top: 92, width: 236, height: 420, marginLeft: -118, borderTopLeftRadius: 30, borderTopRightRadius: 30, borderWidth: 5, borderBottomWidth: 0, borderColor: v6.frame, backgroundColor: v6.base, overflow: 'hidden', boxShadow: '0 18px 50px rgba(0,0,0,0.6), 0 0 90px rgba(143,227,196,0.18)', ...paint }}>
+    <View style={{ position: 'absolute', left: '50%', top: 92, width: 236, height: 420, marginLeft: -118, borderTopLeftRadius: 30, borderTopRightRadius: 30, borderWidth: 5, borderBottomWidth: 0, borderColor: v6.frame, backgroundColor: v6.base, overflow: 'hidden', boxShadow: v6.phoneShade, ...paint }}>
       {!web && <Image accessible={false} source={source} style={{ width: 226, height: 226 * 938 / 520 }} />}
     </View></>;
   const file = PICTURES.find(p => p.id === slide.picture)!.files[0];
@@ -59,7 +59,7 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
               <T size={34} weight={800} line={1.04} track={-0.03} style={shade}>{lib.text(invited && i === 0 ? 'welcome.your-academy' : s.lead)}</T>
               <T size={34} weight={800} line={1.04} track={-0.03} color={v6.accent} style={shade}>{lib.text(invited && i === 0 ? 'welcome.wants-you' : s.accent)}</T>
             </View>
-            <T size={14.5} color={v6.soft} style={{ maxWidth: 290, textShadowColor: 'rgba(0,0,0,0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 10 }}>{lib.text(invited && i === 0 ? 'welcome.join-line' : s.line)}</T>
+            <T size={14.5} color={v6.soft} style={{ maxWidth: 290, textShadowColor: v6.lineShade, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 10 }}>{lib.text(invited && i === 0 ? 'welcome.join-line' : s.line)}</T>
           </View>
         </Animated.View>;
       })}
