@@ -1,0 +1,24 @@
+// P421 browser probe for #967 round two. The owner has Beginners 4 to 5 PM; Asha has Intermediate at 5 PM and started it at 4:40. Prints what the check page offers. Fictional.
+import { appendFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { SUBJECTS, at, button, calls, openToday } from './w6-support';
+import { PHONE, openRecord, watch } from './record-support';
+test.use(PHONE);
+const ASHA = [{ user_id: 'coach-asha', role: 'coach', batch_ids: ['b2'], granted_at: at('2026-12-01', '09:00') }], FAIL = { fail: 500 }, now = at('2026-12-21', '16:45'), check = (p: Page) => p.getByTestId('v6-check');
+const say = (n: string, x: string) => appendFileSync(process.env.OUTB!, `${n}\n    ${x}\n`);
+const read = async (p: Page) => { const c = check(p), b = await c.getByRole('button').evaluateAll(b => b.map(x => x.getAttribute('aria-label') ?? x.textContent)); if (b.includes('Class')) await button(p, 'Class').click(); return `${(await c.innerText()).split('\n').filter(x => /21 Dec|^Beginners|^Intermediate|Goes to|can.t be read/.test(x)).join(' / ') || 'NO CLASS LINE'} || ${b.join(' | ')}`; };
+const later = (p: Page, how: string, rows: unknown) => p.evaluate(([how, rows]) => { const w = window as any, t = w.__data.tables, was = w.fetch; let n = 0;
+  if (how === 'rows') t.academy_staff = rows; if (how === 'once') Object.defineProperty(t, 'academy_staff', { configurable: true, enumerable: true, get: () => (n++ ? rows : { fail: 500 }) });
+  if (how === 'slow5' || how === 'never') { t.academy_staff = rows; w.fetch = (i: any, o: any) => (String(i.url ?? i).includes('academy_staff') ? new Promise(r => { if (how === 'slow5') setTimeout(r, 5000); }).then(() => was(i, o)) : was(i, o)); }
+  if (how === 'offline') { Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false }); w.dispatchEvent(new Event('offline')); w.fetch = (i: any, o: any) => (String(i.url ?? i).includes('supabase') ? Promise.reject(new TypeError('Failed to fetch')) : was(i, o)); } }, [how, rows] as const);
+const cases: [string, unknown, string, unknown, string?][] = [['works', ASHA, 'rows', ASHA], ['Home read it, then fails always', ASHA, 'rows', FAIL], ['never known, fails once', FAIL, 'once', ASHA], ['never known, fails always', FAIL, 'rows', FAIL], ['never known, answers after 5 s', FAIL, 'slow5', ASHA], ['never known, never answers', FAIL, 'never', ASHA], ['Home read it, never answers', ASHA, 'never', ASHA], ['OLD list says alone, Asha came since', [], 'rows', FAIL], ['alone, offline on the first day after Home', [], 'offline', []], ['two coaches, offline after Home', ASHA, 'offline', ASHA], ['list never known, then offline', FAIL, 'offline', []]];
+for (const [name, first, how, rows] of cases) test(name, async ({ page }) => {
+  test.setTimeout(90_000); await watch(page); await openToday(page, SUBJECTS[0], { now, tables: { academy_staff: first as never, class_runs: [{ session_id: 's0211', started_at: at('2026-12-21', '16:40'), ended_at: null }] } });
+  await later(page, how, rows); await openRecord(page); await button(page, /^Record audio/).click(); await button(page, 'Start recording').click(); await expect(page.getByText('● Recording on this device')).toBeVisible(); await page.waitForTimeout(700); await page.clock.setFixedTime(new Date(Date.parse(now) + 12_000)); await button(page, 'Stop and review').click();
+  await page.waitForTimeout(800); const early = await check(page).count() ? await read(page) : 'page not there yet'; await page.waitForTimeout(6500); const end = await read(page); say(name, `at 0.8 s: ${early}\n    at 7 s:   ${end}`);
+  if (/fails always|offline/.test(name)) { const box = page.getByRole('checkbox', { name: /parent’s agreement/ }); if (await box.count()) await box.click(); const save = button(page, 'Save'); if (await save.count() && await save.isEnabled()) { await save.click(); await page.waitForTimeout(2500); say('   Save', `${(await calls(page)).filter(([n]) => n === 'save_capture').length}x save_capture; screen: ${(await page.locator('body').innerText()).split('\n').filter(x => /saved|kept|waits|Recordings|try again/i.test(x)).slice(0, 4).join(' / ')}`); } else say('   Save', 'no Save button'); }
+});
+for (const [name, staff, time, run] of [['Home, list works, Asha’s class over', ASHA, '18:10', null], ['Home, list fails, Asha’s class over', FAIL, '18:10', null], ['Home, list fails, Asha’s class runs', FAIL, '17:20', '16:58']] as const) test(name, async ({ page }) => {
+  await openToday(page, SUBJECTS[0], { now: at('2026-12-21', time), tables: { academy_staff: staff as never, class_runs: run ? [{ session_id: 's0211', started_at: at('2026-12-21', run), ended_at: null }] : [] } }); await page.waitForTimeout(800);
+  say(name, (await page.getByTestId('v6-today').innerText()).split('\n').filter(Boolean).slice(0, 16).join(' / '));
+});
