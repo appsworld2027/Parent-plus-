@@ -3,7 +3,7 @@
 import { forgetTeachFacts } from '../src/v6/classes/teachFacts';
 import { describe, expect, test, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
-import { loadTodayRows } from '../src/v6/today/load';
+import { loadTodayRows, SLOW_FACTS_MS } from '../src/v6/today/load';
 
 const NOW = new Date('2026-12-23T04:30:00Z');
 type Call = { table: string; filters: [string, string, unknown][] };
@@ -131,5 +131,32 @@ describe('what is read', () => {
     const c = client({ ...academy(1, 1), coach_persona: [{ prefs: { coachType: 'boss', teachingMode: 7, weekFrom: 'fax' } }] });
     expect((await loadTodayRows({ ...args(c.client), staff: async () => { throw new Error('offline'); } })).about).toEqual({ corrected: null, teaches: null, weekFrom: null });
     expect((await loadTodayRows(args(client(academy(1, 1), ['coach_persona']).client))).about).toBeUndefined(); // not read is not "said nothing"
+  });
+});
+describe('one slow answer about the lessons (QA-DEF-15058)', () => {
+  const paths = [{ batch_id: 'b0', created_at: '2026-12-01T00:00:00Z', version: 1, stages: [{ name: 'Lines', acts: [] }] }];
+  /** The client of above, with `class_lessons` answering when the test says so. */
+  const slow = () => {
+    let answer!: (v: unknown) => void; const asked = new Promise(r => { answer = r; }), { client: tables } = client({ ...academy(2, 6), batch_teaching_paths: paths });
+    return { answer, client: { ...(tables as object), rpc: (name: string) => (name === 'class_lessons' ? asked : Promise.resolve({ data: [{ batch_id: 'b0', started_at: '2026-12-01T00:00:00Z', weeks: ['Lines'], kit: ['mats'], no_kit: [], subjects: [] }], error: null })) } as never };
+  };
+  test('Home gets everything else after a short wait, with the course as not known; the real answer follows by itself', async () => {
+    forgetTeachFacts(); vi.useFakeTimers(); try {
+      const s = slow(), late = vi.fn(), going = loadTodayRows({ ...args(s.client), later: late }); await vi.advanceTimersByTimeAsync(SLOW_FACTS_MS);
+      const rows = await Promise.race([going, Promise.resolve(null)]); expect(rows).not.toBeNull(); expect(late).not.toHaveBeenCalled();
+      expect(rows!.studentCount).toBe(6); expect(rows!.batches).toHaveLength(2); expect(rows!.teach.unread).toBe(true); expect(rows!.courseUnknown).toBe(true); expect(rows!.courseSince).toBeNull();
+      s.answer({ data: [], error: null }); await vi.advanceTimersByTimeAsync(0); expect(late).toHaveBeenCalledTimes(1);
+      const full = late.mock.calls[0][0](rows); expect(full.teach.unread).toBeUndefined(); expect(full.courseUnknown).toBeUndefined(); expect(full.courseSince).toBe('2026-12-01T00:00:00Z'); expect(full.teach.kit).toEqual([{ batch_id: 'b0', item: 'mats', have: true }]); expect(full.teach.sessions).toBe(rows!.teach.sessions);
+      const newer = { ...rows!, teach: { ...rows!.teach, now: 'read after it' } }; expect(late.mock.calls[0][0](newer)).toBe(newer); // never over facts that were read afterwards
+    } finally { vi.useRealTimers(); }
+  });
+  test('the last good answer stands meanwhile when there is one', async () => {
+    forgetTeachFacts(); const quick = slow(); quick.answer({ data: [], error: null }); await loadTodayRows(args(quick.client));
+    vi.useFakeTimers(); try { const going = loadTodayRows({ ...args(slow().client), later: () => undefined }); await vi.advanceTimersByTimeAsync(SLOW_FACTS_MS); const rows = await going; expect(rows.teach.unread).toBeUndefined(); expect(rows.courseSince).toBe('2026-12-01T00:00:00Z'); } finally { vi.useRealTimers(); }
+  });
+  test('an answer in time is simply there, a lost connection is still said, and a caller that cannot take a later answer waits for it', async () => {
+    forgetTeachFacts(); const quick = slow(), late = vi.fn(); quick.answer({ data: [], error: null }); expect((await loadTodayRows({ ...args(quick.client), later: late })).teach.unread).toBeUndefined(); expect(late).not.toHaveBeenCalled();
+    const lost = client(academy(1, 2)).client as object; await expect(loadTodayRows({ ...args({ ...lost, rpc: () => Promise.reject(new TypeError('Failed to fetch')) } as never), later: late })).rejects.toThrow('Failed to fetch');
+    forgetTeachFacts(); vi.useFakeTimers(); try { const s = slow(); let done = false; const going = loadTodayRows(args(s.client)).then(r => { done = true; return r; }); await vi.advanceTimersByTimeAsync(20_000); expect(done).toBe(false); s.answer({ data: [], error: null }); await vi.advanceTimersByTimeAsync(0); expect((await going).teach.unread).toBeUndefined(); } finally { vi.useRealTimers(); }
   });
 });

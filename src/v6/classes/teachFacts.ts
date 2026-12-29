@@ -68,6 +68,8 @@ export function answered(batch: string) {
   forgetTeachFacts(); const careful = <R extends Taught>(rows: R): R => ({ ...rows, teach: { ...rows.teach, kit: (rows.teach.kit ?? []).filter(k => k.batch_id !== batch), unread: true } });
   seen.change<Taught>('today ', careful); told.forEach(f => f(careful));
 }
+/** The last good answer, for whoever shows something while this one is still asked. */
+export const lastTeachFacts = (academyId: string): TeachFacts | undefined => last.get(academyId)?.facts;
 /** For the screens. No connection at all throws, as every other read does. When only this one question fails, attendance, classes and children stay open: with the last good answer, else with `unread`: then no lesson, month or course is offered, saved or confirmed until it was read. */
 export async function loadTeachFacts(academyId: string, client = supabase as unknown as Client | null): Promise<TeachFacts> {
   const mine = turn, ask = ++asks;

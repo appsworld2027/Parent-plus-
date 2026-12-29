@@ -54,8 +54,10 @@ export function useToday(academyId: string | null, userId: string, timezone: str
     if (earlier?.lastSeenAt && localParts(earlier.lastSeenAt, timezone).date === day) void Promise.all([absence.read(userId, academyId), waitingAttendance(userId, academyId)]).then(([away, waiting]) => {
       if (live && !done) setRead(was => (was?.academy === academyId ? was : { academy: academyId, early: true, rows: { ...earlier, lastSeenAt: putOff.has(userId, academyId, day) || movedOn.has(userId, academyId, day) ? null : earlier.lastSeenAt, asked: 0, away, waiting } }));
     }, () => undefined);
+    // The courses took too long and came after the rest (QA-DEF-15058): into what is shown, and into what Home opens with next time.
+    let complete = (r: TodayRows) => r; const filled = (f: typeof complete) => { complete = f; seen.change<TodayRows>(todayKey(academyId, timezone), f); if (live) setRead(was => { const rows = was && was.academy === academyId ? f(was.rows) : null; return rows && rows !== was!.rows ? { ...was!, rows } : was; }); };
     let fresh: TodayRows | null = null; // kept as visited just now: a Today opened again without a connection is not a welcome back
-    answer.current = Promise.all([seen.read(todayKey(academyId, timezone), async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, staff: () => staffIn(academyId, asks), team: () => loadTeam(supabase, academyId, userId), spoken: () => feedbackForms.waiting(userId, academyId), ...(asks ? { forOwner: () => savedForOwner(academyId) } : {}) }); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return { ...fresh, lastSeenAt: new Date().toISOString() }; }), absence.read(userId, academyId), waitingAttendance(userId, academyId)]).then(async ([kept, away, waiting]) => {
+    answer.current = Promise.all([seen.read(todayKey(academyId, timezone), async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, later: filled, staff: () => staffIn(academyId, asks), team: () => loadTeam(supabase, academyId, userId), spoken: () => feedbackForms.waiting(userId, academyId), ...(asks ? { forOwner: () => savedForOwner(academyId) } : {}) }); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return { ...fresh, lastSeenAt: new Date().toISOString() }; }), absence.read(userId, academyId), waitingAttendance(userId, academyId)]).then(async ([kept, away, waiting]) => {
       if (!live) return null; const rows = fresh ?? kept;
       const day = localParts(new Date().toISOString(), timezone).date;
       if (before.current?.academy !== academyId || before.current.user !== userId || before.current.day !== day) {
@@ -63,7 +65,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
         const { at } = before.current, days = awayDays(at, now, timezone); if (at && days !== null && days >= SHORT_AWAY_DAYS && days < LONG_AWAY_DAYS) before.current.asked = askedSince(supabase as never, userId, at); // asked once for a visit
       }
       const { at } = before.current, asked = (await before.current.asked) ?? 0; if (!live) return null; done = true;
-      const now = { ...rows, lastSeenAt: at, asked, away, waiting }; setRead({ academy: academyId, rows: now }); return now;
+      const now = { ...complete(rows), lastSeenAt: at, asked, away, waiting }; setRead({ academy: academyId, rows: now }); return now;
     }).catch(() => { done = true; if (live) { setRead(was => (was?.early ? null : was)); setFailed(true); } return null; }); // refused: said, not hidden behind what was there before
     return () => { live = false; };
   }, [academyId, userId, timezone, again, returned, asks, waits, adds, went, visit]);

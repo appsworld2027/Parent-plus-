@@ -2,7 +2,7 @@
 //   node testing/v6/p373/measure-opening.mjs <export> [runs=5] [slow,4g] [--detail]
 // Conditions: Chromium 390 x 812, processor slowed 4 times, a new browser context for every run (nothing cached), files compressed as on the live site.
 //   slow = 400 kbps with 400 ms delay; 4g = 9 Mbps with 165 ms. The database is answered here, each answer after the same delay, with invented data.
-// Open means: "signin" the e-mail field of the sign-in can be used (one tap on "I already have an account" included); "today" Home stands with the coach's own classes and nothing on it loads, for a coach who is still signed in.
+// Open means: "signin" the e-mail field of the sign-in can be used (one tap on "I already have an account" included); "today" Home stands with the coach's own classes and its next class with its children, and nothing on it loads, for a coach who is still signed in; "whole" the lesson of that class stands there too.
 // Three runs at a time on a machine with four cores. The number that counts is the median.
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -25,7 +25,8 @@ const backend = (context, latency, asked, slowed = {}) => context.route(u => u.h
   await r.fulfill({ json, headers: { ...HEAD, ...(Array.isArray(json) && { 'content-range': json.length ? `0-${json.length - 1}/${json.length}` : '*/0' }) } }).catch(() => {});
 });
 const email = p => p.locator('input[autocomplete="email"]').first(), account = p => p.getByRole('button', { name: 'I already have an account', exact: true });
-const HOME = '[data-testid=v6-today]', drawn = p => p.waitForFunction(h => { const e = document.querySelector(h); return !!e && !document.querySelector('[data-testid=v6-loading]') && /Beginners/.test(e.textContent ?? ''); }, HOME, { polling: 50 });
+const HOME = '[data-testid=v6-today]', drawn = p => p.waitForFunction(h => { const e = document.querySelector(h); return !!e && !document.querySelector('[data-testid=v6-loading]') && /5 students/.test(e.textContent ?? ''); }, HOME, { polling: 50 });
+const whole = p => p.waitForFunction(h => /Theme:/.test(document.querySelector(h)?.textContent ?? ''), HOME, { polling: 50 }); // the lesson of the next class too
 async function signedIn(browser, url) { // once, on a quick line: what the browser of a coach who is signed in holds
   const context = await browser.newContext({ viewport: { width: 390, height: 812 } }), page = await context.newPage(); await backend(context, 0, []); await page.goto(url); await account(page).click(); await email(page).fill(USER.email); await page.getByLabel('Password', { exact: true }).fill('invented-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click(); await drawn(page); const kept = await page.evaluate(() => [{ ...localStorage }, { ...sessionStorage }]); await context.close(); return kept;
@@ -37,7 +38,8 @@ async function once(browser, url, who, line, kept, slowed) {
   const t0 = new Map(); cdp.on('Network.requestWillBeSent', e => t0.set(e.requestId, e.timestamp)); cdp.on('Network.responseReceived', e => names.set(e.requestId, new URL(e.response.url).pathname.split('/').pop() || 'page')); let start; cdp.on('Network.loadingFinished', e => { if (names.has(e.requestId)) { start ??= t0.get(e.requestId); files.set(`${names.get(e.requestId)}`, [t0.get(e.requestId) - start, e.timestamp - start, e.encodedDataLength]); } });
   try {
     await page.goto(url, { waitUntil: 'commit' }); if (who === 'signin') { await account(page).click(); await email(page).waitFor(); } else await drawn(page);
-    return { ms: await page.evaluate(() => performance.now()), kb: Math.round([...files.values()].reduce((n, f) => n + f[2], 0) / 1000), files: [...files], asked: [...asked], errors };
+    const ms = await page.evaluate(() => performance.now()); let all = ms; if (who === 'today') { await whole(page); all = await page.evaluate(() => performance.now()); }
+    return { ms, all, kb: Math.round([...files.values()].reduce((n, f) => n + f[2], 0) / 1000), files: [...files], asked: [...asked], errors };
   } finally { await context.close(); }
 }
 const median = l => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)], s = ms => +(ms / 1000).toFixed(1);
@@ -46,6 +48,6 @@ const site = await serve(resolve(dir)), browser = await chromium.launch(process.
 try {
   const kept = await signedIn(browser, site.url), jobs = lines.split(',').flatMap(line => ['signin', 'today'].filter(w => !only || w === only).flatMap(who => Array.from({ length: +runs }, () => ({ line, who })))), got = [];
   await Promise.all(Array.from({ length: SIDE_BY_SIDE }, async () => { for (let j; (j = jobs.shift());) got.push({ ...j, ...await once(browser, site.url, j.who, j.line, kept, slowed) }); }));
-  for (const line of lines.split(',')) for (const who of ['signin', 'today']) { const l = got.filter(g => g.line === line && g.who === who); if (!l.length) continue; console.log(JSON.stringify({ who, line, median: s(median(l.map(x => x.ms))), runs: l.map(x => s(x.ms)), kb: l[0].kb, errors: l.flatMap(x => x.errors) }));
+  for (const line of lines.split(',')) for (const who of ['signin', 'today']) { const l = got.filter(g => g.line === line && g.who === who); if (!l.length) continue; console.log(JSON.stringify({ who, line, median: s(median(l.map(x => x.ms))), runs: l.map(x => s(x.ms)), whole: s(median(l.map(x => x.all))), kb: l[0].kb, errors: l.flatMap(x => x.errors) }));
     if (detail) { console.log('  asked: ' + l[0].asked.join(' ')); for (const [n, [a, b, z]] of l[0].files) console.log(`  ${a.toFixed(1).padStart(5)} to ${b.toFixed(1).padStart(5)} s ${String(Math.round(z / 1000)).padStart(4)} KB ${n}`); } }
 } finally { await browser.close(); site.close(); }
