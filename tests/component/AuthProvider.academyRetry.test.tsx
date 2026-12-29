@@ -71,3 +71,21 @@ describe('AuthProvider academy load after sign-in (R6 C and G)', () => {
     expect(sb.state.calls).toBe(1);
   });
 });
+describe('the user and the academy are asked side by side (P379)', () => {
+  it('shows nothing of the academy before the server has confirmed the user', async () => {
+    let confirm!: (v: any) => void; sb.auth.getUser.mockImplementationOnce(() => new Promise(r => { confirm = r; })); sb.state.answers = [async () => ACADEMY];
+    await mount(); expect(sb.state.calls).toBe(1); expect(probe()).toBe('-|');
+    await act(async () => { confirm({ data: { user: SESSION.user }, error: null }); }); await flush(); expect(probe()).toContain('Fictional Clay Studio'); expect(sb.state.calls).toBe(1);
+  });
+  it('drops the academy when the user is refused or has no confirmed e-mail', async () => {
+    for (const answer of [{ data: { user: null }, error: { message: 'no' } }, { data: { user: { id: SESSION.user.id, email_confirmed_at: null } }, error: null }]) {
+      sb.state.calls = 0; sb.state.answers = [async () => ACADEMY]; sb.auth.getUser.mockImplementationOnce(async () => answer as any);
+      await mount(); expect(probe()).toMatch(/^-\|.+/); await act(async () => { root.unmount(); }); host.remove();
+    }
+    await mount(); // for the clean-up after each test
+  });
+  it('asks again for the user the server names, never the one the browser had', async () => {
+    sb.state.answers = [async () => ({ ...ACADEMY, data: { ...ACADEMY.data, name: 'Of somebody else' } }), async () => ACADEMY]; sb.auth.getUser.mockImplementationOnce(async () => ({ data: { user: { ...SESSION.user, id: '22222222-2222-4222-8222-222222222222' } }, error: null }) as any);
+    await mount(); expect(sb.state.calls).toBe(2); expect(probe()).toContain('Fictional Clay Studio');
+  });
+});

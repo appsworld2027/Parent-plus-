@@ -12,7 +12,7 @@ function listen(page: Page) {
   page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !DEV.test(m.text()) && !m.location().url.startsWith(SERVER)) said.push(m.text()); }); page.on('pageerror', e => said.push(e.message));
   page.on('response', r => {
     if (r.status() >= 400 && !r.url().startsWith(SERVER)) said.push(`${r.status()} ${r.url()}`);
-    if (r.request().resourceType() === 'font') fonts.push(r.body().then(b => { families.add(/([A-Za-z]+)[_.-][^/]*$/.exec(decodeURIComponent(r.url()))?.[1] ?? r.url()); if (b.readUInt32BE(0) !== 0x00010000) said.push(`no font: ${r.url()}`); }));
+    if (r.request().resourceType() === 'font') fonts.push(r.body().then(b => { families.add(/([A-Za-z]+)[_.-][^/]*$/.exec(decodeURIComponent(r.url()))?.[1] ?? r.url()); if (b.readUInt32BE(0) !== (/\.woff2(?![A-Za-z0-9])/.test(decodeURIComponent(r.url())) ? 0x774f4632 : 0x00010000)) said.push(`no font: ${r.url()}`); }));
   });
   return { clean: async () => { await Promise.all(fonts); expect([...new Set(said)]).toEqual([]); }, families };
 }

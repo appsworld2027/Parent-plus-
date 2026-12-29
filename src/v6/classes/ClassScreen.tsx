@@ -9,10 +9,10 @@ import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { useShell } from '../shell/context';
 import { Page } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
-import { dayText } from '../week/text';
 import { DraftNotice } from './DraftNotice';
 import { countMarked, useMarks } from './marks';
-import { classFor, weekOf, type OneClass } from './model';
+import { classFor, mayStart, weekOf, type OneClass } from './model';
+import { dayOfClass } from './day';
 import { problem, startOne } from './service';
 import { pinLesson, useLesson } from './lesson';
 import { Remember, useKeptOf } from './Remember';
@@ -33,21 +33,24 @@ export function NoClass({ title, asked, onLeave }: { title: string; asked?: stri
   return <Page title={title}><EmptyCard title={t('b_review.no-classes-yet')} message={t('classes.your-week-appears-here')} action={t('shell.add-my-schedule')} onPress={() => shell.go('b_schedule')} /></Page>;
 }
 
+const TO_READ_MS = 8000; // it says when to come back
 export const ClassScreen: V6Screen = ({ params }) => {
   const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), shell = useShell(), marks = useMarks(c, data.userId, data.academyId), lesson = useLesson(c, data.rows?.teach), kept = useKeptOf(c?.batchId), [busy, setBusy] = useState(false), lock = useRef(false);
   if (data.failed || !data.rows) return <Page title={t('common.classes')}>{data.failed ? <ErrorCard onRetry={data.reload} /> : <Loading />}</Page>;
   if (!c) return <NoClass title={t('common.classes')} asked={params.session} />;
-  if (!kept.ready) return <Page title={c.name} sub={`${dayText(lib, c.day)} · ${c.hours}`}><Loading /></Page>;
+  if (!kept.ready) return <Page title={c.name} sub={`${dayOfClass(lib, c, data.now, data.timezone)} · ${c.hours}`}><Loading /></Page>;
   const reviews = kept.days?.filter(d => d.reviewed) ?? null, toReview = (!!reviews || kept.failed) /* late: not offered before it is known */ && c.over && !c.cancelled && !reviews?.some(d => d.session === c.id);
   const total = c.students.length, minutes = Math.round((Date.parse(c.session.ends_at) - Date.parse(c.session.starts_at)) / 60_000);
+  const early = () => shell.toast(t('class.start-on-its-day'), TO_READ_MS);
   const start = async () => {
-    if (lock.current) return; lock.current = true; setBusy(true);
+    if (lock.current) return; if (!mayStart(c, Date.now())) return early(); // not asked: the server answers it with a 500 (P366)
+    lock.current = true; setBusy(true);
     try { await startOne(c); if (lesson.ready && !lesson.failed && !lesson.version && lesson.plan) void pinLesson({ owner: data.userId, academy: data.academyId }, c, lesson.plan); shell.tab('today'); }
-    catch (e) { const key = problem(e); shell.toast(t(key === 'classes.changed-meanwhile' ? 'class.start-on-its-day' : key)); }
+    catch (e) { const key = problem(e); if (key === 'classes.changed-meanwhile') early(); else shell.toast(t(key)); }
     lock.current = false; setBusy(false);
   };
   const attendance = () => { if (!total) shell.go(data.manages ? 'addstudents' : 'attendance', data.manages ? { batch: c.batchId } : { session: c.id }); else if (c.cancelled || !attendanceOpen(c.session, data.now.toISOString(), data.timezone)) shell.toast(t(c.cancelled ? 'class.was-cancelled' : 'class.attendance-on-its-day')); else shell.go('attendance', { session: c.id }); };
-  return <Page title={c.name} sub={`${dayText(lib, c.day)} · ${c.hours}`}>
+  return <Page title={c.name} sub={`${dayOfClass(lib, c, data.now, data.timezone)} · ${c.hours}`}>
     <Remember kept={kept} c={c} timeZone={data.timezone} />
     <Card onPress={() => shell.go('plan', { session: c.id })}><Label>{t('class.plan')}</Label><Title>{lesson.plan?.title || t('common.your-plan')}</Title><Quiet>{t('class.minutes-minutes-ready', { minutes })}</Quiet></Card>
     {!!lesson.plan && <DraftNotice pack={lesson.pack} pull={8} />}

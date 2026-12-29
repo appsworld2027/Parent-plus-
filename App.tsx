@@ -11,7 +11,8 @@ import { captureInvite } from './src/staff/inviteLink';
 import { CoachArriving, ParentArriving, PlainArriving } from './src/start/Arriving';
 import { earlierFont, v6Fonts } from './src/start/fonts';
 import { later } from './src/start/Later';
-import { COACH, GUEST, GUEST_EARLIER, PARENT, SAMPLE } from './src/start/parts';
+import { signInKept } from './src/start/kept';
+import { COACH, GUEST, GUEST_EARLIER, HOME, INSIDE, PARENT, SAMPLE } from './src/start/parts';
 import { PrototypeFrame } from './src/ui/PrototypeFrame';
 import { coachV6 } from './src/ui/v6/flag';
 import { Ground, GroundFailed, Opening } from './src/v6/more/Opening';
@@ -39,7 +40,9 @@ const Coach = later(COACH, m => m.default, CoachArriving), Parent = later(PARENT
 const guestArriving = ({ retry }: { retry?: () => void }) => retry ? <GroundFailed retry={retry} /> : <Ground />;
 const Guest = later(GUEST, m => m.PublicPage, guestArriving), GuestEarlier = later(GUEST_EARLIER, m => m.PublicCoachPage, guestArriving), Sample = later(SAMPLE, m => m.default, () => null);
 // Asked for together with the letters, not after them. A failure is asked again by the screen that needs it.
-{ const { parentRoute, sharedRef } = wayIn(); void (sharedRef ? (coachV6() ? GUEST : GUEST_EARLIER) : parentRoute ? PARENT : COACH).load().catch(() => undefined); }
+{ const { parentRoute, sharedRef } = wayIn(); void (sharedRef ? (coachV6() ? GUEST : GUEST_EARLIER) : parentRoute ? PARENT : COACH).load().catch(() => undefined);
+  // Still signed in: nobody reads or types meanwhile, so what comes after the sign-in is asked for now and not when the first part has started.
+  if (Platform.OS === 'web' && !sharedRef && !parentRoute && coachV6() && signInKept()) for (const next of [INSIDE, HOME]) void next.load().catch(() => undefined); }
 export default function App() {
   const { parentRoute, sharedRef } = wayIn();
   const [fontsLoaded,fontError] = useFonts([coachV6() && !(parentRoute && !sharedRef) ? v6Fonts() : earlierFont()]);

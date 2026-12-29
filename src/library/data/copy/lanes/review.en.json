@@ -308,6 +308,8 @@
  "rev.continue-draft": "Continue my draft",
  "rev.discard-start-again": "Discard it and start again",
  "rev.no-class": "Add a class first",
+ "rev.none-begun": "No class to review yet",
+ "rev.once-started": "You can review a class once it has started.",
  "rev.not-a-sound": "This is not a sound we can use. Choose a sound file.",
  "rev.sound-not-kept": "This phone can’t keep the sound. Choose Delete on save to save your notes.",
  "rev.sound-title": "Class review, {name}",
