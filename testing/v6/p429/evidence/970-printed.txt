@@ -1,0 +1,88 @@
+Rehan    Rehan        "Rehan helped too": STOP | "next to rehan today": STOP | class: STOP
+Rehan    Reehan       "Reehan helped too": ask Reehan | "next to reehan today": ask reehan | class: ask Reehan
+Rehan    Reeehan      "Reeehan helped too": PASSES | "next to reeehan today": PASSES | class: PASSES
+Rehan    Rehaan       "Rehaan helped too": ask Rehaan | "next to rehaan today": ask rehaan | class: ask Rehaan
+Rehan    Reehaan      "Reehaan helped too": ask Reehaan | "next to reehaan today": ask reehaan | class: ask Reehaan
+Rehan    Reihan       "Reihan helped too": ask Reihan | "next to reihan today": ask reihan | class: ask Reihan
+Rehan    Rihan        "Rihan helped too": PASSES | "next to rihan today": PASSES | class: PASSES
+Rehan    Riehan       "Riehan helped too": PASSES | "next to riehan today": PASSES | class: PASSES
+Rehan    Reahan       "Reahan helped too": PASSES | "next to reahan today": PASSES | class: PASSES
+Rehan    Reehans      "Reehans helped too": PASSES | "next to reehans today": PASSES | class: PASSES
+Rehan    Reehan's     "Reehan's helped too": ask Reehan | "next to reehan's today": ask reehan | class: ask Reehan
+Rehan    Reehanji     "Reehanji helped too": PASSES | "next to reehanji today": PASSES | class: PASSES
+Rehan    Reehanbhai   "Reehanbhai helped too": PASSES | "next to reehanbhai today": PASSES | class: PASSES
+Rehan    Ree-han      "Ree-han helped too": PASSES | "next to ree-han today": PASSES | class: PASSES
+Rehan    REEHAN       "REEHAN helped too": ask REEHAN | "next to reehan today": ask reehan | class: ask REEHAN
+Rehan    Réehan       "Réehan helped too": PASSES | "next to réehan today": PASSES | class: PASSES
+Rehan    Reehan2      "Reehan2 helped too": ask Reehan | "next to reehan2 today": ask reehan | class: ask Reehan
+Rehan    #TeamReehan  "#TeamReehan helped too": PASSES | "next to #teamreehan today": PASSES | class: PASSES
+Rehan    TeamReehan   "TeamReehan helped too": PASSES | "next to teamreehan today": PASSES | class: PASSES
+Rehan    Rhehan       "Rhehan helped too": PASSES | "next to rhehan today": PASSES | class: PASSES
+Rehan    Raehan       "Raehan helped too": PASSES | "next to raehan today": PASSES | class: PASSES
+Rehan    रीहान        "रीहान helped too": PASSES | "next to रीहान today": PASSES | class: PASSES
+Rehan    रेहान        "रेहान helped too": ask रेहान | "next to रेहान today": ask रेहान | class: ask रेहान
+Neil     Neel         "Neel helped too": ask Neel | "next to neel today": ask neel | class: ask Neel
+Neil     Neal         "Neal helped too": PASSES | "next to neal today": PASSES | class: PASSES
+Neil     Nel          "Nel helped too": ask Nel | "next to nel today": ask nel | class: ask Nel
+Neil     Niel         "Niel helped too": PASSES | "next to niel today": PASSES | class: PASSES
+Neil     Neels        "Neels helped too": PASSES | "next to neels today": PASSES | class: PASSES
+Neil     Neelbhai     "Neelbhai helped too": PASSES | "next to neelbhai today": PASSES | class: PASSES
+Om       Oom          "Oom helped too": PASSES | "next to oom today": PASSES | class: PASSES
+Om       Ohm          "Ohm helped too": PASSES | "next to ohm today": PASSES | class: PASSES
+Om       Aum          "Aum helped too": PASSES | "next to aum today": PASSES | class: PASSES
+Aarav    Arav         "Arav helped too": ask Arav | "next to arav today": ask arav | class: ask Arav
+Aarav    Aaraav       "Aaraav helped too": ask Aaraav | "next to aaraav today": ask aaraav | class: ask Aaraav
+Aarav    Araav        "Araav helped too": ask Araav | "next to araav today": ask araav | class: ask Araav
+Aarav    Aravs        "Aravs helped too": ask Aravs | "next to aravs today": ask aravs | class: ask Aravs
+Ishaan   Ishan        "Ishan helped too": ask Ishan | "next to ishan today": ask ishan | class: ask Ishan
+Ishaan   Eeshan       "Eeshan helped too": ask Eeshan | "next to eeshan today": ask eeshan | class: ask Eeshan
+Ishaan   Eshaan       "Eshaan helped too": PASSES | "next to eshaan today": PASSES | class: PASSES
+Ishaan   Iishan       "Iishan helped too": ask Iishan | "next to iishan today": ask iishan | class: ask Iishan
+Sunita   Suneeta      "Suneeta helped too": ask Suneeta | "next to suneeta today": ask suneeta | class: ask Suneeta
+Sunita   Soonita      "Soonita helped too": ask Soonita | "next to soonita today": ask soonita | class: ask Soonita
+Sunita   Suniita      "Suniita helped too": ask Suniita | "next to suniita today": ask suniita | class: ask Suniita
+Sunita   Sooneeta     "Sooneeta helped too": ask Sooneeta | "next to sooneeta today": ask sooneeta | class: ask Sooneeta
+Deepak   Dipak        "Dipak helped too": ask Dipak | "next to dipak today": ask dipak | class: ask Dipak
+Deepak   Deepaak      "Deepaak helped too": ask Deepaak | "next to deepaak today": ask deepaak | class: ask Deepaak
+Deepak   Depak        "Depak helped too": ask Depak | "next to depak today": ask depak | class: ask Depak
+Deepak   Dipakbhai    "Dipakbhai helped too": ask Dipakbhai | "next to dipakbhai today": ask dipakbhai | class: ask Dipakbhai
+Reed     Red          "Red helped too": PASSES | "next to red today": PASSES | class: PASSES
+Reed     Read         "Read helped too": PASSES | "next to read today": PASSES | class: PASSES
+Tom      Toom         "Toom helped too": ask Toom | "next to toom today": ask toom | class: ask Toom
+Lok      Look         "Look helped too": PASSES | "next to look today": PASSES | class: PASSES
+own Mera: PASSES
+own Meerra: PASSES
+own Meeraa: PASSES
+own Mira: PASSES
+own Meira: PASSES
+activity "Rehan jump" on the parent's card: Ananya · Art
+activity "Reehan jump" on the parent's card: Ananya · Art · Reehan jump
+activity "Colour table" on the parent's card: Ananya · Art · Colour table
+plain "Mixed red and green": PASSES
+plain "Took a look at the sun": PASSES
+plain "It has been a good week": PASSES
+plain "Feeling free to try, three trees": PASSES
+plain "Cool colours all along the wall": PASSES
+plain "Read a book in the room": PASSES
+
+== the base 1fe13d378, only the lines that differ
+< Rehan    Reehan       "Reehan helped too": PASSES | "next to reehan today": PASSES | class: PASSES
+< Rehan    Reehaan      "Reehaan helped too": PASSES | "next to reehaan today": PASSES | class: PASSES
+< Rehan    Reihan       "Reihan helped too": PASSES | "next to reihan today": PASSES | class: PASSES
+< Rehan    Reehan's     "Reehan's helped too": PASSES | "next to reehan's today": PASSES | class: PASSES
+< Rehan    REEHAN       "REEHAN helped too": PASSES | "next to reehan today": PASSES | class: PASSES
+< Rehan    Reehan2      "Reehan2 helped too": PASSES | "next to reehan2 today": PASSES | class: PASSES
+< Neil     Neel         "Neel helped too": PASSES | "next to neel today": PASSES | class: PASSES
+< Neil     Nel          "Nel helped too": PASSES | "next to nel today": PASSES | class: PASSES
+< Deepak   Depak        "Depak helped too": PASSES | "next to depak today": PASSES | class: PASSES
+< Tom      Toom         "Toom helped too": PASSES | "next to toom today": PASSES | class: PASSES
+
+== server, disposable database (head and base give the same)
+class picture after one parent withdrew: 1,1,0,1 | 1,1,0,1
+caption Rehan helped: failed
+caption Reehan helped: shared
+caption Reehanji helped: shared
+caption Rihan helped: shared
+caption Rehaan helped: failed
+activity Rehan jump: parent reads null
+activity Reehan jump: parent reads "Reehan jump"
