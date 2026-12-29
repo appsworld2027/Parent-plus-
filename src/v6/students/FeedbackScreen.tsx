@@ -12,6 +12,7 @@ import { NOTE_BOX, tooManyLetters } from '../../shared/noteLimit';
 import { isSafetyFlag } from '../../voice/service';
 import { TooLong } from '../names/TooLong';
 import { useMemory } from '../memory';
+import { firstName } from '../memory/names';
 import { SharedPictures } from '../picture/shares';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
@@ -19,11 +20,12 @@ import type { Params } from '../shell/nav';
 import { AfterClass, useSoon } from './AfterClass';
 import { choosePane, paneOf, type Pane } from './feedbackPane';
 import { everyoneIn } from './childPage';
-import { begun, startFrom, wordsFrom } from './fromReview';
+import { begun, linesFrom, startFrom, withLine, type KeptLine } from './fromReview';
+import { HeldLines } from './HeldLines';
 import { Heading } from './Heading';
 import { VoicePanel, childOf } from './VoicePanel';
 import { feedbackForms, keep, written, type Written } from './forms';
-import { choose, chosenIn, numbered } from './formStore';
+import { busy, choose, chosenIn, numbered } from './formStore';
 import { classFor, compose, fieldsOf, inClassToday, offersOf, tellApart, type Form } from './model';
 import { dayIn } from './service';
 import { notedOf, saidTo, usePast } from './past';
@@ -48,12 +50,13 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
   useEffect(() => { let live = true; setNow(null); setBegins(''); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (!live) return; const chosen = chosenIn(params, batch); setNow(chosen !== undefined ? feedbackForms.openFor(userId, academy, batch, chosen) : review ? begun(written, userId, academy, batch, aboutChild) : written(userId, academy, batch, params.student, true)); }); return () => { live = false; }; }, [academy, userId, batch, params, review, aboutChild]);
   // An answer to an earlier message may come while the coach writes here.
   useEffect(() => feedbackForms.onAnswer(() => { if (academy && batch) setNow(was => was && feedbackForms.openFor(userId, academy, batch, was.form.who)); }), [academy, userId, batch]);
-  const inClass = !!people && !!batch && inClassToday(people.roster, batch, today).some(k => k.id === aboutChild), words = useMemo(() => (review && memory.days && inClass ? wordsFrom(memory.rows, review, aboutChild, everyoneIn(memory.children, memory.rows), t) : null), [review, aboutChild, memory.days, memory.rows, memory.children, inClass, t]);
-  const [begins, setBegins] = useState('');
+  const inClass = !!people && !!batch && inClassToday(people.roster, batch, today).some(k => k.id === aboutChild), lines = useMemo(() => (review && memory.days && inClass ? linesFrom(memory.rows, review, aboutChild, everyoneIn(memory.children, memory.rows), t) : null), [review, aboutChild, memory.days, memory.rows, memory.children, inClass, t]);
+  const [begins, setBegins] = useState(''), /** Known when the message begins, or not shown: nothing moves the button later. */ [held, setHeld] = useState<KeptLine[]>([]), [added, setAdded] = useState<string[]>([]);
   useEffect(() => {
     const ask = `${batch} ${review} ${aboutChild}`; if (!review || !now || !kept || !academy || begins === ask) return;
-    const next = now.form.who === aboutChild ? startFrom(now, aboutChild, review, feedbackForms.used(userId, academy, review, aboutChild) ? null : words) : now /* another child was chosen here before */; if (next !== now) { const begins = numbered(next); keep(userId, academy, batch, begins); setNow(begins); } setBegins(ask);
-  }, [review, aboutChild, now, kept, words, academy, batch, userId, begins]);
+    const here = now.form.who === aboutChild /* else another child was chosen here before */, used = feedbackForms.used(userId, academy, review, aboutChild), ours = used || !lines ? [] : lines.held;
+    let next = here ? startFrom(now, aboutChild, review, used ? null : lines && lines.sent.map(l => l.line).join(' ')) : now; if (here && ours.length && !busy(next)) next = { ...next, form: { ...next.form, mode: 'type' } } /* the empty message opens where they are seen */; setHeld(ours); setAdded([]); if (next !== now) { const begins = numbered(next); keep(userId, academy, batch, begins); setNow(begins); } setBegins(ask);
+  }, [review, aboutChild, now, kept, lines, academy, batch, userId, begins]);
   if (failed || people?.teach.unread) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
   if (!people || (found && (!now || (review && begins !== `${batch} ${review} ${aboutChild}`) || !past || (!course.pack && !course.failed) || (found.session && !lesson.ready && !lesson.failed)))) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
   if (!found || !now || !past || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading>{tabs}<EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t(owner ? 'feedback.no-class-yet-message' : appRole(role) === 'Admin' ? 'a_assigned.owner-adds' : 'a_assigned.none-yet')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
@@ -104,6 +107,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
     {form.mode === 'type' && <><FieldBox showLabel={false} label={t('feedback.write-feedback')} placeholder={t('feedback.write-in-your-own-words')} value={form.text} onChangeText={text => set({ text })} multiline numberOfLines={6} maxLength={NOTE_BOX} style={{ height: 141.6 }} />
       <TooLong text={form.text} />
       <Quiet style={{ marginTop: 10.5 }}>{t('feedback.the-assistant-only-tidies')}</Quiet></>}
+    {!!review && child?.id === aboutChild && form.mode !== 'voice' && <HeldLines name={firstName(child.name)} lines={held.filter(l => !added.includes(l.id) && !form.text.includes(l.line))} onAdd={l => { put(withLine(now, aboutChild, review, l.line)); setAdded([...added, l.id]); }} />}
     <Btn kind="main" title={t('feedback.preview-message')} disabled={form.mode === 'type' && tooManyLetters(form.text) > 0} onPress={preview} style={{ marginTop: form.mode === 'voice' ? 21 : 10 }} />
   </TabScreen>;
 }

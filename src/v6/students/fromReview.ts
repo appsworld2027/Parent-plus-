@@ -2,7 +2,7 @@
 import type { ClassMemoryRow } from '../../contracts/classReview';
 import type { Words } from '../../library';
 import { firstName, type KnownChild } from '../memory/names';
-import { classDays, forChildPage, ownRow, toParent, waitingReviews, type ClassDay } from '../memory/rules';
+import { classDays, forChildPage, heldForParent, ownRow, waitingReviews, type ClassDay } from '../memory/rules';
 import type { Team } from '../today/team';
 import { emptyForm } from './model';
 import { safetyOfText } from '../review/sort';
@@ -16,11 +16,28 @@ function otherOfTheName(body: string, name: string, children: readonly KnownChil
   const own = firstWord(body) === small(name), rest = own ? body.trim().slice(firstName(body).length) : body;
   return (own && /^\s+\p{L}\.?(?=\s|$)/u.test(rest)) || small(rest).split(/[^\p{L}\p{M}]+/u).includes(small(name));
 }
-/** The child's kept lines of the coach's own saved review of that date. Never a line with a safety word or with anything that may be another child's name, in whatever spelling or letters. '' when none is left. */
-export function wordsFrom(rows: readonly ClassMemoryRow[], session: string, child: string, children: readonly KnownChild[], t: Words): string {
-  const row = ownRow(rows, session), name = firstName(children.find(c => c.id === child)?.name ?? ''); if (!row?.review || !name) return '';
-  const lines = toParent(classDays([row]).flatMap(d => d.notes).filter(n => n.section === 'student' && n.student === child), children, child).filter(n => forChildPage({ body: n.body, quote: null }, children, child, t).body === n.body && !safetyOfText(n.body) && !otherOfTheName(n.body, name, children));
-  return lines.map(n => n.body.trim().replace(/[.\s]+$/, '')).filter(Boolean).map(b => `${firstWord(b) === small(name) ? b : `${name}: ${lowerFirst(b)}`}${/[!?।]$/u.test(b) ? '' : '.'}`).join(' ');
+/** A kept line as it stands in the message. `word`: what a held line is asked about; '' when it is the line as a whole. */
+export type KeptLine = { id: string; line: string; word: string };
+/** The child's kept lines of the coach's own saved review of that date, each one in the message or held for the coach (P438: none is left out without a word). `sent`: never one with a safety word or with anything that may be another child's name, in whatever spelling or letters.
+ * A line about harm is in neither: it is not for a message like this one. */
+export function linesFrom(rows: readonly ClassMemoryRow[], session: string, child: string, children: readonly KnownChild[], t: Words): { sent: KeptLine[]; held: KeptLine[] } {
+  const row = ownRow(rows, session), name = firstName(children.find(c => c.id === child)?.name ?? ''), sent: KeptLine[] = [], held: KeptLine[] = []; if (!row?.review || !name) return { sent, held };
+  const kept = classDays([row]).flatMap(d => d.notes).filter(n => n.section === 'student' && n.student === child && !n.safety && !safetyOfText(n.body)), asked = new Map(heldForParent(kept, children, child).map(h => [h.note.id, h.word]));
+  for (const n of kept) {
+    const b = n.body.trim().replace(/[.\s]+$/, ''); if (!b) continue;
+    const line = `${firstWord(b) === small(name) ? b : `${name}: ${lowerFirst(b)}`}${/[!?।]$/u.test(b) ? '' : '.'}`, word = asked.get(n.id) ?? (otherOfTheName(n.body, name, children) ? name : forChildPage({ body: n.body, quote: null }, children, child, t).body === n.body ? null : '');
+    (word === null ? sent : held).push({ id: n.id, line, word: word ?? '' });
+  }
+  return { sent, held };
+}
+const joined = (lines: readonly KeptLine[]) => lines.map(l => l.line).join(' ');
+/** The words a message starts with. '' when none is left. */
+export const wordsFrom = (...of: Parameters<typeof linesFrom>): string => joined(linesFrom(...of).sent);
+/** The lines the coach is asked about, under the draft. */
+export const heldFrom = (...of: Parameters<typeof linesFrom>): KeptLine[] => linesFrom(...of).held;
+/** The coach's tap on a held line: it goes behind what stands there, and belongs to this child from then on, as the words of a review do. */
+export function withLine(now: Written, child: string, review: string, line: string): Written {
+  const was = now.form.text.trimEnd(); return { ...now, from: now.from ?? { review, child, text: '' }, form: { ...now.form, mode: 'type', text: was ? `${was} ${line}` : line } };
 }
 type Read = (user: string, academy: string, batch: string, openFor?: string) => Written;
 /** What stands in the form of this class for this child: what was begun for them, however it was opened, else a fresh one. */

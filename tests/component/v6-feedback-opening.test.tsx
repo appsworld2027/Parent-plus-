@@ -60,3 +60,16 @@ it('words that wait for a child come back at a tap on the name', async () => { c
 for (const [from, params] of [['Home', { session: 's1' }], ['Classes', { batch: 'b1', session: 's1' }]] as [string, Record<string, string>][]) it(`opened from ${from}, words stand under the child they were written for, and an empty form is for the whole group`, async () => {
   await show(params); expect(names('true')).toEqual([]); await show({ batch: 'b1', student: 'k2', pane: 'msg' }); await tap('⌨'); await type('For Mira'); await show({ batch: 'b1', student: 'k1', pane: 'msg' }); await show({ ...params }); expect([names('true'), box()]).toEqual([['Mira Sen'], 'For Mira']);
 });
+
+// P438, 29 Dec 2026: a kept line that may name another child is not left out without a word.
+const heldRow = (...bodies: string[]) => ({ ...reviewed, notes: bodies.map((body, i) => ({ ...reviewed.notes[0], id: `n${i}`, body, created_at: `2026-12-23T12:00:0${i}Z` })) }), opened = { batch: 'b1', student: 'k1', review: 's1' }, says = () => document.body.textContent ?? '';
+it('a held line stands under the draft with the word asked about; one tap adds it, and it stands there no more', async () => {
+  memory.rows = [heldRow('Calm today', 'Helped Zubin up')]; await show(opened); expect(box()).toBe('Aarav: calm today.'); expect(says()).toContain('Aarav: helped Zubin up.'); expect(says()).toContain('“Zubin”');
+  await tap('Add: Aarav: helped Zubin up.'); expect(box()).toBe('Aarav: calm today. Aarav: helped Zubin up.'); expect(says()).not.toContain('“Zubin”'); await type('Aarav: calm today. He helped Zubin up.'); expect(says()).not.toContain('“Zubin”');
+});
+it('with nothing but held lines the empty message opens in Type, so that they are seen', async () => { memory.rows = [heldRow('Helped Zubin up')]; await show(opened); expect(box()).toBe(''); expect(says()).toContain('Aarav: helped Zubin up.'); await tap('Add: Aarav'); expect(box()).toBe('Aarav: helped Zubin up.'); });
+it('an added line stays with its child: another child’s form has neither the line nor the question', async () => {
+  memory.rows = [heldRow('Helped Zubin up', 'Copied Kabir today')]; await show(opened); await tap('Add: Aarav: helped'); await tap('Mira'); expect(chosen()).toEqual(['Mira']); expect(says()).not.toContain('Zubin'); expect(says()).not.toContain('Kabir'); expect(box() ?? '').toBe('');
+  await tap('Aarav Rao'); expect(box()).toBe('Aarav: helped Zubin up.'); expect(says()).toContain('Kabir');
+});
+it('nothing held, nothing said', async () => { memory.rows = [reviewed]; await show(opened); expect(says()).not.toContain('Not in the message'); });
