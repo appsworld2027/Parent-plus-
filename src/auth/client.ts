@@ -9,7 +9,8 @@ import { createSessionStorage, createWebAuthStorage } from './storage';
 import { webSessionScope } from './sessionPolicy';
 import { ENDED_KEY, keptDriver, keptPlace, settleSignIn } from './keptSignIn';
 import { endOnServer } from './linkKey';
-import { isSessionRejected, reportSessionRejected } from './sessionSignals';
+import { isSessionRejected, reportSessionRejected, reportSignInChanged } from './sessionSignals';
+import { onlyAsShown } from './shown';
 
 // Native auth stays in SecureStore. Web sessions stay in this browser (sessionPolicy.ts); expiring
 // email-link proofs are shared within this browser origin for new-tab callbacks.
@@ -24,8 +25,8 @@ const stays = Platform.OS === 'web' && webSessionScope(appConfig.environment, pr
 const places = { get kept() { return globalThis.localStorage; }, get tab() { return globalThis.sessionStorage; } };
 if (stays) {
   settleSignIn(Object.assign(Object.create(places), { key: storageKey })); // the places are asked for only inside, where a refusal is caught
-  // Another tab wrote it, or ended it: a sign-in that was ended here goes, also one written a moment before the tab had heard of that. Reading it is enough.
-  globalThis.addEventListener?.('storage', e => { if (e.key === storageKey || e.key === ENDED_KEY) try { keptPlace(places).get(storageKey); } catch { /* storage is blocked: nothing is kept */ } });
+  // Another tab wrote it, or ended it: a sign-in that was ended here goes, also one written a moment before the tab had heard of that. Reading it is enough. And the page looks who is signed in now: the message of the other tab may come before the browser shows the new sign-in here (S5-A4-09).
+  globalThis.addEventListener?.('storage', e => { if (e.key !== storageKey && e.key !== ENDED_KEY) return; try { keptPlace(places).get(storageKey); } catch { /* storage is blocked: nothing is kept */ } if (e.key === storageKey) reportSignInChanged(); });
 }
 const storage = Platform.OS === 'web' ? createWebAuthStorage({
   getItem: async key => globalThis.sessionStorage.getItem(key),
@@ -41,6 +42,7 @@ const storage = Platform.OS === 'web' ? createWebAuthStorage({
   removeItem: key => SecureStore.deleteItemAsync(key),
 });
 
+const send = tellingWrites((input, init) => fetch(input, init));
 // All feature services share this client. No `lock`: the SDK itself lets all who ask share one refresh and drops one that a sign-out
 // overtook (since 2.107; QA-DEF-15045, tests/auth-lockless.test.ts). Public config grants no
 // owner privileges: Supabase verifies the session and database access policies.
@@ -51,7 +53,7 @@ export const supabase = appConfig.configured ? createClient(appConfig.url!, appC
     experimental: { appendPkceFlowIdToRedirects: Platform.OS === 'web' } },
   global: {
     // Bound each request, body included, so a disconnected screen can recover (QA-DEF-4101). Caller aborts are honoured.
-    fetch: boundedFetch(tellingWrites((input, init) => fetch(input, init)), requestBudgetMs, (url, status) => { if (isSessionRejected(url, status)) reportSessionRejected(); }), // QA-DEF-3801
+    fetch: boundedFetch(stays ? onlyAsShown(send, reportSignInChanged) : send, requestBudgetMs, (url, status) => { if (isSessionRejected(url, status)) reportSessionRejected(); }), // QA-DEF-3801
   },
 }) : null;
 
