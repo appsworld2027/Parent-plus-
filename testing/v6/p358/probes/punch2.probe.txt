@@ -1,0 +1,10 @@
+import { test, vi } from 'vitest'; vi.mock('../src/auth/client',()=>({supabase:null}));
+import { writeFileSync } from 'node:fs'; import '../src/library/late';
+import { safetyOf } from '../supabase/functions/_shared/review/safe';
+import { spokenDraft } from '../src/v6/students/spoken'; import { prepareSort } from '../supabase/functions/_shared/review/sort';
+const id=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;const R=['Rehan Khan','Aarav Mehta','Mira Shah'];
+const W=['Rehan practised punches today on Aarav.','Rehan practised punches and kicks on Aarav.','Rehan practised punches again on him.','Rehan practised punches well on a smaller child.','Rehan practised punches on the pad and on Aarav.','Rehan learned punching today and did it to Aarav.','Rehan practised kicks on Aarav.','Rehan practised kicks today on him.'];
+test('p',()=>{const o:string[]=[];for(const w of W){o.push(`${safetyOf(w)} | ${w}`);
+ const p:any=prepareSort({academy:id(1),words:w,way:'said',children:R.map(n=>({id:n,names:[n]})),others:[],activities:[],skills:[]} as any);o.push('   sent to the service: '+(p.question?JSON.parse(p.question.user).words:'nothing'));
+ const d=spokenDraft({academy:'a',batch:'b',kids:R.map((n,i)=>({id:'k'+i,name:n.split(' ')[0]})),text:w},()=>'x'+Math.random());o.push('   voice: '+d.items.map((i:any)=>`[${i.studentId??i.scope}] ${i.text} flag=${i.flag}`).join(' / '));}
+writeFileSync(process.env.OUT!,o.join('\n')+'\n');});
