@@ -33,12 +33,12 @@ const places = (page: Page, root: string) => page.evaluate(sel => {
 test('before the app itself has arrived, the page already shows the opening, in the same place', async ({ page }, info) => {
   test.setTimeout(120_000); // as the first test it waits for a cold server to build the app
   await backend(page, { academy: false }); let go = () => {}; const script = new Promise<void>(r => { go = r; }), app = page.locator('#opening');
-  await page.route(u => /\.(js|bundle|ttf)$/.test(u.pathname), async r => { await script; await r.continue(); });
+  await page.route(u => /\.(js|bundle|ttf|woff2)$/.test(u.pathname), async r => { await script; await r.continue(); });
   const cdp = await page.context().newCDPSession(page), shot = async (name: string) => writeFileSync(info.outputPath(name), Buffer.from((await cdp.send('Page.captureScreenshot')).data, 'base64')); // page.screenshot waits for the fonts held back here
   await page.goto('/', { waitUntil: 'commit' }); await expect(app).toBeVisible(); await shot('page.png'); const first = await places(page, '#opening');
   go(); await expect(page.getByTestId('v6-welcome')).toBeVisible({ timeout: 90_000 }); await expect(app).toHaveCount(0);
   await page.unrouteAll({ behavior: 'ignoreErrors' });
-  await page.route(/\.ttf/, () => new Promise(() => undefined)); await page.goto('/', { waitUntil: 'commit' }); await expect(opening(page)).toBeVisible(); await shot('app.png'); const second = await places(page, '[data-testid=v6-opening]');
+  await page.route(/\.(ttf|woff2)/, () => new Promise(() => undefined)); await page.goto('/', { waitUntil: 'commit' }); await expect(opening(page)).toBeVisible(); await shot('app.png'); const second = await places(page, '[data-testid=v6-opening]');
   expect(first.blocks).toHaveLength(4); expect(second.blocks).toEqual(first.blocks); expect(Math.abs(second.logo[1] - first.logo[1])).toBeLessThanOrEqual(1); expect(second.logo[0]).toBe(first.logo[0]);
   await expect(page.getByTestId('v6-bottombar')).toHaveCount(0); // nobody has signed in yet: no bell, menu or tabs
 });
@@ -48,7 +48,7 @@ test('a parent page and a wide screen do not start with the coach’s opening', 
   await page.goto('/'); await expect(page.locator('#opening')).toBeVisible(); await page.setViewportSize({ width: 1200, height: 900 }); await expect(page.locator('#opening')).toBeHidden();
 });
 test('a coach’s public page, opened while the font is on its way: the dark ground only, never the coach app’s opening; then the page (QA-DEF-13509)', async ({ page }) => {
-  let give = () => {}; const font = new Promise<void>(r => { give = r; }); await page.route(/\.ttf/, async r => { await font; await r.continue(); });
+  let give = () => {}; const font = new Promise<void>(r => { give = r; }); await page.route(/\.(ttf|woff2)/, async r => { await font; await r.continue(); });
   await page.addInitScript(() => { const w = window as any; w.__seen = []; const look = () => { if (document.querySelector('[data-testid=v6-opening],#root [data-testid=v6-topbar]')) w.__seen.push('coach opening'); const words = document.getElementById('root')?.innerText.trim(); if (words && !document.querySelector('[data-testid=v6-par_open]')) w.__seen.push(words); requestAnimationFrame(look); }; look(); });
   await openGuest(page, guestAnswers(SUBJECTS[0])); await expect(page.getByTestId('prototype-phone')).toBeAttached({ timeout: 20_000 }); await page.waitForTimeout(600);
   await expect(page.getByTestId('v6-opening')).toHaveCount(0); await expect(page.getByTestId('v6-loading')).toHaveCount(0); expect(await page.locator('#prototype-parent-stage').evaluate(e => [(e as HTMLElement).innerText.trim(), getComputedStyle(e.querySelector('[data-testid=public-ground]')!).backgroundColor])).toEqual(['', 'rgb(11, 19, 32)']);

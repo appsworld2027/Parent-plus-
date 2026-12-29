@@ -9,7 +9,11 @@ import type { Approved } from './course';
 type Res = { data: unknown; error: unknown };
 type Query = PromiseLike<Res> & { [k in 'select' | 'eq' | 'order' | 'limit']: (...a: unknown[]) => Query };
 type Client = { from: (table: string) => unknown; rpc?: (name: string, args: Record<string, unknown>) => PromiseLike<Res> };
-export type TeachFacts = { kit: { batch_id: string; item: string; have: boolean }[]; /** By class. */ started: Record<string, string>; /** By class: week names, as parents read them. */ weeks: Record<string, string[]>; /** By class: the age group somebody said. */ ages?: Record<string, AgeBand>; /** By class: the subjects of the coach who teaches it. */ subjects?: Record<string, string[]>;
+/** `remembered`: the last known facts, not the answer of now. They may be shown; a lesson is never saved from them. `waits`: nothing is known (`unread`) only because the answer takes long, so nobody is told that it failed. */
+export type Origin = { remembered?: true; waits?: true };
+/** What a screen keeps for its next opening: from then on it is remembered, and waits for nothing. */
+export const asRemembered = <R extends { teach: object }>(rows: R): R => { const { waits: _, ...teach } = rows.teach as Origin; return { ...rows, teach: { ...teach, remembered: true } }; };
+export type TeachFacts = Origin & { kit: { batch_id: string; item: string; have: boolean }[]; /** By class. */ started: Record<string, string>; /** By class: week names, as parents read them. */ weeks: Record<string, string[]>; /** By class: the age group somebody said. */ ages?: Record<string, AgeBand>; /** By class: the subjects of the coach who teaches it. */ subjects?: Record<string, string[]>;
   /** The database can keep an answer about kit, so the question may be asked. */ asks?: boolean; /** The answers about kit could not be read: until they are, no class counts as having mats. */ unread?: boolean; /** By class: every approval of a course, oldest first. */ months: Record<string, Approved[]>; /** By class: its very first date, and its first one after the course was approved. */ first?: Record<string, string>; from?: Record<string, string>; /** By class date. */ taught: Record<string, { pack: string; lesson: string; at?: string }> };
 /** Every screen reads the classes of the last thirteen weeks and one week more than it shows, so that each works out the same lesson for a date. */
 export const LESSONS_BACK = 91 * 86_400_000, WEEK_MARGIN = 7 * 86_400_000;
@@ -68,13 +72,15 @@ export function answered(batch: string) {
   forgetTeachFacts(); const careful = <R extends Taught>(rows: R): R => ({ ...rows, teach: { ...rows.teach, kit: (rows.teach.kit ?? []).filter(k => k.batch_id !== batch), unread: true } });
   seen.change<Taught>('today ', careful); told.forEach(f => f(careful));
 }
+/** The last good answer, for whoever shows something while this one is still asked. */
+export const lastTeachFacts = (academyId: string): TeachFacts | undefined => { const known = last.get(academyId)?.facts; return known && { ...known, remembered: true }; };
 /** For the screens. No connection at all throws, as every other read does. When only this one question fails, attendance, classes and children stay open: with the last good answer, else with `unread`: then no lesson, month or course is offered, saved or confirmed until it was read. */
 export async function loadTeachFacts(academyId: string, client = supabase as unknown as Client | null): Promise<TeachFacts> {
   const mine = turn, ask = ++asks;
   try { const facts = await readFacts(academyId, client); if (mine !== turn) return loadTeachFacts(academyId, client); if (ask > (last.get(academyId)?.ask ?? 0)) last.set(academyId, { facts, ask }); return facts; } // an answer that was overtaken is not remembered
   catch (e) {
     if (lostConnection(e) || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw e;
-    const known = mine === turn ? last.get(academyId)?.facts : undefined; if (known) return known;
+    const known = mine === turn ? last.get(academyId)?.facts : undefined; if (known) return { ...known, remembered: true };
     // The course's day and weeks may still be readable for the owner; what is not known about kit stays unknown.
     const rest = await readFacts(academyId, client && { from: table => client.from(table) }).catch(again => { if (lostConnection(again)) throw again; return { kit: [], started: {}, weeks: {}, months: {}, taught: {} }; }); return { ...rest, unread: true };
   }
