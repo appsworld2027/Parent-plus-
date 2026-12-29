@@ -1,0 +1,8 @@
+import { expect, test } from '@playwright/test';
+import { HEAD, all, come, home, phoneOf, sb, service, site } from './kit';
+test('W1 an old sign-in that cannot be renewed (no connection) is not a sign-out', async ({}, info) => {
+  const s = await site(HEAD), sv = service(), phone = phoneOf(info.outputPath('phone'), s.url), p = await come(await phone.open(), sv, { form: true }); await home(p);
+  const c = await phone.open(); await c.addInitScript(() => { if (!sessionStorage.getItem('__net')) Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false }); });
+  const q = await come(c, sv, { ms: 2 * 3600_000 }); await q.waitForTimeout(35_000); console.log('W1 offline', (await q.evaluate(() => document.body.innerText)).slice(0, 200).replace(/\n/g, '|'), await sb(q)); expect(await sb(q)).toHaveLength(1);
+  const r = await come(await phone.open(), sv, { ms: 3 * 3600_000 }); await home(r); await phone.close();
+});
