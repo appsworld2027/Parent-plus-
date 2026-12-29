@@ -24,7 +24,7 @@ import { Heading } from './Heading';
 import { VoicePanel, childOf } from './VoicePanel';
 import { feedbackForms, keep, written, type Written } from './forms';
 import { choose, chosenIn } from './formStore';
-import { classFor, compose, fieldsOf, inClassToday, offersOf, tellApart, type Form } from './model';
+import { classFor, compose, fieldsOf, inClassToday, offersOf, onlyTheirs, tellApart, type Form } from './model';
 import { dayIn } from './service';
 import { notedOf, saidTo, usePast } from './past';
 import { forChild, skillsFor, suggestedFor } from './taught';
@@ -55,6 +55,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
   if (failed || people?.teach.unread) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
   if (!people || (found && (!now || (review && begins !== `${batch} ${review} ${aboutChild}`) || !past || (!course.pack && !course.failed) || (found.session && !lesson.ready && !lesson.failed)))) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
   /* There are classes, but not known whose (P413, B1). */ if (!found && !people.theirs && people.roster.batches.some(b => !b.archived_at)) return <TabScreen><Heading>{t('common.feedback')}</Heading>{tabs}<ErrorCard onRetry={reload} /></TabScreen>;
+  if (!found && onlyTheirs(people.roster, people.theirs)) return <TabScreen><Heading>{t('common.feedback')}</Heading>{tabs}<EmptyCard icon="💬" title={t('feedback.no-own-class')} message={t('feedback.no-own-class-message')} action={t('feedback.open-students')} onPress={() => shell.go('students')} /></TabScreen>;
   if (!found || !now || !past || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading>{tabs}<EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t(owner ? 'feedback.no-class-yet-message' : appRole(role) === 'Admin' ? 'a_assigned.owner-adds' : 'a_assigned.none-yet')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
 
   const kids = inClassToday(people.roster, batch, today), shown = tellApart(people.roster, { today, timezone }, t), day = found.session && localParts(found.session.starts_at, timezone).date;

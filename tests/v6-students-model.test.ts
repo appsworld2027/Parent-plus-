@@ -1,7 +1,7 @@
 // V6-R-24 to 27 and V6-ACT-37, 43 to 50: what the coach's taps and words become. Fictional names only.
 import { describe, expect, it } from 'vitest';
 import { createLibrary } from '../src/library';
-import { childrenOf, classFor as choose, classesThisWeek, compose, emptyForm, fieldsOf, inClassToday, namesFrom, offersOf, repeated, tellApart, tidy, whichOf } from '../src/v6/students/model';
+import { childrenOf, classFor as choose, classesThisWeek, compose, emptyForm, fieldsOf, inClassToday, namesFrom, offersOf, onlyTheirs, repeated, tellApart, tidy, whichOf } from '../src/v6/students/model';
 
 /** A coach who works alone, unless a test says otherwise. */
 const classFor = (...[list, dates, now, ask, today, runs = [], theirs = []]: [...Parameters<typeof choose> extends [infer A, infer B, infer C, infer D, infer E, ...unknown[]] ? [A, B, C, D, E] : never, Parameters<typeof choose>[5]?, string[]?]) => choose(list, dates, now, ask, today, runs, theirs);
@@ -46,7 +46,12 @@ describe('a class started early', () => {
     const pick = (ask: Parameters<typeof classFor>[3], theirs: string[] | undefined = ['b2'], list = planned) => { const found = classFor(roster, list, NOW, ask, TODAY, [run('s2')], theirs); return found && [found.batch.id, found.session?.id]; };
     expect(pick({})).toEqual(['b1', 's1']); expect(pick({}, ['b2'], [planned[1]])).toEqual(['b1', undefined]);
     expect(pick({ session: 's2' })).toEqual(['b2', 's2']); expect(pick({ batch: 'b2' })).toEqual(['b2', 's2']); expect(pick({ student: 'k3' })).toEqual(['b2', 's2']);
-    expect(pick({}, ['b1', 'b2'])).toEqual(['b2', 's2']); // no class of their own: as before, for the owner may write to every family
+  });
+  it('a coach without any class of their own is never offered another coach’s; a class or a child they name is still found', () => {
+    const pick = (ask: Parameters<typeof classFor>[3], theirs = ['b1', 'b2']) => { const found = classFor(roster, planned, NOW, ask, TODAY, [run('s2')], theirs); return found && [found.batch.id, found.session?.id]; };
+    expect(pick({})).toBeNull(); expect(pick({ batch: 'gone' })).toBeNull();
+    expect(pick({ session: 's2' })).toEqual(['b2', 's2']); expect(pick({ batch: 'b1' })).toEqual(['b1', 's1']); expect(pick({ student: 'k3' })).toEqual(['b2', 's2']);
+    expect(onlyTheirs(roster, ['b1', 'b2'])).toBe(true); expect(onlyTheirs(roster, ['b2'])).toBe(false); expect(onlyTheirs(roster, undefined)).toBe(false); expect(onlyTheirs({ batches: [] }, [])).toBe(false);
   });
   it('a child in two classes: the coach’s own one, also when another coach started theirs early (QA-DEF-15089)', () => {
     const both = { ...roster, enrolments: [...roster.enrolments, { student_id: 'k1', batch_id: 'b2', starts_on: '2026-01-01', ends_on: null }] };

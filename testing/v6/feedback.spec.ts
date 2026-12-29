@@ -45,12 +45,19 @@ test('another coach started their class early: Feedback, To parents, stays with 
     enrolments: [...own.enrolments!, { id: uuid(300), student_id: KID(5), batch_id: uuid(32), starts_on: '2026-01-01', ends_on: null }] } });
   await expect(button(page, 'Aarav')).toBeVisible(); await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(page.getByText(/^Advanced · /)).toHaveCount(0);
 });
+test('a coach without a class of their own is offered none in Feedback, is told so, and reaches a family through the child', async ({ page }) => {
+  await open(page, SUBJECTS[0], { data: { ...people(SUBJECTS[0]), academy_staff: [{ user_id: 'other', role: 'coach', batch_ids: [BATCH], granted_at: null }] } }); await toParents(page); const card = page.getByTestId('v6-empty');
+  await expect(card.getByText('No class of your own yet', { exact: true })).toBeVisible(); await expect(card.getByText('Other coaches teach the classes here. To write to a family, open the child in Students.', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Beginners · /)).toHaveCount(0); await expect(button(page, 'Aarav')).toHaveCount(0); await expect(button(page, 'Preview message')).toHaveCount(0);
+  await card.getByRole('button', { name: 'Open Students', exact: true }).click(); await page.getByText('Aarav', { exact: true }).first().click(); await button(page, /feedback/i).first().click();
+  await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(button(page, 'Aarav')).toHaveAttribute('aria-pressed', 'true');
+});
 test('it is not known who else teaches here: Feedback offers no class by itself but "Try again", and what was typed is there again (P413, B1)', async ({ page }) => {
   await open(page); await button(page, 'Aarav').click(); await button(page, '⌨ Type').click(); await box(page).fill('My own words');
   await page.addInitScript(() => { (window as any).__broken = ['academy_staff']; }); await page.reload(); await tab(page, 'Feedback'); const again = page.getByTestId('v6-error').getByRole('button', { name: 'Try again', exact: true }); await expect(again).toBeVisible(); await expect(page.getByText(/^Beginners · /)).toHaveCount(0); await expect(page.getByText('No class yet', { exact: true })).toHaveCount(0);
   await again.click(); await expect(again).toBeVisible(); await page.evaluate(() => { (window as any).__broken = []; }); await again.click(); await expect(page.getByText(/^Beginners · /)).toBeVisible(); await button(page, 'Aarav').click(); await expect(box(page)).toHaveValue('My own words');
 });
-test('an invited coach is given only their own classes: Feedback opens without the staff list', async ({ page }) => { await open(page, SUBJECTS[0], { role: 'coach', fail: ['academy_staff'] }); await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0); });
+test('an invited coach is given only their own classes: Feedback opens without the staff list', async ({ page }) => { await open(page, SUBJECTS[0], { role: 'coach', fail: ['academy_staff'], data: people(SUBJECTS[0], { 'rpc staff_role': ['coach'], 'rpc staff_batch_list': [people(SUBJECTS[0]).batches] }) }); await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0); });
 test('two children with the same name can be told apart in the chips and in the review; the message keeps the plain name (V6-R-25)', async ({ page }) => {
   const own = people(SUBJECTS[0]), kids = own.students as { name: string; created_at?: string }[]; kids[1].name = 'Aarav'; kids[0].created_at = '2026-11-03T10:00:00Z'; kids[1].created_at = '2026-12-21T10:00:00Z';
   await open(page, SUBJECTS[0], { data: own }); await button(page, 'Aarav, added 21 Dec 2026').click(); await button(page, 'Confidence').click(); await page.getByLabel('Topic covered', { exact: true }).click(); await button(page, 'Preview message').click();
@@ -250,9 +257,10 @@ test('an unfinished review is offered first: Continue opens it, Discard takes it
 test('an administrator is offered no class to review, and whose classes they are not known offers none', async ({ page }) => {
   await past(page, SUBJECTS[0], { role: 'admin', data: people(SUBJECTS[0], memory(...three)) }); await expect(page.getByText('Review Beginners', { exact: true })).toHaveCount(0); await expect(button(page, /^Class history/)).toBeVisible();
 });
-test('the staff list could not be read: no class is offered as this owner’s, and To parents works', async ({ page }) => {
+test('the staff list could not be read: no class is offered as this owner’s, in To parents neither, until it can (P413, B1)', async ({ page }) => {
   await past(page, SUBJECTS[0], { data: people(SUBJECTS[0], memory(...three)), fail: ['academy_staff'] }); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText('Review Beginners', { exact: true })).toHaveCount(0);
-  await button(page, 'To parents').click(); await expect(button(page, 'Preview message')).toBeVisible();
+  await button(page, 'To parents').click(); const again = page.getByTestId('v6-error').getByRole('button', { name: 'Try again', exact: true }); await expect(again).toBeVisible(); await expect(button(page, 'Preview message')).toHaveCount(0); await expect(page.getByText(/^Beginners · /)).toHaveCount(0);
+  await page.evaluate(() => { (window as any).__broken = []; }); await again.click(); await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(button(page, 'Preview message')).toBeVisible();
 });
 test('two classes of one name on one day are told apart by their time (V6-GAP-25)', async ({ page }) => {
   const own = people(SUBJECTS[0], memory()), twin = { ...SESSIONS[4], id: uuid(71), batch_id: uuid(33), starts_at: at('2026-12-23', '14:00'), ends_at: at('2026-12-23', '15:00') };
