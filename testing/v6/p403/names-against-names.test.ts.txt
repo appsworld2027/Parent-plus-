@@ -1,0 +1,19 @@
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { kindOf, sortWords } from '../src/v6/review/sort';
+const L = 'Raj:રાજ:राज Rajan:રાજન:राजन Rajni:રાજની:रजनी Mira:મીરા:मीरा Miran:મીરાન:मीरान Amira:અમીરા:अमीरा Kabir:કબીર:कबीर Rehan:રેહાન:रेहान Ishan:ઈશાન:ईशान Isha:ઈશા:ईशा Karan:કરણ:करण Kiran:કિરણ:किरण Tanvi:તન્વી:तन्वी Tanya:તાન્યા:तान्या Tan:તન:तन Nil:નીલ:नील Nilam:નીલમ:नीलम Nila:નીલા:नीला Samir:સમીર:समीर Samira:સમીરા:समीरा Rashi:રાશિ:राशि Rashika:રાશિકા:राशिका Renu:રેણુ:रेणु Renuka:રેણુકા:रेणुका Arjun:અર્જુન:अर्जुन Dev:દેવ:देव Devan:દેવન:देवन Devika:દેવિકા:देविका Veda:વેદા:वेदा Ved:વેદ:वेद Vedant:વેદાંત:वेदांत Om:ઓમ:ओम Jai:જય:जय Jayan:જયન:जयन Tara:તારા:तारा Taran:તરણ:तारण Rohan:રોહન:रोहन Rohini:રોહિણી:रोहिणी Manas:માનસ:मानस Mana:માના:माना Priya:પ્રિયા:प्रिया Priyan:પ્રિયાન:प्रियान Harsh:હર્ષ:हर्ष Harshil:હર્ષિલ:हर्षिल Harshila:હર્ષિલા:हर्षिला Zara:ઝારા:ज़ारा Ayan:અયાન:अयान Aya:આયા:आया Arvi:આરવી:आरवी Ravi:રવિ:रवि Aarav:આરવ:आरव Urmi:ઉર્મિ:उर्मि Urmila:ઉર્મિલા:उर्मिला'.split(' ').map(x => x.split(':'));
+const GU = (n: string) => [/[ા-ૌ]$/.test(n) ? `${n}એ ગીત ગાયું.` : `${n}ે ગીત ગાયું.`, `${n}ને ડર લાગ્યો.`, `${n}ને બોલ આપ્યો.`, `${n}ને મદદ જોઈએ.`, `${n}ની બેગ સરસ હતી.`, `${n}નો બોલ સરસ હતો.`, `${n} સરસ રમી.`, `${n}નું કામ સરસ હતું.`], HI = (n: string) => [`${n} ने गाना गाया।`, `${n} को मदद चाहिए।`, `${n}ने गाया।`, `${n}को मदद चाहिए।`, `${n} अच्छा खेला।`, `${n} का काम अच्छा था।`], EN = (n: string) => [`${n} sang well.`, `${n} needs help.`, `${n}'s work was good.`, `We helped ${n} today.`, `${n} ne gaana gaya.`, `${n}ko madad chahiye.`];
+it('sweep', () => {
+  const out: Record<string, number> = {}, ex: string[] = [], add = (k: string) => { out[k] = (out[k] ?? 0) + 1; };
+  for (const [a, g, h] of L) {
+    const lines = [...GU(g).map(x => ['gu', x]), ...HI(h).map(x => ['hi', x]), ...EN(a).map(x => ['en', x])];
+    for (const [lang, w] of lines) {
+      const s = (names: string[]) => sortWords(w, { children: names.map(n => ({ id: n, name: n })), everyone: [], activities: [], skills: [], way: 'said' });
+      for (const [b] of L) if (b !== a) for (const l of s([b, 'Zubeda'])) if (l.student) { add(`${lang} WRONG`); if (ex.length < 400) ex.push(`${w} -> ${b}`); }
+      const own = s([a, 'Zubeda']); add(`${lang} own ${own.some(l => l.student === a) ? 'ticked' : own.some(l => kindOf(l) === 'ask') ? 'asked' : 'class'}`);
+    }
+  }
+  const FINE = 'We hit the target.|Everybody kicked high.|He kicked with power.|Kicks on the left side.|We hit and ran.|Practised kicks on both sides.|She hit well today.|Good kicks on the mat.|Punches on the pad were strong.|We hit top speed.|Practised kicks on demand.|Hit into open space.|He kicked right and left.|We practised kicks on grass.|They hit low shots.|She hit clean shots.|Hit every beat.|We worked on kicks.|Kicked it far.|We hit ten in a row.|He hit harder than before.|Kicks on one leg were good.|Practised kicks on spot.|She hit mostly forehands.|Rehan kicked away nicely.|Practised kicks on command.|He hit some great volleys.|Kicked twice then rested.|Practised kicks on stage.|We hit pause and talked.'.split('|');
+  for (const w of FINE) { const s = sortWords(w, { children: ['Rehan', 'Mira'].map(n => ({ id: n, name: n })), everyone: [], activities: [], skills: [], way: 'said' }); if (s.some(l => l.safety)) { add('sport held'); ex.push(`HELD ${w}`); } }
+  writeFileSync(process.env.OUT!, JSON.stringify(out, null, 1) + '\n' + ex.join('\n'));
+});

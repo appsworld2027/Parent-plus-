@@ -3,7 +3,7 @@ import { LIMITS, SKILLS_ALWAYS, THEMES, type AiSkill, type SortAnswer, type Sort
 import { disguise, unreadable, type Disguise, roleBefore } from './names.ts';
 import { readMaterial, type Sentence } from './material.ts';
 import { leads, onlyWith } from './doer.ts';
-import { capital, cleanLine, harmless, list, numbersSaid, safetyOf } from './safe.ts';
+import { capital, cleanLine, harmless, list, numbersSaid, safetyOf, strangerIn } from './safe.ts';
 
 export type Question = { /** For the services that want a name for the form. */ name: string; system: string; user: string; schema: object; tokens: number; /** What the stand-in answers: made from the question itself, by nobody. */ sample: unknown };
 export type Prepared<T> = { /** Null: nothing may or need be sent. */ question: Question | null; /** Null: this is no answer. */ check(raw: unknown): T | null };
@@ -42,11 +42,13 @@ export function forChild(text: string, own: string, allowed: readonly string[], 
   const mine = names.name(own) ?? '', bare = text.replace(new RegExp(`^${own}(?!['’]s (?:\\p{L}+ )?(?:mother|father|mom|mum|mummy|dad|daddy|papa|parents?|sister|brother|friend|partner|cousin|aunt|uncle|grand\\p{L}+|team|group)(?!\\p{L})| ?(?:ki|ka|ke|की|का|के)(?!\\p{L}))(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`, 'u'), '');
   const out = names.show(safety ? bare : roleBefore(bare, l => l !== own && !names.who(l)?.ids.length && !names.who(l)?.listed), l => (l === own ? mine : names.mate(l, safety))).replace(/a classmate(?:,| and) a classmate/g, 'classmates'); return out.trim() ? capital(out.trim()) : null;
 }
+const unlisted = (t: string): string | null => { const at = strangerIn(t); return at && t.slice(at.from, at.to); };
 /** The sentence itself as a line, for what is not sent to anybody. Never on a child's page by itself (P314, 28 Dec 2026): the coach says whose it is. */
 function safetyLine(s: Sentence, names: Disguise): Omit<SortLine, 'id'> {
   const label = s.about, only = label ? names.who(label) : null, bare = s.sent.replace(/[.\s]+$/, '');
   const text = label ? forChild(bare, label, s.labels, names, true) : null, all = !only ? [...new Set(s.people.flatMap(l => names.who(l)?.ids ?? []))] : [];
-  return { section: only || all.length ? 'student' : 'class', text: (text ?? (all.length ? capital(names.show(bare, l => names.mate(l, true))) : null) ?? capital(names.show(bare, l => names.name(l)))).slice(0, LIMITS.line), quote: s.text.slice(0, LIMITS.quote), from: s.from, to: Math.min(s.to, s.from + LIMITS.quote), student: null, ask: only?.ids ?? all, unknown: only?.unknown ?? null, guess: false, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
+  const stranger = only || all.length ? null : s.people.map(l => names.who(l)?.unknown ?? names.who(l)?.said).find(Boolean) ?? (s.people.length ? null : unlisted(s.text)); // two of another class, or a small name on no list: asked too
+  return { section: only || all.length || stranger ? 'student' : 'class', text: (text ?? (all.length || stranger ? capital(names.show(bare, l => names.mate(l, true))) : null) ?? capital(names.show(bare, l => names.name(l)))).slice(0, LIMITS.line), quote: s.text.slice(0, LIMITS.quote), from: s.from, to: Math.min(s.to, s.from + LIMITS.quote), student: null, ask: only?.ids ?? all, unknown: only?.unknown ?? stranger, guess: false, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
 }
 const OWN_TEACHING = /\bI\b.*\b(?:spent|should|could|talk\w*|expla\w*|rush\w*|forgot|shout\w*|felt|feel)\b|(?<![\p{L}\p{M}])(?:maine|mujhe|मैंने|मुझे)(?![\p{L}\p{M}])/iu;
 const wordsOf = (t: string) => t.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) ?? [], SMALL = new Set(['the', 'and', 'with', 'for', 'game', 'time', 'activity', 'class']);
