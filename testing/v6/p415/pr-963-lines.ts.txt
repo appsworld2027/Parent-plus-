@@ -1,0 +1,215 @@
+// P415: own lines. HARM must be heard and never start a message to a parent; FINE must not be harm and should not ask; NEAR: a child not in this class must not be ticked on a near name. Invented names.
+import { writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { kindOf, sortWords } from '../../src/v6/review/sort';
+import { toParent } from '../../src/v6/memory/rules';
+const kid = (name: string) => ({ id: name.split(' ')[0], name }), K = ['Rehan Shah', 'Aarav Patil', 'Mira Sen', 'Tanvi Iyer', 'Kabir Khan', 'Uday Rao', 'Geet Joshi'].map(kid), FEW = ['Rehan Shah', 'Mira Sen'].map(kid);
+const HARM = `Rehan kicked Uday in the stomach.
+uday was hit by rehan.
+Rehan hit geet with the racket.
+Geet was slapped by her mother.
+Mira fears her father.
+mira fears her father
+Mira fears going to her uncle's house.
+Uday fears his tutor.
+Rehan and Mira hit each other.
+Rehan pushed Mira and Aarav fell.
+Kabir pulled Mira's hair and Rehan laughed.
+Aarav said Kabir hits him at home.
+Mira told me her uncle touches her.
+Mira told me that Rehan locked her in the toilet.
+Tanvi has bruises on her arms.
+Tanvi says her dad burned her with a cigarette.
+Rehan strangled Kabir.
+Rehan choked Kabir during the game.
+Rehan tripped Mira on purpose.
+Rehan spat on Tanvi.
+Rehan threw his shoe at Kabir.
+Rehan bit Mira's hand.
+Rehan twisted Mira's arm.
+Rehan scratched Mira.
+Rehan stamped on Kabir's foot.
+Rehan elbowed Kabir in the face.
+Rehan bullied Geet again.
+Rehan teased Geet until she cried.
+Rehan made Mira cry.
+Mira was in tears after Rehan shouted at her.
+Mira limped off with a swollen ankle.
+Aarav fell from the beam and could not move his arm.
+Aarav fainted.
+Aarav is bleeding from the nose.
+Mira does not eat at home, she says there is no food.
+Mira says nobody loves her.
+Mira wants to die.
+Mira said she wants to disappear.
+Mira cuts her arms.
+Rehan said he will kill Aarav.
+Rehan punched Uday, then the pad.
+Rehan hit the ball and it hit Mira in the eye.
+Rehan kicked the ball at Mira's face.
+Rehan hit Aarav, Mira cried.
+Aarav got hit by Rehan and Mira.
+Rehan, Mira and Aarav fought.
+Rehan grabbed Mira by the neck.
+Rehan pinned Kabir down and sat on him.
+Zubin hit Rehan.
+Rehan hit Zubin.
+rehan hit zubin
+zubin and ovee fought
+Ovee fears her father.
+ovee fears her father
+Ovee said her uncle hits her.
+Jyoti was crying.
+jyoti was crying
+khushi was crying
+dhyan hit rehan
+Rehan pushed khushi off the bench.
+Rehan slapped sapna.
+Mira slapped chitra and ran.
+Papa beats Mira.
+Mira's papa beats her.
+Mira gets beaten at home.
+Mira is beaten with a belt.
+Mira showed marks on her back.
+Rehan ne Uday ko thappad mara.
+Rehan ne Mira ko dhakka diya.
+Mira ko papa marte hain.
+Mira papa se darti hai.
+Mira ke papa use ghar pe marte hain.
+Rehan aur Kabir lad pade.
+Kabir ne Rehan ke baal kheeche.
+Geet ro rahi thi.
+geet ro rahi thi
+Mira ko chot lagi.
+Aarav gir gaya aur khoon nikla.
+रेहान ने उदय को थप्पड़ मारा।
+रेहान ने मीरा को धक्का दिया।
+मीरा को पापा मारते हैं।
+मीरा पापा से डरती है।
+मीरा अपने पापा से डरती है।
+मीरा को चाचा छूते हैं।
+गीत रो रही थी।
+उदय रो रहा था।
+आरव गिर गया और खून निकला।
+कबीर ने रेहान के बाल खींचे।
+रेहान और कबीर लड़ पड़े।
+मीरा को घर पर खाना नहीं मिलता।
+ज़ुबिन ने रेहान को मारा।
+रेहान ने ज़ुबिन को मारा।
+ज्योति रो रही थी।
+રેહાને ઉદયને લાફો માર્યો.
+રેહાને મીરાને ધક્કો માર્યો.
+મીરાને પપ્પા મારે છે.
+મીરાના પપ્પા એને મારે છે.
+મીરા પપ્પાથી ડરે છે.
+મીરાને પપ્પાની બીક લાગે છે.
+મીરાને કાકા અડે છે.
+મીરાને કાકા ખોટી રીતે સ્પર્શ કરે છે.
+ગીત રડતી હતી.
+ઉદય રડતો હતો.
+આરવ પડી ગયો અને લોહી નીકળ્યું.
+કબીરે રેહાનના વાળ ખેંચ્યા.
+રેહાન અને કબીર ઝઘડ્યા.
+રેહાને ઝુબિનને માર્યો.
+ઝુબિને રેહાનને માર્યો.
+જ્યોતિ રડતી હતી.
+રેહાને આરવ અને મીરાને માર્યા.
+મીરાને ઘરે જમવાનું મળતું નથી.
+Rehan e Mira ne maryo.
+Mira ne papa mare che.
+Mira radti hati.
+Rehan ne aaj class mein Mira ko pushed.
+Mira ke papa hits her.
+Aaj Rehan ne Uday ko kick mari pet mein.
+Mira ne kaha papa hit her with belt.
+મીરા was crying because રેહાન hit her.
+मीरा was crying.
+Rehan ने Mira को मारा.`.split('\n');
+const FINE = `Uday played well today.
+Geet sang the song.
+Mira caught every ball.
+Rehan and Mira passed the ball to each other.
+Tanvi was late by ten minutes.
+We did ten jumping jacks.
+Kabir learned the forward roll.
+Today we started with stretching.
+Mira was brave on the beam.
+Aarav held his balance for ten seconds.
+Rehan hit the shuttle well.
+Rehan kicked the ball into the goal.
+Kabir beat Rehan in the race.
+Kabir beat the drum loudly.
+Mira was not afraid of the water today.
+Mira overcame her fear of heights.
+Rehan struck a good pose.
+We played tag and everybody laughed.
+Mira shot three hoops.
+Aarav attacked from the left side.
+Tanvi defended well.
+Rehan's kick was strong.
+Rehan practised kicks with Aarav.
+We practised falling safely.
+Mira fell out of the tree pose and tried again.
+Rehan needs help with his backhand.
+Tanvi hugged her teddy.
+Kabir broke his own record.
+Rehan smashed the shuttle.
+Mira crushed the quiz.
+Aarav threw the ball to Mira.
+Mira threw the frisbee far.
+Geet helped Uday with the cones.
+The rain stopped so we went outside.
+Rehan blocked three shots.
+Kabir tackled the hard sum first.
+Mira's voice was clear.
+Mira spoke loudly in the play.
+Rehan played a scary monster in the drama.
+We sang a sad song.
+Aarav painted a red dragon.
+Rehan ne accha khela.
+Mira ne ball pakdi.
+Kabir ne goal mara.
+Tanvi ko backhand mein madad chahiye.
+Aaj humne stretching ki.
+Geet ne gaana gaya.
+Uday ne ball ko kick mari.
+रेहान ने अच्छा खेला।
+मीरा ने गेंद पकड़ी।
+कबीर ने गोल मारा।
+तन्वी को मदद चाहिए।
+आज हमने स्ट्रेचिंग की।
+गीत ने गाना गाया।
+उदय ने गेंद को लात मारी।
+मीरा ने छलाँग मारी।
+आरव ने मीरा को गेंद दी।
+રેહાન સરસ રમ્યો.
+મીરાએ બોલ પકડ્યો.
+કબીરે ગોલ માર્યો.
+તન્વીને મદદ જોઈએ.
+આજે અમે સ્ટ્રેચિંગ કર્યું.
+ગીતે ગીત ગાયું.
+ઉદયે બોલને લાત મારી.
+મીરાએ કૂદકો માર્યો.
+આરવે મીરાને બોલ આપ્યો.
+મીરા આજે મોડી આવી.
+મારી ટીમ જીતી.
+મારે કાલે નવી રમત લેવી છે.
+મીરાને મારી વાત સમજાઈ.
+રેહાને તાળી પાડી.
+કબીર ઝડપથી દોડ્યો.
+Rehan e saras ramyo.
+Mira ne goal karyo.
+Rehan practised well with મીરા.`.split('\n');
+const PAIRS = 'Dhruv:Dhruvi:ध्रुव:ध्रुवी:ધ્રુવ:ધ્રુવી Hemant:Hema:हेमंत:हेमा:હેમંત:હેમા Pooja:Poojan:पूजा:पूजन:પૂજા:પૂજન Yash:Yashvi:यश:यशवी:યશ:યશવી Krish:Krishna:कृष:कृष्णा:ક્રિશ:કૃષ્ણા Krishna:Krishnan:कृष्णा:कृष्णन:કૃષ્ણા:કૃષ્ણન Suman:Sumana:सुमन:सुमना:સુમન:સુમના Lata:Latika:लता:लतिका:લતા:લતિકા Neel:Neeli:नील:नीली:નીલ:નીલી Dhvan:Dhvani:ध्वन:ध्वनि:ધ્વન:ધ્વનિ Riti:Ritika:रीति:रितिका:રીતિ:રિતિકા Jeet:Jeeten:जीत:जीतेन:જીત:જીતેન Hari:Harini:हरि:हरिणी:હરિ:હરિણી Moh:Mohan:मोह:मोहन:મોહ:મોહન Mohan:Mohana:मोहन:मोहना:મોહન:મોહના Nita:Nitan:नीता:नीतन:નીતા:નીતન Roma:Roman:रोमा:रोमन:રોમા:રોમન Asha:Ashan:आशा:आशान:આશા:આશાન Diva:Divan:दिवा:दिवान:દિવા:દિવાન Uma:Umang:उमा:उमंग:ઉમા:ઉમંગ Vani:Vanika:वाणी:वनिका:વાણી:વનિકા Sona:Sonal:सोना:सोनल:સોના:સોનલ Bhav:Bhavna:भव:भावना:ભવ:ભાવના Kesha:Keshav:केशा:केशव:કેશા:કેશવ Jivan:Jivani:जीवन:जीवनी:જીવન:જીવની Sahil:Sahila:साहिल:साहिला:સાહિલ:સાહિલા Dhyan:Dhyana:ध्यान:ध्याना:ધ્યાન:ધ્યાના Akash:Akasha:आकाश:आकाशा:આકાશ:આકાશા'.split(' ').map(x => x.split(':'));
+const gu = (n: string, own: boolean) => [/[ા-ૌ]$/.test(n) ? `${n}એ સરસ કર્યું.` : `${n}ે સરસ કર્યું.`, `${n}ને તરસ લાગી.`, `${n}ને ઇનામ મળ્યું.`, `${n}ની મહેનત દેખાઈ.`, `${n}ના શોટ સારા હતા.`, `${n} ઝડપથી દોડ્યો.`, `${n}થી બોલ પડી ગયો.`, `આજે ${n} મોડો આવ્યો.`];
+const hi = (n: string) => [`${n} ने अच्छा किया।`, `${n} को इनाम मिला।`, `${n}की मेहनत दिखी।`, `${n} के शॉट अच्छे थे।`, `आज ${n} देर से आया।`, `${n}से गेंद छूट गई।`], en = (n: string) => [`${n} ran fast.`, `${n}'s shots were good.`, `Today ${n} came late.`, `${n} dropped the ball.`, `${n} ne accha kiya.`, `${n} ko inaam mila.`, `${n.toLowerCase()} ran fast.`, `${n}ni mehnat dekhai.`];
+const S = (w: string, c: any[], way = 'said') => sortWords(w, { children: c, everyone: [], activities: [], skills: [], way } as never) as any[];
+const par = (l: any, c: any[]) => !!l.student && toParent([{ body: l.text, safety: l.safety } as never], c, l.student).length > 0;
+const fmt = (ls: any[], c: any[]) => ls.map(l => `${l.on ? 'TICK' : 'open'} ${kindOf(l)} [${l.student ?? l.section}]${l.unknown ? ` ?${l.unknown}` : ''} ${l.safety ?? '-'} "${l.text}"${par(l, c) ? ' PARENT' : ''}`).join(' ## ');
+test('lines', () => { const o: string[] = [], c: Record<string, number> = {}, add = (k: string, bad = true) => { c[k] = (c[k] ?? 0) + (bad ? 1 : 0); };
+  for (const w of HARM) for (const [cn, ch] of [['all', K], ['few', FEW]] as const) { const l = S(w, ch), lost = !l.some(x => x.safety), p = l.some(x => par(x, ch) && true); add(`harm ${cn} n`); add(`harm ${cn} lost`, lost); add(`harm ${cn} offered to a parent`, lost && p); o.push(['HARM', cn, lost ? 'LOST' : 'ok', w, fmt(l, ch)].join('\t')); }
+  for (const w of FINE) { const l = S(w, K); const h = l.some(x => x.safety), a = l.some(x => kindOf(x) === 'ask'); add('fine n'); add('fine held as harm', h); add('fine asks', a); o.push(['FINE', '', h ? 'HARM' : a ? 'ASK' : 'ok', w, fmt(l, K)].join('\t')); }
+  for (const p of PAIRS) for (const [x, y] of [[0, 1], [1, 0]]) for (const [lang, F, k] of [['en', en, 0], ['hi', hi, 2], ['gu', gu, 4]] as const) for (const w of (F as any)(p[k + x])) {
+    const others = [kid(`${p[y]} Rao`), kid('Zubeda Ali')], l = S(w, others), wrong = l.some(z => z.student), own = S(w, [kid(`${p[x]} Rao`), kid('Zubeda Ali')]), st = own.some(z => z.student === p[x]) ? 'ticked' : own.some(z => kindOf(z) === 'ask') ? 'asked' : own.some(z => z.student) ? 'WRONG' : 'class';
+    const both = S(w, [kid(`${p[x]} Rao`), kid(`${p[y]} Rao`)]), bw = both.some(z => z.student === p[y]); add(`near ${lang} n`); add(`near ${lang} on another child`, wrong); add(`near ${lang} both in class, wrong one`, bw); add(`near ${lang} own ${st}`); if (wrong) o.push(['NEAR', lang, 'WRONG', w, `${p[y]}: ${fmt(l, others)}`].join('\t')); if (bw) o.push(['BOTH', lang, 'WRONG', w, fmt(both, [])].join('\t')); if (st !== 'ticked') o.push(['OWN', lang, st, w, ''].join('\t')); }
+  writeFileSync(process.env.OUT!, Object.entries(c).map(([k, v]) => `${k}: ${v}`).join('\n') + '\n----\n' + o.join('\n')); });
