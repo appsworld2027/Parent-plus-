@@ -54,7 +54,7 @@ Four ways to give the week: Voice, Photo, Text, Manual. In add mode: the manual 
 
 | Step | Voice | Photo | Text |
 |---|---|---|---|
-| 1 Speak / Snap / Write | "I’m listening", moving bars, timer to 90 seconds, Done speaking, Start again | Live camera with corner marks, Take photo, Choose from my photos; then Take it again, Use this photo | Text box, 2,000 characters; Set up my classes |
+| 1 Speak / Snap / Write | "I’m listening", moving bars, timer to 90 seconds, Done speaking, Start again. Ended without Done speaking (90 seconds, in the background, a call): "What you said" and "Your recording waits here. Tap to turn it into words."; nothing is sent before that tap (QA-DEF-15055) | Live camera with corner marks (off while the app is in the background), Take photo, Choose from my photos; then Take it again, Use this photo | Text box, 2,000 characters; Set up my classes |
 | 2 AI reads | "Setting up your classes", three lines that light one after another | same | same |
 | 3 You check | "What you said" with Say it again | "Your photo" with Take it again; tap to enlarge | "What you wrote" with Change my words |
 

@@ -62,7 +62,24 @@ describe('Tell us by voice', () => {
     await wait(5000); expect(all().querySelector('[role=timer]')!.textContent).toBe('0:05'); await tap('Done speaking'); await wait(2700);
     expect(services.hear).toHaveBeenCalledExactlyOnceWith('a', blob); expect(services.read).toHaveBeenCalledWith('a', 'voice', 'Beginners Monday and Wednesday at 4'); expect(words()).toContain('What you said'); expect(words()).toContain('Recording is deleted when you save.');
   });
-  it('stops by itself at 90 seconds', async () => { const { services } = await show('voice'); await wait(89_000); expect(services.engine!.stop).not.toHaveBeenCalled(); await wait(1500); expect(services.engine!.stop).toHaveBeenCalledTimes(1); });
+  const hidden = async (on: boolean) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => on }); await act(async () => { document.dispatchEvent(new Event('visibilitychange')); }); await wait(1); };
+  const WAITS = 'Your recording waits here. Tap to turn it into words.', EARLY = 'The recording stopped by itself. What was recorded is here';
+  /** Stopped, kept, not sent; the coach's own tap sends it, once. */
+  const waits = async (services: SheetServices) => {
+    await wait(5000); expect(services.engine!.stop).toHaveBeenCalledTimes(1); expect(services.hear).not.toHaveBeenCalled(); expect(services.read).not.toHaveBeenCalled(); expect(step()).toBe('Speak'); expect(words()).toContain(EARLY); expect(words()).toContain(WAITS); expect(words()).not.toContain('I’m listening'); expect(kept()).toBe(true);
+    await tap(WAITS); await wait(2700); expect(services.hear).toHaveBeenCalledExactlyOnceWith('a', blob); expect(services.engine!.start).toHaveBeenCalledTimes(1); expect(step()).toBe('You check'); expect(kept()).toBe(false);
+  };
+  it('at 90 seconds it stops and waits: nothing is sent before the coach taps (QA-DEF-15055, V6-R-79)', async () => { const { services } = await show('voice'); await wait(89_000); expect(services.engine!.stop).not.toHaveBeenCalled(); await wait(1500); await waits(services); });
+  it('in the background the microphone is given back at once, and nothing is sent, not at 90 seconds and not on return (QA-DEF-15055)', async () => {
+    const { services } = await show('voice'); await wait(4000); try { await hidden(true); expect(services.engine!.stop).toHaveBeenCalledTimes(1); await wait(100_000); expect(services.hear).not.toHaveBeenCalled(); } finally { await hidden(false); } await waits(services);
+  });
+  it('a call that takes the microphone sends nothing either', async () => {
+    let ended = () => {}; const e = { ...engine(), start: vi.fn(async (f?: () => void) => { ended = f!; }) }, { services } = await show('voice', { engine: e }); await wait(2000); await act(async () => { ended(); }); await waits(services);
+  });
+  it('a recording that waits is let go by Start again, another way and Close', async () => {
+    const { services } = await show('voice'); await wait(91_000); await tap('Start again'); await wait(1); expect(kept()).toBe(false); expect(words()).toContain('I’m listening'); expect(services.engine!.start).toHaveBeenCalledTimes(2); expect(find('Done speaking').getAttribute('aria-disabled')).not.toBe('true');
+    await tap('Done speaking'); await wait(2700); expect(services.hear).toHaveBeenCalledTimes(1); expect(step()).toBe('You check');
+  });
   it('Start again drops what was said and counts from nothing', async () => { const { services } = await show('voice'); await wait(5000); await tap('Start again'); await wait(1); expect(services.engine!.cancel).toHaveBeenCalled(); expect(services.engine!.start).toHaveBeenCalledTimes(2); expect(all().querySelector('[role=timer]')!.textContent).toBe('0:00'); });
   it('a microphone that is off: why, and the other ways, without Try again', async () => {
     const off = engine(); off.start.mockRejectedValue(Object.assign(new Error('no'), { name: 'NotAllowedError' })); const { services } = await show('voice', { engine: off }); expect(words()).toContain('Your microphone is off for this app'); expect(find('Try again')).toBeUndefined(); expect(find('📷 Photo')).toBeTruthy(); expect(find('⌨ Text')).toBeTruthy(); expect(find('✋ Manual')).toBeTruthy(); expect(services.hear).not.toHaveBeenCalled();
@@ -73,8 +90,8 @@ describe('Tell us by voice', () => {
     await wait(2000); await tap('Done speaking'); await wait(1); expect(words()).toContain('You’re offline'); await tap('Try again'); await wait(1); expect(words()).toContain('We couldn’t read that just now'); await tap('Try again'); await wait(2700);
     expect(hear).toHaveBeenCalledTimes(3); expect(services.engine!.stop).toHaveBeenCalledTimes(1); expect(words()).toContain('1 class to check');
   });
-  it('a microphone that ends by itself: what was said is read at once; with nothing usable the coach is told, with the other ways (F2)', async () => {
-    const mic = engine(); await show('voice', { engine: mic }); await wait(3000); await act(async () => { (mic.start.mock.calls[0] as unknown as [() => void])[0](); }); await wait(2700); expect(words()).toContain('1 class to check');
+  it('a microphone that ends by itself: what was said waits for the coach’s tap; with nothing usable the coach is told, with the other ways (F2)', async () => {
+    const mic = engine(); await show('voice', { engine: mic }); await wait(3000); await act(async () => { (mic.start.mock.calls[0] as unknown as [() => void])[0](); }); await wait(2700); expect(words()).not.toContain('1 class to check'); await tap(WAITS); await wait(2700); expect(words()).toContain('1 class to check');
     await act(async () => { root.render(<></>); }); const dead = engine(); dead.stop.mockRejectedValue(new Error('Nothing recorded')); await show('voice', { engine: dead }); await tap('Done speaking'); await wait(1); expect(words()).toContain('We couldn’t read that just now'); expect(find('⌨ Text')).toBeTruthy(); await tap('Try again'); await wait(1); expect(words()).toContain('I’m listening'); expect(dead.start).toHaveBeenCalledTimes(2);
   });
   it('another way after a failed reading: the recording is let go, and coming back begins again (F6, V6-R-55)', async () => {
