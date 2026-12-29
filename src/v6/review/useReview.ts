@@ -37,8 +37,9 @@ export function useReview(ask: ClassRef | undefined): ReviewWorld {
   const memory: Memory = cut && !read.days && !read.failed ? { ...read, failed: true } : read, all = useMemo(() => (rows ? classesOf(rows, data.now) : null), [rows, data.now]);
   /** Home knows only the classes around today: one that is not among them is not gone, it cannot be read now. */ const unread = !data.rows && !!home && (!home.rows || (!!ask && !all?.some(c => c.id === ask.sessionId)));
   const one = useMemo(() => (!all || (!ask && !memory.days && !memory.failed) ? undefined : ask ? all.find(c => c.id === ask.sessionId) ?? null : classToReview(all, memory.rows, data.now)), [all, ask, memory.days, memory.failed, memory.rows, data.now]);
+  /** There is a class to review, but not known whose: that is no "none" (P413, B1). */ const unsure = !ask && one === null && !!rows && !rows.theirs && !!classToReview(all!.map(c => ({ ...c, others: false })), memory.rows, data.now);
   // A class further back than the screens of Classes read: what was kept of it says when it was.
-  const old = ask && one === null ? ownRow(memory.rows, ask.sessionId) : null, about = one ? refOf(one) : one === undefined ? undefined : old ? { session: old.session_id, batch: old.batch_id, name: old.class_name, startsAt: old.starts_at, endsAt: old.ends_at } : unread || (ask && !memory.days && !memory.failed) ? undefined : null;
+  const old = ask && one === null ? ownRow(memory.rows, ask.sessionId) : null, about = one ? refOf(one) : one === undefined ? undefined : old ? { session: old.session_id, batch: old.batch_id, name: old.class_name, startsAt: old.starts_at, endsAt: old.ends_at } : unread || unsure || (ask && !memory.days && !memory.failed) ? undefined : null;
   const lesson = useLesson(one ?? null, rows?.teach), f = useClassFacts(rows?.teach, one?.session ?? null), own = about ? ownRow(memory.rows, about.session) : null;
   const facts = useMemo((): DraftFacts => {
     const known = rows?.students ?? [], date = about && rows ? localParts(about.startsAt, rows.timezone).date : '';
@@ -53,6 +54,6 @@ export function useReview(ask: ClassRef | undefined): ReviewWorld {
     return () => { live = false; };
   }, [academy, session]);
   const none = about === null ? whyNone(rows?.batches ?? [], !!ask, data) : null;
-  return { about, none, facts, ready: one === null || lesson.ready || cut, failed: unread && !about, again: () => { data.reload(); memory.again(); }, memory, timeZone: data.timezone, academy, owner: data.userId, away };
+  return { about, none, facts, ready: one === null || lesson.ready || cut, failed: (unread || unsure) && !about, again: () => { data.reload(); memory.again(); }, memory, timeZone: data.timezone, academy, owner: data.userId, away };
 }
 const NOBODY: ReadonlySet<string> = new Set();
