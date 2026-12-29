@@ -1,7 +1,8 @@
 // The feedback being written survives a reload on this phone, for this coach in this academy, and never a sign-out (SO-01). It is never sent from here.
-import { expect, it } from 'vitest';
-import { createForms, FORMS_KEY } from '../src/v6/students/formStore';
+import { describe, expect, it } from 'vitest';
+import { choose, chosenIn, createForms, FORMS_KEY } from '../src/v6/students/formStore';
 import type { Written } from '../src/v6/students/formStore';
+import { begun, startFrom } from '../src/v6/students/fromReview';
 import { emptyForm } from '../src/v6/students/model';
 
 const disk = () => { const m = new Map<string, string>(); return { m, getItem: async (k: string) => m.get(k) ?? null, setItem: async (k: string, v: string) => { m.set(k, v); }, removeItem: async (k: string) => { m.delete(k); } }; };
@@ -27,4 +28,40 @@ it('an untouched form is not kept; a sent one and signing out leave nothing', as
 it('what is typed while the kept words are still being read wins, and a damaged store is ignored', async () => {
   const d = disk(), a = createForms(d); a.keep('u1', 'a1', 'b1', typed('Old')); await a.settled(); const b = createForms(d), reading = b.restore('u1', 'a1'); b.keep('u1', 'a1', 'b1', typed('New')); await reading; expect(b.written('u1', 'a1', 'b1').form.text).toBe('New'); await b.settled();
   d.m.set(FORMS_KEY, '{'); const c = createForms(d); await c.restore('u1', 'a1'); expect(c.written('u1', 'a1', 'b1').form.text).toBe('');
+});
+describe('the form opens for the child it was asked for (QA-DEF-15062)', () => {
+  const U = ['u1', 'a1', 'b1'] as const, opened = () => { const a = createForms(disk()); a.written(...U, 'k1', true); return a; };
+  /** The coach taps a name in Feedback and, with `text`, writes; `ask`: "Share feedback for" that child is tapped somewhere else. */
+  const tap = (a: ReturnType<typeof createForms>, who: string, text?: string) => { const w = a.turnTo(...U, who); if (text !== undefined) a.keep(...U, { ...w, form: { ...w.form, mode: 'type', text } }); return a.written(...U).form; };
+  const ask = (a: ReturnType<typeof createForms>, who: string, text?: string) => { const w = a.written(...U, who, true); if (text !== undefined) a.keep(...U, { ...w, form: { ...w.form, mode: 'type', text } }); return a.written(...U).form; };
+  it('also when another child was chosen in it before, with nothing written', () => { const a = opened(); tap(a, 'k2'); expect(ask(a, 'k1').who).toBe('k1'); });
+  it('also when the whole group was chosen', () => { const a = opened(); tap(a, ''); expect(ask(a, 'k1').who).toBe('k1'); });
+  it('words written for the other child wait for that child and never stand in this one’s form', () => {
+    const a = opened(); tap(a, 'k2', 'For Mira'); expect(ask(a, 'k1')).toMatchObject({ who: 'k1', text: '' }); expect(ask(a, 'k2')).toMatchObject({ who: 'k2', text: 'For Mira' });
+  });
+  it('from a review too', () => { const a = opened(); tap(a, 'k2'); expect(begun(a.written, ...U, 'k1').form.who).toBe('k1'); });
+  for (const other of ['k2', '']) it(`words that wait for ${other || 'the whole group'} come back at a tap on the name, and are never written over (review of P366, 1)`, () => {
+    const a = opened(); tap(a, other, 'one'); expect(ask(a, 'k1').text).toBe(''); expect(tap(a, other)).toMatchObject({ who: other, text: 'one' }); a.keep(...U, { ...a.written(...U), form: { ...a.written(...U).form, text: 'one two' } });
+    expect(ask(a, 'k1')).toMatchObject({ who: 'k1', text: '' }); expect(tap(a, other).text).toBe('one two');
+  });
+  it('nor by way of a third child, nor when they were begun on that child’s own page', () => {
+    const a = createForms(disk()); ask(a, 'k2', 'for two'); ask(a, 'k3', 'for three'); expect(tap(a, 'k2')).toMatchObject({ who: 'k2', text: 'for two' }); expect(tap(a, 'k3')).toMatchObject({ who: 'k3', text: 'for three' }); expect(ask(a, 'k1').text).toBe(''); expect(ask(a, 'k2').text).toBe('for two'); expect(ask(a, 'k3').text).toBe('for three');
+  });
+  it('words of a child stay with that child when the name tapped next has words of its own', () => { const a = createForms(disk()); ask(a, 'k2', 'for two'); ask(a, 'k1', 'for one'); expect(tap(a, 'k2').text).toBe('for two'); expect(tap(a, 'k1').text).toBe('for one'); });
+  it('all of it comes back after a reload', async () => { const d = disk(), a = createForms(d); ask(a, 'k2', 'for two'); ask(a, 'k1', 'for one'); await a.settled(); const b = createForms(d); await b.restore('u1', 'a1'); expect(ask(b, 'k2').text).toBe('for two'); expect(ask(b, 'k1').text).toBe('for one'); });
+  it('a way back finds the child chosen there, with the words, also after a review began it and another child was asked for in between', () => {
+    const a = createForms(disk()); a.keep(...U, startFrom(a.written(...U, 'k1'), 'k1', 's1', 'Aarav: calm.')); tap(a, 'k2', 'For Mira'); expect(a.openFor(...U, 'k2').form).toMatchObject({ who: 'k2', text: 'For Mira' });
+    ask(a, 'k3', 'x'); expect(a.openFor(...U, 'k2').form).toMatchObject({ who: 'k2', text: 'For Mira' }); expect(tap(a, 'k1').text).toBe('Aarav: calm.'); expect(a.openFor(...U, '').form).toMatchObject({ who: '', text: '' });
+  });
+  it('each opening remembers its own chosen child, for each class', () => { const one = {}, next = {}; expect(chosenIn(one, 'b1')).toBeUndefined(); choose(one, 'b1', 'k2'); choose(one, 'b2', ''); expect([chosenIn(one, 'b1'), chosenIn(one, 'b2'), chosenIn(next, 'b1')]).toEqual(['k2', '', undefined]); });
+  it('a message to write again never takes the place of words begun in that class; asked for twice, what was changed in it stays', () => {
+    const a = createForms(disk()), again = (text = 'Given back') => a.again(...U, { form: { ...emptyForm('k2'), mode: 'type', text }, openedFor: '', replaces: 'm1' }); ask(a, 'k1', 'for one'); again(); expect(a.written(...U)).toMatchObject({ form: { who: 'k2', text: 'Given back' }, replaces: 'm1' });
+    a.keep(...U, { ...a.written(...U), form: { ...a.written(...U).form, text: 'Better' } }); again(); expect(a.written(...U).form.text).toBe('Better'); expect(ask(a, 'k1').text).toBe('for one'); again(); expect(a.written(...U).form).toMatchObject({ who: 'k2', text: 'Better' });
+  });
+  it('and when that very child has words begun, both are kept', () => { const a = createForms(disk()); ask(a, 'k2', 'begun'); a.again(...U, { form: { ...emptyForm('k2'), mode: 'type', text: 'Given back' }, openedFor: '', replaces: 'm1' }); expect(a.written(...U).form.text).toBe('Given back'); a.forget(...U); expect(ask(a, 'k2').text).toBe('begun'); });
+  it('a message that went takes away only itself: not what was changed in it since, nor another child’s words, and it is found where it waits', () => {
+    const a = createForms(disk()), send = (id: string) => { const w = { ...a.written(...U), sendId: { id, words: 'w' } }; a.keep(...U, w); return w; };
+    ask(a, 'k1', 'for one'); const one = send('m1'); ask(a, 'k2', 'for two'); a.forget(...U, one); expect(a.written(...U).form).toMatchObject({ who: 'k2', text: 'for two' }); expect(ask(a, 'k1').text).toBe('');
+    ask(a, 'k1', 'again'); const again = send('m2'); a.keep(...U, { ...again, form: { ...again.form, text: 'again, and more' } }); a.forget(...U, again); expect(a.written(...U).form.text).toBe('again, and more');
+  });
 });
