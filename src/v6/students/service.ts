@@ -26,7 +26,7 @@ export async function rename(student: string, was: string, name: string): Promis
 
 export type People = { roster: Roster; sessions: Session[]; /** Classes the coach started or ended by hand. */ runs: ClassRun[]; /** What a class's lesson and skills are chosen from. */ teach: FactRows; /** Groups that another coach of the academy teaches. Left out: not asked for, or not known, which is not "none". */ theirs?: string[] };
 /** The list, and the classes of the last two weeks and the next day (for "which class is this feedback about"). */
-export async function loadPeople(academy: string, timezone: string, withSessions = false, userId = ''): Promise<People> {
+export async function loadPeople(academy: string, timezone: string, withSessions = false, userId = '', admin = false): Promise<People> {
   const since = new Date(Date.now() - LESSONS_BACK).toISOString();
   const sessions = async () => {
     if (!withSessions) return [];
@@ -41,7 +41,7 @@ export async function loadPeople(academy: string, timezone: string, withSessions
   };
   const lists = Promise.all([loadRoster(academy), sessions(), runs().catch(() => []), loadTeachFacts(academy)]);
   const who = withSessions && userId ? whoTeaches({ client: client(), academyId: academy, userId, timezone, now: new Date(), classes: lists }) : undefined; who?.catch(() => undefined); // heard below
-  const [roster, dates, begun, facts] = await lists, now = Date.now(), theirs = who && (await staffRole(academy).catch(() => null) === 'coach' ? [] : await who); // an invited coach is given only their own groups
+  const [roster, dates, begun, facts] = await lists, now = Date.now(), theirs = who && (admin ? roster.batches.map(b => b.id) : await staffRole(academy).catch(() => null) === 'coach' ? [] : await who); // an invited coach is given only their own groups; an administrator teaches none, and may not read who does (QA-DEF-15095)
   const s = dates.filter(x => Date.parse(x.starts_at) >= now - 14 * DAY && Date.parse(x.starts_at) <= now + DAY);
   return { roster, sessions: s, runs: begun, teach: { timezone, academy, since, now: new Date(now).toISOString(), batches: roster.batches, students: roster.students, enrolments: roster.enrolments, sessions: dates, ...facts }, ...(theirs && { theirs }) };
 }

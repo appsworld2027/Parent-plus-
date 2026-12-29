@@ -15,7 +15,7 @@ export const SETTINGS = {
   sort: { on: 'REVIEW_SORT_AI', services: 'REVIEW_SORT_SERVICES', usual: ['cloudflare', 'groq'] },
   moment: { on: 'MOMENT_NOTES_AI', services: 'MOMENT_NOTES_SERVICES', usual: ['cloudflare'] },
 } as const satisfies Record<Job, { on: string; services: string; usual: Service[] }>;
-export const MODELS = { cloudflare: { hear: '@cf/openai/whisper-large-v3-turbo', think: '@cf/google/gemma-4-26b-a4b-it' }, groq: { hear: 'whisper-large-v3', think: 'openai/gpt-oss-120b' } } as const;
+export const MODELS = { cloudflare: { hear: '@cf/openai/whisper-large-v3-turbo', think: '@cf/google/gemma-4-26b-a4b-it' }, groq: { hear: 'whisper-large-v3', /** Another listener, for the comparison in review-words/ears.ts. */ hearToo: 'whisper-large-v3-turbo', think: 'openai/gpt-oss-120b' } } as const;
 
 /** Nothing of the service's own text is in it: that text may repeat the coach's words. */
 export class ServiceFault extends Error { kind: 'full' | 'fault'; constructor(kind: 'full' | 'fault') { super(kind); this.kind = kind; } }
@@ -70,13 +70,13 @@ export function think(env: Env, services: readonly Service[], q: Question, pictu
 const number = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const NAMES: Record<Kind, string> = { webm: 'webm', mp4: 'm4a', ogg: 'ogg', mp3: 'mp3', wav: 'wav', flac: 'flac' };
 /** Sound to pieces of words. No name and no word of the class is given as a hint. The sound itself holds the names that were spoken: that cannot be helped, and is why only a service that keeps nothing is asked. */
-export function hear(env: Env, services: readonly Service[], sound: Uint8Array, kind: Kind, language: string | undefined, signal: AbortSignal, ms: number, ask: Fetch = fetch): Promise<{ service: Service; pieces: Piece[] }> {
+export function hear(env: Env, services: readonly Service[], sound: Uint8Array, kind: Kind, language: string | undefined, signal: AbortSignal, ms: number, ask: Fetch = fetch, other = false): Promise<{ service: Service; pieces: Piece[] }> {
   return inOrder(env, services, signal, ms, async (service, stop) => ({ service, pieces: await (async (): Promise<Piece[]> => {
     if (service === 'stand-in') return [{ start: 0, text: 'Sample words from the stand-in, nobody listened to the recording.', noSpeech: 0, sure: 0, repeats: 1 }];
     let b: Record<string, unknown>;
     if (service === 'cloudflare') b = await body(await ask(cloudflare(env, `run/${MODELS.cloudflare.hear}`), { method: 'POST', signal: stop, headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ audio: base64(sound), task: 'transcribe', vad_filter: true, condition_on_previous_text: false, ...(language ? { language } : {}) }) })).then(x => (x.result ?? {}) as Record<string, unknown>);
     else {
-      const form = new FormData(); form.append('file', new Blob([sound as BlobPart], { type: MIME[kind] }), `sound.${NAMES[kind]}`); form.append('model', MODELS.groq.hear); form.append('response_format', 'verbose_json'); form.append('temperature', '0'); if (language) form.append('language', language);
+      const form = new FormData(); form.append('file', new Blob([sound as BlobPart], { type: MIME[kind] }), `sound.${NAMES[kind]}`); form.append('model', other ? MODELS.groq.hearToo : MODELS.groq.hear); form.append('response_format', 'verbose_json'); form.append('temperature', '0'); if (language) form.append('language', language);
       b = await body(await ask('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', signal: stop, headers: { Authorization: `Bearer ${env.GROQ_API_KEY}` }, body: form }));
     }
     if (Array.isArray(b.segments) && b.segments.length) return (b.segments as Record<string, unknown>[]).flatMap(s => (s && typeof s.text === 'string' ? [{ start: number(s.start) ?? 0, text: s.text, noSpeech: number(s.no_speech_prob), sure: number(s.avg_logprob), repeats: number(s.compression_ratio) }] : []));
