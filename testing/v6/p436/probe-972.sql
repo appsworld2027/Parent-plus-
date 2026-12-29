@@ -1,0 +1,60 @@
+-- P436, probes of #972 from the requirement. Fictional data, disposable database only (built with testing/v6/p318/pg.sh, then worldSql() of tests/v66-database.ts). Everything is rolled back.
+\set ON_ERROR_STOP 1
+begin;
+create function public.t(what text, q text) returns text language plpgsql as $$ declare r text; m text; c text; d text; h text; begin execute q into r; return what || ' => OK ' || left(coalesce(r,''),90); exception when others then get stacked diagnostics m = message_text, c = returned_sqlstate, d = pg_exception_detail, h = pg_exception_hint; return what || ' => ' || c || ' ' || m || case when d<>'' then ' DETAIL '||d else '' end || case when h<>'' then ' HINT '||h else '' end; end $$;
+grant execute on function public.t(text,text) to authenticated, anon;
+\set ac '''00000000-0000-4000-8000-000000000011'''
+create function public.be(u int) returns void language sql as $$ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-'||lpad(u::text,12,'0'),true) $$; grant execute on function public.be(int) to authenticated;
+-- Rehan is in clay (an invited art coach does not see him), Deepika Rao is archived, Reehana is in the other academy, Neil in art.
+insert into public.students(id,academy_id,name) values ('00000000-0000-4000-8000-000000000901',:ac,'Rehan Khan'),('00000000-0000-4000-8000-000000000903',:ac,'Neil Das'),('00000000-0000-4000-8000-000000000904','00000000-0000-4000-8000-000000000012','Soraj Pal');
+insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values (:ac,'00000000-0000-4000-8000-000000000901','00000000-0000-4000-8000-000000000022',current_date-60),(:ac,'00000000-0000-4000-8000-000000000903','00000000-0000-4000-8000-000000000021',current_date-60);
+create table public.seen(n serial, line text); grant all on public.seen to authenticated; grant all on sequence public.seen_n_seq to authenticated;
+-- A message and a note that went out before the file, with a doubtful word (written as the owner of the database, no check).
+set local session_replication_role = replica;
+insert into public.batch_announcements(id,academy_id,batch_id,created_by,body) values ('00000000-0000-4000-8000-000000000950',:ac,'00000000-0000-4000-8000-000000000021','00000000-0000-4000-8000-000000000001','Old message with Reehan');
+insert into public.batches(id,academy_id,name) values ('00000000-0000-4000-8000-000000000961',:ac,'Neel painting');
+set local session_replication_role = origin;
+set local role authenticated;
+select be(1);
+select t('1 class message, clear', $$select public.post_batch_announcement('00000000-0000-4000-8000-000000000021','Rehan sang')$$);
+select t('2 class message, doubtful', $$select public.post_batch_announcement('00000000-0000-4000-8000-000000000021','Reehan sang')$$);
+select t('2b class message, V6', $$select public.send_batch_announcement('00000000-0000-4000-8000-000000000021','Reehan sang',gen_random_uuid())$$);
+select t('2c class change, V6', $$select public.tell_class_families('00000000-0000-4000-8000-000000000044','scheduled',(select starts_at from public.class_sessions where id='00000000-0000-4000-8000-000000000044'),'Reehan sang',gen_random_uuid())$$);
+select t('2d words', $$select public.v6_words_to_ask('00000000-0000-4000-8000-000000000021',null,'Reehan sang')$$);
+select t('2e answer', $$select public.v6_ordinary_words('00000000-0000-4000-8000-000000000011','Reehan sang',array['Reehan'])$$);
+select t('2f sent', $$select public.send_batch_announcement('00000000-0000-4000-8000-000000000021','Reehan sang','00000000-0000-4000-8000-000000000999')$$);
+select t('2g same key again', $$select public.send_batch_announcement('00000000-0000-4000-8000-000000000021','Reehan sang','00000000-0000-4000-8000-000000000999')$$);
+select t('2h answer for other text does not count', $$select public.post_batch_announcement('00000000-0000-4000-8000-000000000021','Reehan sang well')$$);
+select t('3 private, clear', $$select public.send_family_message('00000000-0000-4000-8000-000000000051','Rehan sang')$$);
+select t('3b private, doubtful', $$select public.send_family_message('00000000-0000-4000-8000-000000000051','Reehan sang')$$);
+select t('3c private words', $$select public.v6_message_words_to_ask('00000000-0000-4000-8000-000000000051','Reehan sang')$$);
+select t('3d answer+send', $$select public.v6_ordinary_words('00000000-0000-4000-8000-000000000051','Reehan sang',array['Reehan'])$$);
+select t('3e send', $$select public.send_family_message('00000000-0000-4000-8000-000000000051','Reehan sang')$$);
+select t('4 note draft is never stopped', $$select public.save_observation('00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000971',0,'00000000-0000-4000-8000-000000000021',null,'student',array['00000000-0000-4000-8000-000000000031']::uuid[],'Reehan sang','draft')$$);
+select t('4b recorded', $$select public.save_observation('00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000971',1,'00000000-0000-4000-8000-000000000021',null,'student',array['00000000-0000-4000-8000-000000000031']::uuid[],'Reehan sang','recorded')$$);
+select t('4c draft still there', $$select note from public.observations where id='00000000-0000-4000-8000-000000000971'$$);
+select t('4d answer', $$select public.v6_ordinary_words('00000000-0000-4000-8000-000000000031','Reehan sang',array['Reehan'])$$);
+select t('4e recorded', $$select public.save_observation('00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000971',1,'00000000-0000-4000-8000-000000000021',null,'student',array['00000000-0000-4000-8000-000000000031']::uuid[],'Reehan sang','recorded')$$);
+select t('4f queued', $$select public.queue_parent_feedback('00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000971',2,'00000000-0000-4000-8000-000000000971',array['00000000-0000-4000-8000-000000000031']::uuid[],'{}'::uuid[])$$);
+select t('4g taken back later, no answer needed', $$select public.cancel_parent_feedback('00000000-0000-4000-8000-000000000011',(select id from public.parent_feedback_handoffs where observation_id='00000000-0000-4000-8000-000000000971'))$$);
+select t('5 card', $$select public.approve_child_card('00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000031',to_char(now(),'YYYY-MM'),'sig','Sing with Reehan','A good month')$$);
+select t('5b card, answered with whole text', $$select public.v6_ordinary_words('00000000-0000-4000-8000-000000000031','A good month'||E'\n'||'Sing with Reehan',array['Reehan'])$$);
+select t('5c card again', $$select public.approve_child_card('00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000031',to_char(now(),'YYYY-MM'),'sig','Sing with Reehan','A good month')$$);
+select t('6 second academy is not seen', $$select public.v6_words_to_ask('00000000-0000-4000-8000-000000000021',null,'Sooraj came')$$);
+select t('6b', $$select public.post_batch_announcement('00000000-0000-4000-8000-000000000021','Sooraj came')$$);
+select be(6);
+select t('6c rival asks about this academy', $$select public.v6_words_to_ask('00000000-0000-4000-8000-000000000021',null,'Reehan came')$$);
+select be(3);
+select t('7 invited coach, hidden child', $$select public.save_observation('00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000972',0,'00000000-0000-4000-8000-000000000021',null,'student',array['00000000-0000-4000-8000-000000000031']::uuid[],'Reehan danced','recorded')$$);
+select t('7b words', $$select public.v6_words_to_ask('00000000-0000-4000-8000-000000000021','00000000-0000-4000-8000-000000000031','Reehan danced')$$);
+select t('7c answer', $$select public.v6_ordinary_words('00000000-0000-4000-8000-000000000031','Reehan danced',array['Reehan'])$$);
+select t('7d saved', $$select public.save_observation('00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000972',0,'00000000-0000-4000-8000-000000000021',null,'student',array['00000000-0000-4000-8000-000000000031']::uuid[],'Reehan danced','recorded')$$);
+select t('8 name_longs from outside', $$select coach_private.name_longs(array['Reehan'],array['reehan'],array['Rehan'],'{}')$$);
+select t('8b name_check from outside', $$select ask from coach_private.name_check('Reehan',array['Rehan'],'{}')$$);
+select be(7);
+select t('9 parent reads old message', $$select string_agg(to_jsonb(x)::text,'|') from public.get_parent_announcements() x$$);
+reset role;
+select t('10 class name for families', $$select coach_private.class_name_for_families('00000000-0000-4000-8000-000000000011','Neel painting')$$);
+select t('11 old message untouched by a state change', $$update public.batch_announcements set created_at=created_at where id='00000000-0000-4000-8000-000000000950' returning body$$);
+select 'form '||s||' => '||certain||' '||ask::text from unnest(array['Reehan','REEHAN','#Reehan','@reehan ok','Reehan-bhai','Reehan''s','Reehan.sang','ReehanKhan','WellDoneReehan','Ree han','Ree-han','R e e h a n','Re3han','Rēhan','Reéhan','Reehаn','Reehan1','Reeehan','Rehaan','Rihan','Reyhan','रीहान','રીહાન','Reehankhan','Reehanbhai','Reehu','Reheen']) s, coach_private.name_check(s||' sang', array['Rehan Khan']);
+rollback;

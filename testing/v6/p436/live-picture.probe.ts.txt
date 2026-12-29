@@ -1,0 +1,17 @@
+// P436: today's live app (main 6f96e060c) when the server asks (P0409) about a caption the phone found free. Copy to tests/live-picture.test.ts in a checkout of main and run with vitest. No server is contacted.
+import { expect, it, vi } from 'vitest';
+vi.mock('../src/auth/client', () => ({ supabase: null }));
+vi.mock('react-native', () => ({})); vi.mock('../src/v6/shell/seen', () => ({ seen: { onForget: () => undefined } })); vi.mock('../src/v6/picture/shares', () => ({ sharesChanged: () => undefined })); vi.mock('../src/v6/students/newId', () => ({ newId: () => crypto.randomUUID() }));
+const calls: string[] = [];
+const client = { rpc: async (name: string, a: Record<string, unknown>) => { calls.push(`${name}:${a.p_caption ?? ''}`); return name === 'prepare_moment_picture' ? { data: `a/s/${a.p_media}.jpg`, error: null } : { data: null, error: { code: '40001', message: "A word may be a child's name. Say whether it is, or use another word." } }; }, from: () => { throw 0; }, storage: { from: () => ({ upload: async () => ({ error: null }) }) } };
+vi.mock('../src/v6/picture/service', async real => { const m = await real<typeof import('../src/v6/picture/service')>(); return { ...m, sharePicture: (s: never) => m.sharePicture(s, client as never) }; });
+it('the refusal is final: no retry is offered, no word is named, and other words are not sent for this recording', async () => {
+  const { setPicture, sendHeld, heldOf } = await import('../src/v6/picture/inMemory');
+  const moment = { id: 'c', academy: 'a', session: 's', who: [{ id: 'k', name: 'Mira' }], nobody: false } as never;
+  setPicture('c', { bytes: new Uint8Array(3), url: 'blob:x' } as never);
+  expect(await sendHeld(moment, 'Reehan danced', [])).toEqual({ state: 'failed', why: 'picture.not-shared-name', again: false });
+  expect(calls.some(c => c.startsWith('v6_words_to_ask'))).toBe(false);
+  await sendHeld(moment, 'A friend danced', []);
+  expect(calls.filter(c => c.startsWith('share_'))).toEqual(['share_moment_picture:Reehan danced', 'share_moment_picture:Reehan danced']);
+  expect(heldOf('c')?.result).toMatchObject({ state: 'failed', again: false });
+});
