@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P377 takes over from P368 as the only orchestrator (29 Dec 2026, 09:55 UTC)
-**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15076. Next free session number: P384. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
+**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15077. Next free session number: P386. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
 
 **Founder mandate, 29 Dec 2026 (newest; replaces the V6.6 freeze and every earlier task or session list).** Goal: Coach Plus ready for a first pilot with real coaches: everything in V6.6 and the approved documents works correctly, fast and safely. The orchestrator decides tracks, order, sessions and methods, and ranks: wrong child or privacy > lost work > the core promise (a coach speaks, correct notes appear) > speed > parent experience > the rest; ranked again after every merge. Build only what V6.6 and the approved documents describe; new ideas go to a list for the founder. Free tools only, no real children's data, no scheduled tasks, no branch deleted. Every change gets tests and an independent review. **No fixed number of sessions** ("Remove 6 limits ... open up as many needed to move fast", later the same day): as many as have work of their own and share no files. **Reviewed, green work is merged into `pilot/development` by the orchestrator.** `main` needs the founder's /approve, asked at most once a day, or at once for wrong child, privacy or lost work. Reports twice a day. "Run multiple sessions and agents to move fast."
 
@@ -24,14 +24,16 @@
 | P369 Builder: rules, `session_01GSzEddXUSY2thtoz2j5BUo` | `job3/self-enforcing-rules`, #954 | AGENTS.md, CLAUDE.md, BRANCH_MANAGEMENT.md, docs/session-handover, .claude/, .agents/, scripts, workflows, package.json, rule tests | ready at 2afb9822d, waits for P371 and the full run; stays for repairs only. After the merge: a fresh builder for part 2 (smaller start, short AGENTS.md, start and end hook, rule check, check:qa, 10 questions) |
 | P370 Builder: feedback, `session_01GSzEdguCF5Jw2rRYu9rxr6` | `fix/feedback-send-safety`, #955 | only #955 | ready at c619e612b: 15063 to 15067, 15050 at 320 x 568 (1 opening in 10), ECONNRESET retry (cause not proven); local check PASS as reported; waits for P371; at 289,831 tokens, repairs only |
 | P371 Independent reviewer, `session_01GSzEdeLRDU2dxjzSzh1xRH` | `review/p371` | testing/v6/p371 | has #954, #955, #957 |
-| P372 (names) `session_01GSzEdgVEM5naJZZekdMqYY`, P373 (Home, speed) `session_01GSzEdfC1yCQ1ZimwNf4Fpj`, P374 (voice) `session_01GSzEdhSzRk4utZXAGJ9coo` | see their successors | | handed over; over their token line; close when idle and pushed |
+| P372, P373, P374 | | | closed 10:20 UTC, nothing unpushed |
 | P375 Independent reviewer 2, `session_01GSzEdePCtnBm7HwD7oFRzX` | `review/p375` | testing/v6/p375 | ready; 595 own cases in HARD-CASES.md, 22 fail on ad7ceaf80 |
 | P376 Claude QA pilot walk, `session_01GSzEdh5Mvet8GpDdCAN1wc` | `qa/pilot-walk`, 50f06e26e | testing/v6/p376 | handed over (REPORT.md: 15068, 15070 to 15075); a successor walks again after the first merges, loading pages slowly (the live address checks for robots) |
-| P378 Builder: right child (after P372), `session_01GSzEdfdk3BUa2DXL6vBqBm` | `fix/right-child-names`, 1ebfe54aa | src/shared/childNames.ts, src/v6/memory/names.ts, src/v6/names, src/v6/review/sort.ts, _shared/review | opening |
-| P379 Builder: speed (after P373), `session_01GSzEddzrUJnRzSrUCRMuNy` | `perf/first-open`, 67db1dc52, cut from #957 | src/v6/today, rest of src/v6/memory, src/v6/shell, src/start, src/auth, teachFacts.ts, src/onboarding/HomeGateMount.tsx, src/v6/week/start.ts; #957 repairs | opening |
-| P380 Builder: voice (after P374), `session_01GSzEddWXtxzNVh9wuSFSPy` | `fix/voice-notes-quality`, 70b937068 | review-words, review-sort, moment-notes, src/v6/record, review/prepare.ts, testing/v6/ai-measure | opening |
+| P378 Builder: right child, part 1, `session_01GSzEdfdk3BUa2DXL6vBqBm` | `fix/right-child-names`, #961 | only #961 | built; full check running; then P375 reviews; repairs only |
+| P385 Builder: right child, part 2, `session_01GSzEddnkiLjUot5mKtodph` | `fix/right-child-names-2`, cut from #961 | src/shared/childNames.ts, src/v6/memory/names.ts, src/v6/names, src/v6/review/sort.ts, _shared/review, name candidates | opened 10:24 UTC: Hindi and Gujarati cases, 15162, 15056 |
+| P384 Builder: the missing "Saved", `session_01GSzEdg4Mcnd5ftAFMRfn8u` | `fix/saved-word-missing` | src/ui/ActionFeedback.tsx, src/ui/v6/Toast.tsx, testing/v6/typed-back.spec.ts | opened 10:21 UTC: 15076 |
+| P379 Builder: speed (after P373), `session_01GSzEddzrUJnRzSrUCRMuNy` | `perf/first-open`, draft #962, cut from #957 | src/v6/today, rest of src/v6/memory, src/v6/shell, src/start, src/auth, teachFacts.ts, src/onboarding/HomeGateMount.tsx, src/v6/week/start.ts; #957 repairs | opening |
+| P380 Builder: voice (after P374), `session_01GSzEddWXtxzNVh9wuSFSPy` | `fix/voice-notes-quality`, draft #960 | review-words, review-sort, moment-notes, src/v6/record, review/prepare.ts, testing/v6/ai-measure | opening |
 | P383 Builder: review entry (after P381 `session_01GSzEdfVyxUyLXmAbrrky9X`, handed over), `session_01GSzEdf6LQLF839McNNmcS5` | `fix/review-entry`, 9587abf69, draft #958 | src/v6/students, src/v6/review but sort.ts and prepare.ts, src/v6/classes, src/v6/week/save.ts, their specs and fixtures | opened 10:12 UTC: today's running class, 15070, 15069 after #957, full check |
-| P382 Builder: nothing saved offline is lost, `session_01GSzEdeKmGQvvsNRUXshgz7` | `fix/outbox-survives-close` | src/v6/outbox | opening |
+| P382 Builder: nothing saved offline is lost, `session_01GSzEdeKmGQvvsNRUXshgz7` | `fix/outbox-survives-close`, draft #959 | src/v6/outbox | opening |
 
 **Decisions by P368, 29 Dec**
 - **15068 (S1, lost work, found by P376 on the live address):** a review saved offline is gone when the page is closed. 10-V6.6, row "Offline at Save", asks for the browser's local storage; `outbox/live.ts` uses per-tab storage. Repair by the document (P382): kept for its own coach, sent once after the same coach signs in, never shown to another. Whether a coach stays signed in after closing the page is a product decision: look for an approved rule first, then ask the founder with a recommendation.
@@ -41,6 +43,10 @@
 - `review-sort` stays off: no measurement on heard words yet.
 
 **Decision by P377, 29 Dec:** a class of today is left out at set-up only once its END has passed (`week/save.ts:80`), so a new coach can review the class that is running. No document covers it; reversible; the changed test is judged by the reviewer.
+
+**#954:** one browser test of 153 failed in its full run (15076); the PR holds no app code, so the failed part is run once more while P384 looks for the cause.
+
+**Full local check in about 10 minutes** instead of 25 or more: three shards at once (`npx vitest run --shard=1/3`, 2/3, 3/3), then component, typecheck and `check:*`. Vitest is set to one worker. On b98c03e3f: 14,617 unit and 3,411 component tests passed.
 
 **#957:** P371 says MERGE at 89888f5fe (`testing/v6/p371/REVIEW-957.md`).
 
