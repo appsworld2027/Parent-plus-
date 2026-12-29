@@ -14,12 +14,12 @@ function parseManifest(raw: string | null): Manifest | null {
   return value;
 }
 
-/** When a value was last written, read at once: the name of its pieces begins with that time. Null: nothing whole is there. */
-export function signInWritten(area: Pick<Storage, 'getItem'>, key: string): number | null {
+/** A value in pieces, read at once, with the time it was written: the name of its pieces begins with that. Null: nothing whole is there. */
+export function readPieces(area: Pick<Storage, 'getItem'>, key: string): { value: string; at: number } | null {
   try {
     const m = parseManifest(area.getItem(key)); if (!m) return null;
-    const at = parseInt(m.generation.split('-')[0]!, 36);
-    return Number.isFinite(at) && Array.from({ length: m.count }, (_, i) => area.getItem(`${key}.${m.generation}.${i}`)).every(x => x !== null) ? at : null;
+    const at = parseInt(m.generation.split('-')[0]!, 36), all = Array.from({ length: m.count }, (_, i) => area.getItem(`${key}.${m.generation}.${i}`));
+    return Number.isFinite(at) && all.every(x => x !== null) ? { value: decodeURIComponent(all.join('')), at } : null;
   } catch { return null; }
 }
 
@@ -77,12 +77,12 @@ export function createSessionStorage(driver: StorageDriver) {
 }
 
 // Email apps commonly open a new tab. Share only each addressed PKCE proof,
-// with an expiry, so that tab can redeem its one-time code. Sessions go to the tab
-// driver: the browser's localStorage, per-tab sessionStorage in the automated tests
+// with an expiry, so that tab can redeem its one-time code. Sessions go to `whole`, the
+// browser's localStorage (keptSignIn.ts), or to the tab driver in the automated tests
 // (sessionPolicy.ts). This shared driver never receives a password/access/refresh token.
-export function createWebAuthStorage(tabDriver:StorageDriver,sharedDriver:StorageDriver,storageKey:string,options:{projectStorageKey?:string;now?:()=>number;ttlMs?:number}={}):StorageDriver {
+export function createWebAuthStorage(tabDriver:StorageDriver,sharedDriver:StorageDriver,storageKey:string,options:{projectStorageKey?:string;now?:()=>number;ttlMs?:number;/** Keeps values whole, instead of in pieces in the tab. */whole?:StorageDriver}={}):StorageDriver {
   const {projectStorageKey=storageKey,now=Date.now,ttlMs=60*60*1000}=options;
-  const tab=createSessionStorage(tabDriver),prefix='parentplus.pkce.v1.';
+  const tab=options.whole??createSessionStorage(tabDriver),prefix='parentplus.pkce.v1.';
   // The SDK's notification channel is per document; persisted per-tab keys and
   // shared pending email proofs retain the stable project namespace on reload.
   const flowIndex=`${storageKey}-flows-code-verifier`;

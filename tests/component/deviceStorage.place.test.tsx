@@ -8,7 +8,7 @@ const RESET = 'parentplus.recovery.pending.v1';
 const has = (s: Storage, k: string) => Array.from({ length: s.length }, (_, i) => s.key(i)!).filter(x => x === k || x.startsWith(`${k}.`)).length;
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
 it('a sign-in that outlives the page: the note does too, and leaves whole', async () => {
-  scope.now = 'persistent'; await deviceStorage.setItem(RESET, 'ana'); expect([has(localStorage, RESET), has(sessionStorage, RESET)]).toEqual([2, 0]);
+  scope.now = 'persistent'; await deviceStorage.setItem(RESET, 'ana'); expect([has(localStorage, RESET), has(sessionStorage, RESET)]).toEqual([1, 0]); // whole, in one entry
   sessionStorage.clear(); /* the page was closed */ expect(await deviceStorage.getItem(RESET)).toBe('ana'); await deviceStorage.removeItem(RESET); expect(localStorage.length).toBe(0);
 });
 it('a sign-in of one tab: the note is the tab’s own', async () => { scope.now = 'tab'; await deviceStorage.setItem(RESET, 'ana'); expect([has(localStorage, RESET), has(sessionStorage, RESET)]).toEqual([0, 2]); });

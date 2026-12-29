@@ -150,6 +150,7 @@ Now: P. Web session kept in the browser (founder, 29 Dec 2026; details in `docs/
 | 1.1-F6-T8 | Developer preview button and preview data are absent from the production build | B M
 ### 1.1-F7 Sign out: this device and all devices
 Now: P. This-device sign-out with a draft warning. No all-devices option. Standard checks: X2 X5 X6 X10.
+- Sign out ends the sign-in on this device at the tap, before the server is asked, and holds if the page is closed at once (29 Dec 2026, S5-A4-13, 14 in `../fb16-s5-session/ACCEPTANCE.md`).
 - Sign out ends this device only. If unsent drafts exist, warn first (current wording).
 - Sign out of all devices is in Settings, with a confirmation (M19).
 - Either chosen sign-out clears private screen data, diagnostics and drafts.

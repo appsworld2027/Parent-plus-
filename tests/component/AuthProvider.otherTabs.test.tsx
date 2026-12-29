@@ -7,7 +7,7 @@ const fake = vi.hoisted(() => {
   const session = { user: { id: 'ana', email_confirmed_at: '2026-12-01T00:00:00Z' }, access_token: 't' };
   const chain: any = { select: () => chain, eq: () => chain, abortSignal: () => chain, maybeSingle: async () => ({ data: null, error: null }), limit: () => chain, order: () => chain, then: (f: any) => Promise.resolve({ data: [], error: null }).then(f) };
   const state = { cb: null as null | ((e: string, s: unknown) => void), answer: { data: { session: session as unknown }, error: null as unknown } };
-  const auth = { onAuthStateChange: (cb: (e: string, s: unknown) => void) => { state.cb = cb; return { data: { subscription: { unsubscribe: () => {} } } }; }, getSession: async () => state.answer, getUser: async () => ({ data: { user: session.user }, error: null }), signOut: vi.fn(async () => { state.cb?.('SIGNED_OUT', null); return { error: null }; }), startAutoRefresh: () => {}, stopAutoRefresh: () => {} };
+  const auth = { onAuthStateChange: (cb: (e: string, s: unknown) => void) => { state.cb = cb; return { data: { subscription: { unsubscribe: () => {} } } }; }, getSession: async () => state.answer, getUser: async () => ({ data: { user: session.user }, error: null }), signOut: vi.fn(async (): Promise<{ error: null; told?: Promise<boolean> }> => { state.cb?.('SIGNED_OUT', null); return { error: null }; }), startAutoRefresh: () => {}, stopAutoRefresh: () => {} };
   return { session, state, auth, place: vi.fn(async () => undefined), arrive: vi.fn(), saving: () => {}, emptied: null as null | Promise<unknown>, reopen: vi.fn(), client: { auth, from: () => chain, rpc: async () => ({ data: null, error: null }) } };
 });
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
@@ -68,4 +68,13 @@ it('S5-A4-10: the coach signs out while this tab is just renewing the same sign-
 for (const [answer, end] of [['it has ended', 'nobody'], ['nobody can say, there is no connection', 'ana']] as const) it(`S5-A4-10: told that a sign-in was ended, and the server says: ${answer}`, async () => {
   const before = fake.auth.getUser; fake.auth.getUser = async () => ({ data: { user: null }, error: end === 'nobody' ? { status: 403 } : { status: 0, name: 'AuthRetryableFetchError' } }) as never;
   await act(async () => { Channel.all.forEach(c => c.onmessage?.({ data: 'ended' })); }); await flush(); fake.auth.getUser = before; expect(text()).toContain(end);
+});
+it('S5-A4-13: the server takes long to answer a sign-out: the coach is out at once, the other tabs are sent to the server only when it has ended it, and who signs in here meanwhile stays', async () => {
+  let answer = (_: boolean) => {}; fake.auth.signOut.mockImplementationOnce(async () => { fake.state.cb?.('SIGNED_OUT', null); return { error: null, told: new Promise<boolean>(ok => { answer = ok; }) }; });
+  let done = false; await act(async () => { void auth.logout().then(() => { done = true; }); }); await flush(); expect(done).toBe(true); expect(text()).toContain('nobody'); expect(Channel.sent).not.toContain('ended');
+  await act(async () => { fake.state.cb!('SIGNED_IN', { ...fake.session, user: { ...fake.session.user, id: 'ben' } }); }); await act(async () => { answer(true); }); await flush(); expect(Channel.sent).toContain('ended'); expect(text()).toContain('ben'); expect(auth.error).toBe('');
+});
+for (const everywhere of [true, false]) it(`S5-A4-13: the server did not hear a sign-out of ${everywhere ? 'all devices: the coach is out here, and is told that the others may not be' : 'this device: nothing to say, they are out'}`, async () => {
+  fake.auth.signOut.mockImplementationOnce(async () => { fake.state.cb?.('SIGNED_OUT', null); return { error: null, told: Promise.resolve(false) }; });
+  await act(async () => { await auth.logout({ everywhere }); }); await flush(); expect(text()).toContain('nobody'); expect(Channel.sent).not.toContain('ended'); if (everywhere) expect(auth.error).toMatch(/other devices may still be signed in/); else expect(auth.error).toBe('');
 });

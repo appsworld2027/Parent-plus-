@@ -13,7 +13,7 @@ import { forgetKeptWeek } from '../v6/week/kept';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from './client';
+import { supabase, type SignedOut } from './client';
 import { linkFailureMessage, parseAuthLink } from './rules';
 import { endSessionsWithKey, sessionMark, setPasswordWithKey, signedInByPassword } from './linkKey';
 import { onSessionRejected, reportSessionRejected } from './sessionSignals';
@@ -32,6 +32,7 @@ import { deviceStorage } from '../deviceStorage';
 // M18 and M13: exact wording from the approved Login contracts (docs/product/login-session-stability).
 // ONB-R18 (founder, 21 Dec 2026): one plain sentence, whether or not drafts were kept.
 export const SIGNED_OUT_MESSAGE = "You've signed out.";
+const OTHERS_NOT_TOLD = 'You are signed out here, but we could not reach the server, so your other devices may still be signed in. Sign in and choose "Sign out of all devices" again.';
 export const SESSION_ENDED = shipped('reconnect.session-ended');
 // M16: a confirmation link that could not sign this device in. Never claims the email is unverified.
 export const LINK_NOT_SIGNED_IN = AUTH_COPY.LINK_OTHER_DEVICE;
@@ -376,8 +377,12 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       if (options?.keepDrafts) keepDraftsSignOut.current = true; else chosenSignOut.current = true;
       const result = await supabase.auth.signOut({ scope: options?.everywhere ? 'global' : 'local' });
       if (result.error) throw result.error;
-      // A tab that was just renewing this sign-in may have written it down again after it was removed. The server has ended it by now, so that tab asks the server.
-      tabs.current?.postMessage('ended');
+      // The coach is out here already (client.ts); the server hears of it now, or not at all, and nobody waits for that. When it has ended the sign-in, a tab that still goes on with it asks the server.
+      void Promise.resolve((result as SignedOut).told).then(told => {
+        if (told !== false) tabs.current?.postMessage('ended');
+        else if (options?.everywhere && !lastUser.current) setError(OTHERS_NOT_TOLD);
+      });
+      lastUser.current = undefined;
       setSession(null); setAcademy(null); setError(''); setHeld(null); diagnostics.clear();
       const cleanupError = await draftCleanup.current;
       if (cleanupError) { setError(cleanupError); return cleanupError; }
