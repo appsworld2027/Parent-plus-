@@ -26,8 +26,10 @@ const isWritten = (v: unknown): v is Written => { const f = (v as Written | null
 const HARM_MS = 24 * 3600_000;
 type Voice = NonNullable<Written['voice']>;
 const only = (v: Voice, keep: (flag: string | null | undefined) => boolean): Voice | undefined => { const items = v.draft.items.filter(i => keep(i.flag)); return items.length ? { ...v, draft: { ...v.draft, items }, transcript: items.map(i => i.text).join(' ') } : undefined; };
-/** Lines about harm whose notes were sent stand under a name of their own, never in a form. */
-const apart = (draft: string) => `harm ${draft}`;
+/** Heard words that no form holds: an earlier recording of the class, or the lines about harm whose notes were sent. Each under a name of its own. */
+const apart = (draft: string) => `heard ${draft}`;
+/** Something else takes its place, or its form is done with: what was heard there waits on, whole, with the names the coach settled. It goes only when it is sent, removed, or at a sign-out (P358). */
+const setAside = (forms: Forms, was: Written | undefined, voice?: Written['voice']) => { const v = was && heard(was); if (v && v.draft.draftId !== voice?.draft.draftId) forms.set(apart(v.draft.draftId), { form: emptyForm(''), openedFor: '', voice: v }); };
 
 export function createForms(store: StorageDriver, clock: () => number = Date.now) {
   let owner = '', loaded = false, queue: Promise<unknown> = Promise.resolve(); const places = new Map<string, Forms>(), sent = new Set<string>();
@@ -41,7 +43,7 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
     if (loaded || !owner) return; const user = owner, raw = await store.getItem(FORMS_KEY); if (user !== owner) return; loaded = true; if (!raw) return;
     let kept: Partial<Kept> & { academy?: string; forms?: Record<string, Written> } = {}; try { kept = JSON.parse(raw) as Kept; } catch { /* damaged: removed below */ }
     if (kept?.owner !== user) { await store.removeItem(FORMS_KEY); return; }
-    for (const [place, all] of Object.entries(kept.places ?? (kept.academy ? { [kept.academy]: kept.forms ?? {} } : {}))) { const forms = mine(user, place); for (const [batch, w] of Object.entries(all ?? {})) if (isWritten(w) && !forms.has(batch)) forms.set(batch, isHeard(w.voice) ? w : { ...w, voice: undefined }); }
+    for (const [place, all] of Object.entries(kept.places ?? (kept.academy ? { [kept.academy]: kept.forms ?? {} } : {}))) { const forms = mine(user, place); for (const [batch, w] of Object.entries(all ?? {})) { if (!isWritten(w)) continue; const whole = isHeard(w.voice) ? w : { ...w, voice: undefined }; if (forms.has(batch)) setAside(forms, whole, forms.get(batch)!.voice); else forms.set(batch, whole); } }
   };
   /** Without its voice; a form in which nothing else stands goes. */
   const strip = (forms: Forms, key: string, w: Written, voice?: Voice) => { const { voice: _, ...rest } = w; if (voice || worth(rest) || rest.from) forms.set(key, { ...rest, ...(voice && { voice }) }); else forms.delete(key); };
@@ -58,19 +60,19 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
       const forms = mine(user, place), now = forms.get(batch);
       if (back && !openFor && !(now && (busy(now) || now.from))) { const key = [besides(batch, ''), ...forms.keys()].find(k => k.startsWith(`${batch}|`) && forms.has(k)); if (key) { const w = forms.get(key)!; forms.delete(key); forms.set(batch, w); return w; } }
       if (now && (!openFor || now.openedFor === openFor)) return now;
-      if (now && busy(now) && !untouched(now)) forms.set(besides(batch, now.form.who), { ...now, openedFor: now.form.who });
+      if (now && busy(now) && !untouched(now)) setAside(forms, forms.get(besides(batch, now.form.who)), now.voice), forms.set(besides(batch, now.form.who), { ...now, openedFor: now.form.who });
       const key = besides(batch, openFor), waits = openFor ? forms.get(key) : undefined, fresh: Written = waits ?? { form: emptyForm(openFor), openedFor: openFor }; if (waits) forms.delete(key); forms.set(batch, fresh); return fresh;
     },
     /** Another child, or the whole group, is chosen for the message. Words a review gave about one child, changed or not, stay with that child; other words go along, as before V6.6. */
     turnTo(user: string, place: string, batch: string, who: string): Written {
       const forms = mine(user, place), now = forms.get(batch) ?? { form: emptyForm(who), openedFor: who }, own = now.form.who, key = besides(batch, who); if (own === who) return now;
       const theirs = !!now.from && now.from.child === own && !!now.form.text, waits = forms.get(key), back = !!waits && (theirs || !!waits.from); let next: Written = { ...now, form: { ...now.form, who } };
-      if (theirs || back) { if (busy(now)) forms.set(besides(batch, own), { ...now, openedFor: own }); next = waits ?? { form: { ...emptyForm(who), mode: 'type' }, openedFor: who }; forms.delete(key); }
+      if (theirs || back) { if (busy(now)) setAside(forms, forms.get(besides(batch, own)), now.voice), forms.set(besides(batch, own), { ...now, openedFor: own }); next = waits ?? { form: { ...emptyForm(who), mode: 'type' }, openedFor: who }; forms.delete(key); }
       forms.set(batch, next); write(); return next;
     },
-    keep(user: string, place: string, batch: string, w: Written) { mine(user, place).set(batch, w); write(); },
+    keep(user: string, place: string, batch: string, w: Written) { const forms = mine(user, place); setAside(forms, forms.get(batch), w.voice); forms.set(batch, w); write(); },
     /** What was heard after the coach left the screen: put with their writing, unless they have signed out or somebody else is here. */
-    late(user: string, place: string, batch: string, voice: NonNullable<Written['voice']>) { if (user !== owner) return; const forms = mine(user, place), now = forms.get(batch) ?? { form: emptyForm(''), openedFor: '' }; forms.set(batch, { ...now, voice, form: { ...now.form, mode: 'voice' } }); write(); },
+    late(user: string, place: string, batch: string, voice: NonNullable<Written['voice']>) { if (user !== owner) return; const forms = mine(user, place), now = forms.get(batch) ?? { form: emptyForm(''), openedFor: '' }; setAside(forms, now, voice); forms.set(batch, { ...now, voice, form: { ...now.form, mode: 'voice' } }); write(); },
     /** What was heard and has not been sent: for Home, the bell and Review, with the names the coach settled. */
     async waiting(user: string, place: string): Promise<SpokenDraft[]> {
       if (owner && user !== owner) return []; await this.restore(user, place); if (user !== owner) return []; if (aged()) write(); // a late answer never touches what another coach has here
@@ -85,7 +87,7 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
     sent(user: string, place: string, draft: string) {
       const forms = mine(user, place), v = [...forms.values()].map(heard).find(x => x?.draft.draftId === draft), harm = v && only(v, isHarm); this.gone(user, place, draft); if (harm) { forms.set(apart(draft), { form: emptyForm(''), openedFor: '', voice: harm }); write(); }
     },
-    forget(user: string, place: string, batch: string) { const forms = mine(user, place), from = forms.get(batch)?.from; if (from) sent.add(`${from.review} ${from.child}`); forms.delete(batch); write(); },
+    forget(user: string, place: string, batch: string) { const forms = mine(user, place), from = forms.get(batch)?.from; if (from) sent.add(`${from.review} ${from.child}`); setAside(forms, forms.get(batch)); forms.delete(batch); write(); },
     /** The words of this review were sent, or given to the owner, already: they are not filled in a second time. */
     used(user: string, place: string, review: string, child: string) { mine(user, place); return sent.has(`${review} ${child}`); },
     any: () => next(async () => { const raw = await store.getItem(FORMS_KEY); if (!raw) return false; try { return Object.values((JSON.parse(raw) as Partial<Kept>).places ?? {}).flatMap(f => Object.values(f ?? {})).some(w => isWritten(w) && (worth(w) || isHeard(w.voice))); } catch { return true; } }),

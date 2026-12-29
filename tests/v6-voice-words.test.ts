@@ -83,6 +83,18 @@ describe('words that wait on this phone count as waiting, as a draft of the serv
     // A late answer for a coach who has gone changes nothing for the one who is here.
     a.keep('v', 'a1', 'b1', { form: { ...form, text: 'of v' }, openedFor: '' }); await a.settled(); expect(await a.waiting('u', 'a1')).toEqual([]); expect(a.written('v', 'a1', 'b1').form.text).toBe('of v'); expect([...p.kept.values()].join()).not.toContain('Aarav'); await a.wipe(); expect(p.kept.size).toBe(0);
   });
+  it('a second recording in the same class never takes the place of the first: both wait, each with its own names, until each is sent (P358)', async () => {
+    const p = phone(), a = createForms(p as never), one = made('Aarav sang the whole song. Aarav fell and hurt his knee. Mira danced.'), two = made('Mira K drew a lovely house.'), three = made('Aarav clapped.'), voice = (draft: ReturnType<typeof made>, settled = {}) => ({ draft, transcript: 'x', settled }), unclear = one.items.find(i => i.nameUnclear)!.id;
+    a.keep('u', 'a1', 'b1', { form, openedFor: '', voice: voice(one, { [unclear]: 'k1' }) }); a.keep('u', 'a1', 'b1', { form, openedFor: '', voice: voice(two) }); a.keep('u', 'a1', 'b1', { form: { ...form, text: 'typed' }, openedFor: '', voice: voice(two) }); a.late('u', 'a1', 'b1', voice(three)); await a.settled();
+    for (const s of [a, createForms(p as never)]) { const all = await s.waiting('u', 'a1'); expect(all.map(d => d.draftId).sort()).toEqual([one, two, three].map(d => d.draftId).sort()); expect(all.find(d => d.draftId === one.draftId)!.items.map(i => [i.studentId, i.flag])).toEqual([['k0', null], ['k0', 'injury'], ['k1', null]]); expect(s.written('u', 'a1', 'b1')).toMatchObject({ voice: { draft: { draftId: three.draftId } }, form: { text: 'typed' } }); }
+    a.sent('u', 'a1', one.draftId); a.sent('u', 'a1', three.draftId); expect((await a.waiting('u', 'a1')).map(d => d.items.map(i => i.text)).sort()).toEqual([['Aarav fell and hurt his knee.'], ['Mira K drew a lovely house.']]);
+  });
+  it('heard words are not lost by a typed message that is sent, nor by turning to another child and back', async () => {
+    const a = createForms(phone() as never), one = made('Aarav sang.'), two = made('Mira K sang.'), voice = (draft: ReturnType<typeof made>) => ({ draft, transcript: 'x', settled: {} }), left = async () => (await a.waiting('u', 'a1')).map(d => d.draftId).sort();
+    a.keep('u', 'a1', 'b1', { form: { ...form, text: 'typed', mode: 'type' }, openedFor: '', voice: voice(one) }); a.forget('u', 'a1', 'b1'); expect(await left()).toEqual([one.draftId]); expect(a.written('u', 'a1', 'b1').form.text).toBe(''); expect(a.written('u', 'a1', 'b1').voice).toBeUndefined();
+    const from = { review: 'r', child: 'k0', text: 'of the review' }; for (const v of [one, two]) { a.keep('u', 'a1', 'b1', { form: { ...form, who: 'k0', text: 'of the review' }, openedFor: 'k0', from: from as never, voice: voice(v) }); a.turnTo('u', 'a1', 'b1', 'k1'); }
+    expect(await left()).toEqual([one.draftId, two.draftId].sort()); a.written('u', 'a1', 'b1', 'k2'); a.written('u', 'a1', 'b1', 'k0'); expect(await left()).toEqual([one.draftId, two.draftId].sort());
+  });
   it('a line about harm does not go with the notes that were sent: it stays, marked, until the coach removes it or 24 hours have passed (P314)', async () => {
     let now = Date.parse('2026-12-28T10:00:00Z'); const p = phone(), clock = () => now, a = createForms(p as never, clock), d = spokenDraft({ academy: 'a1', batch: 'b1', kids: KIDS, text: TEXT }, id, new Date(now)), voice = { draft: d, transcript: TEXT, settled: {} };
     a.keep('u', 'a1', 'b1', { form, openedFor: '', voice }); a.sent('u', 'a1', d.draftId); await a.settled();
