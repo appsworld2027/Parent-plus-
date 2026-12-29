@@ -33,7 +33,7 @@ describe('the unfinished recording', () => {
   it('what still waits to be written when the coach signs out is not written', async () => { const s = fresh(); void s.first.write(ANA, what('audio')); const second = s.first.write(ANA, what('text')); s.first.leave(); expect(await second).toBe(false); expect(await s.shelf.rows()).toEqual([]); });
   it('a late answer about another recording leaves the draft that was begun since', async () => { const s = fresh(); await s.first.write(ANA, { ...what('audio'), taken: { ...taken('audio'), id: 'new' } }); await s.first.drop(ANA, 'old'); expect((await s.first.read(ANA))?.taken.id).toBe('new'); await s.first.drop(ANA, 'new'); expect(await s.first.read(ANA)).toBeNull(); });
   it('the phone does not answer when it is dropped: it is not offered again; when it keeps nothing, that is told', async () => {
-    const s = fresh(), phone = phoneStore(s.shelf, () => now), bad = unfinishedStore({ ...phone, saveDraft: phone.saveDraft, draft: phone.draft, readDraft: phone.readDraft, dropDraft: async () => { throw new Error('no'); } }, () => now); expect(await bad.write(ANA, what('audio'))).toBe(true); expect(await bad.drop(ANA)).toBe(false); expect(await bad.read(ANA)).toBeNull();
+    const s = fresh(), phone = phoneStore(s.shelf, () => now), bad = unfinishedStore({ ...phone, saveDraft: phone.saveDraft, draft: phone.draft, readWords: phone.readWords, dropDraft: async () => { throw new Error('no'); } }, () => now); expect(await bad.write(ANA, what('audio'))).toBe(true); expect(await bad.drop(ANA)).toBe(false); expect(await bad.read(ANA)).toBeNull();
     expect(await unfinishedStore({ ...phone, saveDraft: async () => { throw new Error('full'); } }, () => now).hold(ANA, what('audio'))).toBe(false);
   });
   it('the sound of a chosen video that is ready after Finish later is there when the coach goes on', async () => { const s = fresh(); await s.first.hold(ANA, { ...what('video'), taken: { ...taken('video'), sound: null } }); s.first.addSound('r1', sound); expect((await s.first.read(ANA))?.taken.sound).toBe(sound); });
@@ -46,9 +46,19 @@ describe('a store that could not be read is not an empty one (QA-DEF-15112)', ()
     expect(await w.there()).toBe('older'); await s.drop(ANA, 'new'); expect(await w.there()).toBe('older'); expect((await s.read(ANA))?.taken.blob?.size).toBe(5);
   });
   it('nothing lay there: once the store answers the new one is kept', async () => { const w = await world(), s = w.page(); await s.drop(ANA, 'older'); w.quiet(true); expect(await s.write(ANA, words('new'))).toBe(false); w.quiet(false); expect(await s.write(ANA, words('new'))).toBe(true); expect(await w.there()).toBe('new'); });
+  it('only the sounds cannot be read: what was saved or discarded is deleted all the same, and another recording gets its place (P357)', async () => {
+    const shelf = memoryShelf(), phone = phoneStore({ ...shelf, sounds: async () => { throw new PhoneError('failed'); } }), page = () => unfinishedStore(phone); await page().write(ANA, words('older')); expect(await page().drop(ANA, 'older')).toBe(true); expect(await shelf.rows()).toEqual([]); expect(await page().write(ANA, words('new'))).toBe(true);
+    expect(await page().write(ANA, words('third'))).toBe(false); expect(JSON.parse((await shelf.rows())[0].words!).taken.id).toBe('new');
+  });
+  it('a drop the phone did not answer is tried again by itself, only for that recording, and not after signing out', async () => {
+    vi.useFakeTimers(); try {
+      const w = await world(), s = w.page(); expect((await s.read(ANA))?.taken.id).toBe('older'); w.quiet(true); expect(await s.drop(ANA, 'older')).toBe(false); await vi.advanceTimersByTimeAsync(20_000); w.quiet(false); expect(await w.there()).toBe('older'); await vi.advanceTimersByTimeAsync(20_000); expect(await w.there()).toBeNull(); expect(vi.getTimerCount()).toBe(0);
+      const x = await world(), y = x.page(); x.quiet(true); await y.drop(ANA, 'older'); y.leave(); x.quiet(false); await vi.advanceTimersByTimeAsync(40_000); expect(await x.there()).toBe('older'); expect(vi.getTimerCount()).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
   it('silent at the first question of a drop and back at the next: only what was meant is deleted', async () => {
     const shelf = memoryShelf(), phone = phoneStore(shelf); await unfinishedStore(phone).write(ANA, words('older')); let asked = 0; const once = async <T,>(work: () => Promise<T>, none: T | 'throw'): Promise<T> => { if (!asked++) { if (none === 'throw') throw new PhoneError('failed'); return none as T; } return work(); };
-    const s = unfinishedStore({ ...phone, draft: (o, k) => once(() => phone.draft(o, k), null) as never, readDraft: (o, k) => once(() => phone.readDraft(o, k), 'throw') }); await s.drop(ANA, 'new'); expect((await unfinishedStore(phone).read(ANA))?.taken.id).toBe('older');
+    const s = unfinishedStore({ ...phone, draft: (o, k) => once(() => phone.draft(o, k), null) as never, readWords: (o, k) => once(() => phone.readWords(o, k), 'throw') }); await s.drop(ANA, 'new'); expect((await unfinishedStore(phone).read(ANA))?.taken.id).toBe('older');
   });
 });
 describe('the unfinished recording in two open tabs', () => {
@@ -63,12 +73,22 @@ describe('the unfinished recording in two open tabs', () => {
   it('taken up in the other tab, it is that tab’s', async () => { const { a, b } = tabs(); await a.store.write(ANA, one('a')); await a.store.release(ANA); expect(await b.store.write(ANA, one('a'))).toBe(true); expect(await id(a.store)).toBeUndefined(); });
   it('after a drop the place is free for the other tab', async () => { const { a, b } = tabs(); await a.store.write(ANA, one('a')); await a.store.drop(ANA, 'a'); expect(await b.store.write(ANA, one('b'))).toBe(true); });
   it('is its tab’s from the moment it begins, so that the first write is the write alone', async () => {
-    const steps: string[] = [], phone = phoneStore(memoryShelf()), seen_ = unfinishedStore({ saveDraft: (...x) => { steps.push('save'); return phone.saveDraft(...x); }, draft: phone.draft, readDraft: (...x) => { steps.push('look'); return phone.readDraft(...x); }, dropDraft: phone.dropDraft }, Date.now, { elsewhere: async () => false, take: async () => { steps.push('take'); return () => undefined; } });
+    const steps: string[] = [], phone = phoneStore(memoryShelf()), seen_ = unfinishedStore({ saveDraft: (...x) => { steps.push('save'); return phone.saveDraft(...x); }, draft: phone.draft, readDraft: phone.readDraft, readWords: (...x) => { steps.push('look'); return phone.readWords(...x); }, dropDraft: phone.dropDraft }, Date.now, { elsewhere: async () => false, take: async () => { steps.push('take'); return () => undefined; } });
     await seen_.begin(ANA, 'a'); expect(steps).toEqual(['take', 'look']); steps.length = 0; await seen_.write(ANA, one('a')); expect(steps).toEqual(['save']);
     const { a, b } = tabs(); await a.store.begin(ANA, 'a'); expect(await b.store.write(ANA, one('b'))).toBe(false); await a.store.drop(ANA, 'a'); expect(await b.store.write(ANA, one('b'))).toBe(true);
   });
   it('put aside here, then saved or thrown away in the other tab: it is not offered here any more', async () => { const { a, b } = tabs(); await a.store.hold(ANA, one('a')); await a.store.release(ANA); expect(await id(b.store)).toBe('a'); await b.store.begin(ANA, 'a'); expect(await id(a.store)).toBeUndefined(); /* it is open there */ await b.store.drop(ANA, 'a'); expect(await id(a.store)).toBeUndefined(); });
   it('changed and put aside again in the other tab: it is offered here with those words', async () => { const { a, b } = tabs(), v = { words: 'newer' } as unknown as Unfinished['values']; await a.store.hold(ANA, one('a')); await a.store.release(ANA); await b.store.hold(ANA, { ...one('a'), values: v }); await b.store.release(ANA); expect((await a.store.read(ANA))?.values?.words).toBe('newer'); });
+  it('changed in the other tab, its sound lost on the phone: the sound from memory with the newer words; made a note there, it is a note here', async () => {
+    const phone = phoneStore(memoryShelf()), blob = new Blob(['sound'], { type: 'audio/webm' }), audio: Unfinished = { ...one('a'), taken: { ...one('a').taken, mode: 'audio', blob, sound: blob, seconds: 4 } }, v = { words: 'newer' } as unknown as Unfinished['values'], other = unfinishedStore(phone);
+    const bare = unfinishedStore({ ...phone, readDraft: async (...x) => { const d = await phone.readDraft(...x); return d && { ...d, sounds: [] }; }, draft: (async (...x: Parameters<typeof phone.draft>) => { const d = await phone.draft(...x); return d && { ...d, sounds: [] }; }) as typeof phone.draft });
+    await bare.hold(ANA, audio); await other.write(ANA, { ...audio, values: v }); const back = await bare.read(ANA); expect([back?.taken.blob, back?.taken.sound, back?.taken.lost, back?.values?.words]).toEqual([blob, blob, undefined, 'newer']); expect((await bare.read(ANA))?.taken.blob).toBe(blob);
+    await other.write(ANA, { ...audio, values: v, taken: { ...audio.taken, mode: 'text', blob: null, sound: null, seconds: null } }); expect((await bare.read(ANA))?.taken).toMatchObject({ mode: 'text', blob: null });
+  });
+  it('open in the other tab it is not offered here, and what is here is let go only once it is gone from the phone', async () => {
+    const phone = phoneStore(memoryShelf()), blob = new Blob(['sound'], { type: 'audio/webm' }); let there = false; const a = unfinishedStore(phone, Date.now, { elsewhere: async () => there, take: async () => () => undefined });
+    await a.hold(ANA, { ...one('a'), taken: { ...one('a').taken, mode: 'audio', blob, sound: blob, seconds: 4 } }); await a.release(ANA); there = true; expect(await id(a)).toBeUndefined(); there = false; expect((await a.read(ANA))?.taken.blob).toBe(blob);
+  });
   it('what the phone did not keep, or cannot say, is still offered from memory; a picture always', async () => {
     const phone = phoneStore(memoryShelf()), full = unfinishedStore({ ...phone, saveDraft: async () => { throw new Error('full'); } }); expect(await full.hold(ANA, one('a'))).toBe(false); expect(await id(full)).toBe('a');
     let silent = false; const mute = unfinishedStore({ ...phone, readDraft: (...x) => (silent ? Promise.reject(new Error('no answer')) : phone.readDraft(...x)) }); await mute.hold(ANA, one('b')); silent = true; expect(await id(mute)).toBe('b');
