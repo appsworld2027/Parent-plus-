@@ -1,0 +1,7 @@
+// new.cjs bundle [half 0|1] [variant show]: half 0 may be read, half 1 only counted (names by id parity)
+const A=require('./'+process.argv[2]+'.cjs'),B=JSON.parse(require('fs').readFileSync(__dirname+'/../new/set.json')),half=process.argv[3],show=process.argv[4];
+const K=['Rehan Shah','Mira Sen','Tanvi Iyer'].map(n=>({id:n.split(' ')[0],name:n})),off=(b,k=K)=>A.toParent([{body:b,safety:null}],k,'Rehan').length>0;
+for(const [v,key] of [['en','en'],['hinglish','en'],['hi','hi'],['gu','gu'],['bn','bn']]){if(show&&show!==v)continue;const N=B.names.filter(n=>half===undefined||n.id%2==half);let t=0,un=0,li=0;const bad={};
+for(const f of B.wrong[v])for(const n of N){const l=f.replace('{n}',n[key]).replace('{l}',n.en.toLowerCase());t++;if(off(l)){un++;(bad[n.en+'|'+n[key]]??=[]).push(l)} if(!show&&off(l,[...K,{id:'X',name:n.en+' Das'}]))li++}
+const h=B.harmless[v].filter((l,i)=>half===undefined||i%2==half),held=h.filter(l=>!off(l));
+console.log(process.argv[2].padEnd(4),v.padEnd(9),'unlisted through',un,'/',t,'names',Object.keys(bad).length,'| listed',li,'| harmless asked',held.length,'/',h.length);if(show)for(const k in bad)console.log(k,bad[k].length,bad[k][0])}

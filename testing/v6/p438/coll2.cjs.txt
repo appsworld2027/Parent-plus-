@@ -1,0 +1,2 @@
+const S=__dirname,fs=require('fs'),A=require(S+'/'+process.argv[2]+'.cjs'),N=JSON.parse(fs.readFileSync(S+'/dev/names.json')).names,L=[...new Set([...N.flatMap(x=>x[0].toLowerCase().split('/').map(s=>s.trim())),...A.ENGLISH_NAMES.flatMap(x=>x.toLowerCase().split(' ')),...JSON.parse(fs.readFileSync('/home/user/Parent-plus-/tests/v66-names-heldout.json')).names.map(n=>n.en.toLowerCase())])];
+console.log(A.ENGLISH_NAMES.length,L.length);console.log(L.filter(A.saidInHindi).join(' '))

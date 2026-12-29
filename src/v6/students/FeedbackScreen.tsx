@@ -12,6 +12,7 @@ import { NOTE_BOX, tooManyLetters } from '../../shared/noteLimit';
 import { isSafetyFlag } from '../../voice/service';
 import { TooLong } from '../names/TooLong';
 import { useMemory } from '../memory';
+import { firstName } from '../memory/names';
 import { SharedPictures } from '../picture/shares';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
@@ -19,11 +20,12 @@ import type { Params } from '../shell/nav';
 import { AfterClass, useSoon } from './AfterClass';
 import { choosePane, paneOf, type Pane } from './feedbackPane';
 import { everyoneIn } from './childPage';
-import { begun, startFrom, wordsFrom } from './fromReview';
+import { begun, linesFrom, reviewsOf, startFrom, tied, withLine } from './fromReview';
+import { HeldLines } from './HeldLines';
 import { FeedbackHeading as Heading } from './FeedbackHeading';
 import { VoicePanel, childOf } from './VoicePanel';
 import { feedbackForms, keep, written, type Written } from './forms';
-import { choose, chosenIn, numbered } from './formStore';
+import { busy, choose, chosenIn, numbered } from './formStore';
 import { classFor, compose, fieldsOf, inClassToday, offersOf, onlyTheirs, tellApart, type Form } from './model';
 import { dayIn } from './service';
 import { notedOf, saidTo, usePast } from './past';
@@ -43,19 +45,22 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
   const found = useMemo(() => people && classFor(people.roster, people.sessions, Date.now(), params.review && !params.session ? { ...params, session: params.review } : params, today, people.runs, people.theirs), [people, params, today]), batch = found?.batch.id ?? '', facts = useGroupFacts(people?.teach, batch, found?.session), course = useCourse(facts.course), lesson = useLesson(found?.session ? { id: found.session.id, batchId: batch, session: found.session } : null, people?.teach);
   const [now, setNow] = useState<Written | null>(null), past = usePast(academy);
   // From a class review the message starts with that child's kept lines (V6.6-CHG-52): asked for a moment, never waited for longer.
-  const aboutChild = params.student ?? '', /** `Saved.tsx` names the class date and the child; the child's own page says `pane`, and starts empty. */ review = (aboutChild && (params.review ?? (params.pane ? null : params.session))) || null, memory = useMemory(review ? null : undefined), kept = useSoon(!review || memory.days !== null || memory.failed, `${review} ${aboutChild}`);
+  const aboutChild = params.student ?? '', /** `Saved.tsx` names the class date and the child; the child's own page says `pane`, and starts empty. */ review = (aboutChild && (params.review ?? (params.pane ? null : params.session))) || null, memory = useMemory(null), of = reviewsOf(now, aboutChild, review).join(' '), kept = useSoon(!(review || of) || memory.days !== null || memory.failed, `${review} ${aboutChild}`);
   // What was being written comes back after a reload.
   useEffect(() => { let live = true; setNow(null); setBegins(''); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (!live) return; const chosen = chosenIn(params, batch); setNow(chosen !== undefined ? feedbackForms.openFor(userId, academy, batch, chosen) : review ? begun(written, userId, academy, batch, aboutChild) : written(userId, academy, batch, params.student, true)); }); return () => { live = false; }; }, [academy, userId, batch, params, review, aboutChild]);
   // An answer to an earlier message may come while the coach writes here.
   useEffect(() => feedbackForms.onAnswer(() => { if (academy && batch) setNow(was => was && feedbackForms.openFor(userId, academy, batch, was.form.who)); }), [academy, userId, batch]);
-  const inClass = !!people && !!batch && inClassToday(people.roster, batch, today).some(k => k.id === aboutChild), words = useMemo(() => (review && memory.days && inClass ? wordsFrom(memory.rows, review, aboutChild, everyoneIn(memory.children, memory.rows), t) : null), [review, aboutChild, memory.days, memory.rows, memory.children, inClass, t]);
-  const [begins, setBegins] = useState('');
+  const inClass = !!people && !!batch && inClassToday(people.roster, batch, today).some(k => k.id === aboutChild), lines = useMemo(() => (review && memory.days && inClass ? linesFrom(memory.rows, review, aboutChild, everyoneIn(memory.children, memory.rows), t) : null), [review, aboutChild, memory.days, memory.rows, memory.children, inClass, t]);
+  const [begins, setBegins] = useState(''), /** What was known when the message began: its kept lines stand over the button. Not known then, they come under it: nothing moves the button later. */ [first, setFirst] = useState<Pick<typeof memory, 'rows' | 'children'> | null>(null), known = first ?? (memory.days ? memory : null);
   useEffect(() => {
-    const ask = `${batch} ${review} ${aboutChild}`; if (!review || !now || !kept || !academy || begins === ask) return;
-    const next = now.form.who === aboutChild ? startFrom(now, aboutChild, review, feedbackForms.used(userId, academy, review, aboutChild) ? null : words) : now /* another child was chosen here before */; if (next !== now) { const begins = numbered(next); keep(userId, academy, batch, begins); setNow(begins); } setBegins(ask);
-  }, [review, aboutChild, now, kept, words, academy, batch, userId, begins]);
+    const ask = `${batch} ${review} ${aboutChild}`; if (!now || !kept || !academy || begins === ask) return; setFirst(memory.days && { rows: memory.rows, children: memory.children }); if (!review) { setBegins(ask); return; }
+    const here = now.form.who === aboutChild /* else another child was chosen here before */, used = feedbackForms.used(userId, academy, review, aboutChild), ours = !!lines && lines.held.length + lines.harm.length > 0;
+    let next = here ? startFrom(now, aboutChild, review, used ? null : lines && lines.sent.map(l => l.line).join(' ')) : now; if (here && (ours || (!lines && inClass))) { next = tied(next, aboutChild, review); if (ours && !busy(next)) next = { ...next, form: { ...next.form, mode: 'type' } }; /* the empty message opens where they are seen */ } if (next !== now) { const begins = numbered(next); keep(userId, academy, batch, begins); setNow(begins); } setBegins(ask);
+  }, [review, aboutChild, now, kept, lines, inClass, memory.days, memory.rows, memory.children, academy, batch, userId, begins]);
+  // What the review kept back stands with its draft, however that is opened: through the tab, from the child's page, after a restart (P454).
+  const whose = now?.form.who ?? '', back = useMemo(() => (known && of ? of.split(' ').map(r => linesFrom(known.rows, r, whose, everyoneIn(known.children, known.rows), t)).flatMap(l => [...l.held, ...l.harm]) : []), [known, of, whose, t]);
   if (failed || people?.teach.unread) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
-  if (!people || (found && (!now || (review && begins !== `${batch} ${review} ${aboutChild}`) || !past || (!course.pack && !course.failed) || (found.session && !lesson.ready && !lesson.failed)))) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
+  if (!people || (found && (!now || begins !== `${batch} ${review} ${aboutChild}` || !past || (!course.pack && !course.failed) || (found.session && !lesson.ready && !lesson.failed)))) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
   /* There are classes, but not known whose (P413, B1). */ if (!found && !people.theirs && people.roster.batches.some(b => !b.archived_at)) return <TabScreen><Heading>{t('common.feedback')}</Heading>{tabs}<ErrorCard onRetry={reload} /></TabScreen>;
   if (!found && onlyTheirs(people.roster, people.theirs)) return <TabScreen><Heading>{t('common.feedback')}</Heading>{tabs}<EmptyCard icon="💬" title={t('feedback.no-own-class')} message={t('feedback.no-own-class-message')} action={t('feedback.open-students')} onPress={() => shell.go('students')} /></TabScreen>;
   if (!found || !now || !past || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading>{tabs}<EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t(owner ? 'feedback.no-class-yet-message' : appRole(role) === 'Admin' ? 'a_assigned.owner-adds' : 'a_assigned.none-yet')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
@@ -88,6 +93,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
     const takes = (key === 'topic' || key === 'next') && form[key] === undefined && !!offers[key], take = takes ? () => set({ [key]: offers[key] }) : undefined;
     return <View style={{ marginTop: 10 }}><FieldBox label={label} labelLine={18.2} value={fields[key]} placeholder={(takes || key === 'milestone') && offers[key] ? offers[key] : undefined} onChangeText={v => set({ [key]: v })} onSubmitEditing={take} {...(Platform.OS === 'web' ? { onClick: take } : { onPress: take })} maxLength={300} /></View>;
   };
+  const apart = child && <HeldLines name={firstName(child.name)} voice={form.mode === 'voice'} lines={back.filter(l => l.harm || (!now.from?.added?.includes(l.id) && !form.text.includes(l.line) && !feedbackForms.used(userId, academy, 'line', l.id)))} onAdd={l => put(withLine(now, child.id, of.split(' ')[0], l))} />;
   return <TabScreen>
     <Heading sub={sub}>{t('common.feedback')}</Heading>{tabs}<SharedPictures />
     <Segments label={t('feedback.to-parents')} items={[{ id: 'quick' as const, name: t('feedback.quick') }, { id: 'voice' as const, name: t('common.voice') }, { id: 'type' as const, name: t('feedback.type') }]} value={form.mode} onChange={mode => set({ mode })} />
@@ -106,6 +112,8 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
     {form.mode === 'type' && <><FieldBox showLabel={false} label={t('feedback.write-feedback')} placeholder={t('feedback.write-in-your-own-words')} value={form.text} onChangeText={text => set({ text })} multiline numberOfLines={6} maxLength={NOTE_BOX} style={{ height: 141.6 }} />
       <TooLong text={form.text} />
       <Quiet style={{ marginTop: 10.5 }}>{t('feedback.the-assistant-only-tidies')}</Quiet></>}
+    {first && apart}
     <Btn kind="main" title={t('feedback.preview-message')} disabled={form.mode === 'type' && tooManyLetters(form.text) > 0} onPress={preview} style={{ marginTop: form.mode === 'voice' ? 21 : 10 }} />
+    {!first && apart}
   </TabScreen>;
 }

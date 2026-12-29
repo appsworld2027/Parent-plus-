@@ -1,7 +1,7 @@
 // What the memory may say where a line speaks of children: who is meant, and what a child's page or a message may repeat. Everything else about the memory is days.ts, and both are asked for here. Pure: no clock, no database, no React.
 import { shipped, type Words } from '../../library';
 import { lastFive, newestFirst, type ClassDay, type MemoryNote } from './days';
-import { classmates, mentionsIn, namesAnother, type KnownChild, maybeSomebody } from './names';
+import { askedAbout, classmates, mentionsIn, type KnownChild } from './names';
 
 export * from './days';
 const isMoment = (n: MemoryNote) => n.section === 'class' || n.section === 'student';
@@ -29,7 +29,10 @@ export function forChildPage<N extends Pick<MemoryNote, 'body' | 'quote'>>(note:
   return { ...note, body: classmates(note.body, children, own, t) ?? t('memory.line-names-another'), quote: note.quote === null ? null : classmates(note.quote, children, own, t) };
 }
 /** Kept lines a message to this child's parent may start from: no safety word, no other child, and nothing that may be somebody's name. */
-export const toParent = <N extends Pick<MemoryNote, 'body' | 'safety'>>(notes: readonly N[], children: readonly KnownChild[], own: string): N[] => notes.filter(n => !n.safety && !namesAnother(n.body, children, own) && classmates(n.body, children, own, shipped, true) === n.body && !maybeSomebody(n.body, children.find(c => c.id === own)?.name ?? ''));
+export const toParent = <N extends Pick<MemoryNote, 'body' | 'safety'>>(notes: readonly N[], children: readonly KnownChild[], own: string): N[] => notes.filter(n => !n.safety && inDoubt(n.body, children, own) === null);
+const inDoubt = (body: string, children: readonly KnownChild[], own: string): string | null => askedAbout(body, children, own) ?? (classmates(body, children, own, shipped, true) === body ? null : '');
+/** The lines `toParent` keeps back, so that none is lost without a word: the coach sees each one with the word it is asked about ('' when it is the whole line) and adds it with one tap. Never a safety line: that has its own way. */
+export const heldForParent = <N extends Pick<MemoryNote, 'body' | 'safety'>>(notes: readonly N[], children: readonly KnownChild[], own: string): { note: N; word: string }[] => notes.flatMap(note => { const word = note.safety ? null : inDoubt(note.body, children, own); return word === null ? [] : [{ note, word }]; });
 /** What was kept for the next class and means this child and nobody else, newest first, at most three. A name two children share claims nothing. */
 export const nextFor = (days: readonly ClassDay[], child: KnownChild, children: readonly KnownChild[]): (MemoryNote & { startsAt: string })[] =>
   newestFirst(days).flatMap(d => d.notes.filter(n => n.section === 'next' && mentionsIn(n.body, children).some(m => m.ids.length === 1 && m.ids[0] === child.id)).map(n => ({ ...n, startsAt: d.startsAt }))).slice(0, 3);

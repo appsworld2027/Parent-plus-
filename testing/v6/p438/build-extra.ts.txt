@@ -1,0 +1,1 @@
+export { ENGLISH_NAMES } from '/home/user/Parent-plus-/src/shared/englishNames'; export {HINDI} from '/home/user/Parent-plus-/src/v6/names/everyday'; export {ENGLISH} from '/home/user/Parent-plus-/src/v6/names/english'
