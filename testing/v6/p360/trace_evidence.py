@@ -1,4 +1,4 @@
-"""P360: writes the proofs of V6-R-01 to 74 into the column `evidence` of TRACE.csv, in the form P363's check reads: row:<test_id>, test:<path>#<words of the title>, FAIL:QA-DEF-<n>, NOT RUN:<reason>. Only those rows, only that column; what stood there stays. python3 testing/v6/p360/trace_evidence.py"""
+"""Done once, 28 Dec 2026; running it again brings back FAIL for 06, 41, 46, 49 and 73, which are repaired (P363). P360: writes the proofs of V6-R-01 to 74 into the column `evidence` of TRACE.csv, in the form P363's check reads: row:<test_id>, test:<path>#<words of the title>, FAIL:QA-DEF-<n>, NOT RUN:<reason>. Only those rows, only that column; what stood there stays. python3 testing/v6/p360/trace_evidence.py"""
 import csv, io, re
 T, R = 'docs/product/coach-v6/TRACE.csv', 'testing/results/2026-12-28/Q360g-v66-rules-01-74/RESULTS.csv'
 rows = list(csv.DictReader(open(R))); by = {}
