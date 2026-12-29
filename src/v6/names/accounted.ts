@@ -49,8 +49,12 @@ export const everyday = (raw: string): boolean => { const w = raw.normalize('NFC
 /** A word that is a name too, where the rest of the line says it is the word: "ध्यान दिया". Undefined: no such word. */
 export function theWord(raw: string, after: string): boolean | undefined { const w = plainly(raw), rest = (DEVANAGARI.test(w) ? HINDI : BENGALI).both.get(w); return rest?.test(plainly(after).trimStart()) ?? undefined; }
 
+/** "रेहान ने मेरी मदद की", "रेहान ने ध्यान दिया": right behind "ने" and with its doing at the end of the clause, "my" and "gave", also when a Mary or a Diya is on the list. Anywhere else they are asked about (P445). */
+const MY_HELP = /^\s+मदद\s+की(?=\s*(?:$|[.,!?;:।\n]|(?:है|थी)(?![\p{L}\p{M}])))/u, NE = /(?<![\p{L}\p{M}])ने\s+$/u, GAVE_HEED = /(?<![\p{L}\p{M}])ने\s+(?:(?:बहुत|अच्छा|पूरा|खूब)\s+)?ध्यान\s+$/u, GAVE_ENDS = /^\s*(?:$|[.,!?;:।\n]|(?:है|था|और)(?![\p{L}\p{M}]))/u;
+export const onlyTheWord = (raw: string, before: string, after: string): boolean => { const w = plainly(raw); return (w === 'मेरी' && NE.test(before) && MY_HELP.test(after)) || (w === 'दिया' && GAVE_HEED.test(before) && GAVE_ENDS.test(after)); };
+
 /** The line for the older rules about places: what is proved to be a word there stands as a ball, which nobody is called. */
-export const settled = (text: string): string => text.replace(WORD, (w, at: number) => (theWord(w, text.slice(at + w.length)) ? 'गेंद' : w)).replace(/(?<!\p{L})(dhy|p?y|ar?)aa(?=[a-z])/giu, '$1a').replace(/(?<!\p{L})aaraam(?!\p{L})/giu, 'aaram');
+export const settled = (text: string): string => text.replace(WORD, (w, at: number) => (theWord(w, text.slice(at + w.length)) || onlyTheWord(w, text.slice(0, at), text.slice(at + w.length)) ? 'गेंद' : w)).replace(/(?<!\p{L})(dhy|p?y|ar?)aa(?=[a-z])/giu, '$1a').replace(/(?<!\p{L})aaraam(?!\p{L})/giu, 'aaram');
 
 /** The first word of the line nobody accounts for, or null. `other`: what the rest of the app knows to be nobody's. Gujarati has its own rule of the same kind (gujarati.ts). */
 export function unaccounted(line: string, own: string, other: (word: string) => boolean, /** Everyday words of a class that stay the word, though children are called so too. */ plain: (word: string) => boolean = () => false): string | null {
@@ -65,7 +69,7 @@ export function unaccounted(line: string, own: string, other: (word: string) => 
       if (WITHDRAWN.has(k) || (LATIN_DOING.has(k) && !(/^\p{Ll}/u.test(w) && before.trim() && LATIN_CLOSES.test(after))) || calledSo(k, after, plain)) return w;
       if (known(k) || ALSO_NAMES.has(k) || alsoAName(k) || formed(k, known) || (!(/^\p{Lu}/u.test(w) && !starts) && saidInHindi(k))) continue; return w;
     }
-    const p = plainly(w), is = DEVANAGARI.test(w) ? HINDI : BENGALI_LETTERS.test(w) ? BENGALI : null; if (!is) return w;
+    const p = plainly(w), is = DEVANAGARI.test(w) ? HINDI : BENGALI_LETTERS.test(w) ? BENGALI : null; if (!is) return w; if (onlyTheWord(w, before, after)) continue;
     if (is.both.has(p)) { if (theWord(w, after)) continue; return w; }
     if (DOING_OR_NAME.has(p) || (nameToo(w) && fits(p, is))) { if (ONE_BEFORE.test(before) || ONE_BEHIND.test(after) || (DOING_OR_NAME.has(p) && !CLOSES.test(after))) return w; continue; }
     if (fits(p, is) || (is === BENGALI && aThing(p)) || (is === HINDI && !CALLED.has(p) && other(w) && !calledToo(w) && !alsoAName(w))) continue;

@@ -3,7 +3,7 @@
 import type { Words } from '../../library';
 import { ENDINGS, PLAIN_ENGLISH, SMALL_WORDS, childNamesOf, namesIn } from '../../shared/childNames';
 import { COURSE_WORDS } from './courseWords';
-import { everyday, justDone, saidInHindi, settled, theWord, unaccounted } from '../names/accounted';
+import { everyday, justDone, onlyTheWord, saidInHindi, settled, theWord, unaccounted } from '../names/accounted';
 import { somebodyInGujarati } from '../names/gujarati';
 import { HANDS, NEVER_CALLED, aThing, standsAsPerson } from '../names/place';
 import { isThing, isWay } from '../../../supabase/functions/_shared/review/doer';
@@ -118,6 +118,6 @@ const nobodys = (w: string): boolean => { const k = w.toLocaleLowerCase(); retur
 /** What the coach is asked about before this line may go to the parent of `own`: the word, '' when the line as a whole is in doubt, null when nothing is (P432). One rule for a child on the list and on none: whatever the app cannot account for. */
 export function askedAbout(text: string, children: readonly KnownChild[], own: string): string | null {
   const name = nameOf(children, own) ?? '', found = namesIn(text, others(children, own), name || null); if (found.certain) return found.word ?? '';
-  const like = found.ask.find(w => !theWord(w, text.slice(text.indexOf(w) + w.length))); if (like !== undefined) return like;
+  const like = found.ask.find(w => { const at = text.indexOf(w), rest = text.slice(at + w.length); return !theWord(w, rest) && !(onlyTheWord(w, text.slice(0, at), rest) && !rest.includes(w)); }); if (like !== undefined) return like;
   return unaccounted(text, name, nobodys, k => THINGS.has(k) || MOSTLY_WORDS.has(k)) ?? (maybeSomebody(settled(text), name) ? '' : null);
 }
