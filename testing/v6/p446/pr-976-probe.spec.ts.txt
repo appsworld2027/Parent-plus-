@@ -1,0 +1,32 @@
+import { expect, test, type Page } from '@playwright/test';
+import { button, go, open, SUBJECTS } from './identityFixture';
+const lose = (page: Page, dead: string[], ms = 0) => page.evaluate(([dead, ms]) => { const w = window as any; w.__inner ??= window.fetch.bind(window);
+  window.fetch = async (i: any, init?: any) => { const url = typeof i === 'string' ? i : i.url ?? String(i); if ((dead as string[]).some(n => url.includes(`/rpc/${n}`))) { await new Promise(r => setTimeout(r, ms as number)); throw new TypeError('Failed to fetch'); } return w.__inner(i, init); }; }, [dead, ms] as const);
+const BAD = 'Your page was not changed. Try again.', words = (page: Page) => page.getByText(BAD, { exact: true });
+const big = (page: Page, k: number) => page.evaluate(k => { for (const e of document.querySelectorAll('div[dir=auto],button,input')) { const s = getComputedStyle(e); (e as any).__s ??= [parseFloat(s.fontSize), parseFloat(s.lineHeight)]; } for (const e of document.querySelectorAll('div[dir=auto],button,input')) { const [f, l] = (e as any).__s; (e as HTMLElement).style.fontSize = f * k + 'px'; if (l) (e as HTMLElement).style.lineHeight = l * k + 'px'; } }, k);
+/** Controls whose middle is under the message card. */
+const under = (page: Page) => page.evaluate(() => { const card = document.querySelector('[data-testid=v6-toast]')!, r = card.getBoundingClientRect(); return { card: [r.top, r.bottom, r.left, r.right].map(Math.round), high: innerHeight, covered: [...document.querySelectorAll('button,[role=button],input,textarea,a')].filter(e => !card.contains(e)).filter(e => { const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2; return b.width && x > r.left && x < r.right && y > r.top && y < r.bottom; }).map(e => e.getAttribute('aria-label') || e.textContent) }; });
+for (const [w, h, k] of [[390, 812, 1], [320, 568, 1], [320, 568, 2]] as const) test(`A ${w}x${h} text ${k}: covers nothing that scrolling cannot free; keyboard dismisses`, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: h }); await open(page, SUBJECTS[0]); await go(page, 'page'); await lose(page, ['publish_coach_page']);
+  await button(page, 'Publish my page').click(); await expect(words(page)).toBeVisible(); if (k > 1) { await big(page, k); await page.waitForTimeout(500); }
+  console.log(`A ${w} x${k}`, JSON.stringify(await under(page)));
+  await page.evaluate(() => { for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = 1e6; }); await page.waitForTimeout(300);
+  console.log(`A ${w} x${k} at the end`, JSON.stringify(await under(page))); await page.screenshot({ path: `${process.env.OUT}/a-${w}-${k}.png` });
+  console.log('A role', await words(page).evaluate(e => e.closest('[role]')!.getAttribute('role')), 'focus', await page.evaluate(() => document.activeElement?.textContent));
+  let n = 0; for (; n < 60; n++) { await page.keyboard.press('Tab'); if (await page.evaluate(() => document.activeElement?.getAttribute('aria-label') === 'Dismiss notification')) break; } console.log('A tabs to Dismiss', n + 1);
+  await page.keyboard.press('Enter'); await expect(words(page)).toHaveCount(0);
+});
+for (const [name, live, rpc, b] of [['Unpublish', true, 'unpublish_coach_page', 'Unpublish'], ['Publish', false, 'publish_coach_page', 'Publish my page']] as const) test(`B ${name} fails after the coach has left the screen`, async ({ page }) => {
+  await open(page, SUBJECTS[0], { live }); await go(page, 'page'); await lose(page, [rpc], 2500); await button(page, b).click(); await button(page, 'Back').click(); await page.waitForTimeout(700); const ask = await page.getByText('Leave', { exact: true }).count(); if (ask) await page.getByText('Leave', { exact: true }).first().click();
+  await expect(page.getByTestId('v6-page')).toHaveCount(0); await page.waitForTimeout(3500); const at4 = await words(page).count(); await page.waitForTimeout(4000); const at8 = await words(page).count(); console.log(`B ${name}: asked ${ask}, on the next screen soon ${at4}, 4 s later ${at8}`);
+  if (at8) { console.log('B', JSON.stringify(await under(page))); await page.screenshot({ path: `${process.env.OUT}/b-${name}.png` }); await button(page, 'Dismiss notification').click(); await expect(words(page)).toHaveCount(0); }
+});
+test('C publish fails, then a class is taken off the page in Correct and that works', async ({ page }) => {
+  await open(page, SUBJECTS[0]); await go(page, 'page'); await lose(page, ['publish_coach_page']); await button(page, 'Publish my page').click(); await expect(words(page)).toBeVisible();
+  await page.getByRole('button', { name: /Correct/ }).first().click(); await expect(page.getByTestId('v6-correct')).toBeVisible();
+  const names = await page.getByTestId('v6-correct').getByRole('button').evaluateAll(a => a.map(e => e.getAttribute('aria-label') || e.textContent)); console.log('C', names.join(' / '));
+  await page.getByTestId('v6-correct').getByRole('button').first().click(); await page.waitForTimeout(1500); console.log('C after', (await page.getByTestId('v6-correct').getByRole('button').evaluateAll(a => a.map(e => e.getAttribute('aria-label') || e.textContent))).join(' / '), 'old message still there:', await words(page).count());
+});
+test('D twice in a row the same failure: still read out and still there', async ({ page }) => {
+  await open(page, SUBJECTS[0]); await go(page, 'page'); await lose(page, ['publish_coach_page']); await button(page, 'Publish my page').click(); await expect(words(page)).toBeVisible(); await button(page, 'Publish my page').click(); await page.waitForTimeout(1500); await expect(words(page)).toHaveCount(1); await page.waitForTimeout(3000); await expect(words(page)).toHaveCount(1);
+});
