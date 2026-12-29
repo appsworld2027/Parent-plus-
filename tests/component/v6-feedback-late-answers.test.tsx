@@ -1,0 +1,70 @@
+// @vitest-environment happy-dom
+// QA-DEF-15062, review of 29 Dec 2026: an answer that comes late (the words of a recording, a send) belongs to the form that asked for it, and never writes over another child's words. The real Feedback and Review screens with the real way back. Fictional data.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
+vi.mock('../../src/auth/client', () => { const q: any = new Proxy(() => q, { get: (_, k) => (k === 'then' ? (ok: (v: unknown) => void) => ok({ data: [], error: null }) : () => q) }); return { supabase: { rpc: (n: string, a: any) => (globalThis as any).__rpc(n, a), from: () => q, auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, functions: { invoke: async () => ({}) } } }; });
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
+const academy = { id: 'a1', role: 'owner', timezone: 'Asia/Kolkata' };
+vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } }, academy }) }));
+const kids = [{ id: 'k1', name: 'Aarav Rao' }, { id: 'k2', name: 'Mira Sen' }, { id: 'k3', name: 'Aarav Shah' }], enrolments = kids.map(k => ({ id: `e-${k.id}`, student_id: k.id, batch_id: 'b1', starts_on: '2026-01-01', ends_on: null }));
+const people = { roster: { students: kids, batches: [{ id: 'b1', name: 'Clay' }], enrolments, pauses: [], contacts: [] }, sessions: [], runs: [], teach: { timezone: 'Asia/Kolkata', batches: [], students: [], enrolments: [], sessions: [] } };
+vi.mock('../../src/v6/students/usePeople', () => ({ usePeople: () => ({ people, failed: false, reload: () => {}, academy: 'a1', userId: 'u1', role: academy, timezone: 'Asia/Kolkata' }) }));
+const memory = vi.hoisted(() => ({ rows: [] as unknown[] }));
+vi.mock('../../src/v6/memory/service', async real => ({ ...await real<object>(), loadClasses: async () => memory.rows, loadKnown: async () => kids }));
+vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-new' }));
+vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; });
+vi.mock('../../src/voice/Recorder', async real => ({ ...await real<object>(), createWebEngine: () => ({ start: async () => {}, stop: async () => ({ blob: new Blob(['x']) }), cancel: () => {} }) }));
+vi.mock('../../src/v6/students/spoken', async real => ({ ...await real<object>(), heardWords: async () => { await (globalThis as any).__hear; return 'Tried hard today'; } }));
+import { FeedbackProvider } from '../../src/ui/ActionFeedback';
+import { ShellContext } from '../../src/v6/shell/context';
+import { ReviewScreen } from '../../src/v6/students/ReviewScreen';
+import { step, START, type NavState } from '../../src/v6/shell/nav';
+import { FeedbackScreen } from '../../src/v6/students/FeedbackScreen';
+import { feedbackForms } from '../../src/v6/students/forms';
+import { seen } from '../../src/v6/shell/seen';
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let host: HTMLDivElement, root: Root;
+const shell = { route: 'feedback', params: {}, behind: true, back: () => {}, go: () => {}, to: () => {}, tab: () => {}, replace: () => {}, toast: () => {}, hold: () => {}, leave: (f: () => void) => f(), earlier: () => {}, record: () => {}, review: () => {}, setWaiting: () => {}, waiting: false } as never;
+const settle = async () => { for (let i = 0; i < 12; i++) await act(async () => { await new Promise(r => setTimeout(r, 5)); }); };
+const show = async (params: Record<string, string> | null) => { await act(async () => { root.render(<FeedbackProvider><ShellContext.Provider value={shell}>{params && <FeedbackScreen params={params} />}</ShellContext.Provider></FeedbackProvider>); }); await settle(); };
+const chip = (name: string) => (Array.from(document.body.querySelectorAll('[role=button],button')) as HTMLElement[]).find(b => b.getAttribute('aria-label')?.startsWith(name) || b.textContent?.startsWith(name));
+const tap = async (name: string) => { const b = chip(name); expect(b, `${name} in ${document.body.textContent}`).toBeTruthy(); await act(async () => { b!.click(); }); await settle(); };
+const chosen = () => ['Aarav', 'Mira'].filter(n => chip(n)?.getAttribute('aria-pressed') === 'true');
+beforeEach(async () => { process.env.EXPO_PUBLIC_COACH_V6 = 'on'; await feedbackForms.wipe(); seen.forget(); memory.rows = []; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} })); });
+afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
+
+
+const type = async (text: string) => { const box = document.body.querySelector('textarea')!; await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(box, text); box.dispatchEvent(new Event('input', { bubbles: true })); }); await settle(); };
+const box = () => document.body.querySelector('textarea')?.value;
+let nav: NavState = START, calls: [string, any][] = [], gate: Promise<void> | null = null;
+const draw = async () => { const at = nav.at; const S = at.route === 'feedback' ? FeedbackScreen : at.route === 'review' ? ReviewScreen : () => null;
+  const sh = { ...(shell as object), go: (route: any, params: any) => { nav = step(nav, { type: 'go', route, params }); }, back: () => { nav = step(nav, { type: 'back' }); }, replace: (route: any, params: any) => { if (nav.at === at) nav = step(nav, { type: 'replace', route, params }); } } as never;
+  await act(async () => { root.render(<FeedbackProvider><ShellContext.Provider value={sh}><S key={at.route} params={at.params} /></ShellContext.Provider></FeedbackProvider>); }); await settle(); };
+const press = async (n: string) => { await tap(n); await draw(); };
+const go = async (route: any, params: any) => { nav = step(nav, { type: 'go', route, params }); await draw(); };
+const tab = async () => { nav = step(nav, { type: 'tab', route: 'today' }); await draw(); };
+beforeEach(() => { nav = START; calls = []; gate = null; (globalThis as any).__rpc = async (n: string, a: any) => { calls.push([n, a]); if (n === 'save_observation') return { data: { id: a.target_observation, revision: 1, status: 'recorded' }, error: null }; if (n === 'queue_parent_feedback') { if (gate) await gate; return { data: a.selected_students, error: null }; } return { data: [], error: null }; }; });
+
+const ask = (student: string) => ({ batch: 'b1', student, pane: 'msg' });
+for (const [name, before] of [['Mira has typed words and stands in Voice', true], ['Mira has nothing', false]] as const) it(`tap a name while the recording is read: ${name}`, async () => {
+  let done = () => {}; (globalThis as any).__hear = new Promise<void>(r => { done = r; });
+  if (before) { await go('feedback', ask('k2')); await press('⌨'); await type('For Mira'); await press('🎙'); await tab(); }
+  await go('feedback', ask('k1')); await press('🎙'); const rec = document.body.querySelector('[aria-label*="ecord"]') as HTMLElement; expect(rec, document.body.innerHTML.slice(0, 3000)).toBeTruthy(); await act(async () => rec.click()); await settle(); const stop = document.body.querySelector('[aria-label*="top"]') as HTMLElement; expect(stop).toBeTruthy(); await act(async () => stop.click()); await settle();
+  await press('Mira'); const at1 = chosen(); done(); await settle(); const at2 = chosen();
+  await tab(); await go('feedback', ask('k2')); if (box() === undefined) await press('⌨'); const mira = box(); const w = (await feedbackForms.waiting('u1', 'a1')).map(d => d.items.map(i => i.text));
+  expect({ at1, at2, mira, w }).toEqual({ at1: ['Mira'], at2: ['Mira'], mira: before ? 'For Mira' : '', w: [['Tried hard today']] });
+});
+it('sends to the child named, Edit keeps', async () => {
+  await go('feedback', { batch: 'b1', student: 'k1', pane: 'msg' }); await press('Mira'); await press('⌨'); await type('Lovely work'); await press('Preview'); expect(document.body.textContent).toContain('Private to Mira'); await press('Edit'); expect([chosen(), box()]).toEqual([['Mira'], 'Lovely work']); await press('Preview'); await new Promise(r => setTimeout(r, 700)); await press('Approve');
+  const q = calls.find(c => c[0] === 'queue_parent_feedback')!; expect(q, document.body.textContent + JSON.stringify(calls.map(c => c[0]))).toBeTruthy(); expect(q[1].selected_students).toEqual(['k2']); expect(calls.find(c => c[0] === 'save_observation')![1].note_text).toBe('Lovely work.'); expect(nav.at.route).toBe('sent');
+  nav = step(nav, { type: 'back' }); await draw(); expect([chosen(), box() ?? '']).toEqual([['Mira'], '']);
+});
+it('coach leaves while sending and writes for another child: those words stay', async () => {
+  let open = () => {}; gate = new Promise<void>(r => { open = r; });
+  await go('feedback', { batch: 'b1', student: 'k1', pane: 'msg' }); await press('⌨'); await type('Lovely work'); await press('Preview'); await new Promise(r => setTimeout(r, 700)); await press('Approve'); expect(calls.some(c => c[0] === 'queue_parent_feedback')).toBe(true);
+  await tab(); await go('feedback', { batch: 'b1', student: 'k2', pane: 'msg' }); await press('⌨'); await type('For Mira'); open(); await settle(); await tab();
+  await go('feedback', { batch: 'b1', student: 'k2', pane: 'msg' }); const mira = box(); await tab(); await go('feedback', { batch: 'b1', student: 'k1', pane: 'msg' }); expect({ mira, aarav: box() }).toEqual({ mira: 'For Mira', aarav: undefined });
+});

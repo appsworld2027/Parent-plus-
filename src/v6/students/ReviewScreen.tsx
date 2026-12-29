@@ -86,12 +86,12 @@ function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: 
     setFirst(null); const quick = now.form.mode === 'quick';
     const words = { academy, batch: params.batch, child: child?.id ?? null, text: message.text, starts: message.starts, own: message.own, inClass: kids, everyone: everyoneOf(here), skills: quick ? now.form.skills : [], milestone: quick ? now.form.milestone : '', ordinary: names.ordinary };
     const sendId = await numberFor(now.sendId, words, { fresh: newId(), anyway, sends }, undefined, t); if (!still()) throw new Left();
-    keep(userId, academy, params.batch, { ...now, sendId }); const outgoing = { ...words, id: sendId.id };
+    const going = { ...now, sendId }; keep(userId, academy, params.batch, going); const outgoing = { ...words, id: sendId.id };
     /** What became of the first message is said in the form's own words: here the new ones can still go. */
     const plainly = (e: unknown) => { throw e instanceof FirstMessage ? new FirstMessage(t(e.how === 'went' ? 'review.first-went' : 'review.first-not-known'), e.how) : e; };
-    if (!sends) { await saveForOwner(outgoing, undefined, t, still).catch(plainly); if (!still()) throw new Left(); const waits = await askOwner(sendId.id, undefined, academy).catch(e => { throw new Error(t(noAnswer(e) ? 'review.owner-not-known' : 'review.not-for-owner')); }); for (const old of [now.replaces, sendId.after]) if (old) await giveBackSeen(old).catch(() => undefined); forget(userId, academy, params.batch); setSaved(waits ? 'waits' : 'tell'); return; }
+    if (!sends) { await saveForOwner(outgoing, undefined, t, still).catch(plainly); if (!still()) throw new Left(); const waits = await askOwner(sendId.id, undefined, academy).catch(e => { throw new Error(t(noAnswer(e) ? 'review.owner-not-known' : 'review.not-for-owner')); }); for (const old of [now.replaces, sendId.after]) if (old) await giveBackSeen(old).catch(() => undefined); forget(userId, academy, params.batch, going); setSaved(waits ? 'waits' : 'tell'); return; }
     await sendApproved(outgoing, undefined, t, still).catch(plainly);
-    forget(userId, academy, params.batch); shell.replace('sent', { message: sendId.id, kids: (child ? [child.id] : kids.map(k => k.id)).join() });
+    forget(userId, academy, params.batch, going); shell.replace('sent', { message: sendId.id, kids: (child ? [child.id] : kids.map(k => k.id)).join() });
   });
   const cannot = busy || !!(names.next ?? names.undo) || tooManyLetters(message.text) > 0;
   return <>
@@ -128,7 +128,7 @@ function Waiting({ params, here, spelt }: { params: Params; here: Here; spelt: S
   if (asked.length) return <>{mine(asked)}</>;
   if (!notes[0]) return <><Saved here={here} spelt={spelt} none={harm.length ? <></> : undefined} />{mine(harm)}</>;
   const done = (d: PendingDraft, result: Done | null) => {
-    if (isHere(d)) { feedbackForms.sent(here.userId, academy, d.draftId); /* what is about harm in it waits on */ seen.outdate('today '); /* Home counts it no longer */ } else forget(here.userId, academy, d.batchId); const left = notes.length - 1;
+    if (isHere(d)) { feedbackForms.sent(here.userId, academy, d.draftId); /* what is about harm in it waits on */ seen.outdate('today '); /* Home counts it no longer */ } else feedbackForms.gone(here.userId, academy, d.draftId); /* what is typed in that class stays */ const left = notes.length - 1;
     if (result) went.current = { message: result.message, kids: [...new Set([...(went.current?.kids ?? []), ...result.kids])] };
     if (result && !result.waits) told.current = false;
     // Voice opened its own draft; "one by one" goes on to the next.

@@ -59,4 +59,9 @@ describe('the form opens for the child it was asked for (QA-DEF-15062)', () => {
     a.keep(...U, { ...a.written(...U), form: { ...a.written(...U).form, text: 'Better' } }); again(); expect(a.written(...U).form.text).toBe('Better'); expect(ask(a, 'k1').text).toBe('for one'); again(); expect(a.written(...U).form).toMatchObject({ who: 'k2', text: 'Better' });
   });
   it('and when that very child has words begun, both are kept', () => { const a = createForms(disk()); ask(a, 'k2', 'begun'); a.again(...U, { form: { ...emptyForm('k2'), mode: 'type', text: 'Given back' }, openedFor: '', replaces: 'm1' }); expect(a.written(...U).form.text).toBe('Given back'); a.forget(...U); expect(ask(a, 'k2').text).toBe('begun'); });
+  it('a message that went takes away only itself: not what was changed in it since, nor another child’s words, and it is found where it waits', () => {
+    const a = createForms(disk()), send = (id: string) => { const w = { ...a.written(...U), sendId: { id, words: 'w' } }; a.keep(...U, w); return w; };
+    ask(a, 'k1', 'for one'); const one = send('m1'); ask(a, 'k2', 'for two'); a.forget(...U, one); expect(a.written(...U).form).toMatchObject({ who: 'k2', text: 'for two' }); expect(ask(a, 'k1').text).toBe('');
+    ask(a, 'k1', 'again'); const again = send('m2'); a.keep(...U, { ...again, form: { ...again.form, text: 'again, and more' } }); a.forget(...U, again); expect(a.written(...U).form.text).toBe('again, and more');
+  });
 });

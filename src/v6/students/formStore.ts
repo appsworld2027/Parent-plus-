@@ -107,7 +107,12 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
     sent(user: string, place: string, draft: string) {
       const forms = mine(user, place), v = [...forms.values()].map(heard).find(x => x?.draft.draftId === draft), harm = v && only(v, isHarm); this.gone(user, place, draft); if (harm) { forms.set(apart(draft), { form: emptyForm(''), openedFor: '', voice: harm }); write(); }
     },
-    forget(user: string, place: string, batch: string) { const forms = mine(user, place), from = forms.get(batch)?.from; if (from) sent.add(`${from.review} ${from.child}`); setAside(forms, forms.get(batch)); forms.delete(batch); write(); },
+    /** The class's form is done with. `went`: the message that was sent, which may be answered long after the coach went on: only that very form goes, wherever it waits, never what was changed in it since nor another child's words. */
+    forget(user: string, place: string, batch: string, went?: Written) {
+      const forms = mine(user, place), from = (went ?? forms.get(batch))?.from; if (from) sent.add(`${from.review} ${from.child}`);
+      const same = (w: Written) => w.sendId?.id === went?.sendId?.id && JSON.stringify(w.form) === JSON.stringify(went?.form), key = went ? [...forms.keys()].find(k => (k === batch || k.startsWith(`${batch}|`)) && same(forms.get(k)!)) : batch;
+      if (key) { setAside(forms, forms.get(key)); forms.delete(key); } write();
+    },
     /** The words of this review were sent, or given to the owner, already: they are not filled in a second time. */
     used(user: string, place: string, review: string, child: string) { mine(user, place); return sent.has(`${review} ${child}`); },
     any: () => next(async () => { const raw = await store.getItem(FORMS_KEY); if (!raw) return false; try { return Object.values((JSON.parse(raw) as Partial<Kept>).places ?? {}).flatMap(f => Object.values(f ?? {})).some(w => isWritten(w) && (worth(w) || isHeard(w.voice))); } catch { return true; } }),
