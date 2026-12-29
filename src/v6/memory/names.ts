@@ -3,7 +3,7 @@
 import type { Words } from '../../library';
 import { ENDINGS, PLAIN_ENGLISH, SMALL_WORDS, childNamesOf, namesIn } from '../../shared/childNames';
 import { COURSE_WORDS } from './courseWords';
-import { everyday, settled, theWord, unaccounted } from '../names/accounted';
+import { everyday, saidInHindi, settled, theWord, unaccounted } from '../names/accounted';
 import { somebodyInGujarati } from '../names/gujarati';
 import { HANDS, NEVER_CALLED, aThing, standsAsPerson } from '../names/place';
 import { isThing, isWay } from '../../../supabase/functions/_shared/review/doer';
@@ -101,13 +101,13 @@ const NO_PERSON = /(?:s|ing|ed|ly|ness|tion|sion|ment|ity|ence|ance|ful|less|ure
 /** May a word in here be another person's name? Names cannot all be known, so this asks the other way round: a capital inside the sentence, or a word nobody knows where a person stands, is somebody (P314, 28 Dec 2026). Too strict costs one line in the coach's draft; too loose names a child to another family. */
 /* A Hindi word of a class excuses a word in Latin letters only when nobody is called so: Samman and Niyam are children too (QA-DEF-15091). */
 export function maybeSomebody(text: string, own: string): boolean {
-  const ofAClass = (w: string) => THINGS.has(w) || CAPITALS.has(w) || COURSE_WORDS.has(w) || everyday(w); if (standsAsPerson(text, own, ofAClass)) return true;
+  const ofAClass = (w: string) => THINGS.has(w) || CAPITALS.has(w) || COURSE_WORDS.has(w) || everyday(w) || saidInHindi(w); if (standsAsPerson(text, own, ofAClass)) return true;
   if (somebodyInGujarati(text, own, k => ofAClass(k) || nobodysName(k) || aThing(k) || isThing(k) || isWay(k) || isRole(k) || doesIt(k))) return true;
   const mine = new Set(own.toLocaleLowerCase().split(/[^\p{L}\p{M}]+/u)), sounds = new Set(partsOf(own).map(bones).filter(b => b.length > 1)), all = [...text.matchAll(WORD)].map(m => ({ w: m[0].normalize('NFC'), from: m.index, to: m.index + m[0].length }));
   return all.some(({ w, from }, i) => {
     const k = w.toLocaleLowerCase(); if (mine.has(k) || (INDIAN.test(w) !== INDIAN.test(own) && sounds.has(bones(w))) || [...w].length < 2 || (/['’]$/.test(text.slice(0, from)) && k.length < 3)) return false;
     const beside = (n: number) => { const x = all[n]; return x && /^[\s'’-]*$/.test(n < i ? text.slice(x.to, from) : text.slice(from + w.length, x.from).replace(/^['’]s(?!\p{L})/u, '')) ? x.w : ''; }, before = beside(i - 1), next = beside(i + 1), starts = i === 0 || /[.!?।\n]\s*$/.test(text.slice(all[i - 1].to, from));
-    const small = /^\p{Ll}/u.test(w), inside = /^\p{Lu}/u.test(w) && !starts && [...w].length > 2 && !CAPITALS.has(k), name = NAME_WORDS.has(k) || (inside && alsoAName(w)) || (small && alsoAName(w) && !MOSTLY_WORDS.has(k) && !THINGS.has(k) && !isThing(w)), known = !name && (nobodysName(w) || everyday(w) || (aThing(k) && (INDIAN.test(w) || NEVER_CALLED.has(k))) || THINGS.has(k) || isThing(w) || isWay(w) || AND_THEN.test(w) || doesIt(w) || CAPITALS.has(k) || (COURSE_WORDS.has(k) && !(inside && (NEXT_TO.test(before) || TO.test(before)))) || (k === 'surya' && /^namaskar$/iu.test(next)) || isRole(w) || (/(?<!\p{L})raaga?\s+$/iu.test(text.slice(0, from)) && !starts)), does = doesIt(next) || HE_DOES.test(next) || (WITH_HIM.test(next) && SAATH.test(all[i + 2]?.w ?? ''));
+    const small = /^\p{Ll}/u.test(w), inside = /^\p{Lu}/u.test(w) && !starts && [...w].length > 2 && !CAPITALS.has(k), name = NAME_WORDS.has(k) || (inside && alsoAName(w)) || (small && alsoAName(w) && !MOSTLY_WORDS.has(k) && !THINGS.has(k) && !isThing(w)), known = !name && (nobodysName(w) || everyday(w) || saidInHindi(w) || (aThing(k) && (INDIAN.test(w) || NEVER_CALLED.has(k))) || THINGS.has(k) || isThing(w) || isWay(w) || AND_THEN.test(w) || doesIt(w) || CAPITALS.has(k) || (COURSE_WORDS.has(k) && !(inside && (NEXT_TO.test(before) || TO.test(before)))) || (k === 'surya' && /^namaskar$/iu.test(next)) || isRole(w) || (/(?<!\p{L})raaga?\s+$/iu.test(text.slice(0, from)) && !starts)), does = doesIt(next) || HE_DOES.test(next) || (WITH_HIM.test(next) && SAATH.test(all[i + 2]?.w ?? ''));
     if (/^\p{Lu}/u.test(w) && !starts && !known && w !== w.toLocaleUpperCase() && !/(?<!\p{L})(?:[Tt]he|[Oo]ur)\s+(?:\p{Lu}[\p{L}\p{M}]*\s+)*$/u.test(text.slice(0, from))) return true;
     if (known || (GLADLY.test(w) && THAN.test(next))) return false; if (/^['’]s(?!\p{L})/u.test(text.slice(from + w.length)) || (THAN.test(next) && !NO_PERSON.test(w)) || (starts && !NO_PERSON.test(w) && (doesIt(next) || /^(?:and|aur|और)$/iu.test(next)))) return true; if (does && (name || HE_DOES.test(next) || WITH_HIM.test(next) || (!starts && (!before || AND_THEN.test(before))))) return true;
     return (NEXT_TO.test(before) || (TO.test(before) && HANDS.test(text.slice(0, from)))) && (name || !NO_PERSON.test(w));
