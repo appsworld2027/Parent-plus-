@@ -17,6 +17,10 @@ const line = (user_id: string, role: string, batch_ids: string[]) => ({ user_id,
 
 it('the groups of the other coaches, never the reader’s own or an admin’s', async () => { expect((await read({ data: [line('coach-asha', 'coach', ['b2']), line('owner', 'coach', ['b1']), line('desk', 'admin', ['b3'])], error: null })).theirs).toEqual(['b2']); });
 it('nobody else teaches here: none', async () => { expect((await read({ data: [], error: null })).theirs).toEqual([]); });
+it('an administrator teaches no class and may not read who does: every class is another coach’s, whatever the list says (QA-DEF-15095)', async () => {
+  const rooms = [{ id: 'b1', name: 'A' }, { id: 'b2', name: 'B' }], other = client({ data: [], error: null }), c = { from: (t: string) => { if (t !== 'batches') return other.from(t); const q: any = { then: (ok: any, no: any) => Promise.resolve({ data: rooms, error: null }).then(ok, no) }; for (const k of ['select', 'eq', 'order', 'range']) q[k] = () => q; return q; } };
+  expect((await loadClassRows({ academyId: 'a1', userId: 'desk', timezone: 'Asia/Kolkata', client: c, admin: true })).theirs).toEqual(['b1', 'b2']);
+});
 it('the staff list cannot be read: the classes still are, and it is left out', async () => { const rows = await read({ data: null, error: { message: 'no' } }); expect(rows.sessions).toEqual([]); expect(rows.theirs).toBeUndefined(); });
 
 // P413, B1 on #967: a list that is not known is never "nobody else". Each entry of `answers` is one request for the staff list; the last one is repeated.
