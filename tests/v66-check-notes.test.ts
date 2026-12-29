@@ -34,6 +34,10 @@ describe('when it does not come', () => {
     for (const [code, problem] of [['OFF', 'none'], ['SETUP', 'none'], ['LIMIT', 'busy'], ['BUSY', 'busy'], ['UNAVAILABLE', 'busy'], ['PROVIDER', 'bad'], ['NO_AGREEMENT', 'agree'], ['WHO', 'who'], ['INVALID', 'bad'], ['', 'bad']] as const) expect((await run(ask(), io({ notes: no(code) }))).end, code).toMatchObject({ problem });
     expect((await run(ask(), io({ stills: async () => { throw new Error('video'); } }))).end).toEqual({ problem: 'pic' }); expect((await run(ask(), io({ notes: async () => answer({ story: [], points: [] }) }))).end).toMatchObject({ problem: 'bad' });
   });
+  it('a piece the two listeners heard differently is marked for the coach, and no notes are made from it (P399)', async () => {
+    const i = io({ words: vi.fn(async () => ({ text: 'Arms out. This is the only way.', parts: [{ at: 0, text: 'Arms out.' }, { at: 4, text: 'This is the only way.', unsure: ['This', 'is', 'the', 'only', 'way'] }] })) }), got = (await run(ask(), i)).end;
+    expect(got).toMatchObject({ said: 'Arms out. This is the only way. (?)' }); expect(JSON.stringify(vi.mocked(i.notes).mock.calls[0][0].request)).toContain('"said":"Arms out."');
+  });
   it('the parent’s no in the words of the sound stops the pictures too', async () => { const i = io({ words: no('NO_AGREEMENT') }); expect((await run(ask(), i)).end).toMatchObject({ problem: 'agree' }); expect(i.notes).not.toHaveBeenCalled(); });
   it('what was heard is not lost when the notes fail', async () => { expect((await run(ask(), io({ notes: no('BUSY') }))).end).toEqual({ problem: 'busy', said: 'Arms out. One step, then stop.' }); });
   it('Stop: nothing more is sent and a late answer changes nothing', async () => { const stop = new AbortController(), i = io({ words: async () => { stop.abort(); return { text: 'late', parts: [] }; } }); expect((await run(ask(), i, stop)).end).toBeNull(); expect(i.notes).not.toHaveBeenCalled(); });
