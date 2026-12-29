@@ -1,0 +1,68 @@
+import { chromium, expect, type BrowserContext, type Page } from '@playwright/test';
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join } from 'node:path';
+import { button, openHome } from '../class-review.support';
+export * from '../class-review.support';
+const S = '/tmp/claude-0/s/375221290502/scratchpad', TYPES: any = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.ttf': 'font/ttf' };
+export const HEAD = `${S}/out-${process.env.BUILD || 'head'}`, BASE = `${S}/out-base`, T0 = Date.parse('2026-12-21T11:35:00Z'), DAY = 86_400_000;
+export async function site(dir = HEAD) {
+  const s = { dir, url: '', close: () => { srv.closeAllConnections(); srv.close(); } };
+  const srv = createServer((q, r) => { const p = decodeURIComponent(new URL(q.url!, 'http://x').pathname); let f = join(s.dir, p);
+    if (/^\/(_expo|assets)\//.test(p) && !existsSync(f)) { r.writeHead(404).end(); return; }
+    if (!existsSync(f) || statSync(f).isDirectory()) f = join(s.dir, 'index.html'); r.writeHead(200, { 'Content-Type': TYPES[extname(f)] ?? 'application/octet-stream' }); createReadStream(f).pipe(r); });
+  await new Promise<void>(d => srv.listen(0, '127.0.0.1', d)); s.url = `http://127.0.0.1:${(srv.address() as any).port}`; return s;
+}
+export const PEOPLE: any = { A: { id: '00000000-0000-0000-0000-0000000000a1', email: 'ana@example.test' }, B: { id: '00000000-0000-0000-0000-0000000000b2', email: 'ben@example.test' } };
+export const OF_A = /Aarav|Mira|Kabir|Diya|Rohan|Beginners|Intermediate|Ananya|crayons|ana@example/, OF_B = /Bhavna|Bnlevel|Benita/;
+/** A sign-in service with state: rotation of refresh tokens, revoked sessions, several people. It lives in the test, not in the page. */
+export function service() {
+  const v = { next: 'A', sessions: {} as Record<string, { who: string; live: boolean; rts: string[] }>, log: [] as any[], refreshDelay: 0, down: false, n: 0, nowMs: T0, refreshes: 0 };
+  const b64 = (x: any) => Buffer.from(JSON.stringify(x)).toString('base64url');
+  const user = (w: string) => ({ ...PEOPLE[w], aud: 'authenticated', role: 'authenticated', email_confirmed_at: '2026-01-01T00:00:00Z', app_metadata: {}, user_metadata: { full_name: w === 'A' ? 'Ananya' : 'Benita' }, created_at: '2026-01-01T00:00:00Z' });
+  const give = (sid: string) => { const s = v.sessions[sid]!, rt = `rt-${s.who}-${sid}-${++v.n}`; s.rts.push(rt); const exp = Math.floor(v.nowMs / 1000) + 3600;
+    return { access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: PEOPLE[s.who].id, exp, session_id: sid, amr: [{ method: 'password', timestamp: Math.floor(v.nowMs / 1000) }] })}.c2ln`, token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: rt, user: user(s.who) }; };
+  const no = (status: number, code: string) => ({ status, body: { code, error_code: code, msg: code, message: code } });
+  async function auth(path: string, body: any, bearer: string): Promise<{ status: number; body: any }> {
+    let sid = ''; try { sid = JSON.parse(Buffer.from(bearer.split('.')[1]!, 'base64url').toString()).session_id; } catch {}
+    const s = v.sessions[sid];
+    if (path.includes('grant_type=password')) { const id = `s${++v.n}`; v.sessions[id] = { who: v.next, live: true, rts: [] }; return { status: 200, body: give(id) }; }
+    if (path.includes('grant_type=pkce')) { const id = `s${++v.n}`; v.sessions[id] = { who: v.next, live: true, rts: [] }; return { status: 200, body: give(id) }; }
+    if (path.includes('grant_type=refresh_token')) { v.refreshes++; const e = Object.entries(v.sessions).find(([, x]) => x.rts.includes(body.refresh_token)); if (v.refreshDelay) await new Promise(r => setTimeout(r, v.refreshDelay));
+      if (!e || !e[1].live) return no(400, 'refresh_token_not_found'); return { status: 200, body: give(e[0]) }; }
+    if (path.includes('/logout')) { if (s) { if (path.includes('scope=global')) Object.values(v.sessions).filter(x => x.who === s.who).forEach(x => (x.live = false)); else if (path.includes('scope=others')) Object.values(v.sessions).filter(x => x.who === s.who && x !== s).forEach(x => (x.live = false)); else s.live = false; } return { status: 204, body: null }; }
+    if (path.includes('/user')) return s?.live ? { status: 200, body: user(s.who) } : no(403, 'session_not_found');
+    if (path.includes('/recover')) return { status: 200, body: {} };
+    return no(404, 'nothing');
+  }
+  return Object.assign(v, { auth });
+}
+export type Service = ReturnType<typeof service>;
+const OPENED = 'only opened';
+export async function come(phone: BrowserContext, sv: Service, { form = false, days = 0, ms = 0, path = '/' }: { form?: boolean; days?: number; ms?: number; path?: string } = {}): Promise<Page> {
+  const page = await phone.newPage(), go = page.goto.bind(page); sv.nowMs = T0 + days * DAY + ms;
+  await page.exposeFunction('__auth', async (p: string, b: any, t: string) => sv.auth(p, b, t)); await page.exposeFunction('__seen', (x: any) => { sv.log.push(x); });
+  page.goto = async (...a: any) => {
+    await page.clock.setFixedTime(new Date(T0 + days * DAY + ms));
+    await page.addInitScript(({ A, B }) => { const w = window as any, inner = w.fetch;
+      w.fetch = async (i: any, init?: any) => { const url = String(i?.url ?? i); if (!url.includes('.supabase.co')) return inner(i, init); if (!navigator.onLine) throw new TypeError('Failed to fetch');
+        const h = new Headers(init?.headers ?? i?.headers), t = (h.get('authorization') ?? '').replace('Bearer ', ''); let sub = ''; try { sub = JSON.parse(atob(t.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch {}
+        const who = sub === A.id ? 'A' : sub === B.id ? 'B' : '-', name = new URL(url).pathname; w.__seen({ who, name, body: String(init?.body ?? '').slice(0, 4000) });
+        if (url.includes('/auth/v1/')) { const r = await w.__auth(url, init?.body ? JSON.parse(init.body) : null, t); if (!navigator.onLine) throw new TypeError('Failed to fetch'); return new Response(r.body === null ? null : JSON.stringify(r.body), { status: r.status, headers: { 'Content-Type': 'application/json' } }); }
+        const r = await inner(i, init); if (who !== 'B') return r;
+        const s = (await r.text()).replace(/Aarav|Mira|Kabir|Diya|Rohan/g, 'Bhavna').replace(/Beginners|Intermediate|Advanced/g, 'Bnlevel').replace(/Ananya/g, 'Benita'); const hh = new Headers(r.headers); hh.delete('content-length'); return new Response([204, 205, 304].includes(r.status) ? null : s, { status: r.status, headers: hh }); }; }, PEOPLE);
+    const r = await go(path === '/' ? a[0] : path); if (!form) throw new Error(OPENED); return r; };
+  await openHome(page).catch(e => { if (!String(e.message).includes(OPENED)) throw e; }); page.goto = go; return page;
+}
+export function phoneOf(dir: string, baseURL: string) { let now: BrowserContext | null = null;
+  const start = async () => (now = await chromium.launchPersistentContext(dir, { executablePath: '/opt/pw-browsers/chromium', baseURL, viewport: { width: 390, height: 812 } }));
+  return { open: async () => { await now?.close(); return start(); }, close: async () => { await now?.close(); } }; }
+export const home = (p: Page) => expect(p.getByTestId('v6-today')).toBeVisible({ timeout: 12_000 });
+export const out = (p: Page) => expect(button(p, 'I already have an account').or(button(p, 'Sign in')).first()).toBeVisible({ timeout: 12_000 });
+export const signIn = async (p: Page) => { const a = button(p, 'I already have an account'); if (await a.isVisible().catch(() => false)) await a.click(); await p.getByLabel('Email', { exact: true }).fill('x@example.test'); await p.getByLabel('Password', { exact: true }).fill('fictional-password'); await button(p, 'Sign in').click(); };
+export const signOut = async (p: Page) => { await button(p, 'Menu').first().click(); await button(p, /Settings/).click(); await button(p, 'Sign out').click(); };
+/** Everything the browser keeps for this address, as text, without the pretend server's own notes. */
+export const all = (p: Page) => p.evaluate(async () => { const o: any = {}; for (const [n, a] of [['L', localStorage], ['S', sessionStorage]] as const) for (const k of Object.keys(a)) if (!k.startsWith('__')) o[`${n}:${k}`] = a.getItem(k);
+  for (const d of await indexedDB.databases()) { const db: any = await new Promise((y, n) => { const r = indexedDB.open(d.name!); r.onsuccess = () => y(r.result); r.onerror = n; }); for (const s of Array.from(db.objectStoreNames) as string[]) { const rows: any = await new Promise(y => { const r = db.transaction(s).objectStore(s).getAll(); r.onsuccess = () => y(r.result); }); rows.forEach((x: any, i: number) => (o[`I:${d.name}/${s}/${i}`] = JSON.stringify(x))); } db.close(); }
+  for (const c of await caches.keys()) o[`C:${c}`] = '1'; return o as Record<string, string>; });
+export const sb = async (p: Page) => Object.keys(await all(p)).filter(k => /[LS]:sb-/.test(k));

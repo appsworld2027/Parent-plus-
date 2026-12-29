@@ -1,0 +1,26 @@
+import { expect, test } from '@playwright/test';
+import { HEAD, OF_A, OF_B, all, button, come, home, out, phoneOf, sb, service, signIn, signOut, site } from './kit';
+const setup = async (info: any, dir = HEAD) => { const s = await site(dir), sv = service(), phone = phoneOf(info.outputPath('phone'), s.url); return { s, sv, phone }; };
+const body = (p: any) => p.evaluate(() => document.body.innerText);
+const FLOW = 'abcdefgh12345678', proof = (p: any, kind = '/recovery') => p.evaluate(([f, k]: string[]) => localStorage.setItem(`parentplus.pkce.v1.sb-example-auth-token-flow-${f}-code-verifier`, JSON.stringify({ version: 1, expiresAt: Date.now() + 3.6e6, value: JSON.stringify('verifierverifierverifier' + k) })), [FLOW, kind]);
+test('T1 reset link of B while A is in; closed before the new password; reopened', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), a = await come(c, sv, { form: true }); await home(a); await proof(a); sv.next = 'B';
+  const l = await come(c, sv, { path: `/auth/recovery?module=coach&code=fictional-code-1&sb_flow_id=${FLOW}` }); await expect(l.getByText('Choose a new password.')).toBeVisible(); await a.waitForTimeout(3000); console.log('T1 tab of A side by side after 3 s still A:', OF_A.test(await body(a))); const n0 = sv.log.length; await a.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await expect(a.getByText('Choose a new password.')).toBeVisible(); expect(await body(a)).not.toMatch(OF_A); console.log('T1 A tab asked as', [...new Set(sv.log.slice(n0).map(x => x.who))]);
+  const n = await come(await phone.open(), sv); await expect(n.getByText('Choose a new password.')).toBeVisible(); expect(await body(n)).not.toMatch(OF_A); expect(await n.getByTestId('v6-today').count()).toBe(0); await phone.close();
+});
+test('T2 confirm link of B while A is in: every tab is B', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), a = await come(c, sv, { form: true }); await home(a); await proof(a, ''); sv.next = 'B';
+  const l = await come(c, sv, { path: `/auth/callback?module=coach&code=fictional-code-2&sb_flow_id=${FLOW}` }); await home(l); await expect.poll(async () => OF_A.test(await body(a))).toBe(false); await home(a); expect(await body(l)).not.toMatch(OF_A); expect(await body(a)).toMatch(OF_B); await phone.close();
+});
+test('T3 staff invite link opened while A is in, and after sign-out B uses it', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), a = await come(c, sv, { form: true }); await home(a); const tok = 'ab'.repeat(32);
+  const l = await come(c, sv, { path: `/join-staff?token=${tok}` }); await l.waitForTimeout(2500); console.log('T3', l.url().replace(/\d{5}/, ''), (await body(l)).slice(0, 200).replace(/\n/g, '|')); await signOut(a); await out(a); await l.waitForTimeout(1500); expect(await body(l)).not.toMatch(OF_A); console.log('T3 left', Object.keys(await all(a))); await phone.close();
+});
+test('T4 the parent page beside the coach page: one sign-in, sign-out ends both; parent reopened stays in', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), a = await come(c, sv, { form: true }); await home(a); const p = await come(c, sv, { path: '/parent' }); await p.waitForTimeout(2500); console.log('T4 parent', (await body(p)).slice(0, 160).replace(/\n/g, '|')); const again = await come(await phone.open(), sv, { path: '/parent' }); await again.waitForTimeout(2500); console.log('T4 again', (await body(again)).slice(0, 160).replace(/\n/g, '|'));
+  const co = await come(again.context(), sv); await home(co); await signOut(co); await out(co); await again.waitForTimeout(1500); console.log('T4 after', (await body(again)).slice(0, 160).replace(/\n/g, '|')); expect(await sb(co)).toEqual([]); expect(await body(again)).not.toMatch(/Ananya/); await phone.close();
+});
+test('T5 A revoked while closed with a half review, B signs in: A sounds and drafts gone, names not shown, then A back', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), a = await come(c, sv, { form: true }); await home(a); await a.getByText('Review Beginners', { exact: true }).click(); await button(a, 'Write').click(); await a.getByLabel('Your words about the class').fill('Aarav enjoyed the crayons'); await a.waitForTimeout(1200); console.log('T5 before', Object.keys(await all(a)));
+  Object.values(sv.sessions).forEach(s => (s.live = false)); const o = await come(await phone.open(), sv); await out(o); await o.waitForTimeout(800); console.log('T5 ended, left', Object.keys(await all(o)), OF_A.test(JSON.stringify(await all(o)))); sv.next = 'B'; await signIn(o); await home(o); await o.waitForTimeout(1500); expect(await body(o)).not.toMatch(OF_A); const k = await all(o); console.log('T5 with B', Object.keys(k), 'A words', OF_A.test(JSON.stringify(k))); await phone.close();
+});
