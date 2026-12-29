@@ -3,10 +3,11 @@
 import { onlyHarm, type SpokenDraft } from '../students/onPhone';
 import { supabase } from '../../auth/client';
 import { assertWithinPages } from '../../shared/paging';
-import { batchNames as staffBatchNames, type BatchNamesRead } from '../../staff/staffBatches';
+import { batchNames as staffBatchNames, staffRole, type BatchNamesRead } from '../../staff/staffBatches';
 import { isSafetyFlag } from '../../voice/service';
 import { isPausedOn, type Pause } from '../../roster/pauses';
 import { LESSONS_BACK, lastTeachFacts, loadTeachFacts, WEEK_MARGIN, type TeachFacts } from '../classes/teachFacts';
+import { teamKnown } from '../classes/whoTeaches';
 import type { Mark, Marks } from '../../classes/model';
 import { declaredCoachType, declaredTeachingFields } from '../../persona';
 import type { AboutCoach, WeekFrom } from '../coachType';
@@ -89,10 +90,11 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
     return { at: typeof prefs.lastSeenAt === 'string' ? prefs.lastSeenAt : null, about };
   }, { at: null });
   const others = soft(async () => input.staff?.(), undefined);
-  const savedNotes = soft(async () => (await input.forOwner?.()) ?? [], []), who = soft(async () => input.team?.(), undefined);
+  const savedNotes = soft(async () => (await input.forOwner?.()) ?? [], []), who = soft(async () => input.team && teamKnown({ read: input.team, academyId, userId, timezone, now, classes: Promise.all([batches, sessions, students, enrolments]) }), undefined);
 
   const teaching = loadTeachFacts(academyId, client); teaching.catch(() => undefined); // heard below
   const [groups, dates, known, joined, away, waiting, classRuns, sent, { at: lastSeenAt, about }, attended, staff, forOwner, team] = await Promise.all([batches, sessions, students, enrolments, pauses, drafts, runs, feedback, visit, marked, others, savedNotes, who]);
+  const teamUnknown = !!input.team && !team && await soft(() => staffRole(academyId), null) !== 'coach'; // an invited coach is given only their own classes
   let timer: ReturnType<typeof setTimeout> | undefined;
   const inTime = input.later ? await Promise.race([teaching, new Promise<null>(r => { timer = setTimeout(r, SLOW_FACTS_MS, null); })]).finally(() => clearTimeout(timer)) : await teaching, facts = inTime ?? lastTeachFacts(academyId) ?? NOT_YET;
   // A group whose dates were never saved (the server refused them) and where no child ever was is no class yet: the week is still asked for (QA-DEF-15001). One that only begins later is looked up; not known, it stays.
@@ -124,5 +126,5 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   return { timezone, batches: b, sessions: s, studentCount: kids.length, studentNames: kids.slice(0, 6).map(k => k.name),
     batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, [...set].filter(k => !isPaused(id, k)).length])), courseSince: course.courseSince, ...(course.courseUnknown ? { courseUnknown: true } : {}), runs: classRuns, drafts: draftRows, draftKids, everyone: known.map(k => ({ id: k.id, name: k.name, ...(k.archived_at ? { left: true } : {}) })), lastFeedbackAt: sent?.[0]?.recorded_at ?? null, ...(sent ? { feedbackBy: Object.fromEntries([...sent].reverse().map(o => [o.batch_id, o.recorded_at])) } : {}), lastSeenAt,
     marks: perClass(attended), present: perClass(attended.filter(m => m.status === 'present' || m.status === 'late')), saved: perChild(attended),
-    teach: { timezone, academy: academyId, since, now: read, ...(style ? { style } : {}), batches: b, students: kids.map(k => ({ id: k.id, age_years: k.age_years ?? null, archived_at: null })), enrolments: joined, sessions: dates, ...facts }, about, staff, ...(forOwner.length ? { forOwner } : {}), ...(team ? { team } : {}) };
+    teach: { timezone, academy: academyId, since, now: read, ...(style ? { style } : {}), batches: b, students: kids.map(k => ({ id: k.id, age_years: k.age_years ?? null, archived_at: null })), enrolments: joined, sessions: dates, ...facts }, about, staff, ...(forOwner.length ? { forOwner } : {}), ...(team ? { team } : teamUnknown ? { teamUnknown } : {}) };
 }

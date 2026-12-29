@@ -85,6 +85,6 @@ export function TodayScreen() {
   });
   return <TabScreen>
     {failed ? <ErrorCard onRetry={reload} /> : !view || (type && !ready) || !during.ready ? <Loading />
-      : <TodayBody reload={reload} view={view} asked={rows!.asked ?? 0} entry={type && entry} teach={rows!.teach} userId={userId} owns={role === 'Owner'} grows={role !== 'Coach'} busy={busy} ending={ending} ended={endedHere} during={during} record={shell.record} review={{ card: ended ? reviewCard() : null, saved }} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { if (academy && !view.next) putOffBare.add(userId, academy.id, localParts(new Date().toISOString(), academy.timezone).date); later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} />}
+      : <>{/* It may be another coach's class: none is offered until that is known. */ view.unsure && <ErrorCard part onRetry={reload} />}<TodayBody reload={reload} view={view} asked={rows!.asked ?? 0} entry={type && entry} teach={rows!.teach} userId={userId} owns={role === 'Owner'} grows={role !== 'Coach'} busy={busy} ending={ending} ended={endedHere} during={during} record={shell.record} review={{ card: ended ? reviewCard() : null, saved }} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { if (academy && !view.next) putOffBare.add(userId, academy.id, localParts(new Date().toISOString(), academy.timezone).date); later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} /></>}
   </TabScreen>;
 }
