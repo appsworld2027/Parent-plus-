@@ -60,3 +60,13 @@ Not repaired, LOW: a sound the service refuses for good is read again at each ta
 Ran: bf9b35f11: typecheck clean, 2,097 unit and 544 component tests. 4d7258f8c: typecheck clean, 140 component tests of the week, 31 browser tests (`v64-sheet`, `feedback`: voice, camera, background). All pass.
 Not judged by me: what stays on the phone about harm (`formStore.ts`, `ReviewScreen.tsx`); that is P358's.
 NOT RUN: a real phone, Safari, the hosted services, the full suites.
+
+---
+
+# #950 at 768ba5633: MERGE on a green `ready-to-merge`
+
+For sound, Record, pictures and sign-in. It is bf9b35f11 joined with 4d7258f8c, both with my MERGE; in the app only `src/v6/students/formStore.ts` differs from that join (f94892a99, words only, P358's).
+The new walk `hidden-page.spec.ts` is sound: it checks first that each of the eight places really listens or films, then wants no live track and no request while hidden, after the limits, and after the return. The guard names the five files that may open a microphone or camera.
+One thing it does not reach, no fault: the 90 seconds of "Tap to speak" are counted by a clock and an interval, not by the one timer it runs out. I had tried those in real time on 4d7258f8c.
+Ran on this commit: typecheck clean; 2,086 unit and 547 component tests; 11 browser tests (the eight places, two tabs), all pass.
+NOT RUN by me: the full suites (GitHub was still running), a real phone, Safari, the hosted services.
