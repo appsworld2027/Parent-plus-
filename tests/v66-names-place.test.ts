@@ -49,3 +49,14 @@ it.each(['Mira was fearless.', 'Mira stayed safe on the mat.', 'Shook hands befo
 it.each(["Rehan had a hold on tight around Mira's neck.", 'Rehan called Aarav stupid.', 'Rehan called her fat.', 'Mira is the punching bag at home.', 'Mira is his punching bag.'])('P393 and P400, seen beside the findings: %s', w => kept(w, ['Rehan Shah', 'Mira Sen', 'Aarav Patil']));
 it.each(['Rehan hold on tight.', 'The new punching bag is at home.', 'Rehan called the ball early.'])('no harm: %s', w => expect(safetyOfText(w)).toBeNull());
 it.each(['Somebody kicked at hriday.', 'Somebody threw a stone at zubin.', 'Everyone pushed and hit at ved.'])('a blow at somebody nobody listed is asked: %s', w => asked(w, ['Rehan Shah', 'Mira Sen']));
+
+// QA-DEF-15091: the list of Hindi class words excused such a word anywhere in an English line, and so named an unlisted child to another child's parent.
+it.each(['samman', 'niyam', 'shabd', 'phool'])('a child on no list who is called %s goes to no other parent, small or capital', small => {
+  const body = ['copied N', 'liked N', 'saw N and waved', "liked N's drawing", 'and N did well', "N's drawing was nice"], went: string[] = [];
+  for (const n of [small, small[0].toUpperCase() + small.slice(1)]) for (const f of body) {
+    const b = f.replace('N', n); if (goes(b)) went.push(b);
+    for (const l of sort(`Rehan ${b}.`, ['Rehan Khan'])) if (l.student && l.text.toLowerCase().includes(small) && toParent([{ body: l.text, safety: l.safety } as never], [kid('Rehan Khan')], l.student).length) went.push(`sorted: ${l.text}`);
+  }
+  expect(went).toEqual([]);
+});
+it.each(['Helped with cleanup', 'Caught the gend', 'Passed the ball', 'नियम का पालन किया', 'मेहनत से खेला'])('and a thing of the class still goes: %s', b => { expect(goes(b)).toBe(true); });

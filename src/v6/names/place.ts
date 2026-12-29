@@ -28,7 +28,7 @@ music drums cartwheel cleanup warmup`);
 /** A thing of a class in Hindi, and nobody's name. */
 export const aThing = (k: string): boolean => OF_A_CLASS.has(k) && !ALSO_CALLED.has(soundsLike(k));
 /** Of these only what can be handled, who is meant without a name, and numbers. Where nothing but a person is expected (behind "with, beside, helped, gave to", before "ne, ke saath, ko diya") the rest of the list proves nothing: Samman, Niyam, Yog and Phool are children too, and the line is held (P400). */
-const NEVER_CALLED = set(`
+export const NEVER_CALLED = set(`
 गेंद बैलेंस पेपर कागज कागज़ टीचर सर मैडम कोच सब सभी सबने सबको दोस्त दोस्तों बच्चे बच्चों बच्चा बच्ची अपने अपनी आप खुद ख़ुद नए नई छोटे छोटी बड़े बड़ी भाई बहन मम्मी पापा क्लास घर हाथ हाथों पैर पैरों कैंची कोन किताब पानी टीम दूसरे दूसरों दूसरी एक दो तीन चार पाँच पांच इस उस इन उन इसे उसे किसी हर कुछ जिस
 बैट बल्ले बल्ला रैकेट नेट गोल लाइन मैट चटाई दीवार कुर्सी मेज टेबल बोर्ड पेंसिल ब्रश कॉपी पन्ने मिट्टी धागे धागा रस्सी तबले तबला बीम स्टेप स्टेप्स बोतल सामान चीज़ों चीजों जानवरों
 gend ball yoga balance paper kagaz table tabla teacher sir madam coach sab sabhi dost doston bachche bachhe bacche bachchon bachcha bachchi apne apni aap khud naye nayi chhote chote chhoti bade badi bhai behen mummy papa class ghar step steps haath hath haathon pair pairon kainchi cone kitaab kitab paani pani team doosre dusre doosron doosri ek do teen char paanch is us in un kisi har kuch jis
