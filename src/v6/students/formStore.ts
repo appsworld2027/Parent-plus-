@@ -8,14 +8,14 @@ import { newId } from './newId';
 import type { First } from './send';
 import { isHarm, isHere, type SpokenDraft } from './onPhone';
 
-/** One send: made at Approve, ended as soon as it is known that it went. `refused`: known not to have gone; its words may only be put right in their own form. */
-export type Send = First & { batch: string; refused?: true };
+/** One send: made at Approve, ended as soon as it is known that it went. `refused`: known not to have gone; its words may only be put right in their own form. `unsure`: an earlier try under this number had no answer and may have gone, whatever becomes of a later one (P407, H1). */
+export type Send = First & { batch: string; refused?: true; unsure?: true };
 export const FORMS_KEY = 'parentplus.feedback-forms.v1';
 /** `gone`: these words went, and the coach was told so elsewhere: approving them here says it first (P401). */
 export type Numbered = First & { gone?: true };
 export type Written = { form: Form; /** What the empty fields showed when Preview was pressed: the message is made of exactly that. */ offered?: Suggested; /** The child the form was opened for, so opening it for another starts afresh. */ openedFor: string; /** The message the owner gave back, which these words replace. */ replaces?: string; /** The class date whose review gave the first words, the child they are about, and those words (fromReview.ts).  */ from?: { review: string; child: string; text: string }; /** The number of the typed words, and the one of the Quick choices: each way of writing is a message of its own (P377, 29 Dec 2026). Given when the writing begins, so a second window with a copy of it sends under the same one; `words` stays empty until it was approved, and the number ends with that send (P401). */ sendId?: Numbered; quickId?: Numbered; voice?: { draft: PendingDraft; transcript: string; /** Item id to child id, where the coach settled an unclear name. */ settled: Record<string, string> } };
 type Forms = Map<string, Written>;
-type Kept = { owner: string; /** By academy. */ places: Record<string, Record<string, Written>>; /** By academy: the sends without a known answer (P401). The name begins with the class. */ asked?: Record<string, Record<string, First & { refused?: true }>>; /** Reviews and their child whose words were sent or cleared. No words. */ done?: string[] };
+type Kept = { owner: string; /** By academy. */ places: Record<string, Record<string, Written>>; /** By academy: the sends without a known answer (P401). The name begins with the class. */ asked?: Record<string, Record<string, Omit<Send, 'batch'>>>; /** Reviews and their child whose words were sent or cleared. No words. */ done?: string[] };
 const DONE_MAX = 1000;
 const isFirst = (v: unknown): v is First => typeof (v as First | null)?.id === 'string' && typeof (v as First).words === 'string';
 /** Quick's part of the form. */
@@ -138,9 +138,10 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
       return [...all.filter(x => x.id === own), ...all.filter(x => x.id !== own && !x.refused && x.words.startsWith(`${child} `) && (!!child || x.batch === batch))];
     },
     /** The coach approved what stands in the way of writing `w.form.mode` names, and it goes to the server now. Gives back what `forget` needs. */
-    approve(user: string, place: string, batch: string, w: Written, first: First): Written {
-      const forms = mine(user, place), at = numberIn(w), now = { ...(forms.get(batch) ?? w), [at]: first }; // the other way keeps the number too when these words take it over: only so is it known where the first words still stand
-      forms.set(batch, now); askedIn(place).set(first.id, { ...first, batch }); answered(first.id); let done = () => {}; const answer = new Promise<void>(ok => { done = ok; }); running.set(first.id, { answer, done }); write(); return { ...w, [at]: first };
+    approve(user: string, place: string, batch: string, w: Written, { refused: _refused, unsure: _unsure, ...first }: First & Partial<Send>): Written {
+      const before = askedIn(place).get(first.id), forms = mine(user, place), at = numberIn(w), now = { ...(forms.get(batch) ?? w), [at]: first }; // the other way keeps the number too when these words take it over: only so is it known where the first words still stand
+      // A new try: that the last one did not go says nothing about this one.
+      forms.set(batch, now); askedIn(place).set(first.id, { ...first, batch, ...(before && (before.unsure || !before.refused) && { unsure: true }) }); answered(first.id); let done = () => {}; const answer = new Promise<void>(ok => { done = ok; }); running.set(first.id, { answer, done }); write(); return { ...w, [at]: first };
     },
     /** Its answer may still be on the way: waited for, but not for ever. True: it went, and is over. */
     async wait(id: string, ms = 10_000) { const on = running.get(id); if (on) { let timer: ReturnType<typeof setTimeout> | undefined; await Promise.race([on.answer, new Promise<void>(ok => { timer = setTimeout(ok, ms); })]); clearTimeout(timer); } return ended.has(id); },
@@ -149,8 +150,8 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
       answered(id); if (away(user)) return; const forms = places.get(place) ?? new Map<string, Written>();
       for (const key of [...forms.keys()]) for (const at of ['sendId', 'quickId'] as const) { const w = forms.get(key)!; if (w[at]?.id === id) forms.set(key, { ...w, [at]: told && (key !== told.batch || at !== numberIn(told.w)) ? { id, words: '', gone: true } : { id: nextId(id, w.form.who, at), words: '' } }); }
       end(place, id); write(); watching.forEach(f => f()); },
-    /** The send came back without having gone. `known`: that is certain; else nobody knows, and it stays open. */
-    failed(user: string, place: string, id: string, known: boolean) { answered(id); const x = askedIn(place).get(id); if (away(user) || !known || !x) return; askedIn(place).set(id, { ...x, refused: true }); tidy(place); write(); },
+    /** The send came back without having gone. `known`: that is certain of this try; else nobody knows, and it stays open, as it does when an earlier try had no answer. */
+    failed(user: string, place: string, id: string, known: boolean) { answered(id); const x = askedIn(place).get(id); if (away(user) || !known || !x || x.unsure) return; askedIn(place).set(id, { ...x, refused: true }); tidy(place); write(); },
     /** An open form is read again after an answer: what was sent goes from the screen too, or the next letter would put it back. */
     onAnswer: (heardOf: () => void) => { watching.add(heardOf); return () => { watching.delete(heardOf); }; },
     /** What was heard after the coach left the screen: put with their writing, unless they have signed out or somebody else is here. */

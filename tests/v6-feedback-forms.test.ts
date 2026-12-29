@@ -129,6 +129,11 @@ describe('each way of writing is a message of its own; a number stays until the 
   it('earlier words are still known after changed words were refused under their number, also after a restart', async () => {
     const d = disk(), a = createForms(d), w = both('type'); send(a, w, 'm1', 'Typed'); a.approve(...U, a.written(...U), first('m1', 'Changed')); a.written(...U, 'k2'); await a.settled(); const b = createForms(d); await b.restore('u1', 'a1'); expect(b.open(...U, { form: { ...emptyForm('k1'), mode: 'type' }, openedFor: 'k1' }, 'k1')[0]?.id).toBe('m1');
   });
+  it('"did not go" counts for its own try only: cleared words stay known while another try had no answer, also after a restart (P407, H1)', async () => {
+    const opened = async (tries: boolean[], restart = false) => { const d = disk(); let a = createForms(d); a.keep(...U, typed('Typed')); for (const known of tries) { const now = a.written(...U), before = a.open(...U, now, 'k1')[0]; a.approve(...U, now, before ?? first('m1', 'Typed')); a.failed('u1', 'a1', 'm1', known); if (restart) { await a.settled(); a = createForms(d); await a.restore('u1', 'a1'); } }
+      a.keep(...U, { ...a.written(...U), form: { ...a.written(...U).form, text: '' } }); return a.open(...U, a.written(...U), 'k1').map(x => x.id); };
+    for (const restart of [false, true]) { expect(await opened([true, false], restart)).toEqual(['m1']); expect(await opened([false, true], restart)).toEqual(['m1']); expect(await opened([true, false, true], restart)).toEqual(['m1']); expect(await opened([true, true], restart)).toEqual([]); }
+  });
   it('an answered number is forgotten, also in a form that was emptied during the send', () => {
     const a = createForms(disk()), went = send(a, typed('Typed'), 'm1', 'Typed'); a.keep(...U, { ...a.written(...U), form: { ...a.written(...U).form, text: '' } }); a.forget(...U, went); expect(numberOf(a, ...U, a.written(...U), 'k1 Typed')).toBeUndefined(); expect(numberOf(a, ...U, a.written(...U), 'k1 New')).toBeUndefined();
   });
