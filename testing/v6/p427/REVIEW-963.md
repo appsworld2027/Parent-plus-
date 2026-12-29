@@ -1,4 +1,14 @@
-# PR #963, right child (with #961 inside): round two of the repair
+# PR #963, right child (with #961 inside)
+
+## Third look, 29 Dec 2026: MERGE on 547fe0d015e013db3aea394fd4cbe99a1daebe37
+- N1 is QA-DEF-15091. The repair is the one tried below, taken unchanged; `pilot/development` de4efbafc is joined. Only that difference was judged.
+- My own lines again (11,136): **new leaks against the base 140 -> 0**. Endings (1,030 lines): none new. Name and memory tests: 664 of 664. Typecheck passes.
+- Still open and old: the principle of the endings (P432), the unlisted child in Gujarati lines and the many questions (P426). No pilot with a coach who speaks Gujarati before those are in.
+- As the repair was my proposal, its idea has been judged by nobody else. The result was measured.
+
+---
+
+# Round two (the head before)
 
 **Head 2343c8280d2cf1c57e7c734b3bef23c3fe7e7263** against `pilot/development` de4efbafc4675d3b4ea94dff2bebcffe9eb86d53. Independent reviewer P427, 29 Dec 2026. Wrote none of the code. All names are invented.
 
@@ -12,7 +22,7 @@
 - The PR's ten test files on this head: 700 of 700. Typecheck passes. Joins today's `pilot/development` without conflict.
 
 ## Blocking
-**N1 (number to be given). A child on no list called Samman, Niyam, Shabd or Phool is now named to another child's parent, in plain English, also with a capital. The base held every one of these lines.**
+**N1 (QA-DEF-15091). A child on no list called Samman, Niyam, Shabd or Phool is now named to another child's parent, in plain English, also with a capital. The base held every one of these lines.**
 - "Rehan copied Samman", "Rehan saw Niyam and waved", "Rehan liked Phool's drawing", "Rehan and shabd did well": ticked on Rehan and let into the message to Rehan's parent.
 - Measured: 80 sentences new as a line, 60 of them also through the sorting; 58 names, 11,136 lines. The check before sending (`namesIn`) says nothing either, 5 of 5.
 - Cause: `src/v6/memory/names.ts`, `maybeSomebody`: the PR adds `aThing(k)` to `known`. So the new list of Hindi class words excuses a word everywhere, also "capital inside an English sentence", which the base always held. **89 of the 257 Latin words of that list** open this way; most are no names, these four are.

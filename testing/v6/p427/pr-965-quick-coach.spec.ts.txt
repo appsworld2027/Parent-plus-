@@ -1,0 +1,22 @@
+// P427 on #965, round two. (1) quick coach: what was saved before Home is on Home. (2) an ordinary opening where the gate sends its own mark: Home's facts are asked ONCE (the time won stays). Fictional data.
+import { expect, test, type Page } from '@playwright/test';
+import { SUBJECTS, button, toReview } from './week-support';
+const count = (page: Page) => page.addInitScript(() => { const w = window as any, inner = w.fetch.bind(w); w.__asked = []; w.fetch = (i: any, o?: any) => { const u = String(i?.url ?? i); if (/rest\/v1/.test(u)) w.__asked.push(`${(o?.method ?? i?.method ?? 'GET')} ${u.replace(/.*rest\/v1\//, '').split('?')[0]}`); return inner(i, o); }; });
+const home = (page: Page) => page.getByTestId('v6-today');
+async function confirm(page: Page) {
+  await button(page, 'Confirm my week').click(); await button(page, 'Your profile is ready →').click({ timeout: 20_000 }); await expect(page.getByTestId('v6-profprev')).toBeVisible(); await button(page, 'Looks good').last().click(); await expect(home(page)).toBeVisible();
+}
+for (const line of ['Mon 4pm Clay', 'Mon 4pm Clay, Wed 5pm Paint']) test(`quick coach: ${line}`, async ({ page }) => {
+  test.setTimeout(60_000); await toReview(page, SUBJECTS[0], line); await count(page); await page.reload(); await expect(page.getByTestId('v6-b_review')).toBeVisible({ timeout: 20_000 });
+  const t = Date.now(); await confirm(page); await page.waitForTimeout(2000);
+  const text = (await home(page).innerText()).replace(/\s+/g, ' ').slice(0, 220); console.log(`HOME after ${Date.now() - t} ms:`, text, '| saved', await page.evaluate(() => (window as any).__v6.saves.length));
+  await expect(home(page).getByRole('button', { name: /Tell us when you teach/ })).toHaveCount(0);
+});
+import { openToday } from './w6-support';
+for (const name of ['the gate’s own mark only']) test(`ordinary opening, ${name}`, async ({ page }) => {
+  test.setTimeout(60_000); await openToday(page, undefined, { rpcs: { coach_onboarding_get: 'launchpad', coach_home_ready: true, coach_onboarding_set: 'done' } }); await count(page);
+  await page.reload(); await expect(home(page)).toBeVisible({ timeout: 20_000 }); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.waitForTimeout(2500);
+  const a: string[] = await page.evaluate(() => (window as any).__asked), n = (x: string) => a.filter(y => y === x).length;
+  console.log(name, '| mark sent', n('POST rpc/coach_onboarding_set'), '| class_runs asked', n('GET class_runs'), '| class_sessions', n('GET class_sessions'), '| students', n('GET students'), '| writes', [...new Set(a.filter(x => !x.startsWith('GET') && !x.startsWith('HEAD')))].join(', '));
+  expect(n('POST rpc/coach_onboarding_set')).toBeGreaterThan(0);
+});
