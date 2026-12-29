@@ -23,7 +23,7 @@ export function Toast({ overBar = false }: { overBar?: boolean }) {
     if (!notice) return;
     if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(notice.message); // liveRegion below is Android and web only
     if (notice.kind === 'error') return;
-    const timer = setTimeout(() => dismiss(notice.source), notice.autoDismissMs ?? TOAST_MS);
+    const timer = setTimeout(() => dismiss(notice), notice.autoDismissMs ?? TOAST_MS);
     return () => clearTimeout(timer);
   }, [notice, dismiss]);
   const words = { size: 13, weight: 700, color: '#0b1b29' } as const;
