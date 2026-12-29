@@ -1,6 +1,6 @@
 // Two listeners for one recording (P380): what only one of them heard is unsure, and what no two heard is no note. The answers below were recorded on 29 Dec 2026 from computer voices reading invented notes; nobody is asked here.
 import { describe, expect, test, vi } from 'vitest';
-import { doubted } from '../src/v6/review/prepare';
+import { doubted, heardIn, prepare, sorted } from '../src/v6/review/prepare';
 import type { DraftLine } from '../src/v6/review/sort';
 import { compare, looksGujarati, twoEars } from '../supabase/functions/review-words/ears';
 
@@ -58,4 +58,48 @@ describe('on the phone', () => {
   test('a line that is unsure nearly as a whole waits for the coach’s tick', () => { expect(doubted([line({})], at(['Kabir', 'was', 'brave', 'on', 'the', 'beam']))[0]).toMatchObject({ on: false }); });
   test('a child whose name only one heard is a marked guess, never sure', () => { expect(doubted([line({ section: 'student', student: 'k' })], at(['Kabir']), [{ id: 'k', name: 'Kabir Menon' }])[0]).toMatchObject({ guess: true, said: 'Kabir', student: 'k', on: true }); });
   test('a question stays a question', () => { const q = line({ section: 'student', ask: ['k'], on: false }); expect(doubted([q], at(['Kabir']))[0]).toMatchObject({ ask: ['k'], on: false, guess: false }); });
+});
+
+/* ---------- round two (P392): a clear note is never lost, and a badly heard name never stands sure ---------- */
+const NOTE = 'Rehan was brave on the beam today. Aarav needs practice with balance. The warm up was calm. The beam walk worked well for everybody. Next time we start with the long rope.', HINDI = 'रेहान ने आज बहुत अच्छा किया।', URDU = 'ریحان نے آج بہت اچھا کیا۔';
+const all = (t: string) => t.match(/[\p{L}\p{M}\p{N}]+/gu), sureOf = (p: { text: string; unsure?: string[] }) => all(p.text)!.filter(w => !p.unsure?.includes(w));
+describe('words go only when nothing speaks for a voice', () => {
+  test('the second answers in Urdu letters: it is asked again in Hindi, and the words are sure', async () => { const r = room({ cloudflare: HINDI, groq: URDU, more: HINDI }); expect(await run(r)).toEqual([part(HINDI)]); expect(r.calls).toContain('groq hi'); });
+  test.each([['Urdu letters, and no second question', URDU], ['English', 'Rehan did very well today.']])('the second answers in %s: the words stay, none is sure', async (_, groq) => { const got = await run(room({ cloudflare: HINDI, groq })); expect(text(got)).toBe(HINDI); expect(sureOf(got[0])).toEqual([]); });
+  test('the second stops after the first sentence: all five stay, the others unsure', async () => { const [p] = await run(room({ cloudflare: NOTE, groq: 'Rehan was brave on the beam today.' })); expect(p.text).toBe(NOTE); expect(p.unsure).toContain('balance'); expect(p.unsure).not.toContain('brave'); });
+  test('the first stops after the first sentence: the words of the other are used', async () => { const [p] = await run(room({ cloudflare: 'Rehan was brave on the beam today.', groq: NOTE })); expect(p.text).toBe(NOTE); expect(p.unsure).toContain('balance'); expect(p.unsure).not.toContain('brave'); });
+  test('only one of them heard the long note, the other nobody: it stays, unsure', async () => { for (const o of [{ cloudflare: NOTE, groq: ' ' }, { cloudflare: ' ', groq: NOTE }]) { const [p] = await run(room(o)); expect(p.text).toBe(NOTE); expect(sureOf(p)).toEqual([]); } });
+  test('harm is never thrown away, whoever heard it', async () => { for (const o of [{ cloudflare: 'Aarav hit Mira.', groq: 'Our love hidden mirror.' }, { cloudflare: 'Our love hidden mirror.', groq: 'Aarav hit Mira.' }]) { const [p] = await run(room(o)); expect(p.text).toBe('Aarav hit Mira.'); expect(sureOf(p)).toEqual([]); } });
+  test('noise: one small word alike is no voice', async () => { expect(await run(room({ cloudflare: 'This is the only way to the nation.', groq: 'The.' }))).toEqual([]); });
+});
+describe('what only the second heard', () => {
+  test.each([['Rehan was brave today.', 'Rehan was not brave today.', 'not', 2], ['रेहान ने अच्छा किया।', 'रेहान ने अच्छा नहीं किया।', 'नहीं', 3], ['Rehan was brave today.', "Rehan wasn't brave today.", "wasn't", 1], ['કબીર આવ્યો', 'કબીર આવ્યો નથી', 'નથી', 2]])('“%s” against “%s”: the word is told', (a, b, word, after) => { expect(compare([part(a)], [b])[0].also).toEqual([{ after, text: word }]); });
+  test('a whole sentence becomes words of its own, none of them sure', () => { expect(compare([part('Rehan was brave today. Good class.', 4)], ['Rehan was brave today. Aarav hit Mira. Good class.'])).toEqual([part('Rehan was brave today.', 4), { at: 4, text: 'Aarav hit Mira.', unsure: ['Aarav', 'hit', 'Mira'] }, part('Good class.', 4)]); });
+  test('a small word more says nothing', () => { expect(compare([part('Rehan was brave on beam.')], ['Rehan was so brave on the beam.'])).toEqual([part('Rehan was brave on beam.')]); });
+});
+describe('Marathi stays Marathi', () => {
+  const m = 'आरव पण छान खेळला. मीरा पण छान खेळली.';
+  test('“पण” is everyday Marathi', async () => { expect(looksGujarati([m, m])).toBe(false); const r = room({ cloudflare: m, groq: m, gu: 'આરવ પણ છાન ખેળલા. મીરા પણ છાન ખેળલી.' }); expect(await run(r)).toEqual([part(m)]); expect(r.calls).not.toContain('groq gu'); });
+  test('one word heard by both is one word', () => { expect(looksGujarati(['आरव हतो', 'आरव हतो'])).toBe(false); });
+});
+describe('the marks find their words', () => {
+  const kids = ['Rehan Shah', 'Karan Joshi'].map(name => ({ id: name.split(' ')[0], name })), facts = { children: kids, everyone: kids, activities: [], done: [], skills: [], pack: 'x' } as never;
+  const shy = { text: 'Rehan was shy today.', parts: [{ at: 0, text: 'Rehan was shy today.', unsure: ['Rehan', 'was', 'shy', 'today'] }] }, name = { text: 'Karan was shy today. He held the balance.', parts: [{ at: 0, text: 'Karan was shy today. He held the balance.', unsure: ['Karan'] }] }, ok = { text: 'We sang.', parts: [{ at: 1, text: 'We sang.' }] };
+  const services = (answers: (object | null)[]) => { let i = 0; return { online: () => true, sort: async () => { throw new Error('off'); }, words: async () => { const a = answers[i++]; if (!a) throw Object.assign(new Error(), { code: 'NO_WORDS' }); return a; } } as never; };
+  const go = async (typed: string, answers: (object | null)[], o = {}) => { const p = await prepare({ academy: 'a', coach: '', way: 'said', typed, facts, sounds: answers.map((_, n) => ({ id: 's' + n, seconds: 5, sound: new Blob(['x']), fromFile: false })), ...o }, services(answers)); if ('problem' in p) throw new Error(p.problem); return p; };
+  const of = (p: { lines: DraftLine[] }, who: string) => p.lines.filter(l => l.student === who);
+  test('behind words that were there before', async () => { const p = await go('Mats were wet.', [shy]); expect(of(p, 'Rehan')).toMatchObject([{ on: false, guess: true, unsure: ['Rehan', 'was', 'shy', 'today'], at: 0 }]); const wet = p.lines.find(l => /wet/.test(l.text))!; expect(wet.on).toBe(true); expect(wet.unsure).toBeUndefined(); });
+  test('the same words typed and heard badly: only the heard ones are unsure', async () => { const p = await go('Rehan was shy today.', [shy]); expect(of(p, 'Rehan').map(l => l.guess)).toEqual([false, true]); });
+  test('add more: the marks of the first recording stay', async () => { const heard = new Map(), one = await go('', [name], { heard }); const two = await prepare({ academy: 'a', coach: '', way: 'said', typed: one.words, facts, heard, sounds: [{ id: 'later', seconds: 3, sound: new Blob(['y']), fromFile: false }] }, services([ok])); if ('problem' in two) throw two; expect(of(two, 'Karan')[0]).toMatchObject({ guess: true, unsure: ['Karan'] }); expect(two.words).toBe(`${name.text} We sang.`); });
+  test('sorted again: what the coach wrote is sure, the rest keeps its marks', async () => {
+    const p = await go('', [name, shy]), again = (words: string) => sorted({ academy: 'a', coach: '', way: 'said', facts }, words, p.parts, services([]));
+    const a = await again('Karan was very shy today. He held the balance. Rehan was shy today.'); expect(of(a, 'Karan')[0]).toMatchObject({ guess: true, unsure: ['Karan'] }); expect(of(a, 'Rehan')[0]).toMatchObject({ guess: true, on: false });
+    const b = await again('Rehan was brave.  Karan was glad.'); expect(of(b, 'Rehan')[0].text).toBeTruthy();
+    const fixed = await sorted({ academy: 'a', coach: '', way: 'said', facts }, 'Rehan was shy today.', name.parts, services([])); expect(of(fixed, 'Rehan')[0]).toMatchObject({ guess: false, on: true });
+  });
+  test('“he” behind a badly heard name says so', async () => { const [, he] = of(await go('', [name]), 'Karan'); expect(he).toMatchObject({ guess: true, unsure: ['Karan'] }); });
+  test('a word only the second heard stands on its line, not on the next', async () => { const p = await go('Mats were wet.', [{ text: 'Rehan was brave today. We sang.', parts: [{ at: 0, text: 'Rehan was brave today. We sang.', also: [{ after: 2, text: 'not' }] }] }]); expect(p.lines.map(l => l.unsure)).toEqual([undefined, ['not'], undefined]); });
+  test('from a kept draft the marks are read off its lines', async () => { const p = await go('', [name, shy]), a = await sorted({ academy: 'a', coach: '', way: 'said', facts }, p.words, heardIn(p.lines), services([])); expect(a.lines.map(l => [l.on, l.guess, l.unsure])).toEqual(p.lines.map(l => [l.on, l.guess, l.unsure])); });
+  test('one recording of several without words is told; none missing is not', async () => { expect((await go('', [ok, null])).missed).toBe(true); expect((await go('', [ok, shy])).missed).toBe(false); });
+  test('the service heard no words, the phone wrote some: they stay, unsure', async () => { const p = await prepare({ academy: 'a', coach: '', way: 'said', typed: '', facts, sounds: [{ id: 's', seconds: 5, sound: new Blob(['x']), fromFile: false, own: 'Rehan was shy today.' }] }, services([null])); if ('problem' in p) throw p; expect(p.missed).toBe(false); expect(p.lines[0]).toMatchObject({ on: false, guess: true }); });
 });
