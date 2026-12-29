@@ -9,6 +9,7 @@ Lane W7 offline (P285). Fixes QA-DEF-13303 and QA-DEF-13304. V6's sentence "Chan
 | Use | For |
 |---|---|
 | `keepAttendance(…)`, `keepStudents(…)`, `keepPlan(…)` | `'saved'`, or `'kept'` (goes by itself later). Throws the server's refusal; nothing is kept then |
+| `holdPlan(…)`, then `replacePlan(held, …)` | A Save that must first read something (which lesson fits now, QA-DEF-15088): the words are on the phone at once, not yet sent, and what was read takes their place. Closed in between, they go as they are when the app opens. `'gone'`: they were sent, replaced or taken away by signing out meanwhile, and nothing is put |
 | `queuedAttendance(…)`, `queuedPlan(…)` | What this phone has and the server does not, `waiting` or `refused`; else null |
 | `refusedStudents(owner, academy)` | Names refused later, handed back to the box in Add students; they leave the phone here |
 | `seenAttendance`, `dropAttendance`, `dropPlan` | The coach has that class open, so the refusal is told; nothing differs any more, or the class is gone |
