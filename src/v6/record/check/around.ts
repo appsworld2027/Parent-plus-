@@ -7,7 +7,7 @@ import type { TodayRows } from '../../today/model';
 import type { Agreement, Around } from './types';
 
 type OneOf = { id: string; cancelled: boolean; begun: boolean; over: boolean; others?: boolean; session: { starts_at: string; ends_at: string } };
-/** What may be offered without being asked for: never a cancelled class, nor one another coach teaches, also when that coach starts it early (QA-DEF-15085). */
+/** What may be offered without being asked for: never a cancelled class, nor one another coach teaches or may teach, also when that coach starts it early (QA-DEF-15085). */
 const offered = (c: OneOf) => !c.cancelled && c.begun && !c.others;
 /** The class running now, else the one just finished today: known without the memory. */
 export function atOnce<C extends OneOf>(classes: readonly C[], now: Date, timezone: string): C | null {

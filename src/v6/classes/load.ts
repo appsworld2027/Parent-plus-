@@ -6,9 +6,9 @@ import { loadPauses } from '../../roster/service';
 import { assertWithinPages } from '../../shared/paging';
 import { loadStaffBatches } from '../../staff/staffBatches';
 import type { ClassRun } from '../today/model';
-import { loadTeam } from '../today/team';
 import { asStyle, type ClassRows } from './model';
 import { LESSONS_BACK, loadTeachFacts, WEEK_MARGIN } from './teachFacts';
+import { whoTeaches } from './whoTeaches';
 
 type Res = { data: unknown; error: unknown };
 type Query = PromiseLike<Res> & { [k in 'select' | 'eq' | 'gte' | 'lte' | 'is' | 'order' | 'range' | 'maybeSingle']: (...a: unknown[]) => Query };
@@ -30,8 +30,8 @@ export async function loadClassRows(i: { academyId: string; userId: string; time
   const soft = <T,>(work: Promise<T>, otherwise: T) => work.catch(() => otherwise);
   const since = new Date(now.getTime() - 8 * DAY).toISOString(), until = new Date(now.getTime() + 35 * DAY).toISOString();
   const early = new Date(now.getTime() - LESSONS_BACK).toISOString(), late = new Date(now.getTime() + 35 * DAY + WEEK_MARGIN).toISOString();
-  const [batches, dates, students, enrolments, pauses, runs, prefs, facts, team] = await Promise.all([
-    loadStaffBatches(academyId).then(b => b ?? all<Batch>('batches', () => own('batches', 'id,name,room,monthly_fee_paise,archived_at').order('name').order('id'))),
+  const given = loadStaffBatches(academyId), classes = Promise.all([
+    given.then(b => b ?? all<Batch>('batches', () => own('batches', 'id,name,room,monthly_fee_paise,archived_at').order('name').order('id'))),
     all<ClassSession>('class_sessions', () => own('class_sessions', 'id,batch_id,starts_at,ends_at,room,status,attendance_revision,cancel_reason,notice_state').gte('starts_at', early).lte('starts_at', late).order('starts_at').order('id')),
     all<Student>('students', () => own('students', 'id,name,age_years,archived_at,created_at').order('name').order('id')),
     all<Enrolment>('enrolments', () => own('enrolments', 'id,student_id,batch_id,starts_on,ends_on').order('id')),
@@ -39,9 +39,10 @@ export async function loadClassRows(i: { academyId: string; userId: string; time
     soft(all<ClassRun>('class_runs', () => own('class_runs', 'session_id,started_at,ended_at').gte('started_at', since).order('started_at')), []),
     soft((async () => { const r = await (client.from('coach_persona') as Query).select('prefs').eq('user_id', i.userId).maybeSingle(); return (r.data as { prefs?: { courseStyle?: unknown } } | null)?.prefs ?? {}; })(), {}),
     loadTeachFacts(academyId, client),
-    soft(loadTeam(client, academyId, i.userId), undefined), // who else teaches here
   ]);
+  const who = whoTeaches({ client, academyId, userId: i.userId, timezone: i.timezone, now, classes }); who.catch(() => undefined); // heard below
+  const [batches, dates, students, enrolments, pauses, runs, prefs, facts] = await classes, theirs = await given ? [] : await who; // an invited coach is given only their own groups
   const sessions = dates.filter(s => Date.parse(s.starts_at) >= Date.parse(since) && Date.parse(s.starts_at) <= Date.parse(until));
   const style = asStyle((prefs as { courseStyle?: unknown }).courseStyle);
-  return { timezone: i.timezone, batches, sessions, students, enrolments, pauses, runs, courses: Object.keys(facts.started), agreed: facts.weeks, style, teach: { timezone: i.timezone, academy: academyId, since: early, now: now.toISOString(), style, batches, students, enrolments, sessions: dates, ...facts }, ...(team && { theirs: team.theirs }) };
+  return { timezone: i.timezone, batches, sessions, students, enrolments, pauses, runs, courses: Object.keys(facts.started), agreed: facts.weeks, style, teach: { timezone: i.timezone, academy: academyId, since: early, now: now.toISOString(), style, batches, students, enrolments, sessions: dates, ...facts }, ...(theirs && { theirs }) };
 }
