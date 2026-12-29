@@ -15,6 +15,10 @@ test('Start class records the start and shows the class in progress on Today (V6
   expect(await sent(page, 'start_class')).toEqual([{ target_session: 'mon1' }]); await expect(page.getByRole('button', { name: 'End class' })).toBeVisible();
   await toClass(page); await expect(page.getByRole('button', { name: '▶ Start class' })).toHaveCount(0); await expect(page.getByRole('button', { name: 'Back to the class' })).toBeVisible();
 });
+test('a class started before its time is the class of a recording from the bar (QA-DEF-15070)', async ({ page }) => {
+  await open(page, { now: at('2026-12-21', '15:50') }); await toClass(page); await press(page, '▶ Start class', 'today'); await expect(page.getByRole('button', { name: 'End class' })).toBeVisible();
+  await page.getByTestId('v6-record').click(); await page.getByRole('button', { name: /Write it instead/ }).click(); await expect(page.getByTestId('v6-check').getByText('Beginners, Mon, 21 Dec', { exact: true })).toBeVisible();
+});
 test('a class on another day says when it can start, and nothing changes', async ({ page }) => {
   await open(page, { refuse: { start_class: 'P0409' } }); await toClass(page); await press(page, '▶ Start class'); await expect(page.getByText('You can start it 30 minutes before the class')).toBeVisible(); await expect(page.getByTestId('v6-class')).toBeVisible();
 });

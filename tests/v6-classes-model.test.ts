@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { cancelWords, moveWords, restoreWords } from '../src/v6/classes/service';
 import { actionsFor, reviewedBy, namesForGroup, clashAt, classFor, classesOf, mayStart, weekOf, type ClassRows } from '../src/v6/classes/model';
+import { atOnce } from '../src/v6/record/check/around';
 
 const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
 const s = (id: string, date: string, from = '16:00', to = '17:00', more = {}) => ({ id, batch_id: 'b1', starts_at: at(date, from), ends_at: at(date, to), room: 'Hall, Indiranagar', status: 'scheduled' as const, attendance_revision: 0, ...more });
@@ -85,6 +86,14 @@ describe('whose review Provide feedback opens (V6.6-CHG-51)', () => {
   it('one that has not: the last one that is over, never a cancelled one, never one that still runs', () => { expect(of('fri')).toBe('w1'); expect(of('fri', { runs: [{ session_id: 'now', started_at: at('2026-12-23', '13:00'), ended_at: at('2026-12-23', '13:40') }] as never })).toBe('now'); });
   it('one the coach started before its time: its own', () => { expect(of('fri', { runs: [{ session_id: 'fri', started_at: at('2026-12-23', '13:45'), ended_at: null }] as never })).toBe('fri'); });
   it('none yet: null', () => { const all = classesOf(rows([s('fri', '2026-12-25')]), wed); expect(reviewedBy(all, all[0])).toBeNull(); });
+});
+describe('a class the coach started before its time has begun (QA-DEF-15070)', () => {
+  const run = (ended: string | null = null) => ({ runs: [{ session_id: 'early', started_at: at('2026-12-23', '13:40'), ended_at: ended }] as never }), read = (more: Partial<ClassRows>, set = {}) => classesOf(rows([s('was', '2026-12-21'), s('early', '2026-12-23', '14:00', '15:00', set)], more), wed);
+  it('a recording belongs to it, while it runs and once it was ended early', () => {
+    expect(read(run())[1]).toMatchObject({ begun: true, running: true, over: false }); expect(atOnce(read(run()), wed, 'Asia/Kolkata')?.id).toBe('early'); expect(atOnce(read(run(at('2026-12-23', '13:49'))), wed, 'Asia/Kolkata')?.id).toBe('early');
+  });
+  it('not started by hand, the timetable says it', () => { expect(read({})[1].begun).toBe(false); expect(atOnce(read({}), wed, 'Asia/Kolkata')).toBeNull(); });
+  it('a cancelled one has not begun by that: its families can still be told', () => { const c = read(run(), { status: 'cancelled', notice_state: 'not_sent' })[1]; expect(c.begun).toBe(false); expect(actionsFor(c, true)).toContain('tell'); });
 });
 it('a class may be started from 30 minutes before its time, as the database says', () => {
   const [c] = classesOf(rows([s('mon', '2026-12-21')]), wed); expect(mayStart(c, Date.parse(at('2026-12-21', '15:29')))).toBe(false); expect(mayStart(c, Date.parse(at('2026-12-21', '15:30')))).toBe(true); expect(mayStart(c, Date.parse(at('2026-12-21', '18:00')))).toBe(true);
