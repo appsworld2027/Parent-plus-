@@ -17,7 +17,7 @@ Judged: only the difference after 0f1dedbe3 (one commit). No blocking finding. H
 **The wider allowance of the committed walk for Quick words turned to another child:** harmless. My walk does not have that allowance and finds no such double.
 
 ## Later, not blocking; all of it was there before this change
-1. **The same words to other recipients**, for example to one child without an answer and then to the whole group: that parent reads them twice, without a warning (6 in 112,000 walks). The builder names it OPEN in `05-DECISIONS.md`; it needs a defect number.
+1. **The same words to other recipients**, for example to one child without an answer and then to the whole group: that parent reads them twice, without a warning (7 in 112,000 walks). The builder names it OPEN in `05-DECISIONS.md`; it needs a defect number.
 2. **H2 of P407**, "already gone" though nothing went (3 in 112,000). The words stay and can be sent. It can also be said on the screen, not only in a toast.
 3. **H3 of P407**, words that were sent stay in the form (51 in 112,000). Only another Approve would send them again.
 4. The committed walk still counts words that are written again as the coach's own wish, so it cannot find H1. The 7 new tests do.
