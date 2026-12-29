@@ -28,6 +28,21 @@ if (existsSync('CLAUDE.md')) {
 if (existsSync('AGENTS.md') && !read('AGENTS.md').includes('docs/README.md')) fail('AGENTS.md must point to docs/README.md (the index)');
 if (existsSync('AGENTS.md') && !read('AGENTS.md').includes('MASTER_INDEX.md')) fail('AGENTS.md must point to docs/MASTER_INDEX.md (the document register)');
 
+// 2b. The short rules (founder's Job 3, 29 Dec 2026): every core rule and every number is there, and the file stays short because every session loads it.
+if (existsSync('AGENTS.md')) {
+  const a = read('AGENTS.md'), DETAIL = 'docs/session-handover/RULES-DETAIL.md', d = existsSync(DETAIL) ? read(DETAIL) : '', words = a.split(/\s+/).filter(Boolean).length;
+  for (const core of ['Build only what V6.6 and the approved documents describe', 'Never pay for anything, delete a branch or data, or close a pull request without the founder', 'No passwords, keys or model names', 'No scheduled tasks', 'Never give the founder a prompt to paste', 'Merged into its parent by a pull request is done; anything else is IN PROGRESS or BLOCKED',
+    'child content only inside the app, never in WhatsApp or a push text; coach approval, guardian identity and academy separation stay and fail closed', "Release to `main` only on the founder's explicit `/approve`", 'Never force-push a shared branch or bypass a required check', 'No real child or family data', 'Never skip, delete or weaken a test', 'after 150,000 measured tokens', 'none passes 350,000',
+    'The builder never reviews its own work', 'Never guess', 'Raw test results and daily reports are not committed', 'robot-tested, phone-tested and coach-tested separately', 'says `success`: skipped, cancelled or missing is not a pass', 'Quality wins over saving tokens'])
+    if (!a.includes(core)) fail(`CORE RULE MISSING in AGENTS.md: ${core}`);
+  for (const id of [...Array.from({ length: 16 }, (_, i) => `A${i + 1}`), ...Array.from({ length: 12 }, (_, i) => `C${i + 1}`)])
+    for (const [file, text] of [['AGENTS.md', a], [DETAIL, d]]) if (!text.includes(`| ${id} |`)) fail(`RULE ${id} is not in ${file}`);
+  if (words > 1600) fail(`AGENTS.md has ${words} words (at most 1600): move detail to ${DETAIL}`);
+}
+
+// 2c. Raw test results and daily reports are not committed after 29 Dec 2026, only a summary page
+for (const f of tracked) { const day = /^testing\/results\/(?:reports\/)?(\d{4}-\d{2}-\d{2})\//.exec(f)?.[1]; if (day > '2026-12-29' && !f.endsWith('.md')) fail(`RAW REPORT ${f} (commit only the one-page summary, a .md file)`); }
+
 // 3. Broken relative links in every Markdown file
 let links = 0;
 for (const f of md) {

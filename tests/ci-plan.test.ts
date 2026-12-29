@@ -1,7 +1,7 @@
 // What GitHub runs for a change: ci-plan.mjs beside it decides, .github/workflows/checks.yml obeys.
 import { describe, expect, it } from 'vitest';
-import { existsSync } from 'node:fs';
-import { plan, touchedSpecs } from '../.github/workflows/ci-plan.mjs';
+import { existsSync, readFileSync } from 'node:fs';
+import { plan, stillDraft, touchedSpecs } from '../.github/workflows/ci-plan.mjs';
 
 const files = { // a small app: a screen, a part only that screen uses, a colour every screen uses, and a file no traced screen reaches
   'src/a/Screen.tsx': "import { Part } from './Part'; import { ink } from '../ui/ink';", 'src/a/Part.tsx': '', 'src/ui/ink.ts': '', 'src/b/Screen.tsx': "import { ink } from '../ui/ink';", 'src/lonely.ts': '',
@@ -35,6 +35,10 @@ describe('which checks a change gets', () => {
     expect(pr(true, ['src/a/Part.tsx'])).toMatchObject({ mode: 'quick', browsers: false, specs: ['testing/v6/a.spec.ts'], parts: [1] });
     expect(pr(true, ['docs/README.md'])).toMatchObject({ mode: 'quick', specs: [], parts: [] });
   });
+  it('a draft that touches everything is cut into as many parts as the full run, so that no part reaches its time limit (#969)', () => {
+    const many = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`testing/v6/s${i}.spec.ts`, '']));
+    expect(plan({ event: 'pull_request', draft: true, base: 'pilot/development', changed: ['package.json'] }, { files: many, trace: [] }).parts).toHaveLength(13);
+  });
   it('ready for review: everything, and no hand-picked tests', () => {
     expect(pr(false, ['src/lonely.ts'])).toMatchObject({ mode: 'full', browsers: true, specs: [], parts: [] });
   });
@@ -50,6 +54,19 @@ describe('which checks a change gets', () => {
     expect(plan({ event: 'push', draft: false, base: '', changed: ['docs/README.md'] }, { files, trace })).toMatchObject({ mode: 'full', browsers: true });
     expect(plan({ event: 'workflow_dispatch', draft: false, base: '', changed: [] }, { files, trace })).toMatchObject({ mode: 'full', browsers: true });
     expect(pr(true, ['docs/README.md'], 'ai/contract-12')).toMatchObject({ mode: 'full' });
+  });
+});
+
+describe('the draft mark is read when the run starts', () => { // #958: "ready" and a push within seconds left the quick run as the last one, and ready-to-merge only skipped
+  it('marked ready since the event: no draft any more, so everything runs', () => { expect(stillDraft(true, () => 'false\n')).toBe(false); });
+  it('an event that says ready is never turned back into a draft, and no answer leaves the event as it is', () => {
+    expect(stillDraft(false, () => 'true')).toBe(false); expect(stillDraft(true, () => 'true')).toBe(true);
+    expect(stillDraft(true, () => { throw new Error('no network'); })).toBe(true); expect(stillDraft(true, () => '')).toBe(true);
+  });
+  it('the workflow gives the plan what it needs to ask, and may only read', () => {
+    const job = readFileSync('.github/workflows/checks.yml', 'utf8').split(/^  plan:$/m)[1]!.split(/^  [a-z][\w-]*:$/m)[0]!;
+    for (const t of ['GH_TOKEN: ${{ github.token }}', 'NUMBER: ${{ github.event.pull_request.number }}', 'pull-requests: read', 'contents: read']) expect(job).toContain(t);
+    expect(job).not.toContain('write');
   });
 });
 

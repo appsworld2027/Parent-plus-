@@ -49,7 +49,7 @@
   ],
   "authorityStatement": "**Order of authority:** (1) the latest founder-approved Coach Plus prototype and explicit founder decisions; (2) product requirements reconciled with that prototype; (3) business rules, architecture and technical specifications that stay compatible with it; (4) existing code, tests and workflows.",
   "authorityDocs": [
-    "AGENTS.md",
+    "docs/session-handover/RULES-DETAIL.md",
     "docs/product/coach-plus/START_HERE.md",
     "docs/product/coach-plus/PROTOTYPE_TRACE.md",
     "docs/product/coach-plus/REQUIREMENTS.md",

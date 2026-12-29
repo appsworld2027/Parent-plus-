@@ -1,8 +1,8 @@
 // The token hook (founder, 29 Dec 2026, later directive): hand over at the starting size + 150,000; never pass 350,000 in total, so from 330,000 only saving and handover work.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 type Line = Record<string, unknown>;
@@ -77,5 +77,15 @@ describe('token guard', () => {
     const at = (Number(s.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW) - 20_000) * Number(s.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE) / 100;
     expect(at).toBeGreaterThanOrEqual(365_000); // 15,000 above the ceiling, so that one large answer does not reach it
     expect(at).toBeLessThanOrEqual(375_000);
+  });
+  it('TG-10 from 330,000 a reviewer may still write the verdict and handover beside its evidence, and nothing else there', () => {
+    const at = (file: string) => run([used(330_000)], pre('Write', { file_path: `/repo/${file}` })).code;
+    for (const f of ['testing/v6/p414/REVIEW-954.md', 'testing/v6/p418/HANDOVER.md']) expect(at(f), f).toBe(0);
+    for (const f of ['testing/v6/p414/probe.mjs', 'testing/v6/p414/x.spec.ts', 'testing/v6/p414/deep/a.md', 'testing/v6/a.md', 'testing/v6/p414/../../../src/a.md', 'testing/v6/p414x/a.md']) expect(at(f), f).toBe(2);
+  });
+  it('TG-11 reached through a linked folder it still refuses', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tok-')), link = join(dir, 'link'), t = join(dir, 't.jsonl'); symlinkSync(resolve('.'), link); writeFileSync(t, JSON.stringify(used(330_000)));
+    const r = spawnSync('node', [join(link, '.claude/hooks/token-guard.mjs')], { encoding: 'utf8', input: JSON.stringify({ transcript_path: t, ...bash('npm test') }) });
+    expect(r.status).toBe(2);
   });
 });
