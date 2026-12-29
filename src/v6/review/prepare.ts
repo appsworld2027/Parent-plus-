@@ -2,6 +2,7 @@
 import { APP_WAITS_MS, LIMITS, type SortAnswer, type SortRequest, type WordsAnswer, type WordsPart } from '../../contracts/reviewAi';
 import { childNamesOf } from '../../shared/childNames';
 import { soundsLike } from '../../../supabase/functions/_shared/review/names';
+import { turned } from '../../../supabase/functions/review-words/turned';
 import type { DraftFacts } from './draft';
 import { partsOf } from './sound';
 import { fromAnswer, safetyOfText, saidHe, sortWords, type Child, type DraftLine, type Idea, type SortContext } from './sort';
@@ -11,7 +12,7 @@ export type Heard = { id: string; seconds: number; sound: Blob; fromFile: boolea
 export type Services = { words: (academy: string, sound: Blob) => Promise<WordsAnswer>; sort: (request: SortRequest) => Promise<SortAnswer>; online: () => boolean };
 export type Problem = 'offline' | 'empty' | 'busy' | 'long' | 'error';
 export type Prepared = { words: string; lines: DraftLine[]; offered: Idea[] | null; /** The words as they were heard, for the second and the unsure words of each line. */ parts: WordsPart[]; /** A recording, or a part of one, gave no words: the coach is told. */ missed: boolean };
-type Ask = { academy: string; sounds: readonly Heard[]; /** What was heard already, by sound: a second try asks only for the rest. */ heard?: Map<string, Promise<WordsAnswer>>; typed: string; /** The coach left meanwhile: nothing more is sent. */ stopped?: () => boolean; way: 'said' | 'wrote'; facts: DraftFacts; coach: string; /** So many of the three steps are done: the words are there, the names stand beside the class list. */ onStep?: (done: 1 | 2) => void };
+type Ask = { academy: string; sounds: readonly Heard[]; /** What was heard already, by sound: a second try asks only for the rest. */ heard?: Map<string, Promise<WordsAnswer>>; typed: string; /** The marks of `typed`, where some of it was heard before: also after a reload, when the answers in `heard` are gone. */ earlier?: readonly WordsPart[]; /** The coach left meanwhile: nothing more is sent. */ stopped?: () => boolean; way: 'said' | 'wrote'; facts: DraftFacts; coach: string; /** So many of the three steps are done: the words are there, the names stand beside the class list. */ onStep?: (done: 1 | 2) => void };
 
 const codeOf = (e: unknown) => String((e as { code?: unknown } | null)?.code ?? '');
 const PROBLEM: Record<string, Problem> = { NO_WORDS: 'empty', LIMIT: 'busy', BUSY: 'busy', TOO_LONG: 'long', TOO_LARGE: 'long' };
@@ -37,9 +38,10 @@ export async function prepare(ask: Ask, services: Services): Promise<Prepared | 
       before += s.seconds;
     }
     // The words that were there already may come from an earlier recording: its marks stay.
-    if (words) for (const [key, asked] of [...(ask.heard ?? [])].reverse()) if (!used.has(key)) { const was = await asked.catch(() => null); parts.unshift(...(was?.parts ?? []).filter(p => words.includes(p.text))); }
+    if (words && !ask.earlier?.length) for (const [key, asked] of [...(ask.heard ?? [])].reverse()) if (!used.has(key)) { const was = await asked.catch(() => null); parts.unshift(...(was?.parts ?? []).filter(p => words.includes(p.text))); }
     words = [words, ...texts].filter(Boolean).join(' ').trim(); if (!words) return { problem: 'empty' };
   }
+  if (ask.typed.trim() && ask.earlier?.length) parts = [...ask.earlier, ...parts]; // also when the coach goes on by writing
   if (!words) return { problem: 'empty' }; if (stopped()) return { problem: 'error' };
   return { words, parts, missed, ...(await sorted(ask, words, parts, services)) };
 }
@@ -52,9 +54,17 @@ function saidIn(words: string, parts: readonly WordsPart[]): Said[] {
   for (let i = now.length, j = heard.length; i && j;) if (now[i - 1].word === heard[j - 1].word) { const { part, unsure } = heard[--j]; Object.assign(now[--i], { part, unsure }); } else if (d[i][j - 1] >= d[i - 1][j]) j--; else i--;
   return now;
 }
-/** The marks of a draft that was kept: its lines have them, the recording's words are gone. */
-export const heardIn = (lines: readonly DraftLine[]): WordsPart[] => [...new Map(lines.flatMap(l => (l.quote && l.from !== null && !l.own ? [[l.from, l] as const] : [])))].sort(([a], [b]) => a - b).map(([, l]) => { const own = new Set(bare(l.quote!)), all = lines.filter(x => x.from === l.from && x.quote === l.quote), unsure = [...new Set(all.flatMap(x => x.unsure ?? []).filter(w => own.has(w)))], other = all.find(x => x.other)?.other; return { at: l.at ?? 0, text: l.quote!, ...(unsure.length && { unsure }), ...(other && { other }) }; });
-/** What the listeners heard differently (review-words) is shown on its line. The line waits for the coach's tick when hardly a word of it is sure, when one word of the child's name is unsure (then it is a marked guess, also behind "he"), and when one of the two heard harm: then it is a harm line. */
+/** The marks of a draft that was kept: its lines have them, the recording's words are gone. `words`: what was heard as a whole; where no line stands for it the coach took a line away, and its marks with it, so none of that is sure. */
+export function heardIn(lines: readonly DraftLine[], words = ''): WordsPart[] {
+  const by = [...new Map(lines.flatMap(l => (l.quote && l.from !== null && !l.own ? [[l.from, l] as const] : [])))].sort(([a], [b]) => a - b), out: WordsPart[] = []; let end = 0;
+  const gap = (to: number) => { const text = words.slice(end, to).trim(), unsure = bare(text); if (unsure.length > 1) out.push({ at: 0, text, unsure }); /* one word alone is an "and" that no line needed */ };
+  for (const [from, l] of by) {
+    const own = new Set(bare(l.quote!)), all = lines.filter(x => x.from === from && x.quote === l.quote), unsure = [...new Set(all.flatMap(x => x.unsure ?? []).filter(w => own.has(w)))], other = all.find(x => x.other)?.other;
+    gap(from); out.push({ at: l.at ?? 0, text: l.quote!, ...(unsure.length && { unsure }), ...(other && { other }) }); end = Math.max(end, from + l.quote!.length);
+  }
+  gap(words.length); return out;
+}
+/** What the listeners heard differently (review-words) is shown on its line. The line waits for the coach's tick when hardly a word of it is sure, when one word of the child's name is unsure (then it is a marked guess, also behind "he"), when only one of the two heard a "not", and when one of them heard harm: then it is a harm line. */
 export function doubted(lines: readonly DraftLine[], parts: readonly WordsPart[], children: readonly Child[] = [], words = parts.map(p => p.text).join(' '), all = saidIn(words, parts)): DraftLine[] {
   if (!all.some(w => w.unsure || w.part?.other)) return [...lines]; const runs = new Map<string, Said[][]>();
   /** Each place where a word of this child's name stands, with the words of the name side by side. */
@@ -68,7 +78,7 @@ export function doubted(lines: readonly DraftLine[], parts: readonly WordsPart[]
     const doubt = [...called.filter(r => r.some(w => w.unsure)), ...(he.length ? [he] : [])][0], name = doubt?.map(w => w.word).join(' ');
     const unsure = [...new Set([...(doubt && !here.length ? doubt.map(w => w.word) : []), ...said.filter(w => w.unsure).map(w => w.word)])]; if (!unsure.length && !other) return l;
     // Harm is asked about the whole sentence as each of the two heard it.
-    const safety = l.safety ?? (other ? safetyOfText(other) : null), wait = !!doubt || !!safety || said.filter(w => w.unsure).length > said.length * 2 / 3;
+    const safety = l.safety ?? (other ? safetyOfText(other) : null), turns = said.some(w => w.part?.other && turned(w.part.text, w.part.unsure ?? [], w.part.other)), wait = !!doubt || !!safety || turns || said.filter(w => w.unsure).length > said.length * 2 / 3;
     return { ...l, ...(unsure.length && { unsure }), ...(other && { other }), safety, ...(safety && !l.safety && { skills: [] }), ...(name && !l.guess && { guess: true, said: name }), ...(wait && { on: false }) };
   });
 }

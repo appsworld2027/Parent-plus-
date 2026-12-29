@@ -6,6 +6,7 @@ import { safetyOf } from '../_shared/review/safe.ts';
 import { hear, hearHindi, ServiceFault, type Env, type Service } from '../_shared/review/services.ts';
 import { cleanWords, type Kind, type Piece } from '../_shared/review/sound.ts';
 import { SMALL_WORDS } from '../_shared/review/words.ts';
+import { NOT, turned } from './turned.ts';
 
 /** Fewer words in common than this, and the two did not hear the same: then no word is sure. Measured 29 Dec 2026: noise 0 to 25 of 100, badly heard speech from 37, clear speech from 88. */
 const SPOKEN = 1 / 3;
@@ -23,8 +24,6 @@ function agree(a: string, b: string): boolean {
   const x = wordsOf(a).map(sounds), y = wordsOf(b).map(sounds), both = places(x, y).filter(j => j >= 0).length;
   return both / Math.max(1, x.length, y.length) >= SPOKEN || (both >= 3 && both / Math.min(x.length, y.length) >= 1 / 2);
 }
-/** A word that turns the sentence round. */
-const NOT = /(?<![\p{L}\p{M}])(?:not|never|no|cannot|nahi|nahin|nahee|nai|नहीं|नही|नहि|मत|न|नाही|नको|નથી|નહીં|નહિ|નહી|ના)(?![\p{L}\p{M}])|n['’]t(?!\p{L})/iu;
 const SMALL = new Set([...SMALL_WORDS, 'um', 'umm', 'uh', 'हाँ', 'हां', 'तो', 'और', 'भी', 'है', 'हैं', 'था', 'थी', 'थे', 'ને', 'છે', 'તો']);
 const says = (text: string, words: readonly string[]): boolean => words.some(w => !SMALL.has(w.toLowerCase())) || NOT.test(text);
 type Sentence = { from: number; end: number; first: number; last: number };
@@ -59,7 +58,7 @@ export function compare(parts: readonly WordsPart[], others: readonly string[]):
   extra(-1);
   mine.forEach((s, n) => {
     const from = i, unsure = s.words.filter((_, k) => !same || at[from + k] < 0); i += s.words.length;
-    const more = belongs.flatMap((b, j) => (b === n && !used.has(j) ? [theirs.words[j].text] : [])), harm = !!safetyOf(s.text) !== !!safetyOf(span[n]), tell = !!span[n] && (harm || says(more.join(' '), more) || (!same && span[n] !== s.text));
+    const more = belongs.flatMap((b, j) => (b === n && !used.has(j) ? [theirs.words[j].text] : [])), harm = !!safetyOf(s.text) !== !!safetyOf(span[n]), tell = !!span[n] && (harm || turned(s.text, unsure, span[n]) || says(more.join(' '), more) || (!same && span[n] !== s.text));
     const last = out[out.length - 1], piece = { at: s.at, text: s.text, ...(unsure.length && { unsure }), ...(tell && { other: span[n] }), part: s.part };
     // Sentences of one piece stay one piece, unless one of them carries a wording of its own.
     if (last && last.part === s.part && !last.other && !tell) { last.text += ` ${s.text}`; if (unsure.length) last.unsure = [...(last.unsure ?? []), ...unsure]; } else out.push(piece);
