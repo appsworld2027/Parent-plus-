@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import * as classes from './classesFixture';
 import { SUBJECTS, button, people, sent, signIn, tab, type Data } from './studentsBackend';
 
-const SHARED = process.env.V6_SHARED_SIGN_IN === '1', PROMISE = SHARED ? '📡 You’re offline. Changes are saved on this phone and sync later.' : '📡 You’re offline. Keep this page open: your changes are saved when you’re online again.', KEPT = SHARED ? 'Kept on this phone. It saves by itself when you’re online' : 'Not saved yet. Keep this page open: it saves by itself when you’re online';
+const PROMISE = '📡 You’re offline. Changes are saved on this phone and sync later.', KEPT = 'Kept on this phone. It saves by itself when you’re online';
 const onPhone = (page: Page) => page.evaluate(() => Object.entries({ ...sessionStorage, ...localStorage }).filter(([k]) => /^parentplus\.(outbox|feedback-forms|coach\.attendance-draft)/.test(k)).map(([, v]) => decodeURIComponent(v)).join());
 /** From now on a request really fails while the browser is offline; `answer` can also refuse one function with a code. */
 const real = (page: Page) => page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__no = {}; window.fetch = async (i: any, o?: any) => { const url = String(i?.url ?? i), fn = url.split('/rpc/')[1] ?? (url.includes('/session_plans') && String(o?.body ?? '').includes('source_plan_id') ? 'save_session_plan' : undefined); if ((!navigator.onLine || w.__cut) && url.includes('.supabase.co')) throw new TypeError('Failed to fetch'); if (fn && w.__no[fn]) { const code = typeof w.__no[fn] === 'string' ? w.__no[fn] : w.__no[fn][JSON.parse(o.body).student_name]; if (code) return new Response(JSON.stringify({ code, message: 'refused' }), { status: 400, headers: { 'Content-Type': 'application/json' } }); } return inner(i, o); }; });
@@ -83,4 +83,9 @@ const keepAll = async (page: Page, context: import('@playwright/test').BrowserCo
 test('an old sign-in that cannot be renewed without a connection is not a sign-out: the names stay', async ({ page, context }) => {
   test.setTimeout(90_000); await keepAll(page, context); await again(page, 'old'); await expect(page.getByText(/Your session could not be restored/)).toBeVisible({ timeout: 60_000 }); await page.waitForTimeout(500); expect(await onPhone(page)).toContain('Zebulon');
 });
-test('no sign-in is stored any more: the names go', async ({ page, context }) => { await keepAll(page, context); await again(page, 'none'); await expect(page.getByRole('button', { name: 'Get started', exact: true })).toBeVisible(); await expect.poll(() => onPhone(page)).toBe(''); });
+test('no sign-in is stored any more: the names stay for their coach, unseen (S-46, QA-DEF-15068)', async ({ page, context }) => { await keepAll(page, context); await again(page, 'none'); await expect(page.getByRole('button', { name: 'Get started', exact: true })).toBeVisible(); await page.waitForTimeout(500); expect(await onPhone(page)).toContain('Zebulon'); await expect(page.getByText('Zebulon')).toHaveCount(0); });
+test('QA-DEF-15068: kept offline and the page closed: the same coach signs in and it is sent once', async ({ page, context }) => {
+  test.setTimeout(90_000); await start(page, people(SUBJECTS[0])); await button(page, /^(\+ )?Add students$/).click(); await context.setOffline(true); await names(page).fill('Zebulon'); await button(page, 'Add these students').click(); await expect(page.getByText(KEPT)).toBeVisible();
+  await page.close(); await context.setOffline(false); // the tab's own sign-in goes with it, as on the live address
+  const back = await context.newPage(); await signIn(back, SUBJECTS[0]); await expect.poll(() => saves(back)).toEqual(['Zebulon']); await expect.poll(() => onPhone(back)).toBe(''); await back.waitForTimeout(500); expect(await saves(back)).toEqual(['Zebulon']);
+});

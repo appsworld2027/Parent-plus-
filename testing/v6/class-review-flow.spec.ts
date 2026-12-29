@@ -92,6 +92,10 @@ test('taps only: no service is asked', async ({ page }) => {
   expect(only('review-words', 'review-sort')).toEqual([]); const all = await saves(page); expect(all).toHaveLength(1); expect(all[0].p_review).toMatchObject({ mode: 'taps', aim: 'part', pace: 'long' }); expect(all[0].p_lines).toMatchObject([{ body: 'Joined in well', student: 'k3', source: 'tapped' }]); expect(all[0].p_skills).toMatchObject([{ skill: 'Engagement', value: 'up' }]);
 });
 
+test('QA-DEF-15068: saved without a connection and the page closed: the same coach signs in and it is sent once, word for word', async ({ page, context }) => {
+  test.setTimeout(90_000); await openReview(page, SUBJECTS[0], OFF); await context.setOffline(true); await prepareWords(page, WORDS); await save(page).click(); await notYet(page); await page.close(); await context.setOffline(false);
+  const back = await context.newPage(); await signIn(back, SUBJECTS[0]); await expect.poll(async () => (await saves(back)).length).toBe(1); expect(bodies((await saves(back))[0])).toEqual([AARAV, WALK, DIYA]); await expect.poll(() => waiting(back)).toBe(''); await back.waitForTimeout(500); expect(await saves(back)).toHaveLength(1);
+});
 test('no connection: the words are sorted on the phone, kept, said so, and sent once when it returns', async ({ page, context }) => {
   await openReview(page, SUBJECTS[0], OFF); await context.setOffline(true); await prepareWords(page, WORDS); await save(page).click(); await notYet(page); expect(only(...ASKED)).toEqual([]); expect(await waiting(page)).toContain(AARAV); expect(await kept(page)).toEqual([]);
   await context.setOffline(false); await expect.poll(async () => (await saves(page)).length).toBe(1); await expect.poll(() => waiting(page)).toBe(''); await saved(page); await says(page, /^Done, Coach/); await expect(button(page, 'Write to a parent')).toBeVisible(); await expect(sheet(page).getByText('Not saved yet')).toHaveCount(0); await page.evaluate(() => { window.dispatchEvent(new Event('online')); }); await page.waitForTimeout(6500); expect(await saves(page)).toHaveLength(1); expect(bodies((await saves(page))[0])).toEqual([AARAV, WALK, DIYA]);

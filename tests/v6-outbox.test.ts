@@ -84,7 +84,7 @@ describe('one coach only (SO-01)', () => {
     const box = make(); online = false; await put(box, 's2', 2); online = true; let fail = (_: Error) => {}; answer = () => new Promise<void>((_, no) => { fail = no; }); const going = box.flush(); await new Promise(r => setTimeout(r, 0));
     await box.wipe('u1'); me = null; fail(lost()); await going; expect(disk.raw).toBeNull(); expect(box.state()).toEqual({ waiting: 0, stuck: false, refused: [], kept: {} });
   });
-  it('a session that ended can leave the kinds that hold no name', async () => { const box = make(); online = false; await put(box, 's1', 1); await box.keep({ kind: 'students', key: 'k', owner: 'u1', academy: 'a1', data: { n: 1 } }); await box.leaveOnly(i => i.kind === 'attendance'); expect(Object.keys(box.state().kept)).toEqual(['attendance s1']); });
+  it('a session that ended leaves every kind to its own coach for seven days after they were last here, and nothing after that (S-46)', async () => { const box = make(); online = false; await put(box, 's1', 1); await box.keep({ kind: 'students', key: 'k', owner: 'u1', academy: 'a1', data: { n: 1 } }); await box.sweep(); expect(await box.all('students', 'u1')).toHaveLength(1); expect(await box.all('students', 'u2')).toEqual([]); clock += 7 * 86_400_000; await box.sweep(); expect(await box.all('attendance', 'u1')).toHaveLength(1); clock += 1; await box.sweep(); expect(disk.raw).toBeNull(); });
   it('a coach who does not come back within 7 days: it is removed at the next start by somebody else', async () => {
     const box = make(); online = false; await put(box, 's1', 1); me = 'u2'; clock += 8 * 86_400_000; await box.refresh(); expect(disk.raw).toBeNull();
   });
