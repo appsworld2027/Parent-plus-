@@ -34,7 +34,7 @@ Findings: `testing/v6/p394/REVIEW-962.md` on `review/p394`.
 - **Checked:** the new browser tests fail on 54cbd3a21 (it saves the lesson for the old ages) and pass here. NOT RUN: a real phone, a coach, Safari.
 
 ## Second step (`perf/first-open-2`): what is loaded, and what can go (P389, 29 Dec 2026)
-**State: measured and planned; no code of the app is changed yet.** Before, on 54cbd3a21, same robot, median of 5, on this machine: sign-in 14.6 s slow line and 3.3 s 4G; Home 26.6 s and 5.5 s. Compare the result with these, measured on one machine. Aim: Home under 14 s and under 3 s.
+**The plan as it was written; what became of it is under Result below.** Before, on 54cbd3a21, same robot, median of 5, on this machine: sign-in 14.6 s slow line and 3.3 s 4G; Home 26.6 s and 5.5 s. Compare the result with these, measured on one machine. Aim: Home under 14 s and under 3 s.
 
 Compressed, before Home: first file 257 KB, coach part 144, `INSIDE` 269, `HOME` 229, letters 133. Found with `what-brings-it.mjs` (sizes below are not compressed).
 
@@ -56,16 +56,22 @@ Stays: the name check (`childNames`, `unicodeData`, about 170 KB). The planner c
 - **Not looked at yet:** letters by script (`unicode-range`; the files hold no Hindi or Gujarati, to be confirmed), the parts of Supabase that may be unused (realtime, storage), and Home's facts asked while the gate asks (about 0.4 s on 4G, 0.8 s on the slow line, estimated).
 - **Estimate, not measured:** the rows of this lane save about 100 to 130 KB compressed, so the slow line will probably still be above 14 s without the letters and the two rows of others.
 
-### Handover from P396 (29 Dec 2026): IN PROGRESS, not reviewed
-Median, seconds, robot, one machine (P396's). "After" was measured BEFORE the last two moves (`stableId`, `LANGUAGES`): measure again.
+### Result (P410, 29 Dec 2026): built and measured, not reviewed
+| Robot, processor slowed 4 times, median of 5 (lowest to highest), seconds | before: #962, c528e9ef4 | after: f10bb7fae |
+|---|---|---|
+| Slow line: sign-in can be used | 14.1 (14.0 to 14.2) | **11.7** (11.4 to 11.7) |
+| Slow line: Home stands, still signed in | 26.3 (26.1 to 26.4) | **18.3** (18.0 to 18.4) |
+| Slow line: the lesson on Home too (median) | 26.7 | **21.5** |
+| 4G: sign-in | 3.4 and 3.2 | 3.1 and 3.2: **no gain beyond noise** (two rounds of 6 each, in turn) |
+| 4G: Home stands | 5.1 (4.7 to 5.3) | **4.0** (3.7 to 4.3) |
+| 4G: the lesson on Home too (median) | 5.4 | **4.6** |
 
-| | slow line, 54cbd3a21 (5 runs) | after (3 runs) | 4G, 54cbd3a21 | after |
-|---|---|---|---|---|
-| Sign-in can be used | 13.9 | 12.0 | 2.4 | 2.6 (the first download did not grow; not explained, measure with 5 runs) |
-| Home, still signed in | 26.1 | 21.8 | 4.4 | 4.0 |
+The aim "Home under 14 s on the slow line, under 3 s on 4G" is NOT met.
 
-- **Done:** one letters file (43 KB for 133, `make-letters.py`); set-up, invitation, assistant and Launchpad in a part of their own (`src/auth/setUp.ts`, `SET_UP`); Home no longer brings the PDF and QR makers, week saving, the three courses, the headlines or the review rules. `tests/first-load.test.ts` names each of them, seen failing first, now 12 of 12.
-- **Allowed by P397 beyond the brief:** `src/v6/week/stableId.ts`, `src/identity/languages.ts` (the old files re-export).
-- **Checked:** 434 component tests of the ways in, before those two moves; typecheck after them. Eight component tests now load `SET_UP` beside `INSIDE`; no expectation changed.
-- **NOT RUN:** the full local check, every browser test, offline after one visit with the new part, a failed `SET_UP` with Try again, `check-first-load`, the look of the letters side by side, phone, coach.
-- **Next savings:** the unused live channel of Supabase (`realtime-js` and `phoenix`, 66 KB not compressed; nothing in `src` calls `.channel`); `voice/service` (14 KB, `today/load.ts` needs only `isSafetyFlag`); joining small files (17 KB compressed at most per part; no setting in Expo, it would need a `metro.config.js`).
+What each step brought, slow line, sign-in / Home / lesson:
+1. One letters file, set-up in a part of its own, no PDF makers, courses or review rules (P396): 12.2 / 22.4 / 22.8.
+2. Other files only once Home stands (`src/start/stands.ts`, at the latest after 8 s), and no rules about names before Home (`memory/days.ts` split from `memory/rules.ts`): 12.4 / 20.3 / 23.6. The lesson came later, so the signal now waits for the lesson.
+3. Home's facts asked while the gate asks (`src/v6/today/ahead.ts`): 12.4 / 21.1 / 22.9; with the words for the coach's type asked for at the same time: 12.4 / 19.8 / 23.1.
+4. Home's own words only (`src/library/home.ts`, 7 KB for 58), no live channel (`metro.config.js`, web only): 11.7 / 18.3 / 21.5.
+
+State, open points and what was NOT RUN: the text of #965.
