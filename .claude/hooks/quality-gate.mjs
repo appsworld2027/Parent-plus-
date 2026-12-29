@@ -4,13 +4,15 @@
 //   2. Only text (.md) changed since content that passed: the check:* scripts and every test that reads files. Anything else: everything, in parts at the same time.
 //   3. "Passed" is: this gate saw it pass here in the last 24 hours, or it is the tip of the integration branch or of main, or the place where this branch left one of them.
 // Not finished in time, content changed meanwhile, packages missing, a fault in the gate: all refusals. After five rounds it lets the turn end, as before (ai:blocked), and remembers nothing.
+// From 330,000 tokens the token hook refuses repairs, so there it says once that nothing passed and what the handover must say.
 // Settings: QUALITY_GATE_MAX_ROUNDS (5), QUALITY_GATE_MINUTES (45).
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CLOSE, measure } from './token-guard.mjs';
 
 const BASES = ['origin/pilot/development', 'origin/main'], DAY = 24 * 3600_000;
 const PARTS = { 'npm test': 6, 'npm run test:component': 2 };
@@ -125,12 +127,12 @@ async function main() {
   let input = {}; if (!byHand) try { input = JSON.parse(readFileSync(0, 'utf8')); } catch { /* the name of the session is only for the count */ }
   let said; try { said = await gate(root, tmp)(); } catch (e) { said = `NOT CHECKED: the gate itself went wrong: ${e.message}`; }
   if (byHand) { console.log(said ?? 'Quality gate: passed.'); process.exitCode = said ? 1 : 0; return; }
-  const count = join(tmp, `quality-gate-${String(input.session_id || 'default').replace(/[^\w-]/g, '')}.count`), max = Number(process.env.QUALITY_GATE_MAX_ROUNDS || 5);
+  const count = join(tmp, `quality-gate-${String(input.session_id || 'default').replace(/[^\w-]/g, '')}.count`), late = (measure(input.transcript_path)?.used ?? 0) >= CLOSE, max = late ? 1 : Number(process.env.QUALITY_GATE_MAX_ROUNDS || 5);
   if (!said) { rmSync(count, { force: true }); return; }
   const round = 1 + (existsSync(count) ? Number(readFileSync(count, 'utf8')) || 0 : 0);
   if (round > max) { rmSync(count, { force: true }); return; } // gave up last round; the agent was told to say so
   writeFileSync(count, String(round));
-  process.stderr.write(`${said}\n(round ${round} of ${max})${round === max ? ' STOP fixing now: label the issue or pull request ai:blocked, write what you tried and what fails, then finish. Do not report done.' : ''}\n`);
+  process.stderr.write(`${said}\n(round ${round} of ${max})${late ? ' NOT PASSED, and this session is too long to repair it: write that and the commands above in the handover, push, then finish. Do not report done.' : round === max ? ' STOP fixing now: label the issue or pull request ai:blocked, write what you tried and what fails, then finish. Do not report done.' : ''}\n`);
   process.exitCode = 2;
 }
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) await main();

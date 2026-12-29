@@ -5,11 +5,13 @@
 // get_session reported 0 all session long (P367, P368), so it is not used. No such line = "not measured", never 0.
 // The highest number counts, so a compaction does not reopen a session that had reached the ceiling.
 // Sub-agents are held to the number of the session that started them. This is a guard against drift, not a security boundary.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const WORK = 150_000, CLOSE = 330_000, CEILING = 350_000, STEP = 10_000;
+export const CLOSE = 330_000;
+const WORK = 150_000, CEILING = 350_000, STEP = 10_000;
 const PARTS = ['input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens', 'output_tokens'];
 const say = n => n.toLocaleString('en-US');
 
@@ -54,7 +56,8 @@ export function allowedAtCeiling(tool, input = {}, root = process.cwd()) {
   if (tool === 'Bash') return handoverCommand(input.command ?? '');
   if (!['Read', 'Edit', 'Write'].includes(tool)) return false;
   const p = relative(root, resolve(root, String(input.file_path ?? '')));
-  return p === 'docs/product/SESSION_STATE.md' || p.startsWith('docs/session-handover/');
+  return p === 'docs/product/SESSION_STATE.md' || p.startsWith('docs/session-handover/')
+    || /^testing\/v6\/p\d+\/[^/]+\.md$/.test(p); // a reviewer writes the verdict and the handover beside the evidence
 }
 
 function main() {
@@ -64,7 +67,7 @@ function main() {
   if (event === 'PreToolUse') {
     if (used === null || used < CLOSE || allowedAtCeiling(i.tool_name, i.tool_input, process.env.CLAUDE_PROJECT_DIR || process.cwd())) return;
     process.stderr.write(`STOP: ${say(used)} measured tokens. No session passes ${say(CEILING)}, so from ${say(CLOSE)} it may only commit, push and handover (founder, 29 Dec 2026). `
-      + 'Allowed: git add, commit -m, push, fetch, status, log, diff; the pull request text with gh api; docs/product/SESSION_STATE.md and docs/session-handover/; messages, session names and tags; create_session for the successor. Hand over now.\n');
+      + 'Allowed: git add, commit -m, push, fetch, status, log, diff; the pull request text with gh api; docs/product/SESSION_STATE.md and docs/session-handover/, and .md files in testing/v6/pNNN/; messages, session names and tags; create_session for the successor. Hand over now.\n');
     process.exitCode = 2;
     return;
   }
@@ -80,4 +83,4 @@ function main() {
       + 'A worker reports to the orchestrator, which opens the successor with create_session; never give the founder a prompt to paste.';
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: text } }));
 }
-main();
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) main();

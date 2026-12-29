@@ -44,6 +44,13 @@ export function touchedSpecs(changed, repo = readRepo()) {
   return [...specs].filter((f) => SPEC.test(f) && f in files).sort();
 }
 
+/** The draft mark as it is now. The event may be older: "ready" and a push within seconds left the quick run as the last one (#958). It only ever turns a quick run into a full one.
+ * @param {boolean} said @param {() => string} ask */
+export function stillDraft(said, ask) {
+  if (!said) return false;
+  try { return ask().trim() !== 'false'; } catch { return true; } // no answer: quick, on which ready-to-merge is skipped and nothing is merged
+}
+
 /** @param {{ event: string, draft: boolean, base: string, changed: string[] }} change @param {Repo} [repo] */
 export function plan({ event, draft, base, changed }, repo) {
   const quick = event === 'pull_request' && draft && !base.startsWith('ai/contract-'); // the agents' loop merges by check names, so its pull requests always get everything
@@ -74,10 +81,11 @@ function readRepo() {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const { EVENT: event = '', DRAFT, BASE: base = '', GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: summary } = process.env;
+  const { EVENT: event = '', DRAFT, BASE: base = '', NUMBER: number = '', GITHUB_REPOSITORY: repository = '', GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: summary } = process.env;
   // On a pull request GitHub checks out the change joined to its parent: the first parent of that commit is the branch it goes into.
   const changed = event === 'pull_request' ? execFileSync('git', ['diff', '--name-only', '--no-renames', '-z', 'HEAD^1', 'HEAD'], { encoding: 'utf8', maxBuffer: 64 << 20 }).split('\0').filter(Boolean) : [];
-  const p = plan({ event, draft: DRAFT === 'true', base, changed });
+  const draft = stillDraft(DRAFT === 'true', () => execFileSync('gh', ['api', `repos/${repository}/pulls/${number}`, '--jq', '.draft'], { encoding: 'utf8', timeout: 30_000 }));
+  const p = plan({ event, draft, base, changed });
   const said = p.mode === 'quick' ? `**Draft: quick checks only, not a verdict for merging.** Browser tests for this change: ${p.specs.length ? p.specs.map((s) => s.replace('testing/v6/', '')).join(', ') : 'none'}. Mark the pull request ready to run everything.`
     : p.browsers ? 'Everything runs.' : 'No file of this change is read by the app or its browser tests, so the browser tests and app builds do not run.';
   console.log(`${changed.length} changed files. ${said}`);

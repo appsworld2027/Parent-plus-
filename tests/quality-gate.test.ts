@@ -1,6 +1,6 @@
 // The end gate (.claude/hooks/quality-gate.sh): quicker, never weaker. Content that has not passed does not get through; content that has passed is not checked twice.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -12,7 +12,7 @@ function repo({ packages = true } = {}) {
   const git = (...a: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8' });
   const put = (f: string, text: string) => { mkdirSync(join(dir, f, '..'), { recursive: true }); writeFileSync(join(dir, f), text); };
   git('init', '-q', '-b', 'work');
-  cpSync('.claude/hooks/quality-gate.sh', join(dir, '.claude/hooks/quality-gate.sh')); cpSync('.claude/hooks/quality-gate.mjs', join(dir, '.claude/hooks/quality-gate.mjs'));
+  cpSync('.claude/hooks/quality-gate.sh', join(dir, '.claude/hooks/quality-gate.sh')); cpSync('.claude/hooks/quality-gate.mjs', join(dir, '.claude/hooks/quality-gate.mjs')); cpSync('.claude/hooks/token-guard.mjs', join(dir, '.claude/hooks/token-guard.mjs'));
   put('say.mjs', "import{appendFileSync as a,readFileSync as r}from'node:fs';const[n,f,...x]=process.argv.slice(2);a(process.env.RAN,[n,...x].join(' ')+'\\n');if(process.env.SLOW)await new Promise(d=>setTimeout(d,+process.env.SLOW));if(r(f,'utf8').includes('bad')){console.log(n+' says bad');process.exit(1)}");
   put('package.json', JSON.stringify({ scripts: { check: 'npm run typecheck && npm test && npm run test:component && npm run check:docs', typecheck: 'node say.mjs types code.ts', test: 'node say.mjs unit code.ts', 'test:component': 'node say.mjs component code.ts', 'check:docs': 'node say.mjs docs a.md' } }));
   put('.gitignore', 'node_modules\n.env*\n'); put('code.ts', 'one'); put('a.md', 'text'); put('tests/reads.test.ts', "import{readFileSync}from'node:fs';readFileSync('a.md')"); put('tests/plain.test.ts', '1');
@@ -20,7 +20,7 @@ function repo({ packages = true } = {}) {
   git('add', '-A'); git('commit', '-qm', 'base'); git('update-ref', 'refs/remotes/origin/pilot/development', 'HEAD');
   const env = (more = {}) => ({ ...process.env, CLAUDE_PROJECT_DIR: dir, TMPDIR: out, RAN: list, QUALITY_GATE: '', ...more });
   return { dir, git, put, env, list,
-    end: (more = {}) => { rmSync(list, { force: true }); const r = spawnSync('bash', ['.claude/hooks/quality-gate.sh'], { cwd: dir, input: '{"session_id":"s1"}', encoding: 'utf8', env: env(more) });
+    end: (more = {}, input = {}) => { rmSync(list, { force: true }); const r = spawnSync('bash', ['.claude/hooks/quality-gate.sh'], { cwd: dir, input: JSON.stringify({ session_id: 's1', ...input }), encoding: 'utf8', env: env(more) });
       return { code: r.status, err: r.stderr, ran: existsSync(list) ? readFileSync(list, 'utf8').trim().split('\n').sort() : [] }; } };
 }
 const kinds = (ran: string[]) => [...new Set(ran.map(l => l.split(' ')[0]))];
@@ -110,4 +110,15 @@ describe('the end gate', () => {
     const minutes = Number(/QUALITY_GATE_MINUTES \|\| (\d+)/.exec(readFileSync('.claude/hooks/quality-gate.mjs', 'utf8'))![1]);
     expect(hook.timeout).toBeGreaterThanOrEqual(minutes * 60 + 120); expect(minutes).toBeGreaterThanOrEqual(30);
   });
+  it('QG-17 from 330,000 tokens the token hook refuses repairs, so the gate says "not passed" once, asks for it in the handover, and remembers nothing', () => {
+    const r = repo(); r.put('code.ts', 'bad'); const transcript = join(r.list, '..', 't.jsonl');
+    const at = (n: number) => { writeFileSync(transcript, JSON.stringify({ message: { usage: { input_tokens: n } } })); return { transcript_path: transcript }; };
+    const a = r.end({}, at(330_000)); expect(a.code).toBe(2); expect(a.err).toMatch(/unit says bad[\s\S]*NOT PASSED[\s\S]*handover/);
+    expect(r.end({}, at(331_000)).code).toBe(0); expect(r.end({}, at(329_999)).code).toBe(2); expect(r.end({}, at(329_999)).code).toBe(2);
+  }, 90_000);
+  it('QG-18 reached through a linked folder the gate still looks', () => {
+    const r = repo(); r.put('code.ts', 'bad'); const link = `${r.dir}-link`; symlinkSync(r.dir, link);
+    const a = spawnSync('bash', [join(link, '.claude/hooks/quality-gate.sh')], { cwd: link, input: '{}', encoding: 'utf8', env: r.env({ CLAUDE_PROJECT_DIR: link }) });
+    expect(a.status).toBe(2); expect(a.stderr).toContain('unit says bad');
+  }, 60_000);
 });
