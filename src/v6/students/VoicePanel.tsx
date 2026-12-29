@@ -28,6 +28,9 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
   const [listening, setListening] = useState(false), [busy, setBusy] = useState(false), live = useRef(true), stopping = useRef(false), /** The browser is asking for the microphone. */ asking = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // A recording that could not be read is read again instead of recorded again: in memory only, gone when the coach leaves.
   const sound = useRef<Blob | null>(null), /** The same, for the screen: the next tap sends it, so the button says so. */ [waits, setWaits] = useState(false);
+  /** The words service said that it is off, or cannot be reached (quiet.ts): no words are promised, and nobody talks for nothing (15061). Looked at again while it is shown: it may be back. */
+  const off = !busy && !listening && resting(REVIEW_FUNCTIONS.words), [, look] = useState(0);
+  useEffect(() => { if (!off) return; const timer = setInterval(() => look(n => n + 1), 5000); return () => clearInterval(timer); }, [off]);
   useEffect(() => { live.current = true; return () => { live.current = false; clearTimeout(cap.current); engine?.cancel(); }; }, [engine]);
   async function read(said: Blob) {
     sound.current = said; setWaits(false); setBusy(true);
@@ -35,7 +38,7 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
       const text = await heardWords(academy, said, services); sound.current = null;
       if (!text) { if (live.current) toast(t('feedback.say-something-first')); return; }
       const next = { draft: spokenDraft({ academy, batch, kids, text }, newId), transcript: text, settled: {} }; if (live.current) onVoice(next); else onLate(next);
-    } catch { if (live.current) toast(t('feedback.voice-unavailable')); } finally { if (live.current) { setBusy(false); setWaits(!!sound.current); } }
+    } catch { if (live.current && !resting(REVIEW_FUNCTIONS.words)) toast(t('feedback.voice-unavailable')); /* else it stands on the card */ } finally { if (live.current) { setBusy(false); setWaits(!!sound.current); } }
   }
   async function stop() {
     if (stopping.current) return; stopping.current = true; clearTimeout(cap.current); setListening(false);
@@ -60,11 +63,11 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
   }
   const ask = voice?.draft.items.find(i => !isSafetyFlag(i.flag) && childOf(i, voice.settled, chosen, kids) === undefined);
   return <Card top={10}>
-    <RoundButton icon={listening ? '■' : '🎙'} size={74} iconSize={28} label={t(listening ? 'feedback.stop-recording' : waits ? 'feedback.recording-waits' : 'feedback.record-feedback')} disabled={busy} onPress={() => { void tap(); }} />
-    <Quiet center style={{ marginTop: 10 }}>{t(busy ? 'feedback.reading' : listening ? 'feedback.listening' : waits ? 'feedback.recording-waits' : 'feedback.tap-and-talk')}</Quiet>
-    <Quiet center>{t('feedback.names-are-matched')}</Quiet>
+    <RoundButton icon={listening ? '■' : '🎙'} size={74} iconSize={28} label={t(listening ? 'feedback.stop-recording' : waits && off ? 'shell.try-again' : waits ? 'feedback.recording-waits' : 'feedback.record-feedback')} disabled={busy || (off && !waits)} onPress={() => { void tap(); }} />
+    <View aria-live="polite"><Quiet center style={{ marginTop: 10 }}>{t(off ? 'feedback.voice-unavailable' : busy ? 'feedback.reading' : listening ? 'feedback.listening' : waits ? 'feedback.recording-waits' : 'feedback.tap-and-talk')}</Quiet></View>
+    {(!off || waits) && <Quiet center>{t(off ? 'feedback.recording-stays' : 'feedback.names-are-matched')}</Quiet>}
     {/* Stop sends the sound, so it is said before the first tap (V6-R-79); V6 does not draw it. Gone when words stand there, so that "Which Mira?" keeps its place. */}
-    {(!voice || waits) && <Quiet size={11} center style={{ marginTop: 6 }}>{t('feedback.sound-goes')}</Quiet>}
+    {(!voice || waits) && (!off || waits) && <Quiet size={11} center style={{ marginTop: 6 }}>{t('feedback.sound-goes')}</Quiet>}
     {voice && <Card><T>{`“${voice.transcript}”`}</T></Card>}
     {voice && ask && <View style={{ marginTop: tight ? 0 : 3 }}><WhoIsIt text={ask.text} kids={kids} shown={shown} onPick={id => onVoice({ ...voice, settled: { ...voice.settled, [ask.id]: id } })} /></View>}
   </Card>;
