@@ -35,3 +35,6 @@ Data probe, 24 cases, head: also right for another coach without a sign-out in b
 - Probes: `pr-967-who.test.ts.txt` (put it under `tests/component/`, imports one level deeper), `pr-967-staff.spec.ts.txt`, `pr-967-review.spec.ts.txt` (under `testing/v6/`).
 
 **NOT RUN:** the full check and all other browser tests by me (GitHub does that); two coaches one after the other in a browser; a real server with two real accounts; an academy admin who records. **Phone-tested: NOT RUN. Coach-tested: NOT RUN.**
+
+## Newer head: 04ba1850355af6de1055e73b91abe0baf8617749
+**MERGE holds for this SHA**, provided the browser tests are green. Compared with dad957526 only two test fixtures differ (`testing/v6/classesFixture.ts`, `testing/v6/w6-support.ts`): the pretend servers now answer the staff list with an empty one, as the real server does for a coach who works alone. `src`, the database and the packages are identical. No test is weakened: a test that gives its own list, as the staff list tests and my probes do, still overrides it. Read, not run again by me. **NOT RUN by me:** the other specs on these two fixtures; P416's round over them was still running.
