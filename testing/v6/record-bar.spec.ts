@@ -41,5 +41,6 @@ test('a double click on Record opens the sheet and leaves it open', async ({ pag
 test('the words get large and small again: the bar goes to two lines and back to one, in the same order', async ({ page }) => {
   await openToday(page, SUBJECTS[0]); const high = async () => (await box(page.getByTestId('v6-bottombar'))).height, order = () => page.getByTestId('v6-bottombar').getByRole('button').allInnerTexts(), one = await high(), names = await order();
   const large = await page.addStyleTag({ content: '[data-testid=v6-bottombar] div[dir=auto]{font-size:22px!important;line-height:31px!important}' }); await expect.poll(high).toBeGreaterThan(one + 40); expect(await order()).toEqual(names);
-  const mine = await box(record(page)); expect(Math.abs(mine.x + mine.width / 2 - 195)).toBeLessThan(1.5); await large.evaluate(e => (e as Element).remove()); await expect.poll(high).toBeCloseTo(one, 0);
+  // The browser breaks the line first and the bar folds a moment later: until then Record stands 49 points off (seen on a machine slowed 20 times, 8 of 8, and each time it came to the middle and stayed).
+  await expect.poll(async () => { const mine = await box(record(page)); return Math.abs(mine.x + mine.width / 2 - 195); }).toBeLessThan(1.5); await large.evaluate(e => (e as Element).remove()); await expect.poll(high).toBeCloseTo(one, 0);
 });

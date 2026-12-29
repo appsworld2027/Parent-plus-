@@ -205,6 +205,9 @@ Screen rows are for four subjects (drawing, phonetics, gymnastics, football), wi
 | V6 | 4.4; V6-R-24 | Coach, parent | Say a line about harm under Voice | It stays with the coach, never in a draft for a parent | M |
 | V7 | V6-R-77 | Coach | Type instead, send | Arrives once, without a voice note | M |
 | V8 | 4.4 | Coach | 18 sentences about harm through Voice and through the class review | Voice holds back whatever the class review holds back | M |
+| V9 | V6-R-24; 6.7 | Coach | Record twice in one class, then send | The first still waits; each is sent once | M |
+| V10 | V6-R-79 | Coach | While Voice listens: the app goes to the background; three minutes are over | The microphone is given back; nothing is sent before the next tap, and the screen says so | M |
+| V11 | 4.4 | Coach | A line about harm: send the rest, find it, wait 24 hours, or remove it | Only on this phone, never sent; says how long it stays; gone after 24 hours or at Remove | M |
 | 07-10 | 4.1, 4.4 as changed 28 Dec 2026 (P314, P364); replaces 07-2 | Coach | "Arav" with Aarav on the list, "Mira" with only Meera | The line stands on the one child who fits, marked as a guess, with the word the coach said and "Not Aarav" | M |
 | 07-11 | 4.4 as changed 28 Dec 2026 | Coach | A line with a safety word and one child's name | It never goes to a child by itself: it is asked whose it is | M |
 | 12-6 | 4.4 as changed 28 Dec 2026 | Coach | Save while a guess was never on the screen, by a double tap | The first press goes to the guess, nothing is saved; the next Save saves once | M |

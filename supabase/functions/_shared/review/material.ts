@@ -15,6 +15,8 @@ const ANYBODY = /(?<![\p{L}\p{M}])(?:he|she|his|her|him|they|them|their|usne|usk
 const LONG = 240, /** The database takes 500 letters a line. */ MOST = 460;
 /** Where the coach pauses in words without stops: at a comma, before "and then" or "but", and in Hindi behind the verb that ends a sentence. "Aur" alone may be "more" ("aur practice chahiye"), or stand between two names. */
 const ENDS = 'है|हैं|था|थी|थे|चाहिए|hai|hain|tha|thi|chahiye', PAUSE = new RegExp(`,\\s+|\\s+(?=(?:and then|but|then|phir|lekin|फिर|लेकिन|मगर)\\s)|(?<=(?<![\\p{L}\\p{M}])(?:${ENDS}))\\s+(?!(?:${ENDS}|ki|कि|to|तो|na|ना|jab|जब|hai|है)(?![\\p{L}\\p{M}]))`, 'giu');
+/** What is done to somebody: behind it a comma is no end ("Rehan pushed, Aarav cried", P358). */
+const DONE_TO = /(?<![\p{L}\p{M}])(?:push(?:ed|es)?|shov(?:ed|es)|thr(?:ew|ows)|pull(?:ed|s)?|hits?|kick(?:ed|s)?|bit|bites|slapp?(?:ed|s)?|grabb?(?:ed|s)?|punch(?:ed|es)?|scratch(?:ed|es)?|tripp?(?:ed|s)?|touch(?:ed|es)?|hurts?|dhakka|maara|mara|dhakela|kheencha|kaata|धक्का|मारा|धकेला|खींचा|काटा)\s*,\s*$/iu;
 /** Behind "and" somebody new begins only with a listed name or one of these (P314, 28 Dec 2026). Everything else goes on about the one before: "and touches her", "aur boli papa maarte hain". */
 const ALL_OF_US = /^(?:we|everybody|everyone|all|sab(?:ne|hi)?|hum(?:ne)?|सब(?:ने|भी)?|हम(?:ने)?)$/iu, OPENS = /^(?:(?:and|but|then|aur|phir|lekin|और|फिर|लेकिन|मगर)\s+)+/iu;
 /** What only goes on about the same child: "and fell", "aur gir gaya", "and he cried". A cut in front of it would take the fall from the child who fell (P358). */
@@ -28,7 +30,7 @@ function cutUp(text: string, isName: (w: string) => boolean): Piece[] {
   for (const m of text.matchAll(/[.!?।]+["”’']*(?=\s|$)|\n/g)) { const to = m.index + m[0].length; if (m[0] === '.' && /(?:^|[^\p{L}])(?:\p{L}|Mrs?|Ms|Dr|Smt)$/u.test(text.slice(from, m.index)) && !/\bI$/.test(text.slice(from, m.index))) continue; put(from, to); from = to; }
   put(from, text.length);
   // Speech recognition may give one endless sentence, above all in Hindi: one safety word must not keep all of it back.
-  return out.flatMap(s => { if (s.to - s.from <= LONG) return [s]; const parts: { from: number; to: number }[] = []; let at = s.from; for (const m of text.slice(s.from, s.to).matchAll(PAUSE)) { const end = s.from + m.index + m[0].length; if (end - at > 40 && !THEN_FALLS.test(text.slice(end, s.to))) { parts.push({ from: at, to: end }); at = end; } } parts.push({ from: at, to: s.to });
+  return out.flatMap(s => { if (s.to - s.from <= LONG) return [s]; const parts: { from: number; to: number }[] = []; let at = s.from; for (const m of text.slice(s.from, s.to).matchAll(PAUSE)) { const end = s.from + m.index + m[0].length; if (end - at > 40 && !THEN_FALLS.test(text.slice(end, s.to)) && !DONE_TO.test(text.slice(at, end))) { parts.push({ from: at, to: end }); at = end; } } parts.push({ from: at, to: s.to });
     return byChild(parts); }).flatMap(tear);
   /** One safety word must not keep a whole note without stops (P358, P314), and must never pass to another child. So the note is cut where somebody new begins: before "and" or "aur" with a listed name or "we" behind it, and at a comma. Then every part whose harm stands before any listed name of its own is looked at: behind "and", "aur", "but" or "then" it goes on about the child before it; next to a comma, or without a joining word, it is nobody's, and stays with its neighbours on both sides, up to the next child. */
   function byChild(parts: readonly Piece[]): Piece[] {
@@ -39,7 +41,7 @@ function cutUp(text: string, isName: (w: string) => boolean): Piece[] {
       all.forEach((m, i) => {
         const w = m[0], was = all[i - 1]?.[0] ?? '', next = all[i + 1]?.[0] ?? '', at = p.from + m.index, comma = was.endsWith(','), and = /^(?:and|aur|और)$/iu.test(w), starts = isName(and ? next : w) || (and && ALL_OF_US.test(next)); if (!was || (isName(was) && isName(and ? next : w)) || !(comma || (and && next && starts))) return;
         // "Aarav ne Rehan ko, chaanta mara": the harm is in the two together.
-        const end = (/^[^,]*/.exec(text.slice(at, p.to))?.[0].length ?? 0) + at, before = { from: last.from, to: at }, after = { from: at, to: end }; if (comma && !safetyOf(said(before)) && !safetyOf(said(after)) && safetyOf(text.slice(last.from, end))) return;
+        if (comma && DONE_TO.test(text.slice(last.from, at))) return; const end = (/^[^,]*/.exec(text.slice(at, p.to))?.[0].length ?? 0) + at, before = { from: last.from, to: at }, after = { from: at, to: end }; if (comma && !safetyOf(said(before)) && !safetyOf(said(after)) && safetyOf(text.slice(last.from, end))) return;
         last.to = at; last = { from: at, to: p.to, cut: starts, soft: starts && calm, comma }; units.push(last);
       });
     }

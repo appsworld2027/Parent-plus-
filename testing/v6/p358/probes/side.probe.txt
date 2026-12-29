@@ -1,0 +1,11 @@
+import { test, vi } from 'vitest'; vi.mock('../src/auth/client',()=>({supabase:null}));
+import { writeFileSync } from 'node:fs'; import { prepareSort } from '../supabase/functions/_shared/review/sort';
+const id=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+const K=['Rehan Khan','Kabir Sethi','Diya Rao'],O=['Zoya Sen','Aarav Mehta','Om Das','Asha Rao'];
+const first=(s:string)=>s.split(' ')[0];const o:string[]=[];let n=0,leak=0;
+const F=[(a:string,b:string)=>`${a} ${b} ko dhakka de raha tha.`,(a:string,b:string)=>`${a} ${b} danced together.`,(a:string,b:string)=>`Diya sang and ${a} ${b} played.`,(a:string,b:string)=>`${a} ${b} aur Diya ne gaaya.`,(a:string,b:string)=>`Diya helped ${a} ${b}.`,(a:string,b:string)=>`${a}  ${b} painted.`,(a:string,b:string)=>`${a}, ${b} painted.`];
+test('s',()=>{const all=[...K,...O].map(first);for(const a of all)for(const b of all)if(a!==b)for(const f of F)for(const cas of [(x:string)=>x,(x:string)=>x.toLowerCase()]){const w=cas(f(a,b));n++;
+ const p:any=prepareSort({academy:id(1),words:w,way:'said',children:K.map(x=>({id:x,names:[x]})),others:O,activities:[],skills:[]} as any);const q=p.question?String(JSON.parse(p.question.user).words):'';
+ for(const x of all)if(new RegExp(`\\b${x}\\b`,'i').test(q)){leak++;if(o.length<25)o.push(`${x} | ${w} => ${q}`);}}
+for(const w of ['Kabir Zubin danced.','Kabir Fernandes danced.','Zoya Sen danced with Diya.','Kabir Rao danced.','Asha Rao danced and Diya sang.','Kabir Sethi danced.']){const p:any=prepareSort({academy:id(1),words:w,way:'said',children:K.map(x=>({id:x,names:[x]})),others:O,activities:[],skills:[]} as any);o.push(`${w} => ${p.question?JSON.parse(p.question.user).words:'nothing'}`);}
+writeFileSync(process.env.OUT!,`n ${n} names sent out ${leak}\n`+o.join('\n')+'\n');});

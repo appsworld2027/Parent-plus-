@@ -1,0 +1,18 @@
+import { it, vi } from 'vitest'; import { writeFileSync } from 'node:fs'; vi.mock('../src/auth/client',()=>({supabase:null})); import '../src/library/late';
+import { createForms } from '../src/v6/students/formStore'; import { spokenDraft } from '../src/v6/students/spoken'; import { emptyForm } from '../src/v6/students/model';
+let seed=1;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;},pick=<T,>(a:T[])=>a[Math.floor(rnd()*a.length)];
+const K=[{id:'k0',name:'Aarav'},{id:'k1',name:'Mira'}],isH=(f:any)=>['injury','distress','harm','disclosure'].includes(f??'');
+it('t',async()=>{const ex:string[]=[];let lost=0,back=0,typed=0,runs=0;let n=0;
+ for(let r=0;r<4000;r++){seed=r*7919+17;const kept=new Map<string,string>();const p={getItem:async(k:string)=>{await 0;return kept.get(k)??null;},setItem:async(k:string,v:string)=>{await 0;kept.set(k,v);},removeItem:async(k:string)=>{await 0;kept.delete(k);}};let f=createForms(p as never);{const q=f.restore('u','A');if(rnd()<.5)await q;}const alive=new Map<string,{place:string;text:string;id:string}>(),log:string[]=[];
+  for(let s=0;s<10;s++){const place=pick(['A','A','B']),batch=pick(['b1','b1','b2']),x=rnd();
+   if(x<.35){const text=pick(['Aarav drew well.','Kabir fell and hurt his hand.','Aarav drew well. Mira fell and hurt her knee.','The whole class sang.'])+` N${++n}.`;const d=spokenDraft({academy:place,batch,kids:K,text},()=>`${r}-${++n}`),v={draft:d,transcript:text,settled:{}};for(const i of d.items)alive.set(i.id,{place,text:i.text,id:d.draftId});if(rnd()<.6){const w=f.written('u',place,batch);f.keep('u',place,batch,{...w,form:{...w.form,mode:'voice'},voice:v});log.push(`say ${place}${batch}`);}else{f.late('u',place,batch,v);log.push(`late ${place}${batch}`);}}
+   else if(x<.45){const w=f.written('u',place,batch);f.keep('u',place,batch,{...w,form:{...w.form,mode:'type',text:'typed '+(++n)}});log.push(`type ${place}${batch}`);}
+   else if(x<.55){f.forget('u',place,batch);log.push(`typed one sent ${place}${batch}`);}
+   else if(x<.63){f.turnTo('u',place,batch,pick(['','k0','k1']));log.push(`turn ${place}${batch}`);}
+   else if(x<.71){f.written('u',place,batch,pick(['','k0','k1']),rnd()<.5);log.push(`open ${place}${batch}`);}
+   else if(x<.85){const w=await f.waiting('u',place);if(w.length){const d=pick(w),harm=d.items.every(i=>isH(i.flag));if(harm){f.gone('u',place,d.draftId);for(const i of d.items)alive.delete(i.id);log.push('remove harm');}else{f.sent('u',place,d.draftId);for(const i of d.items)if(!isH(i.flag))alive.delete(i.id);log.push('send');}}}
+   else if(x<.95){await f.settled();await new Promise(z=>setImmediate(z));await f.settled();f=createForms(p as never);{const q=f.restore('u',place);if(rnd()<.6)await q;}log.push('reload');}
+   else {await f.waiting('u',place);log.push('home '+place);}}
+  await f.settled();const all=[...await f.waiting('u','A'),...await f.waiting('u','B')].flatMap(d=>d.items);runs++;const ids=all.map(i=>i.id);const l=[...alive.keys()].filter(i=>!ids.includes(i)),b=ids.filter(i=>!alive.has(i)),dup=ids.length!==new Set(ids).size;
+  if(l.length){lost++;if(ex.length<5)ex.push(`LOST ${l.map(i=>alive.get(i)!.place+' '+alive.get(i)!.text)} :: ${log.join('; ')}`);}if(b.length||dup){back++;if(ex.length<8)ex.push(`${dup?'TWICE':'BACK'} :: ${log.join('; ')}`);}}
+ writeFileSync(process.env.OUT!,`${runs} runs: words lost ${lost}, words back or twice ${back}\n`+ex.join('\n')+'\n');},200000);
