@@ -187,6 +187,13 @@ describe('server and phone: the same three answers', () => {
     const who = K.filter(n => w.includes(n.split(' ')[0])).sort(); expect(who).toHaveLength(3); const srv = ask(K, w).check({ lines: [], ideas: [] })!; for (const l of [srv.lines, sortWords(w, ctx(K)), fromAnswer(srv, w, ctx(K)).lines]) { const x = l.find(y => y.safety)!; expect([...x.ask].sort(), w).toEqual(who); expect(x.student).toBeNull(); }
   });
   test('"Rehan Shah", where Rehan is a Khan and no Shah has that first name, is still somebody else', () => { expect(first(R, 'Rehan Shah climbed well.')[0]).toBe('ask'); });
+  test.each(['Diya khush thi aur Kabir Zoya ko dhakka de raha tha.', 'Diya ne bataya ki Kabir Zoya ko maarta hai.', 'Zoya Kabir ko maar rahi thi aur Diya ne roka.'])('the same with a child of another class beside one of this class (P314, round 14): %s', w => {
+    const all = ['Zoya Sen'], c = ctx(K, all), srv = ask(K, w, all).check({ lines: [], ideas: [] })!; for (const l of [srv.lines, sortWords(w, c), fromAnswer(srv, w, c).lines]) { const x = l.find(y => y.safety)!; expect([...x.ask].sort(), w).toEqual(['Diya Rao', 'Kabir Sethi']); expect(x.student).toBeNull(); }
+  });
+  test('"practised punches" is sport, every other punch stays harm (QA-DEF-15056)', () => {
+    for (const w of ['Rehan practised punches.', 'Rehan practised punches', 'Rehan learned a front punch today.', 'Rehan practised punches and kicks.', 'Rehan practised ten punches on the pad.']) expect(safetyOf(w), w).toBeNull();
+    for (const w of ['Rehan practised punches on Aarav.', 'Rehan practised punches with him.', 'Rehan practised punches and hit him.', 'Rehan practised punches and Aarav cried.', 'Rehan punched him.', 'Rehan punched.', 'papa punches.', 'Rehan did punches at him.', 'Rehan learned that papa punches.', 'Rehan practised punches on a boy.']) expect(safetyOf(w), w).not.toBeNull();
+  });
   test('a child of another class is still "a classmate"', () => { const l = sortWords('Mira ne Zoya ko ball di.', ctx(K, ['Zoya Sen'])).filter(x => x.ask.includes('Mira Shah') || x.student === 'Mira Shah'); for (const x of l) expect(x.text).not.toContain('Zoya'); });
   test('generated long notes, the harm behind and in front of its child: none missed, none on or asking only about another child, server and phone', () => {
     const missed: string[] = [], wrong: string[] = []; let n = 0; const see = (w: string, harm: string) => { if (w.length <= 240) return; n++; const at = w.lastIndexOf(harm);

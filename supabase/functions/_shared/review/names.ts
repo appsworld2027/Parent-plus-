@@ -159,7 +159,7 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
     if (sure && kids.length === 1) return labelOf(kids[0]); const key = `${kids.join()} ${said} ${listed} ${word} ${guess}`, had = known.get(key); if (had) return had.label;
     const label = labelOf(next++), who: Who = { ids: kids.map(k => children[k].id), unknown: kids.length && spelled ? null : said, sure: false, guess: guess && kids.length === 1, said, listed, word, verb: word && isVerb(said) }; known.set(key, { label, who }); byLabel.set(label, who); return label;
   };
-  const firsts = children.map(c => norm(cut(c.names[0] ?? '')[0]?.raw ?? ''));
+  const firsts = children.map(c => norm(cut(c.names[0] ?? '')[0]?.raw ?? '')), /** Of the whole academy. */ callNames = new Set([...firsts, ...others.map(n => norm(cut(n)[0]?.raw ?? ''))]);
 
   function hide(text: string): Hidden {
     const swaps: { from: number; to: number; put: string }[] = [];
@@ -208,8 +208,8 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
       while (to === all[i].to && beside(i + 1)) {
         const more = ownersOf(i + 1, true); if (!more) break; const both = new Set([...who].filter(n => more.all.has(n)));
         if (!both.size) { // "Rehan Shah", where Rehan is a Khan: somebody else.
-          // "Rehan Mira ko maar raha tha": two children of the class side by side, no surname (P314).
-          if (!firsts.includes(norm(all[i + 1].raw)) && text.slice(all[i].to, all[i + 1].from) === ' ' && large(all[i].raw) && large(all[i + 1].raw) && !INDIAN.test(all[i].raw)) { stranger = true; to = more.to; i++; } break; }
+          // "Rehan Mira ko maar raha tha": two children of the academy side by side, no surname (P314).
+          if (!callNames.has(norm(all[i + 1].raw)) && text.slice(all[i].to, all[i + 1].from) === ' ' && large(all[i].raw) && large(all[i + 1].raw) && !INDIAN.test(all[i].raw)) { stranger = true; to = more.to; i++; } break; }
         who = both; doubt = false; exact = new Set([...exact].filter(n => more.exact.has(n))); to = more.to; i++; said.push({ raw: text.slice(all[i].from, to), rest: text.slice(to, all[i].to) });
       }
       // "Mohammed Rehan", "Rehan S": another large word right beside it may make it somebody else.
