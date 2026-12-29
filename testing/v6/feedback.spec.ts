@@ -10,6 +10,7 @@ const heard = 'Mira did really well today. Aarav needs to keep going with focus.
 const spoken = (who: Who, more: object = {}) => ({ data: people(who, { 'fn review-words': [{ text: heard, parts: [{ at: 0, text: heard }], ...more }] }) });
 /** Said by the app before the first tap, not drawn by V6 (V6-R-79). */
 const GOES = 'The recording is sent once to be turned into words, and is not kept there.';
+const WAITS = 'Your recording waits here. Tap to turn it into words.';
 const withoutIt = (page: Page) => page.getByText(GOES, { exact: true }).evaluate(e => { (e as HTMLElement).style.display = 'none'; });
 /** Nothing of a voice note reaches the server: no sound in the store, no note, no draft (V6-R-77, QA-DEF-15048). */
 const nothingKept = async (page: Page) => expect((await sent(page)).map(x => x[0]).filter(n => /upload|voice/.test(n))).toEqual([]);
@@ -93,9 +94,9 @@ test('Voice: a line about harm that waits does not hide what an invited coach sa
 });
 test('Voice: with the app in the background the recording stops and nothing is sent; the next tap reads it (P357)', async ({ page }) => {
   await open(page, SUBJECTS[0], spoken(SUBJECTS[0])); await button(page, '🎙 Voice').click(); await button(page, 'Record feedback').click(); await expect(button(page, 'Stop recording')).toBeVisible(); await page.waitForTimeout(400);
-  const hide = (hidden: boolean) => page.evaluate(h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, hidden); await hide(true); await expect(button(page, 'Record feedback')).toBeVisible(); await hide(false);
+  const hide = (hidden: boolean) => page.evaluate(h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, hidden); await hide(true); await expect(button(page, WAITS)).toBeVisible(); await hide(false);
   await expect(page.getByText('The recording stopped by itself. What was recorded is here', { exact: true })).toBeVisible(); await page.waitForTimeout(500); expect(await sent(page, 'review-words')).toEqual([]); await expect(page.getByText(GOES, { exact: true })).toBeVisible();
-  await button(page, 'Record feedback').click(); await expect(page.getByText(`“${heard}”`, { exact: true })).toBeVisible(); expect(await sent(page, 'review-words')).toHaveLength(1);
+  await button(page, WAITS).click(); await expect(page.getByText(`“${heard}”`, { exact: true })).toBeVisible(); expect(await sent(page, 'review-words')).toHaveLength(1); await expect(button(page, 'Record feedback')).toBeVisible();
 });
 test('Voice of an invited coach: the words wait for the owner, one message for each child, and nothing goes to a family (QA-DEF-14206)', async ({ page }) => {
   await open(page, SUBJECTS[0], { ...spoken(SUBJECTS[0]), role: 'coach' }); await button(page, '🎙 Voice').click(); await record(page); await expect(page.getByText('Which Mira?', { exact: true })).toBeVisible(); await button(page, 'Mira K').last().click(); await button(page, 'Preview message').click();
@@ -107,7 +108,7 @@ test('Voice of an invited coach: the words wait for the owner, one message for e
 test('Voice that is switched off says so, the recording is read again, not lost, and writing works', async ({ page }) => {
   await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { 'fn review-words': [{ status: 503, body: { code: 'OFF' } }] }) }); await button(page, '🎙 Voice').click(); await button(page, 'Preview message').click(); await expect(page.getByText('Record what you saw first', { exact: true })).toBeVisible();
   await record(page); await expect(page.getByText('Voice isn’t available right now. Type it instead.', { exact: true })).toBeVisible();
-  await button(page, 'Record feedback').click(); await expect.poll(async () => (await sent(page, 'review-words')).length).toBe(2); await expect(button(page, 'Stop recording')).toHaveCount(0); await nothingKept(page);
+  await button(page, WAITS).click(); await expect.poll(async () => (await sent(page, 'review-words')).length).toBe(2); await expect(button(page, 'Stop recording')).toHaveCount(0); await nothingKept(page);
   // Opened again: it is known to be off, so it is said before the coach talks.
   await button(page, '⌨ Type').click(); await button(page, '🎙 Voice').click(); await button(page, 'Record feedback').click(); await expect(page.getByText('Voice isn’t available right now. Type it instead.', { exact: true })).toBeVisible(); await expect(button(page, 'Stop recording')).toHaveCount(0); expect((await sent(page, 'review-words')).length).toBe(2);
   await button(page, '⌨ Type').click(); await page.getByLabel('Write feedback', { exact: true }).fill('we drew cats'); await button(page, 'Preview message').click(); await expect(page.getByText('We drew cats.', { exact: true })).toBeVisible();

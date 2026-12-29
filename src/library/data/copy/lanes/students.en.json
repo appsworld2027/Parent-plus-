@@ -73,6 +73,7 @@
  "feedback.tap-and-talk": "Tap and talk",
  "feedback.listening": "Listening. Tap to stop.",
  "feedback.sound-goes": "The recording is sent once to be turned into words, and is not kept there.",
+ "feedback.recording-waits": "Your recording waits here. Tap to turn it into words.",
  "feedback.reading": "Reading your words…",
  "feedback.names-are-matched": "Names are matched to your students. Anything unclear is shown for you to fix.",
  "names.is-it-a-child": "Is “{word}” a child’s name? Other families must not read it.",

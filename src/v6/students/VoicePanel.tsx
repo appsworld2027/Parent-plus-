@@ -27,25 +27,25 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
   const { t } = useLook(), tight = useTight(), { toast } = useShell(), [engine] = useState(() => given === undefined ? createWebEngine() : given);
   const [listening, setListening] = useState(false), [busy, setBusy] = useState(false), live = useRef(true), stopping = useRef(false), /** The browser is asking for the microphone. */ asking = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // A recording that could not be read is read again instead of recorded again: in memory only, gone when the coach leaves.
-  const sound = useRef<Blob | null>(null);
+  const sound = useRef<Blob | null>(null), /** The same, for the screen: the next tap sends it, so the button says so. */ [waits, setWaits] = useState(false);
   useEffect(() => { live.current = true; return () => { live.current = false; clearTimeout(cap.current); engine?.cancel(); }; }, [engine]);
   async function read(said: Blob) {
-    sound.current = said; setBusy(true);
+    sound.current = said; setWaits(false); setBusy(true);
     try {
       const text = await heardWords(academy, said, services); sound.current = null;
       if (!text) { if (live.current) toast(t('feedback.say-something-first')); return; }
       const next = { draft: spokenDraft({ academy, batch, kids, text }, newId), transcript: text, settled: {} }; if (live.current) onVoice(next); else onLate(next);
-    } catch { if (live.current) toast(t('feedback.voice-unavailable')); } finally { if (live.current) setBusy(false); }
+    } catch { if (live.current) toast(t('feedback.voice-unavailable')); } finally { if (live.current) { setBusy(false); setWaits(!!sound.current); } }
   }
   async function stop() {
     if (stopping.current) return; stopping.current = true; clearTimeout(cap.current); setListening(false);
     let audio; try { audio = await engine!.stop(); } catch { toast(t('feedback.no-microphone')); return; }
     await read(audio.blob);
   }
-  /** The app went to the background, or a call came: the microphone is given back and nothing is sent. The coach's next tap reads what was said (P357). */
+  /** The app went to the background, or the 3 minutes are over: the microphone is given back and nothing is sent. The coach's next tap reads what was said (P357). */
   const hush = useRef(async () => {}); hush.current = async () => {
     if (stopping.current || !engine) return; stopping.current = true; clearTimeout(cap.current); setListening(false);
-    try { sound.current = (await engine.stop()).blob; } catch { return; } if (live.current) toast(t('rec.ended-early'), 6000);
+    try { sound.current = (await engine.stop()).blob; } catch { return; } if (live.current) { setWaits(true); toast(t('rec.ended-early'), 6000); }
   };
   useEffect(() => {
     if (!listening || typeof document === 'undefined' || !document.addEventListener) return; const gone = () => void hush.current(), look = () => { if (document.hidden) gone(); }; look();
@@ -56,15 +56,15 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
     if (!engine || resting(REVIEW_FUNCTIONS.words) /* said before they talk, not after */) { toast(t('feedback.voice-unavailable')); return; }
     asking.current = true;
     try { await engine.start(); } catch { if (live.current) toast(t('feedback.no-microphone')); return; } finally { asking.current = false; }
-    stopping.current = false; setListening(true); cap.current = setTimeout(() => { void stop(); }, MAX_VOICE_SECONDS * 1000);
+    stopping.current = false; setListening(true); cap.current = setTimeout(() => { void hush.current(); }, MAX_VOICE_SECONDS * 1000);
   }
   const ask = voice?.draft.items.find(i => !isSafetyFlag(i.flag) && childOf(i, voice.settled, chosen, kids) === undefined);
   return <Card top={10}>
-    <RoundButton icon={listening ? '■' : '🎙'} size={74} iconSize={28} label={t(listening ? 'feedback.stop-recording' : 'feedback.record-feedback')} disabled={busy} onPress={() => { void tap(); }} />
-    <Quiet center style={{ marginTop: 10 }}>{t(busy ? 'feedback.reading' : listening ? 'feedback.listening' : 'feedback.tap-and-talk')}</Quiet>
+    <RoundButton icon={listening ? '■' : '🎙'} size={74} iconSize={28} label={t(listening ? 'feedback.stop-recording' : waits ? 'feedback.recording-waits' : 'feedback.record-feedback')} disabled={busy} onPress={() => { void tap(); }} />
+    <Quiet center style={{ marginTop: 10 }}>{t(busy ? 'feedback.reading' : listening ? 'feedback.listening' : waits ? 'feedback.recording-waits' : 'feedback.tap-and-talk')}</Quiet>
     <Quiet center>{t('feedback.names-are-matched')}</Quiet>
     {/* Stop sends the sound, so it is said before the first tap (V6-R-79); V6 does not draw it. Gone when words stand there, so that "Which Mira?" keeps its place. */}
-    {!voice && <Quiet size={11} center style={{ marginTop: 6 }}>{t('feedback.sound-goes')}</Quiet>}
+    {(!voice || waits) && <Quiet size={11} center style={{ marginTop: 6 }}>{t('feedback.sound-goes')}</Quiet>}
     {voice && <Card><T>{`“${voice.transcript}”`}</T></Card>}
     {voice && ask && <View style={{ marginTop: tight ? 0 : 3 }}><WhoIsIt text={ask.text} kids={kids} shown={shown} onPick={id => onVoice({ ...voice, settled: { ...voice.settled, [ask.id]: id } })} /></View>}
   </Card>;
