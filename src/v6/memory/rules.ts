@@ -12,6 +12,8 @@ export type MemoryNote = {
 };
 /** One class date. `reviews`: the review of each coach who has one, the caller's own first. */
 export type ClassDay = { session: string; batch: string; className: string; startsAt: string; endsAt: string; reviewed: boolean; reviews: ClassReviewOut[]; notes: MemoryNote[]; /** The caller teaches it: only these count in My teaching. */ mine: boolean };
+/** A row with what this phone holds put into it. `waits`: that many of its notes are not sent yet, so nothing may call them saved (QA-DEF-15059). */
+export type MemoryRow = ClassMemoryRow & { waits?: number };
 export type ChildNote = MemoryNote & { session: string; batch: string; className: string; startsAt: string; reviewed: boolean };
 
 const small = (s: string) => s.trim().toLocaleLowerCase(), lowerFirst = (s: string) => (/^\p{Lu}(?!\p{Lu})/u.test(s) && !/^I\b/.test(s) ? s.charAt(0).toLocaleLowerCase() + s.slice(1) : s);
@@ -115,9 +117,23 @@ export function keepsComingUp(days: readonly ClassDay[], t: Words): ComingUp[] {
   for (const d of own) for (const theme of new Set(d.notes.filter(n => n.section === 'you' && n.mine && n.theme).map(n => n.theme!))) { const key = small(theme), had = found.get(key) ?? { theme, days: [] }; found.set(key, had); had.days.push(d); }
   return [...found].filter(([key, x]) => key !== PRAISE && x.days.length >= 3).map(([, x]) => ({ ...x, sentence: t('memory.after-classes', { count: String(x.days.length), all: String(own.length) }) })).sort((a, b) => b.days.length - a.days.length);
 }
-/** In how many of the last five classes each child of the list is mentioned. A count, never a judgement. */
-export function mentions(days: readonly ClassDay[], children: readonly KnownChild[]): { classes: number; children: { id: string; name: string; count: number }[] } {
-  const last = lastFive(days.filter(d => d.mine)); return { classes: last.length, children: children.map(c => ({ id: c.id, name: c.name, count: last.filter(d => d.notes.some(n => n.mine && n.student === c.id)).length })).sort((a, b) => b.count - a.count) };
+const isMoment = (n: MemoryNote) => n.section === 'class' || n.section === 'student';
+/** Whom each line speaks of: the child it was kept about, and everybody the words about the class or a child name (QA-DEF-15060); an idea for next time says nobody was there, as in V6. A first name two of them share says nobody; one that only one child of the list has is that child.
+ * All lines are read in one go: getting ready for the names of an academy is the slow part, and a phone would wait for it at every line. */
+function spokenOf(notes: readonly MemoryNote[], list: ReadonlySet<string>, known: readonly KnownChild[]): Set<string>[] {
+  const said = notes.map(n => new Set(n.student ? [n.student] : [])), starts: number[] = []; let text = '';
+  for (const n of notes) { starts.push(text.length); text += isMoment(n) ? `${n.body}.\n\n` : ''; }
+  let i = 0;
+  for (const { from, ids } of notes.length ? mentionsIn(text, known) : []) {
+    while (i + 1 < starts.length && starts[i + 1] <= from) i++;
+    if (notes[i].student && ids.includes(notes[i].student!)) continue; const here = ids.length > 1 ? ids.filter(id => list.has(id)) : ids; if (here.length === 1) said[i].add(here[0]);
+  }
+  return said;
+}
+/** In how many of the last five classes each child of the list is mentioned. A count, never a judgement. `known`: everybody the academy has, to tell two of one name apart. */
+export function mentions(days: readonly ClassDay[], children: readonly KnownChild[], known: readonly KnownChild[] = children): { classes: number; children: { id: string; name: string; count: number }[] } {
+  const last = lastFive(days.filter(d => d.mine)), lines = last.flatMap(d => d.notes.filter(n => n.mine).map(note => ({ day: d.session, note }))), said = spokenOf(lines.map(l => l.note), new Set(children.map(c => c.id)), known);
+  return { classes: last.length, children: children.map(c => ({ id: c.id, name: c.name, count: new Set(lines.filter((_, i) => said[i].has(c.id)).map(l => l.day)).size })).sort((a, b) => b.count - a.count) };
 }
 
 /* ---------- before and during a class ---------- */
@@ -174,7 +190,7 @@ export const PAGE = CLASS_REVIEW_LIMITS.page;
 
 /* ---------- which class waits for its review ---------- */
 /** The caller's own row of a class date: reviewed, or with moments only. */
-export const ownRow = (rows: readonly ClassMemoryRow[], session: string): ClassMemoryRow | null => rows.find(r => r.mine && r.session_id === session) ?? null;
+export const ownRow = <R extends ClassMemoryRow>(rows: readonly R[], session: string): R | null => rows.find(r => r.mine && r.session_id === session) ?? null;
 const WEEK_MS = 7 * 86_400_000;
 /** "The last class without a review" (V6-GAP-25): classes that are over, ended in the last 7 days, not cancelled, not reviewed by this coach; the newest two. The caller gives only the coach's own classes. */
 export const waitingReviews = <C extends { id: string; endsAt: string; over: boolean; cancelled: boolean }>(classes: readonly C[], rows: readonly ClassMemoryRow[], now: Date): C[] =>

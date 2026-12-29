@@ -6,7 +6,7 @@ import { SUBJECTS, button, people, sent, signIn, tab } from './studentsBackend';
 /** No request reaches the server while `cut` stands, also over a reload; the phone itself may say it is online. */
 const cuttable = async (page: Page) => { const wrap = () => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (sessionStorage.getItem('__cut') && String(i?.url ?? i).includes('.supabase.co')) throw new TypeError('Failed to fetch'); return inner(i, o); }; }; await page.addInitScript(wrap); await page.evaluate(wrap); };
 const cut = (page: Page, on: boolean) => page.evaluate(on => { if (on) sessionStorage.setItem('__cut', '1'); else sessionStorage.removeItem('__cut'); }, on);
-const WAITS = /^⏳ Not saved yet\. (Keep this page open: it’s|It’s kept on this phone and) tried again by itself\.$/;
+const WAITS = /^⏳ Not saved yet\. It’s kept on this phone and tried again by itself\.$/;
 const stuck = async (page: Page, names?: string) => {
   await signIn(page, SUBJECTS[0], { data: people(SUBJECTS[0], { students: [], enrolments: [] }) }); await cuttable(page); await tab(page, 'Students'); await expect(page.getByTestId('v6-loading')).toHaveCount(0);
   if (names) { await button(page, /^(\+ )?Add students$/).click(); await cut(page, true); await page.getByLabel('Student names', { exact: true }).fill(names); await button(page, 'Add these students').click(); await expect(page.getByText(/^Not saved yet\./)).toBeVisible(); } else await cut(page, true);

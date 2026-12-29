@@ -6,6 +6,7 @@ export type Item<D = unknown> = {
   /** Earlier versions that may have arrived. */ before: D[];
   /** The database's own code for no. Never sent again; the coach is told. */ refused?: string; told?: boolean; /** The database's hint beside the code. */ why?: string;
   /** Holds words of an earlier save as well, which no screen has any more: a refusal keeps it here even while a screen waits. */ joined?: boolean;
+  /** When its coach was last seen here, to the day: the seven days of S-46 count from then. */ here?: number;
 };
 export type NewItem<D = unknown> = Pick<Item<D>, 'kind' | 'key' | 'owner' | 'academy' | 'data'>;
 /** Resolves when the server has it. Throws the server's refusal, or whatever a lost connection throws. `left` on a refusal: the part that was not saved, when the rest was. */
@@ -14,7 +15,8 @@ export type State = { waiting: number; /** The last try got no answer. */ stuck:
 export type Store = { read: () => Promise<string | null>; write: (value: string) => Promise<void>; remove: () => Promise<void> };
 type Parts = { store: Store; /** One at a time per name, across every tab that shares the store. */ lock: <T>(name: string, work: () => Promise<T>) => Promise<T>; senders: Record<string, Sender>; user: () => Promise<string | null>; online: () => boolean; now?: () => number };
 
-export const KEEP_FOR_ABSENT_MS = 7 * 86_400_000; // the same seven days as other unsent drafts (S-46)
+const DAY_MS = 86_400_000;
+export const KEEP_FOR_ABSENT_MS = 7 * DAY_MS; // the same seven days as other unsent drafts (S-46)
 // Too busy, shutting down, timed out or signed out for a moment: the same request can succeed later.
 const LATER = /^(08|53|57)|^(40P01|55P03)$|^PGRST(00\d|30\d)$/;
 /** The code of a real "no" from the database, or null when there was no real answer. */
@@ -24,6 +26,11 @@ export function refusalOf(e: unknown): string | null {
 }
 const isItem = (v: unknown): v is Item => { const i = v as Partial<Item> | null; return !!i && [i.id, i.kind, i.key, i.owner, i.academy].every(x => typeof x === 'string') && typeof i.at === 'number' && Array.isArray(i.before) && !!i.data; };
 function parse(raw: string | null): Item[] { try { const v = JSON.parse(raw ?? '[]') as unknown; return Array.isArray(v) ? v.filter(isItem) : []; } catch { return []; } }
+/** What waited in the place of the version before (one tab's own), put beside what is here. It may have been on its way, or stand in a copied tab as well: so it counts as tried, and the same item comes in once. */
+export function joinStores(now: string | null, old: string | null): string | null {
+  const there = parse(now), more = parse(old).filter(i => !there.some(x => x.id === i.id)).map(i => ({ ...i, tried: true }));
+  return more.length ? JSON.stringify([...there, ...more].sort((a, b) => a.at - b.at)) : now;
+}
 let made = 0;
 
 export function createOutbox({ store, lock, senders, user, online, now = Date.now }: Parts) {
@@ -35,16 +42,19 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
     const mine = items.filter(i => i.owner === who), waiting = mine.filter(i => !i.refused).length; if (!waiting) stuck = false;
     state = { waiting, stuck, refused: mine.filter(i => i.refused && !i.told), kept: Object.fromEntries(mine.map(i => [`${i.kind} ${i.key}`, `${i.id} ${i.refused ?? ''}`])) }; listeners.forEach(f => f());
   };
+  const lastHere = (i: Item) => Math.max(i.at, i.here ?? 0), inTime = (i: Item) => now() - lastHere(i) <= KEEP_FOR_ABSENT_MS;
   const change = (edit: (items: Item[]) => Item[]) => lock('write', async () => {
     const was = parse(await store.read()), next = edit(was);
     if (next.length) await store.write(JSON.stringify(next)); else await store.remove();
     show(next);
   });
-  const run = () => lock('send', async () => {
+  // A name for each coach: another one's tab that waits for an answer holds nobody up.
+  const run = async () => { if (!online()) return; const first = await user(); if (!first) throw new Error('Not signed in'); await lock(`send.${first}`, () => sendAll(first)); };
+  const sendAll = async (coach: string) => {
     const seen = new Set<string>();
     for (;;) {
       if (!online()) return;
-      const me = await user(); if (!me) throw new Error('Not signed in');
+      const me = await user(); if (!me) throw new Error('Not signed in'); if (me !== coach) return;
       const item = parse(await store.read()).find(i => i.owner === me && !i.refused && !seen.has(i.id)); if (!item) return;
       seen.add(item.id); who = me; await change(all => all.map(i => i.id === item.id ? { ...i, tried: true } : i));
       try { const send = senders[item.kind]; if (!send) continue; await send(item); }
@@ -58,7 +68,7 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
       stuck = false; if (asked.has(item.id)) asked.set(item.id, { sent: true }); else arrivals.forEach(f => f(item));
       await change(all => all.filter(i => i.id !== item.id)); // by id: a newer version saved meanwhile stays
     }
-  });
+  };
   const flush = () => { const next = going.then(run).catch(async () => { stuck = true; await change(all => all); }).catch(() => undefined); going = next; return next; };
   return {
     state: () => state,
@@ -85,7 +95,9 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
     told: (id: string) => change(all => all.map(i => i.id === id ? { ...i, told: true } : i)),
     drop: (id: string) => change(all => all.filter(i => i.id !== id)),
     /** At the start of the app and when another tab changed the store. */
-    async refresh(owner?: string) { who = owner ?? await user(); await change(all => all.filter(i => i.owner === who || now() - i.at < KEEP_FOR_ABSENT_MS)); },
+    async refresh(owner?: string) { who = owner ?? await user(); await change(all => all.flatMap(i => (i.owner !== who ? (inTime(i) ? [i] : []) : [now() - lastHere(i) < DAY_MS ? i : { ...i, here: now() }]))); },
+    /** Nobody is signed in: everything stays locked to its coach, up to seven days after they were last here (S-46, SS-05, SS-06). */
+    sweep: () => change(all => all.filter(inTime)),
     /** Would signing out lose something? A store that cannot be read counts as yes. */
     async unsent(owner?: string, /** Kinds whose words count until they are saved, also when the refusal was told. */ holds: readonly string[] = ['review', 'capture']) { try { const raw = await store.read(); if (raw === null) return false; return !Array.isArray(JSON.parse(raw)) || parse(raw).some(i => (!i.told || holds.includes(i.kind)) && (!owner || i.owner === owner)); } catch { return true; } },
     /** Signing out (SO-01): this coach's own work. What another coach left waiting here is theirs (S-46). Nobody known, or a store that cannot be read: everything. */
@@ -93,8 +105,6 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
       const all = () => lock('write', async () => { await store.remove(); show([]); });
       if (owner) await change(items => items.filter(i => i.owner !== owner)).catch(all); else await all();
     },
-    /** Nobody was asked (the service ended the session): only what `may` stay is left, whoever it belongs to. */
-    leaveOnly: (may: (i: Item) => boolean) => change(items => items.filter(may)),
   };
 }
 export type Outbox = ReturnType<typeof createOutbox>;
