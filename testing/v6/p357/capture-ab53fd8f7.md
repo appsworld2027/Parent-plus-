@@ -29,5 +29,5 @@ NOT RUN by me: the shared sign-in on this commit, Safari, a real phone, the full
 # Second reading, de87192d0: MERGE, no findings
 
 bf892d733 is joined as I advised (`claim` and `drop` ask `readWords`, `since` asks `readDraft`). The LOW is repaired: with the sound missing on the phone, tab A gives the one from memory with the newer words; a note made in B is a note in A. A draft that is only open in B is not offered in A and not let go either. Memory is let go now only when the phone says that the draft is gone.
-Ran: typecheck clean; 178 unit tests, my own four of the first reading among them, now green; 34 browser tests (`record-tabs.offline`, `record-ways`), all pass. It joins cleanly with #950.
+Ran: typecheck clean; 178 unit tests, my own four of the first reading among them, now green; 34 browser tests (`record-tabs.offline`, `record-ways`), all pass. With #950 (bf08537e5), which holds ab53fd8f7 and its own join, it conflicts only in the order of two constants.
 NOT RUN by me: the shared sign-in on this commit, Safari, a real phone (P352 reports the whole suites green).

@@ -18,5 +18,5 @@ Repair: when the page is hidden, stop, keep the sound in memory and send nothing
 
 ## Ran on bf08537e5
 Typecheck clean; 2,079 unit tests (`v66-*`, `v6-voice-words`), 221 component tests; browser: 10 Voice tests of `feedback.spec.ts` and `class-review-talk.spec.ts`, and five of my own (temporary, not kept). All pass.
-v6.6/capture de87192d0 and v6.6/small-rules 652108ded are not in it yet; both have my MERGE and join cleanly.
+v6.6/capture de87192d0 and v6.6/small-rules 652108ded are not in it yet; both have my MERGE. Each conflicts in one place: `unfinished.ts`, where the same two constants stand in another order (either side; without a rest the file is then de87192d0's), and `public/admin/copy-seed.json`, which is made by a script and has to be made again.
 NOT RUN: the hosted function, the real AI service, Safari, a real phone, the full suites.
