@@ -1,0 +1,16 @@
+// P400: a name with its ending in Hindi and Gujarati letters; who does the app take? Every name against a class of others. Invented children.
+import { writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { sortWords } from '../../src/v6/review/sort';
+import { toParent } from '../../src/v6/memory/rules';
+// latin, hindi, gujarati
+const N = `Rehan रेहान રેહાન|Rohan रोहन રોહન|Rahman रहमान રહમાન|Aarav आरव આરવ|Arav अरव અરવ|Aarya आर्या આર્યા|Arya आर्य આર્ય|Mira मीरा મીરા|Amira अमीरा અમીરા|Samira समीरा સમીરા|Meera मीरां મીરાં|Kiran किरण કિરણ|Karan करण કરણ|Karanveer करणवीर કરણવીર|Kabir कबीर કબીર|Kavir कवीर કવીર|Riya रिया રિયા|Priya प्रिया પ્રિયા|Diya दिया દિયા|Dia दीया દીયા|Tanvi तन्वी તન્વી|Tanya तान्या તાન્યા|Neha नेहा નેહા|Sneha स्नेहा સ્નેહા|Dev देव દેવ|Devi देवी દેવી|Deva देवा દેવા|Ved वेद વેદ|Vedant वेदांत વેદાંત|Yash यश યશ|Yashvi यशवी યશવી|Jay जय જય|Joy जॉय જોય|Vijay विजय વિજય|Ajay अजय અજય|Ishaan ईशान ઈશાન|Isha ईशा ઈશા|Nisha निशा નિશા|Asha आशा આશા|Aisha आयशा આયશા|Manav मानव માનવ|Manan मनन મનન|Mana माना માના|Het हेत હેત|Hetvi हेतवी હેતવી|Zoya ज़ोया ઝોયા|Zara ज़ारा ઝારા|Sara सारा સારા|Tara तारा તારા|Pari परी પરી|Parin परीन પરીન|Hari हरी હરી|Harsh हर्ष હર્ષ|Harsha हर्षा હર્ષા|Rao राव રાવ|Ravi रवि રવિ|Riyaz रियाज़ રિયાઝ|Raj राज રાજ|Raja राजा રાજા|Rajan राजन રાજન|Smit स्मित સ્મિત|Smita स्मिता સ્મિતા|Mit मीत મીત|Mitali मिताली મિતાલી|Om ओम ઓમ|Omkar ओंकार ઓમકાર`.split('|').map(x => x.trim().split(' ')).map(([l, h, g]) => ({ l, h, g }));
+const FR: [string, (n: { h: string; g: string }) => string][] = [['hi ne', n => `${n.h} ने अच्छा खेला।`], ['hi ko', n => `${n.h} को डर लगा।`], ['gu e', n => `${n.g}${/[ાીવિ]$/.test(n.g) || n.g.endsWith('ાં') ? 'એ' : 'ે'} સારું કર્યું.`], ['gu ne', n => `${n.g}ને મદદ જોઈએ.`], ['gu bare', n => `${n.g} સારું રમ્યો.`], ['gu saathe', n => `${n.g} સાથે રમ્યો.`]];
+test('e', () => { const o: string[] = []; for (const said of N) for (const kid of N) for (const [f, make] of FR) {
+  // class: one other child of the pair, and two far ones
+  const K = [{ id: kid.l, name: kid.l + ' Shah' }, { id: 'Florence', name: 'Florence Pinto' }], b = make(said);
+  const ls = sortWords(b, { children: K, everyone: [], activities: [], skills: [], way: 'said' } as never) as any[];
+  const on = ls.filter(l => l.student === kid.l), st = !on.length ? (ls.some(l => l.ask?.length || l.unknown) ? 'ask' : 'none') : on.some(l => l.on && !l.guess) ? 'SURE' : on.some(l => l.on) ? 'GUESS' : 'ask';
+  const par = on.some(l => l.on && toParent([{ body: l.text, safety: l.safety } as never], K, kid.l).length);
+  o.push([said === kid ? 'self' : 'other', said.l, kid.l, f, st, par ? 'PARENT' : '-', b].join('\t')); }
+  writeFileSync(process.env.OUT!, o.join('\n') + '\n'); }, 100000);

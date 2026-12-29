@@ -1,0 +1,8 @@
+import { writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { sortWords } from '../../src/v6/review/sort';
+import { toParent } from '../../src/v6/memory/rules';
+const L = ['Rehan kicked the ball at Uday.', 'Rehan threw a stone at Uday.', 'Zubin threw a stone at Uday.', 'Practised kicks on Uday.', 'Threw the bat at Uday.'];
+test('u', () => { const o: string[] = []; for (const names of [['Rehan Shah', 'Uday Rao'], ['Rehan Shah', 'Mira Sen']]) for (const b of L) for (const way of ['said', 'wrote']) { const K = names.map(name => ({ id: name.split(' ')[0], name })); o.push([names[1], way, b, (sortWords(b, { children: K, everyone: [], activities: [], skills: [], way } as never) as any[]).map(l => `${l.on ? 'TICK' : 'open'}${l.guess ? ' guess' : ''}${l.ask?.length || l.unknown ? ' asks' : ''} [${l.student ?? l.section}] ${l.safety ?? '-'}${l.student && toParent([{ body: l.text, safety: l.safety } as never], K, l.student).length ? ' PARENT' : ''}`).join(' ## ')].join('\t')); }
+ for (const n of ['Niyam', 'Samman', 'Shabd', 'Phool', 'niyam', 'samman', 'yog', 'Yog', 'योग', 'नियम', 'सम्मान']) o.push(['who', '', n, String(['helped N', 'Sat beside N', 'Threw the ball to N', 'N ke saath khela', 'N के साथ खेला', 'ने N को गेंद दी'].filter(f => toParent([{ body: f.replace('N', n), safety: null } as never], [{ id: 'r', name: 'Rehan Khan' }], 'r').length))].join('\t'));
+ writeFileSync(process.env.OUT!, o.join('\n') + '\n'); });
