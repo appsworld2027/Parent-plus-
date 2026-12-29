@@ -3,7 +3,7 @@
 import type { Words } from '../../library';
 import { ENDINGS, PLAIN_ENGLISH, SMALL_WORDS, childNamesOf, namesIn } from '../../shared/childNames';
 import { COURSE_WORDS } from './courseWords';
-import { everyday, saidInHindi, settled, theWord, unaccounted } from '../names/accounted';
+import { everyday, justDone, saidInHindi, settled, theWord, unaccounted } from '../names/accounted';
 import { somebodyInGujarati } from '../names/gujarati';
 import { HANDS, NEVER_CALLED, aThing, standsAsPerson } from '../names/place';
 import { isThing, isWay } from '../../../supabase/functions/_shared/review/doer';
@@ -51,7 +51,7 @@ function inIndianLetters(text: string, children: readonly KnownChild[], own: str
   const heardAs = new Set(children.filter(c => c.id !== own).flatMap(c => partsOf(c.name)).map(soundsLike)); // "सुनी" (heard) is not Sen: an everyday word is a classmate only when it is said like the name
   const near = (all: ReadonlySet<string>, w: string) => [w, ...ENDINGS.map(e => w.slice(0, Math.max(endingWritten(w, e), 0))).filter(s => [...s].length > 1)].some(x => all.has(bones(x)));
   return text.replace(WORD, (w, at: number) => {
-    const n = w.normalize('NFC'); if (!INDIAN.test(w) || EVERYDAY.has(n) || near(mine, w) || ((everyday(w) || theWord(w, text.slice(at + w.length))) && !heardAs.has(soundsLike(w)))) return w; const before = text.slice(0, at), person = BEHIND_A_NAME.test(before) || POINTS.test(text.slice(at + w.length));
+    const n = w.normalize('NFC'); if (!INDIAN.test(w) || EVERYDAY.has(n) || near(mine, w) || ((everyday(w) || theWord(w, text.slice(at + w.length)) || justDone(w, text.slice(0, at), text.slice(at + w.length))) && !heardAs.has(soundsLike(w)))) return w; const before = text.slice(0, at), person = BEHIND_A_NAME.test(before) || POINTS.test(text.slice(at + w.length));
     if (VERBS.has(n) && !person && !BEFORE_ONE.test(before) && !near(mine, before.trim().split(/\s+/).pop() ?? '')) return w;
     // One consonant (ओम, जिया) says little: only where a person stands.
     const long = bones(w).length > 1; return BEHIND_A_NAME.test(before) || (near(theirs, w) && (long || person || BEFORE_ONE.test(before))) ? mate : w;
@@ -119,5 +119,5 @@ const nobodys = (w: string): boolean => { const k = w.toLocaleLowerCase(); retur
 export function askedAbout(text: string, children: readonly KnownChild[], own: string): string | null {
   const name = nameOf(children, own) ?? '', found = namesIn(text, others(children, own), name || null); if (found.certain) return found.word ?? '';
   const like = found.ask.find(w => !theWord(w, text.slice(text.indexOf(w) + w.length))); if (like !== undefined) return like;
-  return unaccounted(text, name, nobodys) ?? (maybeSomebody(settled(text), name) ? '' : null);
+  return unaccounted(text, name, nobodys, k => THINGS.has(k) || MOSTLY_WORDS.has(k)) ?? (maybeSomebody(settled(text), name) ? '' : null);
 }

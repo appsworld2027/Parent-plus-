@@ -1,7 +1,7 @@
 // THE rule for a line to a parent, one for every script (P432, 29 Dec 2026): it goes on its own only when every word is accounted for, as this child or as a word known to be nobody's. Any other word is asked about, and the coach decides.
 // No list can hold every name and no list can hold every ending, so neither is looked for. A word missing in the lists, or a script without one (Tamil, Telugu and others), costs a question; it lets no name through.
-import { ENDINGS } from '../../shared/childNames';
-import { alsoAName, calledToo, endingWritten, soundsLike } from '../../../supabase/functions/_shared/review/names';
+import { ENDINGS, EVERYDAY_ENGLISH, PLAIN_ENGLISH, SMALL_WORDS } from '../../shared/childNames';
+import { alsoAName, calledToo, endingWritten, ofAClass, soundsLike } from '../../../supabase/functions/_shared/review/names';
 import { ENGLISH, OF_A_CLASS } from './english';
 import { BENGALI, BENGALI_THINGS, HINDI, plainly, type Everyday } from './everyday';
 import { CALLED_IN_HINDI, CALLED_LIKE_A_WORD, ENGLISH_MORE, HINGLISH } from './more';
@@ -24,7 +24,7 @@ const aThing = (w: string): boolean => { for (let n = w.length; n > 1; n--) if (
 const said = (w: string): string => soundsLike(w).replace(/ei/gu, 'e').replace(/aye/gu, 'ae').replace(/eh/gu, 'ah').replace(/(?<=[aeiou][^aeiou])a(?=[^aeiou]+[aeiou])/gu, '');
 let hindi: { words: ReadonlySet<string>; doings: ReadonlySet<string>; tails: ReadonlySet<string>; called: ReadonlySet<string>; /** The longer ones however they are written. */ calledLong: ReadonlySet<string> } | null = null;
 /** Made at the first line in Latin letters, not when the app opens. */
-const inLatin = () => (hindi ??= { words: new Set([...[...HINDI.words, ...HINDI.both.keys()].map(said), ...HINGLISH.trim().split(/\s+/).map(said)]), doings: new Set([...HINDI.stems].map(said)), tails: new Set('ा ी े ो ता ती ते ना ने नी कर के या यी ये ई ए ें एं ेगा ेगी ेंगे एगा एगी एंगे'.split(' ').map(t => (/^\p{M}/u.test(t) ? said(`क${t}`).slice(1) : said(`का${t}`).slice(2)))), called: new Set([...NOT_BY_SOUND, ...CALLED_LIKE_A_WORD.trim().split(/\s+/)]), calledLong: new Set([...NOT_BY_SOUND, ...CALLED_LIKE_A_WORD.trim().split(/\s+/)].filter(w => w.length > 5).map(said)) });
+const inLatin = () => (hindi ??= { words: new Set([...[...HINDI.words, ...HINDI.both.keys()].map(said), ...HINGLISH.trim().split(/\s+/).map(said), ...['मेरी', 'रोज'].map(said) /* in Hindi letters also Mary and Rose, so asked about there */]), doings: new Set([...HINDI.stems].map(said)), tails: new Set('ा ी े ो ता ती ते ना ने नी कर के या यी ये ई ए ें एं ेगा ेगी ेंगे एगा एगी एंगे'.split(' ').map(t => (/^\p{M}/u.test(t) ? said(`क${t}`).slice(1) : said(`का${t}`).slice(2)))), called: new Set([...NOT_BY_SOUND, ...CALLED_LIKE_A_WORD.trim().split(/\s+/)]), calledLong: new Set([...NOT_BY_SOUND, ...CALLED_LIKE_A_WORD.trim().split(/\s+/)].filter(w => w.length > 5).map(said)) });
 /** "Bahut", "khela": a Hindi word in small Latin letters, as it is said, and nobody is called so. */
 export const saidInHindi = (k: string): boolean => {
   if (!/^\p{Ll}/u.test(k) || !LATIN.test(k)) return false; const h = inLatin(), s = said(k); if (h.called.has(k) || h.calledLong.has(s) || calledToo(k) || alsoAName(k)) return false; if (h.words.has(s)) return true;
@@ -35,6 +35,14 @@ const MORE = new Set(ENGLISH_MORE.trim().split(/\s+/)), english = (k: string): b
 const TAILS: [RegExp, string[]][] = [[/s$/, ['']], [/es$/, ['']], [/ed$/, ['', 'e']], [/ing$/, ['', 'e']], [/ly$/, ['', 'le']], [/er$/, ['', 'e']], [/est$/, ['', 'e']], [/ie[sdr]$/, ['y']], [/iest$/, ['y']], [/ily$/, ['y']], [/ness$/, ['']], [/(.)\1(?:ed|ing|er|est)$/, ['$1']]];
 const formed = (k: string, known: (w: string) => boolean): boolean => TAILS.some(([re, to]) => re.test(k) && to.some(t => { const b = k.replace(re, t); return b.length > 2 && b !== k && known(b); }));
 
+/** Everyday English, small and exactly so. */
+const SMALL = new Set([...SMALL_WORDS, ...PLAIN_ENGLISH, ...EVERYDAY_ENGLISH]), GAVE = set('diya diye liya liye kiya gaya'), GLADLY = /^(?:khushi|shanti)$/u, GLADLY_DONE = /^\s+se\s+(?:khel|gaa|naach|nach|kood|daud|bol|has|kiya|kar)/iu;
+/** "Asha", "kiran", "tara": children are called so, and it is no everyday word of the line's language. Such a word excuses itself nowhere (P444, 29 Dec 2026): the place is too weak a proof ("aur asha dono", "the same as khushi"). */
+const calledSo = (k: string, after: string, plain: (w: string) => boolean): boolean => (calledToo(k) || alsoAName(k)) && !english(k) && !SMALL.has(k) && !ALSO_NAMES.has(k.replace(/^dhyaa/u, 'dhya')) && !ofAClass(k) && !plain(k) && !GAVE.has(k) && !(GLADLY.test(k) && GLADLY_DONE.test(after));
+
+/** Hindi doings that are names as well: somebody only where somebody stands ("ध्यान से सुनी" is heard, "सुनी ने" is Suni). */
+export const justDone = (raw: string, before: string, after: string): boolean => DOING_OR_NAME.has(plainly(raw)) && !ONE_BEFORE.test(before) && !ONE_BEHIND.test(after);
+
 /** A word of these lists: nobody is called so. For the older rules about the place of a word, too. */
 export const everyday = (raw: string): boolean => { const w = raw.normalize('NFC'); return LATIN.test(w) ? english(w.toLocaleLowerCase()) : DEVANAGARI.test(w) ? !DOING_OR_NAME.has(plainly(w)) && !nameToo(w) && fits(plainly(w), HINDI) : BENGALI_LETTERS.test(w) && (fits(plainly(w), BENGALI) || aThing(plainly(w))); };
 /** A word that is a name too, where the rest of the line says it is the word: "ध्यान दिया". Undefined: no such word. */
@@ -44,7 +52,7 @@ export function theWord(raw: string, after: string): boolean | undefined { const
 export const settled = (text: string): string => text.replace(WORD, (w, at: number) => (theWord(w, text.slice(at + w.length)) ? 'गेंद' : w)).replace(/(?<!\p{L})(dhy|p?y|ar?)aa(?=[a-z])/giu, '$1a').replace(/(?<!\p{L})aaraam(?!\p{L})/giu, 'aaram');
 
 /** The first word of the line nobody accounts for, or null. `other`: what the rest of the app knows to be nobody's. Gujarati has its own rule of the same kind (gujarati.ts). */
-export function unaccounted(line: string, own: string, other: (word: string) => boolean): string | null {
+export function unaccounted(line: string, own: string, other: (word: string) => boolean, /** Everyday words of a class that stay the word, though children are called so too. */ plain: (word: string) => boolean = () => false): string | null {
   const text = line.replace(UNSEEN, '').normalize('NFC'); if (GUJARATI.test(text)) return null;
   const mine = new Set(own.split(/[^\p{L}\p{M}]+/u).filter(p => [...p].length > 1).map(soundsLike)), me = (w: string) => mine.has(soundsLike(w)) || ENDINGS.some(e => { const at = endingWritten(w, e); return at > 0 && mine.has(soundsLike(w.slice(0, at))); });
   for (const m of text.matchAll(WORD)) {
@@ -53,6 +61,7 @@ export function unaccounted(line: string, own: string, other: (word: string) => 
       if ((/^surya$/iu.test(w) && /^\s+namaskar/iu.test(after)) || /(?<!\p{L})raaga?\s+$/iu.test(before) || (/^raaga?$/iu.test(w) && /^\s+\p{Lu}/u.test(after))) continue; // "Raag Yaman"
       const k = w.toLocaleLowerCase(), known = (x: string) => english(x) || other(x); if (/['’]$/.test(before) && k.length < 3) continue;
       if (/^\p{Lu}/u.test(w) && w !== w.toLocaleUpperCase() && !starts && ALSO_NAMES.has(k)) return w;
+      if (calledSo(k, after, plain)) return w;
       if (known(k) || ALSO_NAMES.has(k) || alsoAName(k) || formed(k, known) || (!(/^\p{Lu}/u.test(w) && !starts) && saidInHindi(k))) continue; return w;
     }
     const p = plainly(w), is = DEVANAGARI.test(w) ? HINDI : BENGALI_LETTERS.test(w) ? BENGALI : null; if (!is) return w;

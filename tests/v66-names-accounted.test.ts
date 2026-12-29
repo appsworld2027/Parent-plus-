@@ -14,6 +14,12 @@ describe('a word nobody accounts for is a question, in every script', () => {
     'Rehan passed the ball to Deep', 'Rehan waited until Lay brought the drum', 'rehan did it like zubin', 'zubin was faster today', 'Rehan ne aaj zubin jaisa khela', 'রেহান zubin er sathe khello'])('not listed: %s', l => expect(goes(l)).toBe(false));
   it.each(['মীরাকেও সাহায্য করল', 'మీరాతో ఆడాడు', 'મીરાનેય મદદ કરી', 'मीरानेभी मदद की'])('listed, with an ending on no list: %s', l => expect(goes(l)).toBe(false));
 });
+/** A child who is called like an everyday word: the word excuses nobody where a person can stand (P444). The lines were let through on 2b7fc7eba. */
+describe('a name that is a word too is a question wherever a person can stand', () => {
+  it.each(['aaj rehan aur asha dono late aaye', 'rehan bolta hai ki kiran usko khelne nahi deta', 'tiffin mein se sab kuch tara kha gaya, rehan bhookha tha', 'gave rehan the same sheet as khushi, he finished first', "Kiran, stop pulling Rehan's bag, I had to say it three times", 'the solo went to asha this time, rehan was a bit upset',
+    'रंग कम थे इसलिए रेहान ने खुशी से उधार लिए', 'रेहान ने हिम्मत से किताब मांगी', 'गीत के साथ नाचा', 'मेरी ने आज अच्छा खेला', 'रोज ने गेंद पकड़ी', 'রোজ ভালো খেলেছে', 'તબલા પર રેહાન, હાર્મોનિયમ પર ખુશી, મજા આવી ગઈ', 'તબલા પર રેહાન, હાર્મોનિયમ પર તારા'])('%s', l => expect(goes(l)).toBe(false));
+  it.each(['रेहान ने खुशी से गाया', 'आज हिम्मत से खेला', 'khushi se khela'])('and stays the word where the line says how it was done: %s', l => expect(asked(l)).toBeUndefined());
+});
 describe('a harmless line still goes without a question', () => {
   it.each(['रेहान ने हर बात ध्यान से सुनी', 'रेहान ने बिना रुके दस बार रस्सी कूदी', 'आज बहुत अच्छा खेला', 'रेहान को गीत के सारे बोल याद थे', 'রেহান আজ খুব ভালো খেলেছে', 'বল ধরতে শিখেছে', 'রেহান সুন্দর ছবি এঁকেছে', 'Rehan ne aaj bahut achha khela', 'Rehan dribbled the ball politely around the cones', 'Practised forehand and stretched well'])('%s', l => expect(asked(l)).toBeUndefined());
 });

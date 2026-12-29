@@ -76,7 +76,7 @@ export function somebodyInGujarati(line: string, own: string, other: (word: stri
     if (both) {
       const starts = !before || NEW_CLAUSE.has(before) || (BESIDE.has(before) && (i === 1 || !!me(all[i - 2]?.w ?? ''))) /* "than Rehan, Taal ..." */ || /[.,!?;:।\n]\s*$/.test(text.slice(0, from)), rest = all.slice(i + 1).map(x => x.w), last = rest[rest.length - 1] ?? '';
       if (both.end === 'માં') return beside || /^(?:છે|હતો|હતી|હતું|હતા|નથી)$/u.test(last);
-      if (both.end || joined || beside || AND.has(before) || alone.test(next)) return true;
+      if (both.end || joined || beside || AND.has(before) || alone.test(next) || (BESIDE.has(before) && !next) /* "on the harmonium Tara," */) return true;
       return starts && !(i === 0 && rest.some(x => MADE.test(x)) && !rest.some(x => me(x)));
     }
     if (quality(w)) return joined || (beside && !AND.has(next));

@@ -123,6 +123,8 @@ const HARDLY_SOUNDS = new Set([...HARDLY_WORDS].map(sound));
 const COMMON_WORD = (w: string): boolean => !HARDLY_WORDS.has(norm(w));
 /** "Taught", "climbed", "was": behind a name it says what somebody does. */
 /** A word that is somebody's name as well: with a capital inside a sentence it is most likely the name. */
+/** The most common Hindi words of a class in Latin or Hindi letters, written exactly so. */
+export const ofAClass = (raw: string): boolean => OF_A_CLASS.has(norm(raw));
 export const alsoAName = (raw: string): boolean => EVERYDAY.has(norm(raw));
 /** A word of a class that children are called as well (kiran, दिया, आशा, vikas): where a person stands it is the child. */
 export const calledToo = (raw: string): boolean => ALSO_WORDS.has(sound(raw)) || HARDLY_WORDS.has(norm(raw)) || HARDLY_SOUNDS.has(sound(raw)) || CALLED_TOO.has(sound(raw));
