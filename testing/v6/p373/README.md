@@ -1,6 +1,15 @@
 # First opening: how it is measured, and what the code shows (P373, 29 Dec 2026)
 
-**State: the measuring script is written and has NOT been run. There is no "before" figure of it yet, and nothing of the app is changed.** Robot measurements only, never a real phone.
+**State (P379, 29 Dec 2026): measured by a robot, never on a real phone.** Median of 5 runs, seconds:
+
+| | slow line, before (67db1dc52) | after | 4G, before | after |
+|---|---|---|---|---|
+| Sign-in can be used | 16.0 | 14.1 | 3.0 | 2.9 |
+| Home of a coach still signed in | 28.8 | 26.2 | 5.5 | 4.8 |
+
+Done: 15058 (Home waits 1 s for the lessons, then opens and fills them in); the set-up question once; user and academy side by side; the app's parts asked for at once when a sign-in is kept; letters as WOFF2 with every character (133 KB, TTF 216 KB).
+Still open, in this order: (1) the facts of Home asked while the gate asks (about 0.4 s on 4G, 0.8 s on the slow line; the facts must be dropped when the shell opens set-up or a kept week instead of Today); (2) the slow line waits for bytes: 256 KB first file, 130 KB coach part, about 600 KB app with Home: what of these is not needed for the first screen.
+The served files are gzip here; the live site may pack them smaller.
 
 ## How
 Build as the live site (settings as in `testing/v6/productionSite.ts`), then `node testing/v6/p373/measure-opening.mjs <export> 5 slow,4g --detail`. Chromium 390 x 812, processor slowed 4 times, new context for each run (nothing cached), 400 kbps with 400 ms and 9 Mbps with 165 ms, invented data, 5 runs, median. Open means: the e-mail field can be used (`signin`); Home stands with its classes and nothing loads (`today`, coach still signed in). `--slow=class_lessons` lets one answer take 9 seconds (15058). Measure before and after alone on the machine.
