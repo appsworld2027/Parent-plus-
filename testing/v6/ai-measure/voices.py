@@ -25,7 +25,7 @@ def gym(n, rng, others):
     for o in others: out += .5 * np.resize(o[::-1], n)
     return out
 
-notes = json.loads((HERE / 'notes.json').read_text('utf8'))['notes']; (HERE / 'voices').mkdir(exist_ok=True)
+notes = [n for f in ('notes.json', 'notes-path.json') for n in json.loads((HERE / f).read_text('utf8'))['notes']]; (HERE / 'voices').mkdir(exist_ok=True)
 crowd = [speak('en_GB-aru-medium', 'Come on, over here, pass it, my turn, wait for me, look at this one, again, again.'), speak('hi_IN-pratham-medium', 'इधर आओ, जल्दी करो, मेरी बारी है, देखो देखो, चलो फिर से।')]
 for i, note in enumerate(notes):
     rng = np.random.default_rng(zlib.crc32(note['id'].encode())); voices = USE.get(note['language'], [None]); voice = voices[i % len(voices)]

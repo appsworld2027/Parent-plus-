@@ -16,7 +16,7 @@ import { countWords, sameWords } from './count';
 import { scoreNote, table, type Row } from './score';
 
 type Note = { id: string; language: string; room: string; text: string; names: string[]; about: string[] };
-const env = process.env, here = 'testing/v6/ai-measure/', list = JSON.parse(readFileSync(`${here}notes.json`, 'utf8')) as { children: string[]; same: string[][]; notes: Note[] }, same = sameWords(list.same);
+const env = process.env, here = 'testing/v6/ai-measure/', list = JSON.parse(readFileSync(`${here}notes.json`, 'utf8')) as { children: string[]; same: string[][]; notes: Note[] }, more = JSON.parse(readFileSync(`${here}notes-path.json`, 'utf8')) as { notes: Note[] }, same = sameWords(list.same);
 const academy = env.PATH_ACADEMY ?? '00000000-0000-4000-8000-000000000001', idOf = (i: number) => `00000000-0000-4000-9000-${String(i + 1).padStart(12, '0')}`, children = list.children.map((name, i) => ({ id: idOf(i), name })), nameOf = (id: string) => children.find(c => c.id === id)?.name ?? id;
 const live = env.PATH_WAY === 'live', withSort = env.PATH_SORT === 'yes', most = Number(env.PATH_MOST ?? 60), every = Number(env.PATH_EVERY ?? 3) * 1000, only = env.PATH_ONLY?.split(','), kept = `${here}answers/path-${env.PATH_NAME ?? env.PATH_WAY}/`;
 test('the whole way', { timeout: 3_600_000 }, async () => {
@@ -32,7 +32,7 @@ test('the whole way', { timeout: 3_600_000 }, async () => {
   };
   const rows: Row[] = [], voices = existsSync(`${here}voices`) ? readdirSync(`${here}voices`).sort() : [];
   for (const file of voices) {
-    const id = file.split(/[_.]/)[0], note = list.notes.find(n => n.id === id); if (!note || (only && !only.some(o => id.startsWith(o)))) continue; let wordsMs = 0, sortMs = 0, code = '';
+    const id = file.split(/[_.]/)[0], note = [...list.notes, ...more.notes].find(n => n.id === id); if (!note || (only && !only.some(o => id.startsWith(o)))) continue; let wordsMs = 0, sortMs = 0, code = '';
     const got = await prepare({ academy, sounds: [{ id, seconds: 10, sound: new Blob([readFileSync(`${here}voices/${file}`)], { type: 'audio/wav' }), fromFile: false }], typed: '', way: 'said', coach: 'Asha Rao',
       facts: { children, everyone: [], activities: [{ key: 'a', name: 'Beam walk' }, { key: 'b', name: 'Colour mixing' }], done: [], skills: ['Balance', 'Fine motor', 'Blending', 'Listening', 'First touch'], pack: null, topic: null, course: null, month: null, week: null, lesson: null } as unknown as Parameters<typeof prepare>[0]['facts'] }, {
       online: () => true,

@@ -24,4 +24,6 @@ Sound -> review-words -> review-sort or the phone's fixed rules -> lines on a ch
 3. The deployed function, only after the orchestrator says the switch is on: `PATH_WAY=live PATH_URL=... PATH_KEY=<public key> PATH_TOKEN=<an invented coach's sign-in> PATH_ACADEMY=<that coach's academy> PATH_MOST=50`. Each question counts in that coach's and the live app's free day.
 4. `PATH_SORT=yes` asks review-sort as well; the words heard before are used again and cost nothing.
 
+The notes are in `notes.json` and `notes-path.json` (Gujarati, whole class). The free account allows about 100 questions a day for each listener, shared with the live app: read `x-ratelimit-remaining-requests` first.
+
 A computer voice reads English words in a Hindi sentence with a Hindi mouth: the mixed notes are harder here than from a person.

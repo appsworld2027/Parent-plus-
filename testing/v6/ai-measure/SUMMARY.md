@@ -24,3 +24,18 @@ Usual time for the words 0.4 s, slowest 0.7 s (Groq; Cloudflare was 1.7 s on 28 
 - Run the same recordings through the live function when the orchestrator says the switch is on.
 - `PATH_SORT=yes PATH_MOST=20` on the words already heard, then read the lines for false ones: only then can it be said whether review-sort is safer than the fixed rules. No recommendation yet.
 - To try, idea not proved: ask again with `gu` when Gujarati is heard in Hindi letters, as is done with Urdu letters.
+
+# Two listeners (P380, 29 Dec 2026)
+
+Status: built and tested with recorded answers. Recordings as above; two listeners at Groq, one answer each. **Live function, Cloudflare's own answers, real voices: NOT RUN.** 19 recordings have answers of both.
+
+| Recording | Words both heard, of the longer answer |
+|---|---|
+| English, 10 notes | 88 to 100 of 100 |
+| Gujarati and mixed, 6 notes | 37 to 80 of 100 |
+| Nobody speaks, 3 rooms | 0 to 50; the 50 is "Thank you" against "you", which was dropped before too |
+
+- The three rooms without a speaker give no note. The limit is a third; the nearest real note has 37, so few recordings stand behind it.
+- Both listeners can make the same mistake ("Kabir" as Kavya, "Vihaan" as Birhan): then no mark comes, only "Who is this?".
+- **Asked in Gujarati, Gujarati becomes readable**: "કબીરે આજે બોહું સરસ પકડ્યો", before "कब्बीरे आजे बोल सरस पकड़ेओ". gu08 is not recognised as Gujarati and stays bad.
+- **To try next, for mixed speech:** a neutral example sentence without names. Seen once: "आज की class बहुत अच्छी थी, लेकिन warm up थोड़ा लंग हो गया", before "वाम अब"; "she was very focused", before "शीवुस जईफुकस्ट". In noise it invents fluent English, so only behind the comparison.

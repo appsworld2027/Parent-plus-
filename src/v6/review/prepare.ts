@@ -1,6 +1,7 @@
 // "Prepare my review": only this sends anything away. Sound becomes words, words become lines. A review never depends on a service: without one the fixed rules sort on the phone (10-V6.6-CHANGES 4.3, 4.4, 4.7).
 import { APP_WAITS_MS, LIMITS, type SortAnswer, type SortRequest, type WordsAnswer, type WordsPart } from '../../contracts/reviewAi';
 import { childNamesOf } from '../../shared/childNames';
+import { soundsLike } from '../../../supabase/functions/_shared/review/names';
 import type { DraftFacts } from './draft';
 import { partsOf } from './sound';
 import { fromAnswer, sortWords, type Child, type DraftLine, type Idea, type SortContext } from './sort';
@@ -40,16 +41,26 @@ export async function prepare(ask: Ask, services: Services): Promise<Prepared | 
   if (!words) return { problem: 'empty' }; if (stopped()) return { problem: 'error' };
   return { words, parts, ...(await sorted(ask, words, parts, services)) };
 }
+const bare = (t: string) => t.normalize('NFC').match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+/** What only one listener heard (review-words) is shown on its line. A line of which hardly a word is sure waits for the coach's tick, and a child whose name is unsure is a marked guess. */
+export function doubted(lines: readonly DraftLine[], parts: readonly WordsPart[], children: readonly Child[] = []): DraftLine[] {
+  if (!parts.some(p => p.unsure?.length)) return [...lines]; let end = 0; const at = parts.map(p => { const from = end; end += p.text.length + 1; return { from, to: end, unsure: p.unsure ?? [] }; });
+  return lines.map(l => {
+    if (!l.quote || l.from === null) return l; const from = l.from, to = from + l.quote.length, doubt = new Set(at.filter(p => p.from < to && p.to > from).flatMap(p => p.unsure)), said = bare(l.quote), unsure = [...new Set(said.filter(w => doubt.has(w)))]; if (!unsure.length) return l;
+    const next = { ...l, unsure }, child = children.find(c => c.id === l.student), own = new Set(child ? names(child).flatMap(bare).map(soundsLike) : []), name = unsure.find(w => own.has(soundsLike(w)));
+    return { ...next, ...(name && !l.guess && !l.safety && { guess: true, said: name }), ...(said.filter(w => doubt.has(w)).length > said.length * 2 / 3 && { on: false }) };
+  });
+}
 /** The words sorted, again too when the coach has changed them. `parts`: as long as the words are the ones that were heard. */
 export async function sorted(ask: Omit<Ask, 'sounds' | 'typed' | 'heard'>, words: string, parts: readonly WordsPart[], services: Services): Promise<Pick<Prepared, 'lines' | 'offered'>> {
   const f = ask.facts, whole = parts.map(p => p.text).join(' ') === words;
   const second = (from: number) => { if (!whole) return null; let end = 0, at: number | null = null; for (const p of parts) { if (from >= end) at = p.at; end += p.text.length + 1; } return at; };
-  const ctx: SortContext = { children: f.children, everyone: f.everyone, activities: f.activities, skills: f.skills, way: ask.way, second };
+  const unsure = (l: DraftLine[]) => (whole ? doubted(l, parts, f.children) : l), ctx: SortContext = { children: f.children, everyone: f.everyone, activities: f.activities, skills: f.skills, way: ask.way, second };
   // The phone's own rules first: they match the names with the class list, and stand ready when the service does not answer.
   ask.onStep?.(1); const own = sortWords(words, ctx); ask.onStep?.(2);
   if (!ask.stopped?.() && services.online() && words.length <= LIMITS.words) try {
     const answer = await inTime(services.sort({ academy: ask.academy, words, way: ask.way, children: f.children.slice(0, LIMITS.children).map(c => ({ id: c.id, names: names(c) })), others: [ask.coach, ...f.everyone.map(c => c.name)].filter(Boolean).slice(0, LIMITS.others), activities: f.activities.slice(0, LIMITS.activities), skills: f.skills.slice(0, LIMITS.skills) }), APP_WAITS_MS.sort /* for every length (6.4) */);
-    const got = fromAnswer(answer, words, ctx); if (got.lines.length) return { lines: got.lines, offered: got.ideas.length ? got.ideas : null };
+    const got = fromAnswer(answer, words, ctx); if (got.lines.length) return { lines: unsure(got.lines), offered: got.ideas.length ? got.ideas : null };
   } catch { /* off, full, slow or refused: the rules below */ }
-  return { lines: own, offered: null };
+  return { lines: unsure(own), offered: null };
 }

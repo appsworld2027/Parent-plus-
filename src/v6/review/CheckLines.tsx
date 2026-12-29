@@ -62,6 +62,7 @@ export function CheckLines({ draft: d, facts, away, editing, onEditing, onChange
         {!!l.student && away.has(l.student) && <Quiet style={{ marginTop: 4 }} color={c.warn}>{t('rev.marked-away', { name: called(l.student) })}</Quiet>}
         {!!l.student && l.on && /\bmaster/i.test(l.text) && <Quiet style={{ marginTop: 4 }} color={c.warn}>{t('rev.no-mastered')}</Quiet>}
         {!!l.safety && l.on && <Quiet style={{ marginTop: 4 }} color={c.warn}>{t('rev.stays-with-you')}</Quiet>}
+        {!!l.unsure?.length && !l.edited && <Quiet style={{ marginTop: 4 }} color={c.warn}>{l.on ? t('rev.heard-unsure', { words: l.unsure.slice(0, 4).join(', ') }) : t('rev.heard-badly')}</Quiet>}
         {shown && !(l.guess && l.on) && Q(l)}
         {l.guess && l.on && <View testID="v6-guess" nativeID={guessId(l)} style={{ marginTop: 15 /* the room the tags above answer in */ }}><Quiet color={c.warn}>{saidHe(l) ? t('rev.took-it-as', { name: called(l.student) }) : t('rev.took-name-as', { said: l.said!, name: of(l.student)?.name ?? '' })}</Quiet>{Q(l)}{!!l.student && <Btn small kind="ghost" title={t('rev.not-them', { name: called(l.student) })} onPress={() => { lines(notThem(d.lines, l.id)); setGoTo({ at: '' }); }} style={{ alignSelf: 'flex-start', marginTop: 4 }} />}</View>}
       </View></View>;
