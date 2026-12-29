@@ -13,7 +13,9 @@ export function autoDismissMsFor(n: Notice): number | null {
   if (n.autoDismissMs) return n.autoDismissMs;
   return n.kind === 'success' && n.source === 'auth-sign-in' ? SIGNED_IN_DISMISS_MS : null;
 }
-type Feedback = { notice: Notice | null; show: (notice: Notice) => void; dismiss: (source?: string) => void };
+type Feedback = { notice: Notice | null; show: (notice: Notice) => void;
+  /** Without an argument whatever is shown; a source: any message of that source; a message: that one only. A timer names its message, so that it never takes a newer one of the same source (QA-DEF-15076). */
+  dismiss: (which?: string | Notice) => void };
 const Context = createContext<Feedback | null>(null);
 
 // This is in-app feedback, not OS push notifications. It lives outside all page
@@ -24,8 +26,8 @@ const Context = createContext<Feedback | null>(null);
 export function FeedbackProvider({ children }: React.PropsWithChildren) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const show = useCallback((next: Notice) => { Keyboard.dismiss(); setNotice(next); }, []);
-  const dismiss = useCallback((source?: string) => {
-    setNotice(current => !source || current?.source === source ? null : current);
+  const dismiss = useCallback((which?: string | Notice) => {
+    setNotice(current => !which || current === which || current?.source === which ? null : current);
   }, []);
   const value = useMemo(() => ({ notice, show, dismiss }), [notice, show, dismiss]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
@@ -41,7 +43,7 @@ export function ActionFeedback({ only }: { only?: string } = {}) {
     if (!notice) return;
     const ms = autoDismissMsFor(notice);
     if (!ms) return;
-    const timer = setTimeout(() => dismiss(notice.source), ms);
+    const timer = setTimeout(() => dismiss(notice), ms);
     return () => clearTimeout(timer);
   }, [notice, dismiss]);
   if (!notice) return null;
