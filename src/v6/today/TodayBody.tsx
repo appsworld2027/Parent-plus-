@@ -11,6 +11,7 @@ import { TABS, type RouteName, type Tab } from '../shell/routes';
 import { emptyLine, nextStep as stepOf } from '../coachType';
 import { drawnSubject } from '../../onboarding/v6Subjects';
 import { countdown, secondLine, type TodayView, type UpdateView } from './model';
+import { knownFor } from '../classes/teachFacts';
 import { DraftNotice, isDraftSport } from '../classes/DraftNotice';
 import { useIdeaHistory, useLesson } from '../classes/lesson';
 import { roadCard, roadLine, themeOf } from '../classes/picked';
@@ -37,7 +38,7 @@ export function TodayBody(p: TodayBodyProps) {
   // Some courses load on demand: nothing is said about a plan or an idea until the subject's own has arrived.
   // The same lesson as on Plan and Class: the one the coach saved, else the one chosen for that class.
   const about = view.live ?? view.next, taught = useMemo(() => about && { id: about.sessionId, batchId: about.batchId, session: { id: about.sessionId, batch_id: about.batchId, starts_at: about.startsAt, ends_at: about.endsAt } }, [about?.sessionId, about?.batchId, about?.startsAt, about?.endsAt]); // eslint-disable-line react-hooks/exhaustive-deps -- the view is made anew each minute
-  const course = useLesson(taught, p.teach), { facts, pack } = course, plan = course.ready && !course.failed ? course.plan : null, history = useIdeaHistory(stage === 11 ? userId : '');
+  const known = useMemo(() => p.teach && knownFor(p.teach, taught?.session.starts_at), [p.teach, taught?.session.starts_at]), course = useLesson(taught, known), { facts, pack } = course, plan = course.ready && !course.failed ? course.plan : null, history = useIdeaHistory(stage === 11 ? userId : '');
   // The files of the course come before those that nobody waits for (start/stands.ts).
   const waits = !!taught && !course.ready && !course.failed; useEffect(() => { if (!waits) homeStands(); }, [waits]);
   const idea = useMemo(() => (stage === 11 && pack && history && !p.teach.unread ? ideaOf(pack, facts, userId, today, history)?.title ?? null : null), [stage, pack, facts, history, userId, today, p.teach.unread]);

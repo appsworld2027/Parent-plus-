@@ -25,8 +25,8 @@ const backend = (context, latency, asked, slowed = {}) => context.route(u => u.h
   await r.fulfill({ json, headers: { ...HEAD, ...(Array.isArray(json) && { 'content-range': json.length ? `0-${json.length - 1}/${json.length}` : '*/0' }) } }).catch(() => {});
 });
 const email = p => p.locator('input[autocomplete="email"]').first(), account = p => p.getByRole('button', { name: 'I already have an account', exact: true });
-const HOME = '[data-testid=v6-today]', drawn = p => p.waitForFunction(h => { const e = document.querySelector(h); return !!e && !document.querySelector('[data-testid=v6-loading]') && /5 students/.test(e.textContent ?? ''); }, HOME, { polling: 50 });
-const whole = p => p.waitForFunction(h => /Theme:/.test(document.querySelector(h)?.textContent ?? ''), HOME, { polling: 50 }); // the lesson of the next class too
+const HOME = '[data-testid=v6-today]', drawn = p => p.waitForFunction(h => { const e = document.querySelector(h); return !!e && e.checkVisibility({ visibilityProperty: true }) && !document.querySelector('[data-testid=v6-loading]') && /5 students/.test(e.textContent ?? ''); }, HOME, { polling: 50 });
+const whole = p => p.waitForFunction(h => { const e = document.querySelector(h); return !!e?.checkVisibility({ visibilityProperty: true }) && /Theme:/.test(e.textContent ?? ''); }, HOME, { polling: 50 }); // the lesson of the next class too
 async function signedIn(browser, url) { // once, on a quick line: what the browser of a coach who is signed in holds
   const context = await browser.newContext({ viewport: { width: 390, height: 812 } }), page = await context.newPage(); await backend(context, 0, []); await page.goto(url); await account(page).click(); await email(page).fill(USER.email); await page.getByLabel('Password', { exact: true }).fill('invented-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click(); await drawn(page); const kept = await page.evaluate(() => [{ ...localStorage }, { ...sessionStorage }]); await context.close(); return kept;

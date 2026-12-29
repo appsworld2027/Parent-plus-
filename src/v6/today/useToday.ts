@@ -6,7 +6,7 @@ import { localParts } from '../../classes/model';
 import type { AboutCoach } from '../coachType';
 import { lastKnown } from '../coachType/staff';
 import { useKept, waitingAttendance } from '../outbox';
-import { asRemembered, type Origin } from '../classes/teachFacts';
+import { asRemembered, begunSince, type Origin } from '../classes/teachFacts';
 import { seen, useReturned, useWent } from '../shell/seen';
 import { deviceStorage } from '../../deviceStorage';
 import { createAbsence } from './absence';
@@ -68,6 +68,8 @@ export function useToday(academyId: string | null, userId: string, timezone: str
   // Once it is asked again, what stands here is from before: shown as it was, and no lesson is saved from it (F1 of #962).
   const shown = read && read.academy === academyId ? read.rows : null, older = !!shown && read!.ask !== ask;
   const rows = useMemo(() => (shown && older && !(shown.teach as Origin).remembered ? { ...shown, teach: { ...shown.teach, remembered: true } } : shown), [shown, older]);
+  // A class began while Home stood open: what its lesson is chosen from is asked again, once (QA-DEF-15088).
+  const began = older ? '' : begunSince(shown?.teach); useEffect(() => { if (began) setAgain(n => n + 1); }, [began]);
   const view = useMemo(() => (rows ? buildToday(rows, new Date()) : null), [rows, minute]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock is read when the minute turns
   const reload = useCallback(() => setAgain(n => n + 1), []);
   useEffect(() => () => visit.leave(new Date()), [visit]);

@@ -1,8 +1,8 @@
 // The coach's list, read when a screen opens and again when asked. One academy's children are never shown under another.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { appRole } from '../../auth/role';
-import { onAnswer } from '../classes/teachFacts';
+import { asRemembered, begunSince, onAnswer } from '../classes/teachFacts';
 import { useKept } from '../outbox';
 import { seen, useReturned } from '../shell/seen';
 import { loadPeople, type People } from './service';
@@ -26,6 +26,8 @@ export function usePeople(withSessions = false, orList = false) {
     return () => { live = false; };
   }, [academy, key, withSessions, timezone, admin, again, added, returned]);
   const newest = read?.key === key ? read.people : last.lists.get(key) ?? (failed && orList ? last.lists.get(`${academy} ${!withSessions}`) : null) ?? null;
-  const people = useStanding(`${userId} ${key}`, newest);
+  const shown = useStanding(`${userId} ${key}`, newest);
+  // Read before this screen asked, or before a class began: shown, and no lesson is saved from it (QA-DEF-15088). Asked of the list that is shown, also when a recording holds the page on the one it began with.
+  const asked = useMemo(() => Date.now(), [key, admin, again, added, returned]), older = !!shown && (Date.parse(shown.teach.now ?? '') < asked || !!begunSince(shown.teach)), people = useMemo(() => (shown && older ? asRemembered(shown) : shown), [shown, older]);
   return { academy, userId, timezone, role: auth.academy, people, failed: failed && !people, /** The last read failed, also where an earlier list is shown. */ missed: failed, reload: useCallback(() => setAgain(n => n + 1), []) };
 }
