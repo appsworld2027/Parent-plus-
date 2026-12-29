@@ -99,5 +99,10 @@ describe('nothing is left out without a word (P438, 29 Dec 2026)', () => {
     expect(sent.length + held.length).toBe(bodies.length); expect(new Set([...sent, ...held].map(x => x.id)).size).toBe(bodies.length); expect(sent.map(x => x.line)).toEqual(['Rehan: calm today.', 'Rehan waited for his turn.']);
   });
   it('two children of one first name: the line that may mean the other one asks about the name', () => { const two = [{ id: 'm1', name: 'Mira Shah' }, { id: 'm2', name: 'Mira Kapoor' }]; expect(held([row([line('Better than the other Mira', { student: 'm1', student_name: 'Mira Shah' })])], 'm1', two)).toEqual([['Mira: better than the other Mira.', 'Mira']]); });
+  it('a line about harm, marked or not, is given apart, so that the coach learns of it: never in the message and never one to add (P445)', () => {
+    const { sent, held, harm } = linesFrom([row([line('Calm today'), line('Pushed the others', { safety: 'injury' as never }), line('Zubin fell and hurt his knee'), line('Zubin won')])], 's1', 'reh', kids, t);
+    expect(harm.map(l => l.line)).toEqual(['Pushed the others', 'Zubin fell and hurt his knee']); expect(sent.map(l => l.line)).toEqual(['Rehan: calm today.']); expect(held.map(l => l.word)).toEqual(['Zubin']);
+    expect(linesFrom([row([line('Hurt his knee', { student: 'anu' }), line('Hurt his knee', { section: 'class', student: null })])], 's1', 'reh', kids, t).harm).toEqual([]); expect(linesFrom([row([line('Hurt his knee')], { review: null })], 's1', 'reh', kids, t).harm).toEqual([]);
+  });
   it('a line about harm is not offered here, marked or not; nor one of another child, the class or a review that is not saved', () => { expect(held([row([line('Zubin bit him', { safety: 'injury' as never }), line('Zubin fell and hurt his knee'), line('Zubin won', { student: 'anu' }), line('Zubin won', { section: 'class', student: null })])])).toEqual([]); expect(held([row([line('Zubin won')], { review: null })])).toEqual([]); });
 });

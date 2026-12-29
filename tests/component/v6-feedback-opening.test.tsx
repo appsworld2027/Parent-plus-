@@ -72,4 +72,8 @@ it('an added line stays with its child: another child’s form has neither the l
   memory.rows = [heldRow('Helped Zubin up', 'Copied Kabir today')]; await show(opened); await tap('Add: Aarav: helped'); await tap('Mira'); expect(chosen()).toEqual(['Mira']); expect(says()).not.toContain('Zubin'); expect(says()).not.toContain('Kabir'); expect(box() ?? '').toBe('');
   await tap('Aarav Rao'); expect(box()).toBe('Aarav: helped Zubin up.'); expect(says()).toContain('Kabir');
 });
+it('a line about harm is shown as only for the coach, with nothing to add it by, and is not in the message (P445)', async () => {
+  memory.rows = [heldRow('Calm today', 'Fell and hurt his knee')]; await show(opened); expect(box()).toBe('Aarav: calm today.'); expect(says()).toContain('Fell and hurt his knee'); expect(says()).toContain('Only for you'); expect(says()).toContain('never sent to parents'); expect(says()).not.toContain('Not in the message'); expect(document.querySelector('[aria-label^="Add: "]')).toBeNull();
+});
+it('with nothing but a line about harm the empty message opens in Type, and the line is seen there', async () => { memory.rows = [heldRow('Fell and hurt his knee')]; await show(opened); expect(box()).toBe(''); expect(says()).toContain('Fell and hurt his knee'); await tap('Mira'); expect(says()).not.toContain('hurt his knee'); });
 it('nothing held, nothing said', async () => { memory.rows = [reviewed]; await show(opened); expect(says()).not.toContain('Not in the message'); });

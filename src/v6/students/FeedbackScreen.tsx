@@ -54,7 +54,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
   const [begins, setBegins] = useState(''), /** Known when the message begins, or not shown: nothing moves the button later. */ [held, setHeld] = useState<KeptLine[]>([]), [added, setAdded] = useState<string[]>([]);
   useEffect(() => {
     const ask = `${batch} ${review} ${aboutChild}`; if (!review || !now || !kept || !academy || begins === ask) return;
-    const here = now.form.who === aboutChild /* else another child was chosen here before */, used = feedbackForms.used(userId, academy, review, aboutChild), ours = used || !lines ? [] : lines.held;
+    const here = now.form.who === aboutChild /* else another child was chosen here before */, used = feedbackForms.used(userId, academy, review, aboutChild), ours = used || !lines ? [] : [...lines.held, ...lines.harm];
     let next = here ? startFrom(now, aboutChild, review, used ? null : lines && lines.sent.map(l => l.line).join(' ')) : now; if (here && ours.length && !busy(next)) next = { ...next, form: { ...next.form, mode: 'type' } } /* the empty message opens where they are seen */; setHeld(ours); setAdded([]); if (next !== now) { const begins = numbered(next); keep(userId, academy, batch, begins); setNow(begins); } setBegins(ask);
   }, [review, aboutChild, now, kept, lines, academy, batch, userId, begins]);
   if (failed || people?.teach.unread) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
@@ -107,7 +107,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
     {form.mode === 'type' && <><FieldBox showLabel={false} label={t('feedback.write-feedback')} placeholder={t('feedback.write-in-your-own-words')} value={form.text} onChangeText={text => set({ text })} multiline numberOfLines={6} maxLength={NOTE_BOX} style={{ height: 141.6 }} />
       <TooLong text={form.text} />
       <Quiet style={{ marginTop: 10.5 }}>{t('feedback.the-assistant-only-tidies')}</Quiet></>}
-    {!!review && child?.id === aboutChild && form.mode !== 'voice' && <HeldLines name={firstName(child.name)} lines={held.filter(l => !added.includes(l.id) && !form.text.includes(l.line))} onAdd={l => { put(withLine(now, aboutChild, review, l.line)); setAdded([...added, l.id]); }} />}
+    {!!review && child?.id === aboutChild && form.mode !== 'voice' && <HeldLines name={firstName(child.name)} lines={held.filter(l => l.harm || (!added.includes(l.id) && !form.text.includes(l.line)))} onAdd={l => { put(withLine(now, aboutChild, review, l.line)); setAdded([...added, l.id]); }} />}
     <Btn kind="main" title={t('feedback.preview-message')} disabled={form.mode === 'type' && tooManyLetters(form.text) > 0} onPress={preview} style={{ marginTop: form.mode === 'voice' ? 21 : 10 }} />
   </TabScreen>;
 }

@@ -17,18 +17,19 @@ function otherOfTheName(body: string, name: string, children: readonly KnownChil
   return (own && /^\s+\p{L}\.?(?=\s|$)/u.test(rest)) || small(rest).split(/[^\p{L}\p{M}]+/u).includes(small(name));
 }
 /** A kept line as it stands in the message. `word`: what a held line is asked about; '' when it is the line as a whole. */
-export type KeptLine = { id: string; line: string; word: string };
+export type KeptLine = { id: string; line: string; word: string; /** About a child's safety: the coach sees it, and nothing here can put it into the message. */ harm?: true };
 /** The child's kept lines of the coach's own saved review of that date, each one in the message or held for the coach (P438: none is left out without a word). `sent`: never one with a safety word or with anything that may be another child's name, in whatever spelling or letters.
- * A line about harm is in neither: it is not for a message like this one. */
-export function linesFrom(rows: readonly ClassMemoryRow[], session: string, child: string, children: readonly KnownChild[], t: Words): { sent: KeptLine[]; held: KeptLine[] } {
-  const row = ownRow(rows, session), name = firstName(children.find(c => c.id === child)?.name ?? ''), sent: KeptLine[] = [], held: KeptLine[] = []; if (!row?.review || !name) return { sent, held };
-  const kept = classDays([row]).flatMap(d => d.notes).filter(n => n.section === 'student' && n.student === child && !n.safety && !safetyOfText(n.body)), asked = new Map(heldForParent(kept, children, child).map(h => [h.note.id, h.word]));
+ * `harm`: a line about harm, as it was kept. It is not for a message like this one, but the coach is told (P445). */
+export function linesFrom(rows: readonly ClassMemoryRow[], session: string, child: string, children: readonly KnownChild[], t: Words): { sent: KeptLine[]; held: KeptLine[]; harm: KeptLine[] } {
+  const row = ownRow(rows, session), name = firstName(children.find(c => c.id === child)?.name ?? ''), sent: KeptLine[] = [], held: KeptLine[] = [], harm: KeptLine[] = []; if (!row?.review || !name) return { sent, held, harm };
+  const all = classDays([row]).flatMap(d => d.notes).filter(n => n.section === 'student' && n.student === child), hurt = new Set(all.filter(n => n.safety || safetyOfText(n.body))), kept = all.filter(n => !hurt.has(n)), asked = new Map(heldForParent(kept, children, child).map(h => [h.note.id, h.word]));
+  hurt.forEach(n => harm.push({ id: n.id, line: n.body, word: '', harm: true }));
   for (const n of kept) {
     const b = n.body.trim().replace(/[.\s]+$/, ''); if (!b) continue;
     const line = `${firstWord(b) === small(name) ? b : `${name}: ${lowerFirst(b)}`}${/[!?।]$/u.test(b) ? '' : '.'}`, word = asked.get(n.id) ?? (otherOfTheName(n.body, name, children) ? name : forChildPage({ body: n.body, quote: null }, children, child, t).body === n.body ? null : '');
     (word === null ? sent : held).push({ id: n.id, line, word: word ?? '' });
   }
-  return { sent, held };
+  return { sent, held, harm };
 }
 const joined = (lines: readonly KeptLine[]) => lines.map(l => l.line).join(' ');
 /** The words a message starts with. '' when none is left. */
