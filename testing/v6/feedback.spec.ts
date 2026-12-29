@@ -235,7 +235,7 @@ test('what is kept back from the message is shown: a line that may name another 
 test('what is kept back follows the draft: Home and the Feedback tab, the app started again, and Voice (P454)', async ({ page }, info) => {
   await fromReview(page); const add = page.getByRole('button', { name: /^Add: / }), harm = page.getByText('Cut a finger', { exact: true }), there = async () => { await expect(box(page)).toHaveValue(WORDS); await expect(add).toHaveCount(2); await expect(harm).toBeVisible(); }; await there();
   await tab(page, 'Home'); await tab(page, 'Feedback'); await toParents(page); await there();
-  await page.reload(); await tab(page, 'Feedback'); await toParents(page); await there(); await page.screenshot({ path: info.outputPath('kept-draft.png'), fullPage: true });
+  await page.addInitScript(k => { (window as any).__data['rpc class_memory'] = [[k]]; }, KEPT); /* the server still has the review */ await page.reload(); await tab(page, 'Feedback'); await toParents(page); await there(); await page.screenshot({ path: info.outputPath('kept-draft.png'), fullPage: true });
   await button(page, '🎙 Voice').click(); await expect(harm).toBeVisible(); await expect(page.getByText('Some lines of your review are not in the message yet. See them under Type.', { exact: true })).toBeVisible(); await expect(add).toHaveCount(0); await page.screenshot({ path: info.outputPath('kept-voice.png'), fullPage: true });
 });
 test('words cleared by the coach stay cleared after a look elsewhere', async ({ page }) => { await fromReview(page); await box(page).fill(''); await button(page, 'After class').click(); await toParents(page); await expect(box(page)).toHaveValue(''); });

@@ -114,3 +114,6 @@ it('kept lines that come late stand under the button: they are seen, and the but
   await act(async () => { await new Promise(r => setTimeout(r, 2600)); }); await settle(); expect(box()).toBe('Aarav: calm today.'); expect(boxes()).toEqual([false, false]); await act(async () => { come(); }); await settle(); expect(boxes()).toEqual([true, true]);
   const button = chip('Preview message')!, harm = Array.from(document.querySelectorAll('*')).find(e => e.children.length === 0 && e.textContent === HARM)!; expect(button.compareDocumentPosition(harm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
+it('kept lines that came late after opening from the review are there through the tab as well', async () => {
+  memory.rows = BOTH(); let come = () => {}; memory.wait = new Promise<void>(ok => { come = ok; }); await show({ ...opened }); await act(async () => { await new Promise(r => setTimeout(r, 2600)); }); await settle(); await act(async () => { come(); }); await settle(); expect(boxes()).toEqual([true, true]); await byTab(); expect(boxes()).toEqual([true, true]);
+});
