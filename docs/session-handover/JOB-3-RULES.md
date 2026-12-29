@@ -5,7 +5,7 @@ Status: APPROVED by the founder as an order, IN PROGRESS (P369). When it is done
 **Later founder directive, 29 Dec 2026 (08:10, 08:11 and 08:50 UTC). It wins over the text below:**
 - Rule 1: the V6.6 freeze is lifted. Build only what V6.6 and the approved documents describe; new ideas go on a list for the founder.
 - Rule 2 and the token hook: hand over after 150,000 tokens of work **above the starting size**; no session passes 350,000 in total. The old pair of numbers below is history.
-- Rule 3: normally two builders and one reviewer; up to six sessions when tasks share no files.
+- Rule 3 (09:12 UTC, "Remove 6 limits pls in any global instruction and open up as many needed to move fast"): no fixed number. As many sessions as have work of their own and share no files; one owner per file; every change is reviewed by a session that did not write it; idle sessions are closed.
 - New: never give the founder a prompt to paste; the orchestrator opens and closes sessions with `create_session`.
 
 The first order, word for word:

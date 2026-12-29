@@ -38,7 +38,7 @@ Build every row of REQUIREMENTS-REGISTER.csv to status Done (code in src/ + a pa
 - QA orchestrator P126: create with `create_session` (records you as parent), name `Active | P126 | V4+ QA orchestrator`, prompt = PROMPTS.md section E. If create_session is unavailable, tell the founder in one line to open it with section E, and meanwhile run QA yourself with fresh subagents that never saw the code being reviewed.
 - Lane sessions P127+: one child session per lane (create_session), named `Active | P<n> | V4+ L<k> <purpose>`, each with the LANE BRIEF below. Where create_session is unavailable, run the lane as a background subagent with isolation "worktree" from this session instead.
 - Inside a lane, the lane session may use its own subagents (worktree-isolated) for independent sub-tasks of the same lane.
-- Limits: at most 10 Active sessions; at most 10 active build branches plus 5 qa/ branches; record every session in the SESSION_STATE Sessions table nested under its parent, and every branch in the Branches tree under its parent.
+- Record every session in the SESSION_STATE Sessions table nested under its parent, and every branch in the Branches tree under its parent.
 
 3. LANES (start all whose dependencies are met, in parallel; each owns disjoint files; record owners in docs/product/coach-build/BRANCH_REGISTER.md lane L9 rows)
 | Lane | Branch (parent v4plus/development) | Tasks (BUILD-PLAN) | Owns | Depends on |
@@ -95,7 +95,7 @@ For every PR P125 sends you (PR, SHA, rows): spawn one or more FRESH reviewer su
 - check the docs and contracts still match the code.
 Return to P125 under 300 words: PASS/FAIL per acceptance criterion and per check above, each with evidence (test name, command output, screenshot path), High/Medium/Low findings with exact repro, verdict MERGE or FIX FIRST. Statuses only PASS, FAIL, BLOCKED, NOT APPLICABLE, NOT RUN with reasons.
 
-At each wave end, run the gate review on the integrated v4plus/development root (02-ROADMAP-WITH-GATES.md) and record it for P125. Track QA branches as qa/<purpose> (up to 5). Never merge, never edit product code, never relax a test. Handover into SESSION_STATE via P125 when your context is near its limit.
+At each wave end, run the gate review on the integrated v4plus/development root (02-ROADMAP-WITH-GATES.md) and record it for P125. Track QA branches as qa/<purpose>. Never merge, never edit product code, never relax a test. Handover into SESSION_STATE via P125 when your context is near its limit.
 ```
 
 ## F. QA session brief (18 Dec 2026), sent by the orchestrator
