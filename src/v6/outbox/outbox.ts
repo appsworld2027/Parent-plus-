@@ -70,6 +70,20 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
     }
   };
   const flush = () => { const next = going.then(run).catch(async () => { stuck = true; await change(all => all); }).catch(() => undefined); going = next; return next; };
+  const newId = () => `${now().toString(36)}-${(made++).toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const place = (item: NewItem) => (i: Item) => i.kind === item.kind && i.key === item.key && i.owner === item.owner;
+  type Join<D> = (old: D, more: D, refused: boolean) => D;
+  const put = async <D,>(item: NewItem<D>, join?: Join<D>, held?: string): Promise<'saved' | 'kept' | 'gone'> => {
+    const id = newId(), fresh = (before: unknown[], old?: Item): Item => ({ ...item, data: old && join ? join(old.data as D, item.data, !!old.refused) : item.data, ...(old && join && { joined: true }), id, at: now(), tried: false, before });
+    if (!held) who = item.owner; if (online()) asked.set(id, null); let gone = false; // what was held may outlast the sign-in: then it is not this coach's turn
+    try {
+      try {
+        await change(all => { const old = all.find(place(item)); gone = !!held && old?.id !== held; if (gone) return all; return [...all.filter(i => i !== old), fresh(old && !old.refused ? [...old.before, ...(old.tried ? [old.data] : [])] : [], old && old.academy === item.academy ? old : undefined)]; });
+      } catch (full) { if (held) { await flush(); return 'kept'; } if (!online()) throw full; await senders[item.kind](fresh([])); return 'saved'; } // no room on the phone: straight to the server, or say so
+      if (gone) return 'gone'; if (!online()) return 'kept';
+      await flush(); const end = asked.get(id); if (end && 'error' in end) throw end.error; return end ? 'saved' : 'kept';
+    } finally { asked.delete(id); }
+  };
   return {
     state: () => state,
     subscribe: (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; },
@@ -77,16 +91,13 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
     onSent: (f: (i: Item) => void) => { arrivals.add(f); return () => { arrivals.delete(f); }; },
     flush,
     /** On the phone first, then on its way. 'kept': it goes by itself later. Throws a refusal, which is then not kept. */
-    async keep<D>(item: NewItem<D>, /** What is kept about the same thing is not replaced but joined, in one step. */ join?: (old: D, more: D, refused: boolean) => D): Promise<'saved' | 'kept'> {
-      const id = `${now().toString(36)}-${(made++).toString(36)}-${Math.random().toString(36).slice(2, 8)}`, fresh = (before: unknown[], old?: Item): Item => ({ ...item, data: old && join ? join(old.data as D, item.data, !!old.refused) : item.data, ...(old && join && { joined: true }), id, at: now(), tried: false, before });
-      who = item.owner; if (online()) asked.set(id, null);
-      try {
-        try {
-          await change(all => { const old = all.find(i => i.kind === item.kind && i.key === item.key && i.owner === item.owner); return [...all.filter(i => i !== old), fresh(old && !old.refused ? [...old.before, ...(old.tried ? [old.data] : [])] : [], old && old.academy === item.academy ? old : undefined)]; });
-        } catch (full) { if (!online()) throw full; await senders[item.kind](fresh([])); return 'saved'; } // no room on the phone: straight to the server, or say so
-        if (!online()) return 'kept';
-        await flush(); const end = asked.get(id); if (end && 'error' in end) throw end.error; return end ? 'saved' : 'kept';
-      } finally { asked.delete(id); }
+    keep: <D,>(item: NewItem<D>, /** What is kept about the same thing is not replaced but joined, in one step. */ join?: Join<D>) => put(item, join) as Promise<'saved' | 'kept'>,
+    /** `keep` in the place of what `hold` put there, and of that alone. 'gone': it was sent, replaced or taken away meanwhile; then nothing is put. */
+    replace: <D,>(held: string, item: NewItem<D>) => put(item, undefined, held),
+    /** On the phone at once and not sent yet, for a save that must look something up first: `replace` with this id then puts what was found in its place. A page that ends before that loses nothing: the next one sends it as it is. null: no room on the phone. */
+    async hold<D>(item: NewItem<D>): Promise<string | null> {
+      const id = newId(); who = item.owner;
+      try { await change(all => { const old = all.find(place(item)); return [...all.filter(i => i !== old), { ...item, id, at: now(), tried: false, before: old && !old.refused ? [...old.before, ...(old.tried ? [old.data] : [])] : [] }]; }); return id; } catch { return null; }
     },
     /** What is kept about one thing, waiting or refused. */
     async find(kind: string, key: string, owner: string): Promise<Item | null> { return parse(await store.read().catch(() => null)).find(i => i.kind === kind && i.key === key && i.owner === owner) ?? null; },

@@ -12,7 +12,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { appRole } from '../../auth/role';
 import { useLook, type LookCoach } from '../../ui/v6/look';
 import type { ClassSession } from '../../classes/model';
-import { keepPlan, queuedPlan, useKept } from '../outbox';
+import { holdPlan, keepPlan, queuedPlan, replacePlan, useKept } from '../outbox';
 import { seen, useReturned } from '../shell/seen';
 import type { OneClass } from './model';
 import type { Month } from './month';
@@ -129,11 +129,14 @@ function lessonBy(pack: ExpertisePack, facts: ClassFacts, session: Lessoned['ses
   if (saved?.stages?.length) { if (isOld(facts)) return renewed(pack, facts, session, saved); if ((Date.parse(session.ends_at) <= Date.now() && saved.pack === pack.code) || planFits(pack, saved, about(pack, facts))) return saved; }
   const suggested = planOf(pack, facts, session); return suggested && saved?.own ? { ...suggested, own: saved.own } : suggested;
 }
-/** Keeps the coach's own words for this class, with its lesson beside them. The words are always kept: where the facts of now cannot be read, beside the lesson that is saved already, or alone, and the class gets its lesson when it begins.
- *  'kept': no connection, it goes by itself later. Throws a refusal. */
-export async function saveOwn(who: { owner: string; academy: string }, shown: FactRows & Origin, subjects: readonly string[], pack: ExpertisePack, c: OneClass, saved: OwnPlan | null, own: string, version: number): Promise<'saved' | 'kept'> {
-  const now = await nowFor(who.academy, shown, subjects, c.session), plan = now ? lessonBy(now.pack, now.facts, c.session, saved) : saved?.stages?.length ? saved : null, base: OwnPlan = plan ?? { pack: pack.code, curriculumVersion: pack.version, templateId: '', title: '', objective: '', minutes: 0, stages: [], materials: [], observe: [] };
-  return keepPlan({ ...who, session: c.id, batch: c.batchId, plan: { ...base, batchId: c.batchId, sessionId: c.id, own: own.trim() } as OwnPlan, base: version });
+/** Keeps the coach's own words for this class, with its lesson beside them. The words are on the phone before anything is waited for, so a page that ends loses none (review of #974): beside the lesson that is saved already, or alone. Then the
+ *  facts of now are read and the lesson takes its place beside them; where they cannot be read, the words go as they are and the class gets its lesson when it begins.
+ *  'kept': no connection, it goes by itself later. 'gone': meanwhile they were sent or replaced, or the coach signed out. Throws a refusal. */
+export async function saveOwn(who: { owner: string; academy: string }, shown: FactRows & Origin, subjects: readonly string[], pack: ExpertisePack, c: OneClass, saved: OwnPlan | null, own: string, version: number): Promise<'saved' | 'kept' | 'gone'> {
+  const none: OwnPlan = { pack: pack.code, curriculumVersion: pack.version, templateId: '', title: '', objective: '', minutes: 0, stages: [], materials: [], observe: [] }, there = saved?.stages?.length ? saved : none;
+  const words = (plan: OwnPlan) => ({ ...who, session: c.id, batch: c.batchId, plan: { ...plan, batchId: c.batchId, sessionId: c.id, own: own.trim() } as OwnPlan, base: version });
+  const held = await holdPlan(words(there)); if (!held) return keepPlan(words(there)); // no room on the phone: straight to the server, or said so
+  const now = await nowFor(who.academy, shown, subjects, c.session); return replacePlan(held, words((now && lessonBy(now.pack, now.facts, c.session, saved)) ?? there));
 }
 /** A class that starts keeps the lesson it starts with, whatever is answered about ages or kit later. It is only ever added: the database takes one plan per class, so an insert is refused where the coach has
  *  one, also one this phone has not read; only where that one is the coach's words alone, the lesson goes beside them. Words still waiting on this phone go first. Not saved is no reason to stop the start: the lesson is then chosen again. */

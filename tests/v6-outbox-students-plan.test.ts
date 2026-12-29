@@ -49,6 +49,11 @@ it('words kept without a lesson go beside the one the app kept when the class be
   const b = book({ version: 1, plan: kept }); await b.send(words('Paint a tree')); expect(b.s.saved).toEqual({ version: 2, plan: { ...kept, own: 'Paint a tree' } }); await b.send(words('Paint a tree')); expect(b.calls).toHaveLength(1);
   const o = book({ version: 1, plan: { ...kept, own: 'other phone' } }); await expect(o.send(words('Paint a tree'))).rejects.toMatchObject({ code: 'P0409' }); expect(o.calls).toEqual([]);
 });
+it('words alone over words alone: the lesson the app put beside them meanwhile, as the same version, stays (QA-DEF-15088)', async () => {
+  const there = { pack: 'drawing', templateId: 't1', stages: [{ title: 'Warm-up' }], own: 'One' }, i = write('Two', 1), words = { ...i, data: { ...i.data, plan: { pack: 'drawing', templateId: '', stages: [], own: 'Two' } as unknown as PlanData['plan'] } };
+  const b = book({ version: 1, plan: there }); await b.send(words); expect(b.s.saved).toEqual({ version: 2, plan: { ...there, own: 'Two' } });
+  const o = book({ version: 2, plan: there }); await expect(o.send(words)).rejects.toMatchObject({ code: 'P0409' }); expect(o.s.saved?.plan).toBe(there);
+});
 it('nothing here can reach a parent or touch money: the kinds are fixed, and no such request is named in this folder', () => {
   const code = readdirSync('src/v6/outbox').filter(f => /\.tsx?$/.test(f)).map(f => readFileSync(`src/v6/outbox/${f}`, 'utf8')).join('\n');
   expect(code.match(/senders: \{[^}]*\}\) as Sender, students: [^\n]*/)?.[0].match(/(\w+): create\w+Sender/g)?.map(x => x.split(':')[0])).toEqual(['attendance', 'students', 'plan', 'review' /* V6.6: the coach's own notes of a class; no parent reads them */, 'capture' /* V6.6: the coach's own recordings, words only */]);

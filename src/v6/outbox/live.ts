@@ -114,6 +114,9 @@ export async function refusedStudents(owner: string, academy: string): Promise<K
   const mine = (await outbox.all('students', owner) as Item<StudentsData>[]).filter(i => i.refused && i.academy === academy); for (const i of mine) await outbox.drop(i.id); return mine.flatMap(i => i.data.kids);
 }
 export const keepPlan = (a: { owner: string; academy: string } & PlanData) => outbox.keep(planItem(a));
+/** The words of a plan on the phone, before its lesson is looked up. */
+export const holdPlan = (a: { owner: string; academy: string } & PlanData) => outbox.hold(planItem(a));
+export const replacePlan = (held: string, a: { owner: string; academy: string } & PlanData) => outbox.replace(held, planItem(a));
 export async function queuedPlan(owner: string, academy: string, session: string): Promise<(PlanData & { state: 'waiting' | 'refused' }) | null> {
   const i = await outbox.find('plan', session, owner) as Item<PlanData> | null; return i && i.academy === academy ? { ...i.data, state: i.refused ? 'refused' : 'waiting' } : null;
 }
