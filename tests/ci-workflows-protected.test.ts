@@ -7,9 +7,9 @@ import v6 from '../playwright.v6.config';
 
 const checks = readFileSync('.github/workflows/checks.yml', 'utf8');
 describe('CI keeps the integrated branch and the product baseline checked', () => {
-  it('CI-01 a push to MM/development runs full validation, including documentation-only changes', () => {
+  it('CI-01 a push to an integration branch runs full validation, including documentation-only changes', () => {
     const push = checks.slice(checks.indexOf('  push:'), checks.indexOf('  pull_request:'));
-    expect(push).toContain('MM/development');
+    for (const branch of ['main', 'MM/development', 'pilot/development']) expect(/branches: \[(.*)\]/.exec(push)![1]!.split(', '), branch).toContain(branch);
     expect(push).not.toContain('paths-ignore');
   });
   it('CI-02 the baseline and the prototype trace are checked, and a trace problem fails the job', () => {

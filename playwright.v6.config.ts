@@ -7,8 +7,9 @@ const server = base.webServer && !Array.isArray(base.webServer) ? base.webServer
 // V6_PORT: another port, when somebody else's run has 18082 (scripts/build-v6-side-by-side.mjs finds a free one). The specs that name the address themselves read PLAYWRIGHT_BASE_URL.
 const home = `http://127.0.0.1:${process.env.V6_PORT ?? '18082'}`; if (process.env.V6_PORT) process.env.PLAYWRIGHT_BASE_URL ??= home;
 // Ten equal shares by number took from 10 to more than 25 minutes on GitHub, where a part is stopped at 25 (28 Dec 2026, run 52264857402): the last ones hold the camera, Home and the slowest comparisons.
-// These shares follow the time each part took, so that all end after about 17. Every test still runs exactly once: tests/v6-shares.test.ts. Measured again when a part passes 20 minutes.
-if (process.argv.some((a, i, all) => /^(--shard=)?\d+\/10$/.test(a) && (a.startsWith('--shard=') || all[i - 1] === '--shard'))) process.env.PWTEST_SHARD_WEIGHTS ??= '421:325:381:337:347:209:175:148:166:191';
+// Ten shares by time then took 9 to more than 25 minutes, and one was stopped with 338 of 360 tests done and none failed (29 Dec 2026, run 52492298812). So there are thirteen now.
+// The weights are numbers of tests in listed order, cut so that the measured times of the tests (runs 52492298812, 52487219508 and 52487040872) add up to about 11 minutes in every share, before the start of the machine. Every test still runs exactly once: tests/v6-shares.test.ts. Measured again when a part passes 20 minutes.
+if (process.argv.some((a, i, all) => /^(--shard=)?\d+\/13$/.test(a) && (a.startsWith('--shard=') || all[i - 1] === '--shard'))) process.env.PWTEST_SHARD_WEIGHTS ??= '327:126:174:202:242:269:244:222:186:210:182:190:223';
 // CI=1 turns live reload off, as on GitHub: a file changed during a run (a merge, another lane) otherwise puts Expo's "Refreshing..." notice over the screen being compared.
 export default defineConfig({
   ...base, testDir: 'testing/v6', testMatch: [process.env.V6_WELCOME_PHOTOS ? 'welcome.photo.ts' : '**/*.spec.ts', ...(process.env.V6_GALLERY ? ['gallery.states.ts'] : [])], testIgnore: [], outputDir: 'test-results/v6',
