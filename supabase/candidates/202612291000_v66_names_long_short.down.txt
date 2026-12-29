@@ -1,0 +1,29 @@
+-- WAY BACK of 202612291000_v66_names_long_short.sql, as one transaction. NOT a file to apply. Afterwards name_check is as 202612253700 leaves it and share_moment_picture as V6.6 leaves it. No row changes.
+begin;
+do $file$
+declare now_is text; r record; f text; target text; was_is text; will_be text;
+begin
+  for target, will_be, was_is in values ('coach_private.name_check(text, text[], text[])', '904d103ec418045827259655a4c2c4bb', 'b2d20f85d3977086583aa53deb6a4afd'), ('public.share_moment_picture(uuid, uuid, uuid, uuid, text)', '3d3e0607e5061db2ffea5abf47506b78', '172809c47a079c74f66f84336e51a593') loop
+    select md5(p.prosrc), pg_get_functiondef(p.oid) into now_is, f from pg_proc p where p.oid = to_regprocedure(target);
+    continue when now_is = will_be or (now_is is null and target like 'public.%');
+    if now_is is distinct from was_is then raise exception 'not as 202612291000 leaves it: %', target; end if;
+    for r in select * from (values
+      ('coach', $p$ shared text[]; longs text[];$p$, $p$ shared text[];$p$),
+      ('coach', $p$  longs := coach_private.name_longs(shows, word_keys, others, owns); -- a vowel written long or short (QA-DEF-15162)
+$p$, ''),
+      ('coach', $p$then ask := array(select (array_agg(u.v order by u.i))[1] from unnest(longs) with ordinality u(v, i) group by lower(normalize(u.v, NFC)) order by min(u.i)); return; end if;$p$, $p$then return; end if;$p$),
+      ('coach', $p$ || longs) with ordinality$p$, $p$) with ordinality$p$),
+      ('public', $p$
+  -- Nobody can answer for a doubtful word in the name of an activity: it stays away (QA-DEF-15162).
+  if exists (select 1 from coach_private.name_check(seen_as, coach_private.child_names(cap.academy_id, array_remove(array[p_student], null)), array_remove(array[case when p_student is not null then coach_private.child_own_name(p_student) end], null)) n where n.certain or cardinality(n.ask) > 0) then seen_as := null; end if;$p$, '')) v(whose, was, becomes) where starts_with(target, whose) loop
+      if char_length(f) - char_length(replace(f, r.was, '')) <> char_length(r.was) then raise exception 'the piece is not there once: %, %', target, left(btrim(r.was), 40); end if;
+      f := replace(f, r.was, r.becomes);
+    end loop;
+    execute f;
+    select md5(p.prosrc) into now_is from pg_proc p where p.oid = to_regprocedure(target);
+    if now_is is distinct from will_be then raise exception 'not as before: % %', target, now_is; end if;
+  end loop;
+  drop function if exists coach_private.name_longs(text[], text[], text[], text[]);
+  notify pgrst, 'reload schema';
+end $file$;
+commit;
