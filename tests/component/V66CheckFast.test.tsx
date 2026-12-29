@@ -50,3 +50,13 @@ it('something was changed on this phone and then the connection went: Home’s r
   box.store = createSeen({ online: () => box.online }); await box.store.read('today a1 Asia/Kolkata', async () => home()); box.store.outdate('today '); expect((await draw()).around).toBeNull();
   box.online = false; box.memory = { days: null, rows: [], failed: true }; box.lesson = { ...box.lesson, failed: true }; await draw(); expect(now.failed).toBe(false); expect(now.around).toMatchObject({ class: { sessionId: 's1' } }); expect(now.around?.unread).toBeFalsy(); expect(now.settling).toBe(false);
 });
+// QA-DEF-15085: the owner teaches b1; another coach has b2 and starts its class before its time.
+const OTHER = { ...session('s7', '2026-12-21T11:15:00Z', '2026-12-21T12:15:00Z'), batch_id: 'b2' }, groups = [{ id: 'b1', name: 'Saplings', room: '', archived_at: null }, { id: 'b2', name: 'Oaks', room: '', archived_at: null }], started = [{ session_id: 's7', started_at: '2026-12-21T10:55:00Z', ended_at: null }];
+it('another coach started their class early: the recording is offered the owner’s own class, from Home and from the server', async () => {
+  box.home = { ...home([NOW, OTHER]), batches: groups, runs: started, team: { theirs: ['b2'], joinedAt: null } }; await draw(); expect(now.around?.class).toMatchObject({ sessionId: 's1', name: 'Saplings' });
+  all(); box.rows = { ...server([NOW, OTHER]), batches: groups, runs: started, theirs: ['b2'] }; await draw(); expect(now.around?.class).toMatchObject({ sessionId: 's1', name: 'Saplings' }); expect(now.settling).toBe(false);
+});
+it('only another coach’s class runs: none is offered, and the one the owner names is taken', async () => {
+  all(); box.rows = { ...server([OTHER]), batches: groups, runs: started, theirs: ['b2'] }; await draw(); expect(now.around?.class).toBeNull(); await act(async () => root.render(null));
+  box.marks = async () => ({ marks: {} }); await draw({ class: { sessionId: 's7', batchId: 'b2' } }); await draw({ class: { sessionId: 's7', batchId: 'b2' } }); expect(now.around?.class).toMatchObject({ sessionId: 's7', name: 'Oaks' });
+});

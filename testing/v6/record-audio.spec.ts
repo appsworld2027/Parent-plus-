@@ -1,6 +1,6 @@
 // V6.6-CHG-33, V6-SHT-01 to 04, 11, 12, 23 to 25: Record audio with Chromium's own pretend microphone, beside the locked prototype. Fictional data only.
 import { expect, test, type Page } from '@playwright/test';
-import { SUBJECTS, button, calls, openToday, type Subject } from './w6-support';
+import { SUBJECTS, at, button, calls, openToday, type Subject } from './w6-support';
 import { PHONE, allOff, asDrawn, away, kept, later, openRecord, refuse, sheet, watch } from './record-support';
 
 test.use(PHONE);
@@ -57,4 +57,10 @@ test('Finish later: the sound waits on this phone, also after the page was loade
   const rows = await kept(page); expect(rows).toHaveLength(1); expect(rows[0].types[0]).toMatch(/^audio\//); expect(rows[0].words).not.toMatch(/blob:/);
   await openRecord(page); await expect(page.getByText('You have an unfinished recording')).toBeVisible(); await asDrawn(page, browser, info, SUBJECTS[0], `act('crdemo:audio',1);S.cr.sim=false;S.cr.step='review';S.cr.ctx=null;crO.ask='draft';render()`); await button(page, 'Continue my draft').click(); await expect(check(page).getByText('0:00 / 0:09')).toBeVisible();
   await button(page, 'Close').click(); await button(page, 'Discard').click(); await expect.poll(() => kept(page)).toEqual([]); await openRecord(page); await expect(button(page, /^Record audio/)).toBeVisible();
+});
+// QA-DEF-15085: the owner teaches Beginners from 4 to 5 PM; another coach has Intermediate, at 5 PM, and starts it at 4:40.
+for (const [who, staff, name, not] of [['another coach', [{ user_id: 'coach-asha', role: 'coach', batch_ids: ['b2'], granted_at: at('2026-12-01', '09:00') }], 'Beginners', 'Intermediate'], ['the coach, who works alone,', [], 'Intermediate', 'Beginners']] as const) test(`${who} started the next class early: the recording is offered ${name}`, async ({ page }) => {
+  await watch(page); await openToday(page, SUBJECTS[0], { now: at('2026-12-21', '16:45'), tables: { academy_staff: [...staff], class_runs: [{ session_id: 's0211', started_at: at('2026-12-21', '16:40'), ended_at: null }] } });
+  await openRecord(page); await audio(page); await record(page); await page.waitForTimeout(700); await page.clock.setFixedTime(new Date(Date.parse(at('2026-12-21', '16:45')) + 12_000)); await button(page, 'Stop and review').click();
+  await expect(check(page)).toBeVisible(); await button(page, 'Class').click(); await expect(check(page).getByText(new RegExp(`^${name}, .*21 Dec`))).toBeVisible(); await expect(check(page).getByText(new RegExp(`^${not}, `))).toHaveCount(0);
 });
