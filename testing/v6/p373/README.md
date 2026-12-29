@@ -44,3 +44,19 @@ Stays: the name check (`childNames`, `unicodeData`, about 170 KB). The planner c
 - **Tried, not kept:** Expo's tree shaking (`EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=1 EXPO_UNSTABLE_TREE_SHAKING=1`) saves about 50 KB compressed in all and is experimental; `sideEffects` in `package.json` adds nothing.
 - **Not looked at yet:** letters by script (`unicode-range`; the files hold no Hindi or Gujarati, to be confirmed), the parts of Supabase that may be unused (realtime, storage), and Home's facts asked while the gate asks (about 0.4 s on 4G, 0.8 s on the slow line, estimated).
 - **Estimate, not measured:** the rows of this lane save about 100 to 130 KB compressed, so the slow line will probably still be above 14 s without the letters and the two rows of others.
+
+### Handover from P396 (29 Dec 2026): IN PROGRESS, not reviewed
+Median, seconds, robot, one machine (P396's). "After" was measured BEFORE the last two moves (`stableId`, `LANGUAGES`): measure again.
+
+| | slow line, 54cbd3a21 (5 runs) | after (3 runs) | 4G, 54cbd3a21 | after |
+|---|---|---|---|---|
+| Sign-in can be used | 13.9 | 12.0 | 2.4 | 2.6 (the first download did not grow; not explained, measure with 5 runs) |
+| Home, still signed in | 26.1 | 21.8 | 4.4 | 4.0 |
+
+- **Done:** one letters file (43 KB for 133, `make-letters.py`); set-up, invitation, assistant and Launchpad in a part of their own (`src/auth/setUp.ts`, `SET_UP`); Home no longer brings the PDF and QR makers, week saving, the three courses, the headlines or the review rules. `tests/first-load.test.ts` names each of them, seen failing first, now 12 of 12.
+- **Allowed by P397 beyond the brief:** `src/v6/week/stableId.ts`, `src/identity/languages.ts` (the old files re-export).
+- **Checked:** 434 component tests of the ways in, before those two moves; typecheck after them. Eight component tests now load `SET_UP` beside `INSIDE`; no expectation changed.
+- **NOT RUN:** the full local check, every browser test, offline after one visit with the new part, a failed `SET_UP` with Try again, `check-first-load`, the look of the letters side by side, phone, coach.
+- **Next savings:** the unused live channel of Supabase (`realtime-js` and `phoenix`, 66 KB not compressed; nothing in `src` calls `.channel`); `voice/service` (14 KB, `today/load.ts` needs only `isSafetyFlag`); joining small files (17 KB compressed at most per part; no setting in Expo, it would need a `metro.config.js`).
+
+**First, on `perf/first-open` (#962): F1 and F2 of `testing/v6/p394/REVIEW-962.md` (branch `review/p394`). Nothing is changed there yet.** A lead, not tested: in `today/load.ts` rows made without the answer in time (`!inTime`) carry `teach.waits: true`, and `later` takes it out. In `classes/lesson.ts` `keep` and `settle` need `!teach.waits` (F1), as does every other save that uses these facts; `failed` must not count `unread` while `waits` (F2). If the late answer fails, `waits` must go and `unread` must stay, else Home loads for ever: today the failure branch of `teaching.then` does nothing. `lesson.ts` belongs to P383: ask P397. Rows remembered in `seen` must not bring `waits` back.
