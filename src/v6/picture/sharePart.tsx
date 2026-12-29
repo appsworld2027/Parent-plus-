@@ -1,5 +1,5 @@
 // "Share a picture with parents" in Check and choose (V6.6-CHG-42, section 4.6), in the shape the check step asks for (SharePart in src/v6/record/check/CheckView.tsx). The step keeps `Share` with the coach's other answers; the picture itself is in inMemory.ts.
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { appRole } from '../../auth/role';
@@ -14,11 +14,13 @@ import { useSpellings } from '../names/Spelling';
 import type { SharePart } from '../record/check/CheckView';
 import type { Around, CheckValues, Taken } from '../record/check/types';
 import { SwitchRow } from '../record/parts';
+import { ShellContext } from '../shell/context';
 import { familiesOf } from '../students/service';
 import { usePeople } from '../students/usePeople';
-import { drop, dropUnsent, heldOf, sendAgain, sendHeld, setPicture, useHeld } from './inMemory';
+import { closed, dropUnsent, heldOf, opened, sendHeld, setPicture, useHeld } from './inMemory';
 import { drawPicture, type Grabbed } from './jpeg';
 import { captionNames, cutCaption, firstName, preview, standing, suggestCaption, type Facts, type MomentForShare } from './model';
+import { NotYet } from './NotYet';
 import { loadAgreements } from './service';
 
 /** Plain data for the coach's draft. `audience`: whom it was switched on for. The rest from `checked` on is what the box found out about this caption. */
@@ -27,7 +29,7 @@ const audienceOf = (v: CheckValues, a: Around) => `${v.who.join()} ${v.none} ${v
 /** "Others" is linked to no class, so it has nobody to go to. */
 function momentOf(id: string, mode: Taken['mode'], academy: string, v: CheckValues, a: Around): MomentForShare | null {
   if (mode !== 'photo' && mode !== 'video') return null; const who = v.who.flatMap(k => a.kids.filter(x => x.id === k).map(x => ({ id: x.id, name: x.name })));
-  return who.length !== v.who.length ? null : { id, mode, academy, session: v.purpose === 'keep' ? null : a.class?.sessionId ?? null, className: a.class?.name ?? '', activity: v.activity?.name ?? null, who, nobody: v.none, words: v.words, good: v.skills.some(s => s.value === 'up') && !v.skills.some(s => s.value === 'work'), points: v.points.filter(p => p.on).map(p => ({ body: p.body, student: p.student, work: p.skills.some(s => s.value === 'work'), idea: p.source === 'ai_idea', safety: !!p.safety })) };
+  return who.length !== v.who.length ? null : { id, mode, academy, session: v.purpose === 'keep' ? null : a.class?.sessionId ?? null, batch: a.class?.batchId ?? null, className: a.class?.name ?? '', activity: v.activity?.name ?? null, who, nobody: v.none, words: v.words, good: v.skills.some(s => s.value === 'up') && !v.skills.some(s => s.value === 'work'), points: v.points.filter(p => p.on).map(p => ({ body: p.body, student: p.student, work: p.skills.some(s => s.value === 'work'), idea: p.source === 'ai_idea', safety: !!p.safety })) };
 }
 async function grab(taken: Taken, film: () => HTMLVideoElement | null): Promise<Grabbed | null> {
   if (taken.mode === 'photo') { if (!taken.blob || typeof createImageBitmap !== 'function') return null; const image = await createImageBitmap(taken.blob, { imageOrientation: 'from-image' }); return { image, width: image.width, height: image.height }; }
@@ -95,12 +97,12 @@ async function send(capture: string, value: unknown, v: CheckValues, a: Around):
   const s = value as Share, m = momentOf(capture, s.mode, s.academy, v, a), waits = missing({ ...s, online: true }, v, a); if (!m || s.id !== capture || waits) return; await sendHeld(m, s.caption.trim(), s.ordinary);
 }
 const Line: SharePart['Line'] = ({ share, values, around }) => {
-  const { t } = useLook(), { id } = share as Share, result = useHeld(id)?.result; useEffect(() => () => drop(id), [id]); if (!result) return null;
-  const row = (title: string, sub?: string) => <ListRow lead={<Mark>📤</Mark>} title={title} sub={sub} />;
-  if (result === 'sending') return row(t('picture.sharing')); if (result.state === 'shared') return row(t('picture.shared-with', { who: to(values, around, t) }), t('picture.you-can-take-it-back'));
-  const again = <Btn small title={t('shell.try-again')} onPress={() => sendAgain(id)} />;
-  if (result.state === 'unknown') return <>{row(t('picture.not-known-title'), t('picture.not-known'))}{again}</>;
-  return <>{row(t('picture.not-shared-title'), t(result.why))}{result.again && again}</>;
+  const { t } = useLook(), { id } = share as Share, result = useHeld(id)?.result, tell = useRef<(waits: 'not-yet' | 'not-known') => void>(() => undefined), toast = useContext(ShellContext)?.toast;
+  tell.current = waits => toast?.(t(waits === 'not-yet' ? 'picture.waits-on-feedback' : 'picture.look-on-feedback'), 6000);
+  // Closed before it went: it stays in memory and waits on Feedback, and the coach is told.
+  useEffect(() => { opened(id); return () => { const waits = closed(id); if (waits) tell.current(waits); }; }, [id]); if (!result) return null;
+  if (typeof result === 'object' && result.state === 'shared') return <ListRow lead={<Mark>📤</Mark>} title={t('picture.shared-with', { who: to(values, around, t) })} sub={t('picture.you-can-take-it-back')} />;
+  return <NotYet id={id} />;
 };
 /** "Aarav’s parent", "all Beginners parents". Give it the screen's own `t` for wording the founders published. */
 const to = (v: CheckValues, a: Around, t: Words = shipped): string => { const kid = a.kids.find(k => k.id === v.who[0]); return kid ? t('picture.to-one', { name: kid.shown }) : t('picture.to-class', { className: a.class?.name ?? '' }); };
