@@ -131,8 +131,8 @@ Parent branch `v6.6/development` (from `main` 8713d7467); each lane has its own 
 |---|---|
 | **Draft** (while you build) | Types and every unit, database and component test on three machines, and the V6 browser tests of the screens the change touches (TRACE.csv ties code to tests). A shortcut, not a verdict. |
 | **Ready for review** | Everything: all V6 browser tests on ten machines, the earlier ones on three, both app builds, and with them the offline tests once more with the sign-in shared over tabs, as on the preview (`V6_SHARED_SIGN_IN=1 npm run test:v6 -- offline`; QA-DEF-14609). |
-| **Ready, only documents or test results, into `main`, `MM/development` or `v6/integration`** | Everything without the browser tests and app builds. One file of another kind brings them back. |
-| Push to `main` or `MM/development`, a run by hand, a pull request into `ai/contract-*` | Everything. |
+| **Ready, only documents or test results, into `main`, `MM/development`, `v6/integration` or `pilot/development`** | Everything without the browser tests and app builds. One file of another kind brings them back. |
+| Push to `main`, `MM/development` or `pilot/development`, a run by hand, a pull request into `ai/contract-*` | Everything. |
 
 1. Open a pull request as a draft. Mark it ready when it is finished: `gh api -X POST repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review`. To go on building, turn it back into a draft.
 2. Merge only when **`ready-to-merge`** is green on the exact commit. It is skipped on a draft, and skipped or cancelled is not a pass (GitHub itself counts a skipped check as passed, so do not make it a required check as it is). Pointing a pull request at another branch starts everything again: wait for that run.
