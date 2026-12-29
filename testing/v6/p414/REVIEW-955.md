@@ -1,7 +1,10 @@
 # Review of #955 (messages to parents are sent safely), by P414
 
-## Verdict: MERGE, for exactly edb65f62f91e02628a18a9498399b276cbd7e325, once `ready-to-merge` is green on this SHA
-**It cannot be merged as it stands:** pilot/development is now at 589a0ed3f (#958 and #962 merged) and both changed the same place in `docs/product/coach-v6/05-DECISIONS.md`. That is the only conflict; no code conflicts. The update gives a new SHA, which needs a short look at the update and a green check of its own.
+## Verdict: MERGE. Repair judged at edb65f62f91e02628a18a9498399b276cbd7e325, update at b80d21523605e1986839c9922a6f3c2e73e73b5d
+**The update, b80d21523605e1986839c9922a6f3c2e73e73b5d: MERGE for exactly this SHA, once `ready-to-merge` is green on it.** It joins edb65f62f with pilot/development 589a0ed3f (#958, #962).
+- Only `docs/product/coach-v6/05-DECISIONS.md` differs from what git makes by itself; that was the one conflict. Every row of both sides is there, no line is new, no conflict mark is left. One row ("Changed words in the feedback form after a lost answer") has the newer text of #955; the other side had not touched it.
+- Run again on this SHA: type check; 68 unit tests in 3 files; all 38 screen tests; my 12 screen probes (one message each); 12,000 walks, no message twice, only H2 (1) and H3 (5).
+- GitHub's run on this SHA had only just been queued.
 
 Judged: only the difference after 0f1dedbe3 (one commit). No blocking finding. H1 of P407 and the reversed order H1b below are repaired, by the rule and not by a patch for one case: a send counts as "did not go" only when no earlier try under its number was left without an answer. That is kept on the phone.
 
@@ -24,7 +27,7 @@ Judged: only the difference after 0f1dedbe3 (one commit). No blocking finding. H
 3. **H3 of P407**, words that were sent stay in the form (51 in 112,000). Only another Approve would send them again.
 4. The committed walk still counts words that are written again as the coach's own wish, so it cannot find H1. The 7 new tests do.
 
-## What ran on this SHA
+## What ran on edb65f62f
 - **Robot-tested:** type check; 68 unit tests in 3 files; all 38 screen tests of `v6-feedback-late-answers`; 12 own screen probes; the walks above.
 - **Phone-tested:** NOT RUN. **Coach-tested:** NOT RUN.
 - **NOT RUN here:** the whole suite and the browser tests (GitHub), a real server, an invited coach in the walks.
