@@ -1,6 +1,6 @@
 # Review of #958 (a new coach can start a review, and six small repairs) by P398
 
-**Verdict (provisional until unit parts 5, 7 and 8 of 12 end): MERGE, for exactly d9c0f66b122538f6cc794e2b4560134d17ea60e4** (base 212db82679ad62985c6a6eca53c2ad74187a569b), once GitHub's own run is green. No blocking finding.
+**Verdict: MERGE, for exactly d9c0f66b122538f6cc794e2b4560134d17ea60e4** (base 212db82679ad62985c6a6eca53c2ad74187a569b), once GitHub's own run is green. No blocking finding.
 
 ## Findings, none blocking
 **H1, important, an old weakness that this PR widens. A recording can be offered for another coach's class.** `src/v6/classes/model.ts:44` (`begun`), used by `atOnce` in `src/v6/record/check/around.ts:11`.
@@ -25,7 +25,7 @@
 - Three existing tests were changed on purpose. Each follows a decision in 05-DECISIONS (class of today counts until its end; voice off promises nothing), and none asks for less.
 
 ## What ran
-- **Robot-tested:** type check, `check:v6`, `check:library`; 9,643 unit tests in two thirds of the unit suite (shards 1 and 3 of 3) and 1,130 in part 6 of 12; parts 5, 7 and 8 of 12 were still running when this page was saved, after hitting my own time limit without a failure shown; the 8 new or changed browser tests.
+- **Robot-tested:** type check, `check:v6`, `check:library`; the whole unit suite, 14,631 passed and 2 marked "expected fail" (not by this PR), run in parts; the middle third first hit my own time limit and passed when run again in smaller parts; the 8 new or changed browser tests.
 - **Phone-tested:** NOT RUN. **Coach-tested:** NOT RUN.
 - **NOT RUN:** the screen (component) suite and the other browser tests here; GitHub's run was still queued; a real server.
 
