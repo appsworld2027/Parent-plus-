@@ -5,7 +5,7 @@ import { ENDINGS, PLAIN_ENGLISH, SMALL_WORDS, childNamesOf, namesIn } from '../.
 import { COURSE_WORDS } from './courseWords';
 import { HANDS, aThing, standsAsPerson } from '../names/place';
 import { isThing, isWay } from '../../../supabase/functions/_shared/review/doer';
-import { alsoAName, disguise, doesIt, isRole, nobodysName, soundsLike } from '../../../supabase/functions/_shared/review/names';
+import { alsoAName, disguise, doesIt, endingWritten, isRole, nobodysName, soundsLike } from '../../../supabase/functions/_shared/review/names';
 
 export type KnownChild = { id: string; name: string; /** Left the academy: their name still does not belong on another child's page. */ left?: boolean };
 export const firstName = (name: string): string => name.trim().split(/\s+/)[0] ?? '';
@@ -46,7 +46,7 @@ const BEFORE_ONE = /(?:^|[,.!?।]\s*|(?<![\p{L}\p{M}])(?:ने|और|आज|�
 /** नील for Neil: a classmate's name the speech service wrote in Indian letters, which nobody has confirmed, also with an ending written on (नीलला). Its consonants are enough. And behind "helped" or "with" any such word is a person. */
 function inIndianLetters(text: string, children: readonly KnownChild[], own: string, mate: string): string {
   const mine = new Set(partsOf(children.find(c => c.id === own)?.name).map(bones)), theirs = new Set(children.filter(c => c.id !== own).flatMap(c => partsOf(c.name)).map(bones).filter(b => b.length > 0));
-  const near = (all: ReadonlySet<string>, w: string) => [w, ...ENDINGS.filter(e => w.endsWith(e) && [...w].length - [...e].length > 1).map(e => w.slice(0, -e.length))].some(x => all.has(bones(x)));
+  const near = (all: ReadonlySet<string>, w: string) => [w, ...ENDINGS.map(e => w.slice(0, Math.max(endingWritten(w, e), 0))).filter(s => [...s].length > 1)].some(x => all.has(bones(x)));
   return text.replace(WORD, (w, at: number) => {
     const n = w.normalize('NFC'); if (!INDIAN.test(w) || EVERYDAY.has(n) || near(mine, w)) return w; const before = text.slice(0, at), person = BEHIND_A_NAME.test(before) || POINTS.test(text.slice(at + w.length));
     if (VERBS.has(n) && !person && !BEFORE_ONE.test(before) && !near(mine, before.trim().split(/\s+/).pop() ?? '')) return w;

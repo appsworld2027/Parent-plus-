@@ -4,7 +4,7 @@
 // Two children it could be, or a name that is not on the list: a label too, and the app asks who is meant. Nobody is guessed.
 // Not found, and said so: a nickname the app does not know in small letters or in an Indian script; a name the speech service wrote as another word.
 import type { AiChild } from './contract.ts';
-import { ENDINGS, EVERYDAY_ENGLISH, ORDINARY, PLAIN_ENGLISH, SMALL_WORDS, TAILS } from './words.ts';
+import { ENDINGS, EVERYDAY_ENGLISH, ORDINARY, PLAIN_ENGLISH, SMALL_WORDS, TAILS, canon } from './words.ts';
 
 const words = (s: string) => new Set(s.split(' '));
 /** Names that are also words, in English, in Hindi written in Latin letters and in Hindi: the child only where they stand like a name. The English ones are those of voice-draft/splitByChild.ts. */
@@ -70,7 +70,14 @@ const sounds = (w: string): string[] => {
   return [...new Set([...all, ...all.map(k => `~${usual(k)}`), ...all.map(k => `^${usual(indian ? k : k.replace(/e/g, 'a')).replace(/e/g, 'a')}`)])].filter(k => k.length > 2 || /^[^~^]/.test(k));
 };
 /** Written onto a name: in Indian scripts the app's own list, longest first; in Latin letters what coaches type. */
-const JOINED = [...new Set([...ENDINGS, ...TAILS].map(e => e.normalize('NFC')))].sort((a, b) => b.length - a.length), JOINED_LATIN = ['bhaiya', 'beta', 'mein', 'bhai', 'aur', 'koo', 'kee', 'didi', 'jee', 'ben', 'ji', 'ne', 'ko', 'ka', 'ki', 'ke', 'se'];
+const JOINED = [...new Set([...ENDINGS, ...TAILS].map(e => canon(e.normalize('NFC'))))].sort((a, b) => b.length - a.length), JOINED_LATIN = ['bhaiya', 'beta', 'mein', 'bhai', 'aur', 'koo', 'kee', 'didi', 'jee', 'ben', 'ji', 'ne', 'ko', 'ka', 'ki', 'ke', 'se'];
+/** Where an ending of that list begins in a word as it was written, or -1. The list is kept in one spelling, so what stands at the end of the word is brought into the same one first ("નું" is "નૂં", "ിൽ" is "ില്"). */
+export const endingWritten = (raw: string, ending: string): number => {
+  if (tailsOf.raw !== raw) { tailsOf.raw = raw; tailsOf.at = new Map(); for (let i = raw.length - 1; i > 0; i--) tailsOf.at.set(canon(raw.slice(i).replace(UNSEEN, '').normalize('NFC')), i); }
+  return tailsOf.at.get(ending) ?? -1;
+};
+/** The tails of the last word asked about: it is held against every ending in turn. */
+const tailsOf = { raw: '', at: new Map<string, number>() };
 /** THE rule for what is written onto a name, for every script and every ending (P403, 29 Dec 2026): the letters that are left may be a listed child only when the word as heard, and each step on the way to the name, could not be the name of somebody else. "राशिका" is Rashika as well as "of Rashi", "Manas" is Manas as well as "Mana's": both are asked. No name ends in the vowels e and o in an Indian script, and none in a whole word such as "साठी" or "bhai". */
 const couldBeNamed = (heard: string, ending: string): boolean => [...ending].length < 4 && !/^[a-z]{4,}ko$/i.test(heard) /* Marko and Niko are shorter */ && !(INDIAN.test(heard) && /[ेैोौंँःएओ]$/u.test(devanagari(heard)));
 /** Gujarati "-ને" has two readings, "to Raj" and "Rajan did it" (રાજને). Only the sentence decides: behind these the word is the one who gets or needs something, behind those the one who does it. No native speaker has read them. */
@@ -215,7 +222,7 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
       const free = OF_A_CLASS.has(key) && (indian || !big || starts(i)); let found = free ? null : look(w.raw), to = w.to, soft = false, doer = false;
       if (free) { const exact = new Set(written.get(key)); if (!exact.size) return null; found = { exact, all: exact }; }
       // Up to three endings, one behind the other: "ashajiko", "आशाजीको".
-      const cutOff = (raw: string, times: number): void => { for (const e of indian ? JOINED : ['s', ...JOINED_LATIN]) if (!found && (indian ? raw : norm(raw)).endsWith(e) && [...raw].length - [...e].length > 1 && !OF_A_CLASS.has(key)) { const stem = raw.slice(0, -e.length); found = look(stem); if (found) to = w.from + stem.length; else if (times) cutOff(stem, times - 1); if (found && couldBeNamed(raw, e) && !(e === 'ની' && raw === w.raw && OF_HER.test(text.slice(w.to)))) soft = true; } };
+      const cutOff = (raw: string, times: number): void => { for (const e of indian ? JOINED : ['s', ...JOINED_LATIN]) if (!found && !OF_A_CLASS.has(key)) { const at = indian ? endingWritten(raw, e) : norm(raw).endsWith(e) ? raw.length - e.length : -1, stem = raw.slice(0, Math.max(at, 0)); if ([...stem].length < 2) continue; found = look(stem); if (found) to = w.from + stem.length; else if (times) cutOff(stem, times - 1); if (found && couldBeNamed(raw, e) && !(e === 'ની' && raw === w.raw && OF_HER.test(text.slice(w.to)))) soft = true; } };
       if (!found) cutOff(w.raw, 2);
       // Gujarati writes the doer's -એ as a sign on the last letter: "કબીરે", "રેહાને". On a short name or a word it is asked; in Hindi letters the word is only compared with first names, further down.
       if (!found && !common && /\u0AC7$/.test(w.raw)) { const stem = w.raw.slice(0, -1); found = [...stem].length > 1 ? look(stem) : null; doer = !!found; if (found) soft = sound(stem).length < 4 || alsoWord(stem); }
