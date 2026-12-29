@@ -64,3 +64,13 @@ for (const [who, staff, name, not] of [['another coach', [{ user_id: 'coach-asha
   await openRecord(page); await audio(page); await record(page); await page.waitForTimeout(700); await page.clock.setFixedTime(new Date(Date.parse(at('2026-12-21', '16:45')) + 12_000)); await button(page, 'Stop and review').click();
   await expect(check(page)).toBeVisible(); await button(page, 'Class').click(); await expect(check(page).getByText(new RegExp(`^${name}, .*21 Dec`))).toBeVisible(); await expect(check(page).getByText(new RegExp(`^${not}, `))).toHaveCount(0);
 });
+// P413, B1 on #967: a staff list that cannot be read is not "nobody else teaches here". Home reads it first; the class rows, read behind the check, get `later`.
+const ASHA = [{ user_id: 'coach-asha', role: 'coach', batch_ids: ['b2'], granted_at: at('2026-12-01', '09:00') }], FAILS = { fail: 500 };
+for (const [name, first, later, offered] of [['Home read it, then it fails: the coach’s own class', ASHA, FAILS, 'Beginners'], ['known to work alone, then it fails: the class they started', [], FAILS, 'Intermediate'], ['it was never read: no class, and the recording is kept', FAILS, FAILS, null]] as const) test(`the staff list. ${name}`, async ({ page }) => {
+  await watch(page); await openToday(page, SUBJECTS[0], { now: at('2026-12-21', '16:45'), tables: { academy_staff: first as never, class_runs: [{ session_id: 's0211', started_at: at('2026-12-21', '16:40'), ended_at: null }] } });
+  await page.evaluate(x => { (window as any).__data.tables.academy_staff = x; }, later as unknown);
+  await openRecord(page); await audio(page); await record(page); await page.waitForTimeout(700); await page.clock.setFixedTime(new Date(Date.parse(at('2026-12-21', '16:45')) + 12_000)); await button(page, 'Stop and review').click(); await expect(check(page)).toBeVisible();
+  if (offered) { await button(page, 'Class').click(); await expect(check(page).getByText(new RegExp(`^${offered}, .*21 Dec`))).toBeVisible(); await expect(button(page, /^(Prepare my review|Add a few words, or keep the original)$/)).toBeVisible(); /* the server has answered */ await expect(check(page).getByText(new RegExp(`^${offered}, .*21 Dec`))).toBeVisible(); return; }
+  await expect(check(page).getByText('Goes to Recordings, not linked to a class or child.')).toBeVisible(); await expect(button(page, 'Class')).toHaveCount(0); await expect(check(page).getByText(/^(Beginners|Intermediate), /)).toHaveCount(0);
+  await page.getByRole('checkbox', { name: /parent’s agreement/ }).click(); await button(page, 'Save').click(); await expect.poll(async () => (await calls(page)).filter(([n]) => n === 'save_capture').length).toBe(1);
+});

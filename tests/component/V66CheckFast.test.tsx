@@ -19,8 +19,8 @@ import { useAround, type AroundRead } from '../../src/v6/record/check/useAround'
 const NAMES: Record<string, string> = { k1: 'Rehan', k2: 'Tara', k3: 'Uma' };
 const session = (id: string, from: string, to: string, more: object = {}) => ({ id, batch_id: 'b1', starts_at: from, ends_at: to, status: 'scheduled', room: '', ...more }), NOW = session('s1', '2026-12-21T10:30:00Z', '2026-12-21T11:30:00Z'), EARLY = session('s0', '2026-12-21T08:00:00Z', '2026-12-21T09:00:00Z');
 const enrolments = Object.keys(NAMES).map(k => ({ id: `e${k}`, batch_id: 'b1', student_id: k, starts_on: '2026-01-01', ends_on: null })), teach = { students: [], enrolments, sessions: [], batches: [] };
-const home = (sessions: object[] = [NOW], more: object = {}) => ({ timezone: 'Asia/Kolkata', batches: [{ id: 'b1', name: 'Saplings' }], sessions, runs: [], everyone: Object.entries(NAMES).map(([id, name]) => ({ id, name })), saved: { s1: { k3: 'present' } }, teach, ...more });
-const server = (sessions: object[] = [NOW], pauses: object[] = []) => ({ timezone: 'Asia/Kolkata', batches: [{ id: 'b1', name: 'Saplings', room: '', archived_at: null }], sessions, runs: [], students: Object.entries(NAMES).map(([id, name]) => ({ id, name, archived_at: null })), enrolments, pauses, courses: [], style: 'playful', teach });
+const home = (sessions: object[] = [NOW], more: object = {}) => ({ timezone: 'Asia/Kolkata', batches: [{ id: 'b1', name: 'Saplings' }], sessions, runs: [], everyone: Object.entries(NAMES).map(([id, name]) => ({ id, name })), saved: { s1: { k3: 'present' } }, teach, team: { theirs: [], joinedAt: null }, ...more });
+const server = (sessions: object[] = [NOW], pauses: object[] = []) => ({ timezone: 'Asia/Kolkata', batches: [{ id: 'b1', name: 'Saplings', room: '', archived_at: null }], sessions, runs: [], students: Object.entries(NAMES).map(([id, name]) => ({ id, name, archived_at: null })), enrolments, pauses, courses: [], style: 'playful', teach, theirs: [] as string[] | undefined });
 let host: HTMLElement, root: Root, now: AroundRead, first: AroundRead | null, held = { touched: false } as { touched: boolean; activity?: string; skills?: string[] };
 const Probe = ({ ask }: { ask: object }) => { useState(0); now = useAround(ask, () => held); first ??= now; return null; };
 const draw = async (ask: object = {}) => { await act(async () => { root.render(<Probe ask={{ ...ask }} />); }); return now; }, kids = () => now.around?.kids.map(k => k.id);
@@ -59,4 +59,9 @@ it('another coach started their class early: the recording is offered the ownerâ
 it('only another coachâ€™s class runs: none is offered, and the one the owner names is taken', async () => {
   all(); box.rows = { ...server([OTHER]), batches: groups, runs: started, theirs: ['b2'] }; await draw(); expect(now.around?.class).toBeNull(); await act(async () => root.render(null));
   box.marks = async () => ({ marks: {} }); await draw({ class: { sessionId: 's7', batchId: 'b2' } }); await draw({ class: { sessionId: 's7', batchId: 'b2' } }); expect(now.around?.class).toMatchObject({ sessionId: 's7', name: 'Oaks' });
+});
+// P413, B1: "not known" is not "nobody".
+it('it is not known who else teaches here: no class is offered, from Home or from the server, and the recording can still be kept', async () => {
+  box.home = { ...home([NOW, OTHER]), batches: groups, runs: started, team: undefined }; expect((await draw()).around).toBeNull();
+  all(); box.rows = { ...server([NOW, OTHER]), batches: groups, runs: started, theirs: undefined }; await draw(); expect(now.around).toMatchObject({ class: null }); expect(now.around?.unread).toBeFalsy(); expect(kids()).toEqual(['k1', 'k2', 'k3']); expect(now.settling).toBe(false);
 });

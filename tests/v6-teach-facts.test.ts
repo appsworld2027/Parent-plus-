@@ -19,7 +19,7 @@ test('an academy the function has no class for asks the table', async () => expe
 beforeEach(() => forgetTeachFacts());
 const said = { data: [{ batch_id: 'b1', started_at: '2026-12-01', weeks: ['Lines'], kit: [], no_kit: ['mats'] }], error: null }, fails = (code: string) => ({ from: tables, rpc: async () => ({ data: null, error: { code } }) });
 test.each(['57014', '42501', 'XX000'])('only this question fails (%s): the last good answer stays, so "no mats" is not lost and no screen closes', async code => {
-  const good = await loadTeachFacts('a', { from: () => table([]), rpc: async () => said }); expect(await loadTeachFacts('a', fails(code))).toEqual(good); expect((await loadTeachFacts('another', fails(code))).unread).toBe(true);
+  const good = await loadTeachFacts('a', { from: () => table([]), rpc: async () => said }); expect(await loadTeachFacts('a', fails(code))).toEqual({ ...good, remembered: true }); expect((await loadTeachFacts('another', fails(code))).unread).toBe(true);
 });
 test('nothing known yet, or an answer about kit was saved since: the course still shows, and no class counts as having mats', async () => {
   await loadTeachFacts('a', { from: () => table([]), rpc: async () => ({ data: [{ batch_id: 'b1', started_at: null, weeks: null, kit: ['mats'] }], error: null }) }); forgetTeachFacts();

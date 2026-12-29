@@ -2,7 +2,7 @@
 import { expect, it, vi } from 'vitest';
 const phone = vi.hoisted(() => ({ any: vi.fn(async () => false), wipe: vi.fn(async () => undefined), sweep: vi.fn(async () => null) }));
 vi.mock('../src/v6/record/store/here', () => ({ onThisPhone: phone }));
-vi.mock('../src/v6/outbox/live', () => ({ outbox: { unsent: async () => false, wipe: async () => undefined, leaveOnly: async () => undefined } }));
+vi.mock('../src/v6/outbox/live', () => ({ outbox: { unsent: async () => false, wipe: async () => undefined, sweep: async () => undefined } }));
 vi.mock('../src/v6/classes/localClassDrafts', () => ({ classDrafts: { any: async () => false, wipe: async () => undefined } }));
 vi.mock('../src/v6/students/forms', () => ({ feedbackForms: { any: async () => false, wipe: async () => undefined } }));
 import { hasSoundHere, hasUnsentWork, removeNames, removeUnsentWork } from '../src/v6/outbox/signOut';

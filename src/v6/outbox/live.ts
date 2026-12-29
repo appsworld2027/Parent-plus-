@@ -1,13 +1,11 @@
 // The one outbox of this app, wired to the phone, the account and the network. No screen here.
 import { AppState, Platform } from 'react-native';
 import { supabase } from '../../auth/client';
-import { webSessionScope } from '../../auth/sessionPolicy';
 import type { ClassSession, Marks } from '../../classes/model';
-import { appConfig } from '../../config';
 import { isOnline } from '../../ui/useOnline';
 import { attendanceItem, createAttendanceSender, type AttendanceData, type AttendanceIO } from './attendance';
 import { captureItem, createCaptureSender, type CaptureData, type CaptureSaved } from './capture';
-import { createOutbox, type Item, type Sender, type Store } from './outbox';
+import { createOutbox, joinStores, type Item, type Sender, type Store } from './outbox';
 import { createPlanSender, planItem, type PlanData, type PlanIO } from './plan';
 import { createReviewSender, joinReviews, reviewItem, type ReviewData, type ReviewIO, type SavedNow } from './review';
 import { createStudentsSender, studentsItem, type Kid, type StudentsData, type StudentsIO } from './students';
@@ -18,22 +16,31 @@ import { createTickSender, tickItem, type TickData } from './ticks';
 
 export const OUTBOX_KEY = 'parentplus.outbox.v1'; // one fixed name with the coach inside, so signing out can remove it without knowing who was there
 const WEB = Platform.OS === 'web';
-/** It lives exactly as long as the sign-in does (src/auth/client.ts): per tab where sign-in is per tab, shared where sign-in is shared. */
-export const perTab = WEB && webSessionScope(appConfig.environment, process.env.EXPO_PUBLIC_WEB_PERSIST_SESSION) === 'tab';
-/** Where sign-in is per tab, closing the page loses what waits: no screen may then say "kept on this phone". */
-export const KEPT = () => (isOnline(typeof navigator === 'undefined' ? undefined : navigator) ? (perTab ? 'outbox.kept-trying-open' as const : 'outbox.kept-trying' as const) : perTab ? 'outbox.kept-open' as const : 'outbox.kept' as const);
-const area = () => (perTab ? globalThis.sessionStorage : globalThis.localStorage);
+/** The line after 'kept'. What waits outlives the page, whatever becomes of the sign-in (10-V6.6-CHANGES 4.7, QA-DEF-15068). */
+export const KEPT = () => (online() ? 'outbox.kept-trying' as const : 'outbox.kept' as const);
+/** The browser's local storage, never one tab's own: until QA-DEF-15068 production kept it there, and a closed page took it along. What still lies there is read with the rest and leaves only when the first write has put it here. */
+const web: Store = {
+  read: async () => joinStores(globalThis.localStorage.getItem(OUTBOX_KEY), globalThis.sessionStorage.getItem(OUTBOX_KEY)),
+  write: async v => { globalThis.localStorage.setItem(OUTBOX_KEY, v); globalThis.sessionStorage.removeItem(OUTBOX_KEY); },
+  remove: async () => { globalThis.localStorage.removeItem(OUTBOX_KEY); globalThis.sessionStorage.removeItem(OUTBOX_KEY); },
+};
 /** Loaded on a phone only: the web has no secure store. */
 const phone = async () => (await import('../../deviceStorage')).deviceStorage;
 const store: Store = WEB
-  ? { read: async () => area().getItem(OUTBOX_KEY), write: async v => { area().setItem(OUTBOX_KEY, v); }, remove: async () => { area().removeItem(OUTBOX_KEY); } }
+  ? web
   : { read: async () => (await phone()).getItem(OUTBOX_KEY), write: async v => { await (await phone()).setItem(OUTBOX_KEY, v); }, remove: async () => { await (await phone()).removeItem(OUTBOX_KEY); } };
 
 const queues = new Map<string, Promise<unknown>>();
+/** A tab the browser put to sleep can hold the sending for ever: after this long the work counts as kept, and is tried again. Longer than one request may take (requestBudget.ts). */
+const TURN_MS = 20_000;
 /** The browser's locks reach over tabs; a phone has one app. */
 const lock = <T,>(name: string, work: () => Promise<T>): Promise<T> => {
-  const locks = !WEB || perTab ? undefined : globalThis.navigator?.locks;
-  if (locks) return locks.request(`${OUTBOX_KEY}.${name}`, work) as Promise<T>;
+  const locks = WEB ? globalThis.navigator?.locks : undefined;
+  if (locks) {
+    if (name === 'write') return locks.request(`${OUTBOX_KEY}.${name}`, work) as Promise<T>;
+    const wait = new AbortController(), timer = setTimeout(() => wait.abort(), TURN_MS);
+    return (locks.request(`${OUTBOX_KEY}.${name}`, { signal: wait.signal }, () => { clearTimeout(timer); return work(); }) as Promise<T>).finally(() => clearTimeout(timer));
+  }
   const run = (queues.get(name) ?? Promise.resolve()).then(work); queues.set(name, run.catch(() => undefined)); return run;
 };
 const online = () => isOnline(typeof navigator === 'undefined' ? undefined : navigator);
@@ -78,12 +85,10 @@ export function startOutbox(owner: string): () => void {
   const plan = () => { if (!live || busy) return; if (!outbox.state().stuck) { stop(); tries = 0; } else timer ??= setTimeout(go, WAITS[Math.min(tries++, WAITS.length - 1)]); };
   function go() { stop(); busy = true; void outbox.flush().then(() => { busy = false; plan(); }); }
   const back = () => { tries = 0; go(); }, other = (e: StorageEvent) => { if (e.key === OUTBOX_KEY || e.key === null) void outbox.refresh(owner).catch(() => undefined); };
-  // Closing the tab ends the sign-in there, and what waits with it: the browser asks first.
-  const leaving = (e: BeforeUnloadEvent) => { if (perTab && outbox.state().waiting) e.preventDefault(); };
   void outbox.refresh(owner).catch(() => undefined).then(go);
   const quiet = outbox.subscribe(plan), app = AppState.addEventListener('change', s => { if (s === 'active') back(); });
-  if (WEB) { window.addEventListener('online', back); window.addEventListener('storage', other); window.addEventListener('beforeunload', leaving); }
-  return () => { live = false; stop(); quiet(); app.remove(); if (WEB) { window.removeEventListener('online', back); window.removeEventListener('storage', other); window.removeEventListener('beforeunload', leaving); } };
+  if (WEB) { window.addEventListener('online', back); window.addEventListener('storage', other); }
+  return () => { live = false; stop(); quiet(); app.remove(); if (WEB) { window.removeEventListener('online', back); window.removeEventListener('storage', other); } };
 }
 
 /** Saves attendance, or keeps it on the phone until it can be. Throws the server's refusal. */

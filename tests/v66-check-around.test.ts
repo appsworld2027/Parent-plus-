@@ -28,6 +28,7 @@ describe('a group another coach teaches is never offered (QA-DEF-15085)', () => 
   });
   it('the class stays in the list, to be chosen by hand', () => { expect(classesOf(rows(), new Date(at('15:45'))).map(c => [c.id, !!c.others])).toEqual([['mine', false], ['theirs', true]]); });
   it('nobody else teaches here: the class started early is the coach’s own (QA-DEF-15070)', () => { expect(offered('15:45', { theirs: [] })[0]).toBe('theirs'); });
+  it('it is not known who else teaches here: none is offered, and all stay in the list (P413, B1)', () => { for (const time of ['15:45', '16:20', '17:30']) expect(offered(time, { theirs: undefined })).toEqual([null, null]); expect(classesOf(rows({ theirs: undefined }), new Date(at('15:45'))).map(c => c.id)).toEqual(['mine', 'theirs']); });
   it('what Home knows says it too', () => {
     const home = (team?: object) => fromToday({ timezone: 'Asia/Kolkata', batches: [], sessions: [], runs: [], everyone: [], teach: { students: [], enrolments: [], style: null }, ...(team && { team }) } as never); expect(home({ theirs: ['t'], joinedAt: null }).theirs).toEqual(['t']); expect(home().theirs).toBeUndefined();
   });
