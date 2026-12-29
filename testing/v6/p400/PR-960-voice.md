@@ -29,7 +29,7 @@
 |---|---|
 | P395's 41 name and harm lines, 88 short-note cases, 36 new pairs of mine (`pr-960-more.ts.txt`) | no word lost, no badly heard name ticked, no harm line ticked, except points 2 and 3 |
 | 7 test files of the PR and beside it | 164 of 164 pass |
-| The two new test files on round two's code | FAILCOUNT |
+| The two new test files on round two's code | 48 of 71 fail, as they must |
 | Typecheck | PASS |
 
 **NOT RUN:** the full check by me; browser by me (the builder says 135 of 135); the live function; Cloudflare's own answers. GitHub's run was still going. **Phone-tested: NOT RUN. Coach-tested: NOT RUN.** No native speaker has read the Hindi or Gujarati.
