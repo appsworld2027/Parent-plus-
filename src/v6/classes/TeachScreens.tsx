@@ -15,7 +15,7 @@ import { Page } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
 import { NoClass, useClass } from './ClassScreen';
 import { CourseHeld, DraftNotice, isDraftSport } from './DraftNotice';
-import { OWN_MAX, addIdea, agesOf, asideIdea, confirmCourse, historyNow, keepIdea, saveOwn, useClassFacts, useCourses, useIdea, useIdeaHistory, useLesson, useOffered } from './lesson';
+import { OWN_MAX, addIdea, agesOf, asideIdea, confirmCourse, historyNow, keepIdea, saveOwn, subjectsOf, useClassFacts, useCourses, useIdea, useIdeaHistory, useLesson, useOffered } from './lesson';
 import { savedIdeas } from '../../teaching';
 import { SavedIdeas, ideasOf } from './SavedIdeas';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
@@ -58,7 +58,7 @@ function HeroWords({ label, title, sub }: { label: string; title: string; sub: s
 }
 
 export const PrepScreen: V6Screen = ({ params }) => {
-  const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), scale = lib.look.textScale, shell = useShell(), lesson = useLesson(c, data.rows?.teach), title = t('prep.prepare-your-class');
+  const data = useClasses(), c = useClass(data, params.session), { t, lib, coach } = useLook(), scale = lib.look.textScale, shell = useShell(), lesson = useLesson(c, data.rows?.teach), title = t('prep.prepare-your-class');
   const [text, setText] = useState<string | null>(null), [busy, setBusy] = useState(false), shown = text ?? lesson.refused ?? lesson.own, dirty = shown.trim() !== lesson.own.trim(), { idea } = useIdea(data.userId, data.rows?.teach, c?.session);
   /** The saved version the coach saw when they began to type: a plan read again meanwhile, from another phone, is never saved over unseen. */
   const began = useRef<number | null>(null), type = (words: string) => { began.current ??= lesson.version; setText(words); };
@@ -69,8 +69,8 @@ export const PrepScreen: V6Screen = ({ params }) => {
   const save = async () => {
     if (!shown.trim() && !lesson.own.trim()) { shell.toast(t('prep.write-first')); return; }
     setBusy(true); setText(shown); // the words stay in the box whatever the answer is
-    const end = await saveOwn({ owner: data.userId, academy: data.academyId }, lesson.pack!, c, lesson.plan, shown, began.current ?? lesson.version).catch((e: { code?: unknown }) => (e.code === 'P0409' ? 'changed' as const : 'no' as const));
-    setBusy(false); shell.toast(t(end === 'saved' ? (shown.trim() ? 'prep.plan-saved' : 'prep.words-gone') : end === 'kept' ? KEPT() : end === 'changed' ? 'outbox.plan-refused-message' : 'prep.not-saved')); if (end !== 'no') { began.current = null; lesson.retry(); }
+    const end = await saveOwn({ owner: data.userId, academy: data.academyId }, data.rows!.teach!, subjectsOf(coach), lesson.pack!, c, lesson.saved, shown, began.current ?? lesson.version).catch((e: { code?: unknown }) => (e.code === 'P0409' ? 'changed' as const : 'no' as const));
+    setBusy(false); shell.toast(t(end === 'saved' ? (shown.trim() ? 'prep.plan-saved' : 'prep.words-gone') : end === 'kept' ? KEPT() : end === 'changed' ? 'outbox.plan-refused-message' : 'prep.not-saved')); if (end !== 'no') { began.current = null; lesson.retry(); data.reload(); /* the lesson was chosen from the facts of now: the page shows them too */ }
   };
   return <Page title={title} sub={`${dayOfClass(lib, c, data.now, data.timezone)} · ${c.hours}`}>
     <T accessibilityRole="header" size={32} weight={700} track={-0.03} style={{ marginTop: 6, marginBottom: 6 }}>{t('prep.make-it-your-own')}</T><Quiet>{t('common.your-plan')}</Quiet>
@@ -97,7 +97,7 @@ export const TryScreen: V6Screen = ({ params }) => {
     const other = after && ideaOf(pack, facts, data.userId, new Date().toISOString().slice(0, 10), after), left = !after || (!!other && other.id !== idea.id); shell.toast(t(!ok ? 'prep.not-saved' : left ? 'try.put-aside' : 'try.put-aside-last')); };
   const add = async () => {
     if (!next) { shell.toast(t('try.add-a-class-first')); return; }
-    setBusy(true); const ok = await addIdea(pack, facts, next, idea); setBusy(false);
+    setBusy(true); const ok = await addIdea({ academy: data.academyId }, data.rows!.teach!, subjectsOf(coach), next, idea); setBusy(false); if (!ok) data.reload(); // it may be for the ages of before: then another one takes its place
     shell.toast(ok ? t('try.added-to-day-s-plan', { day: lib.text(`try.${next.day.toLowerCase()}` as AppTextKey) }) : t('prep.not-saved'));
   };
   return <Page title={title} sub={t('try.minutes-minutes', { minutes: idea.minutes })}>

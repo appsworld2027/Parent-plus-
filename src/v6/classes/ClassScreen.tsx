@@ -14,7 +14,7 @@ import { countMarked, useMarks } from './marks';
 import { classFor, mayStart, weekOf, type OneClass } from './model';
 import { dayOfClass } from './day';
 import { problem, startOne } from './service';
-import { pinLesson, useLesson } from './lesson';
+import { pinStart, subjectsOf, useLesson } from './lesson';
 import { Remember, useKeptOf } from './Remember';
 import { useClasses, usePick, type Classes } from './useClasses';
 
@@ -35,17 +35,17 @@ export function NoClass({ title, asked, onLeave }: { title: string; asked?: stri
 
 const TO_READ_MS = 8000; // it says when to come back
 export const ClassScreen: V6Screen = ({ params }) => {
-  const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), shell = useShell(), marks = useMarks(c, data.userId, data.academyId), lesson = useLesson(c, data.rows?.teach), kept = useKeptOf(c?.batchId), [busy, setBusy] = useState(false), lock = useRef(false);
+  const data = useClasses(), c = useClass(data, params.session), { t, lib, coach } = useLook(), shell = useShell(), marks = useMarks(c, data.userId, data.academyId), lesson = useLesson(c, data.rows?.teach), kept = useKeptOf(c?.batchId), [busy, setBusy] = useState(false), lock = useRef(false);
   if (data.failed || !data.rows) return <Page title={t('common.classes')}>{data.failed ? <ErrorCard onRetry={data.reload} /> : <Loading />}</Page>;
   if (!c) return <NoClass title={t('common.classes')} asked={params.session} />;
   if (!kept.ready) return <Page title={c.name} sub={`${dayOfClass(lib, c, data.now, data.timezone)} · ${c.hours}`}><Loading /></Page>;
   const reviews = kept.days?.filter(d => d.reviewed) ?? null, toReview = (!!reviews || kept.failed) /* late: not offered before it is known */ && c.over && !c.cancelled && !reviews?.some(d => d.session === c.id);
   const total = c.students.length, minutes = Math.round((Date.parse(c.session.ends_at) - Date.parse(c.session.starts_at)) / 60_000);
-  const early = () => shell.toast(t('class.start-on-its-day'), TO_READ_MS);
+  const { teach } = data.rows, early = () => shell.toast(t('class.start-on-its-day'), TO_READ_MS);
   const start = async () => {
     if (lock.current) return; if (!mayStart(c, Date.now())) return early(); // not asked: the server answers it with a 500 (P366)
     lock.current = true; setBusy(true);
-    try { await startOne(c); if (lesson.ready && !lesson.failed && !lesson.version && lesson.plan) void pinLesson({ owner: data.userId, academy: data.academyId }, c, lesson.plan); shell.tab('today'); }
+    try { await startOne(c); if (lesson.ready && !lesson.failed && lesson.open) void pinStart({ owner: data.userId, academy: data.academyId }, teach, subjectsOf(coach), c); shell.tab('today'); }
     catch (e) { const key = problem(e); if (key === 'classes.changed-meanwhile') early(); else shell.toast(t(key)); }
     lock.current = false; setBusy(false);
   };
