@@ -50,6 +50,8 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
     if (now && !same && !untouched(now)) park(forms, batch, now);
     const next = key ? forms.get(key)! : { form: emptyForm(who), openedFor: who }; if (key) forms.delete(key); forms.set(batch, next); return next;
   };
+  /** An answer that came after this coach signed out, perhaps with another one here now: it changes nothing. `mine` would hand the forms over to them again and clear what the coach here has begun (QA-DEF-15065). */
+  const away = (user: string) => user !== owner;
   const next = <T,>(work: () => Promise<T>): Promise<T> => { const run = queue.then(work); queue = run.catch(() => undefined); return run; };
   /** Another account on this phone never sees them; another academy of the same coach has its own place, and the first one's stays (P358). */
   const mine = (user: string, place: string): Forms => { if (user !== owner) { places.clear(); sent.clear(); owner = user; loaded = false; } let forms = places.get(place); if (!forms) places.set(place, forms = new Map()); return forms; };
@@ -92,7 +94,7 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
     },
     keep(user: string, place: string, batch: string, w: Written) { const forms = mine(user, place); setAside(forms, forms.get(batch), w.voice); forms.set(batch, w); write(); },
     /** What was heard after the coach left the screen: put with their writing, unless they have signed out or somebody else is here. */
-    late(user: string, place: string, batch: string, voice: NonNullable<Written['voice']>) { if (user !== owner) return; const forms = mine(user, place), now = forms.get(batch) ?? { form: emptyForm(''), openedFor: '' }; setAside(forms, now, voice); forms.set(batch, { ...now, voice, form: { ...now.form, mode: 'voice' } }); write(); },
+    late(user: string, place: string, batch: string, voice: NonNullable<Written['voice']>) { if (away(user)) return; const forms = mine(user, place), now = forms.get(batch) ?? { form: emptyForm(''), openedFor: '' }; setAside(forms, now, voice); forms.set(batch, { ...now, voice, form: { ...now.form, mode: 'voice' } }); write(); },
     /** What was heard and has not been sent: for Home, the bell and Review, with the names the coach settled. */
     async waiting(user: string, place: string): Promise<SpokenDraft[]> {
       if (owner && user !== owner) return []; await this.restore(user, place); if (user !== owner) return []; if (aged()) write(); // a late answer never touches what another coach has here
@@ -100,15 +102,18 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
     },
     /** These heard words were sent or thrown away: they wait nowhere, and what was typed beside them stays. */
     gone(user: string, place: string, draft: string) {
+      if (away(user)) return;
       const forms = mine(user, place); for (const [key, w] of forms) if (w.voice?.draft.draftId === draft) strip(forms, key, w);
       write();
     },
     /** The notes of this draft were sent, or closed without sending; what is about harm waits on, for the coach alone, until they remove it. */
     sent(user: string, place: string, draft: string) {
+      if (away(user)) return;
       const forms = mine(user, place), v = [...forms.values()].map(heard).find(x => x?.draft.draftId === draft), harm = v && only(v, isHarm); this.gone(user, place, draft); if (harm) { forms.set(apart(draft), { form: emptyForm(''), openedFor: '', voice: harm }); write(); }
     },
     /** The class's form is done with. `went`: the message that was sent, which may be answered long after the coach went on: only that very form goes, wherever it waits, never what was changed in it since nor another child's words. */
     forget(user: string, place: string, batch: string, went?: Written) {
+      if (away(user)) return;
       const forms = mine(user, place), from = (went ?? forms.get(batch))?.from; if (from) sent.add(`${from.review} ${from.child}`);
       const same = (w: Written) => w.sendId?.id === went?.sendId?.id && JSON.stringify(w.form) === JSON.stringify(went?.form), key = went ? [...forms.keys()].find(k => (k === batch || k.startsWith(`${batch}|`)) && same(forms.get(k)!)) : batch;
       if (key) { setAside(forms, forms.get(key)); forms.delete(key); } write();

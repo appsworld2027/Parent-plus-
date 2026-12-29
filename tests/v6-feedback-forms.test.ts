@@ -77,3 +77,14 @@ describe('QA-DEF-15064: a send that got no answer keeps its message number', () 
     const a = createForms(disk()); unanswered(a); a.written(...U, 'k2'); expect(startFrom(a.written(...U, 'k1'), 'k1', 'n1', 'Kept trying')).toMatchObject({ form: { text: 'Kept trying' }, sendId: number });
   });
 });
+
+describe('QA-DEF-15065: an answer for a coach who signed out touches nothing of the coach who is here now', () => {
+  const A = ['u1', 'a1', 'b1'] as const, B = ['u2', 'a1', 'b1'] as const, spoken = { draft: { draftId: 'phone-1', batchId: 'b1', createdAt: new Date().toISOString(), expiresAt: '', items: [{ id: 'i1', text: 'Tried hard', studentId: 'k1', nameUnclear: false, flag: null }] }, transcript: 'Tried hard', settled: {} } as unknown as NonNullable<Written['voice']>;
+  const late: [string, (a: ReturnType<typeof createForms>, went: Written) => void][] = [['a message that was sent', (a, went) => a.forget(...A, went)], ['a form that is done with', a => a.forget(...A)], ['heard notes that were sent', a => a.sent('u1', 'a1', 'phone-1')], ['heard notes that are gone', a => a.gone('u1', 'a1', 'phone-1')]];
+  it.each(late)('%s', async (_, answer) => {
+    const d = disk(), a = createForms(d), went = typed('Lovely work', { sendId: { id: 'm1', words: 'w' } }); await a.restore('u1', 'a1'); a.keep(...A, went); await a.settled(); await a.wipe();
+    await a.restore('u2', 'a1'); a.keep(...B, typed('Begun by the second coach')); a.keep('u2', 'a1', 'b2', typed('', { voice: spoken })); await a.settled(); answer(a, went); await a.settled();
+    expect(a.written(...B).form.text).toBe('Begun by the second coach'); expect(a.written('u2', 'a1', 'b2').voice).toBeTruthy();
+    const b = createForms(d); await b.restore('u2', 'a1'); expect(b.written(...B).form.text).toBe('Begun by the second coach'); expect(d.m.get(FORMS_KEY)).not.toContain('Lovely work');
+  });
+});
