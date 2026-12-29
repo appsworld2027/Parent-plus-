@@ -96,7 +96,7 @@ const IS_DOING = new Set([...PEOPLE_DO].filter(w => !/^(?:ka|ki|ke|se|का|क
 /** Also names, and nothing one says of a class: typed in small letters they are the child. */
 const HARDLY_WORDS = words('raj ravi akash aakash gaurav vijay vijaya ajay krishna ganesh lakshmi laxmi durga saraswati shiva hari shyam garima mahima vikas tejas anmol vir jeet aman chetan naina kiran suman');
 /** In no other list, but children are called so. */
-const CALLED_TOO = new Set([...words('diya jaya roshni रोशनी navin नवीन')].map(sound));
+const CALLED_TOO = new Set([...words('दिया jaya roshni रोशनी navin नवीन')].map(sound));
 const HARDLY_SOUNDS = new Set([...HARDLY_WORDS].map(sound));
 const COMMON_WORD = (w: string): boolean => !HARDLY_WORDS.has(norm(w));
 /** "Taught", "climbed", "was": behind a name it says what somebody does. */
