@@ -3,6 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 import * as classes from './classesFixture';
 import { SUBJECTS, button, people, sent, signIn, tab, type Data } from './studentsBackend';
 
+/** The preview's way: every tab has the one sign-in, so a new tab is signed in already. */
+const SHARED = process.env.V6_SHARED_SIGN_IN === '1';
 const PROMISE = '📡 You’re offline. Changes are saved on this phone and sync later.', KEPT = 'Kept on this phone. It saves by itself when you’re online';
 const onPhone = (page: Page) => page.evaluate(() => Object.entries({ ...sessionStorage, ...localStorage }).filter(([k]) => /^parentplus\.(outbox|feedback-forms|coach\.attendance-draft)/.test(k)).map(([, v]) => decodeURIComponent(v)).join());
 /** From now on a request really fails while the browser is offline; `answer` can also refuse one function with a code. */
@@ -87,5 +89,6 @@ test('no sign-in is stored any more: the names stay for their coach, unseen (S-4
 test('QA-DEF-15068: kept offline and the page closed: the same coach signs in and it is sent once', async ({ page, context }) => {
   test.setTimeout(90_000); await start(page, people(SUBJECTS[0])); await button(page, /^(\+ )?Add students$/).click(); await context.setOffline(true); await names(page).fill('Zebulon'); await button(page, 'Add these students').click(); await expect(page.getByText(KEPT)).toBeVisible();
   await page.close(); await context.setOffline(false); // the tab's own sign-in goes with it, as on the live address
-  const back = await context.newPage(); await signIn(back, SUBJECTS[0]); await expect.poll(() => saves(back)).toEqual(['Zebulon']); await expect.poll(() => onPhone(back)).toBe(''); await back.waitForTimeout(500); expect(await saves(back)).toEqual(['Zebulon']);
+  const back = await context.newPage(); if (SHARED) { back.setDefaultTimeout(4000); await signIn(back, SUBJECTS[0]).catch(() => undefined); await expect(back.getByTestId('v6-today')).toBeVisible(); back.setDefaultTimeout(0); } else await signIn(back, SUBJECTS[0]);
+  await expect.poll(() => saves(back)).toEqual(['Zebulon']); await expect.poll(() => onPhone(back)).toBe(''); await back.waitForTimeout(500); expect(await saves(back)).toEqual(['Zebulon']);
 });
