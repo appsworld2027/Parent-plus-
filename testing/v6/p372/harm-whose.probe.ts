@@ -1,4 +1,4 @@
-// Fault 2, reproduced on ad7ceaf80, NOT FIXED. The lines of Q363d and Q363f are asked today, in both scripts, when a child of the class is named.
+// Fault 2, reproduced on ad7ceaf80, FIXED by P378: tests/v66-harm-whose.test.ts. The lines of Q363d and Q363f are asked today, in both scripts, when a child of the class is named.
 // Still under the class without a question: two children who are BOTH of another class ("Aarav and Zoya were fighting.", "आरव ने ज़ोया को मारा।"). One such child alone is asked (unknown).
 // Cause: sortWords (src/v6/review/sort.ts), the safety branch: `several` holds only children of the class, and when it is empty the bare class line is taken although refs has two people. The server's safetyLine (_shared/review/sort.ts) not yet checked.
 // Besides: "लड़ा" and "लड़ी" (fought, one person) are no harm at all: LAD in safe.ts has only the forms ने ना ते ता ती े ाई. "रेहान आरव से लड़ा" gives two ordinary lines.
