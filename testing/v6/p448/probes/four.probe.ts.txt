@@ -1,0 +1,14 @@
+import { expect, test } from '@playwright/test';
+import { BASE, HEAD, OF_A, OF_B, all, button, come, home, out, phoneOf, sb, service, signIn, signOut, site } from './kit';
+const setup = async (info: any, dir = HEAD) => { const s = await site(dir), sv = service(), phone = phoneOf(info.outputPath('phone'), s.url); return { s, sv, phone }; };
+const body = (p: any) => p.evaluate(() => document.body.innerText); const H = 3600_000;
+for (const [n, dir] of [['head', HEAD], ['base', BASE]] as const) test(`S1 ${n}: Sign out tapped offline, token older than an hour, page closed 5 s later, opened again`, async ({}, info) => {
+  const { sv, phone } = await setup(info, dir); const p = await come(await phone.open(), sv, { form: true }); await home(p); await p.waitForTimeout(500);
+  await button(p, 'Menu').first().click(); await button(p, /Settings/).click(); await p.context().setOffline(true); await p.clock.setSystemTime(new Date(sv.nowMs + 2 * H)); await button(p, 'Sign out').click(); await p.waitForTimeout(5000);
+  await p.screenshot({ path: `/tmp/claude-0/s/375221290502/scratchpad/s1-${n}.png`, fullPage: true }); console.log('S1', n, 'buttons', (await p.getByRole('button').allInnerTexts()).slice(-6), 'status', await p.getByRole('alert').allInnerTexts());
+  const q = await come(await phone.open(), sv, { ms: 2 * H + 60000 }); await q.waitForTimeout(3500); console.log('S1', n, 'reopened: A home', OF_A.test(await body(q)), (await body(q)).slice(0, 120).replace(/\n/g, '|')); await phone.close();
+});
+test('S2 the same without connection problems but a slow server: closed 2 s after the tap', async ({}, info) => {
+  const { sv, phone } = await setup(info); const p = await come(await phone.open(), sv, { form: true }); await home(p); await button(p, 'Menu').first().click(); await button(p, /Settings/).click(); sv.refreshDelay = 6000; sv.nowMs += 2 * H; await p.clock.setSystemTime(new Date(sv.nowMs)); await button(p, 'Sign out').click(); await p.waitForTimeout(2000);
+  sv.refreshDelay = 0; const q = await come(await phone.open(), sv, { ms: 2 * H + 60000 }); await q.waitForTimeout(3500); console.log('S2 reopened: A home', OF_A.test(await body(q))); await phone.close();
+});

@@ -1,0 +1,21 @@
+import { expect, test } from '@playwright/test';
+import { HEAD, OF_A, all, button, come, home, out, phoneOf, sb, service, signIn, signOut, site } from './kit';
+const setup = async (info: any, dir = HEAD) => { const s = await site(dir), sv = service(), phone = phoneOf(info.outputPath('phone'), s.url); return { s, sv, phone }; };
+const body = (p: any) => p.evaluate(() => document.body.innerText); const H = 3600_000;
+test('Q2 offline sign-out with an expired token: how long, what stays', async ({}, info) => {
+  const { sv, phone } = await setup(info); const p = await come(await phone.open(), sv, { form: true }); await home(p); await p.waitForTimeout(500);
+  await p.clock.setFixedTime(new Date(sv.nowMs + 2 * H)); await p.context().setOffline(true); await button(p, 'Menu').first().click(); await button(p, /Settings/).click(); await button(p, 'Sign out').click(); const t = Date.now();
+  for (let i = 0; i < 9; i++) { await p.waitForTimeout(i ? 5000 : 1000); const k = await sb(p); console.log('Q2', Math.round((Date.now() - t) / 1000), 's keys', k.length, (await body(p)).slice(0, 260).replace(/\n/g, '|')); if (!k.length) break; }
+  await phone.close();
+});
+test('Q8 full storage while signed in, then the token has to be renewed', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), p = await come(c, sv, { form: true }); await home(p);
+  await p.evaluate(() => { let n = 1_000_000; for (let i = 0; n > 0; i++) { try { localStorage.setItem('fill' + i, 'x'.repeat(n)); } catch { n = Math.floor(n / 2); } } });
+  sv.nowMs += 2 * H; await p.clock.setFixedTime(new Date(sv.nowMs)); await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForTimeout(3000);
+  console.log('Q8', process.env.BUILD, 'refreshes', sv.refreshes, 'keys', (await sb(p)).length, (await body(p)).slice(0, 160).replace(/\n/g, '|')); await p.reload(); await p.waitForTimeout(4000); console.log('Q8 reload', 'refreshes', sv.refreshes, 'keys', (await sb(p)).length, (await body(p)).slice(0, 200).replace(/\n/g, '|')); await phone.close();
+});
+for (const lag of [0, 150]) test(`Q10 browser reopened with two tabs after two hours, server answer after ${lag} ms: copies left`, async ({}, info) => {
+  const { sv, phone } = await setup(info); let c = await phone.open(); await home(await come(c, sv, { form: true })); sv.refreshDelay = lag; let left = 0;
+  for (let i = 1; i <= 8; i++) { c = await phone.open(); const [a, b] = await Promise.all([come(c, sv, { ms: i * 2 * H }), come(c, sv, { ms: i * 2 * H })]); await Promise.all([home(a!), home(b!)]); await a!.waitForTimeout(400); const n = (await sb(a!)).length; if (n > 2 + left) left = n - 2; }
+  const p = c.pages().at(-1)!; await signOut(p); await out(p); await p.waitForTimeout(500); const k = await all(p), t = Object.entries(k).filter(([x]) => /sb-/.test(x)); console.log('Q10 lag', lag, 'refreshes', sv.refreshes, 'copies before sign-out', left, 'after', t.length, t[0] && { email: /ana%40example/.test(t[0][1]), refresh: /refresh_token/.test(t[0][1]), name: /Ananya/.test(t[0][1]) }); await phone.close();
+});
