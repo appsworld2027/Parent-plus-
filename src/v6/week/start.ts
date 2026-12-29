@@ -5,7 +5,6 @@ import { takeHomeGate } from '../../onboarding/homeGateOnce';
 import { liveGateDeps } from '../../onboarding/HomeGateMount';
 import type { LaneModule } from '../shell/lane';
 import { keptAside, keptMaking, keptWeek } from './kept';
-import { keepWeekAhead } from './service';
 import { sendKeptSetups } from './setupRecord';
 
 /** `start` is told the academy, not its time zone; classes are written in the academy's own time. */
@@ -20,7 +19,7 @@ export const start: NonNullable<LaneModule['start']> = async ({ userId, academyI
   const known = takeHomeGate(userId, academyId ?? ''); // the gate in front of the shell has just asked
   const next = takeStepThree(userId); if (!academyId || role !== 'owner') return null;
   // Asked at every opening, so this is where the weekly classes are kept ahead; it never holds the screen back, and no waiting week holds it up (QA-DEF-14990).
-  const making = await keptMaking(userId), ahead = () => { void timezoneOf(academyId).then(zone => keepWeekAhead(academyId, zone, making)).catch(() => undefined); };
+  const making = await keptMaking(userId), ahead = () => { void timezoneOf(academyId).then(async zone => (await import('./service')).keepWeekAhead(academyId, zone, making)) /* saving a week is not fetched before Home */.catch(() => undefined); };
   // A week typed and not yet saved comes first: the coach confirms it, and nothing typed is lost. Put aside, it waits under Classes.
   if ((await keptWeek(userId)).length || making.length) { ahead(); return (await keptAside(userId)) ? null : 'b_review'; }
   if (next) return 'b_schedule';

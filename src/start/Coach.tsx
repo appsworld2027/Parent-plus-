@@ -13,7 +13,7 @@ import { CoachArriving } from './Arriving';
 import { insist } from './files';
 import { later } from './Later';
 import { fetchAll } from './part';
-import { EARLIER, HOME, INSIDE, earlierLetters } from './parts';
+import { EARLIER, HOME, INSIDE, SET_UP, earlierLetters } from './parts';
 
 const Arriving = ({ retry }: { retry?: () => void }) => <CoachArriving academy={useAuth().academy} retry={retry} />;
 const Shell = later(HOME, m => m.V6Shell, Arriving), EarlierApp = later(EARLIER, m => m.default, Arriving);
@@ -25,10 +25,10 @@ const whole = () => { if (Platform.OS === 'web' && typeof document !== 'undefine
 function Ahead() {
   const inside = !!useAuth().session;
   // Signed out: only what the next step opens. Signed in: all of it, so that a coach in a hall without a connection can open every screen.
-  useEffect(() => fetchAll([INSIDE, HOME], again, undefined, insist), []);
+  useEffect(() => fetchAll([INSIDE, HOME, SET_UP], again, undefined, insist), []);
   useEffect(() => {
     if (!inside) return; let live = true, stop: (() => void) | undefined;
-    const rest = () => HOME.load().then(m => { if (live) stop = fetchAll([...m.SHELL_PARTS, EARLIER], again, whole, insist); }, () => { if (live) stop = again(() => { void rest(); }); });
+    const rest = () => HOME.load().then(m => { if (live) stop = fetchAll([SET_UP, ...m.SHELL_PARTS, EARLIER], again, whole, insist); }, () => { if (live) stop = again(() => { void rest(); }); });
     void rest(); return () => { live = false; stop?.(); };
   }, [inside]);
   return null;

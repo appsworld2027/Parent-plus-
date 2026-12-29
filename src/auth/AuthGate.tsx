@@ -41,14 +41,14 @@ import { Reconnect } from '../v6/extra/Reconnect'; // not a part of its own: who
 import { ResendButton } from '../v6/extra/ResendButton';
 import { CoachArriving } from '../start/Arriving';
 import { later } from '../start/Later';
-import { INSIDE } from '../start/parts';
+import { INSIDE, SET_UP } from '../start/parts';
 import { useComesBack } from './comesBack';
 import { ActionFeedback, useFeedback, useFeedbackMessage } from '../ui/ActionFeedback';
 
 // What stands between the sign-in and the app is fetched while the coach signs in (QA-DEF-1101).
 const Arriving = ({ retry }: { retry?: () => void }) => <CoachArriving academy={useAuth().academy} retry={retry} />;
-const AssistantGate = later(INSIDE, m => m.AssistantGate, Arriving), AccessEnded = later(INSIDE, m => m.AccessEnded, Arriving), CoachInviteScreen = later(INSIDE, m => m.CoachInviteScreen, Arriving);
-const RemovalWatch = later(INSIDE, m => m.RemovalWatch, Arriving), SetupWizard = later(INSIDE, m => m.SetupWizard, Arriving), HomeGateMount = later(INSIDE, m => m.HomeGateMount, Arriving);
+const AssistantGate = later(SET_UP, m => m.AssistantGate, Arriving), AccessEnded = later(SET_UP, m => m.AccessEnded, Arriving), CoachInviteScreen = later(SET_UP, m => m.CoachInviteScreen, Arriving);
+const RemovalWatch = later(INSIDE, m => m.RemovalWatch, Arriving), SetupWizard = later(SET_UP, m => m.SetupWizard, Arriving), HomeGateMount = later(INSIDE, m => m.HomeGateMount, Arriving);
 function Button({ title, onPress, disabled = false, soft = false, pressed, notReady = false, hint, flex = false }: { title: string; onPress: () => void; disabled?: boolean; soft?: boolean; pressed?: boolean; notReady?: boolean; hint?: string; flex?: boolean }) {
   const parent = useAuth().module === 'parent';
   // notReady only dims the button: it still answers a tap with help on what is missing (founder, 16 Dec). Not exposed as disabled, so it stays reachable.

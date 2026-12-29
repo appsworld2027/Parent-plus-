@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { supabase } from '../../auth/client';
 import { localParts } from '../../classes/model';
-import { markSeen } from '../../experience';
 import { batchNames } from '../../staff/staffBatches';
 import type { AboutCoach } from '../coachType';
 import { lastKnown, staffQuestion } from '../coachType/staff';
@@ -38,7 +37,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
   const returned = useReturned(), waits = useKept('attendance'), adds = useKept('students'), went = useWent(); // what waited has arrived: count again (QA-DEF-13522)
   const [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
   // The visit before this one, kept while Today is open so a welcome back does not vanish on the next read. A new day is a new visit, also when the app was never closed.
-  const [visit] = useState(() => createVisit({ save: at => { if (supabase) void markSeen(supabase as never, at); }, putOff, moved: movedOn, wasAway: (who, from, until) => absence.note(who.user, who.academy, from, until) })), opened = useRef(''), answer = useRef<Promise<TodayRows | null>>(Promise.resolve(null));
+  const [visit] = useState(() => createVisit({ save: at => { if (supabase) void import('../../experience/service').then(m => m.markSeen(supabase as never, at)).catch(() => undefined); /* nothing waits for it, and it is not fetched before Home */ }, putOff, moved: movedOn, wasAway: (who, from, until) => absence.note(who.user, who.academy, from, until) })), opened = useRef(''), answer = useRef<Promise<TodayRows | null>>(Promise.resolve(null));
   const before = useRef<{ user: string; academy: string; day: string; at: string | null; asked: Promise<number> | null } | null>(null);
   useEffect(() => startTicker(now => setMinute(Math.floor(now / 60_000)), page), []);
   useEffect(() => {

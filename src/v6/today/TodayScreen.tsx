@@ -2,7 +2,8 @@
 import { feedbackForms } from '../students/forms';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
-import { sharingEntitlements, type ShareRole } from '../../sharing';
+import { sharingEntitlements } from '../../sharing/entitlements';
+import type { ShareRole } from '../../sharing/types';
 import { appRole } from '../../auth/role';
 import { useLook } from '../../ui/v6/look';
 import { ErrorCard, Loading } from '../../ui/v6/states';

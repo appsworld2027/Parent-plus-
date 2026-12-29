@@ -8,7 +8,7 @@ import { isSafetyFlag } from '../../voice/service';
 import { isPausedOn, type Pause } from '../../roster/pauses';
 import { LESSONS_BACK, lastTeachFacts, loadTeachFacts, WEEK_MARGIN, type TeachFacts } from '../classes/teachFacts';
 import type { Mark, Marks } from '../../classes/model';
-import { declaredCoachType, declaredTeachingFields } from '../../persona';
+import { declaredCoachType, declaredTeachingFields } from '../../persona/declared';
 import type { AboutCoach, WeekFrom } from '../coachType';
 import type { SavedNote } from '../students/ownerReview';
 import type { Team } from './team';

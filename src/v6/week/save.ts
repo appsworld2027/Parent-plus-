@@ -3,8 +3,10 @@
 import { planWeekdays, DEFAULT_WEEKS } from '../../classes/repeat';
 import { localParts, type ClassDraft } from '../../classes/model';
 import { always } from '../../ui/v6/still';
+import { stableId } from './stableId';
 import { classRows, nameKey, rowKey, weekCounts, DAYS, type Day, type Sitting } from './week';
 
+export { stableId } from './stableId';
 export type SaveDeps = {
   now(): Date;
   batches(): Promise<{ id: string; name: string; archived_at: string | null }[]>;
@@ -23,20 +25,6 @@ export type Created = { batch: string; day: number; start: string; way?: Sitting
 /** `real`: the sittings asked for that are classes now, with all their weeks, new or there already. `partly`: some of their weeks are there and some are still missing; saving again makes just those. `stopped`: the coach went back before every sitting had begun; the rest was not touched. */
 export type SaveResult = { real?: Sitting[]; partly?: Sitting[]; /** No date for it in all the weeks, only holidays: nothing was made of it (QA-DEF-14992). */ holiday?: Sitting[]; /** Its first write failed and nobody could look whether it arrived all the same (QA-DEF-14996). */ unseen?: Sitting[]; stopped?: true; /** Only what this save made or finished (`owed`): a class the coach had already is not in it, also when weeks were added to it (V6-R-57). */ created?: Created[];  classes: number; sessions: number; failed: number; error: unknown; startsLater?: StartsLater | null; /** Every class asked for was there already: nothing was written (QA-DEF-14602). */ nothingNew?: true; /** The coach had left before anything was written: nothing was. */ left?: true; /** Students put in a class by this save. */ grouped?: { name: string; count: number } };
 
-/** A UUID that is always the same for the same parts (cyrb128; identity, not secrecy). */
-export function stableId(...parts: (string | number)[]): string {
-  const text = parts.join('\u0001');
-  let h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
-  for (let i = 0; i < text.length; i++) {
-    const k = text.charCodeAt(i);
-    h1 = h2 ^ Math.imul(h1 ^ k, 597399067); h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
-    h3 = h4 ^ Math.imul(h3 ^ k, 951274213); h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
-  }
-  h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067); h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233);
-  h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213); h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179);
-  const x = [h1 ^ h2 ^ h3 ^ h4, h2 ^ h1, h3 ^ h1, h4 ^ h1].map(n => (n >>> 0).toString(16).padStart(8, '0')).join('');
-  return `${x.slice(0, 8)}-${x.slice(8, 12)}-4${x.slice(13, 16)}-8${x.slice(17, 20)}-${x.slice(20)}`;
-}
 const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 async function inTurns<T>(list: T[], width: number, run: (item: T) => Promise<void>) {
