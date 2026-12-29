@@ -12,10 +12,11 @@ import { useAuth } from '../../auth/AuthProvider';
 import { appRole } from '../../auth/role';
 import { Page, TabScreen } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
+import { v6Date } from '../../ui/v6/dates';
 import { dayText } from '../week/text';
 import { WaitingWeek } from '../week/WaitingWeek';
 import { DayActions, useSheets } from './DayActions';
-import { dateNumber, weekOf, type OneClass, type Week, type WeekDay } from './model';
+import { weekOf, type OneClass, type Week, type WeekDay } from './model';
 import { useClasses, usePick, type Classes } from './useClasses';
 
 /** The chosen day of this week (today until one is chosen) and the class chosen on it. */
@@ -31,7 +32,7 @@ function usePlace() {
   return (c: OneClass) => { const n = c.students.length, many = t(n === 1 ? 'classes.one-student' : 'classes.students', { students: n }); return c.place ? (n === 1 ? `${c.place} · ${many}` : t('classes.area-students-students', { area: c.place, students: n })) : many; };
 }
 function ClassCard({ c, on, dated, first, onPick, onOpen }: { /** Under the days. */ first: boolean; c: OneClass; on: boolean; dated: boolean; onPick: () => void; onOpen: () => void }) {
-  const { t, lib } = useLook(), tight = useTight(), place = usePlace()(c), hours = `${dated ? `${dayText(lib, c.day)} ${dateNumber(c.date)} · ` : ''}${c.hours}${c.cancelled ? ` · ${t('classes.is-cancelled')}` : ''}`;
+  const { t, lib } = useLook(), tight = useTight(), place = usePlace()(c), hours = `${dated ? `${v6Date(c.date, { year: false })} · ` : ''}${c.hours}${c.cancelled ? ` · ${t('classes.is-cancelled')}` : ''}`;
   return <View style={{ marginTop: tight ? first ? 8 : 7 : 11 /* the days above keep their 8 */ }}>
     <Card top={0} next={on} aria-pressed={on} onPress={onPick} label={`${hours}, ${c.name}, ${place}`} style={c.cancelled && { opacity: 0.6 }}><View style={{ paddingRight: 22 }}><Label>{hours}</Label><Title style={{ marginTop: 3 }}>{c.name}</Title><Quiet>{place}</Quiet></View></Card>
     <Pressable accessibilityRole="button" accessibilityLabel={t('classes.open-name', { name: c.name })} onPress={onOpen} style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: 52, paddingRight: 16, alignItems: 'flex-end', justifyContent: 'center' }}><T size={22}>›</T></Pressable>

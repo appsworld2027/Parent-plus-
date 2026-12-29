@@ -10,7 +10,8 @@ import { supabase } from '../auth/client';
 import { loadRoster } from '../roster/service';
 import { loadCoachName } from '../roster/coachName';
 import { deviceStorage } from '../deviceStorage';
-import { SUBJECT_KEY, checkHomeGate, recallSubject, setOnboardingStep, type GateDeps } from './homeGate';
+import { SUBJECT_KEY, recallSubject, setOnboardingStep, type GateDeps } from './homeGate';
+import { askHomeGate } from './homeGateOnce';
 import { subjectLabel } from './launchpadModel';
 import { Launchpad } from './Launchpad';
 import { coachV6 } from '../ui/v6/flag';
@@ -41,7 +42,7 @@ export function HomeGateMount({ render }: { render: () => React.ReactNode }) {
     if (passed.current === key) { setState({ key, view: 'open' }); return; }
     let live = true;
     void (async () => {
-      const g = await checkHomeGate(liveGateDeps(academy.id, academy.role));
+      const g = await askHomeGate(userId ?? '', academy.id, liveGateDeps(academy.id, academy.role));
       if (!live) return;
       if (g.ready) { passed.current = key; forgetSubject(); if (g.source === 'rpc' || g.source === 'roster') void setOnboardingStep((fn, args) => supabase!.rpc(fn, args), 'done'); setState({ key, view: 'open' }); return; }
       const [fromProfile, coach, remembered] = await Promise.all([userId ? loadSubject(userId) : '', loadCoachName().catch(() => ''), recallSubject(deviceStorage)]);

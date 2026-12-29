@@ -112,12 +112,13 @@ test('Voice of an invited coach: the words wait for the owner, one message for e
   const all = await sent(page), names = all.map(x => x[0]); expect(names).not.toContain('queue_parent_feedback'); const saved = all.filter(x => x[0] === 'save_observation').map(x => x[1]); expect(saved.map(x => [x.audience_kind, x.recipient_ids, x.target_batch])).toEqual([['student', [KID(0)], BATCH], ['student', [KID(2)], BATCH]]);
   expect(all.filter(x => x[0] === 'v6_ask_owner').map(x => x[1].target_observation)).toEqual(saved.map(x => x.target_observation)); await nothingKept(page);
 });
-test('Voice that is switched off says so, the recording is read again, not lost, and writing works', async ({ page }) => {
+const OFF = 'Voice isn’t available right now. Type it instead.';
+test('Voice that is switched off says so and promises no words; the recording is read again at the coach’s own Try again, not lost, and writing works (15061)', async ({ page }) => {
   await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { 'fn review-words': [{ status: 503, body: { code: 'OFF' } }] }) }); await button(page, '🎙 Voice').click(); await button(page, 'Preview message').click(); await expect(page.getByText('Record what you saw first', { exact: true })).toBeVisible();
-  await record(page); await expect(page.getByText('Voice isn’t available right now. Type it instead.', { exact: true })).toBeVisible();
-  await button(page, WAITS).click(); await expect.poll(async () => (await sent(page, 'review-words')).length).toBe(2); await expect(button(page, 'Stop recording')).toHaveCount(0); await nothingKept(page);
-  // Opened again: it is known to be off, so it is said before the coach talks.
-  await button(page, '⌨ Type').click(); await button(page, '🎙 Voice').click(); await button(page, 'Record feedback').click(); await expect(page.getByText('Voice isn’t available right now. Type it instead.', { exact: true })).toBeVisible(); await expect(button(page, 'Stop recording')).toHaveCount(0); expect((await sent(page, 'review-words')).length).toBe(2);
+  await record(page); await expect(page.getByText(OFF, { exact: true })).toBeVisible(); await expect(button(page, WAITS)).toHaveCount(0); await expect(page.getByText(WAITS, { exact: true })).toHaveCount(0); await expect(page.getByText('Your recording stays here until you leave Voice.', { exact: true })).toBeVisible();
+  await button(page, 'Try again').click(); await expect.poll(async () => (await sent(page, 'review-words')).length).toBe(2); await expect(button(page, 'Stop recording')).toHaveCount(0); await expect(page.getByText(OFF, { exact: true })).toBeVisible(); await nothingKept(page);
+  // Opened again: it is known to be off, so it is said before the coach talks, and no recording is offered.
+  await button(page, '⌨ Type').click(); await button(page, '🎙 Voice').click(); await expect(page.getByText(OFF, { exact: true })).toBeVisible(); await expect(button(page, 'Record feedback')).toBeDisabled(); await expect(page.getByText('Tap and talk', { exact: true })).toHaveCount(0); await expect(button(page, 'Stop recording')).toHaveCount(0); expect((await sent(page, 'review-words')).length).toBe(2);
   await button(page, '⌨ Type').click(); await page.getByLabel('Write feedback', { exact: true }).fill('we drew cats'); await button(page, 'Preview message').click(); await expect(page.getByText('We drew cats.', { exact: true })).toBeVisible();
 });
 test('Type: nothing written opens no preview; the words are tidied and nothing is added (V6-R-27)', async ({ page }) => {
@@ -248,4 +249,15 @@ test('two classes of one name on one day are told apart by their time (V6-GAP-25
 });
 test('Recordings says how many were kept; not read, it says only what is there', async ({ page }) => {
   await past(page, SUBJECTS[0], { data: people(SUBJECTS[0], { ...memory(...three), 'rpc my_captures': [[{ id: uuid(960), revision: 1, session_id: null, batch_id: null, class_name: null, starts_at: null, students: [{ id: KID(0), name: 'Aarav' }], mode: 'text', purpose: 'student', title: 'Drew with Kabir', words: 'x', points: [], seconds: null, activity_key: null, activity_name: null, has_sound: false, from_file: false, share: null, created_at: '2026-12-21T12:00:00Z' }]] }) }); await expect(page.getByText('1 kept by you', { exact: true })).toBeVisible();
+});
+// A new coach (P366, finding 2): the class is there but has not begun, so there is nothing to review yet (V6.6-CHG-51). The app says that, and leads to writing.
+const LATER = SESSIONS.slice(-1), ahead = () => people(SUBJECTS[0], { ...memory(), class_sessions: LATER });
+test('a class that has not begun: Class history says there is nothing to review yet, never "Add a class first", and leads to writing', async ({ page }) => {
+  await past(page, SUBJECTS[0], { data: ahead() }); await button(page, /^Class history/).click(); await button(page, 'Review a class').click(); const sheet = page.getByTestId('v6-review-sheet');
+  await expect(sheet.getByText('No class to review yet', { exact: true })).toBeVisible(); await expect(sheet.getByText('You can review a class once it has started.', { exact: true })).toBeVisible(); await expect(page.getByText('Add a class first', { exact: true })).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Write to a parent', exact: true }).click(); await expect(sheet).toHaveCount(0); await expect(button(page, 'To parents')).toHaveAttribute('aria-pressed', 'true'); await button(page, '⌨ Type').click(); await expect(page.getByLabel('Write feedback', { exact: true })).toBeVisible();
+});
+test('a class that has not begun: Record Feedback on Home leads to a page with a way to write', async ({ page }) => {
+  await signIn(page, SUBJECTS[0], { data: ahead() }); await button(page, 'Record Feedback').click(); await expect(page.getByText('After your next class, talk for a minute. It waits for you here.', { exact: true })).toBeVisible();
+  await button(page, 'Write to a parent').click(); await expect(button(page, 'To parents')).toHaveAttribute('aria-pressed', 'true'); await expect(button(page, '⌨ Type')).toBeVisible();
 });
