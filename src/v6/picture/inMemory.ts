@@ -6,6 +6,7 @@ import type { MomentForShare } from './model';
 import { askAbout, sharePicture, type ShareResult } from './service';
 import { seen } from '../shell/seen';
 import { sharesChanged } from './changed';
+import { tellPictureWaits } from './waits';
 
 type Job = { moment: MomentForShare; bytes: Uint8Array; caption: string; ordinary: string[]; ids: { media: string; share: string }; still: () => boolean; /** An answer of the last step was lost once: the parent may have it. */ perhaps?: boolean };
 export type Held = { picture?: Picture; job?: Job; going?: Promise<ShareResult>; result?: ShareResult | 'sending'; /** One more with every answer: what was asked before is asked afresh. */ tries?: number; /** The caption as the coach is changing it, after a refusal. */ written?: string; /** "Saved" was closed before it went. */ closed?: boolean };
@@ -17,8 +18,9 @@ const open = (h: Held) => !!h.job && !!h.result && (h.result === 'sending' || h.
 const stay = (e: { preventDefault: () => void }) => e.preventDefault();
 const changed = () => {
   const now = [...all].filter(([, h]) => h.closed).map(([id]) => id); if (now.join() !== waiting.join()) waiting = now;
+  const some = [...all.values()].some(open); tellPictureWaits(some); // signing out asks first (src/v6/outbox/signOut.ts)
   // Closing or reloading the page would lose it: the browser asks first.
-  if (typeof window !== 'undefined' && !!window.addEventListener) { window.removeEventListener('beforeunload', stay); if ([...all.values()].some(open)) window.addEventListener('beforeunload', stay); }
+  if (typeof window !== 'undefined' && !!window.addEventListener) { window.removeEventListener('beforeunload', stay); if (some) window.addEventListener('beforeunload', stay); }
   hearing.forEach(h => h());
 };
 const put = (id: string, more: Partial<Held>) => { all.set(id, { ...all.get(id), ...more }); changed(); };

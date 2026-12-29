@@ -1,4 +1,4 @@
-// A picture that has not gone to the parent: what became of it, and what the coach can do. Under "Saved" (sharePart.tsx) and, once that is closed, on Feedback (shares.tsx).
+// A picture that has not gone to the parent: what became of it, and what the coach can do. Under "Saved" (sharePart.tsx) and, once that is closed, on Feedback (src/v6/students/FeedbackHeading.tsx).
 // The server may ask about a word the phone let pass (QA-DEF-15097): the recording is saved by then, so the picture and the caption stay here until they went or the coach lets them go. Only the coach's own answer is sent.
 import React, { useMemo, useState } from 'react';
 import { Image, View } from 'react-native';

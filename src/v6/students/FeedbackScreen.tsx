@@ -20,7 +20,7 @@ import { AfterClass, useSoon } from './AfterClass';
 import { choosePane, paneOf, type Pane } from './feedbackPane';
 import { everyoneIn } from './childPage';
 import { begun, startFrom, wordsFrom } from './fromReview';
-import { Heading } from './Heading';
+import { FeedbackHeading as Heading } from './FeedbackHeading';
 import { VoicePanel, childOf } from './VoicePanel';
 import { feedbackForms, keep, written, type Written } from './forms';
 import { choose, chosenIn, numbered } from './formStore';

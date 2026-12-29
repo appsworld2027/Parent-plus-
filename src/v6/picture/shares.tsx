@@ -14,7 +14,6 @@ import { useShell } from '../shell/context';
 import { seen, useReturned } from '../shell/seen';
 import { usePeople } from '../students/usePeople';
 import { useTimes } from './changed';
-import { WaitingPictures } from './NotYet';
 import { loadShares } from './service';
 
 export { sharesChanged } from './changed';
@@ -41,10 +40,10 @@ export function SharedImage({ share, small = false }: { share: MomentShareRow; s
 /** `mth` in V6.6. */
 export function SharedThumb({ share }: { share: MomentShareRow }) { return <PictureFrame width={104} height={72} radius={12}><SharedImage small share={share} /></PictureFrame>; }
 
-/** "Pictures you shared", under those that have not gone yet: nothing when there is none. */
+/** "Pictures you shared": nothing when there is none. Those that have not gone yet stand under the heading (FeedbackHeading.tsx). */
 export function SharedPictures({ student }: { student?: string }) {
-  const { t } = useLook(), { go } = useShell(), { shares } = useShares({ student }), { people } = usePeople(), waiting = <WaitingPictures />; if (!shares?.length) return waiting;
+  const { t } = useLook(), { go } = useShell(), { shares } = useShares({ student }), { people } = usePeople(); if (!shares?.length) return null;
   const who = (s: MomentShareRow) => (s.student_id ? people?.roster.students.find(k => k.id === s.student_id)?.name ?? '' : t('picture.all-parents'));
-  return <>{waiting}<Card><Label>{t('picture.pictures-you-shared')}</Label><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingTop: 10, paddingBottom: 2 }}>
-    {shares.map(s => <Tap key={s.id} reach={{ top: 0, right: 0, bottom: 0, left: 0 }} accessibilityRole="button" accessibilityLabel={`${t('picture.shared-picture')}, ${who(s)}, ${s.caption}`} onPress={() => go('shr1', { share: s.id })} style={{ width: 104 }}><SharedThumb share={s} /><T numberOfLines={1} size={12} line={1.3} style={{ marginTop: 4 }}>{who(s)}</T></Tap>)}</ScrollView></Card></>;
+  return <Card><Label>{t('picture.pictures-you-shared')}</Label><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingTop: 10, paddingBottom: 2 }}>
+    {shares.map(s => <Tap key={s.id} reach={{ top: 0, right: 0, bottom: 0, left: 0 }} accessibilityRole="button" accessibilityLabel={`${t('picture.shared-picture')}, ${who(s)}, ${s.caption}`} onPress={() => go('shr1', { share: s.id })} style={{ width: 104 }}><SharedThumb share={s} /><T numberOfLines={1} size={12} line={1.3} style={{ marginTop: 4 }}>{who(s)}</T></Tap>)}</ScrollView></Card>;
 }

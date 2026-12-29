@@ -54,6 +54,7 @@
  "picture.for-who": "For {who}",
  "picture.waits-on-feedback": "Picture not shared yet. It waits on Feedback.",
  "picture.look-on-feedback": "Look on Feedback whether the picture was shared.",
+ "picture.sign-out": "A picture for a parent still waits on Feedback. It is removed when you sign out.",
  "picture.do-not-share": "Do not share it",
  "picture.let-go-question": "Delete this picture from the phone? Your notes stay.",
  "picture.let-go": "Delete the picture",
