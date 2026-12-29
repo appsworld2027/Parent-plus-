@@ -6,15 +6,17 @@ import { asStyle, type ClassRows } from '../../classes/model';
 import type { TodayRows } from '../../today/model';
 import type { Agreement, Around } from './types';
 
-type OneOf = { id: string; cancelled: boolean; begun: boolean; over: boolean; session: { starts_at: string; ends_at: string } };
+type OneOf = { id: string; cancelled: boolean; begun: boolean; over: boolean; others?: boolean; session: { starts_at: string; ends_at: string } };
+/** What may be offered without being asked for: never a cancelled class, nor one another coach teaches or may teach, also when that coach starts it early (QA-DEF-15085). */
+const offered = (c: OneOf) => !c.cancelled && c.begun && !c.others;
 /** The class running now, else the one just finished today: known without the memory. */
 export function atOnce<C extends OneOf>(classes: readonly C[], now: Date, timezone: string): C | null {
-  const begun = classes.filter(c => !c.cancelled && c.begun), last = (at: (c: C) => string, of: C[]) => of.sort((a, b) => Date.parse(at(b)) - Date.parse(at(a)))[0];
+  const begun = classes.filter(offered), last = (at: (c: C) => string, of: C[]) => of.sort((a, b) => Date.parse(at(b)) - Date.parse(at(a)))[0];
   return last(c => c.session.starts_at, begun.filter(c => !c.over)) ?? last(c => c.session.ends_at, begun.filter(c => c.over && localParts(c.session.ends_at, timezone).date === localParts(now.toISOString(), timezone).date)) ?? null;
 }
 /** That one, else the last one without a review, else the newest of the last seven days. */
 export function defaultClass<C extends OneOf>(classes: readonly C[], rows: readonly ClassMemoryRow[], now: Date, timezone: string): C | null {
-  const ended = classes.filter(c => !c.cancelled && c.begun && c.over).sort((a, b) => Date.parse(b.session.ends_at) - Date.parse(a.session.ends_at));
+  const ended = classes.filter(c => offered(c) && c.over).sort((a, b) => Date.parse(b.session.ends_at) - Date.parse(a.session.ends_at));
   const open = waitingReviews(ended.map(c => ({ ...c, endsAt: c.session.ends_at })), rows, now)[0]?.id;
   return atOnce(classes, now, timezone) ?? ended.find(c => c.id === open) ?? ended.find(c => now.getTime() - Date.parse(c.session.ends_at) <= 7 * 86_400_000) ?? null;
 }
@@ -33,7 +35,7 @@ export function steady(before: Around | null, next: Around, held?: Pick<Held, 'a
 /** `rows` null: the answers could not be read, which is no yes. */
 export const agreementOf = (rows: readonly MediaAgreementRow[] | null, mode: 'photo' | 'video', student: string): Agreement => { if (!rows) return 'unknown'; const r = rows.find(x => x.student_id === student); return r && (mode === 'photo' ? r.photos : r.videos) ? 'yes' : 'no'; };
 /** What Home read is enough for a class, its children and its lesson when the classes cannot be read (15037). Breaks of a child are not in it, so a child on a break is offered too. */
-export function fromToday({ timezone, batches, sessions, runs, everyone, teach }: Pick<TodayRows, 'timezone' | 'batches' | 'sessions' | 'runs' | 'everyone' | 'teach'>): ClassRows {
+export function fromToday({ timezone, batches, sessions, runs, everyone, teach, team }: Pick<TodayRows, 'timezone' | 'batches' | 'sessions' | 'runs' | 'everyone' | 'teach' | 'team'>): ClassRows {
   const ages = new Map(teach.students.map(s => [s.id, s.age_years ?? null]));
-  return { timezone, batches: batches.map(b => ({ ...b, room: '', monthly_fee_paise: 0, archived_at: null })), sessions: sessions as ClassRows['sessions'], students: everyone.map(k => ({ id: k.id, name: k.name, age_years: ages.get(k.id) ?? null, archived_at: k.left ? 'left' : null })), enrolments: teach.enrolments as ClassRows['enrolments'], pauses: [], runs, courses: [], style: asStyle(teach.style), teach };
+  return { timezone, batches: batches.map(b => ({ ...b, room: '', monthly_fee_paise: 0, archived_at: null })), sessions: sessions as ClassRows['sessions'], students: everyone.map(k => ({ id: k.id, name: k.name, age_years: ages.get(k.id) ?? null, archived_at: k.left ? 'left' : null })), enrolments: teach.enrolments as ClassRows['enrolments'], pauses: [], runs, courses: [], style: asStyle(teach.style), teach, ...(team && { theirs: team.theirs }) };
 }

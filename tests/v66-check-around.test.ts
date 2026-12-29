@@ -17,6 +17,22 @@ describe('the class of a recording', () => {
   it('all of them reviewed: the newest', () => { expect(pick([cls('a', -72), cls('b', -48)], [reviewed('a'), reviewed('b')])).toBe('b'); });
   it('never a cancelled one, and none is none', () => { expect(pick([cls('a', -0.5, { cancelled: true }), cls('b', -2, { cancelled: true })])).toBeNull(); expect(pick([])).toBeNull(); expect(pick([cls('n', 2)])).toBeNull(); });
 });
+describe('a group another coach teaches is never offered (QA-DEF-15085)', () => {
+  const at = (time: string) => `2026-12-23T${time}:00+05:30`, one = (id: string, batch: string, from: string, to: string) => ({ id, batch_id: batch, starts_at: at(from), ends_at: at(to), status: 'scheduled', attendance_revision: 0 });
+  const rows = (more: object = {}) => ({ timezone: 'Asia/Kolkata', batches: [{ id: 'm', name: 'Mine' }, { id: 't', name: 'Theirs' }], students: [], enrolments: [], pauses: [], sessions: [one('mine', 'm', '15:00', '16:00'), one('theirs', 't', '16:00', '17:00')], runs: [{ session_id: 'theirs', started_at: at('15:40'), ended_at: null }], theirs: ['t'], ...more }) as never;
+  const offered = (time: string, more?: object, reviews: ClassMemoryRow[] = []) => { const now = new Date(at(time)), all = classesOf(rows(more), now); return [atOnce(all, now, 'Asia/Kolkata')?.id ?? null, defaultClass(all, reviews, now, 'Asia/Kolkata')?.id ?? null]; };
+  it('the other coach starts early while the owner teaches: the owner’s class', () => { expect(offered('15:45')).toEqual(['mine', 'mine']); });
+  it('also once that class runs by the clock, and once it is over', () => { expect(offered('16:20')).toEqual(['mine', 'mine']); expect(offered('17:30', { runs: [] })).toEqual(['mine', 'mine']); });
+  it('days later the owner’s own is found, and with none of their own there is none', () => {
+    const now = new Date('2026-12-25T10:00:00+05:30'), all = classesOf(rows(), now); expect(defaultClass(all, [reviewed('mine')], now, 'Asia/Kolkata')?.id).toBe('mine'); expect(offered('16:20', { theirs: ['m', 't'] })).toEqual([null, null]);
+  });
+  it('the class stays in the list, to be chosen by hand', () => { expect(classesOf(rows(), new Date(at('15:45'))).map(c => [c.id, !!c.others])).toEqual([['mine', false], ['theirs', true]]); });
+  it('nobody else teaches here: the class started early is the coach’s own (QA-DEF-15070)', () => { expect(offered('15:45', { theirs: [] })[0]).toBe('theirs'); });
+  it('it is not known who else teaches here: none is offered, and all stay in the list (P413, B1)', () => { for (const time of ['15:45', '16:20', '17:30']) expect(offered(time, { theirs: undefined })).toEqual([null, null]); expect(classesOf(rows({ theirs: undefined }), new Date(at('15:45'))).map(c => c.id)).toEqual(['mine', 'theirs']); });
+  it('what Home knows says it too', () => {
+    const home = (team?: object) => fromToday({ timezone: 'Asia/Kolkata', batches: [], sessions: [], runs: [], everyone: [], teach: { students: [], enrolments: [], style: null }, ...(team && { team }) } as never); expect(home({ theirs: ['t'], joinedAt: null }).theirs).toEqual(['t']); expect(home().theirs).toBeUndefined();
+  });
+});
 it('a class that was named stays, "no class" stays no class, and only a recording that says nothing gets one', () => { expect(askedClass({ class: { sessionId: 's', batchId: 'b' } })).toBe('s'); expect(askedClass({ class: null })).toBeNull(); expect(askedClass({})).toBeUndefined(); });
 it('who is offered: those who were there or came late, then the others; nobody marked yet: as they are', () => {
   const kids = ['a', 'b', 'c', 'd'].map(id => ({ id })); expect(inOrder(kids, { a: 'absent', b: 'present', c: 'excused', d: 'late' }).map(k => k.id)).toEqual(['b', 'd', 'a', 'c']); expect(inOrder(kids, {}).map(k => k.id)).toEqual(['a', 'b', 'c', 'd']);
