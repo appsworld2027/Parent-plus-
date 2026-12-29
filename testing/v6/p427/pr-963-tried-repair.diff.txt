@@ -1,0 +1,35 @@
+diff --git a/src/v6/memory/names.ts b/src/v6/memory/names.ts
+index 846869919..30299bcff 100644
+--- a/src/v6/memory/names.ts
++++ b/src/v6/memory/names.ts
+@@ -3,7 +3,7 @@
+ import type { Words } from '../../library';
+ import { ENDINGS, PLAIN_ENGLISH, SMALL_WORDS, childNamesOf, namesIn } from '../../shared/childNames';
+ import { COURSE_WORDS } from './courseWords';
+-import { HANDS, aThing, standsAsPerson } from '../names/place';
++import { HANDS, NEVER_CALLED, aThing, standsAsPerson } from '../names/place';
+ import { isThing, isWay } from '../../../supabase/functions/_shared/review/doer';
+ import { alsoAName, disguise, doesIt, endingWritten, isRole, nobodysName, soundsLike } from '../../../supabase/functions/_shared/review/names';
+ 
+@@ -102,7 +102,7 @@ export function maybeSomebody(text: string, own: string): boolean {
+   return all.some(({ w, from }, i) => {
+     const k = w.toLocaleLowerCase(); if (mine.has(k) || (INDIAN.test(w) !== INDIAN.test(own) && sounds.has(bones(w))) || [...w].length < 2 || (/['’]$/.test(text.slice(0, from)) && k.length < 3)) return false;
+     const beside = (n: number) => { const x = all[n]; return x && /^[\s'’-]*$/.test(n < i ? text.slice(x.to, from) : text.slice(from + w.length, x.from).replace(/^['’]s(?!\p{L})/u, '')) ? x.w : ''; }, before = beside(i - 1), next = beside(i + 1), starts = i === 0 || /[.!?।\n]\s*$/.test(text.slice(all[i - 1].to, from));
+-    const small = /^\p{Ll}/u.test(w), inside = /^\p{Lu}/u.test(w) && !starts && [...w].length > 2 && !CAPITALS.has(k), name = NAME_WORDS.has(k) || (inside && alsoAName(w)) || (small && alsoAName(w) && !MOSTLY_WORDS.has(k) && !THINGS.has(k) && !isThing(w)), known = !name && (nobodysName(w) || aThing(k) || THINGS.has(k) || isThing(w) || isWay(w) || AND_THEN.test(w) || doesIt(w) || CAPITALS.has(k) || (COURSE_WORDS.has(k) && !(inside && (NEXT_TO.test(before) || TO.test(before)))) || (k === 'surya' && /^namaskar$/iu.test(next)) || isRole(w) || (/(?<!\p{L})raaga?\s+$/iu.test(text.slice(0, from)) && !starts)), does = doesIt(next) || HE_DOES.test(next) || (WITH_HIM.test(next) && SAATH.test(all[i + 2]?.w ?? ''));
++    const small = /^\p{Ll}/u.test(w), inside = /^\p{Lu}/u.test(w) && !starts && [...w].length > 2 && !CAPITALS.has(k), name = NAME_WORDS.has(k) || (inside && alsoAName(w)) || (small && alsoAName(w) && !MOSTLY_WORDS.has(k) && !THINGS.has(k) && !isThing(w)), known = !name && (nobodysName(w) || (aThing(k) && (INDIAN.test(w) || NEVER_CALLED.has(k))) || THINGS.has(k) || isThing(w) || isWay(w) || AND_THEN.test(w) || doesIt(w) || CAPITALS.has(k) || (COURSE_WORDS.has(k) && !(inside && (NEXT_TO.test(before) || TO.test(before)))) || (k === 'surya' && /^namaskar$/iu.test(next)) || isRole(w) || (/(?<!\p{L})raaga?\s+$/iu.test(text.slice(0, from)) && !starts)), does = doesIt(next) || HE_DOES.test(next) || (WITH_HIM.test(next) && SAATH.test(all[i + 2]?.w ?? ''));
+     if (/^\p{Lu}/u.test(w) && !starts && !known && w !== w.toLocaleUpperCase() && !/(?<!\p{L})(?:[Tt]he|[Oo]ur)\s+(?:\p{Lu}[\p{L}\p{M}]*\s+)*$/u.test(text.slice(0, from))) return true;
+     if (known || (GLADLY.test(w) && THAN.test(next))) return false; if (/^['’]s(?!\p{L})/u.test(text.slice(from + w.length)) || (THAN.test(next) && !NO_PERSON.test(w)) || (starts && !NO_PERSON.test(w) && (doesIt(next) || /^(?:and|aur|और)$/iu.test(next)))) return true; if (does && (name || HE_DOES.test(next) || WITH_HIM.test(next) || (!starts && (!before || AND_THEN.test(before))))) return true;
+     return (NEXT_TO.test(before) || (TO.test(before) && HANDS.test(text.slice(0, from)))) && (name || !NO_PERSON.test(w));
+diff --git a/src/v6/names/place.ts b/src/v6/names/place.ts
+index 58982a82e..6254bbd49 100644
+--- a/src/v6/names/place.ts
++++ b/src/v6/names/place.ts
+@@ -28,7 +28,7 @@ music drums cartwheel cleanup warmup`);
+ /** A thing of a class in Hindi, and nobody's name. */
+ export const aThing = (k: string): boolean => OF_A_CLASS.has(k) && !ALSO_CALLED.has(soundsLike(k));
+ /** Of these only what can be handled, who is meant without a name, and numbers. Where nothing but a person is expected (behind "with, beside, helped, gave to", before "ne, ke saath, ko diya") the rest of the list proves nothing: Samman, Niyam, Yog and Phool are children too, and the line is held (P400). */
+-const NEVER_CALLED = set(`
++export const NEVER_CALLED = set(`
+ गेंद बैलेंस पेपर कागज कागज़ टीचर सर मैडम कोच सब सभी सबने सबको दोस्त दोस्तों बच्चे बच्चों बच्चा बच्ची अपने अपनी आप खुद ख़ुद नए नई छोटे छोटी बड़े बड़ी भाई बहन मम्मी पापा क्लास घर हाथ हाथों पैर पैरों कैंची कोन किताब पानी टीम दूसरे दूसरों दूसरी एक दो तीन चार पाँच पांच इस उस इन उन इसे उसे किसी हर कुछ जिस
+ बैट बल्ले बल्ला रैकेट नेट गोल लाइन मैट चटाई दीवार कुर्सी मेज टेबल बोर्ड पेंसिल ब्रश कॉपी पन्ने मिट्टी धागे धागा रस्सी तबले तबला बीम स्टेप स्टेप्स बोतल सामान चीज़ों चीजों जानवरों
+ gend ball yoga balance paper kagaz table tabla teacher sir madam coach sab sabhi dost doston bachche bachhe bacche bachchon bachcha bachchi apne apni aap khud naye nayi chhote chote chhoti bade badi bhai behen mummy papa class ghar step steps haath hath haathon pair pairon kainchi cone kitaab kitab paani pani team doosre dusre doosron doosri ek do teen char paanch is us in un kisi har kuch jis
