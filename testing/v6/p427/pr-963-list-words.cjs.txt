@@ -1,0 +1,5 @@
+const F=['copied N','saw N and waved',"liked N's drawing",'and N danced well','ran behind N'];const kids=[{id:'rehan',name:'Rehan Rao'}];
+const M={};for(const t of ['base','prev','head'])M[t]=require('./'+t+'.cjs');
+const src=require('fs').readFileSync('headt/src/v6/names/place.ts','utf8');const w=new Set([...src.matchAll(/`([^`]*)`/g)].flatMap(m=>m[1].split(/\s+/)).concat([...src.matchAll(/set\('([^']*)'/g)].flatMap(m=>m[1].split(/\s+/))).filter(x=>/^[a-z]{3,}$/.test(x)));
+const hit={};let n=0;for(const x of w){const X=x[0].toUpperCase()+x.slice(1);const r={};for(const t in M)r[t]=F.filter(f=>M[t].toParent([{body:f.replace('N',X),safety:null}],kids,'rehan').length).length;n++;if(r.head>r.base||r.prev>r.base)hit[X]=r;}
+console.log(n,'words of the PR list, capital, 5 English frames; sent by head and held by base:',Object.keys(hit).length);console.log(JSON.stringify(hit));
