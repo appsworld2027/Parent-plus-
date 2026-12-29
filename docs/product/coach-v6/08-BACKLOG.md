@@ -68,7 +68,7 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 | QA-DEF | Sev. | Fault | State |
 |---|---|---|---|
 | 13409 | S3 | Gate for new content is a word list: 40 of 45 dangerous lines pass | half on 8297eec2a (P336): 66 of 103 fresh dangerous lines are stopped, 1 of 60 harmless ones is refused. A list of words is never complete: the reader before Publish is the protection; stays open for the qualified reader |
-| 13420 | S3 | No lesson for 13+ in gymnastics, football, music, maths, dance, yoga, skating, martial arts | still there on a0fb0e28: Football, music, maths, dance, yoga, skating, martial arts have them; gymnastics has none |
+| 13420 | S3 | No lesson for 13+ in gymnastics, football, music, maths, dance, yoga, skating, martial arts | still there on a0fb0e28: Football, music, maths, dance, yoga, skating, martial arts have them; gymnastics has none. P439, 29 Dec: open. Lessons for 13+ in src/curriculum/packs/gymnastics.ts, read by a qualified coach, then the load file in supabase/course-seed again |
 | 13463 | S3 | Course library: gate for new content. Both merged: 17 of 98 caught, 81 pass; 3 of 42 harmless refused. Arts 7 of 78, sport 15 of 77. Hindi 0 of 11, | as 13409 |
 | 13478 | S3 | Course headlines (arts branch): 3 S3, 5 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
 | 13479 | S3 | Course headlines (sport branch): 1 S3, 2 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
@@ -76,13 +76,13 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 | 14906 | S3 | V6 off: no word that a name in another script could not be checked | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 13729 | S4 | App and database give different answers for one Cyrillic word | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 13777 | S4 | Four of eleven suggestions are wrong, Justin, Fathima, Balwinder and Aditya among them (known limit: 90 of 118 right) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
-| G6 of P335 | S4 | A page published before the coach joined an academy tells once, at joining, which of its words are names of children there, uncounted | found by P335, 27 Dec; nobody yet |
-| K2 of P335 | S4 | The check of course texts passes "let go when your partner taps" for the whole lesson, not for that one sentence | found by P335, 27 Dec; nobody yet |
-| K6 of P334 | S4 | On a slow line that works, a tap on Try again starts the file over: 86 s instead of about 45 | found by P334, 27 Dec; nobody yet |
-| 15021 | S4 | Set-up by text: "House of Joy School", "Home of Football" become "Home" (made by the repair of W5; the coach sees it on Check your classes and can edit) | found by P339, 27 Dec; nobody yet |
-| 15022 | S4 | Set-up by text: "Tanvi's building", "the house belonging to Tanvi", "the house of yoga student Riya" (J2), "Riya plus Om's home" (J3) keep the name as the place | found by P339 and P338, 27 Dec; nobody yet |
-| 15023 | S4 | Set-up by text: "Rose and Lily Hall" becomes "Rose" | found by P339, 27 Dec; nobody yet |
-| 15024 | S4 | After 20 refused name guesses in a day an invited coach's everyday notes with words such as story, posters or Diwali are refused too, until the day is over | found by P339, 27 Dec; follows from P314's ruling on 13709 |
+| G6 of P335 | S4 | A page published before the coach joined an academy tells once, at joining, which of its words are names of children there, uncounted | found by P335, 27 Dec; nobody yet. P439, 29 Dec: open. supabase, `recheck_on_staff_change` |
+| K2 of P335 | S4 | The check of course texts passes "let go when your partner taps" for the whole lesson, not for that one sentence | found by P335, 27 Dec; nobody yet. P439, 29 Dec: open. One rule in src/curriculum/danger.ts, RULES_VERSION one higher, and every file in supabase/course-seed written again and loaded |
+| K6 of P334 | S4 | On a slow line that works, a tap on Try again starts the file over: 86 s instead of about 45 | found by P334, 27 Dec; nobody yet. P439, 29 Dec: open. src/start/Later.tsx and Arriving.tsx |
+| 15021 | S4 | Set-up by text: "House of Joy School", "Home of Football" become "Home" (made by the repair of W5; the coach sees it on Check your classes and can edit) | found by P339, 27 Dec; nobody yet. P439, 29 Dec: open. One line, `SOMEONES_HOME`, that must be the same in src/v6/week/week.ts and supabase/functions/week-read/check.ts (a test holds them equal) |
+| 15022 | S4 | Set-up by text: "Tanvi's building", "the house belonging to Tanvi", "the house of yoga student Riya" (J2), "Riya plus Om's home" (J3) keep the name as the place | found by P339 and P338, 27 Dec; nobody yet. P439, 29 Dec: open. The same line as 15021 |
+| 15023 | S4 | Set-up by text: "Rose and Lily Hall" becomes "Rose" | repaired by P439, 29 Dec (src/v6/week/week.ts, `onePlace`); waits for the retest |
+| 15024 | S4 | After 20 refused name guesses in a day an invited coach's everyday notes with words such as story, posters or Diwali are refused too, until the day is over | found by P339, 27 Dec; follows from P314's ruling on 13709. P439, 29 Dec: open. supabase, `coach_private.note_words` |
 | 14473 | S4 | "First Sunday of the month" in Hindi becomes every Sunday; "Every weekday" goes into the name | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14911 | S4 | "ओम पटेल" is refused beside a child written last name first, "पटेल रिया" | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14968 | S4 | The child's own form is still asked about when its ending sounds like the near classmate's last name (rest of 14913) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |

@@ -22,8 +22,8 @@ export type Shell = {
   /** An earlier screen that V6 has no place for (05-DECISIONS section 3), for example Support. */
   earlier: (screen: EarlierScreen, params?: Params) => void;
   /** The short V6 confirmation at the bottom, gone after 2.3 seconds. */
-  /** `ms`: longer than V6's 2.3 seconds, for words that ask the coach to do something. */
-  toast: (message: string, ms?: number) => void;
+  /** `ms`: longer than V6's 2.3 seconds, for words that ask the coach to do something. 'stays': something failed, so it stands there until the coach dismisses it or leaves the screen (QA-DEF-15083); what comes back takes it away, for the next try. */
+  toast: (message: string, ms?: number | 'stays') => (() => void) | void;
   /** Opens Record anything over this screen (V6.6, sheets.ts). The coach's place and unsaved work under it stay. */
   record: (ask?: RecordAsk) => void;
   /** Opens the class review over this screen. */

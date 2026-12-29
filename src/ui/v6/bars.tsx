@@ -1,6 +1,6 @@
 // The top bar and the bottom bar (V6-R-01, V6-R-02). Pure: src/v6/shell/Frame.tsx connects them.
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Platform, Pressable, View, useWindowDimensions, type LayoutChangeEvent, type ViewStyle } from 'react-native';
+import { Platform, Pressable, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { Logo, T, Tap, useBottomSpace, useRoom, useTopSpace } from './kit';
 import { v6Date } from './dates';
 import { Icon, type IconName } from './icons';
@@ -44,15 +44,15 @@ const TWO_LINES = 120, CAMERA: IconName = 'camera', MICROPHONE: IconName = 'micr
 export function BottomBar({ tab, onTab }: { tab: BarTab | null; onTab: (tab: BarTab) => void }) {
   const { c, t } = useLook(), bottom = useBottomSpace(), room = useRoom(), { width } = useWindowDimensions(), record = useContext(RecordHere), [word, setWord] = useState(0), [folded, setFolded] = useState('');
   // Folded, two tabs stand on each side of Record, so it stays in the middle (QA-DEF-15030). Folded the bar is always high, so its height cannot say when one line is enough again: other words or another width are tried on one line first.
-  const now = `${word}|${width}`, tall = folded === now, seen = useRef({ high: 0, tall: false }), decide = () => { if (!tall && !seen.current.tall && seen.current.high > TWO_LINES) setFolded(now); };
-  const fold = (e: LayoutChangeEvent) => { seen.current = { high: e.nativeEvent.layout.height, tall }; decide(); };
-  useEffect(decide, [now]); // eslint-disable-line react-hooks/exhaustive-deps -- the bar and its words are measured in one go: the words' new height may come after the bar's
+  // On one line the bar is asked for its height after every change. Its own layout event is only a sign to ask again: it may come before or after the words' event, and not at all where the bar broken by itself is as high as the folded one.
+  const now = `${word}|${width}`, tall = folded === now, bar = useRef<React.ComponentRef<typeof View>>(null), [high, setHigh] = useState(0);
+  useLayoutEffect(() => { if (tall) return; let live = true; bar.current?.measure((_x, _y, _w, h) => { if (live && h > TWO_LINES) setFolded(now); }); return () => { live = false; }; }, [now, tall, high]);
   const item = ([id, name]: typeof TAB_ITEMS[number]) => { const on = id === tab;
     return <Pressable key={id} accessibilityRole="button" aria-current={on ? 'page' : undefined} accessibilityState={{ selected: on }} onPress={() => onTab(id)} style={[{ alignItems: 'center', gap: 3, paddingVertical: 6 }, !tall && { flex: 1 }, room]}>
       <View aria-hidden style={{ width: 48, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.tabOn : undefined }}><TabIcon name={id} on={on} /></View><View onLayout={id === 'today' ? e => setWord(Math.round(e.nativeEvent.layout.height)) : undefined}><T size={11} weight={on ? 700 : 400} color={on ? c.main : c.muted}>{t(name)}</T></View>
       {on && <View style={{ position: 'absolute', bottom: -2, width: 34, height: 3, borderRadius: 3, backgroundColor: c.main }} />}</Pressable>; };
   const side = (from: number) => { const two = TAB_ITEMS.slice(from, from + 2).map(item); return tall ? <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }}>{two}</View> : two; };
-  return <View testID="v6-bottombar" role="navigation" accessibilityLabel={t('common.main')} onLayout={fold} style={[{ zIndex: 2, flexDirection: 'row', flexWrap: tall ? 'nowrap' : 'wrap', paddingTop: 6, paddingHorizontal: 8, paddingBottom: Math.max(12, bottom), borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.nav }, Platform.OS === 'web' && { backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' } as ViewStyle]}>
+  return <View ref={bar} testID="v6-bottombar" role="navigation" accessibilityLabel={t('common.main')} onLayout={e => setHigh(e.nativeEvent.layout.height)} style={[{ zIndex: 2, flexDirection: 'row', flexWrap: tall ? 'nowrap' : 'wrap', paddingTop: 6, paddingHorizontal: 8, paddingBottom: Math.max(12, bottom), borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.nav }, Platform.OS === 'web' && { backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' } as ViewStyle]}>
     {side(0)}<RecordButton tall={tall} onPress={record} />{side(2)}
   </View>;
 }

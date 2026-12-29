@@ -1,6 +1,7 @@
 // V6.6-CHG-32, V6-R-75 and line 14 of section 12: Record in the middle of the bar on every screen that has the bar; the bar and the main button never cover each other, also at 200 percent text;
 // the keyboard and a screen reader reach it; reduced motion stops the ring; the first page of Record anything opens over the screen and closes with Back, Escape and the cross.
 import { expect, test, type Page } from '@playwright/test';
+import { goTo } from './memoryFixture';
 import { SUBJECTS, button, openToday } from './w6-support';
 
 const NAME = 'Record anything: audio, video, photo, file or words', record = (page: Page) => page.getByTestId('v6-record'), sheet = (page: Page) => page.getByTestId('v6-record-sheet');
@@ -43,4 +44,19 @@ test('the words get large and small again: the bar goes to two lines and back to
   const large = await page.addStyleTag({ content: '[data-testid=v6-bottombar] div[dir=auto]{font-size:22px!important;line-height:31px!important}' }); await expect.poll(high).toBeGreaterThan(one + 40); expect(await order()).toEqual(names);
   // The browser breaks the line first and the bar folds a moment later: until then Record stands 49 points off (seen on a machine slowed 20 times, 8 of 8, and each time it came to the middle and stayed).
   await expect.poll(async () => { const mine = await box(record(page)); return Math.abs(mine.x + mine.width / 2 - 195); }).toBeLessThan(1.5); await large.evaluate(e => (e as Element).remove()); await expect.poll(high).toBeCloseTo(one, 0);
+});
+
+// QA-DEF-15030: with a phone's own text size the words are large BEFORE a screen opens. The bar broke its line by itself and never folded: Record stood 49 points beside the middle at 390 and 113 at 320 on the pages behind the tabs.
+for (const width of [390, 320]) test(`${width} wide, large words from the start: Record comes to the middle and stays, on every tab and on the pages behind them`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 }); await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '[data-testid=v6-bottombar] div[dir=auto]{font-size:22px!important;line-height:31px!important}'; document.head.append(s); }));
+  // Four looks in a row, 100 ms apart: on the way there it may stand in the middle for one moment.
+  const off = () => page.evaluate(async () => { let most = 0; for (let i = 0; i < 4; i++) { const r = [...document.querySelectorAll('[data-testid=v6-record]')].at(-1)?.getBoundingClientRect(); most = Math.max(most, r ? Math.abs(r.left + r.width / 2 - innerWidth / 2) : 999); await new Promise(f => setTimeout(f, 100)); } return Math.round(most); });
+  const wrong: string[] = [], see = async (to: string) => { await expect(page.getByTestId(`v6-${to}`)).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await expect.poll(off, { timeout: 3000 }).toBeLessThan(2).catch(async () => { wrong.push(`${to}: ${await off()}`); }); }, tab = (name: string) => page.getByTestId('v6-bottombar').getByRole('button', { name, exact: true }).click();
+  await openToday(page, SUBJECTS[0]); await see('today'); await tab('Classes'); await see('classes'); await tab('Students'); await see('students'); await page.getByTestId('v6-students').getByRole('button', { name: /Aarav/ }).first().click(); await see('student');
+  await button(page, 'Back').click(); await see('students'); await button(page, 'Menu').click(); await see('menu');
+  for (const [to, params] of [['teach', {}], ['cancel', { session: 's0210' }], ['roadmap', {}], ['student', { id: 'k0' }], ['observe', {}], ['glance', {}]] as const) { await goTo(page, to, params as Record<string, string>); await see(to); }
+  // Still larger while the screen is open: folded and broken by itself the bar is equally high, so no size changes and nothing would say that it has to fold again.
+  await page.addStyleTag({ content: '[data-testid=v6-bottombar] div[dir=auto]{font-size:26px!important;line-height:37px!important}' }); await see('glance');
+  expect(wrong).toEqual([]);
 });

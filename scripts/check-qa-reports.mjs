@@ -1,7 +1,7 @@
 // Fails when QA lane results exist that are not in the one QA report format (AGENTS.md A15).
 // Rule: every testing/<date>/Q*/RESULTS.csv row (date >= 2026-12-16) must be in testing/test-pack/scenarios.csv
 // (run `python3 scripts/qa_import_lanes.py`), and testing/results/reports/<date>/QA_Report.xlsx + .html must exist
-// for a date on or after the newest lane folder (run `python3 scripts/qa_report.py --date <date>`).
+// for a date on or after the newest committed lane folder (none is added after 29 Dec 2026, scripts/check-docs.mjs) (run `python3 scripts/qa_report.py --date <date>`).
 // Rule: every rule V6-R-* of the V6 specification is answered for in TRACE.csv (scripts/rules-proved.mjs).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -40,7 +40,7 @@ if (laneFiles.length) {
     if (!pack.has(id) && !pack.has(`${l.split('-')[0]}-${id}`)) { missing++; lanes.add(`${d}/${l}`); }
   }
   if (missing) problems.push(`${missing} lane result rows are not in testing/test-pack/scenarios.csv (lanes: ${[...lanes].slice(0, 5).join(', ')}...). Run: python3 scripts/qa_import_lanes.py`);
-  const newest = dates[dates.length - 1];
+  const newest = laneFiles.at(-1).d;
   const reports = fs.existsSync(path.join(T, 'reports')) ? fs.readdirSync(path.join(T, 'reports')).filter((d) => d >= newest) : [];
   const ok = reports.some((d) => fs.existsSync(path.join(T, 'reports', d, 'QA_Report.xlsx')) && fs.existsSync(path.join(T, 'reports', d, 'QA_Report.html')));
   if (!ok) problems.push(`no testing/results/reports/<date>/QA_Report.xlsx and QA_Report.html on or after ${newest}. Run: python3 scripts/qa_report.py --date <date>`);
