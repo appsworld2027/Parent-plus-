@@ -46,7 +46,8 @@ export function forChild(text: string, own: string, allowed: readonly string[], 
 function safetyLine(s: Sentence, names: Disguise): Omit<SortLine, 'id'> {
   const label = s.about, only = label ? names.who(label) : null, bare = s.sent.replace(/[.\s]+$/, '');
   const text = label ? forChild(bare, label, s.labels, names, true) : null, all = !only ? [...new Set(s.people.flatMap(l => names.who(l)?.ids ?? []))] : [];
-  return { section: only || all.length ? 'student' : 'class', text: (text ?? (all.length ? capital(names.show(bare, l => names.mate(l, true))) : null) ?? capital(names.show(bare, l => names.name(l)))).slice(0, LIMITS.line), quote: s.text.slice(0, LIMITS.quote), from: s.from, to: Math.min(s.to, s.from + LIMITS.quote), student: null, ask: only?.ids ?? all, unknown: only?.unknown ?? null, guess: false, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
+  const stranger = only || all.length ? null : s.people.map(l => names.who(l)?.unknown ?? names.who(l)?.said).find(Boolean) ?? null; // two of another class: asked too
+  return { section: only || all.length || stranger ? 'student' : 'class', text: (text ?? (all.length || stranger ? capital(names.show(bare, l => names.mate(l, true))) : null) ?? capital(names.show(bare, l => names.name(l)))).slice(0, LIMITS.line), quote: s.text.slice(0, LIMITS.quote), from: s.from, to: Math.min(s.to, s.from + LIMITS.quote), student: null, ask: only?.ids ?? all, unknown: only?.unknown ?? stranger, guess: false, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
 }
 const OWN_TEACHING = /\bI\b.*\b(?:spent|should|could|talk\w*|expla\w*|rush\w*|forgot|shout\w*|felt|feel)\b|(?<![\p{L}\p{M}])(?:maine|mujhe|मैंने|मुझे)(?![\p{L}\p{M}])/iu;
 const wordsOf = (t: string) => t.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) ?? [], SMALL = new Set(['the', 'and', 'with', 'for', 'game', 'time', 'activity', 'class']);
