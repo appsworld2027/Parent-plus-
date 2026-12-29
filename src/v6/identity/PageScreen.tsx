@@ -61,13 +61,18 @@ function Bar({ data, facts, reload, settled, onCorrect }: Parts & { /** This ope
 }
 /** The page and its bar fill the screen exactly, as V6.5 draws them; "Correct what parents read", which V6.5 has no place for, is reached by scrolling on (05-DECISIONS section 23). */
 function Whole({ data, facts, reload, scroll, room }: Parts & { /** How high the part between the title and the menu is. */ room: number; scroll: React.RefObject<React.ComponentRef<typeof ScrollView> | null> }) {
-  const { coach } = useLook(), { width, height } = useWindowDimensions(), [open, setOpen] = useState(false), [seen, setSeen] = useState({ at: '', h: 0 }), [needs, setNeeds] = useState(0), settled = useRef(false);
+  const { coach } = useLook(), { width, height } = useWindowDimensions(), [open, setOpen] = useState(false), [seen, setSeen] = useState({ at: '', h: 0, least: 0 }), [needs, setNeeds] = useState(0), settled = useRef(false);
   // Measured again when the title or the menu takes more or less room (QA-DEF-15035).
-  const at = `${width} ${height} ${Math.round(room)}`, whole = seen.at === at ? seen.h : 0, h = whole && Math.max(whole, needs);
+  // While it is measured the page is at least this high: a guess until the bar has said what it needs. A height that only this made is not the screen's, and is measured again when less is needed (QA-DEF-15050).
+  const least = needs || Number(FILLS.minHeight);
+  const at = `${width} ${height} ${Math.round(room)}`, whole = seen.at === at && least >= seen.least ? seen.h : 0, h = whole && Math.max(whole, needs);
+  const drawn = useRef({ at, least }); useLayoutEffect(() => { drawn.current = { at, least }; });
+  /** By what is drawn when the answer comes. */
+  const take = (high: number) => { const d = drawn.current; if (high > 0) setSeen({ at: d.at, h: high, least: high <= d.least ? d.least : 0 }); };
   // Free to fill the screen again it may be exactly as high as before, and then no layout event comes: so it is asked.
-  const box = useRef<React.ComponentRef<typeof View>>(null); useLayoutEffect(() => { if (whole) return; let live = true; box.current?.measure((_x, _y, _w, high) => { if (live && high > 0) setSeen({ at, h: high }); }); return () => { live = false; }; }, [at, whole]);
+  const box = useRef<React.ComponentRef<typeof View>>(null); useLayoutEffect(() => { if (whole) return; let live = true; box.current?.measure((_x, _y, _w, high) => { if (live) take(high); }); return () => { live = false; }; }, [at, whole, least]);
   const correct = () => { setOpen(true); requestAnimationFrame(() => scroll.current?.scrollTo?.({ y: h, animated: true })); };
-  return <><View ref={box} style={h ? { height: h } : [FILLS, needs > 0 && { minHeight: needs } /* on a low phone the page above gets lower, so that Publish and Share stay over the menu (V6-R-73) */]} onLayout={e => { if (!whole) setSeen({ at, h: e.nativeEvent.layout.height }); }}>
+  return <><View ref={box} style={h ? { height: h } : [FILLS, needs > 0 && { minHeight: needs } /* on a low phone the page above gets lower, so that Publish and Share stay over the menu (V6-R-73) */]} onLayout={() => { if (!whole) box.current?.measure((_x, _y, _w, high) => take(high)); }}>
     <PageInApp page={ownPage(data, coach)} onNeeds={setNeeds}><Bar data={data} facts={facts} reload={reload} settled={settled} onCorrect={correct} /></PageInApp></View>
     {(h > 0 || open) && <Correct data={data} facts={facts} reload={reload} open={open} setOpen={setOpen} onClass={() => { settled.current = true; }} />}</>;
 }

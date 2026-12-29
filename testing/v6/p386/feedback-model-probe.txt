@@ -1,0 +1,73 @@
+// Independent review: random walks over the real form store, checked after each step, by P371; P386 added Quick (its words stand in the field Next step), the same words written again after they were cleared, and the numbers of the store. Fictional data. RUNS, STEPS, SEED, OUT from the environment.
+import { writeFileSync } from 'node:fs';
+import { expect, it, vi } from 'vitest';
+vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
+vi.mock('../src/auth/client', () => ({ supabase: {} }));
+vi.mock('../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
+import { createForms, type Written } from '../src/v6/students/formStore';
+import { begun, startFrom } from '../src/v6/students/fromReview';
+import { emptyForm } from '../src/v6/students/model';
+import { numberFor } from '../src/v6/students/send';
+
+const RUNS = Number(process.env.RUNS ?? 6000), STEPS = Number(process.env.STEPS ?? 45), SEED = Number(process.env.SEED ?? 1), OUT = process.env.OUT;
+const rng = (s: number) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const KIDS = process.env.SMALL ? ['k1', 'k2'] : ['k1', 'k2', 'k3'], BATCHES = process.env.SMALL ? ['b1'] : ['b1', 'b2'], REVIEWS = ['n1', 'n2'], P = 'a1';
+type Tok = { user: string; child: string; dead?: string; batch: string };
+type Msg = { id: string; user: string; batch: string; child: string; text: string; went: Written; /** How many sign-outs were before it: at a sign-out the phone forgets everything (SO-01). */ life: number };
+
+async function walk(seed: number, bad: (kind: string, trace: string[]) => void) {
+  const r = rng(seed), pick = <T,>(a: readonly T[]) => a[Math.floor(r() * a.length)], trace: string[] = [], say = (s: string) => trace.push(s);
+  const m = new Map<string, string>(), disk = { getItem: async (k: string) => m.get(k) ?? null, setItem: async (k: string, v: string) => { m.set(k, v); }, removeItem: async (k: string) => { m.delete(k); } };
+  let a = createForms(disk), user = 'A', batch = 'b1', n = 0, epoch = 0, life = 0; await a.restore(user, P);
+  const toks = new Map<string, Tok>(), voices = new Map<string, { user: string; dead?: string }>(), flight: Msg[] = [], hearing: { user: string; batch: string }[] = [];
+  const past: { user: string; batch: string; child: string; text: string }[] = []; const saved = new Map<string, { child: string; text: string; went: boolean }>(), arrived: { child: string; text: string; id: string; user: string; ack?: number; other?: boolean; life: number }[] = [], cleared = new Map<string, string>();
+  const rc = { stored: async (id: string) => { const s = saved.get(id); return s ? { gone: s.went, revision: 1 } : null; }, rpc: async () => ({ data: null, error: { message: 'x' } }) } as never;
+  const put = (w: Written) => a.keep(user, P, batch, w), cur = () => a.written(user, P, batch);
+  /** All forms, without moving any: through what the phone keeps. */
+  const all = async () => { await a.settled(); const raw = m.get('parentplus.feedback-forms.v1'); if (!raw) return [] as { key: string; w: Written }[]; const k = JSON.parse(raw); return k.owner === user ? Object.entries(k.places[P] ?? {}).map(([key, w]) => ({ key, w: w as Written })) : (bad('owner', trace), []); };
+  const Q = (w: Written) => w.form.next ?? '', body = (w: Written) => `${w.form.text} ${Q(w)}`, part = (w: Written) => (w.form.mode === 'type' ? w.form.text : Q(w)); const again = new Set<string>();
+  const tokensOf = (s: string) => s.split(' ').filter(x => /^T\d+$/.test(x));
+  const flush = () => a.keep(user, P, 'zz', { form: emptyForm(''), openedFor: '' });
+  for (let i = 0; i < STEPS; i++) {
+    const x = r();
+    if (x < 0.13) { const c = pick(KIDS); batch = pick(BATCHES); a.written(user, P, batch, c, true); say(`open ${batch} ${c}`); }
+    else if (x < 0.17) { batch = pick(BATCHES); a.written(user, P, batch, '', true); say(`open ${batch} (no child) -> ${cur().form.who}`); }
+    else if (x < 0.30) { const c = pick(KIDS), n1 = pick(REVIEWS); batch = pick(BATCHES); const review = `${n1}${batch}`, words = a.used(user, P, review, c) ? null : `R:${review}:${c}`, w0 = begun((...y) => a.written(...y), user, P, batch, c), w = startFrom(w0, c, review, words); if (w !== w0) put(w); say(`review ${review} ${c} -> '${w.form.text}' ${w.sendId?.id ?? ''}`);
+      if (cleared.get(`${user} ${batch} ${c}`) === review && w.form.text === words) bad('15066 cleared review words came back', trace); }
+    else if (x < 0.44) { const w = cur(), t = `T${++n}`; if (!w.form.who && r() < 0.7) continue; toks.set(t, { user, child: w.form.who, batch }); const quick = r() < 0.45; put({ ...w, form: { ...w.form, ...(quick ? { mode: 'quick' as const, next: `${Q(w)} ${t}`.trim() } : { mode: 'type' as const, text: `${w.form.text} ${t}`.trim() }) } }); say(`${quick ? 'quick' : 'type'} ${t} (${batch} ${w.form.who})`); }
+    else if (x < 0.455) { const w = cur(); if (Q(w)) { for (const t of tokensOf(Q(w))) toks.get(t)!.dead ??= 'cleared'; put({ ...w, form: { ...w.form, next: undefined } }); say(`clear quick (${batch} ${w.form.who})`); } }
+    else if (x < 0.47) { // the same words once more, in either way of writing
+      const w = cur(), old = pick(past.filter(p => p.user === user && p.batch === batch && p.child === w.form.who)); if (!old || tokensOf(old.text).some(t => !toks.get(t)!.dead)) continue; const quick = r() < 0.5; if (quick ? Q(w) : w.form.text) continue;
+      for (const t of tokensOf(old.text)) if (toks.get(t)!.dead === 'cleared') { toks.get(t)!.dead = undefined; toks.get(t)!.child = w.form.who; } again.add(`${old.child} ${old.text}`); cleared.delete(`${user} ${batch} ${w.form.who}`); put({ ...w, form: { ...w.form, ...(quick ? { mode: 'quick' as const, next: old.text } : { mode: 'type' as const, text: old.text }) } }); say(`again '${old.text}' ${quick ? 'quick' : 'type'} (${batch} ${w.form.who})`); }
+    else if (x < 0.50) { const w = cur(); if (!w.form.text) continue; for (const t of tokensOf(w.form.text)) toks.get(t)!.dead ??= 'cleared'; if (w.from && w.from.child === w.form.who) cleared.set(`${user} ${batch} ${w.form.who}`, w.from.review); put({ ...w, form: { ...w.form, text: '' } }); say(`clear (${batch} ${w.form.who})`); }
+    else if (x < 0.53) { const w = cur(); put({ ...w, form: { ...w.form, mode: pick(['quick', 'type', 'voice'] as const) } }); say(`mode ${cur().form.mode}`); }
+    else if (x < 0.60) { const to = pick([...KIDS, '']), w = cur(), text = body(w); a.keep(user, P, batch, w); const after = a.turnTo(user, P, batch, to); if (body(after) === text) for (const t of tokensOf(text)) toks.get(t)!.child = to; say(`turn ${batch} ${w.form.who}->${to} -> '${body(after)}'`); }
+    else if (x < 0.63) { hearing.push({ user, batch }); say(`record (${batch})`); }
+    else if (x < 0.68) { const h = hearing.splice(Math.floor(r() * hearing.length), 1)[0]; if (!h) continue; const id = `v${++n}`; if (h.user === user) voices.set(id, { user }); a.late(h.user, P, h.batch, { draft: { here: true, draftId: id, batchId: h.batch, createdAt: new Date().toISOString(), expiresAt: '', items: [{ id: `i${id}`, text: 'heard', studentId: null, nameUnclear: false, flag: null }] }, transcript: 'heard', settled: {} } as never); say(`transcript ${id} for ${h.user} ${h.batch}`); }
+    else if (x < 0.82) { // Approve and send
+      const w = cur(); if (w.form.mode === 'voice' || !part(w) || !w.form.who) continue; const kids = [{ id: w.form.who, name: 'X' }], text = part(w);
+      let first; try { first = await numberFor((a.numberOf ? a.numberOf(user, P, batch, w, `${w.form.who} ${text}`) : w.sendId) /* the code before round two has no numberOf */, { academy: P, batch, child: w.form.who, text, starts: [], inClass: kids, everyone: kids, skills: [], milestone: '' }, { fresh: `m${++n}` }, rc); } catch { say('send refused: first went / unknown'); continue; }
+      const went = a.approve ? a.approve(user, P, batch, w, first) : { ...w, sendId: first }; if (!a.approve) put(went); past.push({ user, batch, child: w.form.who, text }); flight.push({ id: first.id, user, batch, child: w.form.who, text, went, life }); say(`send ${w.form.mode} '${text}' to ${w.form.who} as ${first.id}`); }
+    else if (x < 0.93) { const f = flight.splice(Math.floor(r() * flight.length), 1)[0]; if (!f) continue; const how = pick(['ok', 'ok', 'lost-after', 'lost-before', 'refused']); say(`answer ${f.id} ${how} (${f.user})`);
+      const s = saved.get(f.id), arrive = how === 'ok' || how === 'lost-after'; if (how === 'lost-before' || how === 'refused') { if (how === 'refused' && !s) saved.set(f.id, { child: f.child, text: f.text, went: false }); continue; }
+      if (s?.went && (s.text !== f.text || s.child !== f.child)) { say('  server: other words already went'); continue; }
+      if (arrive && !s?.went) { const twin = [...arrived].reverse().find(q => q.child === f.child && q.text === f.text && q.user === f.user); if (twin && !(twin.ack !== undefined && again.has(`${f.child} ${f.text}`)) && twin.life === f.life) bad(twin.ack !== undefined && twin.ack < epoch ? 'DOUBLE, first answered ok, then reload or sign-in' : twin.ack !== undefined ? 'DOUBLE, first answered ok' : twin.other ? 'DOUBLE, after the coach cleared or signed out' : 'DOUBLE, first had no answer', [...trace, `twin ${twin.id}`]); saved.set(f.id, { child: f.child, text: f.text, went: true }); arrived.push({ child: f.child, text: f.text, id: f.id, user: f.user, life: f.life }); for (const t of tokensOf(f.text)) { const k = toks.get(t)!; if (k.dead !== 'signed out') k.dead = 'delivered'; }; }
+      if (how === 'ok') { a.forget(f.user, P, f.batch, f.went); arrived.find(q => q.id === f.id)!.ack = epoch; await a.settled(); if (f.user === user) for (const { key, w } of await all()) if (w[f.went.form.mode === 'type' ? 'sendId' : 'quickId']?.id === f.id && (f.went.form.mode === 'type' ? w.form.text : Q(w)) === f.text && w.form.who === f.child) bad('15063 sent text stays after ok', [...trace, `at ${key} mode ${w.form.mode}`]); } }
+    else if (x < 0.955) { flush(); await a.settled(); a = createForms(disk); epoch++; await a.restore(user, P); hearing.length = 0; flight.length = 0; for (const q of arrived) q.ack ??= undefined; say('reload'); }
+    else if (x < 0.975) { await a.wipe(); life++; for (const t of toks.values()) t.dead ??= 'signed out'; for (const v of voices.values()) v.dead ??= 'signed out'; for (const q of arrived) q.other = true; cleared.clear(); epoch++; user = pick(['A', 'B', 'B']); await a.restore(user, P); say(`sign out, in as ${user}`); }
+    else { const v = pick([...voices].filter(([, q]) => !q.dead && q.user === user)); if (!v) continue; a.sent(user, P, v[0]); v[1].dead = 'sent'; say(`voice ${v[0]} sent`); }
+    // ---- invariants
+    flush(); const now = await all(), text = now.map(f => body(f.w)).join(' ').split(' ');
+    for (const [t, k] of toks) { const at = now.filter(f => body(f.w).split(' ').includes(t)); if (k.user !== user && at.length) { bad('PRIVACY words of another coach', trace); return; } if (!k.dead && !text.includes(t)) { bad(`LOST typed words${user !== k.user ? '?' : ''}`, [...trace, t]); return; }
+      if (!k.dead) for (const f of at) { if (f.w.form.who !== k.child) { bad('WRONG child', [...trace, `${t} at ${f.key} who ${f.w.form.who} not ${k.child}`]); return; } if (!f.key.startsWith(k.batch)) { bad('WRONG group', trace); return; } } if (!k.dead && (at.length > 1 || at.some(f => body(f.w).split(' ').filter(q => q === t).length > 1))) { bad('COPIED: the same words in two forms', [...trace, t]); return; } }
+    const heard = (await a.waiting(user, P)).map(d => d.draftId); for (const [v, k] of voices) { if (k.dead ? heard.includes(v) : heard.filter(q => q === v).length !== 1) { bad(k.dead ? 'voice came back' : 'LOST or doubled voice', [...trace, v]); return; } }
+    if (heard.some(v => voices.get(v)?.user !== user)) { bad('PRIVACY voice', trace); return; }
+
+  }
+}
+it('random walks', async () => {
+  const found = new Map<string, { count: number; seed: number; trace: string[] }>();
+  for (let s = 0; s < RUNS; s++) { const seen = new Set<string>(); await walk(SEED * 1e6 + s, (k, trace) => { if (seen.has(k)) return; seen.add(k); const f = found.get(k); if (!f) found.set(k, { count: 1, seed: SEED * 1e6 + s, trace: [...trace] }); else { f.count++; if (trace.length < f.trace.length) { f.trace = [...trace]; f.seed = SEED * 1e6 + s; } } }); }
+  const text = [...found].map(([k, f]) => `## ${k}: ${f.count} of ${RUNS} walks; shortest (seed ${f.seed}):\n  ${f.trace.join('\n  ')}`).join('\n\n') || 'nothing found';
+  if (OUT) writeFileSync(OUT, text); expect([...found.keys()]).toEqual([]);
+}, 170_000);
