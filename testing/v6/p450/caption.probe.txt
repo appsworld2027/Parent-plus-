@@ -1,0 +1,7 @@
+// P450: appended to testing/v6/check-step.spec.ts for the run. Text, not a test of the build.
+});
+test('P450 a doubtful caption', async ({ page }) => {
+  const who = SUBJECTS[0], kid = who.kids[1]; await start(page, who, { data: { 'rpc share_moment_picture': [{ id: 's', observation: 'o', parents: 1, shared_at: '2026-12-23T11:51:00Z' }] } }); await take(page, 'photo'); await button(page, kid).click(); await page.getByLabel('What happened?').fill('Mine'); await page.getByRole('switch', { name: /^Share a picture/ }).click();
+  await page.getByLabel('Caption', { exact: true }).fill('Smiled with Rohaan at the end'); await page.waitForTimeout(400); await button(page, /^Save and share/).first().click({ timeout: 3000 }).catch(() => console.log('held')); await page.waitForTimeout(700);
+  console.log('CAPTION', await page.evaluate(() => document.body.innerText.replace(/\s*\n\s*/g, ' | ').match(/.{0,60}Rohaan”.{0,140}/g)), 'shared', (await sent(page, 'share_moment_picture')).length);
+});
