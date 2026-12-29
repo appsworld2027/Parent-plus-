@@ -1,0 +1,57 @@
+// P447 probe: the app's own memory (inMemory.ts) and service (service.ts) on a real PostgreSQL, two databases. Fictional data.
+import { createRequire } from 'node:module';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+const box = vi.hoisted(() => ({ client: null as any }));
+vi.mock('../src/auth/client', () => ({ get supabase() { return box.client; } }));
+import { academy, art, clay, id, kabir, kabirLink, mira, miraLink, owner, parent, parent2, s2, s9, s16, c3, worldSql } from './v66-database';
+import { closed, drop, heldOf, sendAgain, sendChanged, sendHeld, setPicture } from '../src/v6/picture/inMemory';
+import { captionNames, type MomentForShare } from '../src/v6/picture/model';
+import { seen } from '../src/v6/shell/seen';
+const { Pool } = createRequire(`${process.env.PGM}/x.js`)('pg');
+(URL as any).revokeObjectURL = () => {};
+const rehan = id(38), kids = [['Mira Shah', mira], ['Mira Rao', id(32)], ['Kabir Sen', kabir], ['Rehan Iyer', rehan]].map(([name, id]) => ({ id, name }));
+const out: string[] = [];
+for (const db of ['asnow', 'fresh']) describe(db, () => {
+  const pool = new Pool({ host: '/tmp', port: 5491, user: 'postgres', database: db, max: 8 }); let me = owner, calls: [string, any][] = [], lose = '', dead = false, n = db === 'fresh' ? 5000 : 1000; const next = () => id(n++);
+  const as = async (who: string, sql: string, p: unknown[] = []) => { const c = await pool.connect(); try { await c.query('begin'); await c.query(`set local role authenticated; select set_config('request.jwt.claim.sub','${who}',true)`); const r = await c.query(sql, p); await c.query('commit'); return { data: r.rows.length ? Object.values(r.rows[0])[0] : null, error: null }; } catch (e: any) { await c.query('rollback'); return { data: null, error: { code: e.code, hint: e.hint ?? null, message: e.message } }; } finally { c.release(); } };
+  const rpc = async (name: string, args: Record<string, any>) => { calls.push([name, args]); if (dead) throw new TypeError('Failed to fetch'); if (lose === name + '!') { lose = ''; throw new TypeError('Failed to fetch'); } const k = Object.keys(args), r = await as(me, `select to_jsonb(public.${name}(${k.map((x, i) => `${x} => $${i + 1}`).join(',')}))`, k.map(x => args[x] && typeof args[x] === 'object' && name === 'save_capture' ? JSON.stringify(args[x]) : args[x])); if (lose === name) { lose = ''; throw new TypeError('Failed to fetch'); } return r; };
+  const client = { rpc, storage: { from: (b: string) => ({ upload: async (path: string, bytes: Uint8Array, o: any) => { calls.push(['upload', path]); if (dead) return { error: new TypeError('Failed to fetch') }; const r = await as(me, 'insert into storage.objects(bucket_id,name,metadata) values ($1,$2,$3)', [b, path, JSON.stringify({ mimetype: o.contentType, size: bytes.length })]); return r.error ? { error: { statusCode: r.error.code === '23505' ? '409' : '403' } } : { error: null }; } }) } };
+  const feed = async (who: string) => ((await as(who, `select coalesce(jsonb_agg(f.snapshot->>'note'),'[]') from public.parent_feedback_feed f`)).data as string[]) ?? [];
+  const shares = async () => Number((await pool.query('select count(*) n from public.moment_shares')).rows[0].n);
+  const begin = async (caption: string, who: 'mira' | 'kabir' | 'class', session = s2, words: string[] = []) => {
+    const child = who === 'mira' ? kids[0] : who === 'kabir' ? kids[2] : null, m: MomentForShare = { id: next(), mode: 'photo', academy, session, batch: art, className: 'Little Artists', activity: 'Colour table', who: child ? [child] : [], nobody: !child, words: '', good: true, points: [] };
+    const r = await rpc('save_capture', { p_capture: { id: m.id, academy, session, students: m.who.map(k => k.id), mode: 'photo', purpose: 'class', title: 'Green', words: 'Mixed', activity_key: 'own:colour table', activity_name: 'Colour table' }, p_lines: [], p_skills: [], p_reflections: [] }); expect(r.error).toBeNull();
+    calls = []; setPicture(m.id, { bytes: new Uint8Array(1234).fill(7), url: 'x' } as never); return { m, go: () => sendHeld(m, caption, words) };
+  };
+  const res = (i: string) => heldOf(i)?.result as any, idle = async (i: string) => { for (let k = 0; k < 400 && heldOf(i)?.result === 'sending'; k++) await new Promise(r => setTimeout(r, 5)); };
+  beforeAll(async () => { box.client = client; const has = (await pool.query(`select 1 from public.academies where id='${academy}'`)).rowCount; if (!has) { await pool.query(worldSql()); await pool.query(`set session_replication_role=replica; insert into public.students(id,academy_id,name) values ('${rehan}','${academy}','Rehan Iyer'); insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ('${academy}','${rehan}','${art}',current_date-60); set session_replication_role=origin`); }
+    for (const [p, l] of [[parent, miraLink], [parent2, kabirLink]]) expect((await as(p, 'select to_jsonb(public.parent_media_choices(p_link=>$1,p_photos=>true,p_videos=>true,p_sharing=>true,p_ai_notes=>false))', [l])).error).toBeNull(); });
+  afterAll(async () => { await pool.end(); (await import('node:fs')).appendFileSync(process.env.PGM+'/out.txt', out.splice(0).join('\n')+'\n'); });
+  for (const word of ['Reehan', 'Reehanji', 'Reehans', 'Reehanbhai', 'Rehanji', 'Rehaan', 'Neeta']) for (const who of ['mira', 'class'] as const) it(`${word} ${who}`, async () => {
+    box.client = client; const caption = `${word} danced ${who} ${n}`, { m, go } = await begin(caption, who), phone = captionNames(m, caption, kids), before = await shares();
+    const r: any = await go(); let line = `${db.padEnd(8)} ${who.padEnd(5)} ${word.padEnd(10)} phone: ${phone.certain ? 'certain' : phone.ask.join('|') || '-'}  server: ${r.state}${r.ask ? ' asks ' + JSON.stringify(r.ask) : ''}`;
+    if (r.state === 'failed') { expect(r.why).toBe('picture.not-shared-name'); expect(await feed(parent)).not.toContain(caption); expect(await shares()).toBe(before);
+      const ids = heldOf(m.id)!.job!.ids; if (r.ask.length) { await sendChanged(m.id, caption, r.ask); expect(res(m.id)).toMatchObject({ state: 'shared' }); expect(heldOf(m.id)!.job!.ids).toEqual(ids); line += ' -> answered: shared'; } else { await sendChanged(m.id, 'Danced well', []); expect(res(m.id).state).toBe('shared'); line += ' -> other words: shared'; } }
+    expect(await shares()).toBe(before + 1); expect(calls.filter(c => c[0] === 'save_capture')).toHaveLength(0); expect((await feed(parent)).filter(x => x === caption).length).toBeLessThanOrEqual(1); if (who === 'mira') expect(await feed(parent2)).not.toContain(caption); out.push(line); drop(m.id);
+  });
+  const Q = 'Rehanji'; // asked by both servers
+  it('the answer for one child does not count for another child, nor for the class, nor for another caption', async () => {
+    const cap = `${Q} iso ${n}`, a = await begin(cap, 'mira'); await a.go(); await sendChanged(a.m.id, cap, [Q]); expect(res(a.m.id).state).toBe('shared');
+    for (const who of ['kabir', 'class'] as const) { const b = await begin(cap, who, s9); const r: any = await b.go(); expect(r).toMatchObject({ state: 'failed', ask: [Q] }); drop(b.m.id); }
+    const c = await begin(cap, 'mira', s9); await c.go(); if (res(c.m.id).state === 'shared') out.push(`${db} same child, same words within 10 minutes, new recording: goes on the earlier answer`); drop(c.m.id);
+    const d = await begin(cap, 'kabir', s16); await d.go(); await sendChanged(d.m.id, `${cap} again`, []); expect(res(d.m.id)).toMatchObject({ state: 'failed', ask: [Q] }); expect(await feed(parent2)).not.toContain(`${cap} again`); expect(await feed(parent2)).not.toContain(cap); drop(d.m.id);
+  });
+  it('second refusal with another word, words not read, offline, double tap, lost last answer', async () => {
+    const cap = `${Q} and Kabirji ${n}`, a = await begin(cap, 'mira', s9), first: any = await a.go(); expect(first.ask.sort()).toEqual(['Kabirji', Q].sort());
+    await sendChanged(a.m.id, cap, [Q]); expect(res(a.m.id).state).toBe('failed'); expect(await feed(parent)).not.toContain(cap);
+    dead = true; await sendChanged(a.m.id, cap, [Q, 'Kabirji']); expect(res(a.m.id)).toMatchObject({ state: 'failed', again: true }); expect(heldOf(a.m.id)!.picture).toBeTruthy(); dead = false; calls = [];
+    sendAgain(a.m.id); sendAgain(a.m.id); void sendHeld(a.m, 'x', []); await idle(a.m.id); expect(res(a.m.id).state).toBe('shared'); expect(calls.filter(c => c[0] === 'share_moment_picture')).toHaveLength(1); expect((await feed(parent)).filter(x => x === cap)).toHaveLength(1); drop(a.m.id);
+    const cap2 = `${Q} lost ${n}`, b = await begin(cap2, 'mira', s9); lose = 'v6_words_to_ask!'; const r: any = await b.go(); expect(r).toMatchObject({ state: 'failed', ask: null }); calls = []; sendAgain(b.m.id); sendAgain(b.m.id); await idle(b.m.id); expect(res(b.m.id)).toMatchObject({ ask: [Q] }); expect(calls.map(c => c[0])).toEqual(['v6_words_to_ask']); expect(await feed(parent)).not.toContain(cap2);
+    lose = 'share_moment_picture'; await Promise.all([sendChanged(b.m.id, cap2, [Q]), sendChanged(b.m.id, cap2, [Q])]); expect(res(b.m.id).state).toBe('unknown'); expect(closed(b.m.id)).toBe('not-known'); sendAgain(b.m.id); await idle(b.m.id); expect(heldOf(b.m.id)).toBeUndefined(); expect((await feed(parent)).filter(x => x === cap2)).toHaveLength(1);
+  });
+  it('two waiting, each to its own parent with its own words; sign-out empties and stops', async () => {
+    const x = await begin(`${Q} one ${n}`, 'mira', s16), y = await begin(`${Q} two ${n}`, 'kabir', s16); await Promise.all([x.go(), y.go()]); closed(x.m.id); closed(y.m.id); const cx = heldOf(x.m.id)!.job!.caption, cy = heldOf(y.m.id)!.job!.caption;
+    await sendChanged(y.m.id, cy, [Q]); expect(heldOf(y.m.id)).toBeUndefined(); expect(await feed(parent2)).toContain(cy); expect(await feed(parent)).not.toContain(cy); expect(heldOf(x.m.id)!.closed).toBe(true); expect(await feed(parent)).not.toContain(cx);
+    const p = sendChanged(x.m.id, cx, [Q]); seen.forget(); expect(heldOf(x.m.id)).toBeUndefined(); await p; expect(await feed(parent)).not.toContain(cx); await sendChanged(x.m.id, cx, [Q]); sendAgain(x.m.id); expect(heldOf(x.m.id)).toBeUndefined();
+  });
+});
