@@ -18,8 +18,8 @@ const heard = (w: Written) => (isHere(w.voice?.draft) ? w.voice : undefined);
 const isHeard = (v: Written['voice']) => isHere(v?.draft) && typeof v?.transcript === 'string' && !!v.settled && typeof v.settled === 'object' && typeof v.draft.draftId === 'string' && Array.isArray(v.draft.items) && v.draft.items.every(i => typeof i?.id === 'string' && typeof i.text === 'string');
 /** Something of the coach's own: written, chosen or heard. */
 export const busy = (w: Written) => worth(w) || !!w.voice;
-/** Only the words that a review gave, exactly as they came. */
-export const untouched = (w: Written) => !!w.from?.text && w.form.mode === 'type' && w.form.text === w.from.text && !w.voice && !worth({ ...w, form: { ...w.form, text: '' } });
+/** Only the words that a review gave, exactly as they came. Once they were approved they carry a message number, which the review cannot give again: without it a second try could reach the parent twice (QA-DEF-15064). */
+export const untouched = (w: Written) => !!w.from?.text && !w.sendId && w.form.mode === 'type' && w.form.text === w.from.text && !w.voice && !worth({ ...w, form: { ...w.form, text: '' } });
 const isWritten = (v: unknown): v is Written => { const f = (v as Written | null)?.form; return !!f && ['mode', 'who', 'conf', 'eff', 'milestone', 'text'].every(k => typeof f[k as 'text'] === 'string') && Array.isArray(f.skills) && Object.values((v as Written).offered ?? {}).every(x => typeof x === 'string'); };
 
 /** A line about harm stays this long, as an unfinished class review does (P314, 29 Dec 2026). */

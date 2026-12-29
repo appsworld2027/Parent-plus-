@@ -65,3 +65,15 @@ describe('the form opens for the child it was asked for (QA-DEF-15062)', () => {
     ask(a, 'k1', 'again'); const again = send('m2'); a.keep(...U, { ...again, form: { ...again.form, text: 'again, and more' } }); a.forget(...U, again); expect(a.written(...U).form.text).toBe('again, and more');
   });
 });
+
+describe('QA-DEF-15064: a send that got no answer keeps its message number', () => {
+  const U = ['u1', 'a1', 'b1'] as const, from = { review: 'n1', child: 'k1', text: 'Kept trying' }, number = { id: 'm1', words: 'k1 Kept trying', to: ['k1'] };
+  const unanswered = (a: ReturnType<typeof createForms>) => a.keep(...U, typed('Kept trying', { from, sendId: number }));
+  it('untouched words of a review wait with their number while another child is opened, also after a reload', async () => {
+    const d = disk(), a = createForms(d); unanswered(a); a.written(...U, 'k2'); a.keep(...U, { ...a.written(...U), form: { ...emptyForm('k2'), mode: 'type', text: 'For Mira' } }); await a.settled();
+    const b = createForms(d); await b.restore('u1', 'a1'); expect(b.written(...U, 'k1')).toMatchObject({ form: { who: 'k1', text: 'Kept trying' }, sendId: number }); expect(b.written(...U, 'k2')).toMatchObject({ form: { text: 'For Mira' } }); expect(b.written(...U).sendId).toBeUndefined();
+  });
+  it('and "Write to parent" from the same review finds that number again', () => {
+    const a = createForms(disk()); unanswered(a); a.written(...U, 'k2'); expect(startFrom(a.written(...U, 'k1'), 'k1', 'n1', 'Kept trying')).toMatchObject({ form: { text: 'Kept trying' }, sendId: number });
+  });
+});
