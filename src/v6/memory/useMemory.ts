@@ -6,7 +6,7 @@ import { queuedReviews, useKept } from '../outbox';
 import type { ReviewData } from '../outbox/review';
 import { seen, useReturned } from '../shell/seen';
 import type { KnownChild } from './names';
-import { classDays, everyone, type ClassDay } from './rules';
+import { classDays, everyone, type ClassDay, type MemoryRow } from './rules';
 import { loadClasses, loadKnown, withWaiting } from './service';
 
 let times = 0; const hearing = new Set<() => void>();
@@ -15,7 +15,7 @@ export const memoryChanged = () => { times++; seen.dropAll('memory '); hearing.f
 const useChanged = () => useSyncExternalStore(h => { hearing.add(h); return () => { hearing.delete(h); }; }, () => times, () => times);
 const NOBODY: KnownChild[] = [];
 type Read = { key: string; rows: ClassMemoryRow[]; children: KnownChild[]; waiting: (ReviewData & { state: 'waiting' | 'refused' })[]; /** What was read before, shown until the answer of now is here. */ early?: boolean };
-export type Memory = { /** null while it is read, or when it could not be. Oldest class first. */ days: ClassDay[] | null; /** The rows as they came, one for each class date and coach, with what waits on this phone. */ rows: ClassMemoryRow[]; /** Everybody the academy has, and everybody a line was kept about: for `forChildPage`, `toParent` and `nextFor`. */ children: KnownChild[]; failed: boolean; again: () => void };
+export type Memory = { /** null while it is read, or when it could not be. Oldest class first. */ days: ClassDay[] | null; /** The rows as they came, one for each class date and coach, with what waits on this phone. */ rows: MemoryRow[]; /** Everybody the academy has, and everybody a line was kept about: for `forChildPage`, `toParent` and `nextFor`. */ children: KnownChild[]; failed: boolean; again: () => void };
 /** `batch`: one class; null: every class. undefined: not known yet, nothing is read.
  * `sure`: only the server's answer of now, never what was read before. For whoever saves by it: a review made meanwhile on another phone must be known before Save, or the class gets a second one. */
 export function useMemory(batch: string | null | undefined, sure = false): Memory {
