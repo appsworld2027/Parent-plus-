@@ -184,11 +184,11 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     // A link from an e-mail has a sign-in of its own: its page and what is typed there stay, whoever signs in or out elsewhere (QA-DEF-15034). Saving or leaving it looks at the browser's sign-in by itself.
     const link = () => linkBusy.current || !!heldNow.current;
     const look = async () => {
-      const me = lastUser.current; if (!someone || !me || link()) return; if (looking) { again = true; return; } looking = true;
+      const me = lastUser.current; if (!live || !someone || !me || link()) return; if (looking) { again = true; return; } looking = true;
       try {
         const { data, error: failure } = await supabase!.auth.getSession(); if (!live || failure || lastUser.current !== me || link()) return;
         if (data.session?.user.id === me) onThisPhone.arrive(me); // signed in here on its own: what it records may stay on the phone
-        else if (data.session) { setSession(null); setTimeout(reopen, 0); } // somebody else is signed in now, and stays so
+        else if (data.session) { live = false; setSession(null); setTimeout(reopen, 0); } // somebody else is signed in now, and stays so
         else await supabase!.auth.signOut({ scope: 'local' });
       } catch { /* not known: as without a connection, the session stays */ } finally { looking = false; if (again) { again = false; void look(); } } // it may have changed since that look began
     };
