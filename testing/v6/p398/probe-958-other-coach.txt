@@ -1,0 +1,8 @@
+import { expect, it } from 'vitest';
+import { atOnce } from '../src/v6/record/check/around';
+import { classesOf } from '../src/v6/classes/model';
+const s = (id: string, batch: string, a: string, b: string) => ({ id, batch_id: batch, starts_at: `2026-12-23T${a}:00+05:30`, ends_at: `2026-12-23T${b}:00+05:30`, status: 'scheduled', attendance_revision: 0, room: '', notice_state: null });
+it('owner teaches Mine 15-16 by the clock; another coach starts Theirs (16-17) at 15:40; the owner records at 15:45', () => {
+  const rows = { timezone: 'Asia/Kolkata', batches: [{ id: 'm', name: 'Mine' }, { id: 't', name: 'Theirs' }], students: [], enrolments: [], pauses: [], sessions: [s('mine', 'm', '15:00', '16:00'), s('theirs', 't', '16:00', '17:00')], runs: [{ session_id: 'theirs', started_at: '2026-12-23T15:40:00+05:30', ended_at: null }] } as never;
+  const now = new Date('2026-12-23T15:45:00+05:30'); expect(atOnce(classesOf(rows, now), now, 'Asia/Kolkata')?.id).toBe('mine');
+});
