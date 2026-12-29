@@ -21,3 +21,26 @@ Build as the live site (settings as in `testing/v6/productionSite.ts`), then `no
 4. 15058: `loadTodayRows` (`src/v6/today/load.ts`) waits for `loadTeachFacts` with everything else, so a slow `class_lessons` keeps Home grey. `loadTeachFacts` already has an answer for a failure (the last good one, else `unread: true`); a slow one needs the same after a short wait, and the real answer must follow by itself.
 
 `getUser` and the academy stay the gate: anything asked earlier may be shown only after both have answered.
+
+## Second step (`perf/first-open-2`): what is loaded, and what can go (P389, 29 Dec 2026)
+**State: measured and planned; no code of the app is changed yet.** Before, on 54cbd3a21, same robot, median of 5, on this machine: sign-in 14.6 s slow line and 3.3 s 4G; Home 26.6 s and 5.5 s. Compare the result with these, measured on one machine. Aim: Home under 14 s and under 3 s.
+
+Compressed, before Home: first file 257 KB, coach part 144, `INSIDE` 269, `HOME` 229, letters 133. Found with `what-brings-it.mjs` (sizes below are not compressed).
+
+| What comes and is not needed for Home | KB | How it can go | Whose file |
+|---|---|---|---|
+| Set-up, invitation, assistant (`src/auth/inside.ts`): only for a coach without an academy or with an invitation | about 110 | A part of its own; `HomeGateMount` and `RemovalWatch` go with `HOME`. Nine component tests load `INSIDE` first | this lane |
+| `Launchpad`, by `HomeGateMount`: only before V6 | 15 | `later()` | this lane |
+| Picture, PDF and QR makers, identity: `TodayScreen` takes `sharingEntitlements`, `useToday` takes `markSeen` from the big index files | about 170 | Import `sharing/entitlements`; `markSeen` from `experience/service`, which still brings `persona` | this lane |
+| Saving a week, by `week/start.ts`: only `keepWeekAhead`, which nothing waits for | about 50 | Fetch it when it is called | this lane |
+| `CaptureSheet` in `shell/SheetArriving.tsx` | 13 | Needs a light stand-in with the same look | this lane |
+| Sending, spellings, the bell's questions in `TodayScreen` (`actions`, `names/Spelling`, `growth/notifWaiting`, `students/service`) | about 40 | Fetch behind Home; `approve` waits for them, and says "not sent" when they cannot come | this lane |
+| Three courses and the check of a course (`curriculum/index.ts`), by `coachType/lines.ts:2`, `coachType/useCoachEntry.ts:3`, `persona/derive.ts`, `identity/copy.ts` | about 160 | Import from `curriculum/lessons` where that is enough | **others: ask** |
+| The rules that sort a review, by `review/drafts.ts:7`, which needs only `rootOf` from `draft.ts` | 66 | `rootOf` and its type in a small file | **others: ask** |
+
+Stays: the name check (`childNames`, `unicodeData`, about 170 KB). The planner checks every text of a lesson with it before Home shows the lesson, and it protects children.
+
+- **Small files.** Home waits for about 70 files, most of 1 or 2 KB. The measuring server speaks HTTP/1.1, six at a time, so on 4G they cost round trips; a server with HTTP/2 suffers less. Expo has no setting to join them. There are as many as there are combinations of parts in `parts.ts` that share code: a part that is only asked for from inside `HOME` (for example `EARLIER`) adds none.
+- **Tried, not kept:** Expo's tree shaking (`EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=1 EXPO_UNSTABLE_TREE_SHAKING=1`) saves about 50 KB compressed in all and is experimental; `sideEffects` in `package.json` adds nothing.
+- **Not looked at yet:** letters by script (`unicode-range`; the files hold no Hindi or Gujarati, to be confirmed), the parts of Supabase that may be unused (realtime, storage), and Home's facts asked while the gate asks (about 0.4 s on 4G, 0.8 s on the slow line, estimated).
+- **Estimate, not measured:** the rows of this lane save about 100 to 130 KB compressed, so the slow line will probably still be above 14 s without the letters and the two rows of others.
