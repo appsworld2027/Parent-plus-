@@ -53,7 +53,7 @@ describe('names', () => {
 
 describe('safety words stay with the coach', () => {
   it.each(REVIEW_SAFETY_WORDS)('%s → %s', (words, kind) => expect(sort(words)[0].safety).toBe(kind));
-  it('two children: on nobody’s page', () => expect(sort('Rehan hit Aarav.').map(short)).toEqual([['class', null, 'Rehan hit Aarav']]));
+  it('two children: on nobody’s page, and both are asked about (P314)', () => expect(sort('Rehan hit Aarav.')).toMatchObject([{ section: 'student', student: null, on: false, ask: ['rehan', 'aarav'], quote: 'Rehan hit Aarav.', safety: 'disclosure' }]));
   it('never an idea', () => expect(ideasFor(sort('Rehan needs practice with balance and hurt his knee.'), ctx, t)).toEqual([]));
   it('never a skill, a theme or a judgement of an activity', () => expect(sort('Rehan was crying and needs practice with balance.')[0]).toMatchObject({ skills: [], theme: null, worked: null }));
 });
@@ -85,7 +85,7 @@ describe('found by the reviewer (P358) and the tester (P351)', () => {
   it.each(['Rehan kicked Aarav during football.', 'Rehan kicked him after football.', 'Rehan kicked the ball at Aarav’s face.'])('H3 marked: %s', w => expect(sort(w)[0].safety).toBe('harm'));
   it('H6 two names that sound alike: one question for each, each as it was said', () => {
     const l = sort('Meera was shy but Mira was confident.', kids('Mira Shah', 'Meera Joshi')); expect(l.map(x => [x.said, x.text, x.on])).toEqual([['Meera', 'Shy', false], ['Mira', 'Confident', false]]);
-    const a = answerAsk(l, 0, 'Meera Joshi'); expect(a.map(x => x.student)).toEqual(['Meera Joshi', null]); expect(sort('Mira hit Meera.', kids('Mira Shah', 'Meera Joshi'))[0].text).toBe('Mira hit Meera');
+    const a = answerAsk(l, 0, 'Meera Joshi'); expect(a.map(x => x.student)).toEqual(['Meera Joshi', null]); const hit = sort('Mira hit Meera.', kids('Mira Shah', 'Meera Joshi')); expect(hit).toHaveLength(1); expect(answerAsk(hit, 0, 'Mira Shah')[0].text).toBe('Hit a classmate'); expect(answerAsk(hit, 0, 'Meera Joshi')[0].text).toBe('A classmate hit Meera');
   });
   it('H7 a first name of the list with another surname is one question', () => { const l = sort('Rehan Shah was shy.', kids('Rehan Khan')); expect(l).toHaveLength(1); expect(l[0]).toMatchObject({ student: null, on: false, said: 'Rehan Shah', text: 'Shy' }); });
   it.each(['Rehan helped a boy who was shy.', 'Rehan helped a boy who was shy and nervous.', 'Rehan calmed a nervous friend.', 'Rehan said Aarav was distracted.', 'Two boys around Rehan were distracted.', 'Rehan kept the others focused.', 'Rehan played with a shy friend.', 'Rehan was calm. He helped a girl who was unsure.'])('another person’s difficulty is no skill of the child: %s', w => { for (const l of sort(w)) expect(l.skills, l.text).toEqual([]); });
