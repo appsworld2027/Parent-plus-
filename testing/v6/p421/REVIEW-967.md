@@ -20,7 +20,7 @@
 
 "Not run" on the base: there the staff list is not asked for at all (0 requests in the data probe), so its state changes nothing.
 
-Data probe, 21 cases, head: also right for another coach without a sign-out in between, for the same coach after signing out, and for another academy (all: none, never the list of the other). The app empties the memory on sign-out and on a change of coach (`AuthProvider.tsx:123, 355, 356`, read, not run in a browser).
+Data probe, 24 cases, head: also right for another coach without a sign-out in between, for the same coach after signing out, and for another academy (all: none, never the list of the other). The app empties the memory on sign-out and on a change of coach (`AuthProvider.tsx:123, 355, 356`, read, not run in a browser).
 
 **Class review opened without a class** (from Class history): list works: Beginners (base: Intermediate). Never known: "We couldn't load this. Your work is safe" with Try again; still failing it says so again; once the list works, Try again opens Beginners. That is the way on.
 
