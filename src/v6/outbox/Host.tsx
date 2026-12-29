@@ -4,14 +4,13 @@ import { useAuth } from '../../auth/AuthProvider';
 import { useFeedback } from '../../ui/ActionFeedback';
 import { useLook } from '../../ui/v6/look';
 import { outbox, startOutbox } from './live';
-import type { StudentsData } from './students';
+import { sentWords } from './said';
 
 export function OutboxHost() {
   const userId = useAuth().session?.user.id, { show } = useFeedback(), { t } = useLook();
   useEffect(() => (userId ? startOutbox(userId) : undefined), [userId]);
   useEffect(() => outbox.onSent(i => {
-    const count = i.kind === 'students' ? (i.data as StudentsData).kids.length : 0;
-    const message = i.kind === 'attendance' ? t('attendance.saved') : i.kind === 'plan' ? t('prep.plan-saved') : count === 1 ? t('addstudents.one-student-added') : t('addstudents.count-students-added', { count });
+    const message = sentWords(i, t); if (!message) return;
     show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: 2300 });
   }), [t, show]);
   return null;

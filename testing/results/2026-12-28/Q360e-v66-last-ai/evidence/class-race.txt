@@ -1,0 +1,15 @@
+server started
+273 live SQL files on port 5498
+7 files of V6.6
+PASS  C6  rounds in which one phone is kept and the other is told P0409  ->  20 (expected 20)
+PASS  C6  reviews of the 20 classes  ->  20 (expected 20)
+PASS  C6  lines of the 20 classes  ->  20 (expected 20)
+PASS  C6  the review that lost was given the id and revision of the kept one  ->  20 (expected 20)
+PASS  C6b a review and a moment of one class at once: neither refused  ->  0 (expected 0)
+PASS  C6b lines, all with the review  ->  40 (expected 40)
+PASS  E1  saved and cancelled at the same moment: refusals  ->  0 (expected 0)
+PASS  E1  reviews kept, class cancelled  ->  20 (expected 20)
+PASS  E2  saved and moved at the same moment: refusals  ->  0 (expected 0)
+PASS  E2  reviews kept, class moved  ->  20 (expected 20)
+     20 ERROR:  P0409: This was changed on another phone
+server stopped

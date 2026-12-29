@@ -12,7 +12,8 @@ import type { ClassRun } from '../today/model';
 import type { FactRows } from '../classes/picked';
 import { LESSONS_BACK, loadTeachFacts, WEEK_MARGIN } from '../classes/teachFacts';
 import type { NewChild } from './send';
-import type { SeenFact, Session } from './model';
+import type { Session } from './model';
+import { seen } from '../shell/seen';
 
 const DAY = 86_400_000;
 const client = () => { if (!supabase) throw new Error('Client unavailable'); return supabase; };
@@ -59,11 +60,6 @@ export async function namesInPhoto(academy: string, uri: string): Promise<PhotoN
 /** How each family stands. null when it could not be read: then nothing is said about it. */
 export async function familiesOf(academy: string): Promise<FamilyRow[] | null> { try { return await loadFamilies(academy); } catch { return null; } }
 
-export async function factsOf(academy: string, child: string): Promise<SeenFact[]> {
-  const r = await client().from('feedback_facts').select('skills,milestone,recorded_at').eq('academy_id', academy).eq('student_id', child).order('recorded_at', { ascending: false }).limit(200);
-  if (r.error) { if (['42P01', 'PGRST205'].includes(String(r.error.code))) return []; throw r.error; }
-  return ((r.data ?? []) as { skills: string[] | null; milestone: string | null; recorded_at: string }[]).map(f => ({ skills: f.skills ?? [], milestone: f.milestone ?? '', at: f.recorded_at }));
-}
 export async function feedbackSince(academy: string, from: Date): Promise<{ batch_id: string; recorded_at: string | null }[]> {
   const r = await client().from('observations').select('batch_id,recorded_at').eq('academy_id', academy).eq('status', 'recorded').gte('recorded_at', from.toISOString()).limit(1000);
   if (r.error) throw r.error; return (r.data ?? []) as { batch_id: string; recorded_at: string | null }[];
@@ -77,5 +73,13 @@ export async function sentWords(academy: string, id?: string): Promise<string | 
   const r = await client().from('parent_feedback_handoffs').select('snapshot').eq('academy_id', academy).neq('state', 'cancelled').order('reviewed_at', { ascending: false }).limit(1);
   if (r.error) throw r.error; return ((r.data ?? [])[0] as { snapshot?: { note?: string } } | undefined)?.snapshot?.note ?? null;
 }
+/** The families as last read, for the first look of "Sent to parents" only; a picture is never shared on it (familiesOf asks each time). In memory, one academy, gone at sign-out. */
+let families: { academy: string; all: FamilyRow[] } | null = null, reader = 0; seen.onForget(() => { families = null; reader++; });
+const familiesShown = async (academy: string) => { const mine = reader, all = await familiesOf(academy); if (all && mine === reader) families = { academy, all }; return all; };
+const unconnected = (all: FamilyRow[], kids: string[]) => all.filter(f => kids.includes(f.student_id) && f.status !== 'connected').length;
 /** Of these children, how many families are not connected yet, so that what was sent to them waits. 0 when it cannot be read: nothing is claimed. */
-export const waitingFor = async (academy: string, kids: string[]) => { const all = await familiesOf(academy); return all ? all.filter(f => kids.includes(f.student_id) && f.status !== 'connected').length : 0; };
+export const waitingFor = async (academy: string, kids: string[]) => unconnected((await familiesShown(academy)) ?? [], kids);
+/** The same from what was read before, so that "Sent to parents" has its line, and its room, from the start. */
+export const waitingKnown = (academy: string, kids: string[]) => (families?.academy === academy ? unconnected(families.all, kids) : 0);
+/** Read while the message goes, for the screen after it. */
+export const foresee = (academy: string) => { void familiesShown(academy); };

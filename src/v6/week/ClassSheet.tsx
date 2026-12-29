@@ -13,6 +13,7 @@ import type { RecorderEngine } from '../../voice/Recorder';
 import type { RecordedAudio } from '../../voice/service';
 import { useUnsaved } from '../shell/context';
 import { Finder, useCamera } from './Camera';
+import { useGone } from './hidden';
 import { sameTimeAs, timeRange, withoutRepeats } from './clash';
 import { draftsToSittings, missing, type Draft, type Mark } from './drafts';
 import { SameTime } from './ClassLine';
@@ -45,7 +46,7 @@ function useSpots() {
 export function ClassSheet({ way, academy, week, services, onWay, onClose, onManual, onSave }: { way: SheetWay; academy: string; /** The classes the coach has already, for "Same time as ...". */ week: readonly Sitting[]; services: SheetServices; onWay: (way: SheetWay) => void; onClose: () => void; onManual: () => void; /** Every class is complete. */ onSave: (classes: Sitting[], way: SheetWay) => void }) {
   const { lib, t, c, scale } = useLook(), frame = usePrototypeModalStyle(), top = useTopSpace(), bottom = useBottomSpace(), { engine } = services;
   const [step, setStep] = useState<'tell' | 'read' | 'check' | Why>('tell'), [text, setText] = useState(''), [photo, setPhoto] = useState<string | null>(null), [said, setSaid] = useState(''), [classes, setClasses] = useState<Draft[]>([]);
-  const [editing, setEditing] = useState(-1), [quit, setQuit] = useState(false), [seconds, setSeconds] = useState<number | null>(null), [lines, setLines] = useState(0), { spot, go } = useSpots();
+  const [editing, setEditing] = useState(-1), [quit, setQuit] = useState(false), [seconds, setSeconds] = useState<number | null>(null), [lines, setLines] = useState(0), /** A recording that ended without the coach's tap: it is sent by the next one. */ [waits, setWaits] = useState(false), { spot, go } = useSpots();
   // `turn`: the one thing under way. What answers for an earlier turn (another way chosen, begun again, closed) is not listened to.
   const turn = useRef(0), audio = useRef<RecordedAudio | null>(null), heard = useRef(''), stopping = useRef(false), held = useRef(''), done = useRef(false);
   const camera = useCamera(way === 'photo' && step === 'tell' && !photo);
@@ -54,25 +55,31 @@ export function ClassSheet({ way, academy, week, services, onWay, onClose, onMan
   const keepPhoto = (uri: string) => { dropPhoto(); held.current = uri; setPhoto(uri); go('title'); };
 
   async function record() {
-    const mine = ++turn.current; stopping.current = false; engine?.cancel(); audio.current = null; heard.current = ''; setSeconds(null); setStep('tell');
+    const mine = ++turn.current; stopping.current = false; engine?.cancel(); audio.current = null; heard.current = ''; setSeconds(null); setWaits(false); setStep('tell');
     if (!engine) { setStep('none'); return; }
-    try { await engine.start(() => { if (mine === turn.current) void stopped.current(); }); } catch (e) { if (mine === turn.current) show(refused(e) ? 'blocked' : noDevice(e) ? 'none' : 'error'); return; }
+    try { await engine.start(() => { if (mine === turn.current) void hushed.current(); }); } catch (e) { if (mine === turn.current) show(refused(e) ? 'blocked' : noDevice(e) ? 'none' : 'error'); return; }
     if (mine === turn.current) setSeconds(0);
   }
   /** From nothing, in this way: at first, after "Say it again", and when another way is chosen. */
-  function begin() { heard.current = ''; audio.current = null; dropPhoto(); /* what another way was given is let go (V6-R-55) */ setClasses([]); setEditing(-1); setQuit(false); if (way === 'voice') { void record(); go('title'); return; } turn.current++; setStep('tell'); go(way === 'text' ? 'text' : 'title'); }
+  function begin() { heard.current = ''; audio.current = null; dropPhoto(); /* what another way was given is let go (V6-R-55) */ setClasses([]); setEditing(-1); setQuit(false); setWaits(false); if (way === 'voice') { void record(); go('title'); return; } turn.current++; setStep('tell'); go(way === 'text' ? 'text' : 'title'); }
   const start = useRef(begin); start.current = begin;
   useEffect(() => { start.current(); return () => { turn.current++; engine?.cancel(); }; }, [way, engine]);
   useEffect(() => () => { audio.current = null; heard.current = ''; if (held.current.startsWith('blob:')) URL.revokeObjectURL(held.current); }, []);
-  const running = seconds !== null && step === 'tell' && way === 'voice';
-  useEffect(() => { if (!running) return; const from = Date.now(), tick = setInterval(() => { const s = Math.floor((Date.now() - from) / 1000); setSeconds(Math.min(s, RECORD_SECONDS)); if (s >= RECORD_SECONDS) void stopped.current(); }, 250); return () => clearInterval(tick); }, [running]);
+  const running = seconds !== null && !waits && step === 'tell' && way === 'voice';
+  useEffect(() => { if (!running) return; const from = Date.now(), tick = setInterval(() => { const s = Math.floor((Date.now() - from) / 1000); setSeconds(Math.min(s, RECORD_SECONDS)); if (s >= RECORD_SECONDS) void hushed.current(); }, 250); return () => clearInterval(tick); }, [running]);
 
   async function stop() {
     if (stopping.current || !engine) return; stopping.current = true; const mine = turn.current;
     let got: RecordedAudio; try { got = await engine.stop(); } catch { if (mine === turn.current) show('error'); return; }
     if (mine !== turn.current) return; audio.current = got; setSeconds(null); void read();
   }
-  const stopped = useRef(stop); stopped.current = stop;
+  /** In the background, at the 90 seconds, or when a call took the microphone: it is given back and nothing is sent. What was said waits in memory for the coach's tap (QA-DEF-15055, V6-R-79). */
+  async function hush() {
+    if (stopping.current || !engine) return; stopping.current = true; const mine = turn.current;
+    let got: RecordedAudio; try { got = await engine.stop(); } catch { if (mine === turn.current) show('error'); return; }
+    if (mine !== turn.current) return; audio.current = got; setWaits(true); go('title');
+  }
+  const hushed = useRef(hush); hushed.current = hush; useGone(running, () => void hushed.current());
   async function read() {
     const mine = ++turn.current, from = Date.now(); setLines(1); show('read'); const still = () => mine === turn.current;
     const later = [1, 2].map(i => setTimeout(() => { if (still()) setLines(i + 1); }, i * LINE_MS));
@@ -113,10 +120,10 @@ export function ClassSheet({ way, academy, week, services, onWay, onClose, onMan
 
   let body: React.ReactNode = null, foot: React.ReactNode = null;
   if (step === 'tell' && way === 'voice') {
-    body = <Middle under={note}><Head>{t('cap.listening')}</Head><View><Quiet center>{t('cap.say-it')}</Quiet><Quiet center>{t('cap.say-it-example')}</Quiet></View><Wave on={running} color={c.main} />
+    body = <Middle under={note}><Head>{t(waits ? 'cap.voice-source' : 'cap.listening')}</Head>{waits ? <View role="status"><Quiet center>{t('rec.ended-early')}</Quiet></View> : <View><Quiet center>{t('cap.say-it')}</Quiet><Quiet center>{t('cap.say-it-example')}</Quiet></View>}<Wave on={running} color={c.main} />
       <T role="timer" size={44} weight={800} track={-0.03} style={{ fontVariant: ['tabular-nums'] }}>{`${Math.floor((seconds ?? 0) / 60)}:${String((seconds ?? 0) % 60).padStart(2, '0')}`}</T><Quiet center>{t('cap.up-to-90')}</Quiet></Middle>;
-    foot = <><Pressable accessibilityRole="button" accessibilityLabel={t('cap.done-speaking')} accessibilityState={{ disabled: !running }} disabled={!running} onPress={() => { void stop(); }} style={{ alignSelf: 'center', width: 78, height: 78, borderRadius: 39, backgroundColor: c.bad, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 26, height: 26, borderRadius: 6, backgroundColor: c.stop }} /></Pressable>
-      <T weight={700} style={{ textAlign: 'center' }}>{t('cap.tap-when-done')}</T><View style={{ marginBottom: -6 }}><LaterLink wide top={0} title={t('cap.start-again')} onPress={() => { void record(); }} /></View></>;
+    foot = <><Pressable accessibilityRole="button" accessibilityLabel={t(waits ? 'feedback.recording-waits' : 'cap.done-speaking')} accessibilityState={{ disabled: !running && !waits }} disabled={!running && !waits} onPress={() => { if (waits) { setSeconds(null); setWaits(false); void read(); } else void stop(); }} style={{ alignSelf: 'center', width: 78, height: 78, borderRadius: 39, backgroundColor: waits ? c.main : c.bad, alignItems: 'center', justifyContent: 'center' }}>{waits ? <T size={30} color={c.onMain} aria-hidden>✨</T> : <View style={{ width: 26, height: 26, borderRadius: 6, backgroundColor: c.stop }} />}</Pressable>
+      <T weight={700} style={{ textAlign: 'center' }}>{t(waits ? 'feedback.recording-waits' : 'cap.tap-when-done')}</T><View style={{ marginBottom: -6 }}><LaterLink wide top={0} title={t('cap.start-again')} onPress={() => { void record(); }} /></View></>;
   }
   const pick = async () => { const mine = turn.current, ImagePicker = await import('expo-image-picker'), image = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, base64: false }); if (image.canceled || mine !== turn.current) return; keepPhoto(image.assets[0].uri); setStep('tell'); };
   const noPicture = way === 'photo' && step === 'tell' && !photo, shown: typeof step = noPicture && camera.state === 'off' ? 'blocked' : noPicture && !camera.ready && camera.state === 'none' ? 'none' : step;

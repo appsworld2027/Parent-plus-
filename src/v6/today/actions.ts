@@ -11,8 +11,8 @@ import type { DraftRows } from './model';
 /** `message`: the service's own words for what stopped it, or null for the screen's own line. `partly`: an earlier draft had already gone. */
 export type SendAllResult = { ok: true; sent: number; /** Whose families it went to. */ children: string[] } | { ok: false; review: true } | /** The coach left before the first one went: nothing was sent. */ { ok: false; left: true } | { ok: false; message: string | null; partly?: true };
 /** "Approve and send all". Anything that must be looked at first sends nothing and opens the review instead (V6-R-24). */
-export async function sendAll(input: { academyId: string; drafts: DraftRows[]; /** What coaches saved for the owner. */ saved?: SavedNote[]; kids: Record<string, ClassKid[]>; /** All children of the academy: a note may name none of the others. */ everyone: { id: string; name: string; left?: boolean }[]; /** Only the academy owner sends to families; anyone else reviews and saves for the owner (lane W5's rule). */ owner: boolean; /** How children's names are written, as Review knows it. Left out or unread: a message in other letters than a name is not sent, only Review can say that it could not be checked (QA-DEF-13780). */ spellings?: Spellings; client?: ReviewClient; /** The screen's own words. */ t?: Words; /** Is the coach still there? Once the first message has gone, the rest follows. */ still?: () => boolean }): Promise<SendAllResult> {
-  const waiting = input.drafts.filter(d => d.items.length), saved = input.saved ?? [], pausedIn = (n: SavedNote) => (input.kids[n.batch] ?? []).filter(k => k.paused).map(k => k.id);
+export async function sendAll(input: { academyId: string; drafts: DraftRows[]; /** What coaches saved for the owner. */ saved?: SavedNote[]; kids: Record<string, ClassKid[]>; /** All children of the academy: a note may name none of the others. */ everyone: { id: string; name: string; left?: boolean }[]; /** Only the academy owner sends to families; anyone else reviews and saves for the owner (lane W5's rule). */ owner: boolean; /** How children's names are written, as Review knows it. Left out or unread: a message in other letters than a name is not sent, only Review can say that it could not be checked (QA-DEF-13780). */ spellings?: Spellings; client?: ReviewClient; /** The words of this phone in that draft have gone: they wait no longer. */ gone?: (draft: string) => void; /** The screen's own words. */ t?: Words; /** Is the coach still there? Once the first message has gone, the rest follows. */ still?: () => boolean }): Promise<SendAllResult> {
+  const waiting = input.drafts.filter(d => d.items.length && !d.harm), saved = input.saved ?? [], pausedIn = (n: SavedNote) => (input.kids[n.batch] ?? []).filter(k => k.paused).map(k => k.id);
   if (!input.owner || !(waiting.length + saved.length) || waiting.some(d => !d.batchId || d.items.some(i => !i.sendable))) return { ok: false, review: true };
   const ready = waiting.map(d => ({ d, items: d.items.map(i => ({ id: i.id, studentId: i.studentId, text: i.text, scope: i.scope, decision: 'approve' as const, flag: null })), batchStudents: input.kids[d.batchId] ?? [] }));
   // A word that may be a child's name is asked about, and only the review can ask (V6-R-27).
@@ -31,8 +31,8 @@ export async function sendAll(input: { academyId: string; drafts: DraftRows[]; /
   let sent = 0, ours = true; const still = () => sent > 0 || (input.still ?? always)(); const reached: string[] = [];
   try {
     for (const { d, items, batchStudents } of ready) {
-      const done = await approveVoiceDraft({ academy: input.academyId, batch: d.batchId, draftId: d.draftId, items, batchStudents, everyone: input.everyone, ordinary: {}, t: input.t, still }, input.client);
-      sent += done.approved.length;
+      const done = await approveVoiceDraft({ academy: input.academyId, batch: d.batchId, draftId: d.here ? null : d.draftId, items, batchStudents, everyone: input.everyone, ordinary: {}, t: input.t, still }, input.client);
+      sent += done.approved.length; if (d.here) input.gone?.(d.draftId);
     }
     ours = false; for (const n of saved) { reached.push(...await sendSaved(input.academyId, n, input.everyone, input.client, pausedIn(n), [], still)); sent++; }
   } catch (e) {

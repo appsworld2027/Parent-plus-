@@ -1,0 +1,190 @@
+{
+ "phase": "joined state v6.6/join-next",
+ "base": "ccd90c83",
+ "sources": {
+  "review-ai": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "ccd90c83"
+  ],
+  "review-offline": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "ccd90c83"
+  ],
+  "review-access": [
+   "Class review sheet in Chromium, 320 to 430 wide",
+   "ccd90c83"
+  ],
+  "review-contrast": [
+   "Bar and class review sheet, 60 pairs of theme and palette",
+   "ccd90c83"
+  ],
+  "record-ai": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "ccd90c83"
+  ],
+  "record-offline": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "ccd90c83"
+  ],
+  "record-stops": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "ccd90c83"
+  ],
+  "record-store": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "ccd90c83"
+  ],
+  "record-media": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "ccd90c83"
+  ],
+  "record-sizes": [
+   "Record sheet in Chromium, 320 to 430 wide",
+   "ccd90c83"
+  ],
+  "record-access": [
+   "Record sheet in Chromium",
+   "ccd90c83"
+  ],
+  "record-contrast": [
+   "Record sheet, 20 pairs of theme and palette",
+   "ccd90c83"
+  ],
+  "bars": [
+   "Six screens in Chromium, 320 to 430 wide",
+   "ccd90c83"
+  ],
+  "speed": [
+   "Home in Chromium, a processor four times slower, beside main",
+   "ccd90c83"
+  ],
+  "share-ticks": [
+   "Record sheet and Home in Chromium, answers from fixtures",
+   "ccd90c83"
+  ],
+  "class-changes": [
+   "The V6.6 SQL, disposable database in memory; the files are the same on the joined state",
+   "ccd90c83"
+  ],
+  "class-race": [
+   "The V6.6 SQL, a real PostgreSQL 16, two phones at once",
+   "ccd90c83"
+  ],
+  "first-load": [
+   "The finished web build",
+   "ccd90c83"
+  ],
+  "avatars": [
+   "Git comparison with main 8713d7467",
+   "ccd90c83"
+  ],
+  "v65": [
+   "V6.5 tests in Chromium",
+   "ccd90c83"
+  ]
+ },
+ "defects": {
+  "review-offline D5": [
+   "QA-DEF-15100 (S1), QA-DEF-15102 (S3)",
+   "S1",
+   []
+  ],
+  "review-offline F2": [
+   "QA-DEF-15107",
+   "S4",
+   [
+    "lane-tips/review-F2c"
+   ]
+  ],
+  "record-stops D5": [
+   "QA-DEF-15101 (S2), QA-DEF-15102 (S3)",
+   "S2",
+   [
+    "lane-tips/D5-reload-1-recording",
+    "lane-tips/D5-reload-2-after",
+    "lane-tips/D5-typing"
+   ]
+  ],
+  "record-ai A9": [
+   "QA-DEF-15103",
+   "S3",
+   [
+    "lane-tips/A9-wrong-shape-20s"
+   ]
+  ],
+  "record-ai A10": [
+   "QA-DEF-15103",
+   "S3",
+   [
+    "lane-tips/A9-wrong-shape-20s"
+   ]
+  ],
+  "record-offline B5": [
+   "QA-DEF-15104",
+   "S3",
+   [
+    "lane-tips/B5-others"
+   ]
+  ],
+  "record-access I5": [
+   "QA-DEF-15106",
+   "S4",
+   []
+  ],
+  "class-changes E2": [
+   "QA-DEF-15108",
+   "S3",
+   []
+  ],
+  "class-changes E4": [
+   "QA-DEF-15108",
+   "S3",
+   []
+  ],
+  "class-changes E3": [
+   "QA-DEF-15108",
+   "S3",
+   []
+  ],
+  "bars H2": [
+   "QA-DEF-15109, also on main",
+   "S4",
+   [
+    "bars-home-430-large"
+   ]
+  ],
+  "v65 K4": [
+   "QA-DEF-15110, tests only",
+   "S4",
+   []
+  ]
+ },
+ "others": {
+  "D10": [
+   "NOT RUN",
+   "needs a person with a real phone"
+  ],
+  "G3": [
+   "NOT RUN",
+   "WebKit is not on this machine"
+  ],
+  "G4": [
+   "NOT RUN",
+   "needs a person with a real phone"
+  ],
+  "I7": [
+   "NOT RUN",
+   "needs a person with a real phone"
+  ],
+  "K5": [
+   "NOT RUN",
+   "waits for the finished commit; the train runs it on GitHub"
+  ]
+ },
+ "noted": {
+  "review-contrast J2": [
+   "+ Add a line",
+   "the link \"+ Add a line\" in the palette Purple is below 4.5 to 1, as in the prototype"
+  ]
+ }
+}

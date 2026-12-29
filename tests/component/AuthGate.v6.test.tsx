@@ -70,6 +70,7 @@ describe('Help with an error (finding 2)', () => {
     await type('Email', 'coach@example.test'); await type('Password', 'fictional-pass'); await click('Sign in');
     expect(host.textContent).toContain('We could not reach the server, please try again'); expect(host.textContent).not.toContain('PP-TEST1');
     expect(host.querySelector('[data-testid=support-link]')!.textContent).toBe('Contact support');
+    expect(decodeURIComponent(host.querySelector('[data-testid=support-link]')!.getAttribute('href')!)).toMatch(/Screen: Sign in$/);
     expect(btn('Details')!.getAttribute('aria-expanded')).toBe('false');
     await click('Details'); expect(btn('Details')!.getAttribute('aria-expanded')).toBe('true'); expect(host.textContent).toContain('Reference: PP-TEST1');
   });

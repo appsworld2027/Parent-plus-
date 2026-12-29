@@ -1,0 +1,11 @@
+PASS  R24  cancel: nothing has left before the tap  ->  []
+PASS  R24  broadcast: nothing has left before the tap  ->  []
+PASS  R24  move: nothing has left before the tap  ->  []
+PASS  R24  cancel: the words that left stood on the screen, letter for letter  ->  {"sent":["Class update: Beginners on Mon 21 Dec at 4 PM India time is cancelled. Reason: Hall is closed"],"on":"Cancel the class Only this date: Mon 21 Dec at 4 PM. Reason (parents will read it) PARENTS WILL READ Class update: Beginners on Mon 21 Dec at 4 PM India time is cancelled. Reason: Hall is closed Cancel and tell parents Not now Hall is closed","calls":["cancel_class","send_batch_announcement"],"e":[]}
+PASS  R24  broadcast: the words that left stood on the screen, letter for letter  ->  {"sent":["Please bring a water bottle on Monday"],"on":"Send broadcast message Goes to every family in Beginners, inside their app. Your message PARENTS WILL READ Please bring a water bottle on Monday Approve and send Not now Please bring a water bottle on Monday","calls":["send_batch_announcement"],"e":[]}
+PASS  R24  move: the words that left stood on the screen, letter for letter  ->  {"sent":["Class update: Beginners is now on Tue 22 Dec at 4 PM India time, not Mon 21 Dec at 4 PM."],"on":"Reschedule to another day or time Only this date: Mon 21 Dec at 4 PM. NEW DAY Mon 21 Tue 22 Wed 23 Thu 24 Fri 25 Sat 26 Sun 27 Mon 28 Tue 29 Wed 30 Thu 31 Fri 1 Sat 2 Sun 3 NEW TIME PARENTS WILL READ Class update: Beginners is now on Tue 22 Dec at 4 PM India time, not Mon 21 Dec at 4 PM. Move and tell parents Not now Tue 22 · 4 – 5 PM 4:00 PM","calls":["move_class","send_batch_announcement"],"e":[]}
+PASS  R24  cancel: closed without the tap: nothing leaves  ->  []
+PASS  R24  broadcast: closed without the tap: nothing leaves  ->  []
+PASS  R24  move: closed without the tap: nothing leaves  ->  []
+PASS  R24  approve and send all: before the tap all five messages stand on Home in full, and nothing has left  ->  {"full":[true,true,true,true,true]}
+PASS  R24  approve and send all: only messages that stood there go; the one that names a child does not  ->  {"q":[],"named":true,"now":"‹\nReview and approve\nNothing is sent yet\nDRAFT\nMessage 1: today the group worked calmly at every station, listened to ea"}

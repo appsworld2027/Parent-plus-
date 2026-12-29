@@ -1,4 +1,5 @@
 // The page behind /c/<ref> (V6-R-32): no account, no app around it. Unknown, switched off and never published look the same.
+import '../../library/guest'; // its words, before anything that shows them
 import React, { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -34,7 +35,7 @@ function useGuestShell(): Shell {
   useBack(SCREEN, back, behind);
   return useMemo(() => {
     const go = (route: RouteName, params: Params = {}) => step({ go: { route, params } });
-    return { route: at.route, params: at.params, guest: true, go, to: go, replace: go, back, behind: behind > 0, tab: nothing, earlier: nothing, toast: nothing, waiting: false, setWaiting: nothing, hold: nothing, leave: then => then() };
+    return { route: at.route, params: at.params, guest: true, go, to: go, replace: go, back, behind: behind > 0, tab: nothing, earlier: nothing, toast: nothing, record: nothing, review: nothing, waiting: false, setWaiting: nothing, hold: nothing, leave: then => then() };
   }, [at, back, behind]);
 }
 function Themed({ children }: React.PropsWithChildren) { const { c } = useLook(), { route } = React.useContext(ShellContext)!; return <Stage glow={c.glow} base={c.base} testID={`v6-${route}`} ownTitle>{children}</Stage>; }
@@ -44,7 +45,7 @@ export function PublicPage({ pageRef }: { pageRef: PageRef }) {
   useEffect(() => { void savedRelease(store).then(async kept => { if (kept) setRelease(kept); if (supabase) setRelease(await refreshRelease(guestWording, store, kept)); }).catch(nothing); }, []);
   useEffect(() => {
     let live = true; setState('loading');
-    const head = (p: ParentPage | null) => { if (typeof document === 'undefined') return; const h = headForLoad(p && { ...p.page, coach_name: p.name }, pageRef.kind, linkPicture(p) ?? undefined /* the name and the character api/coach-head.ts shows */); document.title = h.title;
+    const head = (p: ParentPage | null) => { if (typeof document === 'undefined') return; const h = headForLoad(p && { ...p.page, coach_name: p.name }, pageRef.kind, linkPicture(p?.read) ?? undefined /* the name and the picture api/coach-head.ts shows */); document.title = h.title;
       for (const [attr, key, value] of headMetaEntries(h)) { let el = document.head.querySelector(`meta[${attr}="${key}"]`); if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); } el.setAttribute('content', value); } };
     loadGuestPage(pageRef).then(p => { if (!live) return; setState(p); head(p); if (p) void recordViewOnce(supabase as unknown as PageEventClient, pageRef); }).catch(() => { if (live) { setState('error'); head(null); } });
     return () => { live = false; };

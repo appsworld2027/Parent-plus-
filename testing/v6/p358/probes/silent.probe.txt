@@ -1,0 +1,25 @@
+import { it, vi } from 'vitest'; import { writeFileSync } from 'node:fs'; import { createDrafts } from '../src/v6/review/drafts'; import { newDraft } from '../src/v6/review/draft'; import { memoryShelf } from '../src/v6/record/store/memory'; import { PhoneError, phoneStore } from '../src/v6/record/store/store';
+vi.mock('../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: null }) }));
+const about={session:'s1',batch:'b1',name:'S',startsAt:'2026-12-21T10:30:00Z',endsAt:'2026-12-21T11:30:00Z'};
+let seed=1;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+function world(wait:number){const st={silent:false};const shelf=memoryShelf();const no=async()=>{if(st.silent){await new Promise(r=>setTimeout(r,wait));throw new PhoneError('failed','no answer');}await new Promise(r=>setTimeout(r,3));};
+ const open=()=>{const real=phoneStore({rows:async()=>{await no();return shelf.rows();},sounds:async k=>{await no();return shelf.sounds(k);},change:async w=>{await no();await shelf.change(w);}},()=>1_000_000) as any;return createDrafts({...real,draft:real.readDraft??real.draft} as any,()=>1_000_000);};
+ const words=()=>[...shelf.all.values()].filter((r:any)=>r.kind==='draft').map((r:any)=>JSON.parse(r.words).draft.words.split('#')[0]).sort();return{st,open,words};}
+const mk=(n:string)=>({...newDraft(about),words:n});
+it('t',async()=>{const o:string[]=[];vi.useFakeTimers();
+ for(const tabs of [1,2]){let oldLost=0,lost=0,back=0,memo=0,n=0;const ex:string[]=[];
+  for(let run=0;run<1500;run++){seed=run*7919+13;const w=world(8000);const old=w.open();const p0=old.keep('u','a',mk('OLD'),new Map());await vi.advanceTimersByTimeAsync(500);await p0;
+   const T=Array.from({length:tabs},()=>w.open());const alive=new Set(['OLD']);const cur:any[]=T.map(()=>null);const log:string[]=[];w.st.silent=rnd()<.7;log.push('silent '+w.st.silent);T.forEach(t=>void t.load('u','a').catch(()=>0));await vi.advanceTimersByTimeAsync(Math.floor(rnd()*12000));let c=0;
+   for(let s=0;s<8;s++){const i=Math.floor(rnd()*tabs),t=T[i],r=rnd();
+    if(r<.3){if(!cur[i]){cur[i]=mk(`N${i}${c++}`);alive.add(cur[i].words);}else cur[i]={...cur[i],words:cur[i].words.split('#')[0]+'#'+s};void t.keep('u','a',cur[i],new Map());log.push(`t${i} keep ${cur[i].words}`);}
+    else if(r<.5&&cur[i]){void t.discard('u','a',cur[i].id);alive.delete(cur[i].words.split('#')[0]);log.push(`t${i} saved ${cur[i].words}`);cur[i]=null;}
+    else if(r<.8){w.st.silent=!w.st.silent;log.push('silent '+w.st.silent);}
+    await vi.advanceTimersByTimeAsync(Math.floor(rnd()*(r<.65?400:20000)));}
+   w.st.silent=false;await vi.advanceTimersByTimeAsync(120000);n++;const now=new Set(w.words());const want=[...alive];
+   const l=want.filter(x=>!now.has(x)),b=[...now].filter(x=>!alive.has(x));if(want.length<=2){if(l.includes('OLD'))oldLost++;if(l.length){lost++;if(l.includes('OLD')&&ex.length<4)ex.push(`LOST ${l} have ${[...now]} :: ${log.join('; ')}`);}}if(b.length){back++;if(ex.length<6)ex.push(`BACK ${b} :: ${log.join('; ')}`);}
+   if(tabs===1){const m=T[0].of('u','a');if(!m!==(want.length===0))memo++;}}
+  o.push(`tabs ${tabs}: ${n} runs, a wanted review lost ${lost}, a finished one back ${back}, memory wrong ${memo}, OLD lost ${oldLost}`,...ex);}
+ // writing fast while it is silent
+ const w=world(8000);w.st.silent=true;const d=w.open();let x=mk('A');const t0=Date.now();const ps:Promise<any>[]=[];for(let i=0;i<40;i++){x={...x,words:'A#'+i};ps.push(d.keep('u','a',x,new Map()));await vi.advanceTimersByTimeAsync(500);}let done=0;ps.forEach(p=>p.then(()=>{done=Date.now()-t0;}));w.st.silent=false;const back=Date.now()-t0;await vi.advanceTimersByTimeAsync(600000);o.push(`40 changes in 20 s of silence: store back at ${back} ms, all settled at ${done} ms, on the phone ${w.words()}`);
+ const w2=world(8000);w2.st.silent=true;const d2=w2.open();x=mk('B');const q:Promise<any>[]=[];for(let i=0;i<40;i++){x={...x,words:'B#'+i};q.push(d2.keep('u','a',x,new Map()));await vi.advanceTimersByTimeAsync(100);}const s0=Date.now();let last=0;q[39].then(()=>{last=Date.now()-s0;});await vi.advanceTimersByTimeAsync(900000);o.push(`store silent for good: the last of 40 is answered after ${last} ms`);
+ vi.useRealTimers();writeFileSync(process.env.OUT!,o.join('\n')+'\n');},500000);

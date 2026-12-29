@@ -1,0 +1,4 @@
+// @ts-nocheck
+// P351: what the app calls things in a subject: weeks of the course, skills and activities. It only looks.
+import { writeFileSync } from 'node:fs'; import { test } from '@playwright/test'; import { home, into, phone, seen, tab, world, OUT } from './real';
+for (const sub of ['drawing', 'phonetics', 'football', 'gymnastics']) test(sub, async ({ browser }) => { const s = world(`l-${sub}`, "one(o,a,'-20 minutes')", sub), p = await phone(browser); await into(p, s.o.email); const acts = (await p.getByRole('button', { name: /^Record a moment in/ }).evaluateAll(l => l.map(e => e.getAttribute('aria-label')))).map(x => x.replace('Record a moment in ', '')); await tab(p, 'Feedback'); await p.waitForTimeout(800); await p.getByText('Class history').first().click(); await p.waitForTimeout(1200); const h = await seen(p); console.log('LOOK', JSON.stringify({ sub, acts, h: h.slice(0, 700) })); });

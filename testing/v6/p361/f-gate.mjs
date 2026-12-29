@@ -1,0 +1,22 @@
+// UNFINISHED (P361): left by an agent that was stopped; P314 runs these rows. No result rests on it.
+// P361 F01: the storage service does not run in the local stack. This stands in for it, in front of testing/v6/w7/stack/gate.mjs (moved to port 54331): each upload, link and deletion is asked of the REAL row rules of storage.objects as the signed-in person. Fictional files only.
+//   node testing/v6/p361/f-gate.mjs <folder for the files>   (listens on 54321)
+import { createServer, request } from 'node:http'; import { execFileSync } from 'node:child_process'; import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'; import { createHash } from 'node:crypto';
+const DIR = process.argv[2]; mkdirSync(DIR, { recursive: true }); const at = n => `${DIR}/${createHash('md5').update(n).digest('hex')}`, q = s => `'${String(s).replace(/'/g, "''")}'`;
+const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization, apikey, content-type, prefer, range, x-client-info, x-upsert, cache-control, x-retry-count', 'access-control-allow-methods': 'GET, POST, PUT, DELETE, HEAD' };
+const asked = (auth, text) => { let c = {}; try { c = JSON.parse(Buffer.from((auth || '').split('.')[1], 'base64url')); } catch { /* not signed in */ }
+  return execFileSync('psql', ['-h', '/tmp', '-p', '55432', '-U', 'postgres', '-qAt', '-v', 'ON_ERROR_STOP=1', '-c', `begin; set local role ${c.role === 'authenticated' ? 'authenticated' : 'anon'}; select set_config('request.jwt.claims',${q(JSON.stringify(c))},true) is null; ${text}; commit`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).split('\n').slice(1).filter(Boolean); };
+createServer((r, a) => { if (r.method === 'OPTIONS') { a.writeHead(204, H); return a.end(); }
+  const parts = []; r.on('data', c => parts.push(c)).on('end', () => { const body = Buffer.concat(parts), u = new URL(r.url, 'http://x'), m = /^\/storage\/v1\/object\/(sign\/)?([^/]+)\/?(.*)$/.exec(decodeURIComponent(u.pathname));
+    if (!m) { const p = request({ host: '127.0.0.1', port: 54331, path: r.url, method: r.method, headers: r.headers }, x => { a.writeHead(x.statusCode, x.headers); x.pipe(a); }); p.on('error', () => { a.writeHead(502, H); a.end(); }); return p.end(body); }
+    const [, sign, bucket, name] = m, who = r.headers.authorization, out = (s, j) => { appendFileSync(`${DIR}/log.txt`, `${r.method} ${sign ? 'sign ' : ''}${bucket} ${s}\n`); a.writeHead(s, { ...H, 'content-type': 'application/json' }); a.end(JSON.stringify(j)); }, no = (s, e) => out(s === 404 ? 400 : s, { statusCode: String(s), error: e, message: e });
+    try {
+      if (r.method === 'GET') { if (!sign || !existsSync(at(bucket + '/' + name))) return no(404, 'not_found'); a.writeHead(200, { ...H, 'content-type': readFileSync(at(bucket + '/' + name) + '.t', 'utf8') }); return a.end(readFileSync(at(bucket + '/' + name))); }
+      const see = names => asked(who, `select name from storage.objects where bucket_id=${q(bucket)} and name in (${names.map(q).join(',')})`), url = n => `/object/sign/${bucket}/${n}?token=local`;
+      if (r.method === 'POST' && sign && name) return see([name]).length ? out(200, { signedURL: url(name) }) : no(404, 'not_found');
+      if (r.method === 'POST' && sign) { const { paths } = JSON.parse(body), ok = new Set(see(paths)); return out(200, paths.map(p => ok.has(p) ? { path: p, error: null, signedURL: url(p) } : { path: p, error: 'Either the object does not exist or you do not have access to it', signedURL: null })); }
+      if (r.method === 'DELETE') { const p = JSON.parse(body).prefixes; return out(200, asked(who, `delete from storage.objects where bucket_id=${q(bucket)} and name in (${p.map(q).join(',')}) returning name`).map(n => ({ name: n }))); }
+      const t = r.headers['content-type'] ?? 'application/octet-stream', size = body.length, sub = `coalesce(auth.uid()::text,'')`;
+      asked(who, `insert into storage.objects(bucket_id,name,owner_id,metadata) values(${q(bucket)},${q(name)},${sub},${q(JSON.stringify({ mimetype: t, size }))})`); /* the service needs no right to read what it puts in */ writeFileSync(at(bucket + '/' + name), body); writeFileSync(at(bucket + '/' + name) + '.t', t); return out(200, { Id: name, Key: `${bucket}/${name}` });
+    } catch (e) { const s = String(e.stderr ?? e).trim(); appendFileSync(`${DIR}/log.txt`, `   ${s.slice(0, 200)}\n`); return /duplicate/.test(s) ? no(409, 'Duplicate') : no(403, 'Unauthorized'); }
+  }); }).listen(54321, '127.0.0.1');

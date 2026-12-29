@@ -1,0 +1,10 @@
+PASS  10-1  writing sends nothing  ->  24
+PASS  43-5  Save waits for the two questions and says so  ->  Answer 2 questions to save
+PASS  07-1  "Mira" offers both, and Meera
+PASS  44-4  "Rehan was crying" is marked and stays with the coach  ->   | You wrote | This line stays with you. It is never offered for a parent. | Not mentioned. That’s fine, or tap a name. | Meera Iyer | Mira Das | Mira Shah | You | Only you see this | ✓ | I spent too 
+PASS  44-5  at most four ideas, none taken  ->  ["Add: Give Aarav more time on confidence","Add: Give Rehan more time on focus","Add: Start with a shorter explanation","Add: Bring in the beam walk earlier"]
+PASS  12-3  double tap: one review  ->  ["1\tyes\twrite\tSound show\t4"]
+PASS  01-1  the unticked line is stored nowhere  ->  ["class\t\tBeam walk worked really well\twrote\t","student\tMira Shah\tBrave\twrote\t","student\tRehan Khan\tCrying\twrote\tdistress","student\tAarav Mehta\tHesitant at first\twrote\t","student\tRehan Khan\tNeeded help with focus\twrote\t","next\t\tNext time start with a game\twrote\t","student\tAarav Mehta\tSmiled\twrote\t","next\t\tStart with a shorter explanation\tai_idea\t"]
+PASS  01-1  own line only in My teaching  ->  ["I spent too long explaining\tExplaining for too long"]
+PASS  R81  only the idea that was taken is stored
+PASS  07-1  Mira Shah got her line, Mira Das none

@@ -4,6 +4,8 @@ Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's wor
 
 > **V6.5 is built and merged (26 Dec 2026, #907)**; follow-up merged too (#909): "Keep link working" and 6207 (SQL 4120 and 4330 live since 27 Dec), files under Safari's rule, QA-DEF-15012 to 15015. V6.5: [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md); what the app had of it: [05-DECISIONS.md](05-DECISIONS.md) section 23. This list stays the one list of open faults. Vernacular items (B1, B2, 14986, 14473, 14911, 14968, 13729, 14906) are parked by the founder.
 
+> **V6.6 is being built (founder, 28 Dec 2026), branch `v6.6/development`:** [10-V6.6-CHANGES.md](10-V6.6-CHANGES.md), lanes in [LANES.md](LANES.md). Its rows below say where each part stands; TRACE.csv has the detail.
+
 ## 1. What is built, feature by feature
 
 "Built and tested" means: code, automated tests and an independent look exist, on fictional data. It does not mean ready for real families: nothing has been tried on a real phone.
@@ -26,6 +28,13 @@ Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's wor
 | V6.5: set-up screens: Your page is ready, lists that scroll inside, counts, one text size | Built and tested | CHG-23, 24, 26, 29, 30, with A1, A2, A5 |
 | V6.5: title bars of one height, main button always in sight, small texts | Built and tested | CHG-27, 28, 31 |
 | V6.5: an age group for a class (OPEN-1) | Waits | The founder shows the screen in the prototype first |
+| V6.6: Record button and Record anything; Recordings; what Record starts with | To do | CHG-32, 33, 34, 41, 53 (lane D); a real microphone and camera |
+| V6.6: Fill in the notes for a video | To do | CHG-35 (lanes C, D); off until a free service with zero data retention is measured |
+| V6.6: Class review, by voice, writing or taps | Built (P356), in review | CHG-36; NOT RUN: a real phone, Safari, a real speech or AI service (off) |
+| V6.6: Class history, Saved class review, Activity memory, My teaching | To do | CHG-37 to 40 (lane E) |
+| V6.6: Home, Class, Plan, Roadmap, Student, Feedback and the message to parents | To do | CHG-43 to 52 (lane F) |
+| V6.6: a picture for a parent | To do | CHG-42 (lane G); agreement text needs a lawyer before real families |
+| V6.6: database and server | To do | 10, section 6 (lanes B, C); 6.7, closing the cloud store for voice and video, only after V6.6 is in `main` |
 | Marketing: page, card, QR, WhatsApp, brochure, poster | Built and tested | One wording promise (13434) |
 | Growth, glance, observations, simulator, opportunities | Built and tested | - |
 | Fees, academy, settings, notifications, menu | Built and tested | - |
@@ -116,6 +125,7 @@ Retested on 26 Dec 2026: 1902, 2104, 4101 and 6205 pass. Open on the earlier scr
 | 3704 | S4 | Offline photo error says "your text is retained" and "Reopen this record" | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
 | 3708 | S4 | Double-tap on a WhatsApp button opens WhatsApp twice | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
 | 4003 | S4 | Group class update draft differs from the v4 recap | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
+| 15043 | S4 | Inside the coach's app the font of the app before V6 (Bricolage) never loads, so the older pieces there stand in the phone's own letters. `src/start/parts.ts`, `letters`: `loadAsync(earlierFont() as never)` gives expo-font one family where it wants a list | Repaired on `v6.6/console` (P365, 28 Dec): the bare object also made the browser ask for a font at the address `/Bricolage`. Now a list, asked for only when a screen of the app before V6 is opened; no V6 screen asks or waits (P314). On that first opening the letters change once. `testing/v6/console.spec.ts`, `tests/fonts-asked-for.test.ts` |
 
 ## 4. Before real families use it
 

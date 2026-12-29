@@ -2,7 +2,9 @@
 
 Status: **APPROVED** to start (founder directive, 23 Dec 2026). Built by Claude Code in this repository. Owner of progress: [TRACE.csv](TRACE.csv).
 
-> **Now, 26 Dec 2026:** V6.5: [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md).
+> **Now, 28 Dec 2026:** V6.6: [10-V6.6-CHANGES.md](10-V6.6-CHANGES.md); lanes and gates in section 7 below, on the parent branch `v6.6/development`.
+>
+> **Batch of 26 Dec 2026, built:** V6.5: [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md).
 >
 > **Batch of 25 Dec 2026, built:** V6.4. Order of work, backend, database and finish line: [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md).
 
@@ -33,9 +35,9 @@ main                      released app
 | Lock | What it does | How |
 |---|---|---|
 | 1. The prototype is frozen | Nobody can quietly edit the reference | `prototype/LOCK.json` holds its fingerprint; `npm run check:v6` fails if it differs |
-| 2. Nothing is forgotten | Every screen, action, stage, persona, theme, picture and rule has a row | The check reads the prototype and fails if a screen or action has no row in `TRACE.csv`. Screens a coach can reach that V6 does not draw are listed there too: kind `extra screen`, ids `V6-XSC-..`, no reference picture (05-DECISIONS section 1, rules 3 and 4; added 23 Dec 2026) |
+| 2. Nothing is forgotten | Every screen, action, stage, persona, theme, picture and rule has a row | The check reads the prototype and fails if a screen or action has no row in `TRACE.csv`. Since V6.6 it finds actions in both forms the prototype uses (`case 'x'`, and `k==='x'` in a function named ...Act), and fails when a button sends something it cannot find. Screens a coach can reach that V6 does not draw are listed there too: kind `extra screen`, ids `V6-XSC-..`, no reference picture (05-DECISIONS section 1, rules 3 and 4; added 23 Dec 2026) |
 | 3. Nothing is called done without proof | A row turns `Done` only with code, a test and evidence | The check fails if any of the three is empty or missing from the repository |
-| 4. The app is compared with the prototype | Position, size, colour, weight and text | `testing/v6/compare.ts` opens each built screen at 390 × 812 next to the locked prototype and allows 2 points of difference, plus a side-by-side picture for a reviewer |
+| 4. The app is compared with the prototype | Position, size, colour, weight and text | `testing/v6/compare.ts` opens each built screen at 390 × 812 next to the locked prototype and allows 2 points of difference, plus a side-by-side picture for a reviewer. **While V6.6 is built:** a screen on `testing/v6/not-yet-v66.json` is compared in full with V6.5, every other one with V6.6 (section 7) |
 | 5. Change goes one way | V6 first, app second | New idea → prototype changed and approved by the founder → new lock → new reference → app |
 
 `npm run check:v6` is part of `npm run check`, so locks 1 to 3 run on every pull request from today. Lock 4 is `npm run test:v6` (from 23 Dec 2026): it opens the locked prototype and the app in the same browser and compares every word, button and field. It is part of `npm run test:e2e`. How GitHub runs it is under "Checks on GitHub" below. A new screen adds one spec in `testing/v6/`.
@@ -94,6 +96,32 @@ Do wave W0 on branch v6/w0-foundation (parent v6/development):
 5. npm run check, independent review, pull request into v6/development, merge, verify after merge.
 Then continue with W1 and onward without waiting, using the recommendations in 05-DECISIONS.md section 4 until the founder answers. Mark a TRACE row Done only with code, test and evidence. No work on onb/* or claude/fb19-*. No new paid service. No scheduled tasks. After each wave give the founder the preview link, side-by-side pictures and the TRACE counts.
 ```
+
+## 7. V6.6: lanes, gates and the move from V6.5
+
+Parent branch `v6.6/development` (from `main` 8713d7467); each lane has its own branch from it and one draft pull request into it. Who works on what now: [LANES.md](LANES.md) section 0.
+
+| Lane | Builds | Starts after | Gate: true before it is merged |
+|---|---|---|---|
+| A | Documents of section 10, `check:v6`, the lock, reference pictures | - | `check:docs` and `check:v6` clean, full run green |
+| B | Database: tables, functions, agreement, existing duties (6.3, 6.4, 6.6, 6.8); 6.7 written, NOT APPLIED | Database design | Tests on a disposable database seen failing, then passing; independent review; the app of `main` still works |
+| C | `review-words`, `review-sort`, `moment-notes`; measurement | Database design | Keeps and logs nothing; a service without zero retention is refused in code; measurement written down before a job is switched on |
+| D | Recorder, store on the phone, Record button and Record anything, Recordings, Settings and Menu rows | Lock | Its lines are off the list; no video or photo in any store after Save |
+| E | Class review; sorting; memory; Class history, Saved review, Activity memory, My teaching | Lock | Every sentence of 4.5 tested at its edge; names never on the wrong page |
+| F | The changed screens (CHG-43 to 52) | Interfaces of B and E | Its lines are off the list; compared for four subjects |
+| G | A picture for parents, coach and parent side | B, D | Section 4.6 tested on the database itself |
+| Q, R | Independent test of section 12; independent review | Each merge | A different agent than the builder says so in writing |
+
+**Since train 2 (28 Dec 2026) the list is empty:** every screen is compared with V6.6; `coach-plus-v6.5.html` and `before` in LOCK.json are gone, and `not-yet-v66.spec.ts` asks that it stays so. The rules below say how it worked and how it works for the next version.
+
+**The list of what is not V6.6 yet** (`testing/v6/not-yet-v66.json`, read by `testing/v6/notYet.ts` and `check:v6`):
+
+1. One line for each earlier screen that looks different in V6.6, and one for the bottom bar with its "Home" words, each with its rows in TRACE.csv. What does not show in a screen's look (CHG-51, the message behind Sent) stands only in TRACE.csv. A new screen needs no line: its row is "To do" until it has a route.
+2. A listed screen is compared **in full** with V6.5, so it cannot drift while it waits. Every other screen is compared with V6.6. Nothing is skipped, and no limit is wider.
+3. Whoever builds a screen takes its line out in the same change. If they forget, the comparison with V6.5 turns red and names the list; `testing/v6/not-yet-v66.spec.ts` proves that each listed screen really differs between the two prototypes, so an entry can never pass by accident.
+4. The bar can go before or after any screen: its look, its tabs and its words are put into whichever prototype the screen is compared with.
+5. `check:v6` fails when a listed row or one of its changes (`V6.6-CHG-..`) is "Done", when a line has no row, when a line is added that was not there when the lock moved (`listAtTheLock` in LOCK.json), or when V6.5 stays although the list is empty.
+6. `V6_NOT_YET=off npm run test:v6 -- <spec>` compares with V6.6 whatever the list says: to see what is left, and for the last test. **The list has to be empty before V6.6 is called done.** Then `coach-plus-v6.5.html` and `before` in LOCK.json are removed; Git keeps them.
 
 ## Checks on GitHub (founder, 26 Dec 2026: they must not hold up fast work)
 

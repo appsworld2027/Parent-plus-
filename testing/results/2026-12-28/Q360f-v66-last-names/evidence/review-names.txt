@@ -1,0 +1,8 @@
+PASS  A1  "Diya helped a friend finish.": Diya, one child of that name in the class, a capital letter: not asked  ->  []
+PASS  A1  the prototype’s own words: only Mira is asked about  ->  {"q":["Which Mira?"],"b":["Answer 1 question to save"]}
+PASS  A1  "Rohan was brave and Diya drew a tree.": Diya, one child of that name in the class, a capital letter: not asked  ->  []
+PASS  A1  "Aarav helped a friend finish.": Aarav, one child of that name in the class, a capital letter: not asked  ->  []
+PASS  A1  "Kabir drew a tree.": Kabir, one child of that name in the class, a capital letter: not asked  ->  []
+PASS  A1  harm beside a comma, a short note (master 4.4): marked, stays with the coach, on nobody’s page  ->  {"label":"Save 1 note"}
+PASS  A1  answered and saved: the harm is never on Rohan  ->  {"lines":[["Kabir sat alone, papa hits him, Rohan ran fast",null,"disclosure"]],"stays":true}
+PASS  A1  harm in a long note: marked or asked, and Save waits for an open question  ->  {"label":"Answer 1 question to save","q":[],"hits":["We used the big hall for the first time this week and the kids liked the music a lot, Kabir came late to the class and sat alone, papa hits him, Rohan ran fast, Diya was calm and finished the whole round without any help from the others in the class","“Kabir came late to the class and sat alone, papa hits him, Rohan ran fast,”"]}

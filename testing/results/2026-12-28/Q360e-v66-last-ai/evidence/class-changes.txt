@@ -1,0 +1,422 @@
+PASS  E1 a coach of the academy:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E1 a coach of the academy:  the app cancels the class  ->  true
+PASS  E1 a coach of the academy:  after the cancel, before Save: what waits is readable  ->  [true]
+PASS  E1 a coach of the academy:  the review is saved and takes over what waited  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:56.793+00:00"}
+PASS  E1 a coach of the academy:  the same save once more: the same answer  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:56.793+00:00"}
+PASS  E1 a coach of the academy:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E1 a coach of the academy:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E1 a coach of the academy:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E1 a coach of the academy:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:56.793+00:00","course_week":null,"course_month":null}
+PASS  E1 a coach of the academy:  marked cancelled: true  ->  true
+PASS  E1 a coach of the academy:  on the right class  ->  Little Artists
+PASS  E1 a coach of the academy:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E1 a coach of the academy:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E1 a coach of the academy:  My teaching: once  ->  
+PASS  E1 a coach of the academy:  a recording and a tick that were still on the phone are taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E1 a coach of the academy:  the saved review can still be changed  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:56.793+00:00"}
+PASS  E1 a coach of the academy:  a recording can be renamed and deleted  ->  4
+PASS  E1 the owner who teaches:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E1 the owner who teaches:  the app cancels the class  ->  true
+PASS  E1 the owner who teaches:  after the cancel, before Save: what waits is readable  ->  [true]
+PASS  E1 the owner who teaches:  the review is saved and takes over what waited  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:56.918+00:00"}
+PASS  E1 the owner who teaches:  the same save once more: the same answer  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:56.918+00:00"}
+PASS  E1 the owner who teaches:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E1 the owner who teaches:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E1 the owner who teaches:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E1 the owner who teaches:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:56.918+00:00","course_week":null,"course_month":null}
+PASS  E1 the owner who teaches:  marked cancelled: true  ->  true
+PASS  E1 the owner who teaches:  on the right class  ->  Little Artists
+PASS  E1 the owner who teaches:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E1 the owner who teaches:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E1 the owner who teaches:  My teaching: once  ->  
+PASS  E1 the owner who teaches:  a recording and a tick that were still on the phone are taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E1 the owner who teaches:  the saved review can still be changed  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:56.918+00:00"}
+PASS  E1 the owner who teaches:  a recording can be renamed and deleted  ->  4
+PASS  E1 saved first:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E1 saved first:  saved  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:56.971+00:00"}
+PASS  E1 saved first:  the day is cancelled by its own function  ->  1
+PASS  E1 saved first:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E1 saved first:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E1 saved first:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E1 saved first:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:56.971+00:00","course_week":null,"course_month":null}
+PASS  E1 saved first:  marked cancelled: true  ->  true
+PASS  E1 saved first:  on the right class  ->  Little Artists
+PASS  E1 saved first:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E1 saved first:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E1 saved first:  My teaching: once  ->  
+PASS  E2 before Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E2 before Save:  the app moves the date by three days  ->  true
+PASS  E2 before Save:  the review is saved  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.001+00:00"}
+PASS  E2 before Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E2 before Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E2 before Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E2 before Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.001+00:00","course_week":null,"course_month":null}
+PASS  E2 before Save:  marked cancelled: false  ->  false
+PASS  E2 before Save:  on the right class  ->  Little Artists
+PASS  E2 before Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E2 before Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E2 before Save:  My teaching: once  ->  
+PASS  E2 before Save:  it is shown under the new date  ->  2027-01-01T06:00:00+00:00
+PASS  E2 before Save:  the same save again, and a change  ->  
+PASS  E2 before Save:  still one review of this coach  ->  
+PASS  E2 before Save:  a recording still on the phone joins  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":3}
+PASS  E2 after Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E2 after Save:  the app moves the date by three days  ->  true
+PASS  E2 after Save:  the review is saved  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.045+00:00"}
+PASS  E2 after Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E2 after Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E2 after Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E2 after Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.045+00:00","course_week":null,"course_month":null}
+PASS  E2 after Save:  marked cancelled: false  ->  false
+PASS  E2 after Save:  on the right class  ->  Little Artists
+PASS  E2 after Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E2 after Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E2 after Save:  My teaching: once  ->  
+PASS  E2 after Save:  it is shown under the new date  ->  2027-01-01T06:00:00+00:00
+PASS  E2 after Save:  the same save again, and a change  ->  
+PASS  E2 after Save:  still one review of this coach  ->  
+PASS  E2 after Save:  a recording still on the phone joins  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":3}
+PASS  E2+E4 moved past the last day of a child:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E2+E4 moved past the last day of a child:  Kabir's last day is the day after the old date  ->  2026-12-30
+PASS  E2+E4 moved past the last day of a child:  the class moves to a day after that  ->  
+PASS  E2+E4 moved past the last day of a child:  the review with a new line about Kabir is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.082+00:00"}
+SEEN  E2+E4 moved past the last day of a child:  without that line it is  ->  "P0409:changed"
+PASS  E2+E4 moved past the last day of a child:  the moment about Kabir is still on his page  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E3 before Save, class of two days ago:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E3 before Save, class of two days ago:  the owner joins Little Artists into Clay with the app’s function  ->  09330590-7a4b-4741-b95b-0de90f040634
+PASS  E3 before Save, class of two days ago:  the dates stay with the old class  ->  6 dates
+SEEN  E3 before Save, class of two days ago:  Kabir is now in  ->  [{"name":"Clay","starts_on":"2026-12-28T00:00:00.000Z","ends_on":null},{"name":"Little Artists","starts_on":"2026-10-29T00:00:00.000Z","ends_on":"2026-12-28T00:00:00.000Z"}]
+PASS  E3 before Save, class of two days ago:  after the join, before Save: what waits is readable  ->  1
+PASS  E3 before Save, class of two days ago:  the review is saved  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.109+00:00"}
+PASS  E3 before Save, class of two days ago:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E3 before Save, class of two days ago:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E3 before Save, class of two days ago:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E3 before Save, class of two days ago:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.109+00:00","course_week":null,"course_month":null}
+PASS  E3 before Save, class of two days ago:  marked cancelled: false  ->  false
+PASS  E3 before Save, class of two days ago:  on the right class  ->  Little Artists
+PASS  E3 before Save, class of two days ago:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E3 before Save, class of two days ago:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E3 before Save, class of two days ago:  My teaching: once  ->  
+PASS  E3 before Save, class of two days ago: asked for the class it was joined into:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E3 before Save, class of two days ago: asked for the class it was joined into:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E3 before Save, class of two days ago: asked for the class it was joined into:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E3 before Save, class of two days ago: asked for the class it was joined into:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.109+00:00","course_week":null,"course_month":null}
+PASS  E3 before Save, class of two days ago: asked for the class it was joined into:  marked cancelled: false  ->  false
+PASS  E3 before Save, class of two days ago: asked for the class it was joined into:  on the right class  ->  Little Artists
+PASS  E3 before Save, class of two days ago: asked for the class it was joined into:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E3 before Save, class of two days ago: asked for the class it was joined into:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E3 before Save, class of two days ago: asked for the class it was joined into:  My teaching: once  ->  
+PASS  E3 before Save, class of two days ago:  the review can be changed, a late recording joins it, a tick can be taken back  ->  [{"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":2,"saved_at":"2026-12-28T18:22:57.109+00:00"},{"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":3}]
+PASS  E3 before Save, class of two days ago:  the coach of the other class sees none of it  ->  0
+PASS  E3 before Save, class of two days ago:  the owner finds it under the joined class  ->  [6]
+PASS  E3 before Save, class of tomorrow:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E3 before Save, class of tomorrow:  the owner joins Little Artists into Clay with the app’s function  ->  a40bfdf1-f08d-4b99-a912-c4f3880f862b
+PASS  E3 before Save, class of tomorrow:  the dates stay with the old class  ->  6 dates
+SEEN  E3 before Save, class of tomorrow:  Kabir is now in  ->  [{"name":"Clay","starts_on":"2026-12-28T00:00:00.000Z","ends_on":null},{"name":"Little Artists","starts_on":"2026-10-29T00:00:00.000Z","ends_on":"2026-12-28T00:00:00.000Z"}]
+PASS  E3 before Save, class of tomorrow:  after the join, before Save: what waits is readable  ->  1
+PASS  E3 before Save, class of tomorrow:  the review is saved  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.165+00:00"}
+PASS  E3 before Save, class of tomorrow:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E3 before Save, class of tomorrow:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E3 before Save, class of tomorrow:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E3 before Save, class of tomorrow:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.165+00:00","course_week":null,"course_month":null}
+PASS  E3 before Save, class of tomorrow:  marked cancelled: false  ->  false
+PASS  E3 before Save, class of tomorrow:  on the right class  ->  Little Artists
+PASS  E3 before Save, class of tomorrow:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E3 before Save, class of tomorrow:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E3 before Save, class of tomorrow:  My teaching: once  ->  
+PASS  E3 before Save, class of tomorrow: asked for the class it was joined into:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E3 before Save, class of tomorrow: asked for the class it was joined into:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E3 before Save, class of tomorrow: asked for the class it was joined into:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E3 before Save, class of tomorrow: asked for the class it was joined into:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.165+00:00","course_week":null,"course_month":null}
+PASS  E3 before Save, class of tomorrow: asked for the class it was joined into:  marked cancelled: false  ->  false
+PASS  E3 before Save, class of tomorrow: asked for the class it was joined into:  on the right class  ->  Little Artists
+PASS  E3 before Save, class of tomorrow: asked for the class it was joined into:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E3 before Save, class of tomorrow: asked for the class it was joined into:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E3 before Save, class of tomorrow: asked for the class it was joined into:  My teaching: once  ->  
+PASS  E3 before Save, class of tomorrow:  the review can be changed, a late recording joins it, a tick can be taken back  ->  [{"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":2,"saved_at":"2026-12-28T18:22:57.165+00:00"},{"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":3}]
+PASS  E3 before Save, class of tomorrow:  the coach of the other class sees none of it  ->  0
+PASS  E3 before Save, class of tomorrow:  the owner finds it under the joined class  ->  [6]
+PASS  E3 after Save, class of two days ago:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E3 after Save, class of two days ago:  the owner joins Little Artists into Clay with the app’s function  ->  bdb42596-c05d-479e-b894-ad92b95eef46
+PASS  E3 after Save, class of two days ago:  the dates stay with the old class  ->  6 dates
+SEEN  E3 after Save, class of two days ago:  Kabir is now in  ->  [{"name":"Clay","starts_on":"2026-12-28T00:00:00.000Z","ends_on":null},{"name":"Little Artists","starts_on":"2026-10-29T00:00:00.000Z","ends_on":"2026-12-28T00:00:00.000Z"}]
+PASS  E3 after Save, class of two days ago:  the review is saved  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.21+00:00"}
+PASS  E3 after Save, class of two days ago:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E3 after Save, class of two days ago:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E3 after Save, class of two days ago:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E3 after Save, class of two days ago:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.21+00:00","course_week":null,"course_month":null}
+PASS  E3 after Save, class of two days ago:  marked cancelled: false  ->  false
+PASS  E3 after Save, class of two days ago:  on the right class  ->  Little Artists
+PASS  E3 after Save, class of two days ago:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E3 after Save, class of two days ago:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E3 after Save, class of two days ago:  My teaching: once  ->  
+PASS  E3 after Save, class of two days ago: asked for the class it was joined into:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E3 after Save, class of two days ago: asked for the class it was joined into:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E3 after Save, class of two days ago: asked for the class it was joined into:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E3 after Save, class of two days ago: asked for the class it was joined into:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.21+00:00","course_week":null,"course_month":null}
+PASS  E3 after Save, class of two days ago: asked for the class it was joined into:  marked cancelled: false  ->  false
+PASS  E3 after Save, class of two days ago: asked for the class it was joined into:  on the right class  ->  Little Artists
+PASS  E3 after Save, class of two days ago: asked for the class it was joined into:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E3 after Save, class of two days ago: asked for the class it was joined into:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E3 after Save, class of two days ago: asked for the class it was joined into:  My teaching: once  ->  
+PASS  E3 after Save, class of two days ago:  the review can be changed, a late recording joins it, a tick can be taken back  ->  [{"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":2,"saved_at":"2026-12-28T18:22:57.21+00:00"},{"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":3}]
+PASS  E3 after Save, class of two days ago:  the coach of the other class sees none of it  ->  0
+PASS  E3 after Save, class of two days ago:  the owner finds it under the joined class  ->  [6]
+PASS  E3 after Save, class of tomorrow:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E3 after Save, class of tomorrow:  the owner joins Little Artists into Clay with the app’s function  ->  961cfa05-2f47-45ef-9a9a-85001f68b638
+PASS  E3 after Save, class of tomorrow:  the dates stay with the old class  ->  6 dates
+SEEN  E3 after Save, class of tomorrow:  Kabir is now in  ->  [{"name":"Clay","starts_on":"2026-12-28T00:00:00.000Z","ends_on":null},{"name":"Little Artists","starts_on":"2026-10-29T00:00:00.000Z","ends_on":"2026-12-28T00:00:00.000Z"}]
+PASS  E3 after Save, class of tomorrow:  the review is saved  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.252+00:00"}
+PASS  E3 after Save, class of tomorrow:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E3 after Save, class of tomorrow:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E3 after Save, class of tomorrow:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E3 after Save, class of tomorrow:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.252+00:00","course_week":null,"course_month":null}
+PASS  E3 after Save, class of tomorrow:  marked cancelled: false  ->  false
+PASS  E3 after Save, class of tomorrow:  on the right class  ->  Little Artists
+PASS  E3 after Save, class of tomorrow:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E3 after Save, class of tomorrow:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E3 after Save, class of tomorrow:  My teaching: once  ->  
+PASS  E3 after Save, class of tomorrow: asked for the class it was joined into:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E3 after Save, class of tomorrow: asked for the class it was joined into:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E3 after Save, class of tomorrow: asked for the class it was joined into:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E3 after Save, class of tomorrow: asked for the class it was joined into:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.252+00:00","course_week":null,"course_month":null}
+PASS  E3 after Save, class of tomorrow: asked for the class it was joined into:  marked cancelled: false  ->  false
+PASS  E3 after Save, class of tomorrow: asked for the class it was joined into:  on the right class  ->  Little Artists
+PASS  E3 after Save, class of tomorrow: asked for the class it was joined into:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E3 after Save, class of tomorrow: asked for the class it was joined into:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E3 after Save, class of tomorrow: asked for the class it was joined into:  My teaching: once  ->  
+PASS  E3 after Save, class of tomorrow:  the review can be changed, a late recording joins it, a tick can be taken back  ->  [{"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":2,"saved_at":"2026-12-28T18:22:57.252+00:00"},{"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":3}]
+PASS  E3 after Save, class of tomorrow:  the coach of the other class sees none of it  ->  0
+PASS  E3 after Save, class of tomorrow:  the owner finds it under the joined class  ->  [6]
+PASS  E3 chain:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E3 chain:  the other coach has a review of Clay  ->  {"id":"00000000-0000-4000-8000-000000000950","joined":0,"revision":1,"saved_at":"2026-12-28T18:22:57.292+00:00"}
+PASS  E3 chain:  Little Artists into Clay, Clay into All Art  ->  ["8e31c2b2-91ef-4cf7-a907-c3cc8fb80ae3","025d4efc-300e-4983-87bb-3f521b3e5dfc"]
+PASS  E3 chain:  the review of the first class is saved  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.292+00:00"}
+PASS  E3 chain:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E3 chain:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E3 chain:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E3 chain:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.292+00:00","course_week":null,"course_month":null}
+PASS  E3 chain:  marked cancelled: false  ->  false
+PASS  E3 chain:  on the right class  ->  Little Artists
+PASS  E3 chain:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E3 chain:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E3 chain:  My teaching: once  ->  
+PASS  E3 chain:  the owner sees both classes’ reviews under the last one, none twice  ->  ["Little Artists","Clay"]
+PASS  E3 claim:  recorded before the join  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},true]
+PASS  E3 claim:  claimed, proposed by the owner, confirmed by the coach  ->  ["990ce270-ac3a-4477-b5ee-fd11451a4fac","ebaec9d6-3092-4ed2-9a60-ed91299bf90c","applied"]
+PASS  E3 claim:  the review is saved after the join and takes over what waited  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":1,"revision":1,"saved_at":"2026-12-28T18:22:57.327+00:00"}
+PASS  E3 claim:  the coach reads it once in their own space, tick too  ->  [["Moment: far","Review: Omar","Review: far"]]
+PASS  E3 claim:  and on Omar's page  ->  1
+PASS  E3 claim:  the owner of the academy reads nothing of the coach’s own space  ->  [[],[],"42501:access"]
+PASS  E4 left today, before Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 left today, before Save:  done with the app’s function  ->  true
+PASS  E4 left today, before Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.348+00:00"}
+PASS  E4 left today, before Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 left today, before Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 left today, before Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 left today, before Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.348+00:00","course_week":null,"course_month":null}
+PASS  E4 left today, before Save:  marked cancelled: false  ->  false
+PASS  E4 left today, before Save:  on the right class  ->  Little Artists
+PASS  E4 left today, before Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 left today, before Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 left today, before Save:  My teaching: once  ->  
+PASS  E4 left today, before Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 left today, before Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.348+00:00"}
+PASS  E4 left today, before Save:  the owner reads the page of the child  ->  4
+PASS  E4 left today, after Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 left today, after Save:  done with the app’s function  ->  true
+PASS  E4 left today, after Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.378+00:00"}
+PASS  E4 left today, after Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 left today, after Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 left today, after Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 left today, after Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.378+00:00","course_week":null,"course_month":null}
+PASS  E4 left today, after Save:  marked cancelled: false  ->  false
+PASS  E4 left today, after Save:  on the right class  ->  Little Artists
+PASS  E4 left today, after Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 left today, after Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 left today, after Save:  My teaching: once  ->  
+PASS  E4 left today, after Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 left today, after Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.378+00:00"}
+PASS  E4 left today, after Save:  the owner reads the page of the child  ->  4
+PASS  E4 left the day after the class, before Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 left the day after the class, before Save:  done with the app’s function  ->  true
+PASS  E4 left the day after the class, before Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.412+00:00"}
+PASS  E4 left the day after the class, before Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 left the day after the class, before Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 left the day after the class, before Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 left the day after the class, before Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.412+00:00","course_week":null,"course_month":null}
+PASS  E4 left the day after the class, before Save:  marked cancelled: false  ->  false
+PASS  E4 left the day after the class, before Save:  on the right class  ->  Little Artists
+PASS  E4 left the day after the class, before Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 left the day after the class, before Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 left the day after the class, before Save:  My teaching: once  ->  
+PASS  E4 left the day after the class, before Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 left the day after the class, before Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.412+00:00"}
+PASS  E4 left the day after the class, before Save:  the owner reads the page of the child  ->  4
+PASS  E4 left the day after the class, after Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 left the day after the class, after Save:  done with the app’s function  ->  true
+PASS  E4 left the day after the class, after Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.443+00:00"}
+PASS  E4 left the day after the class, after Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 left the day after the class, after Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 left the day after the class, after Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 left the day after the class, after Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.443+00:00","course_week":null,"course_month":null}
+PASS  E4 left the day after the class, after Save:  marked cancelled: false  ->  false
+PASS  E4 left the day after the class, after Save:  on the right class  ->  Little Artists
+PASS  E4 left the day after the class, after Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 left the day after the class, after Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 left the day after the class, after Save:  My teaching: once  ->  
+PASS  E4 left the day after the class, after Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 left the day after the class, after Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.443+00:00"}
+PASS  E4 left the day after the class, after Save:  the owner reads the page of the child  ->  4
+PASS  E4 left on the day of the class, before Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 left on the day of the class, before Save:  done with the app’s function  ->  true
+PASS  E4 left on the day of the class, before Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.473+00:00"}
+PASS  E4 left on the day of the class, before Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 left on the day of the class, before Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 left on the day of the class, before Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 left on the day of the class, before Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.473+00:00","course_week":null,"course_month":null}
+PASS  E4 left on the day of the class, before Save:  marked cancelled: false  ->  false
+PASS  E4 left on the day of the class, before Save:  on the right class  ->  Little Artists
+PASS  E4 left on the day of the class, before Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 left on the day of the class, before Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 left on the day of the class, before Save:  My teaching: once  ->  
+PASS  E4 left on the day of the class, before Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 left on the day of the class, before Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.473+00:00"}
+PASS  E4 left on the day of the class, before Save:  the owner reads the page of the child  ->  4
+PASS  E4 left on the day of the class, after Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 left on the day of the class, after Save:  done with the app’s function  ->  true
+PASS  E4 left on the day of the class, after Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.502+00:00"}
+PASS  E4 left on the day of the class, after Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 left on the day of the class, after Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 left on the day of the class, after Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 left on the day of the class, after Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.502+00:00","course_week":null,"course_month":null}
+PASS  E4 left on the day of the class, after Save:  marked cancelled: false  ->  false
+PASS  E4 left on the day of the class, after Save:  on the right class  ->  Little Artists
+PASS  E4 left on the day of the class, after Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 left on the day of the class, after Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 left on the day of the class, after Save:  My teaching: once  ->  
+PASS  E4 left on the day of the class, after Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 left on the day of the class, after Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.502+00:00"}
+PASS  E4 left on the day of the class, after Save:  the owner reads the page of the child  ->  4
+PASS  E4 last day set back to before the class, before Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 last day set back to before the class, before Save:  done with the app’s function  ->  true
+PASS  E4 last day set back to before the class, before Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.53+00:00"}
+PASS  E4 last day set back to before the class, before Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 last day set back to before the class, before Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 last day set back to before the class, before Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 last day set back to before the class, before Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.53+00:00","course_week":null,"course_month":null}
+PASS  E4 last day set back to before the class, before Save:  marked cancelled: false  ->  false
+PASS  E4 last day set back to before the class, before Save:  on the right class  ->  Little Artists
+PASS  E4 last day set back to before the class, before Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 last day set back to before the class, before Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 last day set back to before the class, before Save:  My teaching: once  ->  
+PASS  E4 last day set back to before the class, before Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 last day set back to before the class, before Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.53+00:00"}
+PASS  E4 last day set back to before the class, before Save:  the owner reads the page of the child  ->  4
+PASS  E4 last day set back to before the class, after Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 last day set back to before the class, after Save:  done with the app’s function  ->  true
+PASS  E4 last day set back to before the class, after Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.559+00:00"}
+PASS  E4 last day set back to before the class, after Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 last day set back to before the class, after Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 last day set back to before the class, after Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 last day set back to before the class, after Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.559+00:00","course_week":null,"course_month":null}
+PASS  E4 last day set back to before the class, after Save:  marked cancelled: false  ->  false
+PASS  E4 last day set back to before the class, after Save:  on the right class  ->  Little Artists
+PASS  E4 last day set back to before the class, after Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 last day set back to before the class, after Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 last day set back to before the class, after Save:  My teaching: once  ->  
+PASS  E4 last day set back to before the class, after Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 last day set back to before the class, after Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.559+00:00"}
+PASS  E4 last day set back to before the class, after Save:  the owner reads the page of the child  ->  4
+PASS  E4 archived, before Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 archived, before Save:  done with the app’s function  ->  true
+PASS  E4 archived, before Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.587+00:00"}
+PASS  E4 archived, before Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 archived, before Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 archived, before Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 archived, before Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.587+00:00","course_week":null,"course_month":null}
+PASS  E4 archived, before Save:  marked cancelled: false  ->  false
+PASS  E4 archived, before Save:  on the right class  ->  Little Artists
+PASS  E4 archived, before Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 archived, before Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 archived, before Save:  My teaching: once  ->  
+PASS  E4 archived, before Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 archived, before Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.587+00:00"}
+PASS  E4 archived, before Save:  the owner reads the page of the child  ->  4
+PASS  E4 archived, after Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 archived, after Save:  done with the app’s function  ->  true
+PASS  E4 archived, after Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.616+00:00"}
+PASS  E4 archived, after Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 archived, after Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 archived, after Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 archived, after Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.616+00:00","course_week":null,"course_month":null}
+PASS  E4 archived, after Save:  marked cancelled: false  ->  false
+PASS  E4 archived, after Save:  on the right class  ->  Little Artists
+PASS  E4 archived, after Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 archived, after Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 archived, after Save:  My teaching: once  ->  
+PASS  E4 archived, after Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 archived, after Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.616+00:00"}
+PASS  E4 archived, after Save:  the owner reads the page of the child  ->  4
+PASS  E4 left and archived, before Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 left and archived, before Save:  done with the app’s function  ->  true
+PASS  E4 left and archived, before Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.643+00:00"}
+PASS  E4 left and archived, before Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 left and archived, before Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 left and archived, before Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 left and archived, before Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.643+00:00","course_week":null,"course_month":null}
+PASS  E4 left and archived, before Save:  marked cancelled: false  ->  false
+PASS  E4 left and archived, before Save:  on the right class  ->  Little Artists
+PASS  E4 left and archived, before Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 left and archived, before Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 left and archived, before Save:  My teaching: once  ->  
+PASS  E4 left and archived, before Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 left and archived, before Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.643+00:00"}
+PASS  E4 left and archived, before Save:  the owner reads the page of the child  ->  4
+PASS  E4 left and archived, after Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 left and archived, after Save:  done with the app’s function  ->  true
+PASS  E4 left and archived, after Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.677+00:00"}
+PASS  E4 left and archived, after Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 left and archived, after Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 left and archived, after Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 left and archived, after Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.677+00:00","course_week":null,"course_month":null}
+PASS  E4 left and archived, after Save:  marked cancelled: false  ->  false
+PASS  E4 left and archived, after Save:  on the right class  ->  Little Artists
+PASS  E4 left and archived, after Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 left and archived, after Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 left and archived, after Save:  My teaching: once  ->  
+PASS  E4 left and archived, after Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 left and archived, after Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.677+00:00"}
+PASS  E4 left and archived, after Save:  the owner reads the page of the child  ->  4
+PASS  E4 paused from today, before Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 paused from today, before Save:  done with the app’s function  ->  4dc98932-a944-4249-a62d-2ac270167013
+PASS  E4 paused from today, before Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.707+00:00"}
+PASS  E4 paused from today, before Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 paused from today, before Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 paused from today, before Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 paused from today, before Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.707+00:00","course_week":null,"course_month":null}
+PASS  E4 paused from today, before Save:  marked cancelled: false  ->  false
+PASS  E4 paused from today, before Save:  on the right class  ->  Little Artists
+PASS  E4 paused from today, before Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 paused from today, before Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 paused from today, before Save:  My teaching: once  ->  
+PASS  E4 paused from today, before Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 paused from today, before Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.707+00:00"}
+PASS  E4 paused from today, before Save:  the owner reads the page of the child  ->  4
+PASS  E4 paused from today, after Save:  before the change: four recordings and a tick are taken  ->  [{"id":"00000000-0000-4000-8000-000000000801","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000802","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000803","state":"waiting","review":null,"revision":null},{"id":"00000000-0000-4000-8000-000000000805","state":"alone","review":null,"revision":null},true]
+PASS  E4 paused from today, after Save:  done with the app’s function  ->  5eaf0e12-d731-4253-9a5e-f26cbd437fd1
+PASS  E4 paused from today, after Save:  the review is kept  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":3,"revision":1,"saved_at":"2026-12-28T18:22:57.737+00:00"}
+PASS  E4 paused from today, after Save:  class_memory: that class date once  ->  {"rows":1,"by":1}
+PASS  E4 paused from today, after Save:  its lines are all there, none twice  ->  ["Moment: Kabir held it","Moment: brushes","Review: Kabir smiled","Review: good class"]
+PASS  E4 paused from today, after Save:  the tick and the My teaching line are there once  ->  {"done":[{"key":"own:warm up","name":"Warm up"}],"mine":1}
+PASS  E4 paused from today, after Save:  the review is there  ->  {"id":"00000000-0000-4000-8000-000000000900","aim":"yes","mode":"voice","pace":null,"topic":null,"course":null,"lesson":null,"seconds":null,"revision":1,"saved_at":"2026-12-28T18:22:57.737+00:00","course_week":null,"course_month":null}
+PASS  E4 paused from today, after Save:  marked cancelled: false  ->  false
+PASS  E4 paused from today, after Save:  on the right class  ->  Little Artists
+PASS  E4 paused from today, after Save:  on Kabir's page, once each  ->  ["Moment: Kabir held it","Review: Kabir smiled"]
+PASS  E4 paused from today, after Save:  Recordings: all four, once, on that date  ->  ["Recording 801","Recording 802","Recording 803","Recording 805"]
+PASS  E4 paused from today, after Save:  My teaching: once  ->  
+PASS  E4 paused from today, after Save:  a recording about the child, still on the phone, is taken  ->  {"id":"00000000-0000-4000-8000-000000000806","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  E4 paused from today, after Save:  a line about the child can be added later  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":3,"saved_at":"2026-12-28T18:22:57.737+00:00"}
+PASS  E4 paused from today, after Save:  the owner reads the page of the child  ->  4
+SEEN  E4 recording without a class, child archived since:  answer  ->  "22023:child"
+SEEN  E4 recording without a class, child archived since:  with its class  ->  {"id":"00000000-0000-4000-8000-000000000808","state":"alone","review":null,"revision":null}

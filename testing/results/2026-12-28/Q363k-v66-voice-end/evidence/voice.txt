@@ -1,0 +1,39 @@
+PASS  V1  the words that were heard are shown  ->  ta | Meera Iyer | Mira Das | Mira Shah | Rehan Khan | 🎙 | Tap and talk | Names are matched to your students. Anything unclear is shown for you to fix. | “Rehan balanced on one foot for ten seconds. Meera helped to put the mats away.” | Preview message | Home | Classes | Record | Students | Feedback
+PASS  V1  nothing of them is on the server  ->  {"rows":[]}
+PASS  V4  the words are kept on this phone, the sound is not  ->  v6look.my81lyft-85pxvj026u={"userId":"d884a25b-d946-4492-9969-62943778e573","row":{},"coach":{"name":"Ananya","subjects":["gymnastics"],"gender":"F"},"pending":{}}
+parentplus.feedback-forms.v1.my81m3n4-kz9v0rouy5={"owner":"d884a25b-d946-4492-9969-62943778e573","places":{"3af34c1f-214d-4fd8-bbbf-98b6a1169949":{"cb93498f-5375-486d-8813-4a9962e646c6":{"form":{"mode":"voice","who":"","skills":[],"conf":"","eff":"","milestone":"","text":""},"openedFor":"","voice":{"draft":{"here":true,"draftId":"dc8e0733-f193-472c-b800-257d39079c03","noteId":"","academyId":"3af34c1f-214d-4fd8-bbbf-98b6a1169949","ba
+PASS  V4  after sign-out nothing of it is left  ->  {"words":false,"screen":"u approve. | Grow with | confidence. | Feedback, ideas and a clear view of your coaching business. | Fees, | tracked. | See who has paid and who is due. Parents pay you directly by UPI. | coachplus. | Get started | I already have an account | Free for coaches.","left":244}
+PASS  V5  the coach is told  ->  p | Aarav Mehta | Meera Iyer | Mira Das | Mira Shah | Rehan Khan | 🎙 | Your recording waits here. Tap to turn it into words. | Names are matched to your students. Anything unclear is shown for you to fix. | The recording is sent once to be turned into words, and is not kept there. | Preview message | Home | Classes | Record | Students | Feedback | Voice isn’t available right now. Type it instead.
+PASS  V2  Notifications says that a message waits  ->  ‹ | Notifications | 2 updates need approval | Home | Classes | Record | Students | Feedback
+PASS  V5  one more tap reads it without talking again  ->  c 2026 | 🔔 | ☰ | Feedback | Beginners · today | After class | To parents | ⚡ Quick | 🎙 Voice | ⌨ Type | For | Whole group | Aarav Mehta | Meera Iyer | Mira Das | Mira Shah | Rehan Khan | 🎙 | Tap and talk | Names are matched to your students. Anything unclear is shown for you to fix. | “Rehan balanced on one foot for ten seconds.” | Preview message | Home | Classes | Record | Students | Feedback
+PASS  V5  nothing on the server
+PASS  V2  back in Feedback the words are still there  ->  coachplus. | 📅 Tue, 29 Dec 2026 | 🔔 | ☰ | Feedback | Beginners · today | After class | To parents | ⚡ Quick | 🎙 Voice | ⌨ Type | For | Whole group | Aarav Mehta | Meera Iyer | Mira Das | Mira Shah | Rehan Khan | 🎙 | Tap and talk | Names are matched to your students. Anything unclear is shown for you to fix. | “Rehan balanced on one foot for ten seconds. Meera helped to put the mats away.” | Preview message | Home | Classes | Record | Students | Feedback
+PASS  V2  after the page is loaded again too  ->  coachplus. | 📅 Tue, 29 Dec 2026 | 🔔 | ☰ | Feedback | Beginners · today | After class | To parents | ⚡ Quick | 🎙 Voice | ⌨ Type | For | Whole group | Aarav Mehta | Meera Iyer | Mira Das | Mira Shah | Rehan Khan | 🎙 | Tap and talk | Names are matched to your students. Anything unclear is shown for you to fix. | “Rehan balanced on one foot for ten seconds. Meera helped to put the mats away.” | Preview message | Home | Classes | Record | Students | Feedback
+PASS  V3  after a double tap each child has the line once, and only its own  ->  ["Rehan balanced on one foot for ten seconds.","Meera helped to put the mats away."]
+PASS  V3  still no voice note and no draft on the server  ->  [[],[]]
+PASS  V3  what was sent no longer waits on the phone  ->  v6look.my81moat-xynwx77uqw={"userId":"7a454b9d-b4e6-43f3-9767-eda26e68c7ac","row":{},"coach":{"name":"Ananya","subjects":["gymnastics"],"gender":"F"},"pending":{}}
+v6look={"version":1,"generation":"my81moat-xynwx77uqw","count":1}
+parentplus.off-classes.v1={"user":"7a454b9d-b4e6-43f3-9767-eda26e68c7a
+PASS  V6  the harmless line can go, the line about harm does not  ->  ["Rehan balanced on one foot for ten seconds."]
+PASS  V7  the typed message arrives once  ->  ["Rehan balanced on one foot for ten seconds."]
+PASS  V7  without a voice note or a draft  ->  []
+PASS  V10  background: the microphone was on and is given back  ->  1
+PASS  V10  background: nothing was sent, and the screen says that the recording waits and where it goes  ->  [[]," Whole group | Aarav Mehta | Meera Iyer | Mira Das | Mira Shah | Rehan Khan | 🎙 | Your recording waits here. Tap to turn it into words. | Names are matched to your students. Anything unclear is shown for you to fix. | The recording is sent once to be turned into words, and is not kept there. | Preview message | Home | Classes | Record | Students | Feedback | The recording stopped by itself. What was recorded is here"]
+PASS  V10  background: one tap turns it into words, sent once  ->  ["27.0.0.1:54322/functions/v1/review-words"]
+PASS  V9  the second is shown  ->  ice | ⌨ Type | For | Whole group | Aarav Mehta | Meera Iyer | Mira Das | Mira Shah | Rehan Khan | 🎙 | Tap and talk | Names are matched to your students. Anything unclear is shown for you to fix. | “Meera helped to put the mats away.” | Preview message | Home | Classes | Record | Students | Feedback
+PASS  V9  both wait on the phone  ->  1799
+PASS  V10  three minutes: the microphone was on and is given back  ->  1
+PASS  V10  three minutes: nothing was sent, and the screen says that the recording waits and where it goes  ->  [[]," Whole group | Aarav Mehta | Meera Iyer | Mira Das | Mira Shah | Rehan Khan | 🎙 | Your recording waits here. Tap to turn it into words. | Names are matched to your students. Anything unclear is shown for you to fix. | The recording is sent once to be turned into words, and is not kept there. | Preview message | Home | Classes | Record | Students | Feedback | The recording stopped by itself. What was recorded is here"]
+PASS  V10  three minutes: one tap turns it into words, sent once  ->  ["27.0.0.1:54322/functions/v1/review-words"]
+PASS  V11  the harmless line went, alone  ->  ["Rehan balanced on one foot for ten seconds."]
+PASS  V11  the line about harm still waits on the phone
+PASS  V11  nothing of it on the server
+PASS  V9  each was sent once  ->  ["Meera helped to put the mats away.","Rehan balanced on one foot for ten seconds."]
+PASS  V9  then nothing waits
+PASS  V11  only harm: nothing can be sent  ->  ‹ | Review and approve | Nothing is sent yet | ONLY FOR YOU | A man touched Rehan. | This is about a child’s safety. It is never sent to parents. Follow it up yourself. | It stays on this phone until you remove it, and is deleted after 24 hours. | Remove | Home | Classes | Record | Students | Feedback
+PASS  V11  removed: gone from the phone  ->  coachplus. | 📅 Tue, 29 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Beginners | 6:56 – 7:56 AM · 7:16 AM now | 40 | min | 0 of 5 marked present | ✓ Mark attendance | 📷 Moment | ✎ Quick note | End class
+PASS  V11  Notifications leads to it  ->  ‹ | Notifications | 1 update needs approval | Home | Classes | Record | Students | Feedback
+PASS  V11  there it says: only for you, never sent, how long it stays, and it can be removed  ->  ‹ | Review and approve | Nothing is sent yet | ONLY FOR YOU | A man touched Rehan. | This is about a child’s safety. It is never sent to parents. Follow it up yourself. | It stays on this phone until you remove it, and is deleted after 24 hours. | Remove | Home | Classes | Record | Students | Feedback
+PASS  V11  after 24 hours it is gone  ->  37","row":{},"coach":{"name":"Ananya","subjects":["gymnastics"],"gender":"F"},"pending":{}}
+parentplus.visited.v1=1
+parentplus.off-classes.v1={"user":"1f471543-cfac-462e-a7e9-384f3ed2c737","ids":[]}[]

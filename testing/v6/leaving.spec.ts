@@ -19,7 +19,7 @@ for (const then of ['Keep editing', 'Leave'] as const) test(`a class is not canc
 });
 
 const connected = () => people(SUBJECTS[0], { families: [{ student_id: KID(0), student_name: 'Aarav', status: 'connected', link_id: 'l1', held_count: 0 }], family_thread_states: [], family_messages: [{ id: 'm1', link_id: 'l1', sender: 'parent', body: 'Will there be class on Friday?', created_at: '2026-12-21T03:00:00Z' }] });
-const talk = async (page: Page) => { await button(page, /Messages with Aarav’s family$/).click(); await expect(page.getByText('Will there be class on Friday?', { exact: true })).toBeVisible(); };
+const talk = async (page: Page) => { await button(page, 'Next steps').click(); await button(page, /Messages with Aarav’s family$/).click(); await expect(page.getByText('Will there be class on Friday?', { exact: true })).toBeVisible(); };
 test('a private message that did not arrive after leaving: said at once, and kept in the conversation (QA-DEF-14900)', async ({ page }) => {
   await signIn(page, SUBJECTS[0], { data: connected() }); await tab(page, 'Students'); await page.getByText('Aarav', { exact: true }).click(); await talk(page); await page.getByLabel('Message', { exact: true }).fill('Yes, at 4 PM.'); await hold(page, 'send_family_message'); await button(page, 'Send message').click(); await page.waitForTimeout(200); await button(page, 'Back').click();
   await expect(button(page, /Messages with Aarav’s family$/)).toBeVisible(); await go(page, 'lost'); await expect(page.getByText('Your message to Aarav’s family did not arrive. It is kept in the conversation.', { exact: true })).toBeVisible(); await page.evaluate(() => { (window as any).__down = false; });

@@ -13,7 +13,7 @@ import { dayText } from '../week/text';
 export type PageClass = { name: string; day: Day; time: string; /** Which class it is, as a number: hidden names are all alike. */ group?: number };
 export type Extra = { name: string; /** The server's word on `name`: the coach's own answer to "What kids and parents call you" (candidate 202612252800). Not said by an older server. */ own?: boolean; subject: string; gender: string; look: CoachLook; classes: PageClass[] };
 /** `ref`: where an enquiry goes; null while a coach looks at their own page, so nothing can be sent. */
-export type ParentPage = Extra & { /** The coach's own answer to "What kids and parents call you"; '' without one. */ called?: string; ref: PageRef | null; address: string; page: PublicPageV2; answers: Partial<Record<string, string>> | null };
+export type ParentPage = Extra & { /** The coach's own details as they were read, nothing filled in from the page: the picture of the shared link goes by them alone, as on the server. */ read?: Extra; /** The coach's own answer to "What kids and parents call you"; '' without one. */ called?: string; ref: PageRef | null; address: string; page: PublicPageV2; answers: Partial<Record<string, string>> | null };
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const line = (x: unknown) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, 100) : '');
@@ -31,7 +31,7 @@ export function readExtra(d: unknown): Extra | null {
 const ownAnswer = (extra: Extra | null, full: string): string => (!extra?.name ? '' : extra.own !== undefined ? (extra.own ? extra.name : '') : full ? calledFrom(extra.name, full) : extra.name.includes(' ') ? extra.name : '');
 export function assemble(page: PublicPageV2, extra: Extra | null, rest: Pick<ParentPage, 'ref' | 'address' | 'answers'>): ParentPage {
   const shown = page.timings.filter(t => (DAYS as readonly string[]).includes(t.day) && TIME.test(t.time)).map(t => ({ name: t.label, day: t.day as Day, time: t.time, ...groupOf(t.group) }));
-  return { ...rest, page, name: extra?.name || line(page.coach_name), called: ownAnswer(extra, line(page.coach_name)), subject: extra?.subject || page.pack || '', gender: extra?.gender ?? '', look: extra?.look ?? {}, classes: extra?.classes.length ? extra.classes : shown };
+  return { ...rest, ...(extra && { read: extra }), page, name: extra?.name || line(page.coach_name), called: ownAnswer(extra, line(page.coach_name)), subject: extra?.subject || page.pack || '', gender: extra?.gender ?? '', look: extra?.look ?? {}, classes: extra?.classes.length ? extra.classes : shown };
 }
 /** A page the coach has not published, as parents would see it: without what was typed in the earlier editor, which no guest gets (V6-R-44, QA-DEF-14400). */
 export const draftPage = (v1: PageValues, v2: Partial<PublicPageV2>, name: string): PublicPageV2 => { const { slug, ...empty } = emptyV2(); return { ...empty, coach_name: name, ...v1, ...v2, experience: '', qualifications: '', slug: v2.slug || slug || null, photo_url: null, theme_key: null, pack: '', timings: [] }; };

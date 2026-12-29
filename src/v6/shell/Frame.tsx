@@ -13,11 +13,11 @@ import { FixedArea } from '../../ui/v6/body';
 import { useShell, type Shell } from './context';
 import { ROUTES } from './routes';
 
-type BodyProps = React.PropsWithChildren<{ /** V6's 6, unless the screen starts lower. */ paddingTop?: number; contentStyle?: ViewStyle; scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>>; /** The page is the light parent page. */ paper?: boolean }>;
-export function Body({ children, paddingTop = 6, contentStyle, scrollRef, paper }: BodyProps) {
+type BodyProps = React.PropsWithChildren<{ /** V6's 6, unless the screen starts lower. */ paddingTop?: number; contentStyle?: ViewStyle; scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>>; /** How high the part between the title and the menu is, each time that changes; the fixed button bar and the keyboard change nothing in it. */ onRoom?: (height: number) => void; /** The page is the light parent page. */ paper?: boolean }>;
+export function Body({ children, paddingTop = 6, contentStyle, scrollRef, onRoom, paper }: BodyProps) {
   const shell = useShell(), bars = menuUnder(shell), bottom = useBottomSpace();
-  return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><FixedArea menu={!!shell.route && bars}>{({ tight, docked, onSize, inner }) => <ScrollView ref={el => { inner.scroll(el); if (typeof scrollRef === 'function') scrollRef(el); else if (scrollRef) scrollRef.current = el; }} innerViewRef={inner.phone as never} onContentSizeChange={onSize} testID="v6-body" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ flex: 1 }}
-    contentContainerStyle={[{ paddingTop, paddingHorizontal: 16, paddingBottom: docked ? 12 : (tight ? 10 : 22) + (bars ? 0 : bottom) }, contentStyle]}><TextSize>{bars ? <OwnButtons><OutboxNotice /></OwnButtons> : <HereOffline paper={paper} />}{children}</TextSize></ScrollView>}</FixedArea></KeyboardAvoidingView>;
+  return <KeyboardAvoidingView onLayout={onRoom && (e => onRoom(e.nativeEvent.layout.height))} style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><FixedArea menu={!!shell.route && bars}>{({ tight, docked, onSize, inner }) => <ScrollView ref={el => { inner.scroll(el); if (typeof scrollRef === 'function') scrollRef(el); else if (scrollRef) scrollRef.current = el; }} innerViewRef={inner.phone as never} onContentSizeChange={onSize} testID="v6-body" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ flex: 1 }}
+    contentContainerStyle={[{ paddingTop, paddingHorizontal: 16, paddingBottom: docked ? 12 : bars ? 30 /* Record stands over the end of the page (V6.6) */ : (tight ? 10 : 22) + bottom }, contentStyle]}><TextSize>{bars ? <OwnButtons><OutboxNotice /></OwnButtons> : <HereOffline paper={paper} />}{children}</TextSize></ScrollView>}</FixedArea></KeyboardAvoidingView>;
 }
 /** The coach's menu is under this screen. Never for a parent, whatever the route says (V6-R-70). */
 const menuUnder = ({ route, guest }: Pick<Shell, 'route' | 'guest'>) => !guest && (!route || ROUTES[route].bottomBar);

@@ -1,0 +1,54 @@
+Probes of P360 on 20822620b. One is red on purpose: R41, QA-DEF-15053.
+PASS  testing/v6/p360/rules-c-onepage.probe.ts > R68 the page of setup, Your page and the public page import the one component 7ms
+PASS  testing/v6/p360/rules-c-onepage.probe.ts > R68 no other component draws the tabs of the page 9ms
+PASS  testing/v6/p360/rules-a-logic.probe.ts > the app > R09 the first subject drives course, look and words 7ms
+PASS  testing/v6/p360/rules-a-logic.probe.ts > the app > R07 no picture file has the same bytes as another picture: activity, week and scene pictures 10ms
+PASS  testing/v6/p360/rules-a-logic.probe.ts > the app > R28 a session counts one hour whatever its length 19ms
+PASS  testing/v6/p360/rules-a-logic.probe.ts > the app > R29 the sums hold only the three numbers 1ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > V6 screens own nothing > no file under src/v6 holds a colour, a font, a sentence or a picture 1622ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > V6 screens own nothing > the shared parts take theirs from the library and the ink list too 116ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > V6 screens own nothing > the guard itself catches each kind, and lets keys, routes and errors through 4ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > has 20 palettes and 12 themes 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > drawing.mint: buttons, bands, chips, tabs and labels are at least 4.5 to 1 1ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > drawing.peach: buttons, bands, chips, tabs and labels are at least 4.5 to 1 1ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > drawing.rose: buttons, bands, chips, tabs and labels are at least 4.5 to 1 1ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > drawing.sky: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > drawing.gold: buttons, bands, chips, tabs and labels are at least 4.5 to 1 1ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > phonetics.lavender: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > phonetics.violet: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > phonetics.pink: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > phonetics.aqua: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > phonetics.gold: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > gymnastics.gold: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > gymnastics.mint: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > gymnastics.coral: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > gymnastics.sky: buttons, bands, chips, tabs and labels are at least 4.5 to 1 1ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > gymnastics.lilac: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > football.lime: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > football.purple: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > football.green: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > football.orange: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > football.gold: buttons, bands, chips, tabs and labels are at least 4.5 to 1 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > drawing.studio-peach: text and quiet text can be read on the background, a card and the panels 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > drawing.sketchbook: text and quiet text can be read on the background, a card and the panels 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > drawing.ink-night: text and quiet text can be read on the background, a card and the panels 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > phonetics.lavender-playroom: text and quiet text can be read on the background, a card and the panels 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > phonetics.story-corner: text and quiet text can be read on the background, a card and the panels 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > phonetics.sound-lab: text and quiet text can be read on the background, a card and the panels 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > gymnastics.mint-arena: text and quiet text can be read on the background, a card and the panels 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > gymnastics.sunrise-hall: text and quiet text can be read on the background, a card and the panels 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > gymnastics.night-court: text and quiet text can be read on the background, a card and the panels 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > football.pitch-purple: text and quiet text can be read on the background, a card and the panels 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > football.stadium-green: text and quiet text can be read on the background, a card and the panels 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > every palette can be read > football.floodlight: text and quiet text can be read on the background, a card and the panels 0ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > R40 > the scan catches what it should 1ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > R40 > no line of the whole library says a picture looks like the coach 14ms
+PASS  testing/v6/p360/rules-b-words.probe.ts > R47: no line of the whole library (first screens, themes and tones too) offers a make-up class 10ms
+FAIL  testing/v6/p360/rules-b-words.probe.ts > R41: the V6 screens outside src/v6 hold nothing of their own 42ms
+PASS  testing/v6/p360/rules-a-logic.probe.ts > the database > R24 no table shows a family, another coach or a visitor the words before the coach sends; then exactly those words, to that family (R26) 977ms
+PASS  testing/v6/p360/rules-a-logic.probe.ts > the database > R24 notes of a class review and of Record are in no table a family can read 272ms
+PASS  testing/v6/p360/rules-a-logic.probe.ts > the database > R25 two children of one name without a class are both kept 15ms
+PASS  testing/v6/p360/rules-a-logic.probe.ts > the database > R30 a page is closed to a visitor before the coach publishes, open after, closed again after Unpublish 149ms
+PASS  testing/v6/p360/rules-a-logic.probe.ts > the database > R36 the corrected coach type is kept on the account, readable by nobody else 101ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 50 passed (51)

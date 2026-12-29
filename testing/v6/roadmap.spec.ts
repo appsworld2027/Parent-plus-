@@ -2,7 +2,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fourWeeks } from '../../src/v6/classes/month';
 import { DRAFT_NOTICE_EN, loadPack } from '../../src/curriculum';
-import { SIZES, SUBJECTS, draftNotice, fits, open, press, rewrite, same, sent, v6At, week } from './classesFixture';
+import { klass } from './memoryRows';
+import { SIZES, SUBJECTS, at, kept, draftNotice, fits, open, press, rewrite, same, sent, v6At, week } from './classesFixture';
 
 const toRoadmap = async (page: Page) => { await page.getByRole('button', { name: /Open →|Explore →/ }).first().click(); await expect(page.getByTestId('v6-roadmap')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0); };
 const NONE = (subject = 'drawing') => ({ ...week(subject), batch_teaching_paths: [] });
@@ -60,9 +61,8 @@ test('after approval each class’s weeks stand under its name when they differ 
   const data = week(), given = (batch_id: string, names: string[]) => ({ batch_id, version: 1, created_at: '2026-12-01T00:00:00Z', stages: names.map(name => ({ name })) }); data.batch_teaching_paths = [given('b1', ['Lines', 'Paint']), given('b2', ['Lines', 'Paint']), given('b3', ['Portraits', 'Light'])];
   await open(page, { data }); await toRoadmap(page); for (const x of ['Beginners, Intermediate', 'Advanced', 'Paint', 'Portraits']) await expect(page.getByTestId('v6-roadmap').getByText(x, { exact: true })).toBeVisible(); await fits(page, 'roadmap', 390);
 });
-test('the title and the line are those of the course, not V6’s for four subjects (QA-DEF-13444)', async ({ browser }) => {
-  for (const [subject, title, card, line] of [['chess', 'A month of clever moves awaits', 'Clever moves await', '4 weeks · Moves · Patterns · Plans'], ['tennis', 'A month of tennis awaits', 'Tennis awaits', '4 weeks · Footwork · Swing · Rallies'], ['swimming', 'A month of progress awaits', 'Progress awaits', '4 weeks · New skills · Practice · Confidence']] as const) {
-    const page = await browser.newPage(); await open(page, { subject, data: NONE() }); await expect(page.getByText(line, { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-today').getByText(card, { exact: true })).toBeVisible() /* QA-DEF-13577 */; await fits(page, 'today', 390); await toRoadmap(page); const road = page.getByTestId('v6-roadmap'); await expect(road.getByText(title, { exact: true })).toBeVisible(); await expect(road.getByText(line, { exact: true })).toBeVisible(); await page.close(); }
+for (const [subject, title, card, line] of [['chess', 'A month of clever moves awaits', 'Clever moves await', '4 weeks · Moves · Patterns · Plans'], ['tennis', 'A month of tennis awaits', 'Tennis awaits', '4 weeks · Footwork · Swing · Rallies'], ['swimming', 'A month of progress awaits', 'Progress awaits', '4 weeks · New skills · Practice · Confidence']] as const) test(`the title and the line are those of the course, not V6’s for four subjects, ${subject} (QA-DEF-13444)`, async ({ page }) => {
+  await open(page, { subject, data: NONE() }); await expect(page.getByText(line, { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-today').getByText(card, { exact: true })).toBeVisible() /* QA-DEF-13577 */; await fits(page, 'today', 390); await toRoadmap(page); const road = page.getByTestId('v6-roadmap'); await expect(road.getByText(title, { exact: true })).toBeVisible(); await expect(road.getByText(line, { exact: true })).toBeVisible();
 });
 const MONTH = async (page: Page) => (await sent(page, 'publish_teaching_path_versioned')).map(a => a.new_stages.map((s: any) => s.name));
 test('after four weeks Today no longer says "Week 4 of 4": the next month is there to look at, parents get it when it is approved, and it is another one (QA-DEF-13606)', async ({ page }) => {
@@ -84,4 +84,31 @@ for (const [own, name, picture] of [['drawing', 'Football juniors', 'football'],
 test('a class whose own course is still being checked gets general weeks: the coach reads why before parents get them (QA-DEF-13569)', async ({ page }) => {
   const data = week(); data.batches[1].name = 'Swimming'; data.batch_teaching_paths = []; await open(page, { data }); await toRoadmap(page); await press(page, 'Use this course'); const sheet = page.getByRole('dialog');
   await expect(sheet.getByText('Parents in Swimming will see these four weeks in their app.', { exact: true })).toBeVisible(); await expect(sheet.getByText('Your swimming course is still being checked. Until then you see general lessons.', { exact: true })).toHaveCount(1);
+});
+
+// Covered only by the coach's own answer about the aim (V6.6-CHG-48, V6-R-88).
+const taught = (n: number, aim: 'yes' | 'part' | 'no' | null, more = {}, batch = 'b1') => { const day = `2026-12-${String(n).padStart(2, '0')}`, row = klass({ id: `t${n}${batch}`, batch_id: batch, starts_at: at(day, '16:00'), ends_at: at(day, '17:00') }, { aim }); Object.assign(row.review!, more); return row; };
+/** The same classes, confirmed on 30 November and held since 1 December. */
+const since = (data: ReturnType<typeof week>) => { data.batch_teaching_paths = data.batch_teaching_paths.map(p => ({ ...p, created_at: at('2026-11-30', '09:00') })); data.class_sessions.unshift(...[1, 2, 3].map(b => ({ ...data.class_sessions[0], id: `first${b}`, batch_id: `b${b}`, starts_at: at('2026-12-01', '16:00'), ends_at: at('2026-12-01', '17:00') }))); return data; };
+for (const [subject, key] of SUBJECTS) test(`in how many classes a week was covered, as V6 draws it, ${subject}`, async ({ page, browser }, info) => {
+  const data = since(week(subject)); data.class_memory = [taught(14, 'yes', { course: subject }), taught(15, 'part', { course: subject })]; await open(page, { subject, data }); await toRoadmap(page); await expect(page.getByText('✓ Covered in 2 classes', { exact: true })).toBeVisible();
+  const v6 = await v6At(browser, 'roadmap', key, `S.f.c=true;S.recs=[14,15].map(n=>({id:'x|'+n,n,cls:nextS().name,wk:0,here:[],away:[],aim:'yes',notes:[]}));`), month = fourWeeks(await loadPack(subject), { ageBand: '6-8' })!;
+  if (subject === 'phonetics') await v6.evaluate(() => { const h = document.querySelector('#p1 .pt h2')!.firstChild!; h.textContent = h.textContent!.replace('adventures awaits', 'adventures await'); });
+  await v6.evaluate(themes => [...document.querySelectorAll('#p1 .scr>.li')].forEach((row, i) => { row.querySelector('.m')!.textContent = themes[i]; }), month.weeks.map(w => w.theme)); await draftNotice(v6, subject, '.scr>.c'); await same(page, v6, 'roadmap', info);
+});
+test('not yet, no answer, another month or another course cover nothing; each week counts for itself, over the classes that share it', async ({ page }) => {
+  const data = since(week()); data.class_memory = [taught(1, 'no'), taught(2, null), taught(3, 'yes', { course_month: 2 }), taught(4, 'yes', { course: 'football' }), taught(5, 'yes', { course_week: 2 }), taught(6, 'part', { course_week: 3 }), taught(7, 'yes', { course_week: 3 }, 'b2')];
+  await open(page, { data }); await toRoadmap(page); await expect(page.getByText('✓ Covered in 1 class', { exact: true })).toHaveCount(1); await expect(page.getByText('✓ Covered in 2 classes', { exact: true })).toHaveCount(1); await expect(page.getByText(/^✓ Covered/)).toHaveCount(2); await fits(page, 'roadmap', 320 + 70);
+});
+for (const how of ['missing', 'fails', 'slow'] as const) test(`the course opens although the memory ${how === 'missing' ? 'is not in the database yet' : how === 'fails' ? 'is refused' : 'is slow'}`, async ({ page }) => {
+  await open(page, { data: kept('drawing').data }); await page.evaluate(h => { (window as any).__memory = h; }, how); await toRoadmap(page); await expect(page.getByText('✓ Course confirmed · Playful', { exact: true })).toBeVisible(); await expect(page.getByText(/^✓ Covered/)).toHaveCount(0);
+});
+test('what was taught before the course was confirmed, or without one, covers no week of it', async ({ page, browser }) => {
+  const data = week(); data.batch_teaching_paths = data.batch_teaching_paths.map(p => ({ ...p, created_at: at('2026-12-20', '09:00') })); data.class_sessions.unshift(...[1, 8].map(n => ({ ...data.class_sessions[0], id: `was${n}`, starts_at: at(`2026-12-0${n}`, '16:00'), ends_at: at(`2026-12-0${n}`, '17:00') })));
+  data.class_memory = [taught(1, 'yes'), taught(8, 'yes', { course_week: 2 })]; await open(page, { data }); await toRoadmap(page); await expect(page.getByText('✓ Course confirmed · Playful', { exact: true })).toBeVisible(); await expect(page.getByText(/^✓ Covered/)).toHaveCount(0);
+  const none = await browser.newPage(); await open(none, { data: { ...data, batch_teaching_paths: [] } }); await toRoadmap(none); await expect(none.getByRole('button', { name: 'Use this course' })).toBeVisible(); await expect(none.getByText(/^✓ Covered/)).toHaveCount(0); await none.close();
+});
+test('a class that still waits for its course does not hide what another one with the same weeks has covered', async ({ page }) => {
+  const data = week(); data.batch_teaching_paths = data.batch_teaching_paths.filter(p => p.batch_id !== 'b2'); data.class_memory = [taught(21, 'yes'), taught(22, 'part')]; await open(page, { data, now: at('2026-12-22', '18:00') }); await toRoadmap(page);
+  await expect(page.getByRole('button', { name: 'Use this course' })).toBeVisible(); await expect(page.getByText('✓ Covered in 2 classes', { exact: true })).toBeVisible();
 });

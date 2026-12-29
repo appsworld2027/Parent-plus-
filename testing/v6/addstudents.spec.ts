@@ -10,7 +10,7 @@ const PNG = { name: 'list.png', mimeType: 'image/png', buffer: Buffer.from([137,
 for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser }, info) => {
   await open(page, who); await names(page).fill(who.kids.join('\n'));
   const v6 = await v6On(browser, who, 'addstudents'); await v6.evaluate(() => { const b = [...document.querySelectorAll('#p1 button')].find(x => x.textContent!.includes('Import from a photo'))!; b.textContent = '📷 Import from a photo'; });
-  expect(await same(page, v6, 'addstudents', n => info.outputPath(n))).toEqual([]);
+  expect(await same(page, v6, 'addstudents', n => info.outputPath(n), [/^Google reads the photo for the names/])).toEqual([]); // said by the app, not drawn by V6 (QA-DEF-15049)
 });
 test('two children with one name are both kept, and the coach is told (V6-R-25)', async ({ page }) => {
   await open(page); await names(page).fill('Aarav\n\n2. Mira\nMira'); await button(page, 'Add these students').click();
@@ -41,6 +41,14 @@ test('a server without an answer: the names are kept and saved by themselves, on
 test('nothing written is not saved; leaving with names asks first', async ({ page }) => {
   await open(page); await button(page, 'Add these students').click(); await expect(page.getByText('Write at least one name', { exact: true })).toBeVisible(); expect(await sent(page, 'save_student_profile')).toEqual([]);
   await names(page).fill('Aarav'); await button(page, 'Back').click(); await expect(page.getByTestId('v6-sheet')).toBeVisible();
+});
+const NOTE = 'Google reads the photo for the names. We do not keep the photo.';
+test('what becomes of the photo is said under the button before it is tapped, and nothing leaves the phone before a photo is chosen (QA-DEF-15049, V6-R-79)', async ({ page }) => {
+  const scans: string[] = []; await page.exposeFunction('__scan', (u: string) => { scans.push(u); });
+  await open(page, SUBJECTS[0], { voice: { students: [], warnings: [], rawLines: ['Aarav'] } }); await page.evaluate(() => { const w = window as any, inner = w.fetch.bind(w); w.fetch = (i: any, o: any) => { const u = String(i?.url ?? i); if (u.includes('scan-roster')) w.__scan(u); return inner(i, o); }; });
+  const add = button(page, '📷 Import from a photo'), note = page.getByText(NOTE, { exact: true }); await expect(note).toBeVisible(); const b = (await add.boundingBox())!, n = (await note.boundingBox())!; expect(n.y).toBeGreaterThanOrEqual(b.y + b.height); expect(n.y - b.y - b.height).toBeLessThan(16);
+  const pick = page.waitForEvent('filechooser'); await add.click(); const chooser = await pick; await page.waitForTimeout(500); expect(scans).toEqual([]); await expect(note).toBeVisible();
+  await chooser.setFiles(PNG); await expect(names(page)).toHaveValue('Aarav'); expect(scans.length).toBe(1);
 });
 test('a photo fills the box for the coach to check; nothing is saved by itself', async ({ page }) => {
   await open(page, SUBJECTS[0], { voice: { students: [], warnings: [], rawLines: ['1. Aarav', '2. Mira'] } });

@@ -1,0 +1,102 @@
+UNFINISHED: the agent was stopped before it judged this list (P314 runs F01, F02, F04). Raw comparison only, no result of P361 rests on it.
+P361 F04. Two disposable PostgreSQL 16 databases with the same 273 live SQL files (testing/v6/p342/pg.sh); the second also has the 6 V6.6 files 202612281000 to 1050. 1060 (the clean-up job) is applied to neither.
+Compared: table, column and sequence grants, function EXECUTE grants, signatures, SECURITY DEFINER, search_path, volatility, owner, body (md5), RLS flags, policies (public, coach_private, storage), views and their options, triggers, constraints, columns, indexes, schema and default rights, buckets, cron jobs, publications, roles.
+Lines before: 7983; after: 8500.
+
+== A. EXISTED BEFORE AND IS GONE OR CHANGED ==
+constraint|class_media|class_media_check|CHECK ((((state = 'prepared'::text) AND (object_id IS NULL)) OR ((state = 'ready'::text) AND (object_id IS NOT NULL))))|valid true
+constraint|class_media|class_media_state_check|CHECK ((state = ANY (ARRAY['prepared'::text, 'ready'::text])))|valid true
+constraint|class_media|class_media_subject_ids_check|CHECK (((cardinality(subject_ids) >= 1) AND (cardinality(subject_ids) <= 500)))|valid true
+fn|coach_private.class_media_path_allowed(text,boolean)|ret boolean|args path text, uploading boolean|secdef true|cfg {"search_path=\"\""}|vol s|owner postgres|body 57f13127e6a27bf2d0eb9169bbc34c61
+fn|coach_private.parent_can_read_handoff(uuid)|ret boolean|args handoff uuid|secdef true|cfg {"search_path=\"\""}|vol s|owner postgres|body 97bc4243807c794a566b8766a52a4a55
+fn|finish_class_media(uuid,uuid)|ret uuid|args target_academy uuid, target_media uuid|secdef true|cfg {"search_path=\"\""}|vol v|owner postgres|body 785fdde9bf5d5a34cc0c14b39b591562
+fn|queue_parent_feedback(uuid,uuid,integer,uuid,uuid[],uuid[])|ret SETOF uuid|args target_academy uuid, target_observation uuid, expected_revision integer, target_request uuid, selected_students uuid[], selected_media uuid[]|secdef true|cfg {"search_path=\"\""}|vol v|owner postgres|body 9b333a90704a852abcc6fc24125e4ad7
+view|coach_media_consents| SELECT event_id, academy_id, student_id, guardian_name, evidence_note, (allow_photos AND coach_private.consent_identity_current(academy_id, student_id, recorded_by, source)) AS allow_photos, (allow_videos AND coach_private.consent_identity_current(academy_id, student_id, recorded_by, source)) AS allow_videos, (allow_parent_sharing AND coach_private.consent_identity_current(academy_id, student_id, recorded_by, source)) AS allow_parent_sharing, recorded_by, recorded_at, source FROM ( SELECT DISTINCT ON (coach_media_consent_events.academy_id, coach_media_consent_events.student_id) coach_media_consent_events.event_id, coach_media_consent_events.academy_id, coach_media_consent_events.student_id, coach_media_consent_events.guardian_name, coach_media_consent_events.evidence_note, coach_media_consent_events.allow_photos, coach_media_consent_events.allow_videos, coach_media_consent_events.allow_parent_sharing, coach_media_consent_events.recorded_by, coach_media_consent_events.recorded_at, coach_media_consent_events.source FROM coach_media_consent_events ORDER BY coach_media_consent_events.academy_id, coach_media_consent_events.student_id, coach_media_consent_events.event_id DESC) c;
+
+== B. ADDED TO AN OBJECT THAT EXISTED BEFORE, OR ITS NEW TEXT ==
+column|class_media|moment|boolean|notnull true|def false
+column|class_media|no_child|boolean|notnull true|def false
+column|coach_media_consent_events|allow_ai_notes|boolean|notnull true|def false
+column|coach_media_consents|allow_ai_notes|boolean|notnull false|def 
+constraint|class_media|class_media_check|CHECK ((((state = 'prepared'::text) AND (object_id IS NULL)) OR ((state = 'ready'::text) AND (object_id IS NOT NULL)) OR ((state = 'removed'::text) AND (object_id IS NULL) AND moment)))|valid true
+constraint|class_media|class_media_no_child_is_a_moment|CHECK ((((NOT no_child) OR moment) AND ((NOT moment) OR (kind = 'photo'::text))))|valid true
+constraint|class_media|class_media_state_check|CHECK ((state = ANY (ARRAY['prepared'::text, 'ready'::text, 'removed'::text])))|valid true
+constraint|class_media|class_media_subject_ids_check|CHECK (
+constraint|coach_media_consent_events|ai_notes_only_from_a_parent|CHECK (((NOT allow_ai_notes) OR (source = 'parent_account'::text)))|valid true
+constraint|moment_shares|moment_shares_media_id_fkey|FOREIGN KEY (media_id) REFERENCES class_media(id) ON DELETE SET NULL|valid true
+fn|coach_private.class_media_path_allowed(text,boolean)|ret boolean|args path text, uploading boolean|secdef true|cfg {"search_path=\"\""}|vol s|owner postgres|body 367d17ccee10c394fc2f2db50eebb1ff
+fn|coach_private.parent_can_read_handoff(uuid)|ret boolean|args handoff uuid|secdef true|cfg {"search_path=\"\""}|vol s|owner postgres|body fe12b0d6b93e070e2837675109f35e9e
+fn|finish_class_media(uuid,uuid)|ret uuid|args target_academy uuid, target_media uuid|secdef true|cfg {"search_path=\"\""}|vol v|owner postgres|body ea93c732d81d80e6050a43db51bad925
+fn|queue_parent_feedback(uuid,uuid,integer,uuid,uuid[],uuid[])|ret SETOF uuid|args target_academy uuid, target_observation uuid, expected_revision integer, target_request uuid, selected_students uuid[], selected_media uuid[]|secdef true|cfg {"search_path=\"\""}|vol v|owner postgres|body 7e765a141f97008da0745d6212e100f6
+index|CREATE INDEX class_media_moments ON public.class_media USING btree (created_at) WHERE moment
+trigger|class_media|CREATE TRIGGER v66_picture_row_deleted AFTER DELETE ON public.class_media FOR EACH ROW WHEN ((old.moment AND (old.state <> 'removed'::text))) EXECUTE FUNCTION coach_private.v66_picture_row_deleted()|O
+trigger|coach_media_consent_events|CREATE TRIGGER v66_agreement_changed AFTER INSERT ON public.coach_media_consent_events FOR EACH ROW EXECUTE FUNCTION coach_private.v66_agreement_changed()|O
+trigger|parent_feedback_handoffs|CREATE TRIGGER v66_handoffs_ended AFTER UPDATE ON public.parent_feedback_handoffs REFERENCING NEW TABLE AS changed FOR EACH STATEMENT EXECUTE FUNCTION coach_private.v66_handoffs_ended()|O
+view|coach_media_consents| SELECT event_id, academy_id, student_id, guardian_name, evidence_note, (allow_photos AND coach_private.consent_identity_current(academy_id, student_id, recorded_by, source)) AS allow_photos, (allow_videos AND coach_private.consent_identity_current(academy_id, student_id, recorded_by, source)) AS allow_videos, (allow_parent_sharing AND coach_private.consent_identity_current(academy_id, student_id, recorded_by, source)) AS allow_parent_sharing, recorded_by, recorded_at, source, COALESCE(( SELECT (e.allow_ai_notes AND coach_private.consent_identity_current(e.academy_id, e.student_id, e.recorded_by, e.source)) FROM coach_media_consent_events e WHERE ((e.academy_id = c.academy_id) AND (e.student_id = c.student_id) AND (e.source = 'parent_account'::text)) ORDER BY e.event_id DESC LIMIT 1), false) AS allow_ai_notes FROM ( SELECT DISTINCT ON (coach_media_consent_events.academy_id, coach_media_consent_events.student_id) coach_media_consent_events.event_id, coach_media_consent_events.academy_id, coach_media_consent_events.student_id, coach_media_consent_events.guardian_name, coach_media_consent_events.evidence_note, coach_media_consent_events.allow_photos, coach_media_consent_events.allow_videos, coach_media_consent_events.allow_parent_sharing, coach_media_consent_events.recorded_by, coach_media_consent_events.recorded_at, coach_media_consent_events.source, coach_media_consent_events.allow_ai_notes FROM coach_media_consent_events ORDER BY coach_media_consent_events.academy_id, coach_media_consent_events.student_id, coach_media_consent_events.event_id DESC) c;
+
+== C. ONLY ON NEW OBJECTS: rights ==
+fngrant|ai_child_names(uuid)|service_role|EXECUTE
+fngrant|change_capture(uuid,text,text,boolean,integer)|authenticated|EXECUTE
+fngrant|class_media_agreements(uuid,uuid)|authenticated|EXECUTE
+fngrant|class_memory(uuid,uuid,timestamp with time zone,integer)|authenticated|EXECUTE
+fngrant|coach_private.v66_my_academy_ids()|authenticated|EXECUTE
+fngrant|delete_capture(uuid)|authenticated|EXECUTE
+fngrant|delete_class_review(uuid)|authenticated|EXECUTE
+fngrant|get_parent_media_choices()|authenticated|EXECUTE
+fngrant|moment_picture_deleted(text)|service_role|EXECUTE
+fngrant|moment_pictures_to_delete(integer)|service_role|EXECUTE
+fngrant|my_captures(uuid,timestamp with time zone,integer)|authenticated|EXECUTE
+fngrant|my_teaching(uuid,timestamp with time zone,integer)|authenticated|EXECUTE
+fngrant|parent_media_choices(uuid,boolean,boolean,boolean,boolean)|authenticated|EXECUTE
+fngrant|prepare_moment_picture(uuid,uuid,uuid,bigint)|authenticated|EXECUTE
+fngrant|reserve_ai_use(uuid,uuid,text)|service_role|EXECUTE
+fngrant|save_capture(jsonb,jsonb,jsonb,jsonb)|authenticated|EXECUTE
+fngrant|save_class_review(jsonb,jsonb,jsonb,jsonb,integer)|authenticated|EXECUTE
+fngrant|set_activity_done(uuid,text,text,boolean)|authenticated|EXECUTE
+fngrant|share_moment_picture(uuid,uuid,uuid,uuid,text)|authenticated|EXECUTE
+fngrant|student_memory(uuid,uuid,timestamp with time zone,integer)|authenticated|EXECUTE
+fngrant|withdraw_moment_picture(uuid)|authenticated|EXECUTE
+grant|ai_uses_id_seq|S|anon|SELECT|false
+grant|ai_uses_id_seq|S|anon|UPDATE|false
+grant|ai_uses_id_seq|S|anon|USAGE|false
+grant|ai_uses_id_seq|S|authenticated|SELECT|false
+grant|ai_uses_id_seq|S|authenticated|UPDATE|false
+grant|ai_uses_id_seq|S|authenticated|USAGE|false
+grant|ai_uses_id_seq|S|service_role|SELECT|false
+grant|ai_uses_id_seq|S|service_role|UPDATE|false
+grant|ai_uses_id_seq|S|service_role|USAGE|false
+grant|capture_students|r|authenticated|SELECT|false
+grant|capture_students|r|service_role|SELECT|false
+grant|captures|r|authenticated|SELECT|false
+grant|captures|r|service_role|SELECT|false
+grant|class_activity_ticks|r|authenticated|SELECT|false
+grant|class_activity_ticks|r|service_role|SELECT|false
+grant|class_note_skills|r|authenticated|SELECT|false
+grant|class_note_skills|r|service_role|SELECT|false
+grant|class_notes|r|authenticated|SELECT|false
+grant|class_notes|r|service_role|SELECT|false
+grant|class_reviews|r|authenticated|SELECT|false
+grant|class_reviews|r|service_role|SELECT|false
+grant|coach_reflections|r|authenticated|SELECT|false
+grant|coach_reflections|r|service_role|SELECT|false
+grant|moment_shares|r|authenticated|SELECT|false
+grant|moment_shares|r|service_role|SELECT|false
+policy|public.capture_students|capture_students_read|PERMISSIVE|{authenticated}|SELECT|(EXISTS ( SELECT 1 FROM captures c WHERE (c.id = capture_students.capture_id)))|
+policy|public.captures|captures_read|PERMISSIVE|{authenticated}|SELECT|((coach_id = ( SELECT auth.uid() AS uid)) AND (academy_id = ANY (ARRAY( SELECT coach_private.v66_my_academy_ids() AS v66_my_academy_ids))))|
+policy|public.class_activity_ticks|class_activity_ticks_read|PERMISSIVE|{authenticated}|SELECT|((academy_id = ANY (ARRAY( SELECT coach_private.owned_academy_ids() AS owned_academy_ids))) OR ((coach_id = ( SELECT auth.uid() AS uid)) AND (academy_id = ANY (ARRAY( SELECT coach_private.v66_my_academy_ids() AS v66_my_academy_ids)))))|
+policy|public.class_note_skills|class_note_skills_read|PERMISSIVE|{authenticated}|SELECT|(EXISTS ( SELECT 1 FROM class_notes n WHERE (n.id = class_note_skills.note_id)))|
+policy|public.class_notes|class_notes_read|PERMISSIVE|{authenticated}|SELECT|((academy_id = ANY (ARRAY( SELECT coach_private.owned_academy_ids() AS owned_academy_ids))) OR ((coach_id = ( SELECT auth.uid() AS uid)) AND (academy_id = ANY (ARRAY( SELECT coach_private.v66_my_academy_ids() AS v66_my_academy_ids)))))|
+policy|public.class_reviews|class_reviews_read|PERMISSIVE|{authenticated}|SELECT|((academy_id = ANY (ARRAY( SELECT coach_private.owned_academy_ids() AS owned_academy_ids))) OR ((coach_id = ( SELECT auth.uid() AS uid)) AND (academy_id = ANY (ARRAY( SELECT coach_private.v66_my_academy_ids() AS v66_my_academy_ids)))))|
+policy|public.coach_reflections|coach_reflections_read|PERMISSIVE|{authenticated}|SELECT|((coach_id = ( SELECT auth.uid() AS uid)) AND (academy_id = ANY (ARRAY( SELECT coach_private.v66_my_academy_ids() AS v66_my_academy_ids))))|
+policy|public.moment_shares|moment_shares_read|PERMISSIVE|{authenticated}|SELECT|(academy_id = ANY (ARRAY( SELECT coach_private.owned_academy_ids() AS owned_academy_ids)))|
+rel|ai_uses|r|rls true|force false|owner postgres|opt 
+rel|capture_students|r|rls true|force false|owner postgres|opt 
+rel|captures|r|rls true|force false|owner postgres|opt 
+rel|class_activity_ticks|r|rls true|force false|owner postgres|opt 
+rel|class_note_skills|r|rls true|force false|owner postgres|opt 
+rel|class_notes|r|rls true|force false|owner postgres|opt 
+rel|class_reviews|r|rls true|force false|owner postgres|opt 
+rel|coach_private.kept_requests|r|rls true|force false|owner postgres|opt 
+rel|coach_private.picture_deletions|r|rls true|force false|owner postgres|opt 
+rel|coach_reflections|r|rls true|force false|owner postgres|opt 
+rel|moment_shares|r|rls true|force false|owner postgres|opt 

@@ -1,0 +1,35 @@
+PASS  B1  offline: open, record, stop, check  ->  Check and choose | × | Capture | Review | Keep | ▶ | 0:00 / 0:05 | What is it for? | My teaching | Others | Goes to Recordings, not linked to a class or child. | What happened? (optional) | Title (optional) | Keep the original | Off: only your words are saved. On: it stays on this phone for up to 30 days, or until you remove it. | Any child who can be heard or named has a parent’s agreement, and my academy allows it. | Download original | Record again | Confirm the agreement above | Nothing goes to parents.
+PASS  B1  offline: listen  ->  {"on":true,"e":[]}
+PASS  B1  offline: a video too  ->  []
+PASS  B5  others: offline Save says it waits, no more  ->  Saved | × | Capture | Review | Keep | ✓ | Note | ✎ | Your words are saved | Exactly as you wrote them | ↳ | In Recordings | Not saved yet. Keep this page open: it saves by itself when you’re online | Done | See in Recordings
+FAIL  B5  the page Saved does not say "are saved" beside "Not saved yet"  ->  Saved | × | Capture | Review | Keep | ✓ | Note | ✎ | Your words are saved | Exactly as you wrote them | ↳ | In Recordings | Not saved yet. Keep this page open: it saves by itself when you’re online | Done | See in Recordings
+PASS  B5  nothing was sent, the words wait
+PASS  B5  class: offline Save says it waits, no more  ->  Saved | × | Capture | Review | Keep | ✓ | Note, Beginners | ✎ | Your words are saved | Exactly as you wrote them | ↳ | With Beginners | Not saved yet. Keep this page open: it saves by itself when you’re online | Done | See in Recordings
+FAIL  B5  the page Saved does not say "are saved" beside "Not saved yet"  ->  Saved | × | Capture | Review | Keep | ✓ | Note, Beginners | ✎ | Your words are saved | Exactly as you wrote them | ↳ | With Beginners | Not saved yet. Keep this page open: it saves by itself when you’re online | Done | See in Recordings
+PASS  B5  nothing was sent, the words wait
+PASS  B5  back online: sent once  ->  1
+PASS  B5  and gone from the phone
+PASS  B5  back online: sent once  ->  1
+PASS  B5  and gone from the phone
+PASS  B5  a second reconnect sends nothing  ->  []
+PASS  B5  a second reconnect sends nothing  ->  []
+PASS  B5  a sound offline: waits, and the sound is on the phone  ->  {"t":"Saved | × | Capture | Review | Keep | ✓ | Audio | ✎ | Your words are saved | Exactly as you wrote them | ↳ | In Recordings | Not saved yet. Keep this page open: it saves by itself when you’re online | 🔒 | Original kept | On this device only, for up to 30 days. Remove it any time. | Done | See in Recordings","k":[{"kind":"sound","words":"","types":["audio/webm"],"bytes":2992}]}
+PASS  B5  loaded again without an answer: still waiting
+PASS  B5  a sound: words sent once, no sound in it  ->  1
+PASS  B9  while it waits: Saving…  ->  Check and choose | × | Capture | Review | Keep | What is it for? | My teaching | A student | Others | Goes to Recordings, not linked to a class or child. | What happened? | Title (optional) | Record instead | Saving… | Nothing goes to parents.
+PASS  B5  then sent once  ->  {"n":2}
+PASS  B9  online but silent: Save ends by itself and says it waits  ->  {"sec":15,"t":"Saved | × | Capture | Review | Keep | ✓ | Note | ✎ | Your words are saved | Exactly as you wrote them | ↳ | In Recordings | Not saved yet. Keep this page open: it’s tried again by itself | Done | See in Recordings"}
+PASS  B9  online but silent: the check opens  ->  16 s; Check and choose | × | Capture | Review | Keep | What is it for? | My teaching | Others | Goes to Recordings, not linked to a class or child. | What happened? | Title (optional) | Record instead | Add a few words first | Nothing goes to parents.
+PASS  B9  when it answers again: same id, one recording  ->  ["6d92b646-2da0-4c24-a65e-3cee99eff3f0","6d92b646-2da0-4c24-a65e-3cee99eff3f0"]
+PASS  C3  two taps on Save: one save  ->  []
+PASS  C2  answer lost: sent again with the same id and the same words  ->  {"i":["4134e0aa-1114-4a87-8b38-0e33a2f8188f","4134e0aa-1114-4a87-8b38-0e33a2f8188f"],"t":"Saved | × | Capture | Review | Keep | ✓ | Note | ✎ | Your words are saved | Exactly as you wrote them | ↳ | In Recordings | Not saved yet. Keep this page open: it’s tried again by itself | Done | See in Recordings"}
+PASS  C2  afterwards nothing waits
+PASS  C3  Enter held on Save: one save  ->  {"n":1,"e":[]}
+PASS  C3  Enter held on Save: Saved can be read, not closed again  ->  Saved | × | Capture | Review | Keep | ✓ | Note | ✎ | Your words are saved | Exactly as you wrote them | ↳ | In Recordings | Not linked to a class or child | Done | See in Recordings
+PASS  C4  Record twice: one recording  ->  {"tr":["live"],"t":"Record audio | × | Capture | Review | Keep | ● Recording on this device | 0:00 | Up to 3 minutes. | Pause"}
+PASS  C4  Stop twice: one check, microphone off  ->  {"e":[],"t":"Check and choose | × | Capture | Review | Keep | ▶ | 0:00 / 0:01 | What is it for? | My teaching | A student | Others | Goes to Recordings, not linked to a class or child. | What happened? (optional) | Title (optional) | Keep the original | Off: only your words are saved. On: it stays on this phone for up to 30 days, or until you remove it. | Any child who can be heard or named has a parent’s agreement, and my academy allows it. | Download original | Record again | Confirm the agreement above | Nothing goes to parents."}
+PASS  C4  a double tap on Start where the microphone answers at once: one recording, no error (noted: the second tap is Stop)  ->  Record audio | × | Capture | Review | Keep | ● Recording on this device | 0:00 | Up to 3 minutes. | Pause
+PASS  C4  Discard twice: discarded once, Undo there  ->  {"e":[],"t":"Record anything | × | Capture | Review | Keep | Voices, photos, files or words. Kept only if you say so. | 🔒 Sound and video are never saved in the cloud. Photos and videos are deleted once you save. | 🎙 | Record audio | Your voice, or a class moment | 🎥 | Record video | A short activity | 📷 | Take a photo | Work, equipment, a setup | 📄 | Choose a file | Audio, video, image or PDF | ✎ Write it instead | Start this way next time | After you choose audio, video or photo, Record opens it straight away. | Now: always ask. Change it here or in Settings. | Video discarded | Undo"}
+PASS  C4  Undo twice: it is back  ->  []
+PASS  C4  Prepare is there in a class
+PASS  C4  Prepare twice: handed to the class review once (the review itself is not built in this checkout)  ->  {"d":1,"e":[],"t":"Review class | × | Capture | Review | Keep"}

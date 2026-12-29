@@ -19,7 +19,7 @@ import { newestSpellings } from '../names/known';
 import { NotChecked, useSpellings, type Spelt } from '../names/Spelling';
 import { notChecked } from '../../shared/ownSpelling';
 import { NameQuestion, useNameAnswers, useAskOnPress, useRefusal } from '../names/NameQuestion';
-import { actionsFor, addDays, clashAt, namesForGroup, classesOf, dateNumber, dayOf, type ClassAction, type OneClass } from './model';
+import { actionsFor, addDays, clashAt, reviewedBy, namesForGroup, classesOf, dateNumber, dayOf, type ClassAction, type OneClass } from './model';
 import { classWhen, familiesWhen } from '../../classes/scheduleNotice';
 import { type Attempt, type Sent, askedByServer, cancelOne, cancelWords, moveOne, moveWords, NotKnown, openMessage, openPost, problem, restoreOne, restoreWords, sendToFamilies, tellFamilies } from './service';
 import type { Classes } from './useClasses';
@@ -31,8 +31,9 @@ type Props = { c: OneClass; data: Classes };
 type Opened = Exclude<ClassAction, 'feedback'>;
 export function DayActions({ c, data, top = 11, onOpen }: Props & { top?: number; onOpen: (action: Opened, c: OneClass) => void }) {
   const { t } = useLook(), shell = useShell(), list = actionsFor(c, data.manages).filter(a => a !== 'broadcast' || data.teaches);
+  const feedback = () => { const of = data.rows && reviewedBy(classesOf(data.rows, data.now), c); if (of) shell.review({ class: { sessionId: of.id, batchId: of.batchId } }); else shell.go('feedback', { batch: c.batchId, session: c.id }); };
   return <Card item={c.id} top={top}><Label>{t('classes.change-name-time', { name: c.name, time: c.hours })}</Label><Quiet style={{ marginTop: 2, marginBottom: 6 }}>{t(c.untold && !c.over && !c.begun ? 'classes.parents-not-told-yet' : 'classes.parents-are-told-only-after')}</Quiet>
-    {list.map((a, i) => <ListRow key={a} title={t(NAMES[a])} right="›" last={i === list.length - 1} onPress={() => (a === 'feedback' ? shell.go('feedback', { batch: c.batchId, session: c.id }) : onOpen(a, c))} />)}</Card>;
+    {list.map((a, i) => <ListRow key={a} title={t(NAMES[a])} right="›" last={i === list.length - 1} onPress={() => (a === 'feedback' ? feedback() : onOpen(a, c))} />)}</Card>;
 }
 const SHEETS: Record<Opened, (p: SheetProps) => React.ReactElement> = { broadcast: MessageSheet, cancel: CancelSheet, move: MoveSheet, tell: TellSheet, restore: RestoreSheet };
 /** The sheet of a chosen class. A screen draws it beside its list, never inside: a class that is moved leaves its day, and its sheet, with what the coach still has to hear, must not go with it (review P267).

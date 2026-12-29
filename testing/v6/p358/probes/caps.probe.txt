@@ -1,0 +1,2 @@
+import { it } from 'vitest'; import { writeFileSync } from 'node:fs'; import { toParent } from '../src/v6/memory/rules';
+it('t',()=>{const ch=[{id:'r',name:'Rehan Khan'}];writeFileSync(process.env.OUT!,['Swara','Surya','Sruti','Hunter','Chase','Scarlet','swara','surya'].map(n=>n+':'+['Played with N','Helped N finish','Got a hug from N'].map(s=>toParent([{body:s.replace('N',n),safety:null} as any],ch,'r').length).join('')).join(' ')+'\n');});

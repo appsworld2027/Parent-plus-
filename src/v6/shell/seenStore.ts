@@ -1,6 +1,6 @@
 // What the signed-in coach's screens read a moment ago, so they stay readable without a connection (QA-DEF-13390). In memory only: nothing here is
 // written to the device, and signing out empties it. Only for what a screen shows: a save, a message or a payment never relies on it.
-type Kept = { value: unknown };
+type Kept = { value: unknown; /** Something it says was changed since: only without a connection is it still shown. */ outdated?: true };
 const LOST = /failed to fetch|network ?request failed|network ?error|load failed|fetch failed|timed? ?out/i;
 /** The request got no answer. An answer of the server, also a refusal or a fault of its own, is not a lost connection. */
 export function lostConnection(e: unknown): boolean {
@@ -31,12 +31,16 @@ export function createSeen({ online }: { online: () => boolean }) {
         note(() => old.add(key)); return then.value;
       }
     },
+    /** What was read before under `key`, at once, while the screen reads it again behind it. Nothing after a change, or once signed out. `outdated`: also what was changed since, for a part that the change does not touch. */
+    peek: <T,>(key: string, { outdated = false } = {}): T | undefined => { const k = kept.get(key); return k && (outdated || !k.outdated) ? k.value as T : undefined; },
+    /** Something of it is being changed now: no screen begins with it until it is read again. Without a connection it is still what was there before. */
+    outdate: (start: string) => { sweeps.set(start, (sweeps.get(start) ?? 0) + 1); [...kept].filter(([k]) => k.startsWith(start)).forEach(([k, v]) => kept.set(k, { ...v, outdated: true })); },
     /** This was changed just now: what was read before is no longer true. */
     drop: (key: string) => { drops.set(key, (drops.get(key) ?? 0) + 1); kept.delete(key); note(() => old.delete(key)); },
     /** The same for every key that begins with `start`. */
     dropAll: (start: string) => { sweeps.set(start, (sweeps.get(start) ?? 0) + 1); [...kept.keys()].filter(k => k.startsWith(start)).forEach(k => kept.delete(k)); note(() => [...old].filter(k => k.startsWith(start)).forEach(k => old.delete(k))); },
     /** Something is known to be different now: what is kept stays, changed by `f`, until it is read again. */
-    change: <T,>(start: string, f: (value: T) => T) => { sweeps.set(start, (sweeps.get(start) ?? 0) + 1); [...kept].filter(([k]) => k.startsWith(start)).forEach(([k, v]) => kept.set(k, { value: f(v.value as T) })); },
+    change: <T,>(start: string, f: (value: T) => T) => { sweeps.set(start, (sweeps.get(start) ?? 0) + 1); [...kept].filter(([k]) => k.startsWith(start)).forEach(([k, v]) => kept.set(k, { ...v, value: f(v.value as T) })); },
     /** For a screen that keeps its last answer itself: a read failed and that answer is still shown, or it was read again. */
     missed: (key: string) => note(() => old.add(key)),
     got: (key: string) => note(() => old.delete(key)),

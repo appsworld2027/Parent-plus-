@@ -17,6 +17,7 @@ Status: **APPROVED** (founder directive, 23 Dec 2026). Owner: Product Manager. S
 4. **The coach is the author.** Help is offered, never forced. Nothing reaches a parent without approval.
 5. **No guilt.** Rhythm is celebrated. A break is welcomed back.
 6. **Only the truth.** Numbers come from the real schedule. Estimates are labelled.
+7. **Notes come back.** What a coach says after a class returns when the next one is prepared. Progress is told in the coach's own notes, never as a score (V6.6).
 
 ## 2. Who it is for
 
@@ -57,11 +58,15 @@ Today is chosen from facts, never from a setting. This table is the logic to bui
 | 11 | Classes and students, no course | 5 Students and batches | "Pick a course for these classes" |
 | 12 | Classes, students and course | 7 Course confirmed | Next class, rhythm, roadmap, the "Explore what's ready" rail |
 
+**Name (V6.6):** coaches read "Home" on the first tab and on every button to it. These documents, the code and the ids go on calling this screen Today.
+
+What changes in the table with V6.6: in stage 8 "Today's activities" takes the place of the plan card, with Moment and Quick note; in stage 9 "Review (class)" takes the place of Share how it went, then "Class reviewed" and "Tell the parents". A last class without a review, at most 7 days old, is offered too.
+
 Pictures of all 12 stages for each subject are in `reference/journey/`. V6 shows each stage alone, so it does not say what wins when two are true at once; the order of checks 3 to 7 is this document's ruling (a running class beats everything). How many days count as a short or long time away is not set in V6; the build uses 7 and 30 days until real use says otherwise (assumption).
 
 ## 4. Onboarding
 
-V6 has 56 screens since V6.5 (54 before). The two new ones, Page published and Share your page, follow Your page and are not part of setup.
+V6 has 63 screens since V6.6 (56 with V6.5, 54 before). The seven new ones, Activity memory, Recordings, One recording, Class history, Saved class review, My teaching and Shared picture, are not part of setup.
 
 **Coach who finds the app:** Welcome → Create account → Your profile → Name your academy → Tell us when you teach → (Your week, when given by hand) → Building your space → Your coaching page is ready → Today. Make it yours is one tap away on the page snapshot (V6.4).
 
@@ -91,15 +96,43 @@ Your page ──Publish my page──▶ server checks and publishes ──▶ P
 - **One address for good** (V6-R-71), so a QR code on a wall keeps working after the page was closed and opened again.
 - A coach looking at Parent view leaves no visit and no enquiry (V6-R-69); a parent never sees the coach's bar or menu (V6-R-70).
 
+### From a class to its memory (V6.6)
+
+```
+Record button, an activity, a child's page or the class card
+        │
+        ▼
+Capture (on the phone) ──▶ Review (the coach checks every line) ──▶ Keep (only what is ticked)
+                                                                      │
+        ┌──────────────┬───────────────┬───────────────┬──────────────┤
+        ▼              ▼               ▼               ▼              ▼
+     the class     the activity     the child      My teaching    the next plan
+        │              │               │           (coach only)       │
+        └──────────────┴───────┬───────┘                              │
+                               ▼                                      ▼
+             only if the coach wants: a message,        "Remember for this class"
+             or one picture, to a parent                before the next class
+```
+
+- **One way for everything.** Voice, video, photo, a file or typed words go through the same three steps, and nothing is saved before Save (V6-R-76).
+- **Sound and video never reach the cloud** (V6-R-77). Video and photos are deleted at Save; sound stays on the phone only if the coach asks for it. The one thing that may leave is a still picture for a parent (V6-R-87).
+- **AI prepares, the coach decides.** It is asked after a tap that says so, every line shows its source, and ideas start switched off (V6-R-79 to V6-R-81). With AI off, full or refused a review can still be made and saved.
+- **A pattern needs three classes** (V6-R-82). No score, percentage or rank (V6-R-83).
+- **Curriculum is covered when the coach says the aim was reached or partly reached** (V6-R-88), not when a class is over.
+- **My teaching and Recordings are the coach's alone** (V6-R-85). The owner of the academy may read a staff coach's class and student notes; another coach and an admin may not.
+- Flows, limits, failures and exact sentences: [10-V6.6-CHANGES.md](10-V6.6-CHANGES.md) section 4.
+
 ## 5. Features by area
 
 | Area | What V6 contains | Screens |
 |---|---|---|
 | Today | Character and greeting, four quick tiles, next-class band with a ticking timer, roadmap band, Add Students and Add a Batch, three doors | `today` |
-| Teach | Plan with timed steps, prepare your own, one new activity, ideas, four-week roadmap | `plan` `prep` `try` `ideas` `roadmap` |
+| Record (V6.6) | One button in the bottom bar for audio, video, photo, file or words; what it is for is chosen afterwards; everything kept in one list | sheet Record anything, `recs` `rec1` |
+| After class (V6.6) | Class review; history of a class; saved review; memory of an activity; My teaching | sheet Class review, `chist` `crec` `actm` `teach` |
+| Teach | Plan with timed steps, prepare your own, one new activity, ideas, four-week roadmap; since V6.6 the plan opens with what to remember | `plan` `prep` `try` `ideas` `roadmap` |
 | Classes | Week strip, day list, actions for the selected class, add a class on an empty day, attendance, start and end class | `classes` `class` `cancel` `attendance` |
-| Students | List, add by typing, pasting or photo, one child's progress and parent connection | `students` `addstudents` `student` |
-| Feedback | Quick, Voice or Type; whole group or one child; review; sent | `feedback` `review` `sent` `par_update` |
+| Students | List, add by typing, pasting or photo, one child's page: since V6.6 Overview with then and now, Moments, Next steps | `students` `addstudents` `student` |
+| Feedback | Quick, Voice or Type; whole group or one child; review; sent. Since V6.6 the tab opens on After class, with To parents beside it; one picture for a parent | `feedback` `review` `sent` `par_update` `shr1` |
 | My identity | Theme, avatar, web page with publish, celebration and share (V6.5), visiting card, QR, WhatsApp kit, brochure, poster | `personalise` `library` `page` `published` `pubshare` `kit` `card` `qr` `wa` `brochure` `creative` `share` |
 | Growth | At a glance, schedule observations, simulator, opportunities | `growth` `glance` `observe` `sim` `opps` |
 | Operate | Menu, enquiries, notifications, fees, academy, settings | `menu` `inbox` `notif` `fees` `academy` `settings` |
@@ -109,20 +142,20 @@ Your page ──Publish my page──▶ server checks and publishes ──▶ P
 
 | ID | Rule |
 |---|---|
-| V6-R-01 | The bottom bar has exactly four tabs: Today, Classes, Students, Feedback |
+| V6-R-01 | The bottom bar has exactly four tabs: Home, Classes, Students, Feedback (V6.6; the first one was called Today) |
 | V6-R-02 | The top bar on tab screens shows the logo, today's date, the bell (red dot when something waits) and three bars |
 | V6-R-03 | One accent colour is shared by the character ring, the next-class band, Add Students, Add a Batch and the three door icons |
 | V6-R-04 | Theme, palette, avatar, font and tone come from fixed sets: the same choice always gives the same look |
 | V6-R-05 | Theme and palette choices are offered by subject taught, never by gender |
 | V6-R-06 | Screens never contain theme values; they read them from one theme service |
 | V6-R-07 | Pictures: relevant to the activity; no picture is used for two different activities; no schedule or people-in-class photos |
-| V6-R-08 | Reduced motion stops every slide, flip and celebration; the first picture stays |
+| V6-R-08 | Reduced motion stops every slide, flip and celebration; the first picture stays. The time to the next class is said without seconds |
 | V6-R-09 | Up to 3 subjects; the first one drives theme, copy and course |
-| V6-R-10 | An "Other" subject maps by a fixed table to the nearest ready course and theme |
+| V6-R-10 | An "Other" subject maps by a fixed table to one of the four ready looks. Its lessons are its own course, or the general course until it has one; never another subject's |
 | V6-R-11 | Academy search needs 3 letters, shows name and area only, and never shows an academy that did not choose to be found |
 | V6-R-12 | Coaches see classes, not sessions: one row per class name and time |
 | V6-R-13 | The first week given by voice, photo or text goes from Save my classes straight to building; a week given by hand, or added to one, goes through Your week. Then: building, parent-page snapshot, Today. Make it yours is opened from the snapshot with Edit my profile look, and from Today with Personalize (V6.4) |
-| V6-R-14 | The coach can skip: "I'll add this later" and "Skip to Today" always work |
+| V6-R-14 | The coach can skip: "I'll add this later" and "Skip to Home" always work, also without a connection |
 | V6-R-15 | Today is chosen by lifecycle stage from facts (classes, students, course, live class, updates waiting, time away), never by a setting |
 | V6-R-16 | At most one card on Today carries the blue "next step" outline |
 | V6-R-17 | The next-class timer ticks every second and the whole band opens the plan |
@@ -183,8 +216,23 @@ Your page ──Publish my page──▶ server checks and publishes ──▶ P
 | V6-R-72 | One text size in the app. The phone's own text size setting still works |
 | V6-R-73 | The main action is in sight without scrolling on every screen from 320 points wide |
 | V6-R-74 | Only public page content and the page link go into a shared message, picture or preview. Never a child's name, phone number or private fact |
+| V6-R-75 | Record is in the middle of the bottom bar on every screen that has the bar. It is an action, not a tab |
+| V6-R-76 | Everything recorded goes through Capture, Review, Keep. Nothing is saved before the coach taps Save |
+| V6-R-77 | Video and sound are never saved in the cloud. Sound may stay on the phone; video and photos are deleted at Save |
+| V6-R-78 | The app offers no way to download, share, enlarge to full screen or cast a video or photo |
+| V6-R-79 | Sound or pictures leave the phone only after a tap on a button whose text says so, and are not kept there |
+| V6-R-80 | Every line shows where it came from, and the exact words behind it |
+| V6-R-81 | AI ideas and AI notes are never final: ideas start off, notes are checked by the coach |
+| V6-R-82 | A pattern needs 3 classes. Before that the app says it is too early |
+| V6-R-83 | No score, percentage, rank or "mastered" about a child |
+| V6-R-84 | A child's page never shows another child's name, also not in the exact words behind a line |
+| V6-R-85 | My teaching and Recordings are seen by the coach alone, not by an owner or admin |
+| V6-R-86 | A moment knows its class, and if possible its activity and child, before the coach writes anything |
+| V6-R-87 | A shared picture goes to parents only, inside the app. It shows one child or none, needs that parent's agreement, names no other child, and can be taken back |
+| V6-R-88 | Curriculum counts as covered only by the coach's own answer |
+| V6-R-89 | AI is used only through a service that keeps nothing of what it is given (zero data retention), and only free |
 
-Rules 34 to 40 come from the founder's brief of 22 Dec 2026 on coach profile and theme. V6 cannot show them because they work behind the screens; nothing in V6 contradicts them. Rules 41 to 45 are the founder's content-library direction of 23 Dec 2026: [06-CONTENT-LIBRARY.md](06-CONTENT-LIBRARY.md). Rules 66 to 74 came with V6.5 on 26 Dec 2026: [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md).
+Rules 34 to 40 come from the founder's brief of 22 Dec 2026 on coach profile and theme. V6 cannot show them because they work behind the screens; nothing in V6 contradicts them. Rules 41 to 45 are the founder's content-library direction of 23 Dec 2026: [06-CONTENT-LIBRARY.md](06-CONTENT-LIBRARY.md). Rules 66 to 74 came with V6.5 on 26 Dec 2026: [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md). Rules 75 to 89 came with V6.6 on 28 Dec 2026: [10-V6.6-CHANGES.md](10-V6.6-CHANGES.md) section 7. V6-R-55 and V6-R-56 stay as they are, for setting up the week.
 
 ## 7. Class actions, exactly
 
@@ -209,6 +257,7 @@ No target has been measured yet; these are the measures to record from the first
 | Does it feel theirs? | Share who change something in Make it yours, and who keep it |
 | Does it help teaching? | Classes where the plan was opened |
 | Do parents hear more? | Classes followed by approved feedback |
+| Do notes come back? (V6.6) | Classes with a saved review; reviews opened again before the next class |
 
 ## 9. Outside V6
 

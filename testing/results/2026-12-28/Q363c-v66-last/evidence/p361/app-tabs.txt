@@ -1,0 +1,27 @@
+ok  A12 checking a video: the other tab closes the sheet too -> {"before":[["idb rows","text",745]],"shows":"‹\nSign up as a Coach\nParent\ncoachplus.\nSign in\nEmail\nPassword\nShow\nForgot password?\nYour s"}
+ok  A12 checking a video: no video is left in its memory -> []
+ok  A12 checking a video: camera and microphone are off
+ok  A12 checking a video: nothing is left in the phone store -> []
+ok  A12 checking a video: nothing of it was sent -> ["361/2b334150-0ca9-43f9-84fe-c4ee7ce8eb8a","361/2b334150-0ca9-43f9-84fe-c4ee7ce8eb8a"]
+ok  A12 checking a video: when the coach comes back to the tab it knows about the sign-out -> "‹\nSign up as a Coach\nParent\ncoachplus.\nSign in\nEmail\nPasswor"
+ok  A12 checking a video: Save in that tab after the sign-out -> {"pressed":false,"sent":[],"store":[],"shows":"gn up as a Coach\nParent\ncoachplus.\nSign in\nEmail\nPassword\nShow\nForgot password?\nYour session ended. Please sign in again.\nContact support\nSign in\nCreate account","waits":[]}
+ok  A12 checking a video: no sound comes back into the store -> []
+ok  A12 checking a video: nor after opening it again
+ok  A12 recording: the other tab closes the sheet too -> {"before":[],"shows":"‹\nSign up as a Coach\nParent\ncoachplus.\nSign in\nEmail\nPassword\nShow\nForgot password?\nYour s"}
+ok  A12 recording: no video is left in its memory -> []
+ok  A12 recording: camera and microphone are off
+ok  A12 recording: nothing is left in the phone store -> []
+ok  A12 recording: nothing of it was sent -> ["ample.supabase.co/rest/v1/rpc/staff_role","ample.supabase.co/rest/v1/rpc/staff_role","arts_at.asc%2Cid.asc&offset=0&limit=1000","er=name.asc%2Cid.asc&offset=0&limit=1000","my-test&order=id.asc&offset=0&limit=1000","=is.null&order=id.asc&offset=0&limit=500","order=started_at.asc&offset=0&limit=1000","=eq.00000000-0000-0000-0000-000000000001","e.supabase.co/rest/v1/rpc/class_teaching","e.supabase.co/rest/v1/rpc/class_teaching","le.supabase.co/rest/v1/rpc/class_lessons","le.supabase.co/rest/v1/rpc/class_lessons","ple.supabase.co/rest/v1/rpc/class_memory","er=name.asc%2Cid.asc&offset=0&limit=100
+ok  A12 recording: when the coach comes back to the tab it knows about the sign-out -> "‹\nSign up as a Coach\nParent\ncoachplus.\nSign in\nEmail\nPasswor"
+ok  A12 recording: Save in that tab after the sign-out -> {"pressed":false,"sent":[],"store":[],"shows":"gn up as a Coach\nParent\ncoachplus.\nSign in\nEmail\nPassword\nShow\nForgot password?\nYour session ended. Please sign in again.\nContact support\nSign in\nCreate account","waits":[]}
+ok  A12 recording: no sound comes back into the store -> []
+ok  A12 recording: nor after opening it again
+ok  A12 typing a note: the other tab closes the sheet too -> {"before":[["idb rows","text",747]],"shows":"‹\nSign up as a Coach\nParent\ncoachplus.\nSign in\nEmail\nPassword\nShow\nForgot password?\nYour s"}
+ok  A12 typing a note: no video is left in its memory -> []
+ok  A12 typing a note: camera and microphone are off
+ok  A12 typing a note: nothing is left in the phone store -> []
+ok  A12 typing a note: nothing of it was sent -> []
+ok  A12 typing a note: when the coach comes back to the tab it knows about the sign-out -> "‹\nSign up as a Coach\nParent\ncoachplus.\nSign in\nEmail\nPasswor"
+ok  A12 typing a note: Save in that tab after the sign-out -> {"pressed":false,"sent":[],"store":[],"shows":"gn up as a Coach\nParent\ncoachplus.\nSign in\nEmail\nPassword\nShow\nForgot password?\nYour session ended. Please sign in again.\nContact support\nSign in\nCreate account","waits":[]}
+ok  A12 typing a note: no sound comes back into the store -> []
+ok  A12 typing a note: nor after opening it again

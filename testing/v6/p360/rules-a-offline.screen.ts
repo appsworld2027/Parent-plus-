@@ -1,0 +1,6 @@
+// @ts-nocheck -- reads the checkout through the alias @tree
+// P360, V6-R-33: every screen says that the phone is offline, once, and keeps what it showed. V6 draws one line for all; the named tests ask six screens.
+import { test } from '@playwright/test'; import { sayer, shot } from './harness';
+const say = sayer('rules-a-offline'), A = require('../w7/a11y-kit');
+for (const [n, id, open] of A.SCREENS) test(`offline ${n} ${id}`, async ({ page, context }) => { test.setTimeout(60000); await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page, {}); await A.reached(page, id); const root = page.getByTestId(`v6-${id}`).first(), was = (await root.innerText()).length; await context.setOffline(true); await page.waitForTimeout(900);
+  const line = page.getByTestId('v6-offline'), count = await line.count(), text = count ? await line.first().innerText() : '', body = await page.locator('body').innerText(), kept = await root.count() ? (await root.innerText()).length : 0; await shot(page, `R33-${n}-${id}`); say('R33', `${n} ${id}: offline is said once and the screen stays`, count === 1 && kept >= was * 0.8, { count, text, was, kept, other: count ? '' : (body.match(/.{0,40}(offline|connection).{0,40}/i) ?? [''])[0] }); });
