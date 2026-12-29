@@ -12,7 +12,7 @@ const SHARED = /^(package(-lock)?\.json|App\.tsx|index\.ts|app\.(json|config\.[j
 const NO_BROWSER = /^(docs\/.*\.(md|csv)|testing\/results\/.*|testing\/([^/]+|v6\/p\d+\/.*)\.(md|csv|txt)|[A-Z_]+\.md)$/;
 /** Only for a change into one of these: each was itself fully checked. Into a working branch, code that no browser has seen may lie beneath the document. */
 const CHECKED = ['main', 'MM/development', 'v6/integration', 'pilot/development'];
-const SPECS_PER_PART = 8, MOST_PARTS = 8;
+const SPECS_PER_PART = 8, MOST_PARTS = 13; // as many as the full run (v6-screens in checks.yml)
 
 const imports = (text) => [...text.matchAll(/(?:from|import|require\()\s*\(?\s*['"](\.[^'"]+)['"]/g)].map((m) => m[1]);
 /** file -> the files that import it */

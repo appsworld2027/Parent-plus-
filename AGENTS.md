@@ -4,11 +4,11 @@ This file is loaded into every session, so it holds each rule in short. In full,
 Rule classes: ALWAYS (section 1 to 3), CONDITIONAL (section 5), DEFAULT and REFERENCE (in the detail).
 
 ## Core rules (founder, 29 Dec 2026; they win over everything below)
-1. V6.6 is frozen. Build only faults from a real phone or a real coach, launch safety, or what the founder names.
+1. Build only what V6.6 and the approved documents describe; new ideas go on a list for the founder.
 2. Release to `main` only on the founder's explicit `/approve` for that pull request. Never pay for anything, delete a branch or data, or close a pull request without the founder.
 3. Never force-push a shared branch or bypass a required check. No real child or family data before launch. No passwords, keys or model names in the repository or chat.
 4. Never skip, delete or weaken a test to get green. After two failed repairs change the approach.
-5. Every session, the orchestrator included, hands over after 150,000 measured tokens of work above its starting size; none passes 350,000. A hook measures it.
+5. Never give the founder a prompt to paste. Every session, the orchestrator included, hands over after 150,000 measured tokens of work above its starting size; none passes 350,000. A hook measures it.
 6. Normally two builders and one independent reviewer; more only when their tasks share no files. The builder never reviews its own work. No scheduled tasks.
 7. Before a change read that feature's requirements, acceptance criteria and decisions. If unclear, search. Never guess.
 8. Raw test results and daily reports are not committed, only a one-page summary. Report robot-tested, phone-tested and coach-tested separately, and what was NOT RUN.

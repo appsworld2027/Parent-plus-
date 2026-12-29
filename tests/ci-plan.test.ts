@@ -35,6 +35,10 @@ describe('which checks a change gets', () => {
     expect(pr(true, ['src/a/Part.tsx'])).toMatchObject({ mode: 'quick', browsers: false, specs: ['testing/v6/a.spec.ts'], parts: [1] });
     expect(pr(true, ['docs/README.md'])).toMatchObject({ mode: 'quick', specs: [], parts: [] });
   });
+  it('a draft that touches everything is cut into as many parts as the full run, so that no part reaches its time limit (#969)', () => {
+    const many = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`testing/v6/s${i}.spec.ts`, '']));
+    expect(plan({ event: 'pull_request', draft: true, base: 'pilot/development', changed: ['package.json'] }, { files: many, trace: [] }).parts).toHaveLength(13);
+  });
   it('ready for review: everything, and no hand-picked tests', () => {
     expect(pr(false, ['src/lonely.ts'])).toMatchObject({ mode: 'full', browsers: true, specs: [], parts: [] });
   });

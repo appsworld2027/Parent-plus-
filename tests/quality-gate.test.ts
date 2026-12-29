@@ -21,7 +21,7 @@ function repo({ packages = true } = {}) {
   const env = (more = {}) => ({ ...process.env, CLAUDE_PROJECT_DIR: dir, TMPDIR: out, RAN: list, QUALITY_GATE: '', ...more });
   return { dir, git, put, env, list,
     end: (more = {}, input = {}) => { rmSync(list, { force: true }); const r = spawnSync('bash', ['.claude/hooks/quality-gate.sh'], { cwd: dir, input: JSON.stringify({ session_id: 's1', ...input }), encoding: 'utf8', env: env(more) });
-      return { code: r.status, err: r.stderr, ran: existsSync(list) ? readFileSync(list, 'utf8').trim().split('\n').sort() : [] }; } };
+      return { code: r.status, err: r.stderr, out: r.stdout, ran: existsSync(list) ? readFileSync(list, 'utf8').trim().split('\n').sort() : [] }; } };
 }
 const kinds = (ran: string[]) => [...new Set(ran.map(l => l.split(' ')[0]))];
 const ALL = ['component', 'docs', 'types', 'unit'];
@@ -85,7 +85,7 @@ describe('the end gate', () => {
   }, 60_000);
   it('QG-12 after five rounds it lets the turn end as before, says that nothing passed, and still remembers nothing', () => {
     const r = repo(); r.put('code.ts', 'bad'); const all = [1, 2, 3, 4, 5, 6].map(() => r.end({ QUALITY_GATE_MAX_ROUNDS: '5' }));
-    expect(all.map(a => a.code)).toEqual([2, 2, 2, 2, 2, 0]); expect(all[4]!.err).toContain('ai:blocked'); expect(r.end().code).toBe(2);
+    expect(all.map(a => a.code)).toEqual([2, 2, 2, 2, 2, 0]); expect(all[4]!.err).toContain('ai:blocked'); expect(JSON.parse(all[5]!.out).systemMessage).toMatch(/NOT PASSED/); expect(r.end().code).toBe(2);
   }, 120_000);
   it('QG-13 the same check by hand counts: npm run check:gate, then the end of the turn is at once', () => {
     const r = repo(); r.put('code.ts', 'two'); const byHand = spawnSync('node', ['.claude/hooks/quality-gate.mjs', '--run'], { cwd: r.dir, encoding: 'utf8', env: r.env() });
@@ -120,5 +120,16 @@ describe('the end gate', () => {
     const r = repo(); r.put('code.ts', 'bad'); const link = `${r.dir}-link`; symlinkSync(r.dir, link);
     const a = spawnSync('bash', [join(link, '.claude/hooks/quality-gate.sh')], { cwd: link, input: '{}', encoding: 'utf8', env: r.env({ CLAUDE_PROJECT_DIR: link }) });
     expect(a.status).toBe(2); expect(a.stderr).toContain('unit says bad');
+  }, 60_000);
+  it('QG-19 refused before 330,000 and again after it: "not passed" is said once more there, then the end is let go aloud', () => {
+    const r = repo(); r.put('code.ts', 'bad'); const transcript = join(r.list, '..', 't.jsonl');
+    const at = (n: number) => { writeFileSync(transcript, JSON.stringify({ message: { usage: { input_tokens: n } } })); return { transcript_path: transcript }; };
+    expect(r.end({}, at(325_000)).code).toBe(2); const a = r.end({}, at(331_000)); expect(a.code).toBe(2); expect(a.err).toMatch(/NOT PASSED[\s\S]*handover/);
+    const b = r.end({}, at(332_000)); expect(b.code).toBe(0); expect(JSON.parse(b.out).systemMessage).toMatch(/NOT PASSED/);
+  }, 90_000);
+  it('QG-20 without a usable folder for temporary files it refuses once, then lets go aloud; it does not lock the session in', () => {
+    const r = repo(); r.put('code.ts', 'bad'); const none = { TMPDIR: '/nonexistent/tmp' };
+    expect(r.end(none, { stop_hook_active: false }).code).toBe(2);
+    const b = r.end(none, { stop_hook_active: true }); expect(b.code).toBe(0); expect(JSON.parse(b.out).systemMessage).toMatch(/NOT PASSED/); expect(r.end().code).toBe(2);
   }, 60_000);
 });

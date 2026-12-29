@@ -39,17 +39,20 @@ The first order, word for word:
 ## Part 2: where it stands (P418, 29 Dec 2026; branch `job3/part-2`)
 
 **Built**
-- End gate (`.claude/hooks/quality-gate.mjs`, by hand `npm run check:gate`): content that passed is not checked twice; only text changed means the check scripts and the tests that read files; the rest runs in parts at the same time. Reached through a linked folder it used to do nothing and let the turn end; it looks there now. From 330,000 tokens, where the token hook refuses repairs, it says "NOT PASSED, write it in the handover" once instead of five times. It never remembers failed content as passed.
+- End gate (`.claude/hooks/quality-gate.mjs`, by hand `npm run check:gate`): content that passed is not checked twice; only text changed means the check scripts and the tests that read files; the rest runs in parts at the same time. Reached through a linked folder it used to do nothing and let the turn end; it looks there now. From 330,000 tokens, where the token hook refuses repairs, it says "NOT PASSED, write it in the handover" once instead of five times. A turn let go with failed content says so aloud, and a missing or full temporary folder no longer locks a session in. It never remembers failed content as passed.
 - Token hook: from 330,000 a reviewer may still write `.md` files directly in `testing/v6/pNNN/`.
 - AGENTS.md: from 5,987 to about 1,200 words. Every row moved to [RULES-DETAIL.md](RULES-DETAIL.md) under its old number, which lists the sentences that were corrected.
 - `check:docs`, which GitHub runs as DG-01 on every push: fails when a core rule or a numbered rule is missing, when AGENTS.md passes 1,600 words, or when a raw result or daily report after 29 Dec is added. `check:qa` asks for no new daily report.
-- GitHub plan: reads the draft mark when the run starts, so "ready" and a push within seconds no longer leave a quick run as the last one.
+- GitHub plan: reads the draft mark when the run starts, so "ready" and a push within seconds no longer leave a quick run as the last one. A draft that touches everything is cut into 13 parts like the full run; with 8 one part ran into its 25 minutes (#969).
 - Rules: `ready-to-merge` must be `success` of the newest full run; a cancelled run holds the next one back; a red parent is repaired first; the repository address with the capital P.
 
 **Dropped, not worth its cost**
-- Start hook with the core rules: AGENTS.md is loaded through CLAUDE.md at every start and stays loaded after a compaction, so a second copy costs tokens in every session. The NOW block is read once (A2), not pushed into workers that do not need it.
-- Own end check for unpushed work: the cloud machine already has one (`~/.claude/stop-hook-git-check.sh`) that refuses uncommitted, untracked and unpushed work. On another machine there is none. No script can judge whether the record is outdated.
 - No full validation for a push of records only: the newest run of the branch would then be green without browsers and could hide a red one before it.
 - Browsers for documents-only pull requests while the parent is red: the plan would have to wait for the parent's run, about 20 minutes after every merge. It is a rule for the one who merges instead.
 
-**Still to do:** independent review; a fresh session answers 10 questions on the rules with sources; then the founder's /approve for `main`.
+**OPEN, owed from the founder's order (a successor builds them)**
+- Start hook: the NOW block at start, resume, clear and compaction. The core rules load already, through CLAUDE.md.
+- End hook: refuse an outdated record. Unpushed work is refused on the cloud machine by its own hook (`~/.claude/stop-hook-git-check.sh`), on no other machine.
+- Later, from the review: points 3 to 10 of `testing/v6/p428/REVIEW-969.md` (branch `review/p428`).
+
+**Still to do:** second review (P431); a fresh session answers 10 questions on the rules with sources; then the founder's /approve for `main`.

@@ -127,12 +127,15 @@ async function main() {
   let input = {}; if (!byHand) try { input = JSON.parse(readFileSync(0, 'utf8')); } catch { /* the name of the session is only for the count */ }
   let said; try { said = await gate(root, tmp)(); } catch (e) { said = `NOT CHECKED: the gate itself went wrong: ${e.message}`; }
   if (byHand) { console.log(said ?? 'Quality gate: passed.'); process.exitCode = said ? 1 : 0; return; }
-  const count = join(tmp, `quality-gate-${String(input.session_id || 'default').replace(/[^\w-]/g, '')}.count`), late = (measure(input.transcript_path)?.used ?? 0) >= CLOSE, max = late ? 1 : Number(process.env.QUALITY_GATE_MAX_ROUNDS || 5);
+  const count = join(tmp, `quality-gate-${String(input.session_id || 'default').replace(/[^\w-]/g, '')}.count`), max = Number(process.env.QUALITY_GATE_MAX_ROUNDS || 5), late = (measure(input.transcript_path)?.used ?? 0) >= CLOSE;
   if (!said) { rmSync(count, { force: true }); return; }
-  const round = 1 + (existsSync(count) ? Number(readFileSync(count, 'utf8')) || 0 : 0);
-  if (round > max) { rmSync(count, { force: true }); return; } // gave up last round; the agent was told to say so
-  writeFileSync(count, String(round));
-  process.stderr.write(`${said}\n(round ${round} of ${max})${late ? ' NOT PASSED, and this session is too long to repair it: write that and the commands above in the handover, push, then finish. Do not report done.' : round === max ? ' STOP fixing now: label the issue or pull request ai:blocked, write what you tried and what fails, then finish. Do not report done.' : ''}\n`);
+  let before = ''; try { before = readFileSync(count, 'utf8'); } catch { /* first round */ }
+  const round = 1 + (Number.parseInt(before, 10) || 0);
+  const letGo = () => { rmSync(count, { force: true }); console.log(JSON.stringify({ systemMessage: `The turn ends, but the quality gate has NOT PASSED: ${said.slice(0, 300)}` })); };
+  if (late ? before.endsWith('late') : round > max) return letGo(); // it was told so in the round before
+  // The count cannot be kept (temporary folder full or missing): Claude Code itself says whether this turn was refused before.
+  try { writeFileSync(count, `${round}${late ? ' late' : ''}`); } catch { if (input.stop_hook_active === true) return letGo(); }
+  process.stderr.write(`${said}\n(round ${round}${late ? '' : ` of ${max}`})${late ? ' NOT PASSED, and this session is too long to repair it: write that and the commands above in the handover, push, then finish. Do not report done.' : round === max ? ' STOP fixing now: label the issue or pull request ai:blocked, write what you tried and what fails, then finish. Do not report done.' : ''}\n`);
   process.exitCode = 2;
 }
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) await main();

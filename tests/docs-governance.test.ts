@@ -74,8 +74,9 @@ describe('documentation governance', () => {
   const rules = readFileSync('AGENTS.md', 'utf8'), DETAIL = 'docs/session-handover/RULES-DETAIL.md', detail = existsSync(DETAIL) ? readFileSync(DETAIL, 'utf8') : '';
   it('DG-10 each core rule taken out of AGENTS.md is reported, and so is a rule without its detail', () => {
     expect(check({ 'AGENTS.md': rules, [DETAIL]: detail })).not.toMatch(/CORE RULE|^RULE/m);
-    for (const core of ['/approve', 'Never skip, delete or weaken a test', 'No real child', 'force-push', '150,000', '350,000', 'success', 'phone-tested', 'frozen', 'Quality wins'])
+    for (const core of ['/approve', 'Never skip, delete or weaken a test', 'No real child', 'force-push', 'Build only what V6.6', 'Never pay for anything', 'delete a branch or data', 'close a pull request', 'No passwords, keys or model names', 'No scheduled tasks', 'prompt to paste', 'is done; anything else', 'child content only inside the app', 'coach approval, guardian identity and academy separation', '150,000', '350,000', 'success', 'phone-tested', 'Quality wins'])
       expect(check({ 'AGENTS.md': rules.replaceAll(core, '...'), [DETAIL]: detail }), core).toContain('CORE RULE MISSING');
+    expect(rules).not.toMatch(/frozen/); // the founder lifted the freeze on 29 Dec 2026
     expect(check({ 'AGENTS.md': rules.replace('| A9 |', '| |'), [DETAIL]: detail })).toContain('RULE A9 is not in AGENTS.md');
     expect(check({ 'AGENTS.md': rules, [DETAIL]: detail.replace('| C10 |', '| |') })).toContain('RULE C10 is not in docs/session-handover/RULES-DETAIL.md');
   });
