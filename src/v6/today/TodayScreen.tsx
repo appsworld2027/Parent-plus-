@@ -37,7 +37,7 @@ export function TodayScreen() {
   const reviewCard = () => {
     if (draft) return <DraftCard top={12} name={draft.class.name} startsAt={draft.class.startsAt} timeZone={rows!.timezone} onContinue={() => shell.review({ class: { sessionId: draft.class.session, batchId: draft.class.batch }, start: 'resume' })} onDiscard={() => void drafts.discard(userId)} />;
     const c = plain!.ended!, at = { class: { sessionId: c.id, batchId: c.batch_id } }, row = during.rows ? ownRow(during.rows, c.id) : null;
-    return <ReviewCard top={12} name={rows!.batches.find(b => b.id === c.batch_id)?.name ?? ''} startsAt={c.starts_at} timeZone={rows!.timezone} notes={row?.review ? row.notes.length + row.reflections.length : null} moments={new Set(row?.notes.map(n => n.capture ?? n.id)).size}
+    return <ReviewCard top={12} name={rows!.batches.find(b => b.id === c.batch_id)?.name ?? ''} startsAt={c.starts_at} timeZone={rows!.timezone} notes={row?.review ? row.notes.length + row.reflections.length : null} waits={row?.waits} moments={new Set(row?.notes.map(n => n.capture ?? n.id)).size}
       onReview={() => shell.review(at)} onTalk={() => shell.review({ ...at, start: 'talk' })} onOpen={() => shell.go('crec', { session: c.id })} />;
   };
   // With what is known about its review, a class that just ended stays until it is reviewed and the parents were told.
