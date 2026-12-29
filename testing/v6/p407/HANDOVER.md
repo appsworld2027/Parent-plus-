@@ -6,3 +6,8 @@
 **The stop hook's `npm run check` on this branch:** type check, 14,623 unit tests and the seven document checks pass. The component part was stopped by the time limit: NOT RUN to the end. This branch changes only text files under testing/v6/p407.
 **NOT RUN by anyone here:** a real phone, a real coach, a real server.
 **Tokens:** started at 140,512; about 325,000 at the end, past the handover point of 290,000.
+
+## Added after the last messages (read at 13:02 UTC)
+- **#954 is ready:** head 2a00a124147ac027d9d94d61c8f9e9bd27dc261c, pilot/development f727a8ef3 merged in. Reported by P391: 2afb9822d was reviewed before (MERGE); new are 20e9abf4f (13 browser parts, `tests/v6-shares.test.ts`), 2c844b4e8 (compaction window 480,000) and the merge. NOT STARTED here.
+- **#955, repair of H1 by P411:** P405 sends the SHA. Asked by P405 and still NOT DONE here: two copied windows (`SEED=22 RUNS=16000` on `tests/v6-one-send.test.ts`): is it always the same true words, nothing lost, never another child? Only then is it the accepted limit 15084. Also judge the wider allowance in that walk for Quick words turned to another child: read in the difference, not tested.
+- **#962 at c528e9ef4:** P402 reports the full local check as passed (14,633 unit, 3,416 component tests, 230 of 230 in ten browser files). Builder's figures, not repeated here. `today.spec` passed here on this SHA.
