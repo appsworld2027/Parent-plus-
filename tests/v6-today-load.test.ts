@@ -3,7 +3,10 @@
 import { forgetTeachFacts, type Origin } from '../src/v6/classes/teachFacts';
 import { describe, expect, test, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
+const role = vi.hoisted(() => ({ is: null as string | null }));
+vi.mock('../src/staff/staffBatches', async real => ({ ...await real<object>(), staffRole: async () => role.is }));
 import { loadTodayRows, SLOW_FACTS_MS } from '../src/v6/today/load';
+import { seen } from '../src/v6/shell/seen';
 
 const NOW = new Date('2026-12-23T04:30:00Z');
 type Call = { table: string; filters: [string, string, unknown][] };
@@ -68,6 +71,13 @@ describe('what is read', () => {
     expect((await loadTodayRows(args(client({ ...academy(1, 0), class_sessions: [] }).client))).batches).toEqual([]);
   });
   test('a coach who was given a class without dates keeps it (QA-DEF-15001)', async () => { const c = client({ ...academy(1, 0), class_sessions: [] }); expect((await loadTodayRows({ ...args(c.client), team: async () => ({ theirs: [], joinedAt: '2026-12-01T00:00:00Z' }) })).batches).toHaveLength(1); });
+  test('who else teaches: the last list known counts, else it is asked once more, else it is not known, never "nobody" (P413, B1)', async () => {
+    const no = async () => { throw new Error('no'); }, asha = { theirs: ['b1'], joinedAt: null }, load = async (team: () => Promise<typeof asha>) => { const r = await loadTodayRows({ ...args(client(academy(2, 2)).client), team }); return [r.team, r.teamUnknown]; };
+    seen.forget(); let asked = 0; expect(await load(async () => { asked++; return no(); })).toEqual([undefined, true]); expect(asked).toBe(2);
+    let turn = 0; expect(await load(async () => (turn++ ? asha : no()))).toEqual([asha, undefined]); expect(await load(no)).toEqual([asha, undefined]); seen.forget(); expect(await load(no)).toEqual([undefined, true]);
+    const r = await loadTodayRows(args(client(academy(2, 2)).client)); expect(r.team).toBeUndefined(); expect(r.teamUnknown).toBeUndefined(); // not asked for: Sent, tips
+  });
+  test('an invited coach is given only their own classes, so nothing is unknown', async () => { seen.forget(); role.is = 'coach'; try { expect((await loadTodayRows({ ...args(client(academy(1, 1)).client), team: async () => { throw new Error('no'); } })).teamUnknown).toBeUndefined(); } finally { role.is = null; } });
   test('with a child in it, or dates far away, it is one; and when nobody can say, it stays one (QA-DEF-15001)', async () => {
     expect((await loadTodayRows(args(client({ ...academy(1, 1), class_sessions: [] }).client))).batches).toHaveLength(1);
     for (const [answer, n] of [[{ data: [{ batch_id: 'b0' }], error: null }, 1], [{ data: [], error: null }, 0], [{ data: null, error: { message: 'nope' } }, 1]] as const) {
