@@ -21,7 +21,7 @@ async function open(page: Page, who: Who) {
   const data: Record<string, unknown[]> = {
     batches: classes ? (who.batches ?? ['Beginners']).map((n, i) => ({ id: `b${i + 1}`, name: n, archived_at: null })) : [], class_sessions: classes ? who.sessions ?? WEEK : [], students: students ? kids : [],
     enrolments: classes && students ? kids.map(k => ({ batch_id: 'b1', student_id: k.id, ends_on: null })) : [], batch_teaching_paths: stage >= 6 ? [{ batch_id: 'b1', created_at: IST('2026-12-21', '09:00') }] : [],
-    voice_drafts: [], class_runs: [], observations: [], session_plans: [], attendance: stage === 9 ? kids.map(() => ({ session_id: 'wed' })) : [], coach_persona: [{ prefs: { ...(stage === 12 ? { lastSeenAt: IST('2026-11-01', '09:00') } : {}), ...who.prefs } }],
+    voice_drafts: [], class_runs: [], academy_staff: [], observations: [], session_plans: [], attendance: stage === 9 ? kids.map(() => ({ session_id: 'wed' })) : [], coach_persona: [{ prefs: { ...(stage === 12 ? { lastSeenAt: IST('2026-11-01', '09:00') } : {}), ...who.prefs } }],
   };
   await page.clock.setFixedTime(new Date(IST('2026-12-23', stage === 9 ? '17:05' : '13:50')));
   await backend(page, { academy: true });
