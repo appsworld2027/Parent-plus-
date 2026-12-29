@@ -1,6 +1,6 @@
-# The joiner's status (release/train-1)
+# The joiner's status (release/train-2)
 
-Fictional data only. The joiner wrote none of the pieces and reviews nothing; it joined them and ran the tests below.
+Fictional data only. `release/train-2` is the same chain as `release/train-1` without #974; no branch was pushed over. The joiner wrote none of the pieces and reviews nothing; it joined them and ran the tests below.
 
 | Piece | Head | Independent verdict |
 |---|---|---|
@@ -9,13 +9,13 @@ Fictional data only. The joiner wrote none of the pieces and reviews nothing; it
 | #978 stay signed in | @@978HEAD@@ | @@978V@@ |
 | #968, #973 the right class | cbaf28d1f, 4dbe831ec | MERGE, REVIEW-968-973.md |
 | #971 names in Gujarati, held lines | 3cc8b10a6 | MERGE, REVIEW-971.md |
-| #974 lessons only from fresh facts | @@974HEAD@@ | @@974V@@ |
+| #974 lessons only from fresh facts | 4059e8452, then 28d01ec5b | **LEFT OUT.** CHANGES at 4059e8452 (REVIEW-974.md, lost words). At 28d01ec5b `offline-work.spec.ts:43` fails 2 of 8, 4 of 10 on the join, 0 of 8 on b2aff0730 just before. In the backlog (15088) |
 | #972 names check on the server | 1ad399a7d | MERGE, p436/REVIEW-972.md |
 
 ## Joined by hand, for the reviewer of the join
 - `src/v6/memory/rules.ts`: `toParent` and `heldForParent` are those of #971 (`inDoubt`); what #965 moved to `days.ts` stays there.
 - `src/v6/students/FeedbackScreen.tsx`: the heading with the waiting pictures (#980), "no class of your own" and "not known whose" (#968), the held lines and the later loading rule (#971).
-@@974J@@- `05-DECISIONS.md`: every row of every side. `copy-seed.json`: made by `scripts/build-copy-seed.mjs`.
+- `05-DECISIONS.md`: every row of every side. `copy-seed.json`: made by `scripts/build-copy-seed.mjs`.
 - `tests/component/V66WaitingPicture.interact.test.tsx`: its pretend list now says who teaches (`theirs: []`), because Feedback asks for it since #968. No expectation changed.
 - `testing/v6/p429/*.probe.test.*` are kept as `.txt`: written against an older model, they stopped the typecheck.
 
@@ -26,7 +26,7 @@ Fictional data only. The joiner wrote none of the pieces and reviews nothing; it
 | Unit tests in 3 shards | PASS, 15,897 (2 expected fails) |
 | Component tests | 3,543 of 3,546 at first: two failed because #978's new head was joined during the run, one is the pretend list above; all three PASS after it |
 | Probes of P449 and P452 for held lines, joined head against 3cc8b10a6 alone | the same answers in all 23 |
-| Browser: feedback, feedback-stays, check-step, old-facts, letters-late | 131 of 133; two ran over time at load 27, PASS 3 of 3 each alone |
+| Browser: feedback, feedback-stays, check-step, old-facts, letters-late (the last two belong to #974) | 131 of 133; two ran over time at load 27, PASS 3 of 3 each alone |
 | Browser: today, academy-today, record-ways, seen-offline, shr1, parent-shared-picture, leaving | 194 of 197; three picture comparisons 5 px off at load 21 (the known spacing in the first second), PASS alone |
 | Browser, #978 with #980: stay-signed-in, two-tabs, look-signout, settings, access, check-step | PASS, 102 |
 | The same with the shared sign-in: every offline file, look-signout, stay-signed-in | PASS, 88 |
