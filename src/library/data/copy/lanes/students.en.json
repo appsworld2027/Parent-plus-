@@ -120,6 +120,8 @@
  "feedback.write-feedback": "Write feedback",
  "feedback.write-in-your-own-words": "Write in your own words",
  "feedback.the-assistant-only-tidies": "The assistant only tidies your words. It never adds claims.",
+ "feedback.no-words": "We couldn’t hear any words. Your recording is still here. Try again, or remove it and record again.",
+ "feedback.remove-recording": "Remove this recording",
  "feedback.say-something-first": "Record what you saw first",
  "feedback.write-something-first": "Write or pick something first",
  "feedback.voice-unavailable": "Voice isn’t available right now. Type it instead.",

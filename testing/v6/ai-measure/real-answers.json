@@ -1,0 +1,156 @@
+[
+ {
+  "id": "a10",
+  "said": "Kiran did not come.",
+  "noise_dB_below_voice": 10,
+  "turbo": "Karen did not come.",
+  "large": "Karen did not come."
+ },
+ {
+  "id": "a2",
+  "said": "Kiran did not come.",
+  "noise_dB_below_voice": 2,
+  "turbo": "Current development will be the same as the hero.",
+  "large": "Kari did not come with it."
+ },
+ {
+  "id": "b10",
+  "said": "Mira was shy today.",
+  "noise_dB_below_voice": 10,
+  "turbo": "Mira will show today.",
+  "large": "The mirror will show today."
+ },
+ {
+  "id": "b2",
+  "said": "Mira was shy today.",
+  "noise_dB_below_voice": 2,
+  "turbo": "Mira will show today how to set that for the people.",
+  "large": "Mera will show today, set that for me."
+ },
+ {
+  "id": "c10",
+  "said": "Rehan balanced alone.",
+  "noise_dB_below_voice": 10,
+  "turbo": "We're unbalanced alone.",
+  "large": "We're unbalanced alone."
+ },
+ {
+  "id": "c2",
+  "said": "Rehan balanced alone.",
+  "noise_dB_below_voice": 2,
+  "turbo": "We have balanced a load.",
+  "large": "We have balanced a little bit, but here I'll be there."
+ },
+ {
+  "id": "d10",
+  "said": "Aarav needs help with the roll.",
+  "noise_dB_below_voice": 10,
+  "turbo": "RRF needs help with the role.",
+  "large": "Arav needs help with the roll."
+ },
+ {
+  "id": "d2",
+  "said": "Aarav needs help with the roll.",
+  "noise_dB_below_voice": 2,
+  "turbo": "R&D makes help in all the world that couldn't be put to your nerds",
+  "large": "Our clinics help all the world, but could it be putting up with"
+ },
+ {
+  "id": "e10",
+  "said": "Aarav hit Mira.",
+  "noise_dB_below_voice": 10,
+  "turbo": "Or have hit Meera.",
+  "large": "Or have hit Mira."
+ },
+ {
+  "id": "e2",
+  "said": "Aarav hit Mira.",
+  "noise_dB_below_voice": 2,
+  "turbo": "I'll repeat Mira.",
+  "large": "I'll repeat me around."
+ },
+ {
+  "id": "f10",
+  "said": "Mira was crying after class.",
+  "noise_dB_below_voice": 10,
+  "turbo": "Mira was crying after class.",
+  "large": "Mera was crying after class."
+ },
+ {
+  "id": "f2",
+  "said": "Mira was crying after class.",
+  "noise_dB_below_voice": 2,
+  "turbo": "Mira was crying out to her, so I'm putting a nurse.",
+  "large": "Mira was crying out to us,"
+ },
+ {
+  "id": "g10",
+  "said": "Kiran left early with her mother.",
+  "noise_dB_below_voice": 10,
+  "turbo": "Karen left early with her mother.",
+  "large": "Karen left early with her mother."
+ },
+ {
+  "id": "g2",
+  "said": "Kiran left early with her mother.",
+  "noise_dB_below_voice": 2,
+  "turbo": "Karen left early with her mother.",
+  "large": "Karen left early with her mother."
+ },
+ {
+  "id": "h10",
+  "said": "किरण आज नहीं आया।",
+  "noise_dB_below_voice": 10,
+  "turbo": "किरन आज नहीं आया",
+  "large": "किरन आज नहीं आया"
+ },
+ {
+  "id": "h2",
+  "said": "किरण आज नहीं आया।",
+  "noise_dB_below_voice": 2,
+  "turbo": "Kiran, I didn't come today.",
+  "large": "किरन आज नहीं आया"
+ },
+ {
+  "id": "i10",
+  "said": "मीरा को डर लगा।",
+  "noise_dB_below_voice": 10,
+  "turbo": "Mira, guardar la cara.",
+  "large": "मीरा को दर लगा"
+ },
+ {
+  "id": "i2",
+  "said": "मीरा को डर लगा।",
+  "noise_dB_below_voice": 2,
+  "turbo": "This is how they wait for no offset that first.",
+  "large": "మీరా భూడ్డారగా ఉక్కేదు కేట్"
+ },
+ {
+  "id": "j10",
+  "said": "आरव ने मीरा को मारा।",
+  "noise_dB_below_voice": 10,
+  "turbo": "आरा में मीरा कुमारा",
+  "large": "आरगे मिरा कुमारा"
+ },
+ {
+  "id": "j2",
+  "said": "आरव ने मीरा को मारा।",
+  "noise_dB_below_voice": 2,
+  "turbo": "आरा में नगा को आजा तका फरी रावी",
+  "large": "ఆరామేలు నిరాక్తవాసా"
+ },
+ {
+  "id": "k10",
+  "said": "रेहान ने अच्छा खेला।",
+  "noise_dB_below_voice": 10,
+  "turbo": "लिहान ने अच्छा खेला",
+  "large": "रिहान ने अच्छा खेला"
+ },
+ {
+  "id": "k2",
+  "said": "रेहान ने अच्छा खेला।",
+  "noise_dB_below_voice": 2,
+  "turbo": "वेहान ने अचाख खेला वे दुखेट रहे हैं",
+  "large": "लिहान ने अच्छा केला उपदूखेट"
+ }
+]
