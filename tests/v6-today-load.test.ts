@@ -38,7 +38,8 @@ const args = (c: never) => ({ client: c, academyId: 'a1', userId: 'u1', timezone
 
 test('words of Voice that wait on this phone stand beside the drafts of the server, and by the same rules may be sent or not (QA-DEF-15048)', async () => {
   const item = { id: 'i1', studentId: 'k0', nameUnclear: false, text: 'Aarav drew.', flag: null, scope: 'student' as const }, spoken = { here: true as const, draftId: 'v1', noteId: '', batchId: 'b0', academyId: 'a1', items: [item, { ...item, id: 'i2', flag: 'injury' as const }, { ...item, id: 'i3', studentId: null, nameUnclear: true }, { ...item, id: 'i4', studentId: null, scope: 'batch' as const }] };
-  const d = (await loadTodayRows({ ...args(client(academy(1, 2)).client), spoken: async () => [spoken as never] })).drafts; expect(d).toMatchObject([{ here: true, draftId: 'v1', batchId: 'b0' }]); expect(d[0].items.map(i => i.sendable)).toEqual([true, false, false, true]);
+  const d = (await loadTodayRows({ ...args(client(academy(1, 2)).client), spoken: async () => [spoken as never] })).drafts; expect(d).toMatchObject([{ here: true, draftId: 'v1', batchId: 'b0' }]); expect(d[0].items.map(i => i.sendable)).toEqual([true, false, false, true]); expect(d[0].harm).toBeUndefined();
+  expect((await loadTodayRows({ ...args(client(academy(1, 2)).client), spoken: async () => [{ ...spoken, items: [spoken.items[1]] } as never] })).drafts).toMatchObject([{ here: true, harm: true }]);
   expect((await loadTodayRows({ ...args(client(academy(1, 2)).client), spoken: async () => { throw new Error('store'); } })).drafts).toEqual([]);
 });
 describe('requests', () => {

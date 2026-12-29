@@ -42,6 +42,15 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
     let audio; try { audio = await engine!.stop(); } catch { toast(t('feedback.no-microphone')); return; }
     await read(audio.blob);
   }
+  /** The app went to the background, or a call came: the microphone is given back and nothing is sent. The coach's next tap reads what was said (P357). */
+  const hush = useRef(async () => {}); hush.current = async () => {
+    if (stopping.current || !engine) return; stopping.current = true; clearTimeout(cap.current); setListening(false);
+    try { sound.current = (await engine.stop()).blob; } catch { return; } if (live.current) toast(t('rec.ended-early'), 6000);
+  };
+  useEffect(() => {
+    if (!listening || typeof document === 'undefined' || !document.addEventListener) return; const gone = () => void hush.current(), look = () => { if (document.hidden) gone(); }; look();
+    document.addEventListener('visibilitychange', look); window.addEventListener('pagehide', gone); return () => { document.removeEventListener('visibilitychange', look); window.removeEventListener('pagehide', gone); };
+  }, [listening]);
   async function tap() {
     if (busy || asking.current) return; if (listening) return stop(); if (sound.current) { wakeServices(); /* their own tap: asked again */ return read(sound.current); }
     if (!engine || resting(REVIEW_FUNCTIONS.words) /* said before they talk, not after */) { toast(t('feedback.voice-unavailable')); return; }

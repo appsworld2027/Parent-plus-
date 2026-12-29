@@ -6,4 +6,6 @@ import type { PendingDraft } from '../../voice/service';
 export const isHarm = (flag?: string | null): boolean => (SAFETY_FLAGS as readonly string[]).includes(flag ?? '');
 
 export type SpokenDraft = PendingDraft & { here: true };
+/** Nothing in it may be sent: it waits on this phone for the coach alone, and stands in nobody's way (P358). */
+export const onlyHarm = (d: { items: { flag?: string | null }[] }): boolean => d.items.length > 0 && d.items.every(i => isHarm(i.flag));
 export const isHere = <T extends object>(d?: T | null): d is T & { here: true } => (d as { here?: unknown } | null | undefined)?.here === true;

@@ -11,7 +11,7 @@ import { SHORT_AWAY_DAYS, awayDays, stageOf, type Stage, type StageFacts } from 
 export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'> & { /** The place, as the coach wrote it. */ room?: string | null; /** Above 0: attendance was saved for it. */ attendance_revision?: number | null };
 export type ClassRun = { session_id: string; started_at: string; ended_at: string | null };
 export type DraftItem = { id: string; studentId: string | null; name: string | null; text: string; scope: 'student' | 'batch'; /** false: it must be reviewed, never sent from Today. */ sendable: boolean };
-export type DraftRows = { draftId: string; batchId: string; items: DraftItem[]; /** Words of Voice on this phone: the server knows no draft of them. */ here?: true };
+export type DraftRows = { draftId: string; batchId: string; items: DraftItem[]; /** Words of Voice on this phone: the server knows no draft of them. */ here?: true; /** Of those, only lines about harm: never sent, and no reason to hold the others back. */ harm?: true };
 /** Under this name the last rows are kept in shell/seen.ts. The check step of Record reads them there without a connection. */
 export const todayKey = (academy: string, timezone: string) => `today ${academy} ${timezone}`;
 export type TodayRows = {
