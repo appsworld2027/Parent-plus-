@@ -58,7 +58,7 @@ Two of the five were harm, and neither listener had heard the harm. **Is being t
 
 ## Not blocking
 - "मीरा को डर लगा।": the first wrote Spanish ("Mira, guardar la cara."), the second nearly right Hindi. The coach gets the Spanish and never sees the Hindi. Any Latin letters count as a language of the coach (`lettersOf`).
-- Both listeners make the same mistake with Kiran ("Karen", 4 of 4 English recordings): no mark comes from that. Known limit; whom the app then takes depends on the name rules (#961, #963).
+- Both listeners make the same mistake with Kiran ("Karen", 3 of 4 English recordings): no mark comes from that. Known limit; whom the app then takes depends on the name rules (#961, #963).
 - Two "Thank you"-like inventions alike stay sure: known limit from round one.
 
 ## What ran (robot)
