@@ -57,7 +57,7 @@ function partsIn(bare: string, refs: readonly Ref[]): Map<string, { text: string
   const has = (text: string, l: string) => new RegExp(`${l}(?![A-Za-z])`).test(text), out = new Map<string, { text: string; about: string | null }>();
   const both = new RegExp(`^(?:${LABEL.source}(?:\\s*,\\s*(?:and\\s+)?|\\s+and\\s+))+${LABEL.source}\\s+(?:(?:both\\s+)?(?:were|are|seemed)\\s+)?(.+)$`).exec(bare)?.[1];
   if (both && !refs.some(r => has(both, r.label))) { refs.forEach(r => out.set(r.label, { text: both, about: both })); return out; }
-  const cuts = [0, ...[...bare.matchAll(/\s*[,;]\s*(?:(?:and|but)\s+)?|\s+(?:and|but)\s+/gi)].map(m => m.index + m[0].length)], clauses = cuts.map((from, i) => ({ from, to: cuts[i + 1] ?? bare.length })), said = (c: { from: number; to: number }) => bare.slice(c.from, c.to).replace(/\s*(?:[,;]|\b(?:and|but))*\s*(?:and|but)?\s*$/i, '');
+  const cuts = [0, ...[...bare.matchAll(/\s*[,;]\s*(?:(?:and|but|so(?=\s+Child [A-Z]))\s+)?|\s+(?:and|but)\s+|\s+so\s+(?=(?:today\s+)?Child [A-Z])/gi)].map(m => m.index + m[0].length)], clauses = cuts.map((from, i) => ({ from, to: cuts[i + 1] ?? bare.length })), said = (c: { from: number; to: number }) => bare.slice(c.from, c.to).replace(/\s*(?:[,;]|\b(?:and|but))*\s*(?:and|but|so)?\s*$/i, '');
   const LEAD = /^(?:(?:today|yesterday|then|also|later|first|again|while|when|so|now|I think)\s+)*(Child [A-Z]{1,2})(?![A-Za-z])/i; const owned: { label: string; from: number; to: number }[] = [];
   for (const c of clauses) { const lead = LEAD.exec(bare.slice(c.from, c.to))?.[1]; const owner = owned[owned.length - 1]; if (lead && lead !== owner?.label) owned.push({ label: lead, from: c.from, to: c.to }); else if (owner) owner.to = c.to; }
   for (const r of refs) {
