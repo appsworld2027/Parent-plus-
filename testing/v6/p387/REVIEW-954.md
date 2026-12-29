@@ -12,6 +12,7 @@ The whole diff (16 files, no app code, database or browser test) against JOB-3-R
 4. From 330,000 it still allows `git push origin HEAD:main`, `git switch --discard-changes`, `git add -f` and closing a pull request with `gh api ... state=closed`. It gives no new power, and the page calls itself a guard against drift; but these are not handover work.
 5. 20,000 tokens of room are not a guarantee: several large answers in one step can pass 350,000.
 6. For part 2: C12 (3) "at most five files" still stands against the founder's rule 4 (read the full requirements, even if more than five files); the row "5 Dec 2026 (later)" still allows closing pull requests without the founder.
+7. Added 11:05 UTC: compaction probably comes at about 352,000, not 368,000. A running session reports a window of 1,000,000 as 980,000 usable and compacts at 784,000 (80%), so 20,000 are taken off first: (460,000 - 20,000) x 80% = 352,000. Still after 350,000, but by 2,000 only. Worked out, not seen with the new setting.
 
 ## The red run (GitHub 52492298812)
 - Part 8: 1 failed, 152 passed: `typed-back.spec.ts`, QA-DEF-15076, outside this pull request.
