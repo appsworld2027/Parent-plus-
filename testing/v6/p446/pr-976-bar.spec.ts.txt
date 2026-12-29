@@ -1,0 +1,12 @@
+import { expect, test } from '@playwright/test';
+import { SUBJECTS, openToday } from './w6-support';
+// The bar must come to rest: at every width and size it may fold or stay, never go to and fro.
+for (const width of [320, 360, 390, 430]) test(`bar at ${width}, words 1 to 3 times, growing and shrinking`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 640 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await openToday(page, SUBJECTS[0]);
+  const bad = await page.evaluate(async () => { const s = document.createElement('style'); document.head.append(s); const bad: string[] = [], line: string[] = [], wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+    const run = async (k: number, way: string, native: string) => { s.textContent = `[data-testid=v6-bottombar] div[dir=auto]{font-size:${11 * k}px!important;line-height:${15.4 * k}px!important}`; await wait(250);
+      const bar = document.querySelector('[data-testid=v6-bottombar]')!; let moves = 0; const o = new MutationObserver(m => { moves += m.length; }); o.observe(bar, { childList: true, subtree: true, attributes: true }); await wait(200); o.disconnect();
+      const r = document.querySelector('[data-testid=v6-record]')!.getBoundingClientRect(), off = Math.round(Math.abs(r.left + r.width / 2 - innerWidth / 2)), h = Math.round(bar.getBoundingClientRect().height); line.push(`${way}${k}:${h}${off > 1 ? `!${off}` : ''}${moves ? `~${moves}` : ''}`); if (off > 1 || moves || bar.scrollWidth > innerWidth) bad.push(`${way} ${k}: off ${off}, moves ${moves}, wide ${bar.scrollWidth}`); };
+    for (let k = 1; k <= 3.01; k += 0.2) await run(+k.toFixed(1), 'up', ''); for (let k = 3; k >= 0.99; k -= 0.2) await run(+k.toFixed(1), 'down', ''); console.log(line.join(' ')); return { bad, line: line.join(' ') }; });
+  console.log(width, bad.line); expect(bad.bad).toEqual([]);
+});
