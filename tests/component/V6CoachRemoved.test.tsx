@@ -19,7 +19,7 @@ vi.mock('../../src/onboarding/HomeGateMount', () => ({ HomeGateMount: ({ render 
 vi.mock('../../src/ui/WorkspaceSwitcher', () => ({ WorkspaceSwitcher: () => null }));
 vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; });
 import { AuthGate } from '../../src/auth/AuthGate';
-import { INSIDE } from '../../src/start/parts';
+import { INSIDE, SET_UP } from '../../src/start/parts';
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 import { ErrorCard } from '../../src/ui/v6/states';
 import { Toast } from '../../src/ui/v6/Toast';
@@ -29,7 +29,7 @@ const ended = { id: 'l1', academy_name: 'Sunrise Arts Academy', status: 'ended' 
 let host: HTMLDivElement, root: ReturnType<typeof createRoot>;
 const at = (id: string) => host.querySelector(`[data-testid="${id}"]`);
 const draw = async (app: React.ReactNode = <div data-testid="app" />) => { await act(async () => { root.render(<FeedbackProvider><AuthGate render={() => app} /></FeedbackProvider>); }); for (let i = 0; i < 12; i++) await act(async () => { await Promise.resolve(); }); };
-beforeAll(async () => { await INSIDE.load(); }, 60_000); // fetched ahead, as it is while a person signs in (QA-DEF-1101); a slower machine needs more than the turns below
+beforeAll(async () => { await Promise.all([INSIDE.load(), SET_UP.load()]); }, 60_000); // fetched ahead, as it is while a person signs in (QA-DEF-1101); a slower machine needs more than the turns below
 beforeEach(() => { process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.body.appendChild(document.createElement('div')); root = createRoot(host); Object.assign(state, { links: [], assistant: false, academy: null, rpcError: false, role: 'coach', asked: 0, wait: null }); state.reload.mockClear(); });
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 

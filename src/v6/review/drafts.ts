@@ -4,7 +4,8 @@ import { useSyncExternalStore } from 'react';
 import { onThisPhone } from '../record/store/here';
 import { PhoneError, UNFINISHED_MS, type DraftSheet, type PhoneSound } from '../record/store/store';
 import { seen } from '../shell/seen';
-import { rootOf, type ReviewDraft } from './draft';
+import type { ReviewDraft } from './draft';
+import { rootOf } from './root';
 
 export type KeptDraft = { owner: string; academy: string; draft: ReviewDraft; sounds: Map<string, Blob>; /** When it was begun. */ since: number };
 type Data = { academy: string; draft: ReviewDraft; since?: number };

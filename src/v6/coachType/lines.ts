@@ -1,5 +1,5 @@
 // The words a coach type puts into V6's own places. Which line is the picker's choice (src/curriculum/pick.ts); here is only whether it may stand there and what it opens. Pure.
-import { pickCoachLine, type CoachTypeEntry, type CoachTypeLine, type JourneyStage, type PackCode, type PastIdea } from '../../curriculum';
+import { pickCoachLine, type CoachTypeEntry, type CoachTypeLine, type JourneyStage, type PackCode, type PastIdea } from '../../curriculum/lessons';
 import { ROUTES, type RouteName } from '../shell/routes';
 
 /** What this coach may open, and what there is to open. */

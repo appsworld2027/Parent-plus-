@@ -1,22 +1,16 @@
 // Today's facts for the signed-in coach: read once, again when the app comes back, and worked out afresh each minute.
-import { feedbackForms } from '../students/forms';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { supabase } from '../../auth/client';
 import { localParts } from '../../classes/model';
-import { markSeen } from '../../experience';
-import { batchNames } from '../../staff/staffBatches';
 import type { AboutCoach } from '../coachType';
-import { lastKnown, staffQuestion } from '../coachType/staff';
-import { academyMembers } from '../growth/academyRead';
+import { lastKnown } from '../coachType/staff';
 import { useKept, waitingAttendance } from '../outbox';
 import { asRemembered, type Origin } from '../classes/teachFacts';
 import { seen, useReturned, useWent } from '../shell/seen';
 import { deviceStorage } from '../../deviceStorage';
 import { createAbsence } from './absence';
-import { savedForOwner } from '../students/ownerReview';
-import { loadTodayRows } from './load';
-import { loadTeam } from './team';
+import { todayRows } from './ahead';
 import { movedOn, putOff } from './putOff';
 import { askedSince } from './asked';
 import './changes';
@@ -31,7 +25,7 @@ const EMPTY: Omit<TodayRows, 'timezone'> = { batches: [], sessions: [], studentC
 export type Today = { view: TodayView | null; rows: TodayRows | null; failed: boolean; reload: () => void; later: () => void; /** The facts as the server has them now: at once, unless what is shown is still from before. null: they could not be read. */ sure: () => Promise<TodayRows | null>; /** The server ended this class. */ over: (sessionId: string) => void };
 // On the web it outlives the tab, unlike deviceStorage, as src/auth/visit.ts does: two times and an id, no name.
 const absence = createAbsence(Platform.OS === 'web' ? { getItem: async k => globalThis.localStorage.getItem(k), setItem: async (k, v) => { globalThis.localStorage.setItem(k, v); } } : deviceStorage);
-const staffIn = staffQuestion(academy => academyMembers(supabase as never, academy)), aboutOf = lastKnown<AboutCoach>();
+const aboutOf = lastKnown<AboutCoach>();
 
 /** `asks`: whether to ask who else works here, which only the owner's coach type needs. */
 export function useToday(academyId: string | null, userId: string, timezone: string, asks = false): Today {
@@ -39,7 +33,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
   const returned = useReturned(), waits = useKept('attendance'), adds = useKept('students'), went = useWent(), ask = [academyId, userId, timezone, again, returned, asks, waits, adds, went].join(' '); // what waited has arrived: count again (QA-DEF-13522)
   const [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
   // The visit before this one, kept while Today is open so a welcome back does not vanish on the next read. A new day is a new visit, also when the app was never closed.
-  const [visit] = useState(() => createVisit({ save: at => { if (supabase) void markSeen(supabase as never, at); }, putOff, moved: movedOn, wasAway: (who, from, until) => absence.note(who.user, who.academy, from, until) })), opened = useRef(''), answer = useRef<Promise<TodayRows | null>>(Promise.resolve(null));
+  const [visit] = useState(() => createVisit({ save: at => { if (supabase) void import('../../experience/service').then(m => m.markSeen(supabase as never, at)).catch(() => undefined); /* nothing waits for it, and it is not fetched before Home */ }, putOff, moved: movedOn, wasAway: (who, from, until) => absence.note(who.user, who.academy, from, until) })), opened = useRef(''), answer = useRef<Promise<TodayRows | null>>(Promise.resolve(null));
   const before = useRef<{ user: string; academy: string; day: string; at: string | null; asked: Promise<number> | null } | null>(null);
   useEffect(() => startTicker(now => setMinute(Math.floor(now / 60_000)), page), []);
   useEffect(() => {
@@ -58,7 +52,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
     // The courses took too long and came after the rest (QA-DEF-15058): into what is shown, and into what Home opens with next time.
     let complete = (r: TodayRows) => r; const filled = (f: typeof complete) => { complete = f; seen.fill<TodayRows>(todayKey(academyId, timezone), r => { const now = f(r); return now === r ? r : asRemembered(now); }); if (live) setRead(was => { const rows = was && was.academy === academyId ? f(was.rows) : null; return rows && rows !== was!.rows ? { ...was!, rows } : was; }); };
     let fresh: TodayRows | null = null; // kept as visited just now: a Today opened again without a connection is not a welcome back
-    answer.current = Promise.all([seen.read(todayKey(academyId, timezone), async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, later: filled, staff: () => staffIn(academyId, asks), team: () => loadTeam(supabase, academyId, userId), spoken: () => feedbackForms.waiting(userId, academyId), ...(asks ? { forOwner: () => savedForOwner(academyId) } : {}) }); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return asRemembered({ ...complete(fresh), lastSeenAt: new Date().toISOString() }); }), absence.read(userId, academyId), waitingAttendance(userId, academyId)]).then(async ([kept, away, waiting]) => {
+    answer.current = Promise.all([seen.read(todayKey(academyId, timezone), async () => { fresh = await todayRows({ academyId, userId, timezone, asks }, filled); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return asRemembered({ ...complete(fresh), lastSeenAt: new Date().toISOString() }); }), absence.read(userId, academyId), waitingAttendance(userId, academyId)]).then(async ([kept, away, waiting]) => {
       if (!live) return null; const rows = fresh ?? kept;
       const day = localParts(new Date().toISOString(), timezone).date;
       if (before.current?.academy !== academyId || before.current.user !== userId || before.current.day !== day) {

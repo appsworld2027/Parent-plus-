@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLook } from '../../ui/v6/look';
 import type { ClassActivity } from '../classes/activities';
-import { lastTime, memoryChanged, useMemory } from '../memory';
-import type { MemoryRow } from '../memory/rules';
+import { lastTime, type MemoryRow } from '../memory/days'; // not from ../memory: that brings the rules about names (tests/first-load.test.ts)
+import { memoryChanged, useMemory } from '../memory/useMemory';
 import { keepTick, onLostTick, queuedTicks, savedTicks, useKept } from '../outbox';
 import { tickedNow } from '../outbox/ticks';
 import { seen, useReturned } from '../shell/seen';

@@ -9,7 +9,7 @@ import { useTight } from '../../ui/v6/dock';
 import { useLook } from '../../ui/v6/look';
 import { Card, Label, Mark, Quiet, Title } from '../../ui/v6/parts';
 import { Gradient, underLine } from '../../ui/v6/pictures';
-import { sourceOf, type ClassDay, type MemoryNote, type ThenAndNow } from './rules';
+import { sourceOf, type ClassDay, type MemoryNote, type ThenAndNow } from './days';
 
 const capital = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 const row: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, tag: ViewStyle = { borderRadius: 8, paddingVertical: 4, paddingHorizontal: 8 };
