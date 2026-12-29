@@ -1,12 +1,13 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-## NOW: handover to the next orchestrator (P314, 29 Dec 2026, 05:10 UTC)
+## NOW: handover to the next orchestrator (P314, 29 Dec 2026, 05:10 UTC; P366 handed in, all pushed)
 **Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** The next session is **P367**, the only orchestrator. P314, P366 and every session before them are closed. Next free defect: 15063.
 
 **Founder's orders in force:** "Stop starting new work ... A new session takes over as the only orchestrator" (29 Dec, about 05:00 UTC). "Merge all branches with main. Do no touch mm development and once merged safely. Give me list of all branches to delete" (02:48). "spend tokens on building than reading" (04:40; AGENTS.md C7 and C12). Nothing that costs money, no real child data, no scheduled tasks, no force-push, no branch deleted without the founder's yes.
 
 **Done, with evidence**
 - V6.6 is in `main` = 36801b691 (#952; checks green, one part run a second time after its 25-minute limit; two independent reviewers: MERGE). Live since then: Vercel `dpl_DZ2WKy2i9EeJcyQwTc8CeQHyu41L`, https://parent-plus-varcel.vercel.app.
+- Full test run on `main` 36801b691: success (GitHub run 52451160264). It has no test for 15062.
 - Live walk with invented accounts: `testing/v6/p366/REPORT.md`. PASS: open, sign up and in, Home, note, class review by writing, child's page. FAIL: To parents (15062).
 - Database `parentplus-dev`: every V6.6 file but 202612281900; `202612282000` (welcome photos) applied 29 Dec, 04:50 UTC, answer "success".
 - The report branches qa/v66, review/v66-screens and review/v66-record are joined into `v6.6/records`. Loose test probes of closed sessions are kept as text in `testing/v6/p314/loose/`.
@@ -17,7 +18,7 @@
 3. After that: 15060 My teaching misses a child of a quick note; 15059 offline Home "2 notes saved"; 15057 names in small or Hindi letters, "practised kicks on Aarav"; 15061 Voice off offers a tap that fails; 15058 `class_lessons` once ended with a statement timeout; 15056 "punch" counts as harm; 15162; first opening about 14 s on a slow phone; the four small findings in the walk report (no numbers yet).
 4. Database, later and alone: 202612281900 closes the old voice way and ends the easy way back; own checkpoint, after 15062.
 
-**NOT RUN:** the full test run on `main` had no result yet at 05:05 UTC (run 52451160264); Approve and send on the live address; a real parent receiving a message; an inner address after sign-out; photo, video and file on the live address; a real phone, Safari, Android, screen reader; AI through the app; read-back of 202612282000 (four rows of `library_picture`); full check, browser run and GitHub run of 9afb399cd.
+**NOT RUN:** Approve and send on the live address; a real parent receiving a message; an inner address after sign-out; photo, video and file on the live address; a real phone, Safari, Android, screen reader; AI through the app; read-back of 202612282000 (four rows of `library_picture`); for the repair 9afb399cd: the whole unit suite (stopped, no result), the whole component suite, the three browser tests after the repair, GitHub. (Run on it: typecheck, 67 unit tests in 3 files and 23 component tests in 2 files, all passed.)
 
 **Switches:** `REVIEW_WORDS_AI` is off, so voice messages to parents ask the coach to type; the founder's prompt was declined, do not ask again unasked. `review-sort` and `moment-notes` are not installed. `v66-measure` ends itself 30 Dec, 01:00 UTC.
 
