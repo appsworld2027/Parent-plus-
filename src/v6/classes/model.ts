@@ -74,6 +74,8 @@ export function actionsFor(c: OneClass, manages: boolean): ClassAction[] {
 }
 /** Whose review "Provide feedback" opens (V6.6-CHG-51): this class, or, when it has not begun by the clock or the coach, the last one this group had. null: it had none yet. */
 export const reviewedBy = (all: readonly OneClass[], c: OneClass): OneClass | null => (c.begun || c.startedAt || c.over ? c : [...all].reverse().find(x => x.batchId === c.batchId && x.over && !x.cancelled) ?? null);
+/** A class can be started from 30 minutes before its time (05-DECISIONS, QA-DEF-14608; the database says the same). */
+export const mayStart = (c: Pick<OneClass, 'session'>, now: number): boolean => now >= Date.parse(c.session.starts_at) - 30 * 60_000;
 /** Another class of the coach's at that time, or null. */
 export function clashAt(all: OneClass[], self: string, startsAt: string, endsAt: string): OneClass | null {
   const a = Date.parse(startsAt), b = Date.parse(endsAt);

@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { cancelWords, moveWords, restoreWords } from '../src/v6/classes/service';
-import { actionsFor, reviewedBy, namesForGroup, clashAt, classFor, classesOf, weekOf, type ClassRows } from '../src/v6/classes/model';
+import { actionsFor, reviewedBy, namesForGroup, clashAt, classFor, classesOf, mayStart, weekOf, type ClassRows } from '../src/v6/classes/model';
 
 const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
 const s = (id: string, date: string, from = '16:00', to = '17:00', more = {}) => ({ id, batch_id: 'b1', starts_at: at(date, from), ends_at: at(date, to), room: 'Hall, Indiranagar', status: 'scheduled' as const, attendance_revision: 0, ...more });
@@ -85,4 +85,7 @@ describe('whose review Provide feedback opens (V6.6-CHG-51)', () => {
   it('one that has not: the last one that is over, never a cancelled one, never one that still runs', () => { expect(of('fri')).toBe('w1'); expect(of('fri', { runs: [{ session_id: 'now', started_at: at('2026-12-23', '13:00'), ended_at: at('2026-12-23', '13:40') }] as never })).toBe('now'); });
   it('one the coach started before its time: its own', () => { expect(of('fri', { runs: [{ session_id: 'fri', started_at: at('2026-12-23', '13:45'), ended_at: null }] as never })).toBe('fri'); });
   it('none yet: null', () => { const all = classesOf(rows([s('fri', '2026-12-25')]), wed); expect(reviewedBy(all, all[0])).toBeNull(); });
+});
+it('a class may be started from 30 minutes before its time, as the database says', () => {
+  const [c] = classesOf(rows([s('mon', '2026-12-21')]), wed); expect(mayStart(c, Date.parse(at('2026-12-21', '15:29')))).toBe(false); expect(mayStart(c, Date.parse(at('2026-12-21', '15:30')))).toBe(true); expect(mayStart(c, Date.parse(at('2026-12-21', '18:00')))).toBe(true);
 });
