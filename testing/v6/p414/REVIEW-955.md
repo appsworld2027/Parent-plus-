@@ -1,6 +1,8 @@
 # Review of #955 (messages to parents are sent safely), by P414
 
 ## Verdict: MERGE, for exactly edb65f62f91e02628a18a9498399b276cbd7e325, once `ready-to-merge` is green on this SHA
+**It cannot be merged as it stands:** pilot/development is now at 589a0ed3f (#958 and #962 merged) and both changed the same place in `docs/product/coach-v6/05-DECISIONS.md`. That is the only conflict; no code conflicts. The update gives a new SHA, which needs a short look at the update and a green check of its own.
+
 Judged: only the difference after 0f1dedbe3 (one commit). No blocking finding. H1 of P407 and the reversed order H1b below are repaired, by the rule and not by a patch for one case: a send counts as "did not go" only when no earlier try under its number was left without an answer. That is kept on the phone.
 
 | What | Before (0f1dedbe3) | Head |
