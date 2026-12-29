@@ -23,7 +23,7 @@ A coach or parent should never be asked to sign in again on their own phone. On 
 | S5-A4-06 | Unused for 30 days: the sign-in is asked for again (PROVISIONAL, S5-D3). | the same two |
 | S5-A4-07 | A stored sign-in that cannot be read goes at opening, so the coach can sign in again. | `tests/auth-kept-sign-in.test.ts` |
 | S5-A4-08 | An unfinished password reset still asks for the new password after the page was closed (RC-03). | `tests/component/deviceStorage.place.test.tsx` |
-| S5-A4-09 | Another coach signs in in a window beside this one: this one lets go at once. | `tests/component/AuthProvider.otherTabs.test.tsx` |
+| S5-A4-09 | Another coach signs in in a window beside this one: this one lets go at once, told by that window or by the browser itself, whichever comes late, and opens again as the coach who is signed in, also when a sheet was open. | `tests/component/AuthProvider.otherTabs.test.tsx`, `tests/auth-sign-out-at-once.test.ts`, `testing/v6/stay-signed-in.spec.ts` |
 | S5-A4-10 | A sign-out holds although another tab was just renewing the sign-in. | the same |
 | S5-A4-11 | The server ended the sign-in or refuses the account: sign-in page, nothing private, Back included. A second coach sees and sends nothing of the first. | `testing/v6/stay-signed-in.spec.ts` |
 | S5-A4-12 | A review saved offline goes once, for its own coach, after reopening. | the same |
@@ -31,6 +31,7 @@ A coach or parent should never be asked to sign in again on their own phone. On 
 | S5-A4-14 | After a sign-out no key, address or name of that sign-in is in the browser, whichever tab wrote it, a late one included. A new sign-in of the same coach works at once. | `tests/auth-sign-out-at-once.test.ts`, `testing/v6/stay-signed-in.spec.ts` |
 | S5-A4-15 | Browser storage full: the coach can sign in; the sign-in then lives as long as the tab, and sign-out removes it there. | `tests/auth-sign-out-at-once.test.ts`, `tests/auth-kept-sign-in.test.ts` |
 | S5-A4-16 | The 30 days count from the login service's own time when the phone's clock was ahead at sign-in. | `tests/auth-kept-sign-in.test.ts` |
+| S5-A4-17 | A page that still shows one coach asks and sends nothing with the sign-in of another, also when it heard of no change; it then looks who is signed in. What was saved stays under its own coach. | `tests/auth-sign-out-at-once.test.ts`, `testing/v6/stay-signed-in.spec.ts` |
 
 ## Locked specs affected (for the FB16 contract PR, P210)
 `e2e/acceptance/login-signout-change-password.spec.ts` pins per-tab sessions in the test environment; kept satisfied (no edit).

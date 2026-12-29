@@ -9,3 +9,7 @@ export function isSessionRejected(url: string, status: number): boolean {
 const listeners = new Set<() => void>();
 export function onSessionRejected(listener: () => void): () => void { listeners.add(listener); return () => { listeners.delete(listener); }; }
 export function reportSessionRejected(): void { for (const l of [...listeners]) { try { l(); } catch { /* one listener never blocks another */ } } }
+// The sign-in this browser holds may be another one now: written or ended in another window, or a request was about to go out as somebody else (shown.ts). AuthProvider looks.
+const lookers = new Set<() => void>();
+export function onSignInChanged(looker: () => void): () => void { lookers.add(looker); return () => { lookers.delete(looker); }; }
+export function reportSignInChanged(): void { for (const l of [...lookers]) l(); }
