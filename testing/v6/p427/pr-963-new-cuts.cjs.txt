@@ -1,0 +1,12 @@
+// B: does the repair make a word into a listed child it was not before? Every word of the ORDINARY/EVERYDAY lists and everyday Gujarati/Hindi/... words + unlisted names, against 40 listed names in Latin letters.
+const fs=require('fs');const w=new Set();
+for(const f of ['supabase/functions/_shared/review/words.ts','src/shared/childNames.ts','src/v6/memory/names.ts','src/v6/names/place.ts','src/v6/memory/courseWords.ts','supabase/functions/_shared/review/names.ts'])for(const x of fs.readFileSync('headt/'+f,'utf8').match(/[\u0900-\u0D7F\u200c\u200d]{2,}/g)??[])w.add(x);
+for(const f of fs.readdirSync('headt/tests').filter(f=>/v66-.*name|harm|voice|sort/.test(f)))for(const x of fs.readFileSync('headt/tests/'+f,'utf8').match(/[\u0900-\u0D7F\u200c\u200d]{2,}/g)??[])w.add(x);
+for(const x of 'પોતાનું નાનું સોનું જૂનું બીજાનું મજાનું પાનું ખાનું બહાનું રમવાનું કરવાનું દોડવાનું બોલવાનું મનનું દિલનું કામનું ધ્યાનનું આજનું ગીતનું તારાનું સોનાનું હાથનું સવારનું ખુશીનું કાલનું ઘરનું રાજ્યનું આશાનું જયનું દિવસનું પહેલાનું છેલ્લાનું મોટાનું નવાનું સાચાનું યોગનું નાચવાનું ગાવાનું રંગનું ચિત્રનું હેમન્ત જયન્ત નિશાન્ત સુશાન્ત પ્રશાન્ત વસન્ત हेमन्त जयन्त निशान्त सुशान्त प्रशान्त वसन्त तमन्ना मुन्ना अन्ना शिवानि अश्विनि राशि ऋषि माहि रूहि तनि रोहिनि मोहिनि कामिनि राशिकि അനിൽ സുനിൽ അഖിൽ നിഖിൽ കപിൽ രാഹുൽ നീതു മീനു മനു ശ്രീനി രജനി ਰਜਨਿ ਜਯੰਤ রজনি মোহিনি রজনী ରଜନି ଅନୁ ତନୁ'.split(' '))w.add(x);
+const L='Mira Kabir Aarav Tanvi Diya Isha Jay Priya Arjun Neil Raj Asha Ana Anna Hem Nisha Rishi Man Mann Manan Tara Sona Soni Kush Khushi Geet Dhyan Dhyana Shiva Rama Ram Ravi Tanu Meena Mina Roma Rohi Mohi Kavi Aashi Rashi Rahi Mahi Ruhi Ruh Tina Nina Sia Riya Dev Om Kia Ira Rama Anu Kamini Sushi Vasu Prasha'.split(' ');
+const t0=Date.now();const M={prev:require('./prev.cjs'),head:require('./head.cjs')};let n=0,d=[];
+const words=[...w];for(const batch of [0,1])for(let i=batch;i<L.length;i+=2)0;
+for(const l of [L.slice(0,28),L.slice(28)]){const kids=l.map(x=>({id:x,names:[x+' Verma']}));const b={};
+ for(const x of words){n++;const r={};for(const t in M){const k=M[t].disguise(kids);const h=k.hide(x+' 7');r[t]=h.labels.map(q=>{const g=k.who(q);return g.ids.join('+')+(g.soft||g.perhaps?'?':'')+JSON.stringify(Object.fromEntries(Object.entries(g).filter(([a,v])=>typeof v==='boolean')))}).join(';');}
+ if(r.prev!==r.head)d.push(x+' : '+(r.prev||'-')+' => '+(r.head||'-'));}}
+console.log(words.length,'words',n,'checks, changed',d.length,(Date.now()-t0)/1000+'s');fs.writeFileSync('b.out',d.join('\n'));console.log(d.slice(0,90).join('\n'));
