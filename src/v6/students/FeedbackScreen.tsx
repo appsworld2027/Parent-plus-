@@ -65,7 +65,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
 
   const put = (next: Written) => { keep(userId, academy, batch, next); setNow(next); }, form = now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
   const turn = (who: string) => { choose(params, batch, who); keep(userId, academy, batch, now); setNow(feedbackForms.turnTo(userId, academy, batch, who)); };
-  const child = kids.find(k => k.id === form.who) ?? null, pack = course.pack ?? getPack('general'), about = child ? forChild(facts, people.roster.students.find(s => s.id === child.id)?.age_years) : facts;
+  const child = kids.find(k => k.id === form.who) ?? null, /** Its child has left this class or is paused: the words stay, but they are not the group's (QA-DEF-15067). */ nobody = !!form.who && !child, pack = course.pack ?? getPack('general'), about = child ? forChild(facts, people.roster.students.find(s => s.id === child.id)?.age_years) : facts;
   const suggested = suggestedFor({ pack, facts: about, plan: lesson.plan, lib, tapped: form.skills, said: saidTo(past, batch, child?.id ?? null), child: !!child }), fields = fieldsOf(form, suggested), offers = { ...offersOf(form, suggested, t), milestone: suggested.milestone ?? '', home: '' }, skills = skillsFor(pack, about, { plan: lesson.plan, noted: child ? notedOf(past, child.id) : [], keep: form.skills });
   const one = (value: string, of: 'conf' | 'eff', title = value) => <Chip key={value} title={title} on={form[of] === value} onPress={() => set({ [of]: form[of] === value ? '' : value })} />;
   const preview = () => {
@@ -75,6 +75,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
       const settled = Object.fromEntries(now.voice.draft.items.filter(i => !isSafetyFlag(i.flag)).map(i => [i.id, childOf(i, now.voice!.settled, child?.id ?? '', kids)]).filter((x): x is [string, string] => !!x[1]));
       put({ ...now, voice: { ...now.voice, settled } }); shell.go('review', { ...where, draft: now.voice.draft.draftId }); return;
     }
+    if (nobody) { shell.toast(t('review.choose-who-first')); return; }
     if (!compose(form, suggested, child?.name ?? null, t)) { shell.toast(t('feedback.write-something-first')); return; }
     put({ ...now, form, offered: suggested }); shell.go('review', { ...where, from: 'form' });
   };
@@ -87,7 +88,8 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
     <Heading sub={sub}>{t('common.feedback')}</Heading>{tabs}<SharedPictures />
     <Segments label={t('feedback.to-parents')} items={[{ id: 'quick' as const, name: t('feedback.quick') }, { id: 'voice' as const, name: t('common.voice') }, { id: 'type' as const, name: t('feedback.type') }]} value={form.mode} onChange={mode => set({ mode })} />
     <Quiet style={{ marginTop: 10 }}>{t('feedback.for')}</Quiet>
-    <Chips><Chip title={t('common.whole-group')} on={!child} onPress={() => turn('')} />{kids.map(k => <Chip key={k.id} title={shown(k.id)} on={child?.id === k.id} onPress={() => turn(k.id)} />)}</Chips>
+    <Chips><Chip title={t('common.whole-group')} on={!child && !nobody} onPress={() => turn('')} />{kids.map(k => <Chip key={k.id} title={shown(k.id)} on={child?.id === k.id} onPress={() => turn(k.id)} />)}</Chips>
+    {nobody && form.mode !== 'voice' && <Quiet style={{ marginTop: 10 }}>{t('review.choose-who-first')}</Quiet>}
     <Space high={12.4} />
     {form.mode === 'quick' && <>
       <Quiet style={{ pointerEvents: 'none' } /* the last row of names above answers in 44 */}>{t('feedback.skills-i-saw')}</Quiet>

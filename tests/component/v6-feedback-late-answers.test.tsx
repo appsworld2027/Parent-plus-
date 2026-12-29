@@ -75,3 +75,16 @@ it('a transcript that arrives while the typed message is being sent: the sent wo
   done(); await settle(); open(); await settle(); await tab();
   await go('feedback', ask('k1')); expect(document.body.textContent).toContain('Tried hard today'); await press('⌨'); expect(box()).toBe(''); expect((await feedbackForms.waiting('u1', 'a1')).map(d => d.items.map(i => i.text))).toEqual([['Tried hard today']]);
 });
+it('words begun for a child who has since left stand under nobody, never under Whole group, until the coach chooses (QA-DEF-15067)', async () => {
+  const pressed = (n: string) => chip(n)?.getAttribute('aria-pressed') === 'true', first = enrolments[0] as { ends_on: string | null };
+  await go('feedback', ask('k1')); await press('⌨'); await type('Lovely work'); await tab(); first.ends_on = '2026-01-02';
+  try {
+    await go('feedback', { batch: 'b1', pane: 'msg' }); expect({ text: box(), group: pressed('Whole group'), chosen: chosen() }).toEqual({ text: 'Lovely work', group: false, chosen: [] }); expect(document.body.textContent).toContain('Choose who this is about first');
+    await press('Preview'); expect(nav.at.route).toBe('feedback'); expect(box()).toBe('Lovely work');
+    await press('Mira'); expect({ text: box(), chosen: chosen() }).toEqual({ text: 'Lovely work', chosen: ['Mira'] }); expect(document.body.textContent).not.toContain('Choose who this is about first'); await press('Preview'); expect(nav.at.route).toBe('review');
+  } finally { first.ends_on = null; }
+});
+it('and the group can still be chosen for them, by the coach’s own tap (QA-DEF-15067)', async () => {
+  const first = enrolments[0] as { ends_on: string | null }; await go('feedback', ask('k1')); await press('⌨'); await type('We sang'); await tab(); first.ends_on = '2026-01-02';
+  try { await go('feedback', { batch: 'b1', pane: 'msg' }); await press('Whole group'); expect(chip('Whole group')?.getAttribute('aria-pressed')).toBe('true'); expect(box()).toBe('We sang'); await press('Preview'); expect(nav.at.route).toBe('review'); } finally { first.ends_on = null; }
+});
