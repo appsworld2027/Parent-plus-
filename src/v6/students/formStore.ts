@@ -23,9 +23,9 @@ const chose = (f: Form) => !!(f.skills.length || f.conf || f.eff || f.topic !== 
 /** What stands in one way of writing: Type's words or Quick's choices. */
 const partOf = (f: Form, typed: boolean) => (typed ? f.text : JSON.stringify([f.skills, f.conf, f.eff, f.topic, f.next, f.home, f.milestone]));
 /** Under which name its number stands. */
-const numberIn = (w: Written) => (w.form.mode === 'type' ? 'sendId' as const : 'quickId' as const);
-/** The number after a finished one, for this child: the same in every window that has a copy of the form. */
-export const nextId = (id: string, child: string) => (/^[0-9a-f-]{36}$/.test(id) ? id.slice(0, -12) + ([...child].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 2 ** 40, parseInt(id.slice(-12), 16) % 2 ** 40 + 1)).toString(16).padStart(12, '0') : newId());
+export const numberIn = (w: Written) => (w.form.mode === 'type' ? 'sendId' as const : 'quickId' as const);
+/** The number after a finished one, for this child and this way of writing: the same in every window that has a copy of the form. */
+export const nextId = (id: string, child: string, at: 'sendId' | 'quickId') => (/^[0-9a-f-]{36}$/.test(id) ? id.slice(0, -12) + ([...child, ...at].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 2 ** 40, parseInt(id.slice(-12), 16) % 2 ** 40 + 1)).toString(16).padStart(12, '0') : newId());
 /** With a number for what has just been begun. */
 export const numbered = (w: Written): Written => ({ ...w, ...(w.form.text && !w.sendId && { sendId: { id: newId(), words: '' } }), ...(chose(w.form) && !w.quickId && { quickId: { id: newId(), words: '' } }) });
 /** Anything a coach would miss: more than who it is for and how it is written. */
@@ -61,10 +61,10 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
   const askedIn = (place: string) => { let all = asked.get(place); if (!all) asked.set(place, all = new Map()); return all; };
   const answered = (id: string) => { running.get(id)?.done(); running.delete(id); };
   /** A form keeps no number of a send that ended, nor one of words that were cleared. */
-  const without = (w: Written): Written => { const next = { ...w }; const over = (x?: Numbered) => !!x && !x.gone && ended.has(x.id); if (!w.form.text) delete next.sendId; else if (over(w.sendId)) next.sendId = { id: nextId(w.sendId!.id, w.form.who), words: '' }; if (!chose(w.form)) delete next.quickId; else if (over(w.quickId)) next.quickId = { id: nextId(w.quickId!.id, w.form.who), words: '' }; return next; };
+  const without = (w: Written): Written => { const next = { ...w }; const over = (x?: Numbered) => !!x && !x.gone && ended.has(x.id); if (!w.form.text) delete next.sendId; else if (over(w.sendId)) next.sendId = { id: nextId(w.sendId!.id, w.form.who, 'sendId'), words: '' }; if (!chose(w.form)) delete next.quickId; else if (over(w.quickId)) next.quickId = { id: nextId(w.quickId!.id, w.form.who, 'quickId'), words: '' }; return next; };
   const holds = (forms: Forms, id: string) => [...forms.values()].some(w => w.sendId?.id === id || w.quickId?.id === id);
   /** This send is over: its words leave the phone, its number leaves every form. */
-  const end = (place: string, id: string, mark = false) => { ended.add(id); askedIn(place).delete(id); const forms = places.get(place); if (forms) for (const [key, w] of forms) if (w.sendId?.id === id || w.quickId?.id === id) forms.set(key, without(!mark ? w : { ...w, ...(w.sendId?.id === id && { sendId: { id, words: '', gone: true as const } }), ...(w.quickId?.id === id && { quickId: { id, words: '', gone: true as const } }) })); };
+  const end = (place: string, id: string) => { ended.add(id); askedIn(place).delete(id); const forms = places.get(place); if (forms) for (const [key, w] of forms) if (w.sendId?.id === id || w.quickId?.id === id) forms.set(key, without(w)); };
   /** A refused send is only about the words that still stand in a form. */
   const tidy = (place: string) => { for (const [id, x] of askedIn(place)) if (x.refused && !holds(places.get(place) ?? new Map(), id)) askedIn(place).delete(id); };
   const clear = () => { places.clear(); sent.clear(); asked.clear(); loaded = false; };
@@ -139,13 +139,16 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
     },
     /** The coach approved what stands in the way of writing `w.form.mode` names, and it goes to the server now. Gives back what `forget` needs. */
     approve(user: string, place: string, batch: string, w: Written, first: First): Written {
-      const forms = mine(user, place), at = numberIn(w), other = at === 'sendId' ? 'quickId' : 'sendId', now = { ...(forms.get(batch) ?? w), [at]: first }; if (now[other]?.id === first.id) delete now[other]; // its words take the place of the other one's
+      const forms = mine(user, place), at = numberIn(w), now = { ...(forms.get(batch) ?? w), [at]: first }; // the other way keeps the number too when these words take it over: only so is it known where the first words still stand
       forms.set(batch, now); askedIn(place).set(first.id, { ...first, batch }); answered(first.id); let done = () => {}; const answer = new Promise<void>(ok => { done = ok; }); running.set(first.id, { answer, done }); write(); return { ...w, [at]: first };
     },
     /** Its answer may still be on the way: waited for, but not for ever. True: it went, and is over. */
     async wait(id: string, ms = 10_000) { const on = running.get(id); if (on) { let timer: ReturnType<typeof setTimeout> | undefined; await Promise.race([on.answer, new Promise<void>(ok => { timer = setTimeout(ok, ms); })]); clearTimeout(timer); } return ended.has(id); },
-    /** The server said that it went, or it was stopped: it is over, and what stands in the form is not that message any more. */
-    over(user: string, place: string, id: string, /** Told while another message was being sent: the form where its words still stand says it too. */ elsewhere = false) { answered(id); if (away(user)) return; if (!elsewhere) for (const forms of [places.get(place) ?? new Map<string, Written>()]) for (const [key, w] of forms) for (const at of ['sendId', 'quickId'] as const) if (w[at]?.id === id) forms.set(key, { ...forms.get(key)!, [at]: { id: nextId(id, w.form.who), words: '' } }); end(place, id, elsewhere); write(); watching.forEach(f => f()); },
+    /** It was stopped, or the server said that it went: it is over, and what stands in the form is not that message any more. */
+    over(user: string, place: string, id: string, /** It went, and the coach is told so while approving this. Wherever else its number stands, in the other way of writing or in another form, may be its words: those say it too before they go. */ told?: { batch: string; w: Written }) {
+      answered(id); if (away(user)) return; const forms = places.get(place) ?? new Map<string, Written>();
+      for (const key of [...forms.keys()]) for (const at of ['sendId', 'quickId'] as const) { const w = forms.get(key)!; if (w[at]?.id === id) forms.set(key, { ...w, [at]: told && (key !== told.batch || at !== numberIn(told.w)) ? { id, words: '', gone: true } : { id: nextId(id, w.form.who, at), words: '' } }); }
+      end(place, id); write(); watching.forEach(f => f()); },
     /** The send came back without having gone. `known`: that is certain; else nobody knows, and it stays open. */
     failed(user: string, place: string, id: string, known: boolean) { answered(id); const x = askedIn(place).get(id); if (away(user) || !known || !x) return; askedIn(place).set(id, { ...x, refused: true }); tidy(place); write(); },
     /** An open form is read again after an answer: what was sent goes from the screen too, or the next letter would put it back. */
