@@ -3,6 +3,7 @@
 import type { Words } from '../../library';
 import { ENDINGS, PLAIN_ENGLISH, SMALL_WORDS, childNamesOf, namesIn } from '../../shared/childNames';
 import { COURSE_WORDS } from './courseWords';
+import { everyday, settled, theWord, unaccounted } from '../names/accounted';
 import { somebodyInGujarati } from '../names/gujarati';
 import { HANDS, NEVER_CALLED, aThing, standsAsPerson } from '../names/place';
 import { isThing, isWay } from '../../../supabase/functions/_shared/review/doer';
@@ -47,9 +48,10 @@ const BEFORE_ONE = /(?:^|[,.!?।]\s*|(?<![\p{L}\p{M}])(?:ने|और|आज|�
 /** नील for Neil: a classmate's name the speech service wrote in Indian letters, which nobody has confirmed, also with an ending written on (नीलला). Its consonants are enough. And behind "helped" or "with" any such word is a person. */
 function inIndianLetters(text: string, children: readonly KnownChild[], own: string, mate: string): string {
   const mine = new Set(partsOf(children.find(c => c.id === own)?.name).map(bones)), theirs = new Set(children.filter(c => c.id !== own).flatMap(c => partsOf(c.name)).map(bones).filter(b => b.length > 0));
+  const heardAs = new Set(children.filter(c => c.id !== own).flatMap(c => partsOf(c.name)).map(soundsLike)); // "सुनी" (heard) is not Sen: an everyday word is a classmate only when it is said like the name
   const near = (all: ReadonlySet<string>, w: string) => [w, ...ENDINGS.map(e => w.slice(0, Math.max(endingWritten(w, e), 0))).filter(s => [...s].length > 1)].some(x => all.has(bones(x)));
   return text.replace(WORD, (w, at: number) => {
-    const n = w.normalize('NFC'); if (!INDIAN.test(w) || EVERYDAY.has(n) || near(mine, w)) return w; const before = text.slice(0, at), person = BEHIND_A_NAME.test(before) || POINTS.test(text.slice(at + w.length));
+    const n = w.normalize('NFC'); if (!INDIAN.test(w) || EVERYDAY.has(n) || near(mine, w) || ((everyday(w) || theWord(w, text.slice(at + w.length))) && !heardAs.has(soundsLike(w)))) return w; const before = text.slice(0, at), person = BEHIND_A_NAME.test(before) || POINTS.test(text.slice(at + w.length));
     if (VERBS.has(n) && !person && !BEFORE_ONE.test(before) && !near(mine, before.trim().split(/\s+/).pop() ?? '')) return w;
     // One consonant (ओम, जिया) says little: only where a person stands.
     const long = bones(w).length > 1; return BEHIND_A_NAME.test(before) || (near(theirs, w) && (long || person || BEFORE_ONE.test(before))) ? mate : w;
@@ -99,15 +101,23 @@ const NO_PERSON = /(?:s|ing|ed|ly|ness|tion|sion|ment|ity|ence|ance|ful|less|ure
 /** May a word in here be another person's name? Names cannot all be known, so this asks the other way round: a capital inside the sentence, or a word nobody knows where a person stands, is somebody (P314, 28 Dec 2026). Too strict costs one line in the coach's draft; too loose names a child to another family. */
 /* A Hindi word of a class excuses a word in Latin letters only when nobody is called so: Samman and Niyam are children too (QA-DEF-15091). */
 export function maybeSomebody(text: string, own: string): boolean {
-  const ofAClass = (w: string) => THINGS.has(w) || CAPITALS.has(w) || COURSE_WORDS.has(w); if (standsAsPerson(text, own, ofAClass)) return true;
+  const ofAClass = (w: string) => THINGS.has(w) || CAPITALS.has(w) || COURSE_WORDS.has(w) || everyday(w); if (standsAsPerson(text, own, ofAClass)) return true;
   if (somebodyInGujarati(text, own, k => ofAClass(k) || nobodysName(k) || aThing(k) || isThing(k) || isWay(k) || isRole(k) || doesIt(k))) return true;
   const mine = new Set(own.toLocaleLowerCase().split(/[^\p{L}\p{M}]+/u)), sounds = new Set(partsOf(own).map(bones).filter(b => b.length > 1)), all = [...text.matchAll(WORD)].map(m => ({ w: m[0].normalize('NFC'), from: m.index, to: m.index + m[0].length }));
   return all.some(({ w, from }, i) => {
     const k = w.toLocaleLowerCase(); if (mine.has(k) || (INDIAN.test(w) !== INDIAN.test(own) && sounds.has(bones(w))) || [...w].length < 2 || (/['’]$/.test(text.slice(0, from)) && k.length < 3)) return false;
     const beside = (n: number) => { const x = all[n]; return x && /^[\s'’-]*$/.test(n < i ? text.slice(x.to, from) : text.slice(from + w.length, x.from).replace(/^['’]s(?!\p{L})/u, '')) ? x.w : ''; }, before = beside(i - 1), next = beside(i + 1), starts = i === 0 || /[.!?।\n]\s*$/.test(text.slice(all[i - 1].to, from));
-    const small = /^\p{Ll}/u.test(w), inside = /^\p{Lu}/u.test(w) && !starts && [...w].length > 2 && !CAPITALS.has(k), name = NAME_WORDS.has(k) || (inside && alsoAName(w)) || (small && alsoAName(w) && !MOSTLY_WORDS.has(k) && !THINGS.has(k) && !isThing(w)), known = !name && (nobodysName(w) || (aThing(k) && (INDIAN.test(w) || NEVER_CALLED.has(k))) || THINGS.has(k) || isThing(w) || isWay(w) || AND_THEN.test(w) || doesIt(w) || CAPITALS.has(k) || (COURSE_WORDS.has(k) && !(inside && (NEXT_TO.test(before) || TO.test(before)))) || (k === 'surya' && /^namaskar$/iu.test(next)) || isRole(w) || (/(?<!\p{L})raaga?\s+$/iu.test(text.slice(0, from)) && !starts)), does = doesIt(next) || HE_DOES.test(next) || (WITH_HIM.test(next) && SAATH.test(all[i + 2]?.w ?? ''));
+    const small = /^\p{Ll}/u.test(w), inside = /^\p{Lu}/u.test(w) && !starts && [...w].length > 2 && !CAPITALS.has(k), name = NAME_WORDS.has(k) || (inside && alsoAName(w)) || (small && alsoAName(w) && !MOSTLY_WORDS.has(k) && !THINGS.has(k) && !isThing(w)), known = !name && (nobodysName(w) || everyday(w) || (aThing(k) && (INDIAN.test(w) || NEVER_CALLED.has(k))) || THINGS.has(k) || isThing(w) || isWay(w) || AND_THEN.test(w) || doesIt(w) || CAPITALS.has(k) || (COURSE_WORDS.has(k) && !(inside && (NEXT_TO.test(before) || TO.test(before)))) || (k === 'surya' && /^namaskar$/iu.test(next)) || isRole(w) || (/(?<!\p{L})raaga?\s+$/iu.test(text.slice(0, from)) && !starts)), does = doesIt(next) || HE_DOES.test(next) || (WITH_HIM.test(next) && SAATH.test(all[i + 2]?.w ?? ''));
     if (/^\p{Lu}/u.test(w) && !starts && !known && w !== w.toLocaleUpperCase() && !/(?<!\p{L})(?:[Tt]he|[Oo]ur)\s+(?:\p{Lu}[\p{L}\p{M}]*\s+)*$/u.test(text.slice(0, from))) return true;
     if (known || (GLADLY.test(w) && THAN.test(next))) return false; if (/^['’]s(?!\p{L})/u.test(text.slice(from + w.length)) || (THAN.test(next) && !NO_PERSON.test(w)) || (starts && !NO_PERSON.test(w) && (doesIt(next) || /^(?:and|aur|और)$/iu.test(next)))) return true; if (does && (name || HE_DOES.test(next) || WITH_HIM.test(next) || (!starts && (!before || AND_THEN.test(before))))) return true;
     return (NEXT_TO.test(before) || (TO.test(before) && HANDS.test(text.slice(0, from)))) && (name || !NO_PERSON.test(w));
   });
+}
+
+const nobodys = (w: string): boolean => { const k = w.toLocaleLowerCase(); return THINGS.has(k) || CAPITALS.has(k) || COURSE_WORDS.has(k) || nobodysName(w) || aThing(k) || isThing(w) || isWay(w) || isRole(w) || doesIt(w); };
+/** What the coach is asked about before this line may go to the parent of `own`: the word, '' when the line as a whole is in doubt, null when nothing is (P432). One rule for a child on the list and on none: whatever the app cannot account for. */
+export function askedAbout(text: string, children: readonly KnownChild[], own: string): string | null {
+  const name = nameOf(children, own) ?? '', found = namesIn(text, others(children, own), name || null); if (found.certain) return found.word ?? '';
+  const like = found.ask.find(w => !theWord(w, text.slice(text.indexOf(w) + w.length))); if (like !== undefined) return like;
+  return unaccounted(text, name, nobodys) ?? (maybeSomebody(settled(text), name) ? '' : null);
 }

@@ -2,7 +2,7 @@
 // "Class" is a class date with a saved review or a kept moment. No percentage, score, rank, comparison of children or "mastered" (V6-R-83); a pattern needs three classes (V6-R-82).
 import { CLASS_REVIEW_LIMITS, type ClassMemoryRow, type ClassReviewOut, type NoteSection, type NoteSource, type SafetyKind, type SkillOut, type SkillValue } from '../../contracts/classReview';
 import { shipped, type Words } from '../../library';
-import { classmates, firstName, mentionsIn, namesAnother, type KnownChild, maybeSomebody } from './names';
+import { askedAbout, classmates, firstName, mentionsIn, type KnownChild } from './names';
 
 export type { KnownChild } from './names';
 /** One kept line. section "you" is a line of My teaching, there only for the coach who wrote it. */
@@ -160,7 +160,10 @@ export function forChildPage<N extends Pick<MemoryNote, 'body' | 'quote'>>(note:
   return { ...note, body: classmates(note.body, children, own, t) ?? t('memory.line-names-another'), quote: note.quote === null ? null : classmates(note.quote, children, own, t) };
 }
 /** Kept lines a message to this child's parent may start from: no safety word, no other child, and nothing that may be somebody's name. */
-export const toParent = <N extends Pick<MemoryNote, 'body' | 'safety'>>(notes: readonly N[], children: readonly KnownChild[], own: string): N[] => notes.filter(n => !n.safety && !namesAnother(n.body, children, own) && classmates(n.body, children, own, shipped, true) === n.body && !maybeSomebody(n.body, children.find(c => c.id === own)?.name ?? ''));
+export const toParent = <N extends Pick<MemoryNote, 'body' | 'safety'>>(notes: readonly N[], children: readonly KnownChild[], own: string): N[] => notes.filter(n => !n.safety && inDoubt(n.body, children, own) === null);
+const inDoubt = (body: string, children: readonly KnownChild[], own: string): string | null => askedAbout(body, children, own) ?? (classmates(body, children, own, shipped, true) === body ? null : '');
+/** The lines `toParent` keeps back, so that none is lost without a word: the coach sees each one with the word it is asked about ('' when it is the whole line) and adds it with one tap. Never a safety line: that has its own way. */
+export const heldForParent = <N extends Pick<MemoryNote, 'body' | 'safety'>>(notes: readonly N[], children: readonly KnownChild[], own: string): { note: N; word: string }[] => notes.flatMap(note => { const word = note.safety ? null : inDoubt(note.body, children, own); return word === null ? [] : [{ note, word }]; });
 const SOURCE = { said: 'memory.you-said', wrote: 'memory.you-wrote', added: 'memory.you-added', tapped: 'memory.you-tapped', moment: 'memory.from-record', ai_saw: 'memory.ai-saw', ai_heard: 'memory.heard', ai_idea: 'memory.idea-you-added' } as const satisfies Record<NoteSource, Parameters<Words>[0]>;
 /** The same for an owner who reads the line of a staff coach. */
 const THEIRS = { ...SOURCE, said: 'memory.coach-said', wrote: 'memory.coach-wrote', added: 'memory.coach-added', tapped: 'memory.coach-tapped', ai_saw: 'memory.coach-ai-saw', ai_idea: 'memory.coach-idea' } as const satisfies Record<NoteSource, Parameters<Words>[0]>;
