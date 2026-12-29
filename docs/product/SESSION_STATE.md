@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-## NOW: P377 takes over from P368 as the only orchestrator (29 Dec 2026, 09:55 UTC)
-**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15083. Next free session number: P390. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
+## NOW: P390 takes over from P377 as the only orchestrator (29 Dec 2026, 10:50 UTC)
+**Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15083. Next free session number: P392. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
 
 **Founder mandate, 29 Dec 2026 (newest; replaces the V6.6 freeze and every earlier task or session list).** Goal: Coach Plus ready for a first pilot with real coaches: everything in V6.6 and the approved documents works correctly, fast and safely. The orchestrator decides tracks, order, sessions and methods, and ranks: wrong child or privacy > lost work > the core promise (a coach speaks, correct notes appear) > speed > parent experience > the rest; ranked again after every merge. Build only what V6.6 and the approved documents describe; new ideas go to a list for the founder. Free tools only, no real children's data, no scheduled tasks, no branch deleted. Every change gets tests and an independent review. **No fixed number of sessions** ("Remove 6 limits ... open up as many needed to move fast", later the same day): as many as have work of their own and share no files. **Reviewed, green work is merged into `pilot/development` by the orchestrator.** `main` needs the founder's /approve, asked at most once a day, or at once for wrong child, privacy or lost work. Reports twice a day. "Run multiple sessions and agents to move fast."
 
@@ -20,8 +20,8 @@
 
 | Session | Branch (parent `pilot/development`) | Owns | Status, 09:55 UTC |
 |---|---|---|---|
-| P377 Orchestrator, `session_01GSzEdgDjBe1LRcZ8vLKyp5` | `claude/trusting-hawking-2kmh8f`, #956 | this file, `testing/QA_SESSION_STATE.md`, `LANES.md`, `coach-build/BRANCH_REGISTER.md`; hosted steps; joins PRs one at a time | took over 09:52 UTC at 145,473 tokens (measured from the transcript), hands over near 295,000; P368 `session_01GSzEdewS8TNkxQ6jHu8BCd` closes |
-| P369 Builder: rules, `session_01GSzEddXUSY2thtoz2j5BUo` | `job3/self-enforcing-rules`, #954 | AGENTS.md, CLAUDE.md, BRANCH_MANAGEMENT.md, docs/session-handover, .claude/, .agents/, scripts, workflows, package.json, rule tests | ready at 2afb9822d, waits for P371 and the full run; stays for repairs only. After the merge: a fresh builder for part 2 (smaller start, short AGENTS.md, start and end hook, rule check, check:qa, 10 questions) |
+| P390 Orchestrator (after P377 `session_01GSzEdgDjBe1LRcZ8vLKyp5`) | `claude/trusting-hawking-2kmh8f`, #956 | this file, `testing/QA_SESSION_STATE.md`, `LANES.md`, `coach-build/BRANCH_REGISTER.md`; hosted steps; joins PRs one at a time | opening; P377 closes after it has taken over |
+| P391 Builder: rules (after P369 `session_01GSzEddXUSY2thtoz2j5BUo`), session id: see its title | `job3/self-enforcing-rules`, #954; later `job3/part-2` | AGENTS.md, CLAUDE.md, BRANCH_MANAGEMENT.md, docs/session-handover, .claude/, .agents/, scripts, workflows, package.json, playwright.v6.config.ts, rule tests | 13 parts for the V6 screens inside #954 (one part hit its 25-minute limit); waits for 15076; then part 2, first the end gate that runs the whole suite at each end of turn |
 | P386 Builder: messages to parents (after P370 `session_01GSzEdguCF5Jw2rRYu9rxr6`), `session_01GSzEdeCWwpKQXtcsiz14VX` | `fix/feedback-send-safety`, #955 | src/v6/students/formStore.ts, fromReview.ts, the Feedback writing screens | round two with another approach: each way of writing keeps its own words; the message number stays with the child until the server answers |
 | P387 Independent reviewer 3 (after P371 `session_01GSzEdeLRDU2dxjzSzh1xRH`), `session_01GSzEdfeZdvYcCkodhfFbcB` | `review/p387` | testing/v6/p387 | #954, then 15076, #955 round two, #958, #960, #962 |
 | P368, P372, P373, P374, P376, P381, P385 | | | closed |
@@ -47,6 +47,16 @@
 **#954:** one browser test of 153 failed in its full run (15076); the PR holds no app code, so it waits for the repair by P384 and is then brought up to date.
 
 **Full local check in about 10 minutes** instead of 25 or more: three shards at once (`npx vitest run --shard=1/3`, 2/3, 3/3), then component, typecheck and `check:*`. Vitest is set to one worker. On b98c03e3f: 14,617 unit and 3,411 component tests passed.
+
+**What waits, by rank (10:50 UTC)**
+1. 15068, #959, P382: full local check was running; then ready, P375 reviews. After its merge ask the founder at once for /approve on `main` (lost work, live today).
+2. #961, P378 (part 1, right child): full check running; then ready, P375 reviews. Then #963, P388.
+3. 15076, P384, `fix/saved-word-missing` c30a64c9b: no report yet; P387 reviews it before all others; then P391 joins it into #954.
+4. #955 round two, P386; P387 reviews.
+5. #958, P383: 15069, full check, then ready; P387. #960, P380 (voice): draft; when it is merged `heardWords` in `src/v6/students/spoken.ts` must keep `parts[].unsure`, or badly heard words can go to a parent unmarked. #962, P389.
+6. To close when they answer that nothing is unpushed: P369, P370, P371, P379. P378, P382 are over their line: repairs only.
+
+**Costs seen by P377:** 145,473 at the start, 297,914 after one hour: opening and closing sessions, the messages, and one reload of the connector list. `get_session`, a title change and an archive each return about 1,000 tokens: use them once, at closing.
 
 **Merged into `pilot/development`:** #957 (15059 on Home, 15060), 212db8267, 10:44 UTC; P371 MERGE, full GitHub run green on 89888f5fe.
 
@@ -95,9 +105,9 @@
 - `v6.6/rules` (P367, 4931b4412) held only record lines; they are folded in here. Not used further.
 - 62 branches are fully inside `main`: `fix/feedback-right-child`, every `v6.6/*` but rules, qa/v66, review/v66-screens, review/v66-record, qa/v66-failures, qa/v66-privacy, review/v66, v6/avatars, v6/development. The founder was asked and has not answered: **delete nothing**.
 
-**Open pull requests into `pilot/development`**, 09:52 UTC: #957, #955, #954 (full runs going, reviews by P371 open), #956 (this record; joined last, so that it does not make the others run again).
+**Open pull requests into `pilot/development`**, 10:46 UTC: #954, #955, #956 (this record, joined last), #958 to #963 as drafts.
 
-**Exact next step:** P377 confirms this block, tells every active session that it is the orchestrator, then merges #957, #955 and #954 one at a time as each has MERGE and a green `ready-to-merge`, and ranks again. First report of the day to the founder is given; the second one is due in the evening (IST). 15068 and wrong-child repairs go to `main` with an /approve asked at once.
+**Exact next step:** P390 confirms this block, tells every active session its id, then works through "What waits, by rank" and ranks again after each merge. The evening report (IST) to the founder is due.
 
 ## History
 Everything before this block, with the old session, branch and gate registers: [archive](../archive/product/SESSION_STATE-before-2026-12-29.md). Search it only to investigate; it is never an instruction. Fold this block when it passes about 80 lines.
