@@ -45,6 +45,12 @@ test('another coach started their class early: Feedback, To parents, stays with 
     enrolments: [...own.enrolments!, { id: uuid(300), student_id: KID(5), batch_id: uuid(32), starts_on: '2026-01-01', ends_on: null }] } });
   await expect(button(page, 'Aarav')).toBeVisible(); await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(page.getByText(/^Advanced · /)).toHaveCount(0);
 });
+test('it is not known who else teaches here: Feedback offers no class by itself but "Try again", and what was typed is there again (P413, B1)', async ({ page }) => {
+  await open(page); await button(page, 'Aarav').click(); await button(page, '⌨ Type').click(); await box(page).fill('My own words');
+  await page.addInitScript(() => { (window as any).__broken = ['academy_staff']; }); await page.reload(); await tab(page, 'Feedback'); const again = page.getByTestId('v6-error').getByRole('button', { name: 'Try again', exact: true }); await expect(again).toBeVisible(); await expect(page.getByText(/^Beginners · /)).toHaveCount(0); await expect(page.getByText('No class yet', { exact: true })).toHaveCount(0);
+  await again.click(); await expect(again).toBeVisible(); await page.evaluate(() => { (window as any).__broken = []; }); await again.click(); await expect(page.getByText(/^Beginners · /)).toBeVisible(); await button(page, 'Aarav').click(); await expect(box(page)).toHaveValue('My own words');
+});
+test('an invited coach is given only their own classes: Feedback opens without the staff list', async ({ page }) => { await open(page, SUBJECTS[0], { role: 'coach', fail: ['academy_staff'] }); await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0); });
 test('two children with the same name can be told apart in the chips and in the review; the message keeps the plain name (V6-R-25)', async ({ page }) => {
   const own = people(SUBJECTS[0]), kids = own.students as { name: string; created_at?: string }[]; kids[1].name = 'Aarav'; kids[0].created_at = '2026-11-03T10:00:00Z'; kids[1].created_at = '2026-12-21T10:00:00Z';
   await open(page, SUBJECTS[0], { data: own }); await button(page, 'Aarav, added 21 Dec 2026').click(); await button(page, 'Confidence').click(); await page.getByLabel('Topic covered', { exact: true }).click(); await button(page, 'Preview message').click();
