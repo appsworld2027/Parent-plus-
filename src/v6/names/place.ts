@@ -27,6 +27,14 @@ naav phool ped ghode pakshi jaanwar bottle bottles saamaan cheez cheezon kaam ba
 music drums cartwheel cleanup warmup`);
 /** A thing of a class in Hindi, and nobody's name. */
 export const aThing = (k: string): boolean => OF_A_CLASS.has(k) && !ALSO_CALLED.has(soundsLike(k));
+/** Of these only what can be handled, who is meant without a name, and numbers. Where nothing but a person is expected (behind "with, beside, helped, gave to", before "ne, ke saath, ko diya") the rest of the list proves nothing: Samman, Niyam, Yog and Phool are children too, and the line is held (P400). */
+const NEVER_CALLED = set(`
+गेंद बैलेंस पेपर कागज कागज़ टीचर सर मैडम कोच सब सभी सबने सबको दोस्त दोस्तों बच्चे बच्चों बच्चा बच्ची अपने अपनी आप खुद ख़ुद नए नई छोटे छोटी बड़े बड़ी भाई बहन मम्मी पापा क्लास घर हाथ हाथों पैर पैरों कैंची कोन किताब पानी टीम दूसरे दूसरों दूसरी एक दो तीन चार पाँच पांच इस उस इन उन इसे उसे किसी हर कुछ जिस
+बैट बल्ले बल्ला रैकेट नेट गोल लाइन मैट चटाई दीवार कुर्सी मेज टेबल बोर्ड पेंसिल ब्रश कॉपी पन्ने मिट्टी धागे धागा रस्सी तबले तबला बीम स्टेप स्टेप्स बोतल सामान चीज़ों चीजों जानवरों
+gend ball yoga balance paper kagaz table tabla teacher sir madam coach sab sabhi dost doston bachche bachhe bacche bachchon bachcha bachchi apne apni aap khud naye nayi chhote chote chhoti bade badi bhai behen mummy papa class ghar step steps haath hath haathon pair pairon kainchi cone kitaab kitab paani pani team doosre dusre doosron doosri ek do teen char paanch is us in un kisi har kuch jis
+bat balle racket net goal line mat chatai deewar kursi mez board pencil brush copy panne mitti dhaage dhaaga rassi beam practice kick kicks pass throw catch shot jump pose position number pattern bottle bottles music drums cartwheel cleanup warmup saamaan cheezon`);
+/** English: behind these stands somebody. */
+const ONLY_ONE = /^(?:with|beside|near|help|helped|helping|let|told|taught|met|from|against|for|than|like)$/iu, GIVES = /^(?:di|diya|diye|dee|de|deta|deti|dikha\p{L}*|sikha\p{L}*|bata\p{L}*|bola|boli|samjhaa?y\p{L}*|madad|maar\p{L}*|mara|pakdaya|दी|दिया|दिये|दिए|दे|देता|देती|दिखा[\p{L}\p{M}]*|सिखा[\p{L}\p{M}]*|बता[\p{L}\p{M}]*|बोला|बोली|समझा(?:या|यी|ई|ए|ते|ता|ती)|मदद|मार[\p{L}\p{M}]*)$/iu;
 /** "Khushi se khela", "प्यार से", "dil se gaya": how it was done, nobody. */
 const HOW_IT_WAS = set('dhyan ध्यान samay समय aaram आराम himmat हिम्मत josh जोश utsah उत्साह vishwas विश्वास dhairya धैर्य khushi खुशी ख़ुशी shanti शांति prem प्रेम pyar pyaar प्यार dil दिल mann मन');
 /** Behind "se" these are done with somebody: talked, learned, asked, met, said, fought, took. */
@@ -52,7 +60,8 @@ export function standsAsPerson(text: string, own: string, alsoKnown: (word: stri
     const starts = !last || /[.!?।]\s*$/.test(text.slice(last.to, from)) || /^(?:ne|ने)$/iu.test(before);
     const hindi = BEHIND.test(next) || (starts && AND.test(next)) || (AND.test(before) && doesIt(next)), behindEnglish = (BEFORE.test(before) || /^[a-z]{2,}ed$/iu.test(before) || (doesIt(before) && !BEHIND.test(before)) || (i === 1 && /^[a-z]{3,}s$/iu.test(before)) || (/^to$/iu.test(before) && HANDS.test(text.slice(0, from)))), english = behindEnglish && !INDIAN.test(w), also = ALSO_CALLED.has(soundsLike(w)) && !(/^raaga?$/iu.test(w) && /^\p{Lu}/u.test(next)) /* "Raag Yaman" */; if (!hindi && !english && !(also && behindEnglish)) return false;
     if (BEHIND.test(w) || (HOW_IT_WAS.has(k) && /^(?:se|से)$/iu.test(next) && !WITH_ONE.test(all[i + 2]?.w ?? '')) || /^namaskar$/iu.test(next)) return false;
-    if (also) return true;
+    const rest = all.slice(i + 2).map(x => x.w), onlyOne = /^(?:ne|ने)$/iu.test(next) || (/^(?:ke|के)$/iu.test(next) && /^(?:saath|sath|paas|liye|bagal|साथ|पास|लिए|बगल)$/iu.test(rest[0] ?? '')) || (/^(?:ki|की)$/iu.test(next) && /^(?:madad|मदद)$/iu.test(rest[0] ?? '')) || (/^(?:se|से)$/iu.test(next) && WITH_ONE.test(rest[0] ?? '')) || (/^(?:ko|को)$/iu.test(next) && rest.slice(0, 4).some(x => GIVES.test(x))) || (!INDIAN.test(w) && (ONLY_ONE.test(before) || (/^to$/iu.test(before) && HANDS.test(text.slice(0, from)))));
+    if (also || (onlyOne && OF_A_CLASS.has(k) && !NEVER_CALLED.has(k))) return true;
     if (calledToo(w) && !OF_A_CLASS.has(k) && (hindi || !(alsoKnown(k) || isThing(k)))) return true;
     return english && !hindi && doesIt(w) && !/ed$/.test(k) ? false : !word(k);
   });
