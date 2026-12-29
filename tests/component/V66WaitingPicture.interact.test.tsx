@@ -10,7 +10,7 @@ vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () =
 const academy = { id: 'a1', role: 'owner', timezone: 'Asia/Kolkata' };
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } }, academy, logout: world.logout }), safeAuthFailure: () => 'x' }));
 const kids = [{ id: 'k1', name: 'Aarav Rao' }, { id: 'k2', name: 'Mira Sen' }], enrolments = kids.map(k => ({ id: `e-${k.id}`, student_id: k.id, batch_id: 'b1', starts_on: '2026-01-01', ends_on: null }));
-const PEOPLE = { roster: { students: kids, batches: [{ id: 'b1', name: 'Clay' }], enrolments, pauses: [], contacts: [] }, sessions: [], runs: [], teach: { timezone: 'Asia/Kolkata', batches: [], students: [], enrolments: [], sessions: [] } };
+const PEOPLE = { roster: { students: kids, batches: [{ id: 'b1', name: 'Clay' }], enrolments, pauses: [], contacts: [] }, sessions: [], runs: [], theirs: [] as string[] /* this coach teaches every class: known, as the real list says it (#968) */, teach: { timezone: 'Asia/Kolkata', batches: [], students: [], enrolments: [], sessions: [] } };
 vi.mock('../../src/v6/students/usePeople', () => ({ usePeople: () => ({ people: world.people, failed: world.failed, reload: () => {}, academy: 'a1', userId: 'u1', role: academy, timezone: 'Asia/Kolkata' }) }));
 vi.mock('../../src/v6/picture/service', () => ({ loadShares: async () => [], askAbout: async () => null, sharePicture: async () => world.results.shift() ?? { state: 'shared', id: 's1', parents: 1 } }));
 vi.mock('../../src/v6/record/store/here', () => ({ onThisPhone: { any: async () => false, wipe: async () => {}, sweep: async () => {} } }));
