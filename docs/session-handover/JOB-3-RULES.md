@@ -27,3 +27,20 @@ Status: APPROVED by the founder as an order, NOT STARTED. When it is done this p
 > NEVER: delete a branch, use real child data, spend money, or touch MM/development.
 >
 > Report after each job, max 10 lines: result, proof, NOT RUN, what you need from me.
+
+## Part 2: where it stands (P391, 29 Dec 2026; branch `job3/part-2`, no pull request yet)
+
+**Done: the end gate** (`.claude/hooks/quality-gate.sh` and `.mjs`, `tests/quality-gate.test.ts`, 17 tests). The old one was cut off at its 15 minutes, and Claude Code then lets the turn end. Now: content that passed is not checked twice; only text changed means the check scripts and every test that reads files; everything else runs in parts at the same time (11 minutes, measured twice). Not finished, changed meanwhile, or packages missing is a refusal with one line of reason. NOT RUN: independent review; the gate seen as a hook in a new session.
+- For the reviewer: the tip of `origin/pilot/development` and of `origin/main` count as passed, as `origin/main` did before. The five rounds stay, so a turn can still end with failing content after them; it is never remembered as passed.
+
+**To do, in this order:**
+1. After #954 is merged: merge `pilot/development` in. Expect a conflict in `.claude/settings.json` (keep both: the token hook, and 3000 seconds for the gate).
+2. From 330,000 tokens the token hook refuses fixes the gate may ask for. Let the gate then say once "not passed, write it in the handover" and let the turn end.
+3. Rule text: open sessions with the address `https://github.com/appsworld2027/Parent-plus-`, GitHub's own spelling with the capital P. With another spelling the saved machine image has no such folder, the session starts in `/home/user`, and no hook and no CLAUDE.md is loaded (start log of P397; P399 with the right spelling started inside). Still to be seen: that the hooks ran there.
+4. Start hook: core rules and the NOW block at start, resume, clear and compaction; a smaller start.
+5. End hook: refuse to close with unpushed work or an outdated record.
+6. AGENTS.md at about 1,500 words: move, never delete; a list of where every rule went.
+7. GitHub check: fail when a core rule is missing or raw reports are added; `check:qa` no longer demands them.
+8. `ci-plan.mjs`: read the draft mark live. On #958 "ready" and a push within seconds left the quick run green and `ready-to-merge` only skipped (P405).
+9. A push that changes only `docs/product/SESSION_STATE.md` or `testing/v6/**/*.md` starts no full validation (idea of P390). Check first that the required checks still report.
+10. Proof: each hook and check blocks a deliberate violation; a fresh session answers 10 questions with sources; independent review; then the founder's /approve.
