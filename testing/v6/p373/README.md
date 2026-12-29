@@ -1,0 +1,14 @@
+# First opening: how it is measured, and what the code shows (P373, 29 Dec 2026)
+
+**State: the measuring script is written and has NOT been run. There is no "before" figure of it yet, and nothing of the app is changed.** Robot measurements only, never a real phone.
+
+## How
+Build as the live site (settings as in `testing/v6/productionSite.ts`), then `node testing/v6/p373/measure-opening.mjs <export> 5 slow,4g --detail`. Chromium 390 x 812, processor slowed 4 times, new context for each run (nothing cached), 400 kbps with 400 ms and 9 Mbps with 165 ms, invented data, 5 runs, median. Open means: the e-mail field can be used (`signin`); Home stands with its classes and nothing loads (`today`, coach still signed in). `--slow=class_lessons` lets one answer take 9 seconds (15058). Measure before and after alone on the machine.
+
+## Read in the code, not yet measured
+1. One after another for a signed-in coach: first file, coach part and letters, `getUser`, `academies`, set-up check, shell start, the facts of Home. `src/start/Coach.tsx` fetches INSIDE and then HOME, only after the coach part is there.
+2. The set-up check (`checkHomeGate`) is asked twice in a row, each one or two requests: `src/onboarding/HomeGateMount.tsx` and `src/v6/week/start.ts`. Neither file belongs to this lane: the orchestrator was asked.
+3. Letters: five TTF files, 216 KB compressed, and nothing is drawn before they are there (`App.tsx`). As WOFF2 with every character 153 KB, with Latin and signs only 118 KB (made with fonttools). The licence names no reserved font name. For the web only; a phone app keeps TTF.
+4. 15058: `loadTodayRows` (`src/v6/today/load.ts`) waits for `loadTeachFacts` with everything else, so a slow `class_lessons` keeps Home grey. `loadTeachFacts` already has an answer for a failure (the last good one, else `unread: true`); a slow one needs the same after a short wait, and the real answer must follow by itself.
+
+`getUser` and the academy stay the gate: anything asked earlier may be shown only after both have answered.
