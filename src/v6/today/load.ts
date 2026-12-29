@@ -33,8 +33,10 @@ export type LoadInput = {
 };
 /** So long the courses may take once everything else is here. */
 export const SLOW_FACTS_MS = 1000;
-/** Not known yet, as after a read that failed: no lesson is offered, and nobody is told that a course is missing. */
-const NOT_YET: TeachFacts = { kit: [], started: {}, weeks: {}, months: {}, taught: {}, unread: true };
+/** Not known yet: as after a read that failed no lesson is offered, and nobody is told that a course is missing; but it `waits`, so nobody is told that it failed either. */
+const NOT_YET: TeachFacts = { kit: [], started: {}, weeks: {}, months: {}, taught: {}, unread: true, waits: true, remembered: true };
+/** The rows without what was known of the courses: nothing of an older answer stays beside the new one. */
+const without = ({ kit: _1, started: _2, weeks: _3, months: _4, taught: _5, ages: _6, subjects: _7, asks: _8, first: _9, from: _10, unread: _11, waits: _12, remembered: _13, ...rest }: TodayRows['teach'] & Partial<TeachFacts>) => rest;
 const courseOf = (facts: TeachFacts) => ({ courseSince: Object.values(facts.started).sort()[0] ?? null, courseUnknown: !!facts.unread && !Object.keys(facts.started).length });
 
 const DAY = 86_400_000, PAGE = 1000;
@@ -117,8 +119,8 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   }));
   const draftKids = Object.fromEntries([...draftRows.map(d => d.batchId), ...forOwner.map(n => n.batch)].map(batch => [batch, [...(inClass.get(batch) ?? [])].map(id => ({ id, name: names.get(id)!, ...(isPaused(batch, id) ? { paused: true } : {}) }))]));
   const course = courseOf(facts), read = now.toISOString();
-  // Only into the rows of this read: what was read after it knows better. A failure leaves them as they are; the next read asks again.
-  if (!inTime) teaching.then(f => input.later!(rows => { if (rows.teach.now !== read) return rows; const { courseUnknown: _, ...rest } = rows, { unread: __, ...teach } = rows.teach, now = courseOf(f); return { ...rest, courseSince: now.courseSince, ...(now.courseUnknown ? { courseUnknown: true } : {}), teach: { ...teach, ...f } }; }), () => undefined);
+  // Only into the rows of this read: what was read after it knows better. After a failure the last known facts stay, as remembered; where nothing was known it is now said that it could not be read.
+  if (!inTime) teaching.then(f => input.later!(rows => { if (rows.teach.now !== read) return rows; const { courseUnknown: _, ...rest } = rows, now = courseOf(f); return { ...rest, courseSince: now.courseSince, ...(now.courseUnknown ? { courseUnknown: true } : {}), teach: { ...without(rows.teach), ...f } }; }), () => input.later!(rows => { if (rows.teach.now !== read || !(rows.teach as TeachFacts).waits) return rows; const { waits: _, ...teach } = rows.teach as TodayRows['teach'] & TeachFacts; return { ...rows, teach }; }));
   return { timezone, batches: b, sessions: s, studentCount: kids.length, studentNames: kids.slice(0, 6).map(k => k.name),
     batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, [...set].filter(k => !isPaused(id, k)).length])), courseSince: course.courseSince, ...(course.courseUnknown ? { courseUnknown: true } : {}), runs: classRuns, drafts: draftRows, draftKids, everyone: known.map(k => ({ id: k.id, name: k.name, ...(k.archived_at ? { left: true } : {}) })), lastFeedbackAt: sent?.[0]?.recorded_at ?? null, ...(sent ? { feedbackBy: Object.fromEntries([...sent].reverse().map(o => [o.batch_id, o.recorded_at])) } : {}), lastSeenAt,
     marks: perClass(attended), present: perClass(attended.filter(m => m.status === 'present' || m.status === 'late')), saved: perChild(attended),

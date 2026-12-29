@@ -22,6 +22,17 @@ Build as the live site (settings as in `testing/v6/productionSite.ts`), then `no
 
 `getUser` and the academy stay the gate: anything asked earlier may be shown only after both have answered.
 
+## Repair after the review of #962 (P402)
+Findings: `testing/v6/p394/REVIEW-962.md` on `review/p394`.
+- **F1.** Lesson facts that are only remembered carry `teach.remembered` (`src/v6/classes/teachFacts.ts`). They are shown; `src/v6/classes/lesson.ts` never pins or settles a lesson from them. That covers: slower than one second; Home opened again the same day; asked again after coming back to the app or after a lost connection; an answer that was refused. The answer never comes: nothing is saved, the next opening asks again. An answer about ages or kit (`freezeTaught`) first reads the facts again.
+- **F2.** `teach.waits`: nothing is known only because the answer is slow. No failure is shown until it failed.
+- **F3.** A late answer goes into the memory with `seen.fill`, which leaves a newer read under way alone.
+- **F4.** Where the gate opened because nothing could be read, `week/start.ts` asks once more.
+- The Classes screens (`useClasses.ts`) mark their last rows the same way; the student screen names only classes still to come, so it saves none.
+- **Open, old, same on the base:** a Home left open in the foreground saves, when a class begins, from its last read.
+- **Speed, robot, seconds, median, 54cbd3a21 and then the repair:** slow line, 5 runs: sign-in 14.4 / 14.4, Home 26.5 / 26.6. 4G, 5 runs: sign-in 3.4 / 3.3, Home 5.6 / 5.8; Home again, two rounds of 8 runs each: 6.5 and 7.1 / 6.5 and 6.1. No difference beyond noise. This machine is slower than the one of the table above; the base was not measured again.
+- **Checked:** the new browser tests fail on 54cbd3a21 (it saves the lesson for the old ages) and pass here. NOT RUN: a real phone, a coach, Safari.
+
 ## Second step (`perf/first-open-2`): what is loaded, and what can go (P389, 29 Dec 2026)
 **State: measured and planned; no code of the app is changed yet.** Before, on 54cbd3a21, same robot, median of 5, on this machine: sign-in 14.6 s slow line and 3.3 s 4G; Home 26.6 s and 5.5 s. Compare the result with these, measured on one machine. Aim: Home under 14 s and under 3 s.
 
@@ -58,5 +69,3 @@ Median, seconds, robot, one machine (P396's). "After" was measured BEFORE the la
 - **Checked:** 434 component tests of the ways in, before those two moves; typecheck after them. Eight component tests now load `SET_UP` beside `INSIDE`; no expectation changed.
 - **NOT RUN:** the full local check, every browser test, offline after one visit with the new part, a failed `SET_UP` with Try again, `check-first-load`, the look of the letters side by side, phone, coach.
 - **Next savings:** the unused live channel of Supabase (`realtime-js` and `phoenix`, 66 KB not compressed; nothing in `src` calls `.channel`); `voice/service` (14 KB, `today/load.ts` needs only `isSafetyFlag`); joining small files (17 KB compressed at most per part; no setting in Expo, it would need a `metro.config.js`).
-
-**First, on `perf/first-open` (#962): F1 and F2 of `testing/v6/p394/REVIEW-962.md` (branch `review/p394`). Nothing is changed there yet.** A lead, not tested: in `today/load.ts` rows made without the answer in time (`!inTime`) carry `teach.waits: true`, and `later` takes it out. In `classes/lesson.ts` `keep` and `settle` need `!teach.waits` (F1), as does every other save that uses these facts; `failed` must not count `unread` while `waits` (F2). If the late answer fails, `waits` must go and `unread` must stay, else Home loads for ever: today the failure branch of `teaching.then` does nothing. `lesson.ts` belongs to P383: ask P397. Rows remembered in `seen` must not bring `waits` back.

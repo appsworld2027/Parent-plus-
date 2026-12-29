@@ -1,6 +1,6 @@
 // V6-SCR-15 facts loader: a handful of requests whatever the size of the academy, only this academy's rows,
 // and one failed extra never blanks Today.
-import { forgetTeachFacts } from '../src/v6/classes/teachFacts';
+import { forgetTeachFacts, type Origin } from '../src/v6/classes/teachFacts';
 import { describe, expect, test, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { loadTodayRows, SLOW_FACTS_MS } from '../src/v6/today/load';
@@ -153,6 +153,23 @@ describe('one slow answer about the lessons (QA-DEF-15058)', () => {
   test('the last good answer stands meanwhile when there is one', async () => {
     forgetTeachFacts(); const quick = slow(); quick.answer({ data: [], error: null }); await loadTodayRows(args(quick.client));
     vi.useFakeTimers(); try { const going = loadTodayRows({ ...args(slow().client), later: () => undefined }); await vi.advanceTimersByTimeAsync(SLOW_FACTS_MS); const rows = await going; expect(rows.teach.unread).toBeUndefined(); expect(rows.courseSince).toBe('2026-12-01T00:00:00Z'); } finally { vi.useRealTimers(); }
+  });
+  test('what is only remembered says so until the answer is here, and nothing of the old answer stays under the new one (F1 of #962)', async () => {
+    forgetTeachFacts(); const quick = slow(); quick.answer({ data: [{ batch_id: 'b0', first_class: '2026-11-01', months: [], taught: { old: { pack: 'p', lesson: 'l' } } }], error: null }); expect((await loadTodayRows(args(quick.client))).teach).not.toHaveProperty('remembered');
+    vi.useFakeTimers(); try {
+      const s = slow(), late = vi.fn(), going = loadTodayRows({ ...args(s.client), later: late }); await vi.advanceTimersByTimeAsync(SLOW_FACTS_MS); const rows = await going; expect(rows.teach).toMatchObject({ remembered: true, first: { b0: '2026-11-01' } }); expect(rows.teach).not.toHaveProperty('waits');
+      s.answer({ data: [], error: null }); await vi.advanceTimersByTimeAsync(0); const full = late.mock.calls[0][0](rows).teach; for (const gone of ['remembered', 'first']) expect(full).not.toHaveProperty(gone); expect(full.taught).toEqual({});
+    } finally { vi.useRealTimers(); }
+  });
+  test('slow is not failed: it waits until the answer fails, and only then is it not readable (F2 of #962)', async () => {
+    forgetTeachFacts(); vi.useFakeTimers(); try {
+      const s = slow(), late = vi.fn(), going = loadTodayRows({ ...args(s.client), later: late }); await vi.advanceTimersByTimeAsync(SLOW_FACTS_MS); const rows = await going; expect(rows.teach).toMatchObject({ unread: true, waits: true, remembered: true });
+      s.answer(Promise.reject(new TypeError('Failed to fetch'))); await vi.advanceTimersByTimeAsync(0); expect(late).toHaveBeenCalledTimes(1); const failed = late.mock.calls[0][0](rows); expect(failed.teach.unread).toBe(true); expect(failed.teach).not.toHaveProperty('waits'); expect(failed.courseUnknown).toBe(true);
+    } finally { vi.useRealTimers(); }
+  });
+  test('an answer that is refused leaves the last good one, and that is only remembered', async () => {
+    forgetTeachFacts(); const quick = slow(); quick.answer({ data: [], error: null }); await loadTodayRows(args(quick.client)); const no = slow(); no.answer({ data: null, error: { code: '57014' } });
+    const { teach } = await loadTodayRows(args(no.client)); expect((teach as Origin).remembered).toBe(true); expect(teach.unread).toBeUndefined();
   });
   test('an answer in time is simply there, a lost connection is still said, and a caller that cannot take a later answer waits for it', async () => {
     forgetTeachFacts(); const quick = slow(), late = vi.fn(); quick.answer({ data: [], error: null }); expect((await loadTodayRows({ ...args(quick.client), later: late })).teach.unread).toBeUndefined(); expect(late).not.toHaveBeenCalled();
