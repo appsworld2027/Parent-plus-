@@ -32,6 +32,7 @@ it.each([
   ['with an age only', { age_group: '4 to 7' }, { ...EXTRA, gender: 'M' }],
   ['a subject nobody drew', { activity: 'Maths' }, { ...EXTRA, subject: 'maths' }],
   ['without the second answer', { coach_name: 'Ananya R' }, null],
+  ['the second answer names no subject, the page does (P357)', { pack: 'drawing' }, { ...EXTRA, subject: '' }],
   ['no gender chosen: the avatar (V6-R-46, QA-DEF-15052)', {}, { ...EXTRA, gender: null, look: { avatar: 'avatar:n2' } }],
   ['the name typed in the earlier profile gives way to the one parents read', { coach_name: 'Ananya R' }, EXTRA],
 ])('%s: the page changes nothing the server wrote', async (_, page, extra) => {
