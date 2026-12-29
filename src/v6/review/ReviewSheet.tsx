@@ -33,7 +33,7 @@ function Pages(props: ReviewSheetProps) {
 /** No class to review: why, and what can be written meanwhile. */
 function Nothing({ none, onClose }: { none: None; onClose: () => void }) {
   const { t } = useLook(), shell = useShell();
-  return <Middle><Head>{t(none.title)}</Head>{!!none.line && <Quiet center>{t(none.line)}</Quiet>}{none.write && <Btn title={t('rev.write-to-parent')} onPress={() => { onClose(); shell.go('feedback', { pane: 'msg' }); }} />}</Middle>;
+  return <Middle><Head>{t(none.says)}</Head>{!!none.line && <Quiet center>{t(none.line)}</Quiet>}{none.write && <Btn title={t('rev.write-to-parent')} onPress={() => { onClose(); shell.go('feedback', { pane: 'msg' }); }} />}</Middle>;
 }
 /** Delete or keep the recording: V6's chips of the foot, a little smaller than the others. */
 function Keep({ title, on, onPress }: { title: string; on: boolean; onPress: () => void }) { const { c } = useLook(); return <Tap reach={{ top: 7, bottom: 7, left: 2, right: 2 }} aria-pressed={on} onPress={onPress} style={{ paddingVertical: 7, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.accent : c.chip }}><T size={12} weight={600} color={on ? c.onAccent : c.ink}>{title}</T></Tap>; }
