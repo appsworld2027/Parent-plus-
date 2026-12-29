@@ -4,7 +4,7 @@ vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { captionNames, preview, standing, suggestCaption, type MomentForShare } from '../src/v6/picture/model';
 
 const meera = { id: 'k1', name: 'Meera Shah' }, rehan = { id: 'k2', name: 'Rehan Iyer' }, kids = [meera, rehan];
-const m = (more: Partial<MomentForShare> = {}): MomentForShare => ({ id: 'c1', mode: 'photo', academy: 'a1', session: 's1', className: 'Little Artists', activity: 'Colour table', who: [meera], nobody: false, words: '', good: true, points: [], ...more });
+const m = (more: Partial<MomentForShare> = {}): MomentForShare => ({ id: 'c1', mode: 'photo', academy: 'a1', session: 's1', batch: 'b1', className: 'Little Artists', activity: 'Colour table', who: [meera], nobody: false, words: '', good: true, points: [], ...more });
 const yes = { photos: true, videos: true, sharing: true, ai_notes: false }, agreed = [{ student_id: 'k1', ...yes }, { student_id: 'k2', ...yes }], facts = { owner: true, agreements: agreed, connected: ['k1', 'k2'] };
 
 describe('whether a picture may be shared at all', () => {

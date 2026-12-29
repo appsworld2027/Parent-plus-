@@ -8,7 +8,7 @@ import { flagsOf } from '../../../supabase/functions/voice-draft/splitByChild';
 export type Child = { id: string; name: string; left?: boolean };
 /** What the check step knows about the recording. */
 export type MomentForShare = {
-  /** The recording's id, as it goes to save_capture. */ id: string; mode: 'photo' | 'video'; academy: string; session: string | null; className: string; activity: string | null;
+  /** The recording's id, as it goes to save_capture. */ id: string; mode: 'photo' | 'video'; academy: string; session: string | null; /** The class of that date: the server asks about a caption by it. */ batch: string | null; className: string; activity: string | null;
   /** Who can be seen, as the coach said. `nobody`: the coach said that no child can be seen. */ who: Child[]; nobody: boolean;
   words: string; /** The coach tapped "going well" for it and nothing that needs practice. */ good: boolean; points: { body: string; student?: string | null; /** Needs practice. */ work?: boolean; /** An idea, not something seen. */ idea?: boolean; /** Somebody got hurt or cried, and so on. */ safety?: boolean }[];
 };
