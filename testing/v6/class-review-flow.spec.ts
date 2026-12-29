@@ -99,7 +99,8 @@ test('no connection: the words are sorted on the phone, kept, said so, and sent 
 test('no connection: Home does not call the waiting review saved, and does once it is sent (QA-DEF-15059)', async ({ page, context }) => {
   await openReview(page, SUBJECTS[0], OFF); await context.setOffline(true); await prepareWords(page, WORDS); await save(page).click(); await notYet(page); await button(page, 'Done').click(); await expect(page.getByTestId('v6-review-sheet')).toHaveCount(0);
   const home = page.getByTestId('v6-today'); await expect(home.getByText('⏳ Not saved yet', { exact: true })).toBeVisible(); await expect(home.getByText('3 notes', { exact: true })).toBeVisible(); await expect(home.getByText(/notes? saved|Class reviewed/i)).toHaveCount(0);
-  await context.setOffline(false); await expect.poll(async () => (await saves(page)).length).toBe(1); await expect(home.getByText('⏳ Not saved yet', { exact: true })).toHaveCount(0);
+  await memory(page, [theirs('sent', 1, { notes: [line({ section: 'class', body: WALK }), line({ section: 'class', body: AARAV }), line({ section: 'class', body: DIYA })] })]); // what the server gives once the review is there
+  await context.setOffline(false); await expect.poll(async () => (await saves(page)).length).toBe(1); await expect(home.getByText('⏳ Not saved yet', { exact: true })).toHaveCount(0); await expect(home.getByText('3 notes saved', { exact: true })).toBeVisible();
 });
 test('saved without a connection and refused later: the page never says Saved, it says why (15047)', async ({ page, context }) => {
   await openReview(page, SUBJECTS[0], OFF); await context.setOffline(true); await prepareWords(page, WORDS); await save(page).click(); await notYet(page); await set(page, '__refuse', ['22023', 'child']); await context.setOffline(false);

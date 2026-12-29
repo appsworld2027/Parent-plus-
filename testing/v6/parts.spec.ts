@@ -114,7 +114,7 @@ for (const [size, scale] of [['L', 1] /* chosen before V6.5: nothing changes any
   expect(wrong).toEqual([]);
 });
 test('the font files load on web, in all five weights, and the other two fonts apply', async ({ page }) => {
-  const files: string[] = []; page.on('response', r => { if (/PlusJakartaSans.*\.ttf/.test(r.url())) files.push(`${r.status()}`); });
+  const files: string[] = []; page.on('response', r => { if (/PlusJakartaSans.*\.(ttf|woff2)/.test(r.url())) files.push(`${r.status()}`); });
   await page.goto('/?v6parts'); await expect(page.getByTestId('part-hero')).toBeVisible();
   await expect.poll(() => page.evaluate(() => [...document.fonts].filter(f => f.family.includes('PlusJakartaSans') && f.status === 'loaded').map(f => f.weight).sort().join())).toBe('400,500,600,700,800');
   expect(files.length).toBeGreaterThanOrEqual(5); expect(files.every(s => s === '200')).toBe(true);
