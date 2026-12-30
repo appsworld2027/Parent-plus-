@@ -1,3 +1,4 @@
+// @ts-nocheck: a Deno script, outside the type check of the app.
 // P469: the real index.ts of voice-lab in real Deno, with every outside address faked here. Run with NO network right: a call that slips past the fake fails loudly.
 //   deno run --allow-env --allow-read --no-lock testing/voice-lab/p469/server.deno.ts
 // Invented names, sound and keys only.
