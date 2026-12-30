@@ -17,7 +17,8 @@ export interface Store {
   /** The recording as WAV, joined from its pieces. */ sound(recording: string): Promise<Uint8Array>; remove(table: keyof Tables, id: string): Promise<void>; clear(): Promise<void>;
 }
 export interface Lab {
-  inputs(): Inputs; store: Store; left(): Left | null; online(): boolean;
+  inputs(): Inputs; /** Ask before the names go to our server: why the list on the screen cannot be used (inputs() then still holds the one before it), and the box "My inputs" opens at it. Empty: it can. */ namesFault(): string;
+  store: Store; left(): Left | null; online(): boolean;
   /** The only way to the server: signs in, gives up in time, turns every failure into a LabError. */ ask<K extends Do>(what: K, body: Requests[K], signal?: AbortSignal): Promise<Result<Answers[K]>>;
   /** The recording in use: the newest one until `use` says another; null: none. */ recording(): KeptRecording | null;
   /** The transcript in use, always a good, final (not live) one of the recording in use; null: none yet. Without a choice: the first that succeeded. */ transcript(): KeptTranscript | null;
