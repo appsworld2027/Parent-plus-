@@ -2610,7 +2610,13 @@
 					if (spare === p) spare = null;
 					over();
 				};
-				p.onmessage = over;
+				p.onmessage = (m) => {
+					if (m.is === "failed" && spare === p) {
+						spare = null;
+						p.end();
+					}
+					over();
+				};
 				p.post({
 					id: 0,
 					do: "up"
@@ -2686,6 +2692,8 @@
 			ask,
 			load,
 			turn,
+			standBy,
+			/** The files are here; whether they are still right is seen when they are used. */ kept: async () => !!held || await everyKept(),
 			next: () => ++count,
 			end,
 			post: (m) => port?.post(m),
@@ -3112,30 +3120,110 @@
 	}
 
 // admin/voice-lab/hear/indic.ts
-	const indic = () => ({
-		option: {
-			id: "indic-hindi",
-			kind: "transcriber",
-			name: "IndicConformer Hindi",
-			place: "phone",
-			service: null,
-			sound: "stays",
-			cost: "Free",
-			limit: "Hindi only: it writes English words in Hindi letters, often wrongly.",
-			maker: "https://huggingface.co/ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large",
-			licence: "MIT",
-			scoreTrusted: false,
-			live: false
+	const REPACK = "https://huggingface.co/daxpatel235/sherpa-onnx-indicconformer-hi-ctc-int8/resolve/a8ffc1367991f55519533c4f83f5bc383a7a35a4/";
+	/** The model, its signs, and the engine at our own address. */
+	const INDIC = [
+		{
+			url: `${REPACK}model.int8.onnx`,
+			bytes: 137507239,
+			sha256: "00da0b531b40ca5e85047d228be4737d3d2b2a7c3b02cb47b43c74a512a7db3e"
 		},
-		status: async () => ({
-			state: "not-on-this-phone",
-			why: "Our trial on a computer worked, but it needs 15 MB of extra program files, a download of 138 MB and about 700 MB of memory. It is not built in yet."
-		}),
-		run: async () => ({
-			ok: false,
-			code: "NOT_HERE"
-		})
-	});
+		{
+			url: `${REPACK}tokens.txt`,
+			bytes: 2700,
+			sha256: "152e58dc9469feb8f74fb006245616ad7cd91b3f7a5ace72ec53f970db10c981"
+		},
+		{
+			url: "/admin/voice/onnx/ort-wasm-simd-threaded.wasm",
+			bytes: 14848852,
+			sha256: "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+		}
+	];
+	const BROKE = {
+		state: "not-on-this-phone",
+		why: "The engine stopped before it was done, probably because this phone has too little free memory. Your recording is safe and the other engines still work. To try again, close other apps and reload the page."
+	};
+	function indic(parts = {}) {
+		const d = {
+			...browserParts("indic"),
+			files: INDIC,
+			...parts
+		}, id = "indic-hindi", phone = onPhone(d);
+		let broke = false, ready = false;
+		return {
+			option: {
+				id,
+				kind: "transcriber",
+				name: "IndicConformer Hindi",
+				place: "phone",
+				service: null,
+				sound: "stays",
+				cost: "Free",
+				limit: "Hindi only: it writes English words in Hindi letters, often wrongly. Needs about 900 MB of memory while it listens: may not run on small or older phones or on iPhone.",
+				maker: "https://huggingface.co/ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large",
+				licence: "MIT",
+				scoreTrusted: false,
+				live: false,
+				download: phone.bytes
+			},
+			async status() {
+				const why = d.can();
+				if (why) return {
+					state: "not-on-this-phone",
+					why
+				};
+				if (broke) return BROKE;
+				ready = await phone.kept();
+				if (!ready) return {
+					state: "needs-download",
+					why: `${megabytes$1(phone.bytes)} come once and then stay on this phone.`
+				};
+				phone.standBy();
+				return {
+					state: "ready",
+					why: ""
+				};
+			},
+			async run(input, how) {
+				if (d.can()) return {
+					ok: false,
+					code: "NOT_HERE"
+				};
+				const samples = samplesOf$1(input.sound);
+				if (!samples) return {
+					ok: false,
+					code: "NOT_SOUND"
+				};
+				const free = await phone.turn();
+				try {
+					const had = await phone.kept(), bad = await phone.load(how, !had && !ready);
+					if (bad) {
+						broke ||= bad === "NOT_HERE";
+						return {
+							ok: false,
+							code: had && bad === "DOWNLOAD" ? "WRONG_FILE" : bad
+						};
+					}
+					const r = await phone.ask({
+						id: phone.next(),
+						do: "hear",
+						samples,
+						language: null,
+						keywords: null
+					}, how);
+					if (r.is === "done") return transcript(id, r.words, r.ms);
+					broke ||= r.code === "NOT_HERE";
+					return {
+						ok: false,
+						code: r.code
+					};
+				} finally {
+					phone.end("STOPPED");
+					free();
+				}
+			}
+		};
+	}
 
 // admin/voice-lab/hear/list.ts
 	const here = [
@@ -5340,7 +5428,11 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 
 // admin/voice-lab/hear/tab.ts
 	const LOOK = ".hear>h2{margin:22px 0 8px}.hear ul{list-style:none;padding:0}.hear li,.hear .field{margin:0 0 12px}.hear .tick{display:flex;gap:10px;align-items:center;min-height:44px}.hear fieldset{border:0;padding:0;margin:0 0 12px}.hear legend{font-weight:600;font-size:14px;padding:0}.hear mark{background:#ffe9a8;color:#000;text-decoration:underline;text-decoration-thickness:2px}.hear .words{font-size:18px;overflow-wrap:anywhere}.hear .unsettled{color:var(--mut);text-decoration:underline dotted 2px;text-underline-offset:4px}.hear .btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}.hear .row{margin:0 0 8px}.hear p+.row{margin-top:12px}.hear .card>.row,.hear .card>.btn{margin-top:12px}";
-	const MEASURED = "What we measured, with computer voices: English 30 of 174 words wrong, 20 of 174 with 30 names typed in my inputs; Hindi 4 of 80 and both mixed 32 of 88, with names or without. With noise: English 19 of 92 and Hindi 14 of 72, without names; both mixed 30 of 51. English names are often wrong. With voices in the background it may write words nobody said. Sound without a word is shown under the text. Real voices, a phone and a gym: not measured yet.";
+	const REAL = "Real voices, a phone and a gym: not measured yet.";
+	const MEASURED = {
+		shruti: "What we measured, with computer voices: English 30 of 174 words wrong, 20 of 174 with 30 names typed in my inputs; Hindi 4 of 80 and both mixed 32 of 88, with names or without. With noise: English 19 of 92 and Hindi 14 of 72, without names; both mixed 30 of 51. English names are often wrong. With voices in the background it may write words nobody said. Sound without a word is shown under the text. " + REAL,
+		"indic-hindi": "What we measured, with computer voices: Hindi 5 of 80 words wrong, both mixed 38 of 88. With noise: Hindi 8 of 72, both mixed 22 of 51. It wrote no word where nobody spoke. Names in my inputs do not help it. Long recordings are heard in pieces of at most 20 seconds. " + REAL
+	};
 	const ENDED$1 = {
 		taken: "A call or another app took the microphone. All that was heard before is kept.",
 		"full-length": `Three minutes are the most. The recording ended there and is kept.`
@@ -5510,7 +5602,8 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 				const cardOf = ({ transcriber: t, status }) => {
 					const o = t.option, left = o.service ? lab.left()?.[o.service] : void 0, extra = [];
 					if (typeof left === "number") extra.push(line(`${left} of ${LAB.usesPerDay} left today`));
-					extra.push(line(o.live ? "Writes words while you talk." : "Words come after Stop."), line(o.id === "shruti" ? MEASURED : "Its own sureness is not trusted."));
+					extra.push(line(o.live ? "Writes words while you talk." : "Words come after Stop."), line(MEASURED[o.id] ?? "Its own sureness is not trusted."));
+					if (o.place === "phone") extra.push(el("p", { className: "m" }, `Licence: ${o.licence}`));
 					if (status.state === "needs-download") {
 						const told = el("p", { aria: { role: "status" } }), bar = progress(`Download of ${o.name}`), b = button(`Download ${megabytes(o.download ?? 0)}`, () => {
 							get();
@@ -5535,7 +5628,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 							bar.box.hidden = true;
 							hide(stop, true, b);
 							off(b, false);
-							if (r.ok || r.code === "NO_SPEECH") await load();
+							if (r.ok || r.code === "NO_SPEECH" || r.code === "NOT_HERE") await load();
 							else told.textContent = say$1(r.code);
 						};
 						extra.push(add(el$1("div", null, "row"), b, stop), bar.box, told);
@@ -5623,14 +5716,14 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 							progress: (p) => {
 								body.replaceChildren(line(p < 1 ? `Getting ready: ${Math.round(p * 100)}%` : "Listening…"));
 							}
-						})), row = await keep(recording, o.id, r), samples = r.ok ? samplesOf$1(sound) : null, holes = r.ok && samples ? unheard(samples, r.words) : [];
+						})), row = await keep(recording, o.id, r), why = !r.ok && r.code === "NOT_HERE" ? await t.status().then((s) => s.why, () => "") : "", samples = r.ok ? samplesOf$1(sound) : null, holes = r.ok && samples ? unheard(samples, r.words) : [];
 						const pick = r.ok ? button("Use this one", () => {
 							lab.use({ transcript: row.id });
 							lab.choose({ transcriber: o.id });
 						}, true) : null;
 						if (pick) a.append(pick);
 						const paint = () => {
-							if (!r.ok) return body.replaceChildren(line(say$1(r.code)));
+							if (!r.ok) return body.replaceChildren(line(why || say$1(r.code)));
 							body.replaceChildren(line(r.text), line(`Took ${seconds(r.ms)}`), ...numbers(r).map(line), ...holes.map((h) => line(`There was sound but no word from second ${Math.round(h.from)} to ${Math.round(h.to)}.`)));
 						};
 						const mark = () => {

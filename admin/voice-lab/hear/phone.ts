@@ -22,7 +22,7 @@ export function onPhone(d: PhoneParts) {
   /** Has loaded its program already, so that after a Stop the next run needs no network. */
   const standBy = () => new Promise<void>(then => {
     if (spare) return then(); const late = setTimeout(then, 3000), over = () => { clearTimeout(late); then(); };
-    try { const p = (spare = d.start()); p.onerror = () => { if (spare === p) spare = null; over(); }; p.onmessage = over; p.post({ id: 0, do: 'up' }); } catch { spare = null; over(); }
+    try { const p = (spare = d.start()); p.onerror = () => { if (spare === p) spare = null; over(); }; p.onmessage = m => { if (m.is === 'failed' && spare === p) { spare = null; p.end(); } over(); }; p.post({ id: 0, do: 'up' }); } catch { spare = null; over(); }
   });
   /** One question to the worker, until it is done or stopped. Stopping ends the worker: a calculation cannot be interrupted otherwise. */
   const ask = (m: ToWorker, how: How, also?: (m: FromWorker) => void, move?: Transferable[]) => new Promise<End>(then => {
@@ -43,7 +43,7 @@ export function onPhone(d: PhoneParts) {
   /** One after the other: the engine has room for one. */
   const turn = (): Promise<() => void> => { const before = line; let free = () => {}; line = new Promise<void>(r => { free = r; }); return before.then(() => free); };
   return {
-    bytes, ask, load, turn, next: () => ++count, end, post: (m: ToWorker) => port?.post(m),
+    bytes, ask, load, turn, standBy, /** The files are here; whether they are still right is seen when they are used. */ kept: async () => !!held || (await everyKept()), next: () => ++count, end, post: (m: ToWorker) => port?.post(m),
     /** Ready only after the engine itself has answered. Looking never downloads. */
     async status(size: string): Promise<Status> {
       const why = d.can(); if (why) return { state: 'not-on-this-phone', why }; if (loaded && loaded === port) return { state: 'ready', why: '' }; const needs: Status = { state: 'needs-download', why: size };

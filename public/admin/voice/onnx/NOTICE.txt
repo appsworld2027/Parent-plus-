@@ -1,0 +1,9 @@
+ort.wasm.bundle.min.js and ort-wasm-simd-threaded.wasm in this folder come from the npm package onnxruntime-web 1.31.1
+by Microsoft Corporation, copied byte for byte from its dist folder; the first one is called ort.wasm.bundle.min.mjs there.
+Source: https://github.com/microsoft/onnxruntime (MIT License, see LICENSE.txt in this folder).
+Parts of others inside it: https://github.com/microsoft/onnxruntime/blob/v1.31.1/ThirdPartyNotices.txt
+
+The model this engine runs is not in this folder. It is IndicConformer Hindi by AI4Bharat (MIT License),
+https://huggingface.co/ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large, in the repack
+https://huggingface.co/daxpatel235/sherpa-onnx-indicconformer-hi-ctc-int8 (revision a8ffc1367991f55519533c4f83f5bc383a7a35a4).
+The page downloads it from there after a tap.
