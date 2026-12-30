@@ -107,7 +107,7 @@
 		},
 		NAME_IN_PROMPT: {
 			status: 422,
-			say: "The prompt holds a name from your list. Take it out first."
+			say: "The prompt holds a name from your list, a link, an e-mail address or letters we cannot check. Take it out first."
 		},
 		NOTHING_TO_SEND: {
 			status: 422,
@@ -248,7 +248,7 @@
 	const PLAIN_ENGLISH = "all ball bell big bow bright car card child day door face fair fall field fire free game god gold good green hall hand happy hard heart hill home hop ink jump kind king land light long love low man mark men mill moon new nice old one pen pet place play queen rain red ring rock rose run sand sea sing slow small son song star step stone sun sweet tall time ton town tree two wall water way week well win wind wise wood word work worth year young".split(" ");
 	const EVERYDAY_ENGLISH = "said same sample part parts party partner partners balance balanced balances develop develops developed developing development device devices send sent bed monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october november december".split(" ");
 	const ORDINARY = "नहीं नाही मीठा मीठी मीठे रंगीत रंगीन रंगवणे रंगवले रंगवला रंगवली रंगवा रंगकाम रंगमंच रंगोली रंगबीरंगी रंगीबेरंगी राजा राज्य राजधानी रामायण देवता देवनागरी जयंती नीला नीली नीले हरा हरे रवा तारे तारों तारीख परीक्षा परीवार परीणाम परीचय परीसर परे सोने सोनेरी आशीर्वाद नवीन वर्षा फूले फूलं फूलपाखरू तनाव पलकें वेदना हरेक अनूभव अनूसार अनूस्वार अभीभावक अभीव्यक्ती रेखाएं अनूवाद अनूशासन अनूमती अनूमान मनूष्य कवीता अभीनय अभीनंदन अभीमान अभीप्राय करना करनी करने करणे करंयास करंयाचा करंयासाठी सूर्यनमस्कार सूर्यास्त सूर्योदय कलाकार कलाकृती कलाकारी नवरात्र नवरात्री नवा नवी नवे मनापासून मनोरंजन मनपसंद मनसे धंयवाद धनूष शीवाय शीवण शीवणकाम दीनांक दीनचर्या जाना जाने जानकारी जानवर जानता जानते जानती जानेवारी मानना मानते मानसीक गाना गाने गाणे गाणी सूरू सूरूवात सूरक्षा सूरक्षीत सूरेख प्रेमळ आनंदी शूभेच्छा शूभकामना शूभकामनाएं शूभारंभ वीजयी वीजयादशमी गणपती गणीत गणना बालक बालवाडी रीतीने चीत्रे चीत्रों चीत्रकला चीत्रपट गीते गीतों रेखीव रेखाटन रेखांकन रेखाचीत्र छायाचीत्र वर्षे वर्षों वर्षी नीशाण दीशेने आभार आभारी सारे सारी सारांश माहीती माहीत शानदार नमस्कार नमस्ते आयूष्य आयूर्वेद ईश्वर यशस्वी वीद्यार्थी वीद्यार्थ्यां वीद्यार्थीनी वीद्यार्थीयों वीद्यालय साईकील રંગીન રંગબેરંગી રાજા રાજ્ય રામાયણ જયંતી તારીખ તારો તારી તારે પરીક્ષા પરીવાર પરીણામ ધન્યવાદ નવરાત્રી નવૂં નવી નવા નવો આભાર આભારી સૂર્યનમસ્કાર વીદ્યાર્થી વીદ્યાલય કલાકાર કવીતા અનૂભવ અભીનય અભીનંદન દીવસ મનોરંજન મનપસંદ આનંદી ગણીત ચીત્રકામ ચીત્રો রাজা রাজ্য তারীখ তারপর পরীক্ষা পরীবার পরীষ্কার ধন্যবাদ মনে মনোযোগ অনূষ্ঠান অনূশীলন অভীনয অভীনন্দন অনূভব কবীতা রঙীন গণীত নতূন আনন্দে জযন্তী নববর্ষ দীনটী ਰਾਜਾ ਰਾਜ ਧੰਨਵਾਦ ਮਨਪਸੰਦ ਰੰਗੀਨ ਪਰੀਵਾਰ ਤਾਰੀਖ ਤਾਰੇ ਨਵਾਂ ਨਵੀਂ ਨਵੇਂ ਕਵੀਤਾ ਅਨੂਭਵ ਗਣੀਤ ଧନ୍ୟବାଦ ପରୀକ୍ଷା ପରୀବାର ରଙ୍ଗୀନ ରାଜା ତାରୀଖ କବୀତା ଗଣୀତ மணிநேரம் கவிதை இனிமேல் இனிய இனிப்பு இனிமை அன்புடன் அருமை அருமையாக அருமையான அருகில் ராஜா ధన్యవాదాలు ధన్యవాదములు కవిత కవితలు అనుభవం రంగులు మనస్సు మనసు తారీఖు भूमीका भूमीके जीतने जीतना महीने महीना महीने महीना दीशाओं दीशा नीशाना नीशाने மணிக்கு மணி മണിക്ക് ಧನ್ಯವಾದ ಪರೀಕ್ಷೆ ಪರಿವಾರ ರಾಜ್ಯ ರಂಗೋಲಿ ಮನೆ ಮನೆಯ ಕವಿತೆ ಅನುಭವ ಅಭಿನಯ ತಾರೀಖು പരീക്ഷ കവിത രാജ്യം മനസ്സ് മണിക്കൂര് അനുഭവം അഭിനയം".split(" ");
-	const ENDINGS = "ने को का की के से में पर ला चा ची चे च्या नी जी ને ના ની નો નૂં નાં માં થી પર એ কে ের তে ਨੂੰ ਨੇ ਦਾ ਦੇ ਦੀ ਦੀਆਂ ਤੋਂ ਨਾਲ କୂ ର ଙ୍କ ଙ୍କୂ ଙ୍କର ରେ".split(" ");
+	const ENDINGS$1 = "ने को का की के से में पर ला चा ची चे च्या नी जी ને ના ની નો નૂં નાં માં થી પર એ কে ের তে ਨੂੰ ਨੇ ਦਾ ਦੇ ਦੀ ਦੀਆਂ ਤੋਂ ਨਾਲ କୂ ର ଙ୍କ ଙ୍କୂ ଙ୍କର ରେ".split(" ");
 	const TAILS = "ना साठी सोबत सह शी हून त चं ही तील मध्ये वर कडे कडून पासून ं ंनी ंना ंचा ंची ंचे ंच्या ंत ंसाठी ों ओं यों માટે સાથે એ ઓ ઓને ઓની માં રા গূলী গূলো র ে ਾਂ ਵਾਸਤੇ ਲਈ கள் களை க்கு ுக்கு ை யை ில் உடன் ுடன் లు లో కి కు ని ను ಗಳು ಗೆ ಅನ್ನು ಯನ್ನು ಯಲ್ಲಿ ങ്ങള് ക്ക് ില് യില് യുടെ".split(" ");
 	/** The one spelling these lists are kept in; a word of the coach is compared with them only in the same one (B1 of #963: "નું" was never found, the list holds "નૂં"). The same as canon in src/shared/childNames.ts. */
 	const SHORT = "िुিুਿੁિુିୁ";
@@ -453,7 +453,7 @@
 		])].filter((k) => k.length > 2 || /^[^~^]/.test(k));
 	};
 	/** Written onto a name: in Indian scripts the app's own list, longest first; in Latin letters what coaches type. */
-	const JOINED$1 = [...new Set([...ENDINGS, ...TAILS].map((e) => canon(e.normalize("NFC"))))].sort((a, b) => b.length - a.length);
+	const JOINED$1 = [...new Set([...ENDINGS$1, ...TAILS].map((e) => canon(e.normalize("NFC"))))].sort((a, b) => b.length - a.length);
 	const JOINED_LATIN = [
 		"bhaiya",
 		"beta",
@@ -3199,6 +3199,7 @@
 				tick();
 			}
 		});
+		host.addEventListener("leave", () => element.pause());
 		return {
 			element,
 			state: () => state,
@@ -3265,6 +3266,12 @@
 		if (!other) return "";
 		const edge = /[^\p{L}\p{M}\p{N}]*/u, front = ours.match(new RegExp(`^${edge.source}`, "u"))[0], back = ours.match(new RegExp(`${edge.source}$`, "u"))[0];
 		return `${other.startsWith(front) ? "" : front}${other}${other.endsWith(back) ? "" : back}`;
+	};
+	/** As if the tab itself were pressed; the focus goes along. The recording in use stays, so tab b has it chosen already. */
+	const toLive = () => {
+		const tab = document.getElementById("tab-live");
+		tab?.click();
+		tab?.focus();
 	};
 	let again$2 = () => {};
 	const doubtTab = {
@@ -3379,7 +3386,13 @@
 					});
 					pick.value = other.engine;
 				}
-				paint(by, h("p", {}, `Written by ${me}.`), pick ? h("label", {}, "Checked by", pick) : h("p", {}, h("strong", {}, `${REASONS.ONE_LISTENER}. `), "So no word here is called sure. Run a second engine on this recording in the tab Live transcript."), h("p", { class: "rv-m" }, "A word counts as sure only when two engines heard the same. Whisper’s own score is not trustworthy: it is as sure of words it made up as of real ones, so it changes nothing here."), desk.trusted() ? h("p", { class: "rv-m" }, `${me} gives a score of its own. A low one is a reason to look, a high one proves nothing. How good that score is has not been measured by us yet.`) : null);
+				paint(by, h("p", {}, `Written by ${me}.`), pick ? h("label", {}, "Checked by", pick) : h("p", {}, h("strong", {}, `${REASONS.ONE_LISTENER}. `), "So no word here is called sure. Run a second engine on this recording in the tab Live transcript."), pick ? null : h("button", {
+					type: "button",
+					class: "rv-main",
+					"data-k": "live",
+					style: "justify-self:start",
+					onclick: toLive
+				}, "Open the tab Live transcript"), h("p", { class: "rv-m" }, "A word counts as sure only when two engines heard the same. Whisper’s own score is not trustworthy: it is as sure of words it made up as of real ones, so it changes nothing here."), desk.trusted() ? h("p", { class: "rv-m" }, `${me} gives a score of its own. A low one is a reason to look, a high one proves nothing. How good that score is has not been measured by us yet.`) : null);
 				if (document.activeElement !== step) step.value = String(strict);
 				step.setAttribute("aria-valuetext", `${strict} of 5, ${STEP_NAMES[strict]}`);
 				stepText.textContent = `${strict} of 5, ${STEP_NAMES[strict]}. Stricter marks more words, never fewer. What another engine heard differently is always marked.`;
@@ -3901,10 +3914,45 @@ A part for which nothing was said is an empty list.
 Never write: a score, a number of points, a percentage or a rank; that a child has mastered something; a comparison of a child with others; looks, health, a diagnosis or family; anything that was not said.`;
 	const wordsOf = (t) => t.normalize("NFC").match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
 	const USUAL$1 = new Set(wordsOf(ORIGINAL$1));
-	/** Links, with http or without, and e-mail addresses. An ending only in small letters: "kind.In short" is a forgotten space. */
-	const ADDRESS = /(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/|[Ww]{3}\.)[^\s<>"“”]*[\p{L}\p{N}/]|[\w.+-]+@[\w-]+(?:\.[\w-]+)*|(?<![\w@.])[\w-]{2,}(?:\.[\w-]+)*\.(?:com|in|org|net|ly|io|co|me|app|link|gl|be|info|xyz|ai|shop|site|online|test)(?:\/[^\s<>"“”]*[\p{L}\p{N}/])?(?![\w.]*\w)/gu;
-	/** "MiraShah", "MIRAShah": where a new word begins without a space. */
-	const JOIN = /(?<=\p{Ll})(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})/gu;
+	/** An address that says itself that it is one: a scheme, www, an e-mail address. */
+	const ADDRESS = /(?:\b[A-Za-z]{2,10}:\/\/|\b[Ww]{3}\.)[^\s<>"“”]*[\p{L}\p{N}/]|[\w.+-]+@[\w-]+(?:\.[\w-]+)*/gu;
+	/** Words with dots between them, and the path behind them: perhaps a link. */
+	const DOTTED$1 = /(?<![\p{L}\p{M}\p{N}_-])[\p{L}\p{M}\p{N}_-]+(?:\.[\p{L}\p{M}\p{N}_-]+)+(?:(?::\d+)?\/(?:[^\s<>"“”]*[\p{L}\p{N}/])?)?/gu;
+	/** Endings that are no word: a link however they are written. */
+	const ENDINGS = new Set("com org net co io uk eu de fr es nl pl ca au nz jp cn ru br za ae pk bd np lk sg hk xyz ly gl gg tv cc edu gov mil biz tech भारत".split(" "));
+	/** Endings that are words or names too: "kind.In short" is a forgotten space, so only in small letters, or all in capitals, or with a path. */
+	const WORDS = new Set("in me be us ai app dev link info shop site online test store blog website cloud club page live news wiki".split(" "));
+	/** Links without http. Any other ending in one kind of letters is a link when a path follows it. */
+	function links(text) {
+		return (text.replace(ADDRESS, " ").match(DOTTED$1) ?? []).flatMap((w) => {
+			const slash = w.indexOf("/"), host = (slash < 0 ? w : w.slice(0, slash)).replace(/:\d+$/, "").split(".");
+			for (let i = host.length - 1; i > 0; i--) {
+				const end = host[i], low = end.toLowerCase(), last = i === host.length - 1, path = last && slash >= 0, one = end === low || end === end.toUpperCase();
+				const named = /\p{L}/u.test(host[i - 1]) && !(i > 1 && host.slice(0, i).every((x) => x.length === 1)), country = i > 1 && /^[a-z]{2}$/.test(low) && /^(?:com?|org|net|ac|gov|edu)$/i.test(host[i - 1]);
+				if (ENDINGS.has(low) || one && (country || named && (WORDS.has(low) || path && /^[a-z]{2,}$/.test(low))) || named && path && WORDS.has(low)) return [last ? w : host.slice(0, i + 1).join(".")];
+			}
+			return [];
+		});
+	}
+	const JOIN = [
+		"(?<=\\p{Ll})(?=\\p{Lu})",
+		"(?<=[\\p{L}\\p{M}])(?=\\p{N})",
+		"(?<=\\p{N})(?=\\p{L})",
+		...[
+			"Latin",
+			"Devanagari",
+			"Bengali",
+			"Gurmukhi",
+			"Gujarati",
+			"Oriya",
+			"Tamil",
+			"Telugu",
+			"Kannada",
+			"Malayalam"
+		].map((s) => `(?<=\\p{Script=${s}})(?=\\p{L})(?!\\p{Script=${s}})`)
+	].join("|");
+	/** After capitals the new word begins with the last of them ("MIRAShah") or behind it ("KABIRcoach"): both are tried. */
+	const JOINS = ["(?<=\\p{Lu})(?=\\p{Lu}\\p{Ll})", "(?<=\\p{Lu}{2})(?=\\p{Ll})"].map((x) => new RegExp(`${JOIN}|${x}`, "gu"));
 	/** The words to take out of a prompt, or of a version's name, before it may be sent or kept, as they stand there: whatever our name hiding takes for a listed child, unless the original uses the same word, spelled the same; words in letters that hiding cannot read; links and e-mail addresses. */
 	function mayUsePrompt(instruction, names) {
 		const hiding = disguise(names.map((n, i) => ({
@@ -3914,12 +3962,16 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 			const h = hiding.hide(t);
 			return h.labels.filter((l) => hiding.who(l).listed).flatMap((l) => [...placesOf(h, l, t)]).filter((w) => !wordsOf(w).every((x) => USUAL$1.has(x)));
 		};
-		const joined = (instruction.match(/[\p{L}\p{M}\p{N}_]+/gu) ?? []).filter((w) => w.search(JOIN) > 0 && listed(w.replace(JOIN, " ")).length);
+		const joined = (instruction.match(/[\p{L}\p{M}\p{N}\p{Cf}_]+/gu) ?? []).filter((w) => JOINS.some((j) => {
+			const seen = w.replace(/\p{Cf}/gu, ""), cut = seen.replace(j, " ");
+			return cut !== seen && listed(cut).length;
+		}));
 		const out = [
 			...listed(instruction),
 			...joined,
 			...(instruction.match(/[\p{L}\p{M}]+/gu) ?? []).filter(unreadable),
-			...instruction.match(ADDRESS) ?? []
+			...instruction.match(ADDRESS) ?? [],
+			...links(instruction)
 		], first = (w) => instruction.indexOf(w);
 		if (!out.length && unreadable(instruction)) out.push(...instruction.split(/\s+/).filter(unreadable));
 		return [...new Set(out)].sort((a, b) => first(a) - first(b));
@@ -4279,7 +4331,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 		area.rows = 8;
 		area.value = original;
 		area.spellcheck = false;
-		const text = field("Prompt", area, "It goes to the AI exactly as it stands here. This never changes the live app. A name from your list is refused; a name spelled in another way is not found, so look yourself."), status = el$1("p");
+		const text = field("Prompt", area, "It goes to the AI exactly as it stands here. This never changes the live app. A name from your list is refused. Two things are not found: a misspelt name, and a name hidden inside a word in small letters. So check the text yourself before you run it."), status = el$1("p");
 		status.setAttribute("role", "status");
 		const back = button("Bring my text back", () => {
 			const t = before;
@@ -4507,7 +4559,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 	}
 
 // admin/voice-lab/feedback/result.ts
-	const LOOK$1 = `.fb{display:grid;gap:14px}.fb>*{margin:0}.fb h4{font-size:15px;margin:12px 0 0}.fb h5{font-size:14px;margin:10px 0 2px;color:var(--mut)}.fb ul{list-style:none;padding:0;margin:4px 0}.fb li{margin:0 0 8px}.fb .q{color:var(--mut);font-size:14px;display:block}.fb .use{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}
+	const LOOK$1 = `.fb .after{margin-top:12px}.fb{display:grid;gap:14px}.fb>*{margin:0}.fb h4{font-size:15px;margin:12px 0 0}.fb h5{font-size:14px;margin:10px 0 2px;color:var(--mut)}.fb ul{list-style:none;padding:0;margin:4px 0}.fb li{margin:0 0 8px}.fb .q{color:var(--mut);font-size:14px;display:block}.fb .use{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}
 .fb summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600}.fb pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;margin:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0f1a26;font:13px/1.5 ui-monospace,Menlo,monospace}.fb article:focus{outline:none}.fb ins{background:#163d2d;color:var(--ink);text-decoration:none}.fb del{background:#4a2323;color:var(--ink)}.fb textarea{max-height:420px}.fb .edit{display:grid;gap:12px;padding-bottom:12px}`;
 	const seconds$1 = (ms) => `${(ms / 1e3).toFixed(1)} s`;
 	/** A long text with its name above: it scrolls by itself, by finger and by keyboard. */
@@ -4794,7 +4846,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 					if (busy) lab.say("Wait until the running ones have finished.");
 					else if (why) lab.say(why);
 					else start([c]);
-				}, true)], whatWasSent(row), rate?.box ?? "", add(el$1("div", null, "row"), r.take, own !== null && button("Open its prompt", () => prompt.open(own), true)));
+				}, true)], whatWasSent(row), rate?.box ?? "", add(el$1("div", null, "row after"), r.take, own !== null && button("Open its prompt", () => prompt.open(own), true)));
 				if (focused) r.card.focus();
 			}
 			async function keep(r) {
@@ -4979,8 +5031,315 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 		}
 	};
 
+// admin/voice-lab/record/quality.ts
+	const FLOOR = -100;
+	const QUIET = -45;
+	const LOUD = -35;
+	const PART = LAB.rate / 20;
+	const FULL$1 = 32100;
+	const dbOf = (s, from = 0, to = s.length) => {
+		let sum = 0;
+		for (let i = from; i < to; i++) sum += s[i] * s[i];
+		return to > from && sum ? Math.max(FLOOR, 10 * Math.log10(sum / (to - from) / 32768 ** 2)) : FLOOR;
+	};
+	/** 0 (silence, or below -60 dB) to 1 (full). */
+	const loudness = (s) => Math.max(0, Math.min(1, (dbOf(s) + 60) / 60));
+	/** Give it every level with its second. It speaks only after 2 whole seconds, and stops as soon as the reason is gone. After a pause take a new one. */
+	function advice() {
+		const seen = [];
+		let since = null;
+		return (level, at) => {
+			since ??= at;
+			seen.push({
+				level,
+				at
+			});
+			while (seen.length && seen[0].at < at - 2) seen.shift();
+			if (at - since < 2 - 1e-6) return "";
+			const all = seen.map((s) => s.level).sort((a, b) => a - b), most = all.at(-1), least = all[0];
+			return most < .35 ? "quiet" : least > .42 && most - least < .3 ? "noisy" : "";
+		};
+	}
+	const middle = (list, part) => {
+		const s = [...list].sort((a, b) => a - b);
+		return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * part))] : FLOOR;
+	};
+	function qualityOf(samples, more) {
+		const parts = [], seconds = [];
+		let clipped = 0;
+		for (let i = 0; i < samples.length; i += PART) {
+			const to = Math.min(samples.length, i + PART);
+			let top = 0;
+			for (let k = i; k < to; k++) if (Math.abs(samples[k]) >= FULL$1) top++;
+			if (top >= 3) clipped++;
+			parts.push(dbOf(samples, i, to));
+		}
+		for (let i = 0; i < parts.length; i += 20) {
+			const s = parts.slice(i, i + 20);
+			if (s.length >= 10 || !i) seconds.push({
+				loudest: Math.max(...s),
+				quietest: Math.min(...s)
+			});
+		}
+		const quiet = seconds.map((s) => s.loudest < QUIET), still = quiet.filter((q, i) => q && (quiet[i - 1] || quiet[i + 1] || seconds.length === 1)).length, round = (x) => Math.round(x * 10) / 10;
+		return {
+			seconds: samples.length / LAB.rate,
+			missing: round(more.missing),
+			tooQuiet: seconds.length ? still / seconds.length : 0,
+			tooLoud: parts.length ? clipped / parts.length : 0,
+			noise: round(middle(parts, .1)),
+			speech: round(middle(parts, .9)),
+			loudAt: seconds.flatMap((s, i) => s.quietest > LOUD ? [i] : []),
+			asked: more.asked,
+			on: more.on
+		};
+	}
+
+// admin/voice-lab/record/microphone.ts
+	const TAP = "/admin/voice/tap.js";
+	const PIECE = LAB.pieceSeconds * LAB.rate;
+	const GONE = 2e3;
+	const JITTER = .25;
+	let context = null;
+	let loading = null;
+	const hasMicrophone = () => typeof AudioContext === "function" && typeof AudioWorkletNode === "function" && typeof navigator.mediaDevices?.getUserMedia === "function";
+	/** Loads the tap once; called when the tab opens, so that recording works without a connection afterwards. One AudioContext for the life of the page: phones allow only a few. */
+	function prepare() {
+		if (!hasMicrophone()) return Promise.resolve("NOT_HERE");
+		return loading ??= (async () => {
+			context ??= new AudioContext();
+			await context.audioWorklet.addModule(TAP);
+			return null;
+		})().catch((e) => {
+			console.warn(e);
+			loading = null;
+			return navigator.onLine === false ? "OFFLINE" : "NOT_HERE";
+		});
+	}
+	const NONE$1 = [
+		"NotFoundError",
+		"DevicesNotFoundError",
+		"OverconstrainedError"
+	];
+	/** `want`: what is asked of the phone, exactly as given. */
+	async function openMicrophone(want, asked, input, signal) {
+		const loaded = prepare(), ctx = context;
+		ctx?.resume().catch(() => void 0);
+		const fault = await loaded;
+		if (fault || !ctx) return {
+			ok: false,
+			code: fault ?? "NOT_HERE"
+		};
+		const rest = () => {
+			ctx.suspend().catch(() => void 0);
+		};
+		let stream;
+		try {
+			if (signal.aborted) throw new Error("left");
+			stream = await navigator.mediaDevices.getUserMedia({ audio: want });
+		} catch (e) {
+			rest();
+			return {
+				ok: false,
+				code: signal.aborted ? "STOPPED" : NONE$1.includes(e.name) ? "MIC_NONE" : "MIC_REFUSED"
+			};
+		}
+		const track = stream.getAudioTracks()[0], back = () => {
+			stream.getTracks().forEach((t) => t.stop());
+			rest();
+		};
+		if (signal.aborted || !track) {
+			back();
+			return {
+				ok: false,
+				code: signal.aborted ? "STOPPED" : "MIC_NONE"
+			};
+		}
+		let source, tap;
+		try {
+			source = ctx.createMediaStreamSource(stream);
+			tap = new AudioWorkletNode(ctx, "voice-lab-tap", {
+				numberOfInputs: 1,
+				numberOfOutputs: 1,
+				channelCount: 1,
+				channelCountMode: "explicit",
+				channelInterpretation: "speakers"
+			});
+		} catch (e) {
+			console.error(e);
+			back();
+			return {
+				ok: false,
+				code: "NOT_HERE"
+			};
+		}
+		/** Samples heard; `written`: handed over as pieces. */ let heard = 0, written = 0, row = [], since = null, ran = 0, paused = false;
+		let last = Date.now(), tried = null, mutedAt = null, ending = null, drained, lock = null, thrown = false;
+		const empty = new Promise((r) => {
+			drained = r;
+		});
+		/** Writes what is open at once, however short. */
+		const flush = () => {
+			const n = heard - written;
+			if (!n) return;
+			const all = new Int16Array(n);
+			let i = 0;
+			for (const b of row) {
+				all.set(b, i);
+				i += b.length;
+			}
+			const at = written / LAB.rate;
+			row = [];
+			written = heard;
+			input.piece({
+				at,
+				samples: all
+			});
+		};
+		tap.port.onmessage = (e) => {
+			if (!e.data) return drained();
+			if (thrown) return;
+			const block = e.data, at = heard / LAB.rate;
+			last = Date.now();
+			tried = null;
+			if (!paused && !ending) since ??= last - block.length / LAB.rate * 1e3;
+			heard += block.length;
+			row.push(block);
+			input.hear?.({
+				at,
+				samples: block
+			});
+			if (!ending) input.level(loudness(block));
+			if (heard - written >= PIECE) flush();
+		};
+		const tell = (what) => tap.port.postMessage(what), halt = () => {
+			if (since !== null) ran += Date.now() - since;
+			since = null;
+		};
+		const awake = async () => {
+			if (ending || document.hidden || lock) return;
+			try {
+				const l = await navigator.wakeLock?.request("screen") ?? null;
+				if (ending) l?.release();
+				else lock = l;
+			} catch {}
+		};
+		const wake = () => {
+			tried = Date.now();
+			ctx.resume().catch(() => void 0);
+		};
+		const gone = () => {
+			if (!ending) finish().then(() => {
+				if (!thrown) input.ended();
+			});
+		};
+		const seen = () => {
+			mutedAt = null;
+			if (document.hidden) {
+				lock?.release().catch(() => void 0);
+				lock = null;
+				flush();
+				return;
+			}
+			awake();
+			last = Date.now();
+			if (ctx.state !== "running") wake();
+		};
+		const watch = setInterval(() => {
+			if (document.hidden) {
+				mutedAt = null;
+				return;
+			}
+			const now = Date.now();
+			if (track.muted) {
+				mutedAt ??= now;
+				if (now - mutedAt >= GONE) return gone();
+			} else mutedAt = null;
+			if (paused) return;
+			if (tried !== null) {
+				if (now - tried >= GONE) gone();
+			} else if (now - last >= GONE) {
+				flush();
+				wake();
+			}
+		}, 250);
+		const state = () => {
+			if (ctx.state !== "running") flush();
+		};
+		const let_go = () => {
+			clearInterval(watch);
+			document.removeEventListener("visibilitychange", seen);
+			window.removeEventListener("pagehide", flush);
+			ctx.removeEventListener("statechange", state);
+			track.removeEventListener("ended", gone);
+			source.disconnect();
+			tap.disconnect();
+			tap.port.onmessage = null;
+			back();
+			lock?.release().catch(() => void 0);
+			lock = null;
+		};
+		function finish() {
+			return ending ??= (async () => {
+				halt();
+				flush();
+				tell("end");
+				await Promise.race([empty, new Promise((r) => setTimeout(r, 500))]);
+				flush();
+				let_go();
+				const seconds = heard / LAB.rate, hole = ran / 1e3 - seconds;
+				return {
+					seconds,
+					missing: hole > JITTER ? hole : 0
+				};
+			})();
+		}
+		document.addEventListener("visibilitychange", seen);
+		window.addEventListener("pagehide", flush);
+		ctx.addEventListener("statechange", state);
+		track.addEventListener("ended", gone);
+		source.connect(tap);
+		tap.connect(ctx.destination);
+		ctx.resume().catch(() => void 0);
+		awake();
+		const is = track.getSettings(), says = (k) => typeof is[k] === "boolean" ? is[k] : null;
+		return {
+			ok: true,
+			recording: {
+				asked,
+				on: {
+					voiceIsolation: says("voiceIsolation"),
+					noiseSuppression: says("noiseSuppression"),
+					autoGainControl: says("autoGainControl"),
+					echoCancellation: says("echoCancellation")
+				},
+				pause() {
+					if (paused || ending) return;
+					paused = true;
+					halt();
+					tell("pause");
+				},
+				resume() {
+					if (!paused || ending) return;
+					paused = false;
+					last = Date.now();
+					tried = null;
+					since = last;
+					tell("resume");
+					if (ctx.state !== "running") wake();
+				},
+				seconds: () => heard / LAB.rate,
+				stop: finish,
+				cancel() {
+					thrown = true;
+					if (!ending) finish();
+				}
+			}
+		};
+	}
+
 // admin/voice-lab/hear/tab.ts
-	const LOOK = ".hear>h2{margin:22px 0 8px}.hear ul{list-style:none;padding:0}.hear li,.hear .field{margin:0 0 12px}.hear .tick{display:flex;gap:10px;align-items:center;min-height:44px}.hear fieldset{border:0;padding:0;margin:0 0 12px}.hear legend{font-weight:600;font-size:14px;padding:0}.hear mark{background:#ffe9a8;color:#000;text-decoration:underline;text-decoration-thickness:2px}.hear .words{font-size:18px;overflow-wrap:anywhere}.hear .unsettled{color:var(--mut);text-decoration:underline dotted 2px;text-underline-offset:4px}.hear .btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}.hear .row{margin:0 0 8px}.hear .card>.row,.hear .card>.btn{margin-top:12px}";
+	const LOOK = ".hear>h2{margin:22px 0 8px}.hear ul{list-style:none;padding:0}.hear li,.hear .field{margin:0 0 12px}.hear .tick{display:flex;gap:10px;align-items:center;min-height:44px}.hear fieldset{border:0;padding:0;margin:0 0 12px}.hear legend{font-weight:600;font-size:14px;padding:0}.hear mark{background:#ffe9a8;color:#000;text-decoration:underline;text-decoration-thickness:2px}.hear .words{font-size:18px;overflow-wrap:anywhere}.hear .unsettled{color:var(--mut);text-decoration:underline dotted 2px;text-underline-offset:4px}.hear .btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}.hear .row{margin:0 0 8px}.hear p+.row{margin-top:12px}.hear .card>.row,.hear .card>.btn{margin-top:12px}";
 	const MEASURED = "What we measured, with computer voices: Hindi 4 of 80 words wrong, English 20 of 174, both mixed 32 of 88. English names are often wrong. With voices in the background it may write words nobody said. Sound without a word is shown under the text. Real voices, a phone and a gym: not measured yet.";
 	const ENDED$1 = {
 		taken: "A call or another app took the microphone. All that was heard before is kept.",
@@ -5417,6 +5776,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 				const speed = (r) => `${r.firstMs === null ? "Time to the first word: not known" : `First word after ${seconds(r.firstMs)}`}. ${r.lagMs === null ? "This engine does not say how far it was behind" : `Usually ${seconds(r.lagMs)} behind`}.`;
 				host.addEventListener("leave", () => talk?.leave());
 				refresh = () => {
+					prepare();
 					if (!running && !talk) load();
 					paintRecordings();
 				};
@@ -5441,7 +5801,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 		["hi", "Hindi"],
 		["hinglish", "Hinglish"]
 	];
-	const NONE$1 = {
+	const NONE = {
 		subject: "",
 		className: "",
 		ages: "",
@@ -5496,7 +5856,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 	].filter(Boolean).join(" · ");
 	/** The box at the top. A field with a fault is not taken over; the last good value stays in use. */
 	function mountInputs(host, keep, changed) {
-		let now = kept(keep) ?? { ...NONE$1 };
+		let now = kept(keep) ?? { ...NONE };
 		host.open = !kept(keep);
 		const line = el$1("span", "", "m");
 		const text = (tag) => {
@@ -5558,320 +5918,13 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 				skills: [...now.skills]
 			}),
 			forget() {
-				now = { ...NONE$1 };
+				now = { ...NONE };
 				try {
 					keep.removeItem(PLACE$1);
 				} catch {}
 				fill();
 				for (const k of keys) f[k].fault("");
 				changed();
-			}
-		};
-	}
-
-// admin/voice-lab/record/quality.ts
-	const FLOOR = -100;
-	const QUIET = -45;
-	const LOUD = -35;
-	const PART = LAB.rate / 20;
-	const FULL$1 = 32100;
-	const dbOf = (s, from = 0, to = s.length) => {
-		let sum = 0;
-		for (let i = from; i < to; i++) sum += s[i] * s[i];
-		return to > from && sum ? Math.max(FLOOR, 10 * Math.log10(sum / (to - from) / 32768 ** 2)) : FLOOR;
-	};
-	/** 0 (silence, or below -60 dB) to 1 (full). */
-	const loudness = (s) => Math.max(0, Math.min(1, (dbOf(s) + 60) / 60));
-	/** Give it every level with its second. It speaks only after 2 whole seconds, and stops as soon as the reason is gone. After a pause take a new one. */
-	function advice() {
-		const seen = [];
-		let since = null;
-		return (level, at) => {
-			since ??= at;
-			seen.push({
-				level,
-				at
-			});
-			while (seen.length && seen[0].at < at - 2) seen.shift();
-			if (at - since < 2 - 1e-6) return "";
-			const all = seen.map((s) => s.level).sort((a, b) => a - b), most = all.at(-1), least = all[0];
-			return most < .35 ? "quiet" : least > .42 && most - least < .3 ? "noisy" : "";
-		};
-	}
-	const middle = (list, part) => {
-		const s = [...list].sort((a, b) => a - b);
-		return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * part))] : FLOOR;
-	};
-	function qualityOf(samples, more) {
-		const parts = [], seconds = [];
-		let clipped = 0;
-		for (let i = 0; i < samples.length; i += PART) {
-			const to = Math.min(samples.length, i + PART);
-			let top = 0;
-			for (let k = i; k < to; k++) if (Math.abs(samples[k]) >= FULL$1) top++;
-			if (top >= 3) clipped++;
-			parts.push(dbOf(samples, i, to));
-		}
-		for (let i = 0; i < parts.length; i += 20) {
-			const s = parts.slice(i, i + 20);
-			if (s.length >= 10 || !i) seconds.push({
-				loudest: Math.max(...s),
-				quietest: Math.min(...s)
-			});
-		}
-		const quiet = seconds.map((s) => s.loudest < QUIET), still = quiet.filter((q, i) => q && (quiet[i - 1] || quiet[i + 1] || seconds.length === 1)).length, round = (x) => Math.round(x * 10) / 10;
-		return {
-			seconds: samples.length / LAB.rate,
-			missing: round(more.missing),
-			tooQuiet: seconds.length ? still / seconds.length : 0,
-			tooLoud: parts.length ? clipped / parts.length : 0,
-			noise: round(middle(parts, .1)),
-			speech: round(middle(parts, .9)),
-			loudAt: seconds.flatMap((s, i) => s.quietest > LOUD ? [i] : []),
-			asked: more.asked,
-			on: more.on
-		};
-	}
-
-// admin/voice-lab/record/microphone.ts
-	const TAP = "/admin/voice/tap.js";
-	const PIECE = LAB.pieceSeconds * LAB.rate;
-	const GONE = 2e3;
-	const JITTER = .25;
-	let context = null;
-	let loading = null;
-	const hasMicrophone = () => typeof AudioContext === "function" && typeof AudioWorkletNode === "function" && typeof navigator.mediaDevices?.getUserMedia === "function";
-	/** Loads the tap once; called when the tab opens, so that recording works without a connection afterwards. One AudioContext for the life of the page: phones allow only a few. */
-	function prepare() {
-		if (!hasMicrophone()) return Promise.resolve("NOT_HERE");
-		return loading ??= (async () => {
-			context ??= new AudioContext();
-			await context.audioWorklet.addModule(TAP);
-			return null;
-		})().catch((e) => {
-			console.warn(e);
-			loading = null;
-			return navigator.onLine === false ? "OFFLINE" : "NOT_HERE";
-		});
-	}
-	const NONE = [
-		"NotFoundError",
-		"DevicesNotFoundError",
-		"OverconstrainedError"
-	];
-	/** `want`: what is asked of the phone, exactly as given. */
-	async function openMicrophone(want, asked, input, signal) {
-		const loaded = prepare(), ctx = context;
-		ctx?.resume().catch(() => void 0);
-		const fault = await loaded;
-		if (fault || !ctx) return {
-			ok: false,
-			code: fault ?? "NOT_HERE"
-		};
-		const rest = () => {
-			ctx.suspend().catch(() => void 0);
-		};
-		let stream;
-		try {
-			if (signal.aborted) throw new Error("left");
-			stream = await navigator.mediaDevices.getUserMedia({ audio: want });
-		} catch (e) {
-			rest();
-			return {
-				ok: false,
-				code: signal.aborted ? "STOPPED" : NONE.includes(e.name) ? "MIC_NONE" : "MIC_REFUSED"
-			};
-		}
-		const track = stream.getAudioTracks()[0], back = () => {
-			stream.getTracks().forEach((t) => t.stop());
-			rest();
-		};
-		if (signal.aborted || !track) {
-			back();
-			return {
-				ok: false,
-				code: signal.aborted ? "STOPPED" : "MIC_NONE"
-			};
-		}
-		let source, tap;
-		try {
-			source = ctx.createMediaStreamSource(stream);
-			tap = new AudioWorkletNode(ctx, "voice-lab-tap", {
-				numberOfInputs: 1,
-				numberOfOutputs: 1,
-				channelCount: 1,
-				channelCountMode: "explicit",
-				channelInterpretation: "speakers"
-			});
-		} catch (e) {
-			console.error(e);
-			back();
-			return {
-				ok: false,
-				code: "NOT_HERE"
-			};
-		}
-		/** Samples heard; `written`: handed over as pieces. */ let heard = 0, written = 0, row = [], since = null, ran = 0, paused = false;
-		let last = Date.now(), tried = null, mutedAt = null, ending = null, drained, lock = null, thrown = false;
-		const empty = new Promise((r) => {
-			drained = r;
-		});
-		/** Writes what is open at once, however short. */
-		const flush = () => {
-			const n = heard - written;
-			if (!n) return;
-			const all = new Int16Array(n);
-			let i = 0;
-			for (const b of row) {
-				all.set(b, i);
-				i += b.length;
-			}
-			const at = written / LAB.rate;
-			row = [];
-			written = heard;
-			input.piece({
-				at,
-				samples: all
-			});
-		};
-		tap.port.onmessage = (e) => {
-			if (!e.data) return drained();
-			if (thrown) return;
-			const block = e.data, at = heard / LAB.rate;
-			last = Date.now();
-			tried = null;
-			if (!paused && !ending) since ??= last - block.length / LAB.rate * 1e3;
-			heard += block.length;
-			row.push(block);
-			input.hear?.({
-				at,
-				samples: block
-			});
-			if (!ending) input.level(loudness(block));
-			if (heard - written >= PIECE) flush();
-		};
-		const tell = (what) => tap.port.postMessage(what), halt = () => {
-			if (since !== null) ran += Date.now() - since;
-			since = null;
-		};
-		const awake = async () => {
-			if (ending || document.hidden || lock) return;
-			try {
-				const l = await navigator.wakeLock?.request("screen") ?? null;
-				if (ending) l?.release();
-				else lock = l;
-			} catch {}
-		};
-		const wake = () => {
-			tried = Date.now();
-			ctx.resume().catch(() => void 0);
-		};
-		const gone = () => {
-			if (!ending) finish().then(() => {
-				if (!thrown) input.ended();
-			});
-		};
-		const seen = () => {
-			mutedAt = null;
-			if (document.hidden) {
-				lock?.release().catch(() => void 0);
-				lock = null;
-				flush();
-				return;
-			}
-			awake();
-			last = Date.now();
-			if (ctx.state !== "running") wake();
-		};
-		const watch = setInterval(() => {
-			if (document.hidden) {
-				mutedAt = null;
-				return;
-			}
-			const now = Date.now();
-			if (track.muted) {
-				mutedAt ??= now;
-				if (now - mutedAt >= GONE) return gone();
-			} else mutedAt = null;
-			if (paused) return;
-			if (tried !== null) {
-				if (now - tried >= GONE) gone();
-			} else if (now - last >= GONE) {
-				flush();
-				wake();
-			}
-		}, 250);
-		const state = () => {
-			if (ctx.state !== "running") flush();
-		};
-		const let_go = () => {
-			clearInterval(watch);
-			document.removeEventListener("visibilitychange", seen);
-			window.removeEventListener("pagehide", flush);
-			ctx.removeEventListener("statechange", state);
-			track.removeEventListener("ended", gone);
-			source.disconnect();
-			tap.disconnect();
-			tap.port.onmessage = null;
-			back();
-			lock?.release().catch(() => void 0);
-			lock = null;
-		};
-		function finish() {
-			return ending ??= (async () => {
-				halt();
-				flush();
-				tell("end");
-				await Promise.race([empty, new Promise((r) => setTimeout(r, 500))]);
-				flush();
-				let_go();
-				const seconds = heard / LAB.rate, hole = ran / 1e3 - seconds;
-				return {
-					seconds,
-					missing: hole > JITTER ? hole : 0
-				};
-			})();
-		}
-		document.addEventListener("visibilitychange", seen);
-		window.addEventListener("pagehide", flush);
-		ctx.addEventListener("statechange", state);
-		track.addEventListener("ended", gone);
-		source.connect(tap);
-		tap.connect(ctx.destination);
-		ctx.resume().catch(() => void 0);
-		awake();
-		const is = track.getSettings(), says = (k) => typeof is[k] === "boolean" ? is[k] : null;
-		return {
-			ok: true,
-			recording: {
-				asked,
-				on: {
-					voiceIsolation: says("voiceIsolation"),
-					noiseSuppression: says("noiseSuppression"),
-					autoGainControl: says("autoGainControl"),
-					echoCancellation: says("echoCancellation")
-				},
-				pause() {
-					if (paused || ending) return;
-					paused = true;
-					halt();
-					tell("pause");
-				},
-				resume() {
-					if (!paused || ending) return;
-					paused = false;
-					last = Date.now();
-					tried = null;
-					since = last;
-					tell("resume");
-					if (ctx.state !== "running") wake();
-				},
-				seconds: () => heard / LAB.rate,
-				stop: finish,
-				cancel() {
-					thrown = true;
-					if (!ending) finish();
-				}
 			}
 		};
 	}
@@ -6580,7 +6633,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 	};
 	const nameOf = (id) => id === "file" ? "Sound file" : recorders.find((r) => r.option.id === id)?.option.name ?? id;
 	const CSS$2 = `.recorder{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:10px 0;min-height:44px;border-top:1px solid var(--line);font-weight:400;font-size:16px;cursor:pointer}.recorder:first-of-type{border-top:0}.recorder>div{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}.recorder>span{grid-column:2}.choose{border:0;padding:0;margin:0 0 10px}p+.choose{margin-top:12px}[hidden]+.choose{margin-top:0}.choose legend{font-weight:700;font-size:17px;padding:0}
-.live{display:grid;gap:10px;margin:10px 0 0}.live meter{width:100%;height:22px}.clock{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}.closer{font-weight:700;color:var(--warn);min-height:1.5em}.go{min-width:132px}.report{margin:0;display:grid;gap:4px 16px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}.report dt{margin:4px 0 0}.panelstack>*+*{margin-top:12px}.panelstack details.card{padding:6px 14px}.kept{scroll-margin-top:70px}.kept .row,.kept [data-player],.cmp>*+*{margin-top:8px}.fold>summary{min-height:44px;padding:9px 0;cursor:pointer;font-weight:700;font-size:17px}.kept .fold>summary{font-size:15px}`;
+.live{display:grid;gap:10px;margin:10px 0 0}.live meter{width:100%;height:22px}.clock{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}.closer{font-weight:700;color:var(--warn);min-height:1.5em}.go{min-width:132px}.report{margin:0;display:grid;gap:4px 16px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}.report dt{margin:4px 0 0}.panelstack>*+*{margin-top:12px}.panelstack details.card{padding:6px 14px}.panelstack details.card[open]{padding-bottom:14px}.kept{scroll-margin-top:70px}.kept .row,.kept [data-player],.cmp>*+*{margin-top:8px}.fold>summary{min-height:44px;padding:9px 0;cursor:pointer;font-weight:700;font-size:17px}.kept .fold>summary{font-size:15px}`;
 	function mount$1(host, lab) {
 		style(CSS$2);
 		prepare();
@@ -8197,12 +8250,15 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 			return;
 		}
 		const had = document.activeElement === old && !!old;
+		const whole = el$1("p", list.find(([id]) => id === now)?.[1] ?? "", "m");
+		whole.id = "picktext";
+		whole.setAttribute("aria-hidden", "true");
 		s.id = "pick";
 		s.onchange = () => {
 			if (s.value) lab.use({ transcript: s.value });
 		};
 		box.textContent = "";
-		add(box, add(el$1("label", "Transcript in use"), s));
+		add(box, add(el$1("label", "Transcript in use"), s), whole);
 		if (had) s.focus();
 	}
 	/** Names of the engines as the founder knows them. */

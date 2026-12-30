@@ -80,7 +80,7 @@
 		},
 		NAME_IN_PROMPT: {
 			status: 422,
-			say: "The prompt holds a name from your list. Take it out first."
+			say: "The prompt holds a name from your list, a link, an e-mail address or letters we cannot check. Take it out first."
 		},
 		NOTHING_TO_SEND: {
 			status: 422,
