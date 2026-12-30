@@ -51,13 +51,19 @@ function nearNames(main: readonly Word[], names: readonly string[], everyday: bo
   const out: (string | null)[] = main.map(() => null), list = names.map(n => n.trim()).filter(Boolean); if (!list.length || !main.length) return out;
   const parts = list.flatMap(wordsOf), who = disguise(list.map((n, i) => ({ id: String(i), names: [n] }))), ends: number[] = [], whole = main.map(w => w.text.normalize('NFC')).join(' ');
   main.reduce((at, w, i) => (ends[i] = at + w.text.normalize('NFC').length) + 1, 0);
-  const hidden = who.hide(whole);
-  for (const m of hidden.text.matchAll(/Child [A-Z]{1,2}/g)) {
-    const w = who.who(m[0]); if (!w || w.unknown === null || !w.ids.length || (w.word && !everyday)) continue;
-    // Spelled like the name, or the name in other letters: that is the name itself.
-    if (parts.some(p => plain(p) === plain(w.said) || (latin(p) !== latin(w.said) && soundsLike(p) === soundsLike(w.said)))) continue;
-    const [from] = hidden.back(m.index, m.index + m[0].length), at = ends.findIndex(e => e > from); if (at >= 0) out[at] = w.ids.map(id => list[Number(id)]).join(' or ');
-  }
+  const look = (text: string, start: number, several: boolean) => {
+    const hidden = who.hide(text);
+    for (const m of hidden.text.matchAll(/Child [A-Z]{1,2}/g)) {
+      const w = who.who(m[0]); if (!w || w.unknown === null) continue; const [from, to] = hidden.back(m.index, m.index + m[0].length), at = ends.findIndex(e => e > start + from);
+      // Two names side by side that belong to no one child are one stranger to the app ("Meera Kabeer"): here each word is asked by itself.
+      if (!w.ids.length && several && at >= 0) { for (let i = at; i < main.length && startOf(i) < start + to; i++) if (/\s/.test(w.said)) look(main[i].text.normalize('NFC'), startOf(i), false); continue; }
+      if (!w.ids.length || (w.word && !everyday)) continue;
+      // Spelled like the name, or the name in other letters: that is the name itself.
+      if (parts.some(p => plain(p) === plain(w.said) || (latin(p) !== latin(w.said) && soundsLike(p) === soundsLike(w.said)))) continue;
+      if (at >= 0) out[at] = w.ids.map(id => list[Number(id)]).join(' or ');
+    }
+  };
+  const startOf = (i: number) => (i ? ends[i - 1] + 1 : 0); look(whole, 0, true);
   return out;
 }
 const inNoise = (w: Word, loudAt: readonly number[], around: number | null) => loudAt.some(s => (around === null ? (w.from + w.to) / 2 >= s && (w.from + w.to) / 2 < s + 1 : w.from < s + 1 + around && w.to > s - around));
