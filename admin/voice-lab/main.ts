@@ -6,6 +6,7 @@ import { doubtTab } from './doubt/tab.ts';
 import { feedbackTab } from './feedback/tab.ts';
 import { liveTab } from './hear/tab.ts';
 import { mountInputs } from './inputs.ts';
+import { recordFor } from './record/lab.ts';
 import { recordTab } from './record/tab.ts';
 import { resultsTab } from './results.ts';
 import { reviewTab } from './review/tab.ts';
@@ -45,10 +46,11 @@ function showLeft(l: Left) { left = l; $('left').textContent = `Free requests le
 const online = () => navigator.onLine !== false, inputs = mountInputs($<HTMLDetailsElement>('inputs'), localStorage, tell);
 const lab: Lab = {
   inputs: inputs.now, left: () => left, online, transcript: inUse, recording: () => recordings.find(r => r.id === inUse()?.recording) ?? recordings[0] ?? null, say, changed(then) { waiting.push(then); }, choose(part) { wish = { ...wish, ...part }; tell(); }, choice: () => wish,
-  // Stand-ins of the joiner, B1 builds the real ones: a recording in use that can be picked, and the microphone.
-  use(what) { if ('transcript' in what) { picked = what.transcript; drawPick(); tell(); } }, record: async () => ({ ok: false, code: 'NOT_HERE' }), ask: createAsk({ session, url: client.supabaseUrl, key: client.supabasePublishableKey, fetch: fetch.bind(window), online, left: showLeft }),
+  // Stand-in of the joiner, B1 builds the real one: a recording in use that can be picked.
+  use(what) { if ('transcript' in what) { picked = what.transcript; drawPick(); tell(); } }, record: (recorder, on) => record(recorder, on), ask: createAsk({ session, url: client.supabaseUrl, key: client.supabasePublishableKey, fetch: fetch.bind(window), online, left: showLeft }),
   store: { ...device, async put(table, row) { await device.put(table, row); await reread(); tell(); }, async remove(table, id) { await device.remove(table, id); await reread(); tell(); }, async clear() { await device.clear(); await reread(); tell(); } } as typeof device,
 };
+const record = recordFor(lab, lab.store as typeof device);
 
 /* ---------- tabs ---------- */
 /** The tab is no longer seen. Whoever has a microphone open listens for "leave" on its host and gives it back. */
