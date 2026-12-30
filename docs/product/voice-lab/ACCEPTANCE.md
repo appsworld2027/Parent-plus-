@@ -93,7 +93,7 @@ Proof: Unit and Integration = vitest with made-up services; DB = a throwaway dat
 | ID | What the founder sees | Proved by | Lane |
 |---|---|---|---|
 | VL-F-01 | A table of all runs with recorder, engine, time, wrong words %, rating; on a phone it is a list of cards | E2E: five runs, width 320 | B |
-| VL-F-02 | Export as CSV without sound; a cell that begins with =, +, - or @ is made harmless | Unit: file read back | B |
+| VL-F-02 | Export as CSV without sound, with the lines for each child, next step, not sure about and dropped lines with the reason; a cell that begins with =, +, - or @ is made harmless | Unit: file read back | B |
 | VL-F-03 | "Save as my choice" for recorder, transcript, second listener, AI and prompt version; says that nothing changes for coaches | Integration: saved, read again after a new sign-in | B |
 | VL-F-04 | An option that is not ready, or an edited prompt without a name, cannot be saved as my choice | E2E: button and reason | B |
 | VL-F-05 | Delete one takes its sound, transcripts and feedback; Delete all empties the device; both ask once | E2E: store is empty afterwards | B |
