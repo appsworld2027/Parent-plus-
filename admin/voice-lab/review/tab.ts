@@ -4,12 +4,14 @@ import type { Tab } from '../tab.ts';
 import { add, changedWords, undo, write } from './corrections.ts';
 import { deskOf } from './desk.ts';
 import { clock, focusOn, h, look, nothingYet, paint, walk, words } from './dom.ts';
+import { learn } from './engines.ts';
 import { asEnglish, keepLetters } from './letters.ts';
 import { player } from './player.ts';
 
 const SPEEDS = [0.75, 1, 1.25, 1.5];
-export const reviewTab: Tab = { id: 'review', name: 'Review', mount(host, lab) {
-  const desk = deskOf(lab); let english = false, speed = 1, of = '';
+let again = () => {};
+export const reviewTab: Tab = { id: 'review', name: 'Review', show: () => again(), mount(host, lab) {
+  const desk = deskOf(lab); again = () => learn(lab, desk); let english = false, speed = 1, of = '';
   /** The word that is open, and what is typed for it. `at` counts the words as they stand now. */
   let edit: { at: number; how: 'write' | 'before' | 'after'; draft: string } | null = null;
   const top = h('div'), sound = h('div', { class: 'rv-card' }), tools = h('div', { class: 'rv-card' }), status = h('p', { role: 'status' }), text: HTMLElement = h('div', { class: 'rv', onkeydown: e => walk(e, text) }), empty = h('div');
@@ -55,7 +57,7 @@ export const reviewTab: Tab = { id: 'review', name: 'Review', mount(host, lab) {
       h('p', { class: 'rv-m' }, 'English letters change only how Hindi letters look. Words already in English letters stay as they are; “As written” shows the first text again.'),
       h('div', { class: 'rv-row' }, h('button', { type: 'button', 'data-k': 'undo', 'aria-disabled': s.steps.length ? null : 'true', disabled: !s.steps.length, onclick: () => { edit = null; desk.act(undo); if (!desk.sheet()?.steps.length) focusOn(text, 'w0'); } }, 'Undo'), state === 'failed' ? h('button', { type: 'button', class: 'rv-main', 'data-k': 'retry', onclick: () => desk.retry() }, 'Save again') : null));
     const names = lab.inputs().names, given = desk.lines(), lines = [...new Set(s.now.map(p => p.line))];
-    paint(text, ...lines.map((id, i) => {
+    paint(text, h('p', { class: 'rv-m' }, 'Under each line you may say which child it is about. That stays on this device: no AI and no server gets it.'), ...lines.map((id, i) => {
       const who = given[id] ?? '', options = [...names, ...(who && !names.includes(who) ? [who] : [])], first = s.now.findIndex(p => p.line === id);
       const pick = h('select', { 'data-k': `line${id}`, onchange: () => desk.give(id, pick.value || null) }, h('option', { value: '' }, 'Nobody'), ...options.map(o => h('option', { value: o }, names.includes(o) ? o : `${o} (no longer on your list)`))); [...pick.options].forEach((o, j) => { o.value = j ? options[j - 1] : ''; }); pick.value = who;
       return h('section', { class: 'rv-card', 'aria-label': `Line ${i + 1}` }, h('div', { class: 'rv-words' }, ...s.now.flatMap((p, at) => (p.line !== id ? [] : [h('button', { type: 'button', class: 'rv-w', lang: /[\u0900-\u097F]/.test(shown(p.word.text)) ? 'hi' : null, 'data-word': at, 'data-k': `w${at}`, tabindex: at === (edit?.at ?? first) || (at === first && s.now[edit?.at ?? first]?.line !== id) ? 0 : -1, 'aria-expanded': edit?.at === at ? 'true' : null, onclick: () => { hear(at); start(at, 'write'); } }, shown(p.word.text))]))),
@@ -63,5 +65,5 @@ export const reviewTab: Tab = { id: 'review', name: 'Review', mount(host, lab) {
     }), s.now.length ? null : h('div', { class: 'rv-card' }, h('p', {}, 'Every word is deleted. “Undo” brings them back.'), edit ? panel() : h('button', { type: 'button', 'data-k': 'none', onclick: () => start(0, 'after') }, 'Add words')));
     follow();
   }
-  host.replaceChildren(h('div', { class: 'rv' }, look(), h('h2', {}, 'Review'), empty, top, sound, tools, status, text)); desk.on(draw); draw();
+  host.replaceChildren(h('div', { class: 'rv' }, look(), h('h2', {}, 'Review'), empty, top, sound, tools, status, text)); desk.on(draw); draw(); again();
 } };

@@ -3,15 +3,17 @@ import { LAB_ERRORS, REASONS, type Reason } from '../../../supabase/functions/_s
 import { accept, textOf, undo, write } from '../review/corrections.ts';
 import { deskOf } from '../review/desk.ts';
 import { clock, focusOn, h, look, nothingYet, paint, walk } from '../review/dom.ts';
+import { learn } from '../review/engines.ts';
 import { player } from '../review/player.ts';
 import type { Tab } from '../tab.ts';
-import { howWell, STEPS, type Group, type Strictness } from './doubts.ts';
+import { howWell, isMarked, STEPS, type Group, type Strictness } from './doubts.ts';
 
 const STEP_NAMES: Record<Strictness, string> = { 1: 'mildest', 2: 'mild', 3: 'usual', 4: 'strict', 5: 'strictest' };
 /** The other's wording with the stops of ours, so that a sentence keeps its end. */
 export const withStops = (ours: string, other: string): string => { if (!other) return ''; const edge = /[^\p{L}\p{M}\p{N}]*/u, front = ours.match(new RegExp(`^${edge.source}`, 'u'))![0], back = ours.match(new RegExp(`${edge.source}$`, 'u'))![0]; return `${other.startsWith(front) ? '' : front}${other}${other.endsWith(back) ? '' : back}`; };
-export const doubtTab: Tab = { id: 'doubt', name: 'Doubtful words', mount(host, lab) {
-  const desk = deskOf(lab), typed = new Map<string, string>(); let of = '';
+let again = () => {};
+export const doubtTab: Tab = { id: 'doubt', name: 'Doubtful words', show: () => again(), mount(host, lab) {
+  const desk = deskOf(lab), typed = new Map<string, string>(); again = () => learn(lab, desk); let of = '';
   const body = h('div', { class: 'rv' }), empty = h('div'), by = h('div', { class: 'rv-card' }), list = h('div', { class: 'rv' }), text = h('div', { class: 'rv-card' }), well = h('div', { class: 'rv-card' }), status = h('p', { role: 'status' }), note = h('p', { class: 'rv-m' }), tools = h('div', { class: 'rv-row' });
   const step = h('input', { type: 'range', min: 1, max: 5, step: 1, value: 3, 'aria-label': 'How strict', oninput: () => desk.set({ strictness: Number(step.value) as Strictness }) }), stepText = h('p');
   const audio = player(lab, host, () => { note.textContent = audio.state() === 'gone' ? 'The sound of this recording cannot be read, so nothing can be heard here.' : ''; });
@@ -43,14 +45,14 @@ export const doubtTab: Tab = { id: 'doubt', name: 'Doubtful words', mount(host, 
       h('p', { class: 'rv-m' }, 'A word counts as sure only when two engines heard the same. Whisper’s own score is not trustworthy: it is as sure of words it made up as of real ones, so it changes nothing here.'),
       desk.trusted() ? h('p', { class: 'rv-m' }, `${me} gives a score of its own. A low one is a reason to look, a high one proves nothing. How good that score is has not been measured by us yet.`) : null);
     if (document.activeElement !== step) step.value = String(strict); step.setAttribute('aria-valuetext', `${strict} of 5, ${STEP_NAMES[strict]}`); stepText.textContent = `${strict} of 5, ${STEP_NAMES[strict]}. Stricter marks more words, never fewer. What another engine heard differently is always marked.`;
-    const any = marks.some(m => m.reasons.some(r => r !== 'ONE_LISTENER')), said = open.length ? `${open.length} place${open.length === 1 ? '' : 's'} to look at.` : any ? 'Every marked word is settled.' : other ? 'Nothing is marked.' : ''; const line = desk.saving() === 'failed' ? `${said} Your last change is not saved on this phone yet.` : said; if (status.textContent !== line) status.textContent = line;
+    const any = marks.some(isMarked), said = open.length ? `${open.length} place${open.length === 1 ? '' : 's'} to look at.` : any ? 'Every marked word is settled.' : other ? 'Nothing is marked.' : ''; const line = desk.saving() === 'failed' ? `${said} Your last change is not saved on this phone yet.` : said; if (status.textContent !== line) status.textContent = line;
     paint(tools, h('button', { type: 'button', 'data-k': 'undo', disabled: !touched, onclick: () => { desk.act(undo); if (!desk.sheet()?.steps.length) settled(0); } }, 'Undo'), desk.saving() === 'failed' ? h('button', { type: 'button', class: 'rv-main', 'data-k': 'retry', onclick: () => desk.retry() }, 'Save again') : null);
     paint(list, open.length ? h('ol', { 'aria-label': 'Doubtful words' }, ...open.map(entry)) : null, other && !open.length ? h('p', { class: 'rv-m' }, 'That does not prove that every word is right: two engines can make the same mistake.') : null);
     const at = new Map(open.flatMap(g => Array.from({ length: g.count }, (_, i) => [g.at + i, g.state] as const)));
     paint(text, h('h3', {}, 'The whole text'), h('p', { class: 'rv-m' }, 'Tap a word to hear it. ? and a dashed line: doubtful. ≈ and a wavy line: too noisy.'), h('div', { class: 'rv-words', role: 'group', 'aria-label': 'The whole text', onkeydown: e => walk(e, text) }, ...s.now.map((p, i) => { const state = at.get(i); return h('button', { type: 'button', class: 'rv-w', lang: /[\u0900-\u097F]/.test(p.word.text) ? 'hi' : null, 'data-word': i, 'data-k': `t${i}`, tabindex: i ? -1 : 0, onclick: () => hear(i) }, state ? h('span', { class: `rv-doubt${state === 'noisy' ? ' rv-noise' : ''}` }, p.word.text) : p.word.text, state ? h('span', { class: 'rv-sign', 'aria-hidden': 'true' }, state === 'noisy' ? '≈' : '?') : null, state ? h('span', { class: 'rv-sr' }, state === 'noisy' ? ' too noisy' : ' doubtful') : null); })));
-    const truth = row.truth?.trim() ? row.truth : touched ? textOf(s.now) : null, n = other && truth !== null ? howWell(marks, truth) : null, number = (id: string, value: number, what: string) => h('div', {}, h('dt', {}, what), h('dd', { 'data-testid': id }, String(value)));
+    const truth = row.truth?.trim() ? row.truth : touched ? textOf(s.now) : null, n = (other || any) && truth !== null ? howWell(marks, truth) : null, number = (id: string, value: number, what: string) => h('div', {}, h('dt', {}, what), h('dd', { 'data-testid': id }, String(value)));
     paint(well, h('h3', {}, 'How well did the marking do?'), n ? h('dl', {}, number('wrong-marked', n.wrongMarked, 'wrong words that were marked'), number('wrong-missed', n.wrongMissed, 'wrong words that were not marked'), number('right-marked', n.rightMarked, 'right words marked for nothing')) : null,
-      h('p', { class: 'rv-m' }, !other ? 'There is nothing to count while only one engine listened.' : !n ? 'Three numbers stand here once you have corrected or kept a word: wrong words marked, wrong words not marked, right words marked for nothing.' : row.truth?.trim() ? 'Counted against what you typed as really said.' : 'Counted against your corrected text. A mistake you did not correct counts as right, so correct the whole text first.'));
+      h('p', { class: 'rv-m' }, !other && !any ? 'There is nothing to count while only one engine listened.' : !n ? 'Three numbers stand here once you have corrected or kept a word: wrong words marked, wrong words not marked, right words marked for nothing.' : row.truth?.trim() ? 'Counted against what you typed as really said.' : 'Counted against your corrected text. A mistake you did not correct counts as right, so correct the whole text first.'));
   }
-  body.append(by, h('div', { class: 'rv-card' }, h('h3', {}, 'How strict'), step, stepText), tools, status, note, list, text, well, audio.element); host.replaceChildren(h('div', { class: 'rv' }, look(), h('h2', {}, 'Doubtful words'), empty, body)); desk.on(draw); draw();
+  body.append(by, h('div', { class: 'rv-card' }, h('h3', {}, 'How strict'), step, stepText), tools, status, note, list, text, well, audio.element); host.replaceChildren(h('div', { class: 'rv' }, look(), h('h2', {}, 'Doubtful words'), empty, body)); desk.on(draw); draw(); again();
 } };

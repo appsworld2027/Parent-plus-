@@ -1,6 +1,6 @@
 // Doubtful words (VL-D-01 to 06, 08): every expected mark below was worked out by hand.
 import { describe, expect, it, test } from 'vitest';
-import { groups, mark, STEPS, type Strictness } from '../../admin/voice-lab/doubt/doubts';
+import { groups, isMarked, mark, STEPS, type Strictness } from '../../admin/voice-lab/doubt/doubts';
 import type { Quality, Transcript, Word } from '../../supabase/functions/_shared/voice-lab/contract';
 
 /** One word a second, so a word's place is its second. */
@@ -73,7 +73,12 @@ describe('names of my list (VL-D-05)', () => {
 describe('loud noise (VL-D-06)', () => {
   it('the word of that second carries the reason', () => { expect(run('one two three four', 'one two three four', { loud: [2] }).map(m => m.reasons)).toEqual([[], [], ['LOUD_NOISE'], []]); });
   it('together with another reason it is too noisy', () => { expect(run('one two three four', 'one two free four', { loud: [2] })[2]).toMatchObject({ state: 'noisy', reasons: ['HEARD_DIFFERENTLY', 'LOUD_NOISE'], other: 'free' }); });
-  it('alone it is doubtful', () => { expect(run('one two', 'one two', { loud: [0] })[0].state).toBe('doubtful'); });
+  it('alone it is too noisy as well', () => { expect(run('one two', 'one two', { loud: [0] })[0]).toMatchObject({ state: 'noisy', reasons: ['LOUD_NOISE'] }); });
+  it('with one listener both reasons stay listed', () => { expect(run('one two', null, { loud: [0] }).map(m => [m.state, m.reasons])).toEqual([['noisy', ['ONE_LISTENER', 'LOUD_NOISE']], ['doubtful', ['ONE_LISTENER']]]); });
+});
+
+describe('what counts as marked (CONTRACT.md section 9)', () => {
+  it('a reason other than "only one engine listened"', () => { expect(run('one two', null, { loud: [0] }).map(isMarked)).toEqual([true, false]); expect(run('one two', 'one too', { step: 5 }).map(isMarked)).toEqual([false, true]); });
 });
 
 describe('strictness (VL-D-08)', () => {

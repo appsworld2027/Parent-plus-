@@ -1,5 +1,5 @@
 // How well the marking did (VL-D-09): the three numbers, counted by hand.
-import { expect, test } from 'vitest';
+import { expect, it, test } from 'vitest';
 import { howWell } from '../../admin/voice-lab/doubt/doubts';
 import type { Marked } from '../../supabase/functions/_shared/voice-lab/contract';
 
@@ -19,3 +19,7 @@ test.each([
   ['another spelling is a mistake the founder put right', 'Meera? ran', 'Mira ran', [1, 0, 0]],
   ['everything deleted', 'thank you?', '', [1, 1, 0]],
 ])('%s', (_, a, truth, [wrongMarked, wrongMissed, rightMarked]) => { expect(howWell(marked(a), truth)).toEqual({ wrongMarked, wrongMissed, rightMarked }); });
+it('one listener alone marks nothing: a mistake was missed, a right word was not marked for nothing', () => {
+  const alone = marked('Mira? was? brave?').map(m => ({ ...m, reasons: ['ONE_LISTENER' as const] })); expect(howWell(alone, 'Mira was grave')).toEqual({ wrongMarked: 0, wrongMissed: 1, rightMarked: 0 });
+  alone[2] = { ...alone[2], state: 'noisy', reasons: ['ONE_LISTENER', 'LOUD_NOISE'] as never }; expect(howWell(alone, 'Mira was grave')).toEqual({ wrongMarked: 1, wrongMissed: 0, rightMarked: 0 });
+});

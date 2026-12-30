@@ -12,7 +12,7 @@ type Good = Row & { result: { ok: true } & Transcript };
 type Entry = { row: Good; sheet: Sheet; work: Omit<Work, 'steps'>; /** Raised with each change; `saved` follows. */ version: number; saved: number; failed: boolean; busy: Promise<void> | null };
 export interface Desk {
   row(): Good | null; sheet(): Sheet | null; act(change: (s: Sheet) => Sheet): void; lines(): Record<number, string>; give(line: number, child: string | null): void;
-  strictness(): Strictness; set(part: Partial<Pick<Work, 'second' | 'strictness'>>): void; /** Runs of other engines on this recording, the newest of each. */ others(): Good[]; second(): Good | null; trusted(): boolean; /** Tells which engines there are. */ know(options: readonly Option[]): void; nameOf(engine: string): string;
+  strictness(): Strictness; set(part: Partial<Pick<Work, 'second' | 'strictness'>>): void; /** Final runs of other engines on this recording, the newest of each, the chosen second engine first. */ others(): Good[]; second(): Good | null; trusted(): boolean; /** Tells which engines there are. */ know(options: readonly Option[]): void; nameOf(engine: string): string;
   /** For each word of the engine. */ marks(): Marked[]; /** The doubtful words still to be settled; `at` counts the words as they stand now. */ open(): Group[];
   saving(): 'saved' | 'saving' | 'failed'; retry(): void; on(then: () => void): void; /** When all that was begun is done. */ ready(): Promise<void>;
 }
@@ -33,7 +33,7 @@ function desk(lab: Lab): Desk {
     try {
       const [all, recording] = await Promise.all([lab.store.all('transcripts'), lab.store.get('recordings', entry.row.recording)]); if (turn !== looking) return;
       const seen = new Set([entry.row.engine, entry.row.result.engine]); others = []; quality = recording?.quality ?? null;
-      for (const r of [...all].sort((a, b) => b.at.localeCompare(a.at))) if (isGood(r) && r.recording === entry.row.recording && !seen.has(r.engine)) { seen.add(r.engine); others.push(r); }
+      for (const r of [...all].sort((a, b) => b.at.localeCompare(a.at))) if (isGood(r) && !r.live && r.recording === entry.row.recording && !seen.has(r.engine)) { seen.add(r.engine); others.push(r); }
     } catch { if (turn === looking) { others = []; quality = null; } /* Then nobody checks: no word is sure. */ }
   }
   function refresh() {
@@ -54,11 +54,12 @@ function desk(lab: Lab): Desk {
   }
   function changed(e: Entry) { e.version++; start(e); tell(); }
   function start(e: Entry) { e.busy ??= Promise.resolve().then(() => save(e)).finally(() => { e.busy = null; if (!e.failed && e.saved < e.version && entries.has(e.row.id)) start(e); tell(); }); }
-  const second = () => others.find(o => o.engine === now?.work.second) ?? others[0] ?? null, trusted = () => !!now && !!options.get(now.row.engine)?.scoreTrusted;
+  const chosenFirst = () => { const first = others.find(o => o.engine === lab.choice().second); return first ? [first, ...others.filter(o => o !== first)] : others; };
+  const second = () => others.find(o => o.engine === now?.work.second) ?? chosenFirst()[0] ?? null, trusted = () => !!now && !!options.get(now.row.engine)?.scoreTrusted;
   const marks = (): Marked[] => { if (!now) return []; const s = second(); return mark({ ...now.row.result, engine: now.row.engine }, s ? [{ ...s.result, engine: s.engine }] : [], quality, lab.inputs().names, now.work.strictness, trusted()); };
   lab.changed(refresh); refresh();
   return {
-    row: () => now?.row ?? null, sheet: () => now?.sheet ?? null, lines: () => now?.work.lines ?? {}, strictness: () => now?.work.strictness ?? 3, others: () => others, second, trusted, marks,
+    row: () => now?.row ?? null, sheet: () => now?.sheet ?? null, lines: () => now?.work.lines ?? {}, strictness: () => now?.work.strictness ?? 3, others: chosenFirst, second, trusted, marks,
     act(change) { if (!now) return; const next = change(now.sheet); if (next === now.sheet) return; now.sheet = next; changed(now); },
     give(line, child) { if (!now) return; const lines = { ...now.work.lines }; if (child === null) delete lines[line]; else lines[line] = child; now.work = { ...now.work, lines }; changed(now); },
     set(part) { if (!now) return; now.work = { ...now.work, ...part }; changed(now); },

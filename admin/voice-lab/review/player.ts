@@ -15,7 +15,7 @@ export function player(lab: Lab, host: HTMLElement, tick: () => void): Player {
     element, state: () => state, seconds: () => (Number.isFinite(element.duration) ? element.duration : 0),
     load(recording) {
       if (recording === of) return; of = recording; element.pause(); element.removeAttribute('src'); if (url) URL.revokeObjectURL(url); url = ''; until = null; state = recording === null ? 'none' : 'loading'; if (recording === null) return;
-      lab.store.sound(recording).then(bytes => { if (of !== recording) return; const rate = element.playbackRate; url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'audio/wav' })); element.src = url; element.playbackRate = rate; state = 'ready'; tick(); }, () => { if (of === recording) { state = 'gone'; tick(); } });
+      lab.store.sound(recording).then(bytes => { if (of !== recording) return; if (bytes.length <= 44) { state = 'gone'; tick(); return; /* a WAV without a single sample */ } const rate = element.playbackRate; url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'audio/wav' })); element.src = url; element.playbackRate = rate; state = 'ready'; tick(); }, () => { if (of === recording) { state = 'gone'; tick(); } });
     },
     play(from, to) { if (state !== 'ready') return; const was = !element.paused && until === null; if (from !== undefined) element.currentTime = from; until = to === undefined || was ? null : to; element.play().catch(() => tick()); },
     pause: () => element.pause(), seek(at) { until = null; element.currentTime = at; }, rate(r) { element.defaultPlaybackRate = r; element.playbackRate = r; },

@@ -8,14 +8,14 @@ const row = (id: string, text: string, o: Partial<KeptTranscript> = {}): KeptTra
   result: { ok: true, engine: o.engine ?? 'one', text, pieces: [], words: text.split(' ').map((t, i) => ({ text: t, from: i, to: i + 1, timed: 'engine', score: null })), ms: 1, firstMs: null, lagMs: null }, ...o });
 const copy = <T,>(x: T): T => structuredClone(x);
 function room(rows: KeptTranscript[], chosen: string | null = rows[0]?.id ?? null) {
-  const table = new Map(rows.map(r => [r.id, copy(r)])), told: (() => void)[] = [], said: string[] = [], o = { fail: false, wait: null as Promise<void> | null, chosen, names: ['Mira'], puts: 0 };
+  const table = new Map(rows.map(r => [r.id, copy(r)])), told: (() => void)[] = [], said: string[] = [], o = { fail: false, wait: null as Promise<void> | null, chosen, names: ['Mira'], second: null as string | null, puts: 0 };
   const recording: KeptRecording = { id: 'r1', at: '', recorder: 'raw', whole: true, quality: null };
   const store = {
     async put(_: string, r: Row) { o.puts++; if (o.wait) await o.wait; if (o.fail) throw new Error('QuotaExceededError'); table.set(r.id, copy(r)); told.forEach(f => f()); },
     async get(t: string, id: string) { return t === 'recordings' ? recording : copy(table.get(id) ?? null); }, async all(t: string) { return t === 'transcripts' ? [...table.values()].map(copy) : []; },
     async sound() { return new Uint8Array(); }, async remove() {}, async clear() {},
   } as unknown as Store;
-  const lab = { inputs: () => ({ subject: '', className: '', ages: '', names: o.names, skills: [], language: 'auto' }), store, left: () => null, online: () => true, ask: async () => ({ ok: false, code: 'OFFLINE' }), transcript: () => copy(table.get(o.chosen ?? '') ?? null), say: (t: string) => { said.push(t); }, choose() {}, changed: (f: () => void) => { told.push(f); } } as unknown as Lab;
+  const lab = { inputs: () => ({ subject: '', className: '', ages: '', names: o.names, skills: [], language: 'auto' }), store, left: () => null, online: () => true, ask: async () => ({ ok: false, code: 'OFFLINE' }), transcript: () => copy(table.get(o.chosen ?? '') ?? null), say: (t: string) => { said.push(t); }, choose() {}, choice: () => ({ second: o.second }), changed: (f: () => void) => { told.push(f); } } as unknown as Lab;
   return { lab, o, said, kept: (id = 't1') => table.get(id) as Row, set: (r: KeptTranscript) => { table.set(r.id, r); told.forEach(f => f()); }, drop: (id: string) => { table.delete(id); told.forEach(f => f()); }, tell: () => told.forEach(f => f()) };
 }
 const text = (d: ReturnType<typeof deskOf>) => textOf(d.sheet()!.now);
@@ -63,6 +63,10 @@ describe('the second listener', () => {
   it('can be chosen, and the choice and the strictness are kept', async () => {
     const r = room([row('t1', 'the sheep ran'), row('t2', 'the ship ran', { engine: 'two' }), row('t3', 'the goat ran', { engine: 'three' })]), d = deskOf(r.lab); await d.ready(); d.set({ second: 'two', strictness: 3 }); expect(d.marks()[1].state).toBe('sure'); d.set({ strictness: 4 }); expect(d.marks()[1].state).toBe('doubtful'); d.set({ second: 'three' }); expect(d.marks()[1].other).toBe('goat'); await d.ready();
     const again = deskOf(room([r.kept(), r.kept('t2'), r.kept('t3')]).lab); await again.ready(); expect(again.second()?.engine).toBe('three'); expect(again.strictness()).toBe(4);
+  });
+  it('is never a live run', async () => { const r = room([row('t1', 'Mira was brave'), row('t2', 'Mira was grave', { engine: 'two', live: true })]), d = deskOf(r.lab); await d.ready(); expect(d.others()).toEqual([]); });
+  it('is the one chosen in the tab Live transcript, until another is taken here', async () => {
+    const r = room([row('t1', 'a'), row('t2', 'b', { engine: 'two' }), row('t3', 'c', { engine: 'three', at: '2026-12-30T11:00:00Z' })]), d = deskOf(r.lab); await d.ready(); expect(d.second()?.engine).toBe('three'); r.o.second = 'two'; expect(d.second()?.engine).toBe('two'); expect(d.others().map(o => o.engine)).toEqual(['two', 'three']); d.set({ second: 'three' }); expect(d.second()?.engine).toBe('three'); await d.ready();
   });
   it('none: no word is sure', async () => { const r = room([row('t1', 'one two')]), d = deskOf(r.lab); await d.ready(); expect(d.second()).toBeNull(); expect(d.marks().every(m => m.state === 'doubtful')).toBe(true); });
   it('the list holds only words that still stand there and were not accepted', async () => {

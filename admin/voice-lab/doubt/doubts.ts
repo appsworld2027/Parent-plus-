@@ -62,13 +62,15 @@ export function mark(main: Transcript, others: readonly Transcript[], quality: Q
     const reasons: Reason[] = [], other = second.find(s => s[i] !== null)?.[i] ?? null;
     if (!second.length) reasons.push('ONE_LISTENER'); if (other !== null) reasons.push('HEARD_DIFFERENTLY');
     if (scoreTrusted && w.score !== null && w.score < limit.score) reasons.push('LOW_SCORE'); if (near[i]) reasons.push('NEAR_NAME'); if (quality && inNoise(w, quality.loudAt, limit.noise)) reasons.push('LOUD_NOISE');
-    return { ...w, state: !reasons.length ? 'sure' : reasons.length > 1 && reasons.includes('LOUD_NOISE') ? 'noisy' : 'doubtful', reasons, other, name: near[i] };
+    return { ...w, state: !reasons.length ? 'sure' : reasons.includes('LOUD_NOISE') ? 'noisy' : 'doubtful', reasons, other, name: near[i] };
   });
 }
 
+/** Underlined, listed and counted: there is a reason other than that only one engine listened, which stands above the text once. */
+export const isMarked = (m: Marked): boolean => m.reasons.some(r => r !== 'ONE_LISTENER');
+
 /** One entry of the list. Words side by side that the other engine heard differently are one entry with its whole wording. */
 export type Group = { at: number; count: number; ours: string; other: string | null; reasons: Reason[]; name: string | null; state: 'doubtful' | 'noisy' };
-/** That only one engine listened stands above the text once, so it makes no entry by itself. */
 export function groups(marked: readonly Marked[]): Group[] {
   const out: Group[] = [];
   marked.forEach((m, at) => {
@@ -85,7 +87,7 @@ export function groups(marked: readonly Marked[]): Group[] {
 export type Well = { /** Wrong, and marked. */ wrongMarked: number; /** Wrong, and nobody was warned. */ wrongMissed: number; /** Right, and marked for nothing. */ rightMarked: number };
 /** The marks held against what was really said. Capitals and stops are no mistake. */
 export function howWell(marked: readonly Marked[], truth: string): Well {
-  const said = wordsOf(truth).map(plain), own = marked.flatMap((m, word) => wordsOf(m.text).map(t => ({ t: plain(t), word }))), at = places(own.map(o => o.t), said), doubted = marked.map(m => m.state !== 'sure'), wrong = marked.map(() => false), used = marked.map(() => false), out: Well = { wrongMarked: 0, wrongMissed: 0, rightMarked: 0 };
+  const said = wordsOf(truth).map(plain), own = marked.flatMap((m, word) => wordsOf(m.text).map(t => ({ t: plain(t), word }))), at = places(own.map(o => o.t), said), doubted = marked.map(isMarked), wrong = marked.map(() => false), used = marked.map(() => false), out: Well = { wrongMarked: 0, wrongMissed: 0, rightMarked: 0 };
   at.forEach((j, i) => { if (j < 0) wrong[own[i].word] = true; });
   const pairs = at.flatMap((j, i) => (j < 0 ? [] : [{ i, j }]));
   for (let g = 0; g <= pairs.length; g++) {
