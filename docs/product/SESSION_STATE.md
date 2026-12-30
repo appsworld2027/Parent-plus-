@@ -13,7 +13,7 @@
 
 | Session | Owns (CONTRACT.md section 2) | Status |
 |---|---|---|
-| **P464 Orchestrator**, opened by P457 `session_01GSzEdfV78HoVFg6BTz6wGs` | everything CONTRACT.md gives to P457: this record, contract, joins, hosted steps, reports | takes over; P457 closes once P464 has read this back and the contract review is passed on |
+| **P464 Orchestrator**, opened by P457 `session_01GSzEdfV78HoVFg6BTz6wGs` | everything CONTRACT.md gives to P457: this record, contract, joins, hosted steps, reports | at work since 11:20 UTC; P457 handed over and closes |
 | P458 Contract | handed in 3bc33577b, joined | closed |
 | P459 Builder B1, `session_01GSzEdfp3ehsFuTLJnJPsuf` | page, recording, store, results, build script, header | open |
 | P460 Builder B2, `session_01GSzEdgh1kc9b2VxSApk1gT` | words: Shruti, browser, cloud on the page, live tab | open |
@@ -24,7 +24,7 @@
 
 **Founder, 30 Dec, typed in P457's chat:** "Open up multiple sessions and agents to build this super fast and quick". So five builders at once, six sessions with P457; helpers inside each.
 **Done:** record, parent branch, contract (101 checks), engine facts. **NOT RUN:** everything else. **Risks:** no word engine is proved on a phone yet; Vercel previews are switched off on purpose (DEBT-15), one is needed for this branch; free limits are shared with the live app.
-**Under way in P457:** an independent review of the contract (4 lenses, each finding checked). P457 sends the confirmed findings to P464, which changes CONTRACT.md / contract.ts and tells the owners.
+**Contract review** (P457, 24 confirmed findings, testing/voice-lab/p457/CONTRACT-REVIEW.md): all taken into CONTRACT.md, ACCEPTANCE.md, contract.ts and tab.ts by P464, 30 Dec. Skeletons of B1 (3b9de914a) and C1 (e0621817b) are joined. `Lab.record` and `Lab.use` in main.ts are the joiner's stand-ins until B1 builds them.
 
 **Next steps, in order**
 1. B1 (voice-lab/page) and C1 (voice-lab/server) report "SKELETON <commit>": join each into `feat/voice-lab` at once, run `tests/voice-lab` and typecheck, tell all five to merge the parent. After each join run `scripts/build-voice-lab.mjs` and commit the built files; `python3 scripts/qa_traceability.py` when documents changed.
