@@ -16,11 +16,11 @@
 | **P464 Orchestrator**, opened by P457 `session_01GSzEdfV78HoVFg6BTz6wGs` | everything CONTRACT.md gives to P457: this record, contract, joins, hosted steps, reports | at work since 11:20 UTC; P457 handed over and closes |
 | P458 Contract | handed in 3bc33577b, joined | closed |
 | P459 to P463, first shift (B1, B2, B3, C1, C2) | handed in: page c912d67c5, words 68686f22f, review ad0c851ba, server fa03b6ae8 (with feedback 171bf8e25); all joined 12:00 UTC | over their token line, close |
-| P465 Builder, recording | CONTRACT.md section 2, second shift | open |
-| P466 Builder, words and live tab | the same | open |
-| P467 Builder, page, results, review, doubtful words | the same | open |
-| P468 Builder, AI feedback, tab e | the same | open |
-| P469 Independent reviewer | reads only: server and database first, then each hand-in | open |
+| P465 Builder, recording, `session_01GSzEdfLxEc9MsJFyAx4VEM`, voice-lab/record | CONTRACT.md section 2, second shift | open |
+| P466 Builder, words and live tab, `session_01GSzEdgAg8s6sVoM23nQkd7`, voice-lab/words | the same | open |
+| P467 Builder, page, results, review, doubtful words, `session_01GSzEdheLK7cJWtqsCRq6p5`, voice-lab/page | the same | open |
+| P468 Builder, AI feedback, tab e, `session_01GSzEdeypk3Rvfrhp7Ve3MM`, voice-lab/feedback | the same | open |
+| P469 Independent reviewer, `session_01GSzEdg4ptjRx7roFZ5kvoN`, review/p469 | reads only: server and database first, then each hand-in | open |
 
 **Founder, 30 Dec, typed in P457's chat:** "Open up multiple sessions and agents to build this super fast and quick". So five builders at once, six sessions with P457; helpers inside each.
 **Done:** record, parent branch, contract (101 checks), engine facts. **NOT RUN:** everything else. **Risks:** no word engine is proved on a phone yet; Vercel previews are switched off on purpose (DEBT-15), one is needed for this branch; free limits are shared with the live app.
