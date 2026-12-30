@@ -2266,14 +2266,7 @@
 			while (e.saved < e.version) {
 				const version = e.version, { sheet, work } = e, text = textOf(sheet.now);
 				try {
-					const row = await lab.store.get("transcripts", e.row.id);
-					if (!row) {
-						entries.delete(e.row.id);
-						if (now === e) now = null;
-						tell();
-						return;
-					}
-					const kept = {
+					const kept = await lab.store.change("transcripts", e.row.id, (row) => ({
 						...row,
 						corrected: text === textOf(open$1(sheet.first).now) ? null : text,
 						changed: changedWords(sheet),
@@ -2282,8 +2275,13 @@
 							...work,
 							steps: sheet.steps
 						}
-					};
-					await lab.store.put("transcripts", kept);
+					}));
+					if (!kept) {
+						entries.delete(e.row.id);
+						if (now === e) now = null;
+						tell();
+						return;
+					}
 					if (isGood(kept)) e.row = kept;
 					e.saved = version;
 					e.failed = false;
@@ -2507,8 +2505,8 @@
 					const own = low.slice(i, i + count);
 					if (own.length < count) continue;
 					const last = count - 1, ends = without(own[last]).find((w) => right$1(w, parts[last]));
-					if (own.every((w, k) => w === parts[k])) take(name, own, 3);
-					else if (own.every((w, k) => right$1(w, parts[k]))) take(name, own, 2);
+					if (own.every((w, k) => w === parts[k])) take(name, own, 4);
+					else if (own.every((w, k) => right$1(w, parts[k]))) take(name, own, 3);
 					else if (ends && own.slice(0, last).every((w, k) => right$1(w, parts[k]))) take(name, [...own.slice(0, last), ends], 2);
 					else if (own.every((w, k) => sameWord(w, parts[k]))) take(name, own, 1);
 				}
@@ -2532,11 +2530,11 @@
 			parts: words(n).map(plain$1)
 		})).filter((n) => n.parts.length).map((n) => [n.parts.join(" "), n])).values()];
 		if (!list.length) return null;
-		const said = saidIn(truth, list), b = words(heard).map(plain$1), listed = new Set(list.flatMap((n) => n.parts));
+		const said = saidIn(truth, list), b = words(heard).map(plain$1), listed = [...new Set(list.flatMap((n) => n.parts))];
 		if (!said.length) return null;
 		const at = (s, j, is) => s.as.every((w, k) => {
 			const h = b[j + k];
-			return h !== void 0 && (is(w, h) || k === s.as.length - 1 && !listed.has(h) && without(h).some((x) => is(w, x)));
+			return h !== void 0 && (is(w, h) || k === s.as.length - 1 && !listed.some((p) => right$1(p, h)) && without(h).some((x) => is(w, x)));
 		});
 		const d = Array.from({ length: said.length + 1 }, () => new Array(b.length + 1).fill(0));
 		for (let i = said.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) d[i][j] = Math.max(d[i + 1][j], d[i][j + 1], at(said[i], j, right$1) ? 1 + d[i + 1][Math.min(b.length, j + said[i].as.length)] : 0);
@@ -5893,7 +5891,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 
 // admin/voice-lab/hear/tab.ts
 	const LOOK = ".hear>h2{margin:22px 0 8px}.hear ul{list-style:none;padding:0}.hear li,.hear .field{margin:0 0 12px}.hear .tick{display:flex;gap:10px;align-items:center;min-height:44px}.hear fieldset{border:0;padding:0;margin:0 0 12px}.hear legend{font-weight:600;font-size:14px;padding:0}.hear mark{background:#ffe9a8;color:#000;text-decoration:underline;text-decoration-thickness:2px}.hear .words{font-size:18px;overflow-wrap:anywhere}.hear .unsettled{color:var(--mut);text-decoration:underline dotted 2px;text-underline-offset:4px}.hear .btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}.hear .row{margin:0 0 8px}.hear p+.row{margin-top:12px}.hear .card>.row,.hear .card>.btn{margin-top:12px}";
-	const REAL = "Real voices, a phone and a gym: not measured yet.";
+	const REAL = "These figures were counted before the counting was repaired, so they may change. Real voices, a phone and a gym: not measured yet.";
 	const MEASURED = {
 		shruti: "What we measured, with computer voices: English 30 of 174 words wrong, 20 of 174 with 30 names typed in my inputs; Hindi 4 of 80 and both mixed 32 of 88, with names or without. With noise: English 19 of 92 and Hindi 14 of 72, without names; both mixed 30 of 51. English names are often wrong. With voices in the background it may write words nobody said. Sound without a word is shown under the text. " + REAL,
 		"indic-hindi": "What we measured, with computer voices: Hindi 5 of 80 words wrong, both mixed 38 of 88. With noise: Hindi 8 of 72, both mixed 22 of 51. It wrote no word where nobody spoke. Names in my inputs do not help it. Long recordings are heard in pieces of at most 20 seconds. " + REAL
@@ -5964,13 +5962,13 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 					if (!n && had) run.focus();
 					rows.forEach((r) => r.paint());
 				};
-				const store = async (row, isNew = false) => {
+				const store = async (row) => {
 					try {
 						await lab.store.put("transcripts", row);
 					} catch {
 						unsaved.set(row.id, {
 							row,
-							isNew
+							isNew: true
 						});
 						showUnsaved();
 					}
@@ -5980,10 +5978,13 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 					if (saving) return;
 					saving = true;
 					for (const [id, was] of [...unsaved]) try {
-						const now = was.isNew ? was.row : await lab.store.get("transcripts", id);
-						if (now) await lab.store.put("transcripts", {
-							...now,
-							truth: was.row.truth
+						if (was.isNew) await lab.store.put("transcripts", was.row);
+						else await lab.store.change("transcripts", id, (now) => {
+							const owed = unsaved.get(id);
+							return owed ? {
+								...now,
+								truth: owed.row.truth
+							} : now;
 						});
 						const left = unsaved.get(id);
 						if (left === was) unsaved.delete(id);
@@ -6007,7 +6008,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 						is: null,
 						note: ""
 					};
-					await store(row, true);
+					await store(row);
 					return row;
 				};
 				/** What is painted anew never takes the focus away. */
@@ -6247,27 +6248,31 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 				};
 				truth.oninput = () => rows.forEach((r) => r.paint());
 				truth.onchange = async () => {
-					const text = truth.value.trim() || null;
-					for (const id of [...rows.keys()]) {
+					const text = truth.value.trim() || null, mine = [...rows];
+					for (const [id] of mine) {
 						const waits = unsaved.get(id);
-						if (waits?.isNew) {
-							unsaved.set(id, {
-								row: {
-									...waits.row,
-									truth: text
-								},
-								isNew: true
-							});
-							continue;
-						}
-						const now = await lab.store.get("transcripts", id).catch(() => null);
-						if (now) {
-							unsaved.delete(id);
-							await store({
-								...now,
+						if (waits) unsaved.set(id, {
+							...waits,
+							row: {
+								...waits.row,
 								truth: text
-							});
-						}
+							}
+						});
+					}
+					for (const [id, { row }] of mine) if (!unsaved.get(id)?.isNew) try {
+						await lab.store.change("transcripts", id, (now) => ({
+							...now,
+							truth: text
+						}));
+						unsaved.delete(id);
+					} catch {
+						unsaved.set(id, {
+							row: {
+								...row,
+								truth: text
+							},
+							isNew: false
+						});
 					}
 					showUnsaved();
 				};
@@ -6492,7 +6497,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 			subject: field("Subject", text("input"), "For example: Gymnastics"),
 			className: field("Class", text("input")),
 			ages: field("Age group", text("input"), "For example: 5 to 7"),
-			names: field("Children’s names, invented", text("textarea"), "Put a comma between them. Never a real child."),
+			names: field("Children’s names, invented", text("textarea"), "Put a comma between them. Never a real child. A name written inside another word in the same letters is not found."),
 			skills: field("Skills", text("textarea"), "Put a comma between them.")
 		};
 		const language = field("Language spoken", choice(LANGUAGES, now.language)), keys = Object.keys(f);
@@ -6757,6 +6762,13 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 				await got(at(table).put(row));
 			}),
 			get: (table, id) => step("readonly", [table], async (at) => await got(at(table).get(id)) ?? null),
+			change: (table, id, to) => step("readwrite", [table], async (at) => {
+				const now = await got(at(table).get(id));
+				if (now === void 0) return null;
+				const row = to(now);
+				await got(at(table).put(row));
+				return row;
+			}),
 			all: (table) => step("readonly", [table], async (at) => (await got(at(table).getAll())).sort((a, b) => a.at < b.at ? 1 : a.at > b.at ? -1 : 0)),
 			async sound(id) {
 				const list = await rows(id), all = new Int16Array(list.reduce((n, r) => n + r.samples.length, 0));
@@ -8965,6 +8977,12 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 				await device.put(table, row);
 				await reread();
 				tell();
+			},
+			async change(table, id, to) {
+				const row = await device.change(table, id, to);
+				await reread();
+				tell();
+				return row;
 			},
 			async remove(table, id) {
 				await device.remove(table, id);

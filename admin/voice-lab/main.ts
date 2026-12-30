@@ -50,7 +50,7 @@ const lab: Lab = {
   use(what) { using.use(what); drawPick(); tell(); },
   record: (recorder, on) => record(recorder, on),
   ask: createAsk({ session, url: client.supabaseUrl, key: client.supabasePublishableKey, fetch: fetch.bind(window), online, left: showLeft }),
-  store: { ...device, async put(table, row) { await device.put(table, row); await reread(); tell(); }, async remove(table, id) { await device.remove(table, id); await reread(); tell(); }, async clear() { await device.clear(); await reread(); tell(); } } as typeof device,
+  store: { ...device, async put(table, row) { await device.put(table, row); await reread(); tell(); }, async change(table, id, to) { const row = await device.change(table, id, to); await reread(); tell(); return row; }, async remove(table, id) { await device.remove(table, id); await reread(); tell(); }, async clear() { await device.clear(); await reread(); tell(); } } as typeof device,
 };
 const record = recordFor(lab, lab.store as typeof device);
 /** Delete all. The page then opens anew, so that no name, text or model stays in its memory or on the screen. */

@@ -13,7 +13,8 @@ export type KeptFeedback = Kept & Rating & { transcript: string; engine: string;
 export type Tables = { recordings: KeptRecording; transcripts: KeptTranscript; feedback: KeptFeedback };
 /** The one store on the device. Deleting a recording deletes its sound, transcripts and feedback. */
 export interface Store {
-  put<K extends keyof Tables>(table: K, row: Tables[K]): Promise<void>; get<K extends keyof Tables>(table: K, id: string): Promise<Tables[K] | null>; /** Newest first. */ all<K extends keyof Tables>(table: K): Promise<Tables[K][]>;
+  put<K extends keyof Tables>(table: K, row: Tables[K]): Promise<void>; get<K extends keyof Tables>(table: K, id: string): Promise<Tables[K] | null>;
+  /** Changes a row in one step, so two changes in the same moment both stay: `to` gets the row as it stands and gives it back at once. Null, and nothing is written: the row is gone. */ change<K extends keyof Tables>(table: K, id: string, to: (now: Tables[K]) => Tables[K]): Promise<Tables[K] | null>; /** Newest first. */ all<K extends keyof Tables>(table: K): Promise<Tables[K][]>;
   /** The recording as WAV, joined from its pieces. */ sound(recording: string): Promise<Uint8Array>; remove(table: keyof Tables, id: string): Promise<void>; clear(): Promise<void>;
 }
 export interface Lab {

@@ -12,6 +12,7 @@ function room(rows: KeptTranscript[], chosen: string | null = rows[0]?.id ?? nul
   const recording: KeptRecording = { id: 'r1', at: '', recorder: 'raw', whole: true, quality: null };
   const store = {
     async put(_: string, r: Row) { o.puts++; if (o.wait) await o.wait; if (o.fail) throw new Error('QuotaExceededError'); table.set(r.id, copy(r)); told.forEach(f => f()); },
+    async change(_: string, id: string, to: (r: Row) => Row) { o.puts++; if (o.wait) await o.wait; if (o.fail) throw new Error('QuotaExceededError'); const now = table.get(id); if (!now) return null; const row = to(copy(now) as Row); table.set(id, copy(row)); told.forEach(f => f()); return row; },
     async get(t: string, id: string) { return t === 'recordings' ? recording : copy(table.get(id) ?? null); }, async all(t: string) { return t === 'transcripts' ? [...table.values()].map(copy) : []; },
     async sound() { return new Uint8Array(); }, async remove() {}, async clear() {},
   } as unknown as Store;

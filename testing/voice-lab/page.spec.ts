@@ -38,7 +38,7 @@ test('VL-I-06 my inputs: open on the first visit, closed and still there after a
   await page.reload(); await expect(page.locator('#inputs summary')).toContainText('3 names'); await expect(page.getByLabel('Subject')).toBeHidden(); await page.locator('#inputs summary').click(); await expect(page.getByLabel('Subject')).toHaveValue('Drawing'); await expect(names).toHaveValue('Mira, Kabir, Zoya');
 });
 test('the page says truly where my inputs and a chosen sound file go', async ({ lab, page }) => {
-  await lab.give({ inputs: null }); const tab = await lab.open(); await expect(page.locator('#inputs')).toContainText('Kept on this device only. For AI feedback, and when you save a prompt, our server gets them, hides the names before an AI is asked, and keeps nothing.');
+  await lab.give({ inputs: null }); const tab = await lab.open(); await expect(page.locator('#inputs')).toContainText('Kept on this device only. For AI feedback, and when you save a prompt, our server gets them, hides the names before an AI is asked, and keeps nothing.'); await expect(page.locator('#inputs .field', { hasText: 'Children’s names' })).toContainText('A name written inside another word in the same letters is not found.');
   await expect(tab).toContainText('It is kept on this device. It leaves only when you run an engine that says so.'); await expect(page.getByText(/stays? on this device/)).toHaveCount(0);
 });
 test('VL-H-04 the session ends in the middle: sign in again, everything is still there', async ({ lab, page }) => {
@@ -55,6 +55,16 @@ test('the device store: rows and sound go together', async ({ lab, page }) => {
   const p = await page.context().newPage(); await p.goto(lab.server.page + '/test/empty.html');
   await p.evaluate(async t => { const { openStore } = await import('/test/store.js' as string), st = openStore(); await st.remove('recordings', 'rec-1'); await st.put('transcripts', t); await st.addPiece('rec-1', 9, new Int16Array(5)); st.close(); }, keptTranscript()); await p.close();
   s = await lab.stored(); expect(s).toEqual({ recordings: [], transcripts: [], feedback: [], pieces: 0 }); expect(INPUTS.names).toHaveLength(3);
+});
+test('the device store: two changes of one row in the same moment both stay, and a deleted row stays deleted', async ({ lab, page }) => {
+  await lab.give({ transcript: keptTranscript() }); await page.goto(lab.server.page + '/test/empty.html');
+  const out = await page.evaluate(async () => {
+    type Row = { truth: string | null; corrected: string | null; changed: number }; type S = { change(t: string, id: string, to: (r: Row) => Row): Promise<Row | null>; get(t: string, id: string): Promise<Row | null>; close(): void };
+    // Two lines to the database, as two open pages have.
+    const { openStore } = await import('/test/store.js' as string), a: S = openStore(), b: S = openStore(), both = await Promise.all([a.change('transcripts', 'tr-1', r => ({ ...r, truth: 'typed' })), a.change('transcripts', 'tr-1', r => ({ ...r, corrected: 'mine' })), ...Array.from({ length: 40 }, (_, i) => (i % 2 ? a : b).change('transcripts', 'tr-1', r => ({ ...r, changed: r.changed + 1 })))]);
+    const broken = await a.change('transcripts', 'tr-1', () => { throw new Error('no'); }).then(() => 'written', () => 'refused'), row = await a.get('transcripts', 'tr-1'); let asked = 0; const gone = await a.change('transcripts', 'nobody', r => { asked++; return r; }), nobody = await a.get('transcripts', 'nobody'); a.close(); b.close(); return { first: both[0]?.truth, broken, row, gone, asked, nobody };
+  });
+  expect(out).toMatchObject({ first: 'typed', broken: 'refused', row: { truth: 'typed', corrected: 'mine', changed: 40 }, gone: null, asked: 0, nobody: null });
 });
 test('the transcript in use: the newest recording’s, or the one I choose', async ({ lab, page }) => {
   await lab.give({ transcript: keptTranscript() }); await lab.give({ transcript: keptTranscript({ id: 'tr-2', at: '2026-12-30T10:05:00.000Z', engine: 'cloudflare-whisper' }) }); await lab.open('review');

@@ -46,10 +46,9 @@ function desk(lab: Lab): Desk {
     while (e.saved < e.version) {
       const version = e.version, { sheet, work } = e, text = textOf(sheet.now);
       try {
-        // Read again first: the typed truth and the rating belong to other tabs.
-        const row = await lab.store.get('transcripts', e.row.id); if (!row) { entries.delete(e.row.id); if (now === e) now = null; tell(); return; }
-        const kept: Row = { ...row, corrected: text === textOf(open(sheet.first).now) ? null : text, changed: changedWords(sheet), marked: now === e ? marks() : row.marked, work: { ...work, steps: sheet.steps } };
-        await lab.store.put('transcripts', kept); if (isGood(kept)) e.row = kept; e.saved = version; e.failed = false;
+        // Only what belongs to these two tabs is changed, in one step: the typed truth and the rating belong to others.
+        const kept = await lab.store.change('transcripts', e.row.id, row => ({ ...row, corrected: text === textOf(open(sheet.first).now) ? null : text, changed: changedWords(sheet), marked: now === e ? marks() : row.marked, work: { ...work, steps: sheet.steps } })) as Row | null; if (!kept) { entries.delete(e.row.id); if (now === e) now = null; tell(); return; }
+        if (isGood(kept)) e.row = kept; e.saved = version; e.failed = false;
       } catch { e.failed = true; lab.say('Your last change is not saved on this phone yet. It still stands here: make room, then press “Save again”.'); break; }
     }
     tell();

@@ -39,6 +39,7 @@ export function openStore(name = 'voice-lab', idb: IDBFactory = indexedDB): Devi
       if (of && (await got(of)) === undefined) return; await got(at(table).put(row));
     }),
     get: (table, id) => step('readonly', [table], async at => (await got(at(table).get(id))) ?? null),
+    change: (table, id, to) => step('readwrite', [table], async at => { const now = await got(at(table).get(id)); if (now === undefined) return null; const row = to(now); await got(at(table).put(row)); return row; }),
     all: table => step('readonly', [table], async at => ((await got(at(table).getAll())) as Tables[typeof table][]).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))),
     async sound(id) { const list = await rows(id), all = new Int16Array(list.reduce((n, r) => n + r.samples.length, 0)); let i = 0; for (const r of list) { all.set(r.samples, i); i += r.samples.length; } return toWav(all); },
     remove: (table, id) => step('readwrite', TABLES, async at => {
