@@ -3733,7 +3733,7 @@
 	}
 
 // supabase/functions/_shared/voice-lab/check.ts
-	const PARTS$1 = [
+	const PARTS$2 = [
 		"coach",
 		"parent",
 		"children",
@@ -3863,7 +3863,7 @@
 	/** Null: this is no answer in the form that was asked for. */
 	function checkAnswer(raw, r, own = false) {
 		const a = raw;
-		if (!a || typeof a !== "object" || !PARTS$1.every((p) => Array.isArray(a[p]))) return null;
+		if (!a || typeof a !== "object" || !PARTS$2.every((p) => Array.isArray(a[p]))) return null;
 		const out = {
 			coach: [],
 			parent: [],
@@ -3872,7 +3872,7 @@
 			unsure: [],
 			dropped: []
 		}, { names } = r, plain = (t) => typeof t === "string" ? names.show(t, (x) => names.name(x)) : "";
-		for (const part of PARTS$1) for (const l of list(a[part])) {
+		for (const part of PARTS$2) for (const l of list(a[part])) {
 			const line = checkLine(r, part, l, own);
 			if (typeof line === "string") out.dropped.push({
 				part,
@@ -4577,7 +4577,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 		return add(s, head, lines.length ? add(el$1("ul"), ...lines) : el$1("p", none, "m"));
 	}
 	const quoted = (t) => t.trim() ? el$1("span", `“${t}”`, "q") : null;
-	const PARTS = {
+	const PARTS$1 = {
 		coach: "For the coach",
 		parent: "For parents",
 		children: "Each child",
@@ -4588,7 +4588,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 		SAFETY: "It may be about harm, so a person must read it.",
 		ORDER: "It reads like an order to a machine, or in letters we cannot check."
 	};
-	const droppedLines = (list) => list.map((d) => add(el$1("li"), d.text || "(empty line)", quoted(d.quote), el$1("span", `${PARTS[d.part]}. ${DROPS[d.why]}.`, "q")));
+	const droppedLines = (list) => list.map((d) => add(el$1("li"), d.text || "(empty line)", quoted(d.quote), el$1("span", `${PARTS$1[d.part]}. ${DROPS[d.why]}.`, "q")));
 	const withheldLines = (list) => list.map((w) => add(el$1("li"), `“${w.quote}”`, el$1("span", WITHHELD[w.why], "q")));
 	/** After these our server had sent nothing on. For any other failure without a copy, the page cannot know. */
 	const NOTHING_LEFT = [
@@ -4655,7 +4655,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 				"children",
 				"next",
 				"unsure"
-			].map((p) => part(PARTS[p], r[p].map(line))),
+			].map((p) => part(PARTS$1[p], r[p].map(line))),
 			...r.dropped.length ? [part("Dropped lines", droppedLines(r.dropped))] : [],
 			...r.withheld.length ? [part("Kept back, not sent", withheldLines(r.withheld))] : []
 		];
@@ -5340,7 +5340,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 
 // admin/voice-lab/hear/tab.ts
 	const LOOK = ".hear>h2{margin:22px 0 8px}.hear ul{list-style:none;padding:0}.hear li,.hear .field{margin:0 0 12px}.hear .tick{display:flex;gap:10px;align-items:center;min-height:44px}.hear fieldset{border:0;padding:0;margin:0 0 12px}.hear legend{font-weight:600;font-size:14px;padding:0}.hear mark{background:#ffe9a8;color:#000;text-decoration:underline;text-decoration-thickness:2px}.hear .words{font-size:18px;overflow-wrap:anywhere}.hear .unsettled{color:var(--mut);text-decoration:underline dotted 2px;text-underline-offset:4px}.hear .btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}.hear .row{margin:0 0 8px}.hear p+.row{margin-top:12px}.hear .card>.row,.hear .card>.btn{margin-top:12px}";
-	const MEASURED = "What we measured, with computer voices: Hindi 4 of 80 words wrong, English 20 of 174, both mixed 32 of 88. English names are often wrong. With voices in the background it may write words nobody said. Sound without a word is shown under the text. Real voices, a phone and a gym: not measured yet.";
+	const MEASURED = "What we measured, with computer voices: English 30 of 174 words wrong, 20 of 174 with 30 names typed in my inputs; Hindi 4 of 80 and both mixed 32 of 88, with names or without. With noise: English 19 of 92 and Hindi 14 of 72, without names; both mixed 30 of 51. English names are often wrong. With voices in the background it may write words nobody said. Sound without a word is shown under the text. Real voices, a phone and a gym: not measured yet.";
 	const ENDED$1 = {
 		taken: "A call or another app took the microphone. All that was heard before is kept.",
 		"full-length": `Three minutes are the most. The recording ended there and is kept.`
@@ -5398,12 +5398,42 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 					const id = lab.choice().second ?? null, s = id ? optionOf(id) : null;
 					return id && id !== liveEngine.value && s?.status.state === "ready" && s.transcriber.option.place !== "browser" ? id : null;
 				};
-				const store = async (row) => {
+				/** What the full phone did not take, until it does or the page is left. `isNew`: the row is not in the store at all; else only what was really said is missing there. */
+				const unsaved = /* @__PURE__ */ new Map();
+				const showUnsaved = () => {
+					const n = unsaved.size, had = saveBox.contains(document.activeElement);
+					saveBox.hidden = !n;
+					saveNote.textContent = n ? `Not saved on this phone yet: ${n} transcript${n === 1 ? "" : "s"}. ${say$1("NO_ROOM")} Then press “Save again”. Closing this page loses them.` : "";
+					if (!n && had) run.focus();
+					rows.forEach((r) => r.paint());
+				};
+				const store = async (row, isNew = false) => {
 					try {
 						await lab.store.put("transcripts", row);
 					} catch {
-						note.textContent = say$1("NO_ROOM");
+						unsaved.set(row.id, {
+							row,
+							isNew
+						});
+						showUnsaved();
 					}
+				};
+				let saving = false;
+				const saveAgain = async () => {
+					if (saving) return;
+					saving = true;
+					for (const [id, was] of [...unsaved]) try {
+						const now = was.isNew ? was.row : await lab.store.get("transcripts", id);
+						if (now) await lab.store.put("transcripts", {
+							...now,
+							truth: was.row.truth
+						});
+						const left = unsaved.get(id);
+						if (left === was) unsaved.delete(id);
+						else if (left) left.isNew = false;
+					} catch {}
+					saving = false;
+					showUnsaved();
 				};
 				const keep = async (recording, engine, result, live = false) => {
 					const row = {
@@ -5420,7 +5450,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 						is: null,
 						note: ""
 					};
-					await store(row);
+					await store(row, true);
 					return row;
 				};
 				/** What is painted anew never takes the focus away. */
@@ -5439,7 +5469,12 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 					if (is && had) then.focus();
 				};
 				const field = (name, input, ...more) => add(el$1("div", null, "field"), el("label", { htmlFor: input.id }, name), input, ...more);
-				const list = el("ul"), missing = el("p", { aria: { role: "status" } }), note = el("p", { aria: { role: "status" } });
+				const list = el("ul"), missing = el("p", { aria: { role: "status" } }), note = el("p", { aria: { role: "status" } }), saveNote = el("p", { aria: { role: "status" } }), saveBox = el("div", {
+					className: "card",
+					hidden: true
+				}, button("Save again", () => {
+					saveAgain();
+				}));
 				const liveEngine = el("select", { id: "hear-live" }), second = el("select", { id: "hear-second" }), warn = line(""), start = button("Start talking", () => {
 					begin();
 				}), stopTalk = button("Stop", () => talk?.stop(), true), level = el("progress", {
@@ -5461,7 +5496,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 					id: "hear-truth",
 					rows: 3
 				}), none = line("No recording yet. Make one in the Recording tab or talk above."), answers = el("div", { className: "grid" });
-				host.replaceChildren(el("div", { className: "hear" }, el("style", {}, LOOK), el("h2", {}, "Engines"), missing, list, el("h2", {}, "Words while you talk"), field("Engine for live words", liveEngine), field("Second listener", second, el("span", { className: "m" }, "Hears the same recording after Stop, so that doubtful words can be found.")), warn, el("div", { className: "row" }, start, stopTalk), level, liveNote, liveWords, mayChange, pair, el("h2", {}, "One recording, several engines"), none, field("Recording", which), choices, el("div", { className: "row" }, run, stopAll), note, field("What was really said", truth, el("span", { className: "m" }, "Type it to see wrong words. The same sound in another spelling or other letters counts as right.")), answers));
+				host.replaceChildren(el("div", { className: "hear" }, el("style", {}, LOOK), el("h2", {}, "Engines"), missing, list, el("h2", {}, "Words while you talk"), field("Engine for live words", liveEngine), field("Second listener", second, el("span", { className: "m" }, "Hears the same recording after Stop, so that doubtful words can be found.")), warn, el("div", { className: "row" }, start, stopTalk), level, liveNote, liveWords, mayChange, pair, saveNote, saveBox, el("h2", {}, "One recording, several engines"), none, field("Recording", which), choices, el("div", { className: "row" }, run, stopAll), note, field("What was really said", truth, el("span", { className: "m" }, "Type it to see wrong words. The same sound in another spelling or other letters counts as right.")), answers));
 				const buttons = () => {
 					const live = optionOf(liveEngine.value), o = live?.transcriber.option, busy = !!running || !!talk;
 					off(run, busy || !recordings.length);
@@ -5600,6 +5635,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 						};
 						const mark = () => {
 							if (pick) {
+								pick.hidden = !!unsaved.get(row.id)?.isNew;
 								const on = lab.transcript()?.id === row.id;
 								pick.textContent = on ? "✓ In use" : "Use this one";
 							}
@@ -5655,12 +5691,27 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 				truth.onchange = async () => {
 					const text = truth.value.trim() || null;
 					for (const id of [...rows.keys()]) {
+						const waits = unsaved.get(id);
+						if (waits?.isNew) {
+							unsaved.set(id, {
+								row: {
+									...waits.row,
+									truth: text
+								},
+								isNew: true
+							});
+							continue;
+						}
 						const now = await lab.store.get("transcripts", id).catch(() => null);
-						if (now) await store({
-							...now,
-							truth: text
-						});
+						if (now) {
+							unsaved.delete(id);
+							await store({
+								...now,
+								truth: text
+							});
+						}
 					}
+					showUnsaved();
 				};
 				liveEngine.onchange = paintSecond;
 				second.onchange = () => {
@@ -7081,6 +7132,13 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 		const d = new Date(iso), two = (n) => String(n).padStart(2, "0");
 		return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
 	};
+	const PARTS = {
+		coach: "Coach version",
+		parent: "Parent version",
+		children: "Each child",
+		next: "Next step",
+		unsure: "Not sure about"
+	};
 	/** All runs with all their words, never the sound. Begins with a byte order mark, so that Excel reads Hindi. */
 	function csvOf(groups, name) {
 		return "﻿" + [[
@@ -7103,10 +7161,14 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 			"Words heard",
 			"Really said",
 			"After my corrections",
-			"Coach version",
-			"Parent version"
+			PARTS.coach,
+			PARTS.parent,
+			PARTS.children,
+			PARTS.next,
+			PARTS.unsure,
+			"Dropped lines"
 		], ...groups.flatMap((g) => g.runs.map((r) => {
-			const t = r.kind === "feedback" ? null : r.row, f = r.kind === "feedback" ? r.row : null, lines = (part) => f?.result.ok ? f.result[part].map((l) => l.text).join("\n") : "";
+			const t = r.kind === "feedback" ? null : r.row, f = r.kind === "feedback" ? r.row : null, said = (l) => `${l.child === null ? "" : `${f.input.inputs.names[l.child] ?? "A child"}: `}${l.text}`, lines = (part) => f?.result.ok ? f.result[part].map(said).join("\n") : "", dropped = f?.result.ok ? f.result.dropped.map((d) => `${d.text || "(empty line)"} (${PARTS[d.part]}: ${DROPS[d.why]})`).join("\n") : "";
 			return [
 				minute(g.recording.at),
 				name(r.recorder),
@@ -7128,7 +7190,11 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 				t?.truth,
 				t?.corrected,
 				lines("coach"),
-				lines("parent")
+				lines("parent"),
+				lines("children"),
+				lines("next"),
+				lines("unsure"),
+				dropped
 			];
 		}))].map((r) => r.map(cell).join(",") + "\r\n").join("");
 	}
