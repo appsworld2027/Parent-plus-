@@ -1,7 +1,7 @@
 // What the Results tab works out: the list of runs, the file for a spreadsheet, whether a choice can be saved, and emptying the device (VL-F-01 to VL-F-05).
 import { expect, it, vi } from 'vitest';
 import { cell, csvOf, EDITED, emptyDevice, groupsOf, whyNot, type Known } from '../../admin/voice-lab/runs.ts';
-import { keptFeedback, keptTranscript, OPTIONS, recording, SPOKEN, transcript } from '../../testing/voice-lab/support/samples.ts';
+import { feedback, keptFeedback, keptTranscript, OPTIONS, recording, SPOKEN, transcript } from '../../testing/voice-lab/support/samples.ts';
 import type { Option, Status } from '../../supabase/functions/_shared/voice-lab/contract.ts';
 
 const name = (id: string) => ({ standard: 'Standard', 'groq-whisper': 'Whisper on Groq' } as Record<string, string>)[id] ?? id;
@@ -29,6 +29,18 @@ it('VL-F-02 the file read back: one row a run, my ratings and words, Hindi kept,
   expect([at(1, 'What'), at(1, 'Rating'), at(1, 'Note'), at(1, 'Prompt'), at(1, 'Seconds')]).toEqual(['AI feedback', 'OK', "'-too long", 'Original', '0.8']);
   expect([at(2, 'What'), at(2, 'Recorder'), at(2, 'Engine'), at(2, 'Words heard'), at(2, 'Really said'), at(2, 'Rating')]).toEqual(['Transcript', 'Standard', 'Whisper on Groq', '\'=HYPERLINK("x") मीरा', 'मीरा, "ठीक"\nहै', '']);
   expect(text).not.toMatch(/RIFF|base64|blob:/);
+});
+
+it('VL-F-02 the feedback whole: each child by name, next step, not sure about, and dropped lines with the reason', () => {
+  const line = (text: string, child: number | null = null) => ({ text, quote: '', from: 0, to: 0, child }), made = keptFeedback({ transcript: 't', result: { ok: true, ...feedback(SPOKEN, { next: [line('Hold for twelve.')], unsure: [line('=Who fell?', 1), line('Somebody ran.')], children: [line('Brave today.', 0), line('Ran fast.', 9), line('Good.')], dropped: [{ part: 'next', text: 'Try a cartwheel.', quote: '', why: 'NO_SOURCE' }, { part: 'children', text: '', quote: 'x', why: 'FORM' }] }) } });
+  const rows = read(csvOf(groupsOf([recording()], [keptTranscript({ id: 't' })], [made, keptFeedback({ id: 'bad', transcript: 't', result: { ok: false, code: 'FULL' } })], []), name)), at = (r: string[], h: string) => r[rows[0].indexOf(h)], good = rows.find(r => at(r, 'What') === 'AI feedback' && at(r, 'Result') === 'Done')!;
+  expect(at(good, 'Each child')).toBe('Mira: Brave today.\nA child: Ran fast.\nGood.'); expect(at(good, 'Next step')).toBe('Hold for twelve.'); expect(at(good, 'Not sure about')).toBe('Kabir: =Who fell?\nSomebody ran.');
+  expect(at(good, 'Dropped lines')).toBe('Try a cartwheel. (Next step: Its words are not in the transcript)\n(empty line) (Each child: It is empty, too long or not in plain English)');
+  for (const r of rows.slice(1).filter(r => r !== good)) for (const h of ['Each child', 'Next step', 'Not sure about', 'Dropped lines']) expect(at(r, h)).toBe('');
+});
+it('VL-F-02 a name, a next step and a dropped line that a spreadsheet would calculate are made harmless too', () => {
+  const l = (text: string, child: number | null) => ({ text, quote: '', from: 0, to: 0, child }), row = keptFeedback({ transcript: 't', result: { ok: true, ...feedback(SPOKEN, { children: [l('ran', 0)], next: [l('=1+1', null)], unsure: [l('@SUM(A1)', null)], dropped: [{ part: 'next', text: '+1', quote: '', why: 'NO_SOURCE' }] }) } }); row.input = { ...row.input, inputs: { ...row.input.inputs, names: ['-Mira'] } };
+  const [head, made] = read(csvOf(groupsOf([recording()], [keptTranscript({ id: 't' })], [row], []), name)); expect(['Each child', 'Next step', 'Not sure about', 'Dropped lines'].map(h => made[head.indexOf(h)])).toEqual(["'-Mira: ran", "'=1+1", "'@SUM(A1)", "'+1 (Next step: Its words are not in the transcript)"]);
 });
 
 const ready: Status = { state: 'ready', why: '' }, opt = (id: string, n = id) => ({ option: { ...OPTIONS.options[0].option, id, name: n } as Option, status: ready });

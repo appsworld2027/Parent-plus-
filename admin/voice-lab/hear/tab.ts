@@ -8,7 +8,7 @@ import { differences, measure, samplesOf, unheard, type Bit } from './score.ts';
 
 type Shown = { transcriber: Transcriber; status: Status };
 const LOOK = '.hear>h2{margin:22px 0 8px}.hear ul{list-style:none;padding:0}.hear li,.hear .field{margin:0 0 12px}.hear .tick{display:flex;gap:10px;align-items:center;min-height:44px}.hear fieldset{border:0;padding:0;margin:0 0 12px}.hear legend{font-weight:600;font-size:14px;padding:0}.hear mark{background:#ffe9a8;color:#000;text-decoration:underline;text-decoration-thickness:2px}.hear .words{font-size:18px;overflow-wrap:anywhere}.hear .unsettled{color:var(--mut);text-decoration:underline dotted 2px;text-underline-offset:4px}.hear .btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}.hear .row{margin:0 0 8px}.hear p+.row{margin-top:12px}.hear .card>.row,.hear .card>.btn{margin-top:12px}';
-const MEASURED = 'What we measured, with computer voices: Hindi 4 of 80 words wrong, English 20 of 174, both mixed 32 of 88. English names are often wrong. With voices in the background it may write words nobody said. Sound without a word is shown under the text. Real voices, a phone and a gym: not measured yet.';
+const MEASURED = 'What we measured, with computer voices: English 30 of 174 words wrong, 20 of 174 with 30 names typed in my inputs; Hindi 4 of 80 and both mixed 32 of 88, with names or without. With noise: English 19 of 92 and Hindi 14 of 72, without names; both mixed 30 of 51. English names are often wrong. With voices in the background it may write words nobody said. Sound without a word is shown under the text. Real voices, a phone and a gym: not measured yet.';
 const ENDED: Partial<Record<string, string>> = { taken: 'A call or another app took the microphone. All that was heard before is kept.', 'full-length': `Three minutes are the most. The recording ended there and is kept.` };
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, more: Partial<HTMLElementTagNameMap[K]> & { aria?: Record<string, string> } = {}, ...inside: (Node | string)[]): HTMLElementTagNameMap[K] {
   const { aria, ...own } = more, e = Object.assign(plain(tag), own); for (const [k, v] of Object.entries(aria ?? {})) e.setAttribute(k, v); e.append(...inside); return e;
@@ -23,8 +23,21 @@ export function wordsTab(engines: typeof allEngines): Tab {
   return { id: 'live', name: 'Live transcript', show: () => refresh(), mount(host, lab) {
     let shown: Shown[] = [], recordings: KeptRecording[] = [], running: AbortController | null = null, talk: { stop(): void; leave(): void } | null = null, answersFor = '', loading = 0; const rows = new Map<string, { row: KeptTranscript; paint(): void }>();
     const optionOf = (id: string) => shown.find(s => s.transcriber.option.id === id), secondId = () => { const id = lab.choice().second ?? null, s = id ? optionOf(id) : null; return id && id !== liveEngine.value && s?.status.state === 'ready' && s.transcriber.option.place !== 'browser' ? id : null; };
-    const store = async (row: KeptTranscript) => { try { await lab.store.put('transcripts', row); } catch { note.textContent = say('NO_ROOM'); } };
-    const keep = async (recording: string, engine: string, result: Result<Transcript>, live = false) => { const row: KeptTranscript = { live, id: crypto.randomUUID(), at: new Date().toISOString(), recording, engine, result, truth: truth.value.trim() || null, corrected: null, changed: 0, marked: [], is: null, note: '' }; await store(row); return row; };
+    /** What the full phone did not take, until it does or the page is left. `isNew`: the row is not in the store at all; else only what was really said is missing there. */
+    const unsaved = new Map<string, { row: KeptTranscript; isNew: boolean }>();
+    const showUnsaved = () => { const n = unsaved.size, had = saveBox.contains(document.activeElement); saveBox.hidden = !n; saveNote.textContent = n ? `Not saved on this phone yet: ${n} transcript${n === 1 ? '' : 's'}. ${say('NO_ROOM')} Then press “Save again”. Closing this page loses them.` : ''; if (!n && had) run.focus(); rows.forEach(r => r.paint()); };
+    const store = async (row: KeptTranscript, isNew = false) => { try { await lab.store.put('transcripts', row); } catch { unsaved.set(row.id, { row, isNew }); showUnsaved(); } };
+    let saving = false;
+    const saveAgain = async () => {
+      if (saving) return; saving = true;
+      for (const [id, was] of [...unsaved]) try {
+        // Tabs c and d may have changed the row meanwhile, and a deleted one stays deleted.
+        const now = was.isNew ? was.row : await lab.store.get('transcripts', id); if (now) await lab.store.put('transcripts', { ...now, truth: was.row.truth });
+        const left = unsaved.get(id); if (left === was) unsaved.delete(id); else if (left) left.isNew = false;
+      } catch { /* still no room: it stays in the list */ }
+      saving = false; showUnsaved();
+    };
+    const keep = async (recording: string, engine: string, result: Result<Transcript>, live = false) => { const row: KeptTranscript = { live, id: crypto.randomUUID(), at: new Date().toISOString(), recording, engine, result, truth: truth.value.trim() || null, corrected: null, changed: 0, marked: [], is: null, note: '' }; await store(row, true); return row; };
     /** What is painted anew never takes the focus away. */
     const holding = (paint: () => void) => { const id = host.contains(document.activeElement) ? document.activeElement!.id : ''; paint(); if (id && document.activeElement?.id !== id) (document.getElementById(id) ?? document.getElementById(id.replace(/^hear-get-/, 'hear-')))?.focus(); };
     /** Stays where it is and keeps the focus while it cannot be used, so a second tap never lands on Stop. */
@@ -32,14 +45,14 @@ export function wordsTab(engines: typeof allEngines): Tab {
     const hide = (b: HTMLButtonElement, is: boolean, then: HTMLButtonElement) => { const had = document.activeElement === b; b.hidden = is; if (is && had) then.focus(); };
     const field = (name: string, input: HTMLElement & { id: string }, ...more: Node[]) => add(plain('div', null, 'field'), el('label', { htmlFor: input.id }, name), input, ...more);
 
-    const list = el('ul'), missing = el('p', { aria: { role: 'status' } }), note = el('p', { aria: { role: 'status' } });
+    const list = el('ul'), missing = el('p', { aria: { role: 'status' } }), note = el('p', { aria: { role: 'status' } }), saveNote = el('p', { aria: { role: 'status' } }), saveBox = el('div', { className: 'card', hidden: true }, button('Save again', () => { void saveAgain(); }));
     /* words while talking */
     const liveEngine = el('select', { id: 'hear-live' }), second = el('select', { id: 'hear-second' }), warn = line(''), start = button('Start talking', () => { void begin(); }), stopTalk = button('Stop', () => talk?.stop(), true), level = el('progress', { max: 1, value: 0, hidden: true, aria: { 'aria-label': 'Loudness' } }), liveWords = el('p', { className: 'words' }), mayChange = el('p', { className: 'm', hidden: true }, 'Words with dots under them may still change.'), liveNote = el('p', { aria: { role: 'status' } }), pair = el('div', { className: 'grid' }); liveWords.dataset.testid = 'live-words';
     /* one recording, several engines */
     const which = el('select', { id: 'hear-recording' }), choices = el('fieldset', { aria: { role: 'group', 'aria-label': 'Engines to compare' } }), run = button('Run all', () => { void compareAll(); }), stopAll = button('Stop all', () => running?.abort(), true), truth = el('textarea', { id: 'hear-truth', rows: 3 }), none = line('No recording yet. Make one in the Recording tab or talk above.'), answers = el('div', { className: 'grid' });
     host.replaceChildren(el('div', { className: 'hear' }, el('style', {}, LOOK),
       el('h2', {}, 'Engines'), missing, list,
-      el('h2', {}, 'Words while you talk'), field('Engine for live words', liveEngine), field('Second listener', second, el('span', { className: 'm' }, 'Hears the same recording after Stop, so that doubtful words can be found.')), warn, el('div', { className: 'row' }, start, stopTalk), level, liveNote, liveWords, mayChange, pair,
+      el('h2', {}, 'Words while you talk'), field('Engine for live words', liveEngine), field('Second listener', second, el('span', { className: 'm' }, 'Hears the same recording after Stop, so that doubtful words can be found.')), warn, el('div', { className: 'row' }, start, stopTalk), level, liveNote, liveWords, mayChange, pair, saveNote, saveBox,
       el('h2', {}, 'One recording, several engines'), none, field('Recording', which), choices, el('div', { className: 'row' }, run, stopAll), note,
       field('What was really said', truth, el('span', { className: 'm' }, 'Type it to see wrong words. The same sound in another spelling or other letters counts as right.')), answers));
 
@@ -85,7 +98,7 @@ export function wordsTab(engines: typeof allEngines): Tab {
         const r = await safely(() => t.run({ sound, language: lab.inputs().language, names: lab.inputs().names }, { signal: halt.signal, progress: p => { body.replaceChildren(line(p < 1 ? `Getting ready: ${Math.round(p * 100)}%` : 'Listening…')); } })), row = await keep(recording, o.id, r), samples = r.ok ? samplesOf(sound) : null, holes = r.ok && samples ? unheard(samples, r.words) : [];
         const pick = r.ok ? button('Use this one', () => { lab.use({ transcript: row.id }); lab.choose({ transcriber: o.id }); }, true) : null; if (pick) a.append(pick);
         const paint = () => { if (!r.ok) return body.replaceChildren(line(say(r.code))); body.replaceChildren(line(r.text), line(`Took ${seconds(r.ms)}`), ...numbers(r).map(line), ...holes.map(h => line(`There was sound but no word from second ${Math.round(h.from)} to ${Math.round(h.to)}.`))); };
-        const mark = () => { if (pick) { const on = lab.transcript()?.id === row.id; pick.textContent = on ? '✓ In use' : 'Use this one'; } }; paint(); mark(); rows.set(row.id, { row, paint: () => { paint(); mark(); } }); return r;
+        const mark = () => { if (pick) { pick.hidden = !!unsaved.get(row.id)?.isNew; const on = lab.transcript()?.id === row.id; pick.textContent = on ? '✓ In use' : 'Use this one'; } }; paint(); mark(); rows.set(row.id, { row, paint: () => { paint(); mark(); } }); return r;
       }; return { id: o.id, a, go };
     };
     /** The same recording through each engine; one that fails never stops the others. */
@@ -100,7 +113,7 @@ export function wordsTab(engines: typeof allEngines): Tab {
     which.onchange = () => { clear(); lab.use({ recording: which.value }); };
     truth.oninput = () => rows.forEach(r => r.paint());
     // Tabs c and d may have changed the row meanwhile, and a deleted one stays deleted.
-    truth.onchange = async () => { const text = truth.value.trim() || null; for (const id of [...rows.keys()]) { const now = await lab.store.get('transcripts', id).catch(() => null); if (now) await store({ ...now, truth: text }); } };
+    truth.onchange = async () => { const text = truth.value.trim() || null; for (const id of [...rows.keys()]) { const waits = unsaved.get(id); if (waits?.isNew) { unsaved.set(id, { row: { ...waits.row, truth: text }, isNew: true }); continue; } const now = await lab.store.get('transcripts', id).catch(() => null); if (now) { unsaved.delete(id); await store({ ...now, truth: text }); } } showUnsaved(); };
 
     liveEngine.onchange = paintSecond; second.onchange = () => { lab.choose({ second: second.value || null }); buttons(); };
     const showWords: NonNullable<Parameters<NonNullable<Transcriber['live']>>[1]> = w => { const n = w.settled ?? 0, sure = w.words.slice(0, n).map(x => x.text).join(' '), open = w.words.slice(n).map(x => x.text).join(' '); liveWords.replaceChildren(sure, ...(open ? [' ', el('span', { className: 'unsettled' }, open)] : [])); mayChange.hidden = !open; };
