@@ -16,7 +16,7 @@
 		/** Every recording and every chosen file becomes this: WAV, 16 bit, one channel. */ rate: 16e3,
 		/** Recording stops by itself. */ seconds: 180,
 		/** 180 seconds are 5,760,044 bytes. */ soundBytes: 6e6,
-		/** Sound is written to the phone this often. */ pieceSeconds: 2,
+		/** Size of one stored row of sound; RecordInput.piece comes more often. */ pieceSeconds: 2,
 		/** Requests to one service in one UTC day. One request = one call that leaves our server. */ usesPerDay: 20,
 		serverMs: {
 			transcribe: 6e4,
@@ -808,7 +808,7 @@
 			}
 		});
 	};
-	const good = () => transcripts.filter((t) => t.result.ok);
+	const good = () => transcripts.filter((t) => t.result.ok && !t.live);
 	const madeAt = (t) => recordings.find((r) => r.id === t.recording)?.at ?? t.at;
 	const newest = () => good().sort((a, b) => madeAt(b).localeCompare(madeAt(a)) || a.at.localeCompare(b.at))[0] ?? null;
 	const inUse = () => good().find((t) => t.id === picked) ?? newest();
@@ -854,6 +854,7 @@
 		left: () => left,
 		online,
 		transcript: inUse,
+		recording: () => recordings.find((r) => r.id === inUse()?.recording) ?? recordings[0] ?? null,
 		say,
 		changed(then) {
 			waiting.push(then);
@@ -865,6 +866,18 @@
 			};
 			tell();
 		},
+		choice: () => wish,
+		use(what) {
+			if ("transcript" in what) {
+				picked = what.transcript;
+				drawPick();
+				tell();
+			}
+		},
+		record: async () => ({
+			ok: false,
+			code: "NOT_HERE"
+		}),
 		ask: createAsk({
 			session,
 			url: supabaseUrl,
@@ -894,7 +907,9 @@
 	};
 	/** The tab is no longer seen. Whoever has a microphone open listens for "leave" on its host and gives it back. */
 	const leave = () => {
-		if (shownTab) $(`panel-${shownTab}`).dispatchEvent(new Event("leave"));
+		if (!shownTab) return;
+		$(`panel-${shownTab}`).dispatchEvent(new Event("leave"));
+		TABS.find((t) => t.id === shownTab)?.hide?.();
 	};
 	function show(id, focus = false) {
 		if (shownTab !== id) leave();

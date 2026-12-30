@@ -25,7 +25,7 @@ function say(text: string, good = false) { const m = $('msg'); m.hidden = !text;
 let telling = false; const tell = () => { if (telling) return; telling = true; queueMicrotask(() => { telling = false; for (const t of waiting) try { t(); } catch (e) { console.error(e); } }); };
 
 /* ---------- the transcript in use: of the newest recording, the first that came; or the one that was picked, until a newer recording has one ---------- */
-const good = () => transcripts.filter(t => t.result.ok), madeAt = (t: KeptTranscript) => recordings.find(r => r.id === t.recording)?.at ?? t.at;
+const good = () => transcripts.filter(t => t.result.ok && !t.live), madeAt = (t: KeptTranscript) => recordings.find(r => r.id === t.recording)?.at ?? t.at;
 const newest = (): KeptTranscript | null => good().sort((a, b) => madeAt(b).localeCompare(madeAt(a)) || a.at.localeCompare(b.at))[0] ?? null;
 const inUse = (): KeptTranscript | null => good().find(t => t.id === picked) ?? newest();
 async function reread() {
@@ -44,13 +44,15 @@ const names = new Map<string, string>();
 function showLeft(l: Left) { left = l; $('left').textContent = `Free requests left today: ${SERVICES.map(s => `${SERVICE_NAMES[s]} ${l[s]}`).join(' · ')}. A new day begins at 5:30 in the morning, India time.`; tell(); }
 const online = () => navigator.onLine !== false, inputs = mountInputs($<HTMLDetailsElement>('inputs'), localStorage, tell);
 const lab: Lab = {
-  inputs: inputs.now, left: () => left, online, transcript: inUse, say, changed(then) { waiting.push(then); }, choose(part) { wish = { ...wish, ...part }; tell(); }, ask: createAsk({ session, url: client.supabaseUrl, key: client.supabasePublishableKey, fetch: fetch.bind(window), online, left: showLeft }),
+  inputs: inputs.now, left: () => left, online, transcript: inUse, recording: () => recordings.find(r => r.id === inUse()?.recording) ?? recordings[0] ?? null, say, changed(then) { waiting.push(then); }, choose(part) { wish = { ...wish, ...part }; tell(); }, choice: () => wish,
+  // Stand-ins of the joiner, B1 builds the real ones: a recording in use that can be picked, and the microphone.
+  use(what) { if ('transcript' in what) { picked = what.transcript; drawPick(); tell(); } }, record: async () => ({ ok: false, code: 'NOT_HERE' }), ask: createAsk({ session, url: client.supabaseUrl, key: client.supabasePublishableKey, fetch: fetch.bind(window), online, left: showLeft }),
   store: { ...device, async put(table, row) { await device.put(table, row); await reread(); tell(); }, async remove(table, id) { await device.remove(table, id); await reread(); tell(); }, async clear() { await device.clear(); await reread(); tell(); } } as typeof device,
 };
 
 /* ---------- tabs ---------- */
 /** The tab is no longer seen. Whoever has a microphone open listens for "leave" on its host and gives it back. */
-const leave = () => { if (shownTab) $(`panel-${shownTab}`).dispatchEvent(new Event('leave')); };
+const leave = () => { if (!shownTab) return; $(`panel-${shownTab}`).dispatchEvent(new Event('leave')); TABS.find(t => t.id === shownTab)?.hide?.(); };
 function show(id: Tab['id'], focus = false) {
   if (shownTab !== id) leave(); const again = shownTab === id; shownTab = id;
   for (const t of TABS) { const on = t.id === id, b = $(`tab-${t.id}`); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $(`panel-${t.id}`).hidden = !on; }
