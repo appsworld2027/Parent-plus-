@@ -46,7 +46,7 @@ export function talking(needle: Needle, language: string | null, keywords: strin
     const s = take(20 * LAB.rate), h = needle.feed(s, language, keywords), last = loudness(s.slice(-0.4 * LAB.rate)), end = after + (open += s.length / LAB.rate); sure.push(...h.words.map(w => word(w, after)));
     loudest = Math.max(loudest, ...loudness(s)); let pending = h.pending.split(/\s+/).filter(Boolean);
     if (open >= 15 || (open >= 5 && last.length && Math.max(...last) < loudest - 25)) { close(); pending = []; }
-    const from = sure.at(-1)?.to ?? 0; return { words: [...sure, ...pending.map((text): Word => ({ text, from, to: Math.max(from, end), timed: 'estimated', score: null }))], covered: end };
+    const from = sure.at(-1)?.to ?? 0; return { words: [...sure, ...pending.map((text): Word => ({ text, from, to: Math.max(from, end), timed: 'estimated', score: null }))], settled: sure.length, covered: end };
   };
   return { add: (s: Float32Array): void => { waiting.push(s); }, /** Enough for a pass. */ due: () => count() >= LAB.rate, pass, end: (): Word[] => { while (count()) pass(); close(); return sure; } };
 }

@@ -1,11 +1,10 @@
 // The worker's side: takes messages, answers messages. Separate from worker.ts so that it runs in a test without a browser.
 import { LAB_ERRORS, type LabError, type Word } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
-import { getModel, type Boxes, type Model } from './model.ts';
 import { hearAll, talking, type Needle } from './needle.ts';
 
-export type ToWorker = { id: number } & ({ do: 'load'; model: Model } | { do: 'hear'; samples: Float32Array; language: string | null; keywords: string | null } | { do: 'live'; language: string | null; keywords: string | null } | { do: 'feed'; samples: Float32Array } | { do: 'finish' });
-export type FromWorker = { id: number } & ({ is: 'progress'; part: number } | { is: 'words'; words: Word[]; covered: number } | { is: 'done'; words: Word[]; ms: number } | { is: 'failed'; code: LabError });
-export type Tools = { fetch: typeof fetch; boxes: Boxes | null; /** Starts the maker's engine with a checked model. */ open(model: Uint8Array): Promise<Needle> };
+export type ToWorker = { id: number } & ({ /** Has its program loaded? */ do: 'up' } | { do: 'load'; /** Checked by the page: the model, then the engine. */ files: Uint8Array[] } | { do: 'hear'; samples: Float32Array; language: string | null; keywords: string | null } | { do: 'live'; language: string | null; keywords: string | null } | { do: 'feed'; samples: Float32Array } | { do: 'finish' });
+export type FromWorker = { id: number } & ({ is: 'words'; words: Word[]; settled: number; covered: number } | { is: 'done'; words: Word[]; ms: number } | { is: 'failed'; code: LabError });
+export type Tools = { /** Starts the maker's engine with its checked files. */ open(files: Uint8Array[]): Promise<Needle> };
 
 export function serve(post: (m: FromWorker) => void, tools: Tools): (m: ToWorker) => Promise<void> {
   let needle: Needle | null = null, talk: { id: number; is: ReturnType<typeof talking> } | null = null, planned = false; const failed = (id: number, code: LabError) => post({ id, is: 'failed', code });
@@ -15,10 +14,8 @@ export function serve(post: (m: FromWorker) => void, tools: Tools): (m: ToWorker
   return async m => {
     const t = performance.now(), done = (words: Word[] = []) => post({ id: m.id, is: 'done', words, ms: Math.round(performance.now() - t) });
     try {
-      if (m.do === 'load') {
-        if (!needle) { const got = await getModel(m.model, { fetch: tools.fetch, boxes: tools.boxes, signal: new AbortController().signal, progress: part => post({ id: m.id, is: 'progress', part }) }); if (!got.ok) return failed(m.id, got.code); needle = await tools.open(got.bytes); }
-        return done();
-      }
+      if (m.do === 'up') return done();
+      if (m.do === 'load') { needle ??= await tools.open(m.files); return done(); }
       if (!needle) return failed(m.id, 'NOT_HERE');
       if (m.do === 'hear') return done(hearAll(needle, m.samples, m.language, m.keywords));
       if (m.do === 'live') { talk = { id: m.id, is: talking(needle, m.language, m.keywords) }; return; }

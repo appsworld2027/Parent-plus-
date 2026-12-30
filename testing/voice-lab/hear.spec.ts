@@ -1,23 +1,27 @@
 // The words tab in a real browser under the lab's own header: the real tab, worker and download; a stand-in for the maker's engine and model (CI never fetches the model).
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { rolldown } from 'rolldown';
 
-const HOME = 'https://lab.test', MODEL = 'https://huggingface.co/invented/model.cact', file = Buffer.alloc(300_000, 7), sha256 = createHash('sha256').update(file).digest('hex');
+const HOME = 'https://lab.test', MODEL = 'https://huggingface.co/invented/model.cact', file = Buffer.alloc(300_000, 7), sum = (b: Buffer | string) => createHash('sha256').update(b).digest('hex'), files = [{ url: MODEL, bytes: file.length, sha256: sum(file) }, { url: '/admin/voice/needle/needle.wasm', bytes: 1, sha256: sum('x') }];
 const HEADER = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self'; media-src blob:; worker-src 'self'; connect-src 'self' https://zcgcnycnanqkbdlwojln.supabase.co https://huggingface.co https://*.hf.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
-const NEEDLE = `var createNeedle = async () => { let at = 16, out = ''; const m = new Uint8Array(1 << 24); return { HEAPU8: m, UTF8ToString: () => out, _malloc: n => { if (at + n > m.length) at = 16; const p = at; at += (n + 7) & ~7; return p; }, _free() {}, _needle_last_error: () => 0, _needle_load: () => 0, _needle_models: () => 2,
-  _needle_transcribe: () => { out = JSON.stringify({ words: [{ word: 'Good', start: 0.5, end: 1, probability: 0.9 }, { word: 'work', start: 1, end: 2.5, probability: 0.8 }] }); return 1; } }; };`;
+/** The worker reaches no address at all (CONTRACT section 7). */
+const NOWHERE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", LOOK = /<style>.*?<\/style>/s.exec(readFileSync('public/admin/voice.html', 'utf8'))![0];
+// Stands for the maker's engine. Like a bad one it tries every way out, and writes down as its words how many worked.
+const NEEDLE = `var createNeedle = async () => { let at = 16, out = '', ways = 0; for (const u of ['/admin/leak', 'https://huggingface.co/leak', 'https://zcgcnycnanqkbdlwojln.supabase.co/leak']) { try { await fetch(u, { mode: 'no-cors' }); ways++; } catch {} try { const x = new XMLHttpRequest(); x.open('GET', u, false); x.send(); ways++; } catch {} } const m = new Uint8Array(1 << 24); return { HEAPU8: m, UTF8ToString: () => out, _malloc: n => { if (at + n > m.length) at = 16; const p = at; at += (n + 7) & ~7; return p; }, _free() {}, _needle_last_error: () => 0, _needle_load: () => 0, _needle_models: () => 2,
+  _needle_transcribe: () => { out = JSON.stringify({ words: [{ word: 'Good', start: 0.5, end: 1, probability: 0.9 }, { word: 'work', start: 1, end: 2.5, probability: 0.8 }, ...(ways ? [{ word: 'LEAKED' + ways, start: 2.5, end: 2.6, probability: 1 }] : [])] }); return 1; } }; };`;
 let built: Record<string, string>;
 const bundle = async (input: string) => { const b = await rolldown({ input, platform: 'browser' }), { output } = await b.generate({ format: 'iife' }); await b.close(); return output[0].code; };
 test.beforeAll(async () => { const [page, worker] = await Promise.all([bundle('testing/voice-lab/hear-page.ts'), bundle('admin/voice-lab/hear/worker.ts')]); built = { '/page.js': page, '/admin/voice/worker.js': worker, '/admin/voice/needle/needle.js': NEEDLE, '/admin/voice/needle/needle.wasm': 'x' }; });
 
-/** Opens the page; gives every request that left it. */
-async function open(page: Page, set: object = {}, maker?: (r: Route) => Promise<void> | void): Promise<string[]> {
-  const asked: string[] = []; page.context().on('request', r => { asked.push(r.url()); });
+/** Opens the page; gives every request that left it. What the header refuses never arrives here. `worker`: the header of the worker. */
+async function open(page: Page, set: object = {}, maker?: (r: Route) => Promise<void> | void, worker = NOWHERE): Promise<string[]> {
+  const asked: string[] = [];
   await page.context().route('**/*', r => {
-    const u = new URL(r.request().url()); if (u.href === MODEL) return maker ? maker(r) : r.fulfill({ body: file, headers: { 'access-control-allow-origin': '*' } });
-    const body = u.pathname === '/admin/voice.html' ? '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Words</title></head><body><main></main><script src="/page.js"></script></body></html>' : u.origin === HOME ? built[u.pathname] : undefined;
-    return body === undefined ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ body, headers: { 'content-type': u.pathname.endsWith('.html') ? 'text/html' : u.pathname.endsWith('.wasm') ? 'application/wasm' : 'text/javascript', 'content-security-policy': HEADER } });
+    const u = new URL(r.request().url()); asked.push(u.href); if (u.href === MODEL) return maker ? maker(r) : r.fulfill({ body: file, headers: { 'access-control-allow-origin': '*' } });
+    const body = u.pathname === '/admin/voice.html' ? '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Words</title>' + LOOK + '</head><body><main></main><script src="/page.js"></script></body></html>' : u.origin === HOME ? built[u.pathname] : undefined;
+    return body === undefined ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ body, headers: { 'content-type': u.pathname.endsWith('.html') ? 'text/html' : u.pathname.endsWith('.wasm') ? 'application/wasm' : 'text/javascript', 'content-security-policy': u.pathname === '/admin/voice/worker.js' ? worker : HEADER } });
   });
   await page.goto(`${HOME}/admin/voice.html#${encodeURIComponent(JSON.stringify(set))}`); await expect(page.getByRole('heading', { name: 'Engines', exact: true })).toBeVisible(); await expect(page.getByRole('listitem').first()).toBeVisible(); return asked;
 }
@@ -52,13 +56,13 @@ test('VL-B-10: without a net the phone engine runs, the cloud engine says so and
   await open(page, { cloud: ['groq-a'] }); await pick(page, 'groq-a', 'talker'); await context.setOffline(true); await runAll(page).click(); await expect(answer(page, 'TALKER')).toContainText('Good walk'); await expect(answer(page, 'GROQ-A')).toContainText('No connection'); expect(await page.evaluate(() => (globalThis as unknown as { asked: unknown[] }).asked)).toEqual([]);
 });
 test('VL-B-11, B-12: downloads once with size and progress; while it listens not one request leaves', async ({ page }) => {
-  let go = () => {}; const held = new Promise<void>(r => { go = r; }); const asked = await open(page, { model: { url: MODEL, bytes: file.length, sha256 } }, async r => { await held; await r.fulfill({ body: file, headers: { 'access-control-allow-origin': '*' } }); });
+  let go = () => {}; const held = new Promise<void>(r => { go = r; }); const asked = await open(page, { files }, async r => { await held; await r.fulfill({ body: file, headers: { 'access-control-allow-origin': '*' } }); });
   await engine(page, 'Shruti').getByRole('button', { name: 'Download 1 MB' }).click(); await expect(engine(page, 'Shruti').getByRole('progressbar')).toBeVisible(); go(); await expect(engine(page, 'Shruti')).toContainText('Ready');
   const before = asked.length; await pick(page, 'shruti'); await runAll(page).click(); await expect(answer(page, 'Shruti')).toContainText('Good work'); expect(asked.slice(before)).toEqual([]); expect(asked.filter(u => u === MODEL)).toHaveLength(1);
   await expect(answer(page, 'Shruti')).toContainText('There was sound but no word from second 3 to 5'); await page.reload(); await expect(engine(page, 'Shruti')).toContainText('Ready');
 });
 test('VL-B-11: another file is refused and can be tried again', async ({ page }) => {
-  await open(page, { model: { url: MODEL, bytes: file.length, sha256 } }, r => r.fulfill({ body: Buffer.alloc(file.length, 8), headers: { 'access-control-allow-origin': '*' } })); await engine(page, 'Shruti').getByRole('button', { name: 'Download 1 MB' }).click();
+  await open(page, { files }, r => r.fulfill({ body: Buffer.alloc(file.length, 8), headers: { 'access-control-allow-origin': '*' } })); await engine(page, 'Shruti').getByRole('button', { name: 'Download 1 MB' }).click();
   await expect(engine(page, 'Shruti')).toContainText('The downloaded file is not the one we checked. It was not used.'); await expect(engine(page, 'Shruti')).toContainText('Needs download'); await expect(engine(page, 'Shruti').getByRole('button', { name: 'Download 1 MB' })).toBeEnabled();
 });
 test('VL-B-14: a double tap starts one run; Stop ends it', async ({ page }) => {
@@ -68,6 +72,46 @@ test('VL-B-14: a double tap starts one run; Stop ends it', async ({ page }) => {
 test('VL-H-11: words of a service are text, never HTML; nothing recorded yet is said', async ({ page }) => {
   await open(page, { cloud: ['tags'] }); await pick(page, 'tags'); await runAll(page).click(); await expect(answer(page, 'TAGS')).toContainText('<img src=x onerror=alert(1)> Mira'); expect(await page.locator('main img').count()).toBe(0);
 });
+const seen = <T>(p: Page, what: string) => p.evaluate(w => (globalThis as unknown as Record<string, unknown>)[w], what) as Promise<T>;
+type Row = { id: string; engine: string; live: boolean; recording: string; truth: string | null; corrected: string | null };
+const talk = async (p: Page, name = 'TALKER') => { await p.getByLabel('Engine for live words').selectOption({ label: name }); await p.getByRole('button', { name: 'Start talking' }).click(); await expect(p.getByTestId('live-words')).toContainText('Good work'); };
+for (const [name, header, ways] of [['every way is refused', NOWHERE, 0], ['the same engine gets out under the header of the page, so the test can see it', HEADER, 1]] as const) test(`VL-B-12: the engine tries to send from the worker: ${name}`, async ({ page }) => {
+  const asked = await open(page, { files }, undefined, header); await engine(page, 'Shruti').getByRole('button', { name: 'Download 1 MB' }).click(); await expect(engine(page, 'Shruti')).toContainText('Ready'); await pick(page, 'shruti'); await runAll(page).click(); await expect(answer(page, 'Shruti')).toContainText('Good work'); expect((await answer(page, 'Shruti').textContent())!.includes('LEAKED')).toBe(ways > 0); expect(asked.some(u => u.includes('leak'))).toBe(ways > 0);
+});
+test('VL-B-02, I-04: words that may still change look different, not by colour alone, and the page says so', async ({ page }) => {
+  await open(page); await talk(page); const open_ = page.getByTestId('live-words').locator('.unsettled'); await expect(open_).toHaveCount(1); const look = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('.unsettled')!); return [s.textDecorationLine, s.textDecorationStyle]; }); expect(look).toEqual(['underline', 'dotted']); await expect(page.getByText('Words with dots under them may still change.')).toBeVisible(); await page.getByRole('button', { name: 'Stop', exact: true }).click();
+});
+test('a talk is recorded once by the lab; its words are kept as live and as final', async ({ page }) => {
+  await open(page); await talk(page); await page.getByRole('button', { name: 'Stop', exact: true }).click(); await expect(page.getByRole('region', { name: 'Final' })).toBeVisible(); expect(await seen(page, 'opened')).toEqual([null]); expect(await seen(page, 'shut')).toBe(1);
+  expect((await seen<Row[]>(page, 'rows')).map(r => [r.engine, r.live, r.recording])).toEqual([['talker', true, 'r0'], ['talker', false, 'r0']]);
+});
+test('the second listener: chosen here, hears the same recording, never the same engine twice', async ({ page }) => {
+  await open(page, { cloud: ['groq-a'] }); await page.getByLabel('Engine for live words').selectOption({ label: 'TALKER' }); const second = page.getByLabel('Second listener'); await expect(second.locator('option')).toHaveText(['None', 'GROQ-A']); await second.selectOption({ label: 'GROQ-A' }); expect(await seen(page, 'chosen')).toMatchObject({ second: 'groq-a' });
+  await talk(page); await page.getByRole('button', { name: 'Stop', exact: true }).click(); await expect(answer(page, 'GROQ-A')).toContainText('Good work Mira was brave today'); await expect(answer(page, 'TALKER')).toContainText('Good walk'); await expect(runAll(page)).toBeEnabled();
+  expect((await seen<Row[]>(page, 'rows')).map(r => `${r.engine} ${r.live}`).sort()).toEqual(['groq-a false', 'talker false', 'talker true']);
+  await pick(page, 'groq-a', 'talker'); await runAll(page).click(); await expect(runAll(page)).toBeEnabled(); expect(await seen(page, 'asked')).toHaveLength(2);
+});
+test('the browser’s own service: said before the start; nothing recorded, nothing kept; leaving gives the microphone back', async ({ page }) => {
+  await open(page); await page.getByLabel('Engine for live words').selectOption({ label: 'PHONE-SERVICE' }); await expect(page.getByText('This service uses the microphone itself. Nothing is recorded, so there is no final transcript, Review or Run all.')).toBeVisible(); await talk(page, 'PHONE-SERVICE'); await page.getByRole('button', { name: 'Stop', exact: true }).click(); await expect(page.getByTestId('live-words')).toHaveText('Good work');
+  await expect(page.getByRole('button', { name: 'Start talking' })).toBeEnabled(); expect(await seen(page, 'opened')).toEqual([]); expect(await seen(page, 'rows')).toEqual([]); await expect(page.getByRole('region', { name: 'Final' })).toHaveCount(0);
+  await talk(page, 'PHONE-SERVICE'); await page.evaluate(() => document.querySelector('main')!.dispatchEvent(new Event('leave'))); await expect.poll(() => seen(page, 'givenBack')).toBe(1); await expect(page.getByRole('button', { name: 'Start talking' })).toBeEnabled();
+});
+test('a talk that ends by itself is finished and kept, and the reason is said', async ({ page }) => {
+  for (const [why, text] of [['taken', 'A call or another app took the microphone.'], ['full-length', 'Three minutes are the most.'], ['left', '']]) { await open(page); await talk(page); await page.evaluate(w => (globalThis as unknown as { end(w: string): void }).end(w), why); await expect(page.getByRole('region', { name: 'Final' })).toBeVisible(); if (text) await expect(page.getByText(text)).toBeVisible(); expect((await seen<Row[]>(page, 'rows')).map(r => r.live)).toEqual([true, false]); await page.goto('about:blank'); await page.context().unrouteAll(); }
+});
+test('no microphone: said, the engine is let go, a new start is possible', async ({ page }) => {
+  await open(page, { noMicrophone: true }); await page.getByLabel('Engine for live words').selectOption({ label: 'TALKER' }); await page.getByRole('button', { name: 'Start talking' }).click(); await expect(page.getByText('The microphone is not allowed.')).toBeVisible(); expect(await seen(page, 'givenBack')).toBe(1); expect(await seen(page, 'rows')).toEqual([]); await expect(page.getByRole('button', { name: 'Start talking' })).toBeEnabled();
+});
+test('Use this one: the transcript for the other tabs; a sign says which it is', async ({ page }) => {
+  await open(page, { cloud: ['groq-a', 'full'] }); await pick(page, 'groq-a', 'full', 'talker'); await runAll(page).click(); await expect(runAll(page)).toBeEnabled(); await expect(answer(page, 'FULL').getByRole('button')).toHaveCount(0); await answer(page, 'GROQ-A').getByRole('button', { name: 'Use this one' }).click();
+  await expect(answer(page, 'GROQ-A').getByRole('button', { name: '✓ In use' })).toBeVisible(); await expect(answer(page, 'TALKER').getByRole('button', { name: 'Use this one' })).toBeVisible(); const row = (await seen<Row[]>(page, 'rows')).find(r => r.engine === 'groq-a')!; expect(await seen(page, 'used')).toEqual([{ transcript: row.id }]); expect(await seen(page, 'chosen')).toMatchObject({ transcriber: 'groq-a' });
+});
+test('another recording is taken into use by choosing it', async ({ page }) => { await open(page, { recordings: 2 }); await page.getByLabel('Recording', { exact: true }).selectOption('r1'); expect(await seen(page, 'used')).toEqual([{ recording: 'r1' }]); await expect(page.getByLabel('Recording', { exact: true })).toHaveValue('r1'); });
+test('typing what was said does not take away corrections made in Review meanwhile', async ({ page }) => {
+  await open(page, { cloud: ['groq-a'] }); await pick(page, 'groq-a'); await runAll(page).click(); await expect(runAll(page)).toBeEnabled(); await page.evaluate(() => { const g = globalThis as unknown as { rows: { corrected: string | null }[] }; g.rows[0] = { ...g.rows[0], corrected: 'Mine' }; });
+  await page.getByLabel('What was really said').fill('Good work'); await page.getByLabel('What was really said').blur(); await expect.poll(async () => (await seen<Row[]>(page, 'rows'))[0]).toMatchObject({ truth: 'Good work', corrected: 'Mine' });
+});
+test('says what was measured, and what was not', async ({ page }) => { await open(page); for (const t of ['English names are often wrong', 'words nobody said', 'Real voices, a phone and a gym: not measured yet']) await expect(engine(page, 'Shruti')).toContainText(t); });
 test('no recording yet: says what to do first; nothing can be started', async ({ page }) => { await open(page, { recordings: 0 }); await expect(page.getByText('No recording yet.')).toBeVisible(); await expect(runAll(page)).toBeDisabled(); });
 test('fits a small phone, every control has a name', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 }); await open(page, { cloud: ['groq-a', 'full'] }); await pick(page, 'groq-a', 'full'); await runAll(page).click(); await expect(answer(page, 'GROQ-A')).toContainText('Good'); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);

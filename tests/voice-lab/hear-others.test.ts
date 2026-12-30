@@ -53,13 +53,13 @@ class Fake implements Speech {
 }
 const speech = (make: (new () => Speech) | null = Fake, now = () => performance.now()) => { Fake.all = []; return browserSpeech({ make: () => make, now }); };
 it('says before the first use that sound may leave the phone; says why it cannot take a recording', async () => {
-  const b = speech(); expect(b.option).toMatchObject({ id: 'browser-speech', place: 'browser', sound: 'may-leave', live: true, scoreTrusted: false, service: null }); expect(b.option.limit).toMatch(/microphone only/i); expect(await b.status()).toEqual({ state: 'ready', why: '' });
+  const b = speech(); expect(b.option).toMatchObject({ id: 'browser-speech', place: 'browser', sound: 'may-leave', live: true, scoreTrusted: false, service: null, ownMicrophone: true }); expect(b.option.limit).toMatch(/microphone only/i); expect(await b.status()).toEqual({ state: 'ready', why: '' });
   expect(await b.run(input, how())).toEqual({ ok: false, code: 'NOT_HERE' }); expect((await speech(null).status()).state).toBe('not-on-this-phone'); expect(await speech(null).live!({ language: 'en', names: [] }, () => {}, how())).toEqual({ ok: false, code: 'NOT_HERE' }); expect(Fake.all).toEqual([]);
 });
 it('live: guesses are replaced, finished phrases stay, a pause does not end the talk', async () => {
-  let now = 0; const b = speech(Fake, () => now), seen: string[] = [], l = await b.live!({ language: 'hinglish', names: [] }, t => seen.push(t.text), how()); if (!l.ok) throw new Error(l.code);
+  let now = 0; const b = speech(Fake, () => now), seen: string[] = [], sure: (number | undefined)[] = [], l = await b.live!({ language: 'hinglish', names: [] }, t => { seen.push(t.text); sure.push(t.settled); }, how()); if (!l.ok) throw new Error(l.code);
   const first = Fake.all[0]; expect(first).toMatchObject({ lang: 'hi-IN', continuous: false, interimResults: true, started: 1 }); now = 1000; first.onspeechstart?.(); now = 1700; first.say('Mira'); now = 2000; first.say('Mira was brave', true); first.onend?.();
-  expect(Fake.all).toHaveLength(2); now = 3000; Fake.all[1].say('today'); expect(seen).toEqual(['Mira', 'Mira was brave', 'Mira was brave today']);
+  expect(Fake.all).toHaveLength(2); now = 3000; Fake.all[1].say('today'); expect(seen).toEqual(['Mira', 'Mira was brave', 'Mira was brave today']); expect(sure).toEqual([0, 3, 3]);
   const end = l.hearing.finish(); Fake.all[1].say('today again', true); const r = await end; if (!r.ok) throw new Error(r.code);
   expect(r).toMatchObject({ engine: 'browser-speech', text: 'Mira was brave today again', firstMs: 700, lagMs: null }); for (const w of r.words) expect(w).toMatchObject({ timed: 'estimated', score: null }); expect(r.words.at(-1)!.to).toBeLessThanOrEqual(3.001); expect(Fake.all).toHaveLength(2);
 });

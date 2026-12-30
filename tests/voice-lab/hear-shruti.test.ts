@@ -3,7 +3,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { serve, type FromWorker, type ToWorker } from '../../admin/voice-lab/hear/serve';
-import { shruti, SHRUTI, type Port } from '../../admin/voice-lab/hear/shruti';
+import type { Port } from '../../admin/voice-lab/hear/phone';
+import { NEEDLE, shruti, SHRUTI } from '../../admin/voice-lab/hear/shruti';
+import type { Boxes } from '../../admin/voice-lab/hear/model';
 import { talking, type Heard, type Needle } from '../../admin/voice-lab/hear/needle';
 import { spoken, tone } from './hear-sounds';
 
@@ -16,14 +18,21 @@ function engine(answers: Said[][], calls: Calls): Needle {
   let second = 0; const live = (n: number): Heard => { const words = Array.from({ length: n }, () => w(`w${second}`, second, ++second)); return { words, pending: 'maybe', received: second }; };
   return { hear: (s, language, keywords) => { calls.heard.push({ samples: s.length, language, keywords }); return { words: answers.shift() ?? [], pending: '', received: 0 }; }, feed: s => { calls.fed.push(s.length); return live(Math.floor(s.length / 16000)); }, stop: () => { calls.stops++; second = 0; return { words: [], pending: '', received: 0 }; } };
 }
-function lab(o: { answers?: Said[][]; kept?: boolean; fetch?: typeof fetch; broken?: boolean; now?: () => number } = {}) {
-  const calls: Calls = { heard: [], fed: [], stops: 0 }, made: { ended: boolean }[] = [], loaded: Uint8Array[] = [];
+const program = new Uint8Array([1, 2, 3]), engineFile = { url: '/needle.wasm', bytes: 3, sha256: createHash('sha256').update(program).digest('hex') };
+/** Cache Storage in memory. */
+function boxes(...kept: [string, Uint8Array][]): Boxes & { inside: Map<string, Uint8Array> } {
+  const inside = new Map(kept); return { inside, open: async () => ({ match: async u => (inside.has(u) ? new Response(inside.get(u)!.slice()) : undefined), put: async (u, r) => { inside.set(u, new Uint8Array(await r.arrayBuffer())); }, delete: async u => inside.delete(u) }) };
+}
+const both: [string, Uint8Array][] = [[model.url, file], [engineFile.url, program]];
+function lab(o: { answers?: Said[][]; kept?: boolean; boxes?: Boxes | null; fetch?: typeof fetch; broken?: boolean; slow?: boolean; now?: () => number } = {}) {
+  const calls: Calls = { heard: [], fed: [], stops: 0 }, made: { ended: boolean; got: string[] }[] = [], loaded: Uint8Array[][] = [], asked: string[] = [];
   const start = (): Port => {
-    const me = { ended: false }; made.push(me); const port: Port = { post: m => { const copy = structuredClone(m); setTimeout(() => { if (!me.ended) hear(copy); }); }, onmessage: null, onerror: null, end: () => { me.ended = true; } };
-    const hear = serve((m: FromWorker) => { const copy = structuredClone(m); setTimeout(() => { if (!me.ended) port.onmessage?.(copy); }); }, { fetch: o.fetch ?? (async () => new Response(file.slice())), boxes: null, open: async b => { loaded.push(b); if (o.broken) throw new Error('no engine'); return engine(o.answers ?? [], calls); } }) as (m: ToWorker) => void;
+    const me = { ended: false, got: [] as string[] }; made.push(me); const port: Port = { post: m => { me.got.push(m.do); const copy = structuredClone(m); setTimeout(() => { if (!me.ended && !(o.slow && m.do === 'hear' && made[0] === me)) hear(copy); }); }, onmessage: null, onerror: null, end: () => { me.ended = true; } };
+    const hear = serve((m: FromWorker) => { const copy = structuredClone(m); setTimeout(() => { if (!me.ended) port.onmessage?.(copy); }); }, { open: async b => { loaded.push(b); if (o.broken) throw new Error('no engine'); return engine(o.answers ?? [], calls); } }) as (m: ToWorker) => void;
     return port;
   };
-  return { calls, made, loaded, hearing: shruti({ model, start, kept: async () => o.kept ?? true, can: () => '', now: o.now ?? (() => performance.now()) }) };
+  const get = (async (u: string, i: RequestInit) => { asked.push(u); return u === engineFile.url ? new Response(program.slice()) : o.fetch ? o.fetch(u, i) : new Response(file.slice()); }) as typeof fetch;
+  return { calls, made, loaded, asked, hearing: shruti({ files: [model, engineFile], fetch: get, boxes: o.boxes !== undefined ? o.boxes : boxes(...(o.kept === false ? [] : both)), start, can: () => '', now: o.now ?? (() => performance.now()) }) };
 }
 const how = (signal = new AbortController().signal) => ({ signal }), talk = spoken([[0.5, 0], [2, 0.3], [0.5, 0]]);
 
@@ -39,9 +48,9 @@ it('the engine can reach files and memory only: no function of it sends anything
   expect(js).not.toMatch(/WebSocket|sendBeacon|EventSource|RTCPeer|\beval\(|new Function/);
 });
 it('says what it is: the sound stays, the size, free', async () => {
-  const { hearing } = lab({ kept: false }); expect(hearing.option).toMatchObject({ id: 'shruti', kind: 'transcriber', place: 'phone', service: null, sound: 'stays', live: true, scoreTrusted: true, download: 2000 });
+  const { hearing } = lab({ kept: false }); expect(hearing.option).toMatchObject({ id: 'shruti', kind: 'transcriber', place: 'phone', service: null, sound: 'stays', live: true, scoreTrusted: true, download: 2003 });
   expect(await hearing.status()).toMatchObject({ state: 'needs-download' }); expect(await lab().hearing.status()).toEqual({ state: 'ready', why: '' });
-  const old = shruti({ model, start: () => { throw new Error(); }, kept: async () => true, can: () => 'This browser is too old.', now: () => 0 }); expect(await old.status()).toEqual({ state: 'not-on-this-phone', why: 'This browser is too old.' });
+  const old = shruti({ files: [model, engineFile], boxes: boxes(...both), start: () => { throw new Error(); }, can: () => 'This browser is too old.', now: () => 0 }); expect(await old.status()).toEqual({ state: 'not-on-this-phone', why: 'This browser is too old.' });
 });
 it('hears a recording: words with time and score, text, pieces at pauses', async () => {
   const { hearing, calls } = lab({ answers: [[w('Mira', 0.5, 0.9, 0.95), w('was', 0.9, 1.1, 0.4), w('brave', 2.0, 2.4)]] });
@@ -61,28 +70,44 @@ it('no words: no speech, never a sentence of ours', async () => { expect(await l
 it('a file it cannot read, a broken engine, another model: refused', async () => {
   expect(await lab().hearing.run({ sound: new Uint8Array(9), language: 'auto', names: [] }, how())).toEqual({ ok: false, code: 'NOT_SOUND' });
   expect(await lab({ broken: true }).hearing.run({ sound: talk, language: 'auto', names: [] }, how())).toEqual({ ok: false, code: 'NOT_HERE' });
-  const wrong = lab({ fetch: (async () => new Response(new Uint8Array(2000))) as typeof fetch }); expect(await wrong.hearing.run({ sound: talk, language: 'auto', names: [] }, how())).toEqual({ ok: false, code: 'WRONG_FILE' }); expect(wrong.loaded).toEqual([]);
+  const wrong = lab({ kept: false, fetch: (async () => new Response(new Uint8Array(2000))) as typeof fetch }); expect(await wrong.hearing.run({ sound: talk, language: 'auto', names: [] }, how())).toEqual({ ok: false, code: 'WRONG_FILE' }); expect(wrong.loaded).toEqual([]);
 });
 it('after a failure it can be tried again', async () => {
-  let n = 0; const l = lab({ answers: [[w('a', 0.5, 2.5)]], fetch: (async () => (n++ ? new Response(file.slice()) : new Response('', { status: 429 }))) as typeof fetch });
+  let n = 0; const l = lab({ kept: false, answers: [[w('a', 0.5, 2.5)]], fetch: (async () => (n++ ? new Response(file.slice()) : new Response('', { status: 429 }))) as typeof fetch });
   expect(await l.hearing.run({ sound: talk, language: 'auto', names: [] }, how())).toEqual({ ok: false, code: 'DOWNLOAD' }); expect((await l.hearing.run({ sound: talk, language: 'auto', names: [] }, how())).ok).toBe(true);
 });
-it('Stop ends the work at once, and the next run begins afresh', async () => {
-  const l = lab({ answers: [[w('a', 0.5, 2.5)]], fetch: (() => new Promise(() => {})) as unknown as typeof fetch }), stop = new AbortController(), r = l.hearing.run({ sound: talk, language: 'auto', names: [] }, how(stop.signal)); await new Promise(d => setTimeout(d, 20)); stop.abort();
-  expect(await r).toEqual({ ok: false, code: 'STOPPED' }); expect(l.made[0].ended).toBe(true); const gone = new AbortController(); gone.abort(); expect(await l.hearing.run({ sound: talk, language: 'auto', names: [] }, how(gone.signal))).toEqual({ ok: false, code: 'STOPPED' });
+it('Stop during the download ends the download; no worker was needed for it', async () => {
+  let ended = false; const l = lab({ kept: false, answers: [[w('a', 0.5, 2.5)]], fetch: ((_u: string, i: RequestInit) => new Promise((_, no) => i.signal!.addEventListener('abort', () => { ended = true; no(new Error('ended')); }))) as unknown as typeof fetch }), stop = new AbortController(), r = l.hearing.run({ sound: talk, language: 'auto', names: [] }, how(stop.signal));
+  await new Promise(d => setTimeout(d, 20)); stop.abort(); expect(await r).toEqual({ ok: false, code: 'STOPPED' }); expect(ended).toBe(true); expect(l.loaded).toEqual([]);
+  const gone = new AbortController(); gone.abort(); expect(await l.hearing.run({ sound: talk, language: 'auto', names: [] }, how(gone.signal))).toEqual({ ok: false, code: 'STOPPED' });
+});
+it('Stop while it listens ends the worker at once; the spare, which has its program, does the next run', async () => {
+  const l = lab({ slow: true, answers: [[w('a', 0.5, 2.5)]] }), stop = new AbortController(), r = l.hearing.run({ sound: talk, language: 'auto', names: [] }, how(stop.signal)); await vi.waitFor(() => expect(l.made[0].got).toContain('hear')); expect(l.made).toHaveLength(2); expect(l.made[1].got).toEqual(['up']);
+  stop.abort(); expect(await r).toEqual({ ok: false, code: 'STOPPED' }); expect(l.made.map(m => m.ended)).toEqual([true, false]); expect((await l.hearing.run({ sound: talk, language: 'auto', names: [] }, how())).ok).toBe(true); expect(l.made[1].got).toEqual(['up', 'load', 'hear']); expect(l.asked).toEqual([]);
+});
+it('ready only after the engine has answered; the model comes from the device, nothing is asked', async () => {
+  const l = lab(); expect(await l.hearing.status()).toEqual({ state: 'ready', why: '' }); expect(l.made[0].got).toEqual(['load']); expect(l.loaded[0].map(b => b.length)).toEqual([2000, 3]); expect(l.asked).toEqual([]); await l.hearing.status(); expect(l.loaded).toHaveLength(1);
+  expect(await lab({ broken: true }).hearing.status()).toEqual({ state: 'not-on-this-phone', why: 'The engine did not start here. Reload the page to try again.' });
+});
+it('a kept model that has changed is not used, and looking at the state fetches nothing', async () => {
+  const l = lab({ boxes: boxes([model.url, new Uint8Array(2000)], [engineFile.url, program]) }); expect(await l.hearing.status()).toMatchObject({ state: 'needs-download' }); expect(l.asked).toEqual([]); expect(l.loaded).toEqual([]);
+});
+it('no room on the device: it works from memory while the page is open, also after Stop', async () => {
+  const l = lab({ boxes: null, slow: true, answers: [[w('a', 0.5, 2.5)]] }); expect(await l.hearing.status()).toMatchObject({ state: 'needs-download' }); const stop = new AbortController(), r = l.hearing.run({ sound: talk, language: 'auto', names: [] }, how(stop.signal));
+  await vi.waitFor(() => expect(l.made[0]?.got).toContain('hear')); stop.abort(); await r; expect(await l.hearing.status()).toEqual({ state: 'ready', why: '' }); expect((await l.hearing.run({ sound: talk, language: 'auto', names: [] }, how())).ok).toBe(true); expect(l.asked).toHaveLength(2);
 });
 it('two runs at once wait for each other; the model is loaded once', async () => {
   const l = lab({ answers: [[w('one', 0.5, 2.5)], [w('two', 0.5, 2.5)]] }), go = () => l.hearing.run({ sound: talk, language: 'auto', names: [] }, how()); const r = await Promise.all([go(), go()]);
-  expect(r.map(x => x.ok && x.text)).toEqual(['one', 'two']); expect(l.loaded).toHaveLength(1); expect(l.made).toHaveLength(1);
+  expect(r.map(x => x.ok && x.text)).toEqual(['one', 'two']); expect(l.loaded).toHaveLength(1); expect(l.made.map(m => m.got.filter(x => x === 'hear').length)).toEqual([2, 0]);
 });
 it('the time shown is the listening, without the download', async () => {
-  const l = lab({ answers: [[w('a', 0.5, 2.5)]], fetch: (async () => { await new Promise(d => setTimeout(d, 300)); return new Response(file.slice()); }) as unknown as typeof fetch }), r = await l.hearing.run({ sound: talk, language: 'auto', names: [] }, how()); expect(r.ok && r.ms).toBeLessThan(250);
+  const l = lab({ kept: false, answers: [[w('a', 0.5, 2.5)]], fetch: (async () => { await new Promise(d => setTimeout(d, 300)); return new Response(file.slice()); }) as unknown as typeof fetch }), r = await l.hearing.run({ sound: talk, language: 'auto', names: [] }, how()); expect(r.ok && r.ms).toBeLessThan(250);
 });
 const pcm = (at: number, seconds: number, loud = 0.3) => ({ at, samples: Int16Array.from(tone([[seconds, loud]]), x => x * 32767) });
 it('live: words while I talk, the unsure tail without score, first word and lag', async () => {
-  const l = lab(), seen: string[] = [], started = await l.hearing.live!({ language: 'auto', names: ['Mira'] }, t => seen.push(t.text), how()); if (!started.ok) throw new Error(started.code);
+  const l = lab(), seen: string[] = [], sure: (number | undefined)[] = [], started = await l.hearing.live!({ language: 'auto', names: ['Mira'] }, t => { seen.push(t.text); sure.push(t.settled); }, how()); if (!started.ok) throw new Error(started.code);
   const h = started.hearing; h.feed(pcm(0, 0.5)); h.feed(pcm(0.5, 0.75)); await vi.waitFor(() => expect(seen).toEqual(['w0 maybe']));
-  h.feed(pcm(1.25, 1)); await vi.waitFor(() => expect(seen).toHaveLength(2)); expect(seen[1]).toBe('w0 w1 maybe'); expect(l.calls.fed).toEqual([20000, 16000]);
+  h.feed(pcm(1.25, 1)); await vi.waitFor(() => expect(seen).toHaveLength(2)); expect(seen[1]).toBe('w0 w1 maybe'); expect(sure).toEqual([1, 2]); expect(l.calls.fed).toEqual([20000, 16000]);
   const r = await h.finish(); if (!r.ok) throw new Error(r.code); expect(r).toMatchObject({ engine: 'shruti', text: 'w0 w1' }); expect(r.firstMs).toBeGreaterThan(0); expect(r.lagMs).not.toBeNull();
   expect(await h.finish()).toEqual(r);
 });
