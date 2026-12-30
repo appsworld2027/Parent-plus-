@@ -1,0 +1,5 @@
+import { chromium } from '@playwright/test'; import { createServer } from 'node:http';
+const srv = createServer((q, r) => setTimeout(() => { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end('<title>x</title>hello'); }, 30)).listen(0); const u = `http://127.0.0.1:${srv.address().port}/`;
+const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }); const tally = {};
+for (const d of [0, 2, 5, 10, 20]) for (let i = 0; i < 10; i++) { const p = await b.newPage(); await p.goto(u); await p.evaluate(() => { history.pushState({ v6: 1 }, ''); history.pushState({ v6: 2 }, ''); window.mark = 1; }); const e = p.evaluate(d => { setTimeout(() => history.go(-2), d); }, d); let how = 'reloaded'; await Promise.all([e.catch(() => {}), p.reload().catch(x => { how = x.message.split('\n')[0]; })]); await p.waitForTimeout(150); how += ' | page is ' + (await p.evaluate(() => window.mark ? 'the old one, alive' : 'new')); tally[`${d} ms: ${how}`] = (tally[`${d} ms: ${how}`] ?? 0) + 1; await p.close(); }
+console.log(tally); await b.close(); srv.close();

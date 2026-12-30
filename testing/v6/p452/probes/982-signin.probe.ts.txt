@@ -1,0 +1,79 @@
+// The founder's yes of 29 Dec 2026 (fb16-s5-session): a coach stays signed in on their own phone after the page is closed. On the real production build, with a browser that is really closed and opened again on the same phone. Fictional data only.
+import { chromium, expect, type BrowserContext, type Page } from '@playwright/test';
+import { SUBJECTS, button, calls, openHome, prepareWords, sheet } from './class-review.support';
+import { test } from './productionSite';
+
+const path = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, WORDS = 'Aarav enjoyed the crayons', DAY = 86_400_000, OPENED = 'only opened';
+type As = { second?: boolean; ended?: boolean; days?: number; hours?: number; /** Milliseconds the login service takes to renew. */ slow?: number };
+const later = (hours: number) => new Date(Date.parse('2026-12-21T11:35:00Z') + hours * 3_600_000);
+/** Added last, so it stands before the pretend server: another coach, a sign-in the server has ended, or a later day. */
+async function answers(page: Page, { second, ended, days = 0, hours = 0, slow = 0 }: As, form: boolean) {
+  const go = page.goto.bind(page);
+  page.goto = async (...a: Parameters<Page['goto']>) => {
+    if (days || hours) await page.clock.setFixedTime(later(days * 24 + hours));
+    await page.addInitScript(o => {
+      const w = window as any, inner = w.fetch;
+      w.fetch = async (i: any, init?: any) => {
+        const url = String(i?.url ?? i);
+        if (o.ended && (url.includes('/auth/v1/user') || url.includes('grant_type=refresh_token'))) return new Response(JSON.stringify({ code: 'session_not_found', message: 'gone' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+        if (url.includes('/auth/v1/') && !navigator.onLine) throw new TypeError('Failed to fetch');
+        let r = await inner(i, init);
+        if (/\/auth\/v1\/token/.test(url) && r.ok) { // as the real service: each sign-in has a number of its own, which its renewed keys keep, and every key is new
+          const asked = JSON.parse(String(init?.body ?? '{}')), renewed = String(asked.refresh_token ?? '').split('.'), sid = renewed[1] ?? crypto.randomUUID(), b = await r.json(), [h, p] = b.access_token.split('.');
+          if (o.slow && url.includes('refresh_token')) await new Promise(d => setTimeout(d, o.slow));
+          r = Response.json({ ...b, refresh_token: `secret.${sid}.${crypto.randomUUID()}`, access_token: `${h}.${btoa(JSON.stringify({ ...JSON.parse(atob(p)), session_id: sid, iat: b.expires_at - 3600 })).replace(/=/g, '')}.${crypto.randomUUID()}` });
+        }
+        if (!o.second || !/\/auth\/v1\/(token|user)/.test(url)) return r;
+        const b = await r.json(), id = '00000000-0000-0000-0000-000000000002', of = (u: any) => ({ ...u, id, email: 'second@example.test' }), [h, p, s] = String(b.access_token ?? '').split('.'); // the key names its coach, as the real one
+        return Response.json(b.user ? { ...b, access_token: `${h}.${btoa(JSON.stringify({ ...JSON.parse(atob(p!)), sub: id })).replace(/=/g, '')}.${s}`, user: of(b.user) } : of(b));
+      };
+    }, { second, ended, slow }); const r = await go(...a); if (!form) throw new Error(OPENED); return r;
+  };
+}
+/** `form`: the sign-in is asked for and filled in. Otherwise the page is only opened, and whoever is signed in is in. */
+async function come(phone: BrowserContext, form: boolean, as: As = {}): Promise<Page> {
+  const page = await phone.newPage(); await answers(page, as, form); await openHome(page).catch(e => { if (e.message !== OPENED) throw e; }); return page;
+}
+const home = (page: Page) => expect(page.getByTestId('v6-today')).toBeVisible(), out = (page: Page) => expect(button(page, 'I already have an account').or(button(page, 'Sign in')).first()).toBeVisible();
+const kept = (page: Page) => page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(k => k.startsWith('sb-')).length);
+const saves = async (page: Page) => (await calls(page)).filter(([n]) => n === 'save_class_review').length;
+/** One phone: each `open` is the browser started anew on the same folder. */
+function phoneOf(dir: string, baseURL: string) { let now: BrowserContext | null = null; return { open: async () => { await now?.close(); return (now = await chromium.launchPersistentContext(dir, { ...(path && { executablePath: path }), baseURL, viewport: { width: 390, height: 812 } })); }, close: async () => now?.close() }; }
+const waits = async (page: Page, phone: BrowserContext) => { await page.getByText('Review Beginners', { exact: true }).click(); await prepareWords(page, WORDS); await phone.setOffline(true); await button(page, /^Save \d+ notes?$/).click(); await expect.poll(() => page.evaluate(() => localStorage.getItem('parentplus.outbox.v1') ?? '')).toContain('crayons'); await expect(sheet(page)).toBeVisible(); };
+
+test.describe.configure({ timeout: 90_000 });
+const form = async (page: Page) => { await button(page, 'I already have an account').click(); await page.getByLabel('Email', { exact: true }).fill('second@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password'); await button(page, 'Sign in').click(); };
+const other = async (p: Page) => { await button(p, 'I already have an account').click(); };
+const nav = (p: Page) => { const o = { n: 0 }; p.on('framenavigated', f => { if (f === p.mainFrame()) o.n++; }); return o; };
+const mark = (p: Page) => p.evaluate(() => { (window as any).__same = true; }), same = (p: Page) => p.evaluate(() => !!(window as any).__same).catch(() => false);
+const leave = async (p: Page) => { await button(p, 'Menu').first().click(); await button(p, /Settings/).click(); await button(p, 'Sign out').click(); await p.waitForTimeout(700); const yes = p.getByRole('button', { name: /^(Remove drafts and sign out|Remove and sign out)$/ }); const asked = await yes.isVisible(); if (asked) await yes.click(); await out(p); return asked; };
+const typeFor = async (p: Page) => { await p.getByTestId('v6-bottombar').getByRole('button', { name: 'Feedback' }).click(); await p.getByTestId('v6-feedback').getByRole('button', { name: 'To parents', exact: true }).click(); await button(p, /Type$/).first().click(); await p.getByLabel('Write feedback').fill('Half words about violets'); await p.waitForTimeout(400); };
+const again = async (p: Page) => { await p.getByTestId('v6-bottombar').getByRole('button', { name: 'Feedback' }).click(); await p.getByTestId('v6-feedback').getByRole('button', { name: 'To parents', exact: true }).click(); await expect(p.getByTestId('v6-loading')).toHaveCount(0); };
+test('R1 the same coach in two windows, the other one renews three times: no reload, the typed words and an open sheet stay, a request goes', async ({ site }, info) => {
+  const phone = phoneOf(info.outputPath('phone'), site.url), c = await phone.open(), a = await come(c, true); await home(a); const b = await come(c, false); await home(b); await typeFor(a); await mark(a);
+  for (let i = 0; i < 3; i++) { await b.evaluate(n => { const k = Object.keys(localStorage).find(x => /^sb-.*auth-token$/.test(x))!, e = JSON.parse(localStorage.getItem(k)!); const v = JSON.parse(e.value); v.access_token += n; e.value = JSON.stringify(v); e.at++; localStorage.setItem(k, JSON.stringify(e)); }, i); await a.waitForTimeout(300); }
+  expect(await same(a)).toBe(true); await expect(a.getByLabel('Write feedback')).toHaveValue('Half words about violets');
+  await a.getByTestId('v6-bottombar').getByRole('button', { name: 'Home' }).click(); await a.getByText('Review Beginners', { exact: true }).click(); await prepareWords(a, WORDS); await b.evaluate(() => { const k = Object.keys(localStorage).find(x => /^sb-.*auth-token$/.test(x))!, e = JSON.parse(localStorage.getItem(k)!); e.at++; localStorage.setItem(k, JSON.stringify(e)); }); await a.waitForTimeout(400);
+  await button(a, /^Save \d+ notes?$/).click(); await expect.poll(() => saves(a)).toBe(1); expect(await same(a)).toBe(true); await phone.close();
+});
+for (const bLooks of [false, true]) test(`R2 B signs in beside while A has half a message; B ${bLooks ? 'opens Feedback in that window' : 'does not look there'}; then A is back in it`, async ({ site }, info) => {
+  const phone = phoneOf(info.outputPath('phone'), site.url), c = await phone.open(), b = await come(c, false, { second: true }); await out(b); const a = await come(c, true); await home(a); await typeFor(a); const n = nav(a); await form(b); await home(b); await home(a); await a.waitForTimeout(3000); console.log('R2 loads', n.n); expect(n.n).toBeLessThanOrEqual(3); await expect(a.getByText(/violets/)).toHaveCount(0);
+  if (bLooks) { await again(a); expect(await a.locator('body').innerHTML()).not.toContain('violets'); }
+  const asked = await leave(b); await out(a); console.log('R2 asked', asked); console.log('R2 kept in the window', bLooks, await a.evaluate(() => JSON.stringify({ ...sessionStorage }).includes('violets')));
+  await a.waitForTimeout(1000); if (await button(a, 'I already have an account').isVisible()) await button(a, 'I already have an account').click(); await a.getByLabel('Email', { exact: true }).fill('a@example.test'); await a.getByLabel('Password', { exact: true }).fill('fictional-password'); await button(a, 'Sign in').click(); await home(a); await again(a); console.log('R2 A back, B looked', bLooks, 'words there:', await a.getByLabel('Write feedback').inputValue({ timeout: 3000 }).catch(() => 'no box')); await phone.close();
+});
+test('R3 half a class review and a recording under way when B signs in beside', async ({ site }, info) => {
+  const phone = phoneOf(info.outputPath('phone'), site.url), c = await phone.open(), b = await come(c, false, { second: true }); await out(b); const a = await come(c, true); await home(a); await a.getByText('Review Beginners', { exact: true }).click(); await prepareWords(a, WORDS); await a.waitForTimeout(800); const n = nav(a); await form(b); await home(b); await home(a); await a.waitForTimeout(2000); console.log('R3 loads', n.n); await expect(a.getByText(/crayons/)).toHaveCount(0); expect(await saves(a)).toBe(0); expect(await saves(b)).toBe(0); await phone.close();
+});
+test('R4 a sheet open and a dialog: reopened once more after its Back, and a sign-in there works', async ({ site }, info) => {
+  const phone = phoneOf(info.outputPath('phone'), site.url), c = await phone.open(), b = await come(c, false, { second: true }); await out(b); const a = await come(c, true); await home(a); await button(a, 'Menu').first().click(); await button(a, /Settings/).click(); const n = nav(a); await form(b); await home(b); await home(a); await a.waitForTimeout(3000); console.log('R4 loads', n.n); const m = n.n; await a.waitForTimeout(3000); expect(n.n).toBe(m);
+  // both windows are B's now: a request of each goes
+  await leave(a); await out(b); await phone.close();
+});
+test('R5 a parent page open when somebody else signs in beside: no endless opening', async ({ site }, info) => {
+  const phone = phoneOf(info.outputPath('phone'), site.url), c = await phone.open(), b = await come(c, false, { second: true }); await out(b); const a = await come(c, true); await home(a); const p = await c.newPage(); await answers(p, {}, false); const goto = p.goto.bind(p); p.goto = (async (_: string, o?: any) => goto('/parent', o)) as never; await openHome(p).catch(() => {}); await p.waitForTimeout(2500); console.log('R5 parent page', p.url(), (await p.locator('body').innerText()).slice(0, 200).replace(/\n/g, '|')); const n = nav(p); await form(b); await home(b); await p.waitForTimeout(5000); const m = n.n; console.log('R5 loads', m, (await p.locator('body').innerText()).slice(0, 200).replace(/\n/g, '|')); await p.waitForTimeout(3000); expect(n.n).toBe(m); await phone.close();
+});
+test('R6 the page closed with half a message and with half a review: what is there at the next opening', async ({ site }, info) => {
+  const phone = phoneOf(info.outputPath('phone'), site.url), a = await come(await phone.open(), true); await home(a); await typeFor(a); await a.getByTestId('v6-bottombar').getByRole('button', { name: 'Home' }).click(); await a.getByText('Review Beginners', { exact: true }).click(); await prepareWords(a, WORDS); await a.waitForTimeout(1000);
+  const again1 = await come(await phone.open(), false); await home(again1); await again(again1); const t = again1.getByRole('button', { name: /Type$/ }).first(); await t.click(); console.log('R6 half message after closing:', JSON.stringify(await again1.getByLabel('Write feedback').inputValue())); await again1.getByTestId('v6-bottombar').getByRole('button', { name: 'Home' }).click(); await again1.waitForTimeout(800); console.log('R6 home', (await again1.locator('body').innerText()).slice(0, 700).replace(/\n/g, '|')); await phone.close();
+});
