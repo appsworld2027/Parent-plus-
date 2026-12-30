@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P478 (after P476) orchestrates two outcomes: the Voice lab in the Admin portal, and the founder's efficiency rules (30 Dec 2026)
-**Read only this block.** Next free session number: P486. Next free defect: 15100. This block is newest on `feat/voice-lab`.
+**Read only this block.** Next free session number: P489. Next free defect: 15100. This block is newest on `feat/voice-lab`.
 
 **Goal.** `/admin/voice.html`: the founder tests (a) recording, (b) live transcript, (c) review, (d) doubtful words, (e) AI feedback with the exact prompt shown, compares the options and saves a choice.
 **Founder's order, 30 Dec 2026, typed in P457's chat, IN FORCE:** "Build all option to capture voice and transcript as API for me in Admin portal to test and use based on my inputs". It allows P457 and the workers it opens for this outcome only, despite the order of 29 Dec below. V6.7 stays ON HOLD; no coach or parent screen changes; no deletion of branches. `main` only with the founder's /approve for this work.
@@ -14,12 +14,12 @@
 | Session | Owns (CONTRACT.md section 2) | Status |
 |---|---|---|
 | **P478 Orchestrator** `session_01GSzEddhgMaWCMrQgdCwKDP` | this record, contract, joins, building the page files, hosted steps, reports | open |
-| P482 Builder, `voice-lab/server` | B1, B2, MIC_BUSY: inputs.ts, ui.ts, tab.ts, main.ts, feedback/*, record/*, contract.ts | open, critical path |
-| P477 Independent reviewer, `review/p477` | the server since ae8da272d: FUNCTION: INSTALL or CHANGES | open |
-| P483 Independent reviewer, `review/p483` | the page code nobody had read, and IndicConformer | open |
-| P485 Independent tester, `review/p485` | ACCEPTANCE row by row; PHONE_SCRIPT.md for the founder | open |
+| P486 Builder, `voice-lab/server` | supabase/functions/voice-lab/*, _shared/voice-lab/check.ts: a name joined to a word ("TeamMira") reaches the AI unhidden (VL-E-07, BLOCKING); keys out of well-formed answers | open, critical path |
+| P487 Builder, `voice-lab/words` | hear/*, doubt/doubts.ts: false "wrong words" and "names right" (P483 B1, B2), marks, offline start | open |
+| P488 Builder, `voice-lab/review` | review/*, doubt/tab.ts: Take puts a word in the wrong child's line (P483 B3) | open |
+| P477 Independent reviewer, `review/p477` | server: said INSTALL on d4045d139; its last word on P486's small change is still to come | open |
 | P484 Independent reviewer, `review/p484` | efficiency rules, `chore/efficiency-rules` ce5f99567, built by P476 and P479 | open; after MERGE a pull request into `main` and /approve |
-| P457 to P476, P479, P480, P481 | all pushed and joined | closed |
+| P457 to P476, P479 to P483, P485 | all pushed and joined | closed |
 
 **Founder, 30 Dec, typed in P478's chat:** "Open up more sessions and agents as per sessions instructions and speedup the work pls".
 **Joined 14:25 UTC, d4045d139:** P473's list (P480), IndicConformer Hindi in tab b (P481; about 900 MB of memory, 152 MB download; phone and Safari NOT RUN).
@@ -35,8 +35,8 @@
 1. **State, 13:20 UTC:** tabs a to e and Results built and joined, with the server and page repairs of P474 and P475 (typecheck clean, 713 unit tests, 189 browser tests: 188 in the whole run, the last after its expected sentence followed the new wording). After each join: `node scripts/build-voice-lab.mjs`, `python3 scripts/qa_traceability.py`, commit.
    **Hosted, done:** SQL on `parentplus-dev`, read back equal (DATABASE_CHANGES.md). FIRST PREVIEW of 3a1de7c24: https://parent-plus-varcel-git-feat-voice-lab-appsworld2027.vercel.app/admin/voice.html (dpl_36VaXYwAuHqci2C6vStzKuDpys58); header right on the page, its worker reaches no address, other Admin pages keep theirs; the three built files equal the commit. provider_admins holds 3 people; whether the founder's account is one: not looked up.
    **Hosted, NOT done:** the function `voice-lab` is NOT installed, so on the preview the cloud engines, AI feedback, prompt versions and "Save as my choice" do not work; recording and the engine on the phone do not need it. Signed-in use of the preview: NOT RUN.
-   **Before the installation (P482), found by P473, BLOCKING:** B1 inputs.ts:38 and ui.ts privacy() say too little: names list and full words go unhidden to OUR server, which hides them before the AI and keeps nothing; change the words, not the design. B2 inputs.ts:33-37: while the names field has a fault, Run silently uses the old list and a new name reaches the AI; block cloud Run and saving a prompt then, and say why. And MIC_BUSY (wording: testing/voice-lab/p475/HANDOVER.md).
-   **Installing the function, ONCE, after that and a short look by P477:** one file by the esbuild line in coach-v6/LANES.md (about 208 KB), non-ASCII written as \uXXXX, verify_jwt TRUE, read back and compared byte for byte. The tool wants the text typed: about 70,000 tokens to read and as much to write, so give it to a FRESH session of its own with nothing else to do, never to a helper of a session that is already large: the token hook counts a helper by its parent's transcript, and that stopped the first try with nothing sent. P469's server.deno.ts counts only when it prints "0 failed".
+   **Joined 14:45 UTC, 802acae78:** B1, B2, MIC_BUSY (P482); reports of P477, P483, P485 (browser 198 of 198 before P482's change; 101 acceptance rows: 81 PASS, 4 FAIL, 16 proved too little); the founder's phone script docs/product/voice-lab/PHONE_SCRIPT.md. 694 unit tests on the joined head.
+   **Installing the function, ONCE, after P486 is joined and P477 agrees:** one file by the esbuild line in coach-v6/LANES.md (about 208 KB), non-ASCII written as \uXXXX, verify_jwt TRUE, read back and compared byte for byte. The tool wants the text typed: about 70,000 tokens to read and as much to write, so give it to a FRESH session of its own with nothing else to do, never to a helper of a session that is already large: the token hook counts a helper by its parent's transcript, and that stopped the first try with nothing sent. P469's server.deno.ts counts only when it prints "0 failed".
    **Three minutes at Cloudflare:** needs a signed-in admin; no session has such a login, so it is the founder's own first cloud run in the phone script. NOT RUN.
 2. Hand-ins: join one at a time by PR into `feat/voice-lab`, tests of what it touches. Close a builder whose rows are done; then open one independent reviewer (lane R) on the joined head: privacy, access, tests, every claim on the page. At most two rounds.
 3. **First preview:** SQL 202612301000 on a throwaway database, then `parentplus-dev` (`zcgcnycnanqkbdlwojln`); checkpoint here before it; deploy `voice-lab`; Vercel (team_yXoRSptkqdzudrEdDaeROE8F, project prj_tsZh07nxIY6ndn6Enes99YS21dGw): previews are switched off (DEBT-15, free plan, 100 a day), so make ONE deployment of this branch and leave the setting; `curl -I` for the header; one real Cloudflare call of 3 minutes. Then report to the founder with the link and the 10-minute phone script.
