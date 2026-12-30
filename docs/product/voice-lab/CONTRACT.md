@@ -14,27 +14,28 @@ Status: DRAFT by P458, 30 Dec 2026, from [ORDER.md](ORDER.md). What must be true
 | e AI feedback | Providers, results side by side, "See what was sent", prompt editor and versions, rating | C |
 | Results | All runs, CSV, "Save as my choice", Delete one / Delete all | B |
 
-## 2. Files: one owner each
+## 2. Files: one owner each (split for five builders, P457, 30 Dec 2026)
+In ACCEPTANCE.md lane B = B1, B2, B3 and lane C = C1, C2: the owner of a row is the owner of its file here.
+
 | File | Owner |
 |---|---|
-| `public/admin/voice.html` (markup, look, no script inside) | B |
-| `admin/voice-lab/main.ts` (start, tabs), `session.ts` (sign-in), `ask.ts` (Lab.ask), `store.ts` (IndexedDB), `results.ts`, `inputs.ts` | B |
-| `admin/voice-lab/record/`: `list.ts`, `standard.ts`, `focus.ts`, `raw.ts`, `tap.ts` (worklet), `quality.ts`, `file.ts`, `tab.ts` | B |
-| `admin/voice-lab/hear/`: `list.ts`, `shruti.ts`, `indic.ts`, `browser.ts`, `cloud.ts` (a Transcriber for every cloud option the server lists), `worker.ts`, `model.ts` (download, hash), `score.ts`, `tab.ts` | B |
-| `admin/voice-lab/review/tab.ts`, `letters.ts`; `admin/voice-lab/doubt/tab.ts`, `doubts.ts` | B |
-| `scripts/build-voice-lab.mjs`; the built files in `public/admin/voice/` | B |
-| `supabase/functions/review-words/ears.ts`: only the word `export` before `places`, `wordsOf`, `sounds` | B |
-| `vercel.json`, `tests/vercel-headers.test.ts` (new tests only); the link "Voice lab" in `public/admin/index.html` and `courses.html` | B |
-| Tests `tests/voice-lab/page-*.test.ts`, `testing/voice-lab/*.spec.ts` with `playwright.voice-lab.config.ts` | B |
-| `admin/voice-lab/feedback/`: `tab.ts` (placeholder is there), `sent.ts`, `prompts.ts`, `rules.ts` (feedback without AI) | C |
-| `supabase/functions/voice-lab/`: `index.ts`, `handler.ts`, `deps.ts`, `counted.ts`, `prompt.ts`, `hear/{list,cloudflare,groq,sarvam}.ts`, `feedback/{list,cloudflare,groq,groq-small}.ts` | C |
-| `supabase/functions/_shared/voice-lab/check.ts` (drops lines, used by server and by `rules.ts`) | C |
-| `supabase/functions/_shared/review/services.ts`: one optional last argument, section 5 | C |
-| `supabase/candidates/202612301000_voice_lab.sql` and `.down.txt`; its part of `docs/engineering/DATABASE_CHANGES.md` | C |
-| Tests `tests/voice-lab/server-*.test.ts`, `feedback-*.test.ts`, `db-*.test.ts` | C |
-| `contract.ts`, `admin/voice-lab/tab.ts`, this folder's documents, `tests/voice-lab/contract.test.ts` | P457; a builder asks for a change |
+| `public/admin/voice.html` (markup, look, no script inside); `admin/voice-lab/main.ts` (start, tabs), `session.ts`, `ask.ts` (Lab.ask), `store.ts` (IndexedDB), `results.ts`, `inputs.ts`, `ui.ts` (small shared parts: button, card, status label) | B1 page |
+| `admin/voice-lab/record/`: `list.ts`, `standard.ts`, `focus.ts`, `raw.ts`, `tap.ts` (worklet), `quality.ts`, `file.ts`, `tab.ts` | B1 |
+| `scripts/build-voice-lab.mjs`; the built files `public/admin/voice/{page,worker,tap}.js`; `vercel.json`, `tests/vercel-headers.test.ts` (new tests only); the link "Voice lab" in `public/admin/index.html` and `courses.html`; `package.json` if needed | B1 |
+| `playwright.voice-lab.config.ts`, `testing/voice-lab/support/*` (invented sound, stand-in server, sign-in), `testing/voice-lab/{page,record,results,access}*.spec.ts`; `tests/voice-lab/page-*.test.ts` | B1 |
+| `admin/voice-lab/hear/`: `list.ts`, `shruti.ts`, `indic.ts`, `browser.ts`, `cloud.ts` (a Transcriber for every cloud option the server lists), `worker.ts`, `model.ts` (download, hash), `score.ts`, `tab.ts`; `public/admin/voice/needle/*` (the maker's engine, unchanged, with LICENSE and NOTICE) | B2 words |
+| `tests/voice-lab/hear-*.test.ts`, `testing/voice-lab/hear*.spec.ts` | B2 |
+| `admin/voice-lab/review/{tab,letters}.ts`; `admin/voice-lab/doubt/{tab,doubts}.ts`; `supabase/functions/review-words/ears.ts`: only the word `export` before `places`, `wordsOf`, `sounds` | B3 review |
+| `tests/voice-lab/{review,doubt}-*.test.ts`, `testing/voice-lab/{review,doubt}*.spec.ts` | B3 |
+| `supabase/functions/voice-lab/`: `index.ts`, `handler.ts`, `deps.ts`, `counted.ts`, `hear/{list,cloudflare,groq,sarvam}.ts`; `supabase/functions/_shared/review/services.ts` (one optional last argument, section 5); `supabase/candidates/202612301000_voice_lab.sql` and `.down.txt`; its part of `docs/engineering/DATABASE_CHANGES.md` | C1 server |
+| `tests/voice-lab/{server,db}-*.test.ts` | C1 |
+| `supabase/functions/voice-lab/prompt.ts`, `feedback/{list,run,cloudflare,groq,groq-small}.ts`; `supabase/functions/_shared/voice-lab/check.ts` (drops lines, used by the server and by `rules.ts`); `admin/voice-lab/feedback/`: `tab.ts`, `sent.ts`, `prompts.ts`, `rules.ts` | C2 feedback |
+| `tests/voice-lab/feedback-*.test.ts`, `testing/voice-lab/feedback*.spec.ts` | C2 |
+| `contract.ts`, `admin/voice-lab/tab.ts`, this folder's documents, `docs/quality/TRACEABILITY.csv`, `tests/voice-lab/contract.test.ts`, SESSION_STATE.md | P457; a builder asks for a change |
 
 A new provider is one new file and one line in its `list.ts`.
+**Seams.** Each `tab.ts` exports the name its placeholder has now (`recordTab`, `liveTab`, `reviewTab`, `doubtTab`, `feedbackTab`); `main.ts` imports these. C2 exports `feedbackOptions(env)`, `ORIGINAL` (the instruction) and `mayUsePrompt(instruction, names): string[]` (the words to take out) from `feedback/list.ts` and `prompt.ts`, and `runFeedback(request: FeedbackRequest, d: { env: Env; ask: Fetch; sent: Sent[]; signal: AbortSignal }): Promise<Result<Feedback>>` from `feedback/run.ts`; C1's handler calls them, after its own checks, with `ask` = the counted fetch, which also fills `sent`. B2 exports `transcribers(lab): Promise<Transcriber[]>` from `hear/list.ts`, B1 `recorders: Recorder[]` from `record/list.ts`, C2 `feedbackProviders(lab): Promise<FeedbackProvider[]>` from `admin/voice-lab/feedback/tab.ts`; results.ts uses the three.
+**Built files:** only B1 and the joiner commit them; every other lane builds for its own tests and leaves them out of its commits.
 
 ## 3. How the page gets shared code
 - Page source is TypeScript in `admin/voice-lab/`, outside `src`, so the app's own tests, first download and screens never see it. `scripts/build-voice-lab.mjs` bundles `main.ts`, `hear/worker.ts` and `record/tap.ts` with **rolldown**, which is already installed through vitest (no new package), into `public/admin/voice/page.js`, `worker.js`, `tap.js`. Not minified, so a person can read them.
@@ -119,5 +120,16 @@ Live, 30 Dec 2026: `/admin/courses.html` matches both `/(.*)` and `/admin(.*)`; 
 10. The lab uses the shared name hiding as it is, with its known gap (QA-DEF-15099); a repair there reaches the lab with the next build.
 11. Tapping a word uses the engine's time where it gives one, else an estimate, marked as such.
 
-## 11. TO CONFIRM (P457's helper)
-Shruti in a phone browser: its page at version 29e4af5a holds `shruti.safetensors` and `shruti.cact`, no ONNX file, so a browser runtime and its licence must be found first; IndicConformer in a phone browser; Sarvam's address, form and limits; free limits at Groq and Cloudflare and the extra Groq text model; section 7's download address; section 8's sizes. Until then such an option is listed as "Not on this phone" or "Needs key" with the reason.
+## 11. Engines: what the makers' own pages say (P457's helper, 30 Dec 2026)
+Nothing was run yet; "their figure" = the maker's claim. Tests never download live: Hugging Face refused our cloud address several times (429); use a recorded or small invented file, and one real download by hand.
+
+| Engine | Facts to build with | Decision |
+|---|---|---|
+| **Shruti** (B2) | Cactus "needle" WebAssembly engine, as in the maker's demo. Model `https://huggingface.co/udgamlabs/Shruti/resolve/29e4af5a84e9cd9361f161f6ee7f1b137e2c1072/shruti.cact`, 29,546,527 bytes, sha256 `b189e954aaed4a9fd41acbad3ac05e486381e96325b22a4c695b9ea5153d7065`, redirected to `us.aws.cdn.hf.co` (inside `*.hf.co`), readable from another address. Engine `needle.js` 62,082 bytes `a675c66f506a1b6f922d852c0cc0b82a843ce9d0fab6a80a408106f516df126f`, `needle.wasm` 929,785 bytes `a6f87da3e7a9e83c13982979f115cf0afa4b1a63641e58f31aa87dec8afd13d2`, from github.com/udgamlabs/shruti `examples/browser/needle/`; example worker beside it. In: 16 kHz mono Float32. One thread, 88 MiB at the start. `needle_transcribe(pcm, n, language or null, keywords, word_timestamps, out, cap)`: pass 1 for times; `needle_stream_transcribe_process/_stop` for live words (about 1 s at a time, `words` and `pending`). Keywords = names, one a line. Words come with start, end, probability. Hindi in Hindi letters, English in English letters, no stops. Apache-2.0, keep NOTICE | The first engine. The two engine files stand at our address, the model comes from the maker. `scoreTrusted: true`, with "not measured by us yet" on the page. Its ONNX form is not used: about 1 GB of memory, no live words, names or scores |
+| **IndicConformer Hindi** (B2) | 137 MB, onnxruntime-web 1.31.1. Hop, pre-emphasis and normalisation of the sound are not stated by the maker; no English letters in its vocabulary; licence said as Apache-2.0 by the repack and MIT upstream | Last, and at most one attempt: offered only if it really runs in Chromium AND repeats known words of a reference recording. Else listed as "Not on this phone" with exactly these reasons |
+| **Browser's speech service** (B2) | Chrome on Android: works, cannot promise to stay on the phone. iPhone: `webkitSpeechRecognition`. Microphone only: it cannot hear a saved recording or a file | "Sound may leave this phone"; live only; in "Run all" it says why it cannot take part. Recording at the same time may fail: say so |
+| **Groq** (C1, C2) | whisper-large-v3 and -turbo: each 100 requests a day and 10 a minute for the whole account, shared with the live app; `verbose_json` gives word times, no word score. Text: `openai/gpt-oss-120b`, `openai/gpt-oss-20b` | `groq-small` = `openai/gpt-oss-20b` |
+| **Cloudflare** (C1, C2) | 10,000 neurons free a day, new at 00:00 UTC, then calls fail, never a bill on the free plan. Speech 46.63 neurons a minute; a feedback about 40. Word times, no word score. Longest sound: TO CONFIRM by one real call of 3 minutes after deployment | Until then `mostSeconds` stays out only if the call passes |
+| **Sarvam** (C1) | `POST https://api.sarvam.ai/speech-to-text`, form `file, model=saaras:v4, mode=codemix, language_code, timestamp_granularity=word`, header `api-subscription-key`; answer `transcript, language_code, words:[{text,start,end}]`; at most 30 s a request; INR 0.49 a minute after INR 100 free | `mostSeconds: 30`, "Needs key", cost said as "paid after a small free credit" |
+
+No Whisper and no Sarvam gives a score for a word. `score` stays null there.

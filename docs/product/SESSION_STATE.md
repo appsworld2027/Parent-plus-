@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P457 orchestrates one outcome, the Voice lab in the Admin portal (30 Dec 2026)
-**Read only this block.** Next free session number: P461. Next free defect: 15100. This block is newest on `feat/voice-lab`.
+**Read only this block.** Next free session number: P464. Next free defect: 15100. This block is newest on `feat/voice-lab`.
 
 **Goal.** `/admin/voice.html`: the founder tests (a) recording, (b) live transcript, (c) review, (d) doubtful words, (e) AI feedback with the exact prompt shown, compares the options and saves a choice.
 **Founder's order, 30 Dec 2026, typed in P457's chat, IN FORCE:** "Build all option to capture voice and transcript as API for me in Admin portal to test and use based on my inputs". It allows P457 and the workers it opens for this outcome only, despite the order of 29 Dec below. V6.7 stays ON HOLD; no coach or parent screen changes; no deletion of branches. `main` only with the founder's /approve for this work.
@@ -11,16 +11,20 @@
 - Parent branch: `feat/voice-lab` starts at `main` 86123818d, because `pilot/development` f0f1195a7 lacks the release's papers of `main`; `src`, `supabase`, `public`, `tests`, `e2e` are the same in both. It goes back to `pilot/development` by PR. `claude/trusting-hawking-2kmh8f` is far behind in code: only its record file was taken over.
 - Workers push `voice-lab/<lane>` and join `feat/voice-lab` by PR.
 
-| Session | Owns | Status |
+| Session | Owns (CONTRACT.md section 2) | Status |
 |---|---|---|
-| **P457 Orchestrator**, `session_01GSzEdfV78HoVFg6BTz6wGs` | this record, joins, hosted steps, reports | active |
-| P458 Contract (lane A) | docs/product/voice-lab, the shared types | to be opened first |
-| P459 Builder (lane B) | page, recorders, on-phone engines | waits for A |
-| P460 Builder (lane C) | server function, database, cloud engines, AI feedback, prompt record | waits for A |
-| Reviewer (lane R) | privacy, access, tests, claims on the page | after the first hand-in |
+| **P457 Orchestrator**, `session_01GSzEdfV78HoVFg6BTz6wGs` | this record, contract, joins, hosted steps, reports | active |
+| P458 Contract | handed in 3bc33577b, joined | closed |
+| P459 Builder B1 | page, recording, store, results, build script, header | open |
+| P460 Builder B2 | words: Shruti, browser, cloud on the page, live tab | open |
+| P461 Builder B3 | review and doubtful words | open |
+| P462 Builder C1 | server function, database, counting, cloud engines | open |
+| P463 Builder C2 | AI feedback, prompt record, tab e | open |
+| Reviewer (lane R) | privacy, access, tests, claims on the page | opens when a builder closes |
 
-**Done:** record and parent branch. **NOT RUN:** everything else. **Risks:** no word engine is proved on a phone yet; Vercel previews are switched off on purpose (DEBT-15), one is needed for this branch; free limits are shared with the live app.
-**Next step:** lane A hands in the contract; then B and C start together. First preview: recorder, Shruti, Cloudflare, Groq, feedback.
+**Founder, 30 Dec, typed in P457's chat:** "Open up multiple sessions and agents to build this super fast and quick". So five builders at once, six sessions with P457; helpers inside each.
+**Done:** record, parent branch, contract (101 checks), engine facts. **NOT RUN:** everything else. **Risks:** no word engine is proved on a phone yet; Vercel previews are switched off on purpose (DEBT-15), one is needed for this branch; free limits are shared with the live app.
+**Next step:** B1 and C1 push their skeletons first, P457 joins them at once so that the others can test against them. First preview: recorder, Shruti, Cloudflare, Groq, feedback.
 
 ## BEFORE: release #979 is live (30 Dec 2026, P456)
 **Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15100. Next free session number: P457. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
