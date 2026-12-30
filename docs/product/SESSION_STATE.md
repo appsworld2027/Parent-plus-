@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-## NOW: P457 orchestrates one outcome, the Voice lab in the Admin portal (30 Dec 2026)
-**Read only this block.** Next free session number: P464. Next free defect: 15100. This block is newest on `feat/voice-lab`.
+## NOW: P464 (after P457) orchestrates one outcome, the Voice lab in the Admin portal (30 Dec 2026)
+**Read only this block.** Next free session number: P465. Next free defect: 15100. This block is newest on `feat/voice-lab`.
 
 **Goal.** `/admin/voice.html`: the founder tests (a) recording, (b) live transcript, (c) review, (d) doubtful words, (e) AI feedback with the exact prompt shown, compares the options and saves a choice.
 **Founder's order, 30 Dec 2026, typed in P457's chat, IN FORCE:** "Build all option to capture voice and transcript as API for me in Admin portal to test and use based on my inputs". It allows P457 and the workers it opens for this outcome only, despite the order of 29 Dec below. V6.7 stays ON HOLD; no coach or parent screen changes; no deletion of branches. `main` only with the founder's /approve for this work.
@@ -13,18 +13,26 @@
 
 | Session | Owns (CONTRACT.md section 2) | Status |
 |---|---|---|
-| **P457 Orchestrator**, `session_01GSzEdfV78HoVFg6BTz6wGs` | this record, contract, joins, hosted steps, reports | active |
+| **P464 Orchestrator**, opened by P457 `session_01GSzEdfV78HoVFg6BTz6wGs` | everything CONTRACT.md gives to P457: this record, contract, joins, hosted steps, reports | takes over; P457 closes once P464 has read this back and the contract review is passed on |
 | P458 Contract | handed in 3bc33577b, joined | closed |
-| P459 Builder B1 | page, recording, store, results, build script, header | open |
-| P460 Builder B2 | words: Shruti, browser, cloud on the page, live tab | open |
-| P461 Builder B3 | review and doubtful words | open |
-| P462 Builder C1 | server function, database, counting, cloud engines | open |
-| P463 Builder C2 | AI feedback, prompt record, tab e | open |
+| P459 Builder B1, `session_01GSzEdfp3ehsFuTLJnJPsuf` | page, recording, store, results, build script, header | open |
+| P460 Builder B2, `session_01GSzEdgh1kc9b2VxSApk1gT` | words: Shruti, browser, cloud on the page, live tab | open |
+| P461 Builder B3, `session_01GSzEdgjmCf9G6We8bLNZ2X` | review and doubtful words | open |
+| P462 Builder C1, `session_01GSzEdgWor38n1oRMBv2Ugh` | server function, database, counting, cloud engines | open |
+| P463 Builder C2, `session_01GSzEdhwNzCCtiHRS18y3z2` | AI feedback, prompt record, tab e | open |
 | Reviewer (lane R) | privacy, access, tests, claims on the page | opens when a builder closes |
 
 **Founder, 30 Dec, typed in P457's chat:** "Open up multiple sessions and agents to build this super fast and quick". So five builders at once, six sessions with P457; helpers inside each.
 **Done:** record, parent branch, contract (101 checks), engine facts. **NOT RUN:** everything else. **Risks:** no word engine is proved on a phone yet; Vercel previews are switched off on purpose (DEBT-15), one is needed for this branch; free limits are shared with the live app.
-**Next step:** B1 and C1 push their skeletons first, P457 joins them at once so that the others can test against them. First preview: recorder, Shruti, Cloudflare, Groq, feedback.
+**Under way in P457:** an independent review of the contract (4 lenses, each finding checked). P457 sends the confirmed findings to P464, which changes CONTRACT.md / contract.ts and tells the owners.
+
+**Next steps, in order**
+1. B1 (voice-lab/page) and C1 (voice-lab/server) report "SKELETON <commit>": join each into `feat/voice-lab` at once, run `tests/voice-lab` and typecheck, tell all five to merge the parent. After each join run `scripts/build-voice-lab.mjs` and commit the built files; `python3 scripts/qa_traceability.py` when documents changed.
+2. Hand-ins: join one at a time by PR into `feat/voice-lab`, tests of what it touches. Close a builder whose rows are done; then open one independent reviewer (lane R) on the joined head: privacy, access, tests, every claim on the page. At most two rounds.
+3. **First preview:** SQL 202612301000 on a throwaway database, then `parentplus-dev` (`zcgcnycnanqkbdlwojln`); checkpoint here before it; deploy `voice-lab`; Vercel (team_yXoRSptkqdzudrEdDaeROE8F, project prj_tsZh07nxIY6ndn6Enes99YS21dGw): previews are switched off (DEBT-15, free plan, 100 a day), so make ONE deployment of this branch and leave the setting; `curl -I` for the header; one real Cloudflare call of 3 minutes. Then report to the founder with the link and the 10-minute phone script.
+4. The rest, final review, full run on the final commit, PR into `pilot/development` (it also brings the papers of `main`). `main` only with the founder's /approve. Close all sessions, the orchestrator last.
+Ask the founder only for: the admin account if theirs is not in `coach_private.provider_admins`, a login, a payment, /approve.
+**Traps:** the hosted list shows `review-words` with verify_jwt true; its installed version is older than `main` (the switch stays off, do not install it for this work). Groq's free day (100 per listener) is shared with the live app. The end gate runs everything after a change of code, about 6 minutes; it needs `npm ci`. `claude/trusting-hawking-2kmh8f` is far behind in code: never start from it.
 
 ## BEFORE: release #979 is live (30 Dec 2026, P456)
 **Read only this block. `coach-v6/LANES.md` under its first lines is history: search it, never read it whole.** Next free defect: 15100. Next free session number: P457. This block is newest on branch `claude/trusting-hawking-2kmh8f` until it is joined into `main`.
