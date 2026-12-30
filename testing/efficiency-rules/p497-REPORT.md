@@ -1,6 +1,6 @@
 # P497: independent review of the efficiency rules, round two (last)
 
-Reviewed: `ce5f99567..12d1e2771` and what it depends on, 30 Dec 2026. **Verdict: CHANGES**, two blocking points. Points 3 and 4 of P484 are repaired. No product, test or rule file was changed.
+Reviewed: `ce5f99567..12d1e2771` and what it depends on, 30 Dec 2026. **Verdict: CHANGES** on `12d1e2771`, two blocking points; **both PROVED repaired in `311ab3afd`** (last lines). Points 3 and 4 of P484 are repaired. No product, test or rule file was changed.
 
 ## Blocking
 
@@ -24,3 +24,7 @@ Reviewed: `ce5f99567..12d1e2771` and what it depends on, 30 Dec 2026. **Verdict:
 ## Run and NOT RUN
 
 PASS: `ci-plan`, `affected-tests`, `ci-workflows-protected` (65 tests), `check:docs`. DG-01 failed only in my trial copies, which hold no Git folder. NOT RUN: the full run, `check:gate`, the other chosen browser files for the Support break (none names Support), GitHub's own behaviour with quick merges. Phone-tested and coach-tested: not applicable.
+
+## Proof of the repair, `311ab3afd` (these two points only)
+
+PROVED, 1: `Support.tsx` brings everything; `HelpWindow.tsx`, not E11, brings all 148 V6 files on 13 parts, `typed-back` among them. PROVED, 2: the five files and six more of my choice bring everything; the TypeScript parser found no value import of an E11 file in the 233 files left (611 looked at). Tests removed belong to removed code. 86 tests in 5 files pass. NOT RUN: browser tests, GitHub.
