@@ -43,6 +43,20 @@ it('a listed name joined to letters that begin with a capital is refused, and gi
   expect(mayUsePrompt('Praise MiraShah and ShahMira, never MIRAShah or CoachKabir.', ['Mira', 'Kabir'])).toEqual(['MiraShah', 'ShahMira', 'MIRAShah', 'CoachKabir']); expect(mayUsePrompt('Praise mira_shah and Mira2 and #mira.', ['Mira'])).toEqual(['mira', 'Mira2']);
   for (const fine of ['Use JavaScript and YouTube words.', 'Praise MiraculousThings.']) expect(mayUsePrompt(fine, ['Mira', 'Kabir']), fine).toEqual([]);
 });
+it('every link is refused: a host of one letter, capitals, two endings, any ending with a path (VL-E-10)', () => {
+  for (const link of ['x.com/coachkabir', 't.me/coachkabir', 'Example.COM/coachkabir', 'Example.Com', 'EXAMPLE.ORG', 'example.co.uk/coachkabir', 'example.co.uk', 'example.com.au', 'example.dev', 'example.dev/a', 'youtu.be/abc', 'Example.Me/coachkabir', 'coachkabir.us', 'x.com', 'example.museum/kabir', 'a.b.example.in/x', '2kabir.in', 'https://localhost/x', 'ftp://example.test/a', 'example.com:8080/x', 'example.com/a?b=1&c=2', 'कोच.com/x', 'example.भारत'])
+    for (const [text, name] of [[`Read ${link}, then write.`, 'bare'], [`(${link}) is ours.`, 'in brackets'], [`Read ${link}.`, 'at the end']]) expect(mayUsePrompt(text, []), `${link} ${name}`).toEqual([link]);
+  expect(mayUsePrompt('Read example.com.Then write.', [])).toEqual(['example.com']); expect(mayUsePrompt('Ask coach@example.co.uk or x.com/a.', [])).toEqual(['coach@example.co.uk', 'x.com/a']);
+});
+it('a usual sentence is no link, also with a forgotten space', () => {
+  for (const fine of ['Done.Next', 'Be kind.In short, warm.', 'Well done.Me too.', 'Write 3.5 lines.', 'Class 2.In the end, praise.', '1.in short 2.be kind', 'Say it at 5 p.m. or 6 a.m. each day.', 'e.g. this, i.e. that, etc. and/or more', 'Version v1.2/3 of 30.12.2026', 'Wait... then go.', 'Write "Good.Better" and Node.js', 'अच्छा.फिर लिखो', 'We play.Dev and all others.', 'Use 1/2 page.', 'Be kind.write short.'])
+    expect(mayUsePrompt(fine, ['Mira', 'Kabir']), fine).toEqual([]);
+});
+it('a long text without spaces is answered at once', () => { for (const t of ['a'.repeat(8000), 'a.'.repeat(4000), 'a1'.repeat(4000), 'कa'.repeat(4000), 'Aa'.repeat(4000), 'x.com/'.repeat(1300), '1.1.'.repeat(2000)]) { const began = performance.now(); mayUsePrompt(t, ['Mira', 'Kabir']); expect(performance.now() - began, t.slice(0, 6)).toBeLessThan(1500); } });
+it('a listed name joined to another script, to a digit, or in capitals to small letters is refused, and given back whole (VL-E-10)', () => {
+  for (const word of ['मीराKabir', 'कोचKabir', 'Kabirकोच', 'coachकबीर', 'কোচKabir', 'Mira2Kabir', 'coach2Kabir', '7Kabir', 'mira2be', 'KABIRcoach', 'MIRAteam', 'coachKABIRteam', 'कोच\u200cKabir', 'coach\u00adKabir']) expect(mayUsePrompt(`Praise ${word} first.`, ['Mira', 'Kabir']), word).toEqual([word]);
+  for (const fine of ['The admiral praised.', 'An ADMIRAL and Admirals', 'admiral2 and 2admirals', 'कोचadmiral', 'ADMIRALs', 'Write JSONoutput, PDFs, 3rd and 5pm.']) expect(mayUsePrompt(fine, ['Mira', 'Kabir']), fine).toEqual([]);
+});
 it('other names than the listed ones do not block: "Write for Indian parents" (VL-E-10)', () => { for (const fine of ['Write for Indian parents.', 'Return short lines.', 'Think of Diwali in Mumbai.']) expect(mayUsePrompt(fine, ['Mira', 'Kabir', 'Zoya']), fine).toEqual([]); });
 it('a child called May does not block the "may" of the original', () => { expect(ORIGINAL).toMatch(/\bmay\b/); expect(ORIGINAL).not.toMatch(/\bMay\b/); expect(mayUsePrompt(ORIGINAL, ['May'])).toEqual([]); expect(mayUsePrompt(`${ORIGINAL} Praise May.`, ['May'])).toEqual(['May']); });
 it('no list of names can block the original', () => { const words = [...new Set(ORIGINAL.match(/\p{L}{2,}/gu))]; for (let i = 0; i < words.length; i += LAB.names) expect(mayUsePrompt(ORIGINAL, words.slice(i, i + LAB.names))).toEqual([]); });

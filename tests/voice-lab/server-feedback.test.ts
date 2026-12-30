@@ -1,7 +1,7 @@
 // The door to AI feedback: our own checks before it, "what was sent" is what left, and nothing of a request is stored or logged (VL-E-06, E-10, E-14, VL-G-02, VL-H-06, H-07). What lane C2 does inside has its own tests.
 import { describe, expect, it, vi } from 'vitest';
-import { DO, WHOLE_OF_A_REQUEST, type Sent } from '../../supabase/functions/_shared/voice-lab/contract';
-import { counted } from '../../supabase/functions/voice-lab/counted';
+import { DO, LAB_ERRORS, WHOLE_OF_A_REQUEST, type Sent } from '../../supabase/functions/_shared/voice-lab/contract';
+import { counted, withoutSecrets } from '../../supabase/functions/voice-lab/counted';
 import { realDeps } from '../../supabase/functions/voice-lab/deps';
 import { ServiceFault } from '../../supabase/functions/_shared/review/services';
 import { ENV, feedbackAsk, FEEDBACK, FOUNDER, GOOD, json, lab, wav, sound, type Answer } from './server-support';
@@ -15,6 +15,14 @@ describe('what is sent is what is shown (VL-E-06)', () => {
     const sent: Sent[] = [], caught: { url: string; method: string; body: unknown }[] = [], c = counted({ env: ENV, service: 'cloudflare', sent, use: async () => ({ cloudflare: 1, groq: 1, sarvam: 1 }), send: (async (url: string, init: RequestInit) => { caught.push({ url, method: init.method!, body: init.body }); return new Response(`no ${ENV.CLOUDFLARE_ACCOUNT_ID} ${ENV.CLOUDFLARE_API_TOKEN} org_01abcdefghij`, { status: 403 }); }) as typeof fetch });
     await c.ask(`https://api.cloudflare.com/client/v4/accounts/${ENV.CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`, { method: 'POST', body: '{}' }); same(sent, caught); expect(sent[0].url).toBe('https://api.cloudflare.com/client/v4/accounts/…/ai/v1/chat/completions'); expect(sent[0].raw).toBe('no … … org_…');
   });
+  it('a key the service repeats with JSON escapes is hidden too, the rest of its answer stays', () => {
+    const key = 'cf/to+ken"a.b', env = { ...ENV, CLOUDFLARE_API_TOKEN: key }, code = (c: string) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`, all = [...key].map(code).join('');
+    const forms = [key, JSON.stringify(key).slice(1, -1), key.replace('/', '\\/').replace('"', '\\"'), code('c') + key.slice(1), all, all.replace(/[0-9a-f]{4}/g, h => h.toUpperCase()), JSON.stringify(JSON.stringify(key)).slice(3, -3), JSON.stringify(`{"k":"${all}"}`).slice(10, -4)];
+    for (const f of forms) expect(withoutSecrets(env, `{"error":"Bad key ${f}, see a\\/b and \\u00e4"}`), f).toBe('{"error":"Bad key …, see a\\/b and \\u00e4"}');
+    expect(withoutSecrets(env, 'org\\u005f01abcdefghij and org_\\u0030\\u0031abcdefgh')).toBe('org_… and org_…'); expect(withoutSecrets(env, 'cf/to+kenXa.b')).toBe('cf/to+kenXa.b'); expect(withoutSecrets({}, 'a \\/ b')).toBe('a \\/ b');
+    const began = performance.now(); withoutSecrets(env, '\\'.repeat(200_000)); expect(performance.now() - began).toBeLessThan(1500);
+  });
+  it('a refused prompt: the page says all that may have been found, not only a name', () => { for (const x of [/name from your list/, /link/, /e-mail address/, /letters we cannot check/]) expect(LAB_ERRORS.NAME_IN_PROMPT.say).toMatch(x); });
   it('the answer reaches the reader unchanged, with its status', async () => { const c = counted({ env: ENV, service: 'groq', use: async () => ({ cloudflare: 1, groq: 1, sarvam: 1 }), send: (async () => json({ a: 'ä' }, 418)) as typeof fetch }), r = await c.ask('https://api.groq.com/x', { method: 'POST', body: '{}' }); expect([r.status, await r.json()]).toEqual([418, { a: 'ä' }]); });
 });
 describe('the way out lets nothing past the count', () => {

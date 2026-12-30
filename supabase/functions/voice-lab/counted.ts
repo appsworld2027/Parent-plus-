@@ -15,10 +15,13 @@ export function statusOf(env: Env, service: LabService): Status {
   if (open(env, service)) return { state: 'ready', why: '' };
   return { state: 'needs-key', why: KEYS[service].every(k => env[k]) && env[`${service.toUpperCase()}_ZDR_CONFIRMED`] !== 'yes' ? 'The no-storage promise of this service is not confirmed on our server.' : 'There is no working key for this service on our server.' };
 }
+/** One letter as it stands, or as JSON may write it ("\/", "\u002f"), also in JSON inside JSON, where the strokes double. */
+const written = (c: string) => { const hex = c.charCodeAt(0).toString(16).padStart(4, '0').replace(/[a-f]/g, h => `[${h}${h.toUpperCase()}]`), own = c.replace(/[^A-Za-z0-9]/, '\\$&'); return `(?:${/[A-Za-z0-9]/.test(c) ? own : `\\\\{0,7}${own}`}|\\\\{1,7}u${hex})`; };
+const ORG = new RegExp(`\\b${[...'org_'].map(written).join('')}(?:[A-Za-z0-9]|\\\\{1,7}u00[3-7][0-9A-Fa-f]){8,}`, 'g');
 /** Keys and account numbers out of a text: a service may repeat them in its answer. */
 export function withoutSecrets(env: Env, text: string): string {
-  for (const v of Object.values(KEYS).flat().map(k => env[k])) if (v) text = text.split(v).join('…');
-  return text.replace(/\borg_[A-Za-z0-9]{8,}/g, 'org_…');
+  for (const v of Object.values(KEYS).flat().map(k => env[k])) if (v) text = text.replace(new RegExp(v.split('').map(written).join(''), 'g'), '…');
+  return text.replace(ORG, 'org_…');
 }
 
 export type Counted = {

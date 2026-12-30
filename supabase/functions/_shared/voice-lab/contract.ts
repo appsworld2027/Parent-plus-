@@ -37,7 +37,7 @@ export const LAB_ERRORS = {
   FULL: { status: 503, say: 'The service is full just now. Try again later.' },
   SLOW: { status: 504, say: 'The service took too long.' },
   NO_SPEECH: { status: 422, say: 'No speech was heard in this recording.' },
-  NAME_IN_PROMPT: { status: 422, say: 'The prompt holds a name from your list. Take it out first.' },
+  NAME_IN_PROMPT: { status: 422, say: 'The prompt holds a name from your list, a link, an e-mail address or letters we cannot check. Take it out first.' },
   NOTHING_TO_SEND: { status: 422, say: 'Nothing was left to send after our safety checks.' },
   BAD_ANSWER: { status: 502, say: 'The service answered, but not in the form that was asked.' },
   PROVIDER: { status: 502, say: 'The service failed.' },

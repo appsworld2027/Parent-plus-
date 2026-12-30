@@ -50,6 +50,16 @@ describe('refused before anything is counted or sent', () => {
     const w = lab(), r = await w.ask('transcribe', sound(bytes)); expect(r.body).toEqual({ ok: false, code }); expect(r.status).toBe(LAB_ERRORS[code as 'TOO_LONG'].status); expect([w.db, w.caught]).toEqual([[], []]);
   });
   it('180 seconds go; Saaras takes 30', async () => { const w = lab({ answer: u => json(u.includes('sarvam') ? sarvam : groq()) }); expect((await w.ask('transcribe', sound(wav(LAB.seconds)))).body.ok).toBe(true); expect((await w.ask('transcribe', sound(wav(31), 'sarvam-saaras'))).body.code).toBe('TOO_LONG'); expect((await w.ask('transcribe', sound(wav(30), 'sarvam-saaras'))).body.ok).toBe(true); expect(w.used).toEqual({ cloudflare: 0, groq: 1, sarvam: 1 }); });
+  it('a file with a second, false head is as long as its sound, not as it says (VL-B-09)', async () => {
+    /** The head that counts, then one that claims `rate`, then the sound. */
+    const two = (seconds: number, rate: number) => { const b = wav(seconds), extra = b.slice(12, 36), out = new Uint8Array(b.length + 24); new DataView(extra.buffer).setUint32(12, rate, true); out.set(b.subarray(0, 36)); out.set(extra, 36); out.set(b.subarray(36), 60); new DataView(out.buffer).setUint32(4, out.length - 8, true); return out; };
+    const w = lab({ answer: u => json(u.includes('sarvam') ? sarvam : groq()) }); for (const [bytes, engine] of [[two(120, LAB.rate * 8), 'sarvam-saaras'], [two(31, LAB.rate * 2), 'sarvam-saaras'], [two(182, LAB.rate * 8), 'groq-whisper']] as const) expect((await w.ask('transcribe', sound(bytes, engine))).body, engine).toEqual({ ok: false, code: 'TOO_LONG' }); expect([w.db, w.caught]).toEqual([[], []]);
+    expect((await w.ask('transcribe', sound(two(20, LAB.rate / 8), 'sarvam-saaras'))).body.ok).toBe(true);
+  });
+  it('a head of an odd length, behind which a second, shorter sound could be hidden, is no sound', async () => {
+    const b = wav(40), out = new Uint8Array(b.length + 2); out.set(b.subarray(0, 36)); out.set(b.subarray(36), 38); new DataView(out.buffer).setUint32(16, 17, true); new DataView(out.buffer).setUint32(4, out.length - 8, true);
+    const w = lab(); expect((await w.ask('transcribe', sound(out, 'sarvam-saaras'))).body).toEqual({ ok: false, code: 'NOT_SOUND' }); expect([w.db, w.caught]).toEqual([[], []]);
+  });
   it('an engine or a language nobody knows, a field nobody asked for, two sounds, no sound', async () => {
     const two = sound(); two.append('sound', new Blob([wav(1) as BlobPart])); const none = new FormData(); none.append('engine', 'groq-whisper'); none.append('language', 'auto'); const word = new FormData(); word.append('engine', 'groq-whisper'); word.append('language', 'auto'); word.append('sound', 'x');
     const w = lab(); for (const b of [sound(wav(1), 'shruti'), sound(wav(1), 'groq-whisper', 'fr'), sound(wav(1), 'groq-whisper', 'auto', { names: 'Mira' }), two, none, word, '{}']) expect((await w.ask('transcribe', b)).body).toEqual({ ok: false, code: 'INVALID' }); expect([w.db, w.caught]).toEqual([[], []]);

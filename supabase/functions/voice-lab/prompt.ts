@@ -36,15 +36,36 @@ export function question(r: FeedbackRequest): { ready: Ready; question: Question
 }
 
 const wordsOf = (t: string) => t.normalize('NFC').match(/[\p{L}\p{M}\p{N}]+/gu) ?? [], USUAL = new Set(wordsOf(ORIGINAL));
-/** Links, with http or without, and e-mail addresses. An ending only in small letters: "kind.In short" is a forgotten space. */
-const ADDRESS = /(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/|[Ww]{3}\.)[^\s<>"“”]*[\p{L}\p{N}/]|[\w.+-]+@[\w-]+(?:\.[\w-]+)*|(?<![\w@.])[\w-]{2,}(?:\.[\w-]+)*\.(?:com|in|org|net|ly|io|co|me|app|link|gl|be|info|xyz|ai|shop|site|online|test)(?:\/[^\s<>"“”]*[\p{L}\p{N}/])?(?![\w.]*\w)/gu;
-/** "MiraShah", "MIRAShah": where a new word begins without a space. */
-const JOIN = /(?<=\p{Ll})(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})/gu;
+/** An address that says itself that it is one: a scheme, www, an e-mail address. */
+const ADDRESS = /(?:\b[A-Za-z]{2,10}:\/\/|\b[Ww]{3}\.)[^\s<>"“”]*[\p{L}\p{N}/]|[\w.+-]+@[\w-]+(?:\.[\w-]+)*/gu;
+/** Words with dots between them, and the path behind them: perhaps a link. */
+const DOTTED = /(?<![\p{L}\p{M}\p{N}_-])[\p{L}\p{M}\p{N}_-]+(?:\.[\p{L}\p{M}\p{N}_-]+)+(?:(?::\d+)?\/(?:[^\s<>"“”]*[\p{L}\p{N}/])?)?/gu;
+/** Endings that are no word: a link however they are written. */
+const ENDINGS = new Set('com org net co io uk eu de fr es nl pl ca au nz jp cn ru br za ae pk bd np lk sg hk xyz ly gl gg tv cc edu gov mil biz tech भारत'.split(' '));
+/** Endings that are words or names too: "kind.In short" is a forgotten space, so only in small letters, or all in capitals, or with a path. */
+const WORDS = new Set('in me be us ai app dev link info shop site online test store blog website cloud club page live news wiki'.split(' '));
+/** Links without http. Any other ending in one kind of letters is a link when a path follows it. */
+function links(text: string): string[] {
+  return (text.replace(ADDRESS, ' ').match(DOTTED) ?? []).flatMap(w => {
+    const slash = w.indexOf('/'), host = (slash < 0 ? w : w.slice(0, slash)).replace(/:\d+$/, '').split('.');
+    for (let i = host.length - 1; i > 0; i--) {
+      const end = host[i], low = end.toLowerCase(), last = i === host.length - 1, path = last && slash >= 0, one = end === low || end === end.toUpperCase();
+      const named = /\p{L}/u.test(host[i - 1]) && !(i > 1 && host.slice(0, i).every(x => x.length === 1)) /* "2.in", "e.g.in" */, country = i > 1 && /^[a-z]{2}$/.test(low) && /^(?:com?|org|net|ac|gov|edu)$/i.test(host[i - 1]);
+      if (ENDINGS.has(low) || (one && (country || (named && (WORDS.has(low) || (path && /^[a-z]{2,}$/.test(low)))))) || (named && path && WORDS.has(low))) return [last ? w : host.slice(0, i + 1).join('.')];
+    }
+    return [];
+  });
+}
+/** Where a new word begins without a space: "MiraShah", "MIRAShah", at a digit, at a letter of another script. Never inside small letters: "admiral" holds no Mira. */
+const SCRIPTS = ['Latin', 'Devanagari', 'Bengali', 'Gurmukhi', 'Gujarati', 'Oriya', 'Tamil', 'Telugu', 'Kannada', 'Malayalam'];
+const JOIN = ['(?<=\\p{Ll})(?=\\p{Lu})', '(?<=[\\p{L}\\p{M}])(?=\\p{N})', '(?<=\\p{N})(?=\\p{L})', ...SCRIPTS.map(s => `(?<=\\p{Script=${s}})(?=\\p{L})(?!\\p{Script=${s}})`)].join('|');
+/** After capitals the new word begins with the last of them ("MIRAShah") or behind it ("KABIRcoach"): both are tried. */
+const JOINS = ['(?<=\\p{Lu})(?=\\p{Lu}\\p{Ll})', '(?<=\\p{Lu}{2})(?=\\p{Ll})'].map(x => new RegExp(`${JOIN}|${x}`, 'gu'));
 /** The words to take out of a prompt, or of a version's name, before it may be sent or kept, as they stand there: whatever our name hiding takes for a listed child, unless the original uses the same word, spelled the same; words in letters that hiding cannot read; links and e-mail addresses. */
 export function mayUsePrompt(instruction: string, names: readonly string[]): string[] {
   const hiding = disguise(names.map((n, i) => ({ id: String(i), names: [n] }))), listed = (t: string) => { const h = hiding.hide(t); return h.labels.filter(l => hiding.who(l)!.listed).flatMap(l => [...placesOf(h, l, t)]).filter(w => !wordsOf(w).every(x => USUAL.has(x))); };
-  const joined = (instruction.match(/[\p{L}\p{M}\p{N}_]+/gu) ?? []).filter(w => w.search(JOIN) > 0 && listed(w.replace(JOIN, ' ')).length);
-  const out = [...listed(instruction), ...joined, ...(instruction.match(/[\p{L}\p{M}]+/gu) ?? []).filter(unreadable), ...(instruction.match(ADDRESS) ?? [])], first = (w: string) => instruction.indexOf(w);
+  const joined = (instruction.match(/[\p{L}\p{M}\p{N}\p{Cf}_]+/gu) ?? []).filter(w => JOINS.some(j => { const seen = w.replace(/\p{Cf}/gu, ''), cut = seen.replace(j, ' '); return cut !== seen && listed(cut).length; }));
+  const out = [...listed(instruction), ...joined, ...(instruction.match(/[\p{L}\p{M}]+/gu) ?? []).filter(unreadable), ...(instruction.match(ADDRESS) ?? []), ...links(instruction)], first = (w: string) => instruction.indexOf(w);
   // Letters that are no word of their own are found too: the whole text is asked last.
   if (!out.length && unreadable(instruction)) out.push(...instruction.split(/\s+/).filter(unreadable)); return [...new Set(out)].sort((a, b) => first(a) - first(b));
 }

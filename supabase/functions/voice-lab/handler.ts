@@ -56,12 +56,13 @@ export function createVoiceLab(deps: Deps) {
         must(ear && isLanguage(language) && file instanceof Blob && [...form.keys()].sort().join() === Object.values(TRANSCRIBE_FORM).sort().join()); must((file as Blob).size <= LAB.soundBytes, 'TOO_LARGE');
         const { option } = ear!; must(statusOf(deps.env, option.service).state === 'ready', 'NEEDS_KEY');
         const bytes = new Uint8Array(await (file as Blob).arrayBuffer()), look = lookAtSound(bytes); must(look?.kind === 'wav' && look.seconds, 'NOT_SOUND');
-        const plain = withoutTags(bytes, 'wav'), v = new DataView(plain.buffer, plain.byteOffset, plain.length); must(v.getUint16(20, true) === 1 && v.getUint16(22, true) === 1 && v.getUint32(24, true) === LAB.rate && v.getUint16(34, true) === 16, 'NOT_SOUND');
+        // From here on only what the engine gets counts: one head, one sound. A second head in the file changes nothing.
+        const plain = withoutTags(bytes, 'wav'), seconds = lookAtSound(plain)?.seconds, v = new DataView(plain.buffer, plain.byteOffset, plain.length); must(seconds && v.getUint32(16, true) % 2 === 0 && v.getUint16(20, true) === 1 && v.getUint16(22, true) === 1 && v.getUint32(24, true) === LAB.rate && v.getUint16(34, true) === 16, 'NOT_SOUND');
         // The phone stops at the full second and may bring the piece it was in.
-        must(look!.seconds! <= (option.mostSeconds ?? LAB.seconds) + 0.5, 'TOO_LONG');
+        must(seconds! <= (option.mostSeconds ?? LAB.seconds) + 0.5, 'TOO_LONG');
         const loud = withoutSilence(plain); if (loud.silent) throw new Refused('NO_SPEECH');
         const way = out(option.service, user, false), began = Date.now(), heard = await ear!.hear({ env: deps.env, sound: loud.bytes, language: language as Language, signal, ms: end - Date.now(), ask: way.ask });
-        const said = transcriptOf(option.id, heard, lookAtSound(loud.bytes)?.seconds ?? look!.seconds!, loud.at, Date.now() - began); if (!said) throw new Refused('NO_SPEECH');
+        const said = transcriptOf(option.id, heard, lookAtSound(loud.bytes)?.seconds ?? seconds!, loud.at, Date.now() - began); if (!said) throw new Refused('NO_SPEECH');
         return { ...said, left: way.left ?? undefined };
       },
       async feedback(user) {
