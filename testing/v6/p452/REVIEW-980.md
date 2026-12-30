@@ -36,3 +36,8 @@ Head `f9cb1fbd2729a211dc27c66287baad16edc4db28` (54ac23b82 and one line more in 
 ## NOT RUN
 Real phone; hosted server; screen reader; the full `npm run check` and the whole browser suite here; later items 2 and 4 in a browser. The practice account's question does not name the picture.
 Probe: `waiting-picture.probe.ts.txt` (P3 needs `V6_SHARED_SIGN_IN=1`).
+
+## Where the results were taken (checked again afterwards, from the logs)
+The scratch folder `p452join`, overwritten by another helper at 19:24:21 UTC, was **not used by this review**; no result here is void because of it.
+- This PR alone: component (start 19:04:02), unit (19:13:39), browser and probe ran in this review's own worktree, as their logs name it. Typecheck was run again there on f9cb1fbd2: 0 errors.
+- Join with #978: another folder, `join`, made from Git by this review (f9cb1fbd2, 5e87ac4e2, pilot a8aa622c6). It was looked at after 19:24:21 and before its tests (start 19:51:40): at its own commit, no file changed.
