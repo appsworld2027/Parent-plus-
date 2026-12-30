@@ -8,7 +8,8 @@ import { differences, measure, samplesOf, unheard, type Bit } from './score.ts';
 
 type Shown = { transcriber: Transcriber; status: Status };
 const LOOK = '.hear>h2{margin:22px 0 8px}.hear ul{list-style:none;padding:0}.hear li,.hear .field{margin:0 0 12px}.hear .tick{display:flex;gap:10px;align-items:center;min-height:44px}.hear fieldset{border:0;padding:0;margin:0 0 12px}.hear legend{font-weight:600;font-size:14px;padding:0}.hear mark{background:#ffe9a8;color:#000;text-decoration:underline;text-decoration-thickness:2px}.hear .words{font-size:18px;overflow-wrap:anywhere}.hear .unsettled{color:var(--mut);text-decoration:underline dotted 2px;text-underline-offset:4px}.hear .btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}.hear .row{margin:0 0 8px}.hear p+.row{margin-top:12px}.hear .card>.row,.hear .card>.btn{margin-top:12px}';
-const MEASURED = 'What we measured, with computer voices: English 30 of 174 words wrong, 20 of 174 with 30 names typed in my inputs; Hindi 4 of 80 and both mixed 32 of 88, with names or without. With noise: English 19 of 92 and Hindi 14 of 72, without names; both mixed 30 of 51. English names are often wrong. With voices in the background it may write words nobody said. Sound without a word is shown under the text. Real voices, a phone and a gym: not measured yet.';
+const REAL = 'Real voices, a phone and a gym: not measured yet.', MEASURED: Record<string, string> = { shruti: 'What we measured, with computer voices: English 30 of 174 words wrong, 20 of 174 with 30 names typed in my inputs; Hindi 4 of 80 and both mixed 32 of 88, with names or without. With noise: English 19 of 92 and Hindi 14 of 72, without names; both mixed 30 of 51. English names are often wrong. With voices in the background it may write words nobody said. Sound without a word is shown under the text. ' + REAL,
+  'indic-hindi': 'What we measured, with computer voices: Hindi 5 of 80 words wrong, both mixed 38 of 88. With noise: Hindi 8 of 72, both mixed 22 of 51. It wrote no word where nobody spoke. Names in my inputs do not help it. Long recordings are heard in pieces of at most 20 seconds. ' + REAL };
 const ENDED: Partial<Record<string, string>> = { taken: 'A call or another app took the microphone. All that was heard before is kept.', 'full-length': `Three minutes are the most. The recording ended there and is kept.` };
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, more: Partial<HTMLElementTagNameMap[K]> & { aria?: Record<string, string> } = {}, ...inside: (Node | string)[]): HTMLElementTagNameMap[K] {
   const { aria, ...own } = more, e = Object.assign(plain(tag), own); for (const [k, v] of Object.entries(aria ?? {})) e.setAttribute(k, v); e.append(...inside); return e;
@@ -62,13 +63,13 @@ export function wordsTab(engines: typeof allEngines): Tab {
     };
     const cardOf = ({ transcriber: t, status }: Shown): HTMLElement => {
       const o = t.option, left = o.service ? lab.left()?.[o.service] : undefined, extra: Node[] = []; if (typeof left === 'number') extra.push(line(`${left} of ${LAB.usesPerDay} left today`));
-      extra.push(line(o.live ? 'Writes words while you talk.' : 'Words come after Stop.'), line(o.id === 'shruti' ? MEASURED : 'Its own sureness is not trusted.'));
+      extra.push(line(o.live ? 'Writes words while you talk.' : 'Words come after Stop.'), line(MEASURED[o.id] ?? 'Its own sureness is not trusted.')); if (o.place === 'phone') extra.push(el('p', { className: 'm' }, `Licence: ${o.licence}`));
       if (status.state === 'needs-download') {
         const told = el('p', { aria: { role: 'status' } }), bar = progress(`Download of ${o.name}`), b = button(`Download ${megabytes(o.download ?? 0)}`, () => { void get(); }), stop = button('Stop download', () => halt?.abort(), true); let halt: AbortController | null = null; b.id = `hear-get-${o.id}`; bar.box.hidden = stop.hidden = true;
         const get = async () => {
           if (isOff(b)) return; halt = new AbortController(); off(b, true); bar.box.hidden = stop.hidden = false; told.textContent = '';
           // A moment of silence makes the engine fetch its model; that it hears nothing in it is the good end.
-          const r = await safely(() => t.run({ sound: SILENCE, language: 'auto', names: [] }, { signal: halt!.signal, progress: bar.to })); bar.box.hidden = true; hide(stop, true, b); off(b, false); if (r.ok || r.code === 'NO_SPEECH') await load(); else told.textContent = say(r.code);
+          const r = await safely(() => t.run({ sound: SILENCE, language: 'auto', names: [] }, { signal: halt!.signal, progress: bar.to })); bar.box.hidden = true; hide(stop, true, b); off(b, false); if (r.ok || r.code === 'NO_SPEECH' || /* its card then says why */ r.code === 'NOT_HERE') await load(); else told.textContent = say(r.code);
         }; extra.push(add(plain('div', null, 'row'), b, stop), bar.box, told);
       }
       const c = optionCard(o, status, ...extra), h = c.querySelector('h3')!; h.id = `hear-${o.id}`; h.tabIndex = -1; return el('li', { aria: { 'aria-labelledby': h.id } }, c);
@@ -95,9 +96,9 @@ export function wordsTab(engines: typeof allEngines): Tab {
     const column = (t: Transcriber, recording: string, sound: Uint8Array, halt: AbortController) => {
       const o = t.option, name = el('h3', { id: `hear-a-${o.id}` }, o.name), body = el('div', { aria: { role: 'status' } }, line('Listening…')), a = el('article', { className: 'card', aria: { 'aria-labelledby': name.id } }, name, body);
       const go = async () => {
-        const r = await safely(() => t.run({ sound, language: lab.inputs().language, names: lab.inputs().names }, { signal: halt.signal, progress: p => { body.replaceChildren(line(p < 1 ? `Getting ready: ${Math.round(p * 100)}%` : 'Listening…')); } })), row = await keep(recording, o.id, r), samples = r.ok ? samplesOf(sound) : null, holes = r.ok && samples ? unheard(samples, r.words) : [];
+        const r = await safely(() => t.run({ sound, language: lab.inputs().language, names: lab.inputs().names }, { signal: halt.signal, progress: p => { body.replaceChildren(line(p < 1 ? `Getting ready: ${Math.round(p * 100)}%` : 'Listening…')); } })), row = await keep(recording, o.id, r), why = !r.ok && r.code === 'NOT_HERE' ? await t.status().then(s => s.why, () => '') : '', samples = r.ok ? samplesOf(sound) : null, holes = r.ok && samples ? unheard(samples, r.words) : [];
         const pick = r.ok ? button('Use this one', () => { lab.use({ transcript: row.id }); lab.choose({ transcriber: o.id }); }, true) : null; if (pick) a.append(pick);
-        const paint = () => { if (!r.ok) return body.replaceChildren(line(say(r.code))); body.replaceChildren(line(r.text), line(`Took ${seconds(r.ms)}`), ...numbers(r).map(line), ...holes.map(h => line(`There was sound but no word from second ${Math.round(h.from)} to ${Math.round(h.to)}.`))); };
+        const paint = () => { if (!r.ok) return body.replaceChildren(line(why || say(r.code))); body.replaceChildren(line(r.text), line(`Took ${seconds(r.ms)}`), ...numbers(r).map(line), ...holes.map(h => line(`There was sound but no word from second ${Math.round(h.from)} to ${Math.round(h.to)}.`))); };
         const mark = () => { if (pick) { pick.hidden = !!unsaved.get(row.id)?.isNew; const on = lab.transcript()?.id === row.id; pick.textContent = on ? '✓ In use' : 'Use this one'; } }; paint(); mark(); rows.set(row.id, { row, paint: () => { paint(); mark(); } }); return r;
       }; return { id: o.id, a, go };
     };

@@ -1,12 +1,13 @@
 // A small page of its own for the words tab: the real tab and the real worker, invented engines and an invented store. Built by hear.spec.ts, never shipped.
 import type { Lab, KeptRecording, KeptTranscript } from '../../admin/voice-lab/tab.ts';
 import { cloudTranscribers } from '../../admin/voice-lab/hear/cloud.ts';
+import { indic } from '../../admin/voice-lab/hear/indic.ts';
 import { shruti } from '../../admin/voice-lab/hear/shruti.ts';
 import { wordsTab } from '../../admin/voice-lab/hear/tab.ts';
 import type { Choice, LabError, Option, Pcm, Result, Transcriber, Transcript, Word } from '../../supabase/functions/_shared/voice-lab/contract.ts';
 import { spoken } from '../../tests/voice-lab/hear-sounds.ts';
 
-const set = JSON.parse(decodeURIComponent(location.hash.slice(1) || '%7B%7D')) as { files?: { url: string; bytes: number; sha256: string }[]; second?: string; noMicrophone?: boolean; full?: boolean; cloud?: string[]; recordings?: number; script?: string };
+const set = JSON.parse(decodeURIComponent(location.hash.slice(1) || '%7B%7D')) as { files?: { url: string; bytes: number; sha256: string }[]; indic?: { url: string; bytes: number; sha256: string }[]; second?: string; noMicrophone?: boolean; full?: boolean; cloud?: string[]; recordings?: number; script?: string };
 const g = globalThis as unknown as { asked: { what: string; engine: string; bytes: number }[]; rows: KeptTranscript[]; stops: number; starts: number; used: unknown[]; chosen: Partial<Choice>; opened: (string | null)[]; shut: number; givenBack: number; /** The phone has no room. */ full: boolean; end(why: string): void };
 g.full = !!set.full; g.asked = []; g.rows = []; g.used = []; g.chosen = set.second ? { second: set.second } : {}; g.opened = []; g.shut = g.givenBack = 0; g.stops = g.starts = 0;
 const option = (id: string, more: Partial<Option> = {}): Option => ({ id, kind: 'transcriber', name: id.toUpperCase(), place: 'cloud', service: 'groq', sound: 'leaves', cost: 'Free', limit: '20 a day here', maker: 'https://maker.test', licence: 'MIT', scoreTrusted: false, live: false, ...more });
@@ -36,5 +37,5 @@ const lab = {
     await wait(100); return engine === 'tags' ? said(engine, '<img src=x onerror=alert(1)> Mira') : said(engine, 'Good work Mira was brave today');
   },
 } as unknown as Lab;
-const mine = shruti(set.files ? { files: set.files } : {});
-wordsTab(async l => { const c = await cloudTranscribers(l); return { list: [mine, talker, mayLeave, ...(c.ok ? c.list : [])], cloud: c.ok ? null : c }; }).mount(document.querySelector('main')!, lab);
+const mine = shruti(set.files ? { files: set.files } : {}), hindi = indic(set.indic ? { files: set.indic } : {});
+wordsTab(async l => { const c = await cloudTranscribers(l); return { list: [mine, talker, mayLeave, ...(set.indic ? [hindi] : []), ...(c.ok ? c.list : [])], cloud: c.ok ? null : c }; }).mount(document.querySelector('main')!, lab);

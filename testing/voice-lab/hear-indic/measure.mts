@@ -1,14 +1,13 @@
-// Trial, not shipped, never in CI: IndicConformer or Shruti in Chromium under the headers of vercel.json, on the same recordings. Prints wrong words, speed, memory and requests.
-// From the root: node testing/voice-lab/hear-indic/measure.mts indic|shruti <folder>. The folder holds model.int8.onnx, tokens.txt, shruti.cact (addresses: ../hear-MEASURED.md, hear/shruti.ts) and, from the npm package onnxruntime-web 1.31.1 (dist), ort.wasm.bundle.min.mjs and ort-wasm-simd-threaded.wasm. The recordings: testing/v6/ai-measure/voices.py.
+// By hand, never in CI: IndicConformer or Shruti in Chromium under the headers of vercel.json, on the same recordings. Prints wrong words, speed, memory and requests.
+// From the root: node testing/voice-lab/hear-indic/measure.mts indic|shruti <folder>. The folder holds model.int8.onnx, tokens.txt, shruti.cact (addresses: ../hear-MEASURED.md, hear/shruti.ts). The recordings: testing/v6/ai-measure/voices.py.
 import { createServer } from 'node:http'; import { createRequire } from 'node:module'; import { readFileSync, readdirSync, writeFileSync } from 'node:fs'; import { execSync } from 'node:child_process';
 import { Resampler, toInts } from '../../../admin/voice-lab/record/resample.ts';
 import { countWords, sameWords } from '../../../testing/v6/ai-measure/count.ts';
-import { one } from '../../../scripts/build-voice-lab.mjs'; import { rolldown } from 'rolldown';
+import { one } from '../../../scripts/build-voice-lab.mjs';
 const [, , which, S] = process.argv, R = process.cwd(), { chromium } = createRequire(import.meta.url)('playwright');
 const vj = JSON.parse(readFileSync(`${R}/vercel.json`, 'utf8')).headers, csp = (src: string) => vj.find((h: any) => h.source === src).headers.find((h: any) => h.key === 'Content-Security-Policy').value;
-const spike = async () => { const b = await rolldown({ input: `${R}/testing/voice-lab/hear-indic/worker.mjs`, platform: 'browser', external: /onnx/ }); const c = (await b.generate({ format: 'iife' })).output[0].code; await b.close(); return c; };
-const worker = which === 'indic' ? await spike() : await one('admin/voice-lab/hear/worker.ts'), D = S;
-const files: Record<string, [any, string]> = { '/admin/voice.html': ['<!doctype html><title>x</title>', 'text/html'], '/admin/voice/worker.js': [worker, 'text/javascript'], '/admin/voice/onnx/ort.wasm.bundle.min.mjs': [readFileSync(`${D}/ort.wasm.bundle.min.mjs`), 'text/javascript'],
+const worker = await one('admin/voice-lab/hear/worker.ts'), D = `${R}/public/admin/voice/onnx`;
+const files: Record<string, [any, string]> = { '/admin/voice.html': ['<!doctype html><title>x</title>', 'text/html'], '/admin/voice/worker.js': [worker, 'text/javascript'], '/admin/voice/onnx/ort.wasm.bundle.min.js': [readFileSync(`${D}/ort.wasm.bundle.min.js`), 'text/javascript'],
   '/admin/voice/needle/needle.js': [readFileSync(`${R}/public/admin/voice/needle/needle.js`), 'text/javascript'], '/f/0': [readFileSync(which === 'indic' ? `${S}/model.int8.onnx` : `${S}/shruti.cact`), 'application/octet-stream'], '/f/1': [readFileSync(which === 'indic' ? `${S}/tokens.txt` : `${R}/public/admin/voice/needle/needle.wasm`), 'application/octet-stream'], '/f/2': [readFileSync(`${D}/ort-wasm-simd-threaded.wasm`), 'application/octet-stream'] };
 const asked: string[] = [], srv = createServer((q, r) => { asked.push(q.url!); const f = files[q.url!]; if (!f) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': f[1], ...(q.url === '/admin/voice.html' ? { 'content-security-policy': csp('/admin/voice.html') } : q.url === '/admin/voice/worker.js' ? { 'content-security-policy': csp('/admin/voice/worker.js') } : {}) }); r.end(f[0]); }).listen(0); const port = (srv.address() as any).port;
 const notes = ['notes.json', 'notes-path.json'].flatMap(f => JSON.parse(readFileSync(`${R}/testing/v6/ai-measure/${f}`, 'utf8')).notes), same = sameWords(JSON.parse(readFileSync(`${R}/testing/v6/ai-measure/notes.json`, 'utf8')).same);

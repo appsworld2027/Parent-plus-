@@ -148,6 +148,177 @@
 		}
 	};
 
+// admin/voice-lab/hear/conformer.ts
+	const MOST = 20 * LAB.rate;
+	const LEAST = 5 * LAB.rate;
+	const FRAME$1 = LAB.rate / 50;
+	const AROUND = 5;
+	/** Places in the sound, each sample in exactly one piece. A cut lies in the quietest fifth of a second between 10 and 20 seconds after the last one; without a pause it can go through a word.
+	*  Measured on 30 Dec 2026: no more wrong words than uncut. Hearing each piece half a second or a second longer and sorting the words by time was worse. */
+	function piecesOf(sound) {
+		const sum = [0];
+		for (let n = 0; (n + 1) * FRAME$1 <= sound.length; n++) {
+			let e = 0;
+			for (let i = n * FRAME$1; i < (n + 1) * FRAME$1; i++) e += sound[i] ** 2;
+			sum.push(sum[n] + e);
+		}
+		const out = [];
+		let from = 0;
+		while (sound.length - from > MOST) {
+			const last = Math.floor(Math.min(from + MOST, sound.length - LEAST) / FRAME$1);
+			let best = last, least = Infinity;
+			for (let n = Math.ceil((from + MOST / 2) / FRAME$1); n <= last; n++) {
+				const e = sum[Math.min(sum.length - 1, n + AROUND)] - sum[n - AROUND];
+				if (e <= least) {
+					least = e;
+					best = n;
+				}
+			}
+			out.push({
+				from,
+				to: best * FRAME$1
+			});
+			from = best * FRAME$1;
+		}
+		out.push({
+			from,
+			to: sound.length
+		});
+		return out;
+	}
+	const SIZE = 512;
+	const WINDOW = 400;
+	const HOP = 160;
+	const BANDS = 80;
+	const GUARD = 2 ** -24;
+	const toMel = (f) => f < 1e3 ? f / (200 / 3) : 15 + Math.log(f / 1e3) / (Math.log(6.4) / 27);
+	const toHertz = (m) => m < 15 ? m * 200 / 3 : 1e3 * Math.exp(Math.log(6.4) / 27 * (m - 15));
+	const bands = () => {
+		const top = toMel(LAB.rate / 2), edge = Array.from({ length: 82 }, (_, i) => toHertz(top * i / 81));
+		return Array.from({ length: BANDS }, (_, m) => {
+			const weights = [];
+			let first = 0;
+			for (let k = 0; k <= SIZE / 2; k++) {
+				const f = k * LAB.rate / SIZE, v = Math.min((f - edge[m]) / (edge[m + 1] - edge[m]), (edge[m + 2] - f) / (edge[m + 2] - edge[m + 1]));
+				if (v > 0) {
+					if (!weights.length) first = k;
+					weights.push(v * 2 / (edge[m + 2] - edge[m]));
+				}
+			}
+			return {
+				first,
+				weights
+			};
+		});
+	};
+	function fourier(re, im) {
+		for (let i = 1, j = 0; i < SIZE; i++) {
+			let b = 256;
+			for (; j & b; b >>= 1) j ^= b;
+			j ^= b;
+			if (i < j) {
+				[re[i], re[j]] = [re[j], re[i]];
+				[im[i], im[j]] = [im[j], im[i]];
+			}
+		}
+		for (let len = 2; len <= SIZE; len <<= 1) {
+			const a = -2 * Math.PI / len, h = len >> 1;
+			for (let k = 0; k < h; k++) {
+				const c = Math.cos(a * k), s = Math.sin(a * k);
+				for (let i = k; i < SIZE; i += len) {
+					const q = i + h, x = re[q] * c - im[q] * s, y = re[q] * s + im[q] * c;
+					re[q] = re[i] - x;
+					im[q] = im[i] - y;
+					re[i] += x;
+					im[i] += y;
+				}
+			}
+		}
+	}
+	function features(sound) {
+		const n = sound.length, steps = Math.max(1, Math.floor(n / HOP)), sharp = sound.map((x, i) => i ? x - .97 * sound[i - 1] : x), bell = Float64Array.from({ length: WINDOW }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / 399)), all = bands(), off = 56, data = new Float32Array(BANDS * steps), re = new Float64Array(SIZE), im = new Float64Array(SIZE);
+		for (let t = 0; t < steps; t++) {
+			re.fill(0);
+			im.fill(0);
+			const start = t * HOP - SIZE / 2 + off;
+			for (let i = 0; i < WINDOW; i++) {
+				const j = start + i;
+				if (j >= 0 && j < n) re[off + i] = sharp[j] * bell[i];
+			}
+			fourier(re, im);
+			all.forEach(({ first, weights }, m) => {
+				let e = 0;
+				weights.forEach((w, i) => {
+					e += w * (re[first + i] ** 2 + im[first + i] ** 2);
+				});
+				data[m * steps + t] = Math.log(e + GUARD);
+			});
+		}
+		for (let m = 0; m < BANDS; m++) {
+			const row = data.subarray(m * steps, (m + 1) * steps);
+			let mean = 0, spread = 0;
+			for (const x of row) mean += x / steps;
+			for (const x of row) spread += (x - mean) ** 2;
+			spread = Math.sqrt(spread / Math.max(1, steps - 1)) + 1e-5;
+			for (let i = 0; i < steps; i++) row[i] = (row[i] - mean) / spread;
+		}
+		return {
+			data,
+			steps
+		};
+	}
+	/** One answer step is 40 ms; the last sign of the list means "nothing", and ▁ begins a word. */
+	function wordsOf({ data, dims: [, steps, signs] }, tokens, after) {
+		const out = [];
+		let before = signs - 1;
+		for (let t = 0; t < steps; t++) {
+			let best = 0;
+			for (let v = 1; v < signs; v++) if (data[t * signs + v] > data[t * signs + best]) best = v;
+			const sign = tokens[best] ?? "";
+			if (best !== signs - 1 && best !== before && !sign.startsWith("<")) {
+				if (sign.startsWith("▁") || !out.length) out.push({
+					text: "",
+					from: after + t * .04,
+					to: 0,
+					timed: "engine",
+					score: 1
+				});
+				const w = out.at(-1);
+				w.text += sign.replace("▁", "");
+				w.to = after + (t + 1) * .04;
+				w.score = Math.min(w.score, Math.exp(data[t * signs + best]));
+			}
+			before = best;
+		}
+		return out.filter((w) => w.text);
+	}
+	/** `files`: the model, its signs, the engine; all checked by the page. */
+	async function openConformer(program, [model, signs, engine]) {
+		program.env.wasm.numThreads = 1;
+		program.env.wasm.wasmBinary = engine;
+		const tokens = [];
+		for (const l of new TextDecoder().decode(signs).split("\n")) {
+			const i = l.lastIndexOf(" ");
+			if (i > 0) tokens[Number(l.slice(i + 1))] = l.slice(0, i);
+		}
+		const session = await program.InferenceSession.create(model, { executionProviders: ["wasm"] });
+		return { async words(sound) {
+			const out = [];
+			for (const { from, to } of piecesOf(sound)) {
+				const { data, steps } = features(sound.subarray(from, to)), r = await session.run({
+					audio_signal: new program.Tensor("float32", data, [
+						1,
+						BANDS,
+						steps
+					]),
+					length: new program.Tensor("int64", [BigInt(steps)], [1])
+				});
+				out.push(...wordsOf(r.logprobs, tokens, from / LAB.rate));
+			}
+			return out;
+		} };
+	}
+
 // supabase/functions/_shared/review/words.ts
 	const SMALL_WORDS = "am an and are as at be but by can did do for from go had has have he her him his how if in is it its let may me my no not of off oh ok on or our out she so than that the them then they this to too up us was we were what when who why will with yes you your".split(" ");
 	const PLAIN_ENGLISH = "all ball bell big bow bright car card child day door face fair fall field fire free game god gold good green hall hand happy hard heart hill home hop ink jump kind king land light long love low man mark men mill moon new nice old one pen pet place play queen rain red ring rock rose run sand sea sing slow small son song star step stone sun sweet tall time ton town tree two wall water way week well win wind wise wood word work worth year young".split(" ");
@@ -481,7 +652,7 @@
 
 // admin/voice-lab/hear/serve.ts
 	function serve(post, tools) {
-		let needle = null, talk = null, planned = false;
+		let engine = null, talk = null, planned = false;
 		const failed = (id, code) => post({
 			id,
 			is: "failed",
@@ -517,17 +688,21 @@
 				ms: Math.round(performance.now() - t)
 			});
 			try {
-				if (m.do === "up") return done();
-				if (m.do === "load") {
-					needle ??= await tools.open(m.files);
+				if (m.do === "up") {
+					await tools.up?.();
 					return done();
 				}
-				if (!needle) return failed(m.id, "NOT_HERE");
-				if (m.do === "hear") return done(hearAll(needle, m.samples, m.language, m.keywords));
+				if (m.do === "load") {
+					engine ??= await tools.open(m.files);
+					return done();
+				}
+				if (!engine) return failed(m.id, "NOT_HERE");
+				if ("words" in engine) return m.do === "hear" ? done(await engine.words(m.samples)) : failed(m.id, "NOT_HERE");
+				if (m.do === "hear") return done(hearAll(engine, m.samples, m.language, m.keywords));
 				if (m.do === "live") {
 					talk = {
 						id: m.id,
-						is: talking(needle, m.language, m.keywords)
+						is: talking(engine, m.language, m.keywords)
 					};
 					return;
 				}
@@ -551,12 +726,24 @@
 
 // admin/voice-lab/hear/worker.ts
 	const me = globalThis;
-	me.importScripts("needle/needle.js");
-	const hear = serve((m) => me.postMessage(m), { open: async ([model, wasmBinary]) => openNeedle(await me.createNeedle({
-		wasmBinary,
-		print() {},
-		printErr() {}
-	}), model) });
+	function needle() {
+		me.importScripts("needle/needle.js");
+		return { open: async ([model, wasmBinary]) => openNeedle(await me.createNeedle({
+			wasmBinary,
+			print() {},
+			printErr() {}
+		}), model) };
+	}
+	/** A module, so not with importScripts. Its address is made here: the build then leaves it a file of its own. */
+	function indic() {
+		const program = import(new URL("onnx/ort.wasm.bundle.min.js", me.location.href).href);
+		program.catch(() => {});
+		return {
+			up: () => program,
+			open: async (files) => openConformer(await program, files)
+		};
+	}
+	const hear = serve((m) => me.postMessage(m), me.name === "indic" ? indic() : needle());
 	me.onmessage = (e) => {
 		hear(e.data);
 	};
