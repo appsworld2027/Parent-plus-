@@ -11,6 +11,8 @@ import { howWell, isMarked, STEPS, type Group, type Strictness } from './doubts.
 const STEP_NAMES: Record<Strictness, string> = { 1: 'mildest', 2: 'mild', 3: 'usual', 4: 'strict', 5: 'strictest' };
 /** The other's wording with the stops of ours, so that a sentence keeps its end. */
 export const withStops = (ours: string, other: string): string => { if (!other) return ''; const edge = /[^\p{L}\p{M}\p{N}]*/u, front = ours.match(new RegExp(`^${edge.source}`, 'u'))![0], back = ours.match(new RegExp(`${edge.source}$`, 'u'))![0]; return `${other.startsWith(front) ? '' : front}${other}${other.endsWith(back) ? '' : back}`; };
+/** As if the tab itself were pressed; the focus goes along. The recording in use stays, so tab b has it chosen already. */
+const toLive = () => { const tab = document.getElementById('tab-live'); tab?.click(); tab?.focus(); };
 let again = () => {};
 export const doubtTab: Tab = { id: 'doubt', name: 'Doubtful words', show: () => again(), mount(host, lab) {
   const desk = deskOf(lab), typed = new Map<string, string>(); again = () => learn(lab, desk); let of = '';
@@ -41,7 +43,7 @@ export const doubtTab: Tab = { id: 'doubt', name: 'Doubtful words', show: () => 
     if (of !== row.id) { of = row.id; typed.clear(); } audio.load(row.recording);
     const other = desk.second(), others = desk.others(), marks = desk.marks(), open = desk.open(), touched = s.steps.length > 0, strict = desk.strictness(), me = desk.nameOf(row.engine);
     const pick = other ? h('select', { 'data-k': 'second', onchange: () => desk.set({ second: pick!.value }) }, ...others.map(o => h('option', { value: o.engine }, desk.nameOf(o.engine)))) : null; if (pick && other) { [...pick.options].forEach((o, i) => { o.value = others[i].engine; }); pick.value = other.engine; }
-    paint(by, h('p', {}, `Written by ${me}.`), pick ? h('label', {}, 'Checked by', pick) : h('p', {}, h('strong', {}, `${REASONS.ONE_LISTENER}. `), 'So no word here is called sure. Run a second engine on this recording in the tab Live transcript.'),
+    paint(by, h('p', {}, `Written by ${me}.`), pick ? h('label', {}, 'Checked by', pick) : h('p', {}, h('strong', {}, `${REASONS.ONE_LISTENER}. `), 'So no word here is called sure. Run a second engine on this recording in the tab Live transcript.'), pick ? null : h('button', { type: 'button', class: 'rv-main', 'data-k': 'live', style: 'justify-self:start', onclick: toLive }, 'Open the tab Live transcript'),
       h('p', { class: 'rv-m' }, 'A word counts as sure only when two engines heard the same. Whisper’s own score is not trustworthy: it is as sure of words it made up as of real ones, so it changes nothing here.'),
       desk.trusted() ? h('p', { class: 'rv-m' }, `${me} gives a score of its own. A low one is a reason to look, a high one proves nothing. How good that score is has not been measured by us yet.`) : null);
     if (document.activeElement !== step) step.value = String(strict); step.setAttribute('aria-valuetext', `${strict} of 5, ${STEP_NAMES[strict]}`); stepText.textContent = `${strict} of 5, ${STEP_NAMES[strict]}. Stricter marks more words, never fewer. What another engine heard differently is always marked.`;

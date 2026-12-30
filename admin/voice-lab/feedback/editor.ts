@@ -15,7 +15,7 @@ const FIELD = 'field', FIRST = 'original';
 export function editor(lab: Lab, renamed: () => void): Editor {
   let original = ORIGINAL, versions: PromptVersion[] = [], known = false, busy = false, before: string | null = null;
   const box = el('details'), title = el('summary'), area = el('textarea'); area.rows = 8; area.value = original; area.spellcheck = false;
-  const text = field('Prompt', area, 'It goes to the AI exactly as it stands here. This never changes the live app. A name from your list is refused; a name spelled in another way is not found, so look yourself.'), status = el('p'); status.setAttribute('role', 'status');
+  const text = field('Prompt', area, 'It goes to the AI exactly as it stands here. This never changes the live app. A name from your list is refused. Two things are not found: a misspelt name, and a name hidden inside a word in small letters. So check the text yourself before you run it.'), status = el('p'); status.setAttribute('role', 'status');
   const back = button('Bring my text back', () => { const t = before; before = null; if (t !== null) put(t, false); area.focus(); }, true), nameInput = el('input'); nameInput.type = 'text'; nameInput.autocomplete = 'off'; const name = field('Name for this version', nameInput);
   const list = field('Saved versions', choice([])), first = field('First text', choice([])), second = field('Second text', choice([])), unknown = el('div', null, 'note'), unknownText = el('p'), shown = el('div'); unknown.hidden = true; add(unknown, unknownText, button('Load the versions', () => void load(), true));
   const remove = button('Delete', () => void drop(), true);

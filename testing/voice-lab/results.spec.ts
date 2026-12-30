@@ -86,3 +86,9 @@ test('VL-I-02 one round with the keyboard: choose a run, save the choice, delete
   for (const l of ['Recorder', 'Transcript', 'Second listener', 'AI feedback', 'Prompt']) { await page.keyboard.press('Tab'); await expect(tab.getByLabel(l, { exact: true })).toBeFocused(); } await page.keyboard.press('Tab'); await expect(button(tab, 'Save as my choice')).toBeFocused(); await page.keyboard.press('Enter'); await expect(page.locator('#msgtext')).toContainText('Saved'); await expect(button(tab, 'Save as my choice')).toBeFocused();
   page.once('dialog', d => void d.accept()); await tab.locator('[data-group]').getByRole('button', { name: /^Delete/ }).focus(); await page.keyboard.press('Enter'); await expect(tab).toContainText('No run yet'); await expect(tab.getByRole('heading', { name: 'All runs' })).toBeFocused();
 });
+test('every recorder has its name, in the list and in the file, also a sound file', async ({ lab, page }) => {
+  const all = [['standard', 'Standard'], ['focus', 'Voice focus'], ['raw', 'Raw'], ['file', 'Sound file']] as const;
+  for (const [i, [recorder]] of all.entries()) await lab.give({ recording: recording({ id: `n${i}`, recorder, at: `2026-12-30T1${i}:00:00.000Z` }), transcript: keptTranscript({ id: `x${i}`, recording: `n${i}`, at: `2026-12-30T1${i}:01:00.000Z` }) });
+  const tab = await lab.open('results'); await expect(runs(tab)).toHaveCount(4); for (const [i, [, name]] of all.entries()) { await expect(tab.locator(`[data-run=x${i}]`).getByRole('cell').nth(1)).toContainText(name); }
+  const wait = page.waitForEvent('download'); await tab.getByRole('button', { name: /file|CSV/i }).first().click(); const csv = readFileSync(await (await wait).path(), 'utf8'); for (const [, name] of all) expect(csv).toContain(`"${name}"`); expect(csv).not.toMatch(/"(standard|focus|raw|file)"/);
+});

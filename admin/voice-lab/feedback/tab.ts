@@ -51,7 +51,7 @@ export const feedbackTab: Tab = { id: 'feedback', name: 'AI feedback', show: () 
     if (row.result.ok) r.take = button('', () => { const p = r.row!.prompt; if (p.name === NOT_SAVED) lab.say('Save this prompt under a name first.'); else { lab.choose({ feedback: provider, prompt: p.id }); lab.say('Taken. Save your choice in the tab Results.', true); } }, true);
     const saving = el('div'); saving.className = 'note'; saving.dataset.saving = ''; saving.hidden = !r.unsaved; add(saving, el('p', `Not saved on this phone. ${LAB_ERRORS.NO_ROOM.say}`), button('Save again', () => void keep(r), true));
     r.card.replaceChildren(r.title, r.about, saving, ...outcome(row),
-      ...(row.result.ok ? [] : [button('Run again', () => { const c = list.find(x => x.provider.option.id === provider), why = c ? blocked(c.provider.option, c.status) : 'This provider is not offered now.'; if (busy) lab.say('Wait until the running ones have finished.'); else if (why) lab.say(why); else void start([c!]); }, true)]), whatWasSent(row), rate?.box ?? '', add(el('div', null, 'row'), r.take, own !== null && button('Open its prompt', () => prompt.open(own), true)));
+      ...(row.result.ok ? [] : [button('Run again', () => { const c = list.find(x => x.provider.option.id === provider), why = c ? blocked(c.provider.option, c.status) : 'This provider is not offered now.'; if (busy) lab.say('Wait until the running ones have finished.'); else if (why) lab.say(why); else void start([c!]); }, true)]), whatWasSent(row), rate?.box ?? '', add(el('div', null, 'row after'), r.take, own !== null && button('Open its prompt', () => prompt.open(own), true)));
     if (focused) r.card.focus();
   }
   async function keep(r: Run) {

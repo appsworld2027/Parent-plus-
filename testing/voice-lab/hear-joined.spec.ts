@@ -28,3 +28,7 @@ test('VL-I-02 one round with the keyboard: the focus is seen and stays where it 
 test('VL-B-10 the net is cut: the cloud says so and nothing is sent', async ({ lab, context }) => {
   await lab.give({ recording: recording() }); const tab = await ready(await lab.open('live')); await context.setOffline(true); await tab.getByRole('button', { name: 'Run all' }).click(); await expect(answer(tab, 'Whisper on Groq')).toContainText('No connection'); expect(lab.server.calls.filter(c => c.door === 'transcribe')).toEqual([]);
 });
+test('opened here first and then without a net: the microphone is ready all the same', async ({ lab, page, context }) => {
+  await page.addInitScript(() => { const add = AudioWorklet.prototype.addModule; AudioWorklet.prototype.addModule = async function (this: AudioWorklet, ...a: [string]) { await add.apply(this, a); (window as any).tapIsHere = true; }; });
+  await lab.open('live'); await expect.poll(() => page.evaluate(() => (window as any).tapIsHere ?? false)).toBe(true); await context.setOffline(true); const tab = await lab.go('record'); await tab.getByRole('button', { name: 'Record', exact: true }).click(); await expect(tab.getByTestId('clock')).toContainText('0:01 '); await tab.getByRole('button', { name: 'Stop', exact: true }).click(); await expect(tab.locator('[data-recording]')).toHaveCount(1);
+});

@@ -50,3 +50,8 @@ for (const width of [320, 360, 390, 430, 1280]) test(`VL-I-01, 03 ${width} wide:
   await page.setViewportSize({ width, height: 800 }); await words(lab, 'doubt', { transcripts: [heard('t1', 'one', `${ONE} Donaudampfschifffahrtsgesellschaftskapitaenswitwenrente a b`), heard('t2', 'two', `${TWO} a Donaudampfschifffahrtsgesellschaftskapitaenswitwenrente b`)], names: ['Mira'], quality: { loudAt: [2] } }); await expect(items(page).first()).toBeVisible(); expect(await misfits(page)).toEqual([]);
   expect((await new AxeBuilder({ page }).analyze()).violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
 });
+test('one engine alone: a button leads to the tab where a second one can listen', async ({ lab, page }) => {
+  await words(lab, 'doubt', { transcripts: [heard('t1', 'one', ONE)] }); await page.locator('#panel-doubt').getByRole('button', { name: 'Open the tab Live transcript' }).click(); await expect(page.locator('#panel-live')).toBeVisible(); await expect(page.locator('#panel-doubt')).toBeHidden(); await expect(page.locator('#tab-live')).toBeFocused(); await expect(page.locator('#tab-live')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#panel-live').getByLabel('Recording', { exact: true })).toHaveValue('r1');
+});
+test('two engines: no such button', async ({ lab, page }) => { await words(lab, 'doubt', { transcripts: pair() }); await expect(items(page)).toHaveCount(2); await expect(page.locator('#panel-doubt').getByRole('button', { name: 'Open the tab Live transcript' })).toHaveCount(0); });
