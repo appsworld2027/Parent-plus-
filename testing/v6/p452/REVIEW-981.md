@@ -17,8 +17,8 @@ Independent review, 29 Dec 2026. Nothing blocking. The diff is two lines in `e2e
 
 **It hides no app fault.** In the last check the open Schedule kept the class with its true date. Opened again after midnight, Schedule shows the new day, and the class of the day before stands under "Missing attendance" with its date. It opened from there and showed the child's safety note. The test failed only because it looked for the class under "today".
 
-**GitHub, this head:** fast tests, earlier screens (SC-01 to SC-03 among them), app builds and foundation are green. No part has failed. `v6-screens`: 10 of 13 green, parts 5, 10 and 13 still running at 20:30 UTC, so `ready-to-merge` is still to come. Wait for it.
+**GitHub, this head:** every part is green, SC-01 to SC-03 and all 13 `v6-screens` parts among them; `ready-to-merge` succeeded at 20:28 UTC. No part failed.
 
-**For later, not blocking:** no permanent test covers "a class can still be marked, with its safety note, after midnight"; it was only checked by hand here. Other specs with this fixture and no fixed clock can fail in the same minutes, as the pull request says.
+**For later, not blocking:** no permanent test covers "a class can still be marked, with its safety note, after midnight"; it was only checked with a throwaway script here. Other specs with this fixture and no fixed clock can fail in the same minutes, as the pull request says.
 
 NOT RUN: Safari, a real phone, the other browser specs (GitHub runs them).
