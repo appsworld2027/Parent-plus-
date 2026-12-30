@@ -1,4 +1,13 @@
-MERGE at df5f35d73df172050d7b94cee83a1f16e837f64b
+MERGE at 415a294b8111ea53df9fc0721617e3757ecc4ff2
+
+**Third look, 30 Dec 2026, only df5f35d73..415a294b8**, one file, `testing/v6/students-roles.spec.ts`. The app is right and the two old tests were out of date.
+- **It fits the decision.** `05-DECISIONS.md:747` (P435, PROVISIONAL): an administrator teaches no class, so Feedback begins with none by itself, and a class or child they open still gives that class. The old tests expected the administrator to begin in a coach's class: that is the fault QA-DEF-15095. The first now expects "No class of your own yet"; the second also walks the way the page names, to the same end as before. The coach's expectations are untouched; nothing is weaker.
+- **The way works, for the right child.** My own probe: opened through the second child, the saved note is for that child alone and waits for the owner.
+- **An academy without any child:** not wrong, only one tap more. "Open Students" leads to "The academy's owner adds the students", so nobody is stuck and nothing can be lost or go astray. Later, not blocking: say that already on Feedback for an administrator, and not "The children in your classes appear here", as they have none.
+- **Runs:** the file and my two probes, twice each: 30 of 30. GitHub's full run 52643041130 on df5f35d73: only these two tests failed (212 of 214 in `v6-screens (10)`); every other part passed, among them app-builds, foundation and earlier-screens. The first look should have found them: the draft run does not include this file, and I did not run it.
+- NOT RUN: the full run on this head. It must be green before the merge.
+
+The second look, as it was written (MERGE at df5f35d73df172050d7b94cee83a1f16e837f64b):
 
 **Second look, 30 Dec 2026, only the difference affbc84d7..df5f35d73.** It holds the repair of T1 exactly as asked, one backlog row for later items 1 and 2, and this report with its probes. No app code. The test's file: 0 failures in 40 runs, 25 of 25 tests, nothing weakened (one expectation more). Typecheck, `check:docs`, `check:v6`: PASS. GitHub's run on this head was still going when this was written: no part had failed; the full run (not a draft) is NOT RUN and must be green before the merge.
 
