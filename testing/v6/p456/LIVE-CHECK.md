@@ -16,7 +16,7 @@ https://parent-plus-varcel.vercel.app, main 86123818d, bundle `index-645dbe2f58b
 | 4. Saved offline, browser closed, opened online | "Not saved yet" on sheet and Home, nothing sent; then one `save_class_review`, 200, by itself; no second after a reload; each line there once | PASS |
 | 5. Message typed, page reloaded | The words are there, under the right child | PASS |
 | 5. Sent to a connected invented parent | Approve tapped twice at once: one send; the parent reads it once and no other child's name | PASS |
-| 6. Closed and opened again | Still signed in, 2 of 2 browser restarts, and 2 of 2 page closings | PASS |
+| 6. Closed and opened again | Still signed in, 2 of 2 browser restarts and 1 of 1 page closing | PASS |
 | 6. Sign out in one tab | The other goes to the sign-in form, no name in page or storage | PASS |
 | 6. Second coach signs up in the second tab | The first tab opens again as the second coach; five screens and the storage hold nothing of the first; the first coach later finds all children and both reviews | PASS |
 
@@ -24,7 +24,7 @@ https://parent-plus-varcel.vercel.app, main 86123818d, bundle `index-645dbe2f58b
 1. **P456-1, privacy, my guess S2.** Class with Kabir, Milo, Zuri; message to Kabir's parent: "Kabir drew a bold zebra. Mylo clapped for him." No question, and Approve goes through (`save_observation` and `queue_parent_feedback` 200, so the server does not stop it either). It was queued for a family that is not connected; nobody read it. Not the test: `mayNameAChild` (`src/shared/childNames.ts` of this build), run alone, also passes Kabyr, Dya, Prya, Vyhaan, Nysha, Kyara, Rya, Kaber and Mailo; it holds Meelo, Millo, Dia, Pria, Neesha, Rhea.
 2. **P456-2, S3.** An unlisted name is asked about after "was shy", not after "clapped". The line stayed a private class note.
 3. **P456-3, S4.** Voice off is told only after the coach has spoken; the line "The recording is sent once to be turned into words" stays below it.
-4. **P456-4, S3.** A half-typed message to a parent outlives a reload, not the closing of the page (2 of 2), though the coach stays signed in.
+4. **P456-4, S3.** A half-typed message to a parent outlives a reload, not the closing of the page (seen once; also gone after one browser restart), though the coach stays signed in.
 
 **Console and requests.** `review-sort` answers 404 (not installed, as recorded), seen as a CORS error at each online Prepare; the fixed rules sorted. `review-words` 503 (switched off). No other error or failed request but those while offline.
 
