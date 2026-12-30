@@ -52,6 +52,17 @@ it('seconds to the first word start when speaking starts, and the lag is the mid
 it('an engine that gives no times has no lag, and silence no first word', () => {
   let now = 0; const c = liveClock(() => now); c.sound({ at: 0, samples: new Int16Array(16000) }); now = 500; c.shown('', null); expect([c.firstMs(), c.lagMs()]).toEqual([null, null]);
 });
+describe('one listed name is another listed name and an ending (P491, blocking 1)', () => {
+  const names = (truth: string, heard: string, list: string[]) => { const n = measure(truth, heard, list)!.names!; return [n.right, n.said, n.lost, n.asked]; };
+  const other = [0, 1], own = [1, 1];
+  it.each([
+    ['Rishi ran', 'ऋषिका ran', ['Rishi', 'Rishika'], [...other, ['Rishi'], []]], ['Dev ran', 'देवकी ran', ['Dev', 'Devki'], [...other, ['Dev'], []]], ['Ani ran', 'अनिका ran', ['Ani', 'Anika'], [...other, ['Ani'], []]],
+    ['ऋषिका ran', 'Rishi ran', ['Rishi', 'Rishika'], [...other, ['Rishika'], []]], ['ऋषिका ran', 'Rishika ran', ['Rishi', 'Rishika'], [...own, [], []]],
+    ['Rishi ran', 'Rishika ran', ['ऋषि', 'ऋषिका'], [...other, ['ऋषि'], []]], ['देवकी ran', 'देवकी ran', ['Dev', 'Devki'], [...own, [], []]],
+    // The ending still comes off where no listed name is the whole word.
+    ['Dev ran', 'देवने ran', ['Dev', 'Devki'], [...own, [], []]], ['देवने कहा', 'Dev ने कहा', ['Devki', 'Dev'], [...own, [], []]],
+  ] as [string, string, string[], unknown][])('said %s, heard %s, whatever the order of %j', (truth, heard, list, want) => { expect(names(truth, heard, list)).toEqual(want); expect(names(truth, heard, [...list].reverse())).toEqual(want); });
+});
 describe('names right (P483 B2): was the name heard right, not is the app sure who is meant', () => {
   const names = (truth: string, heard: string, list: string[]) => { const n = measure(truth, heard, list)!.names; return n && [n.right, n.said, n.lost, n.asked]; };
   it.each([

@@ -21,11 +21,11 @@ function saidIn(truth: string, list: readonly { name: string; parts: string[] }[
       if (everyday[n] && !found.some(w => words(w.said).includes(raw[i]))) return;
       for (const count of new Set([parts.length, 1])) {
         const own = low.slice(i, i + count); if (own.length < count) continue; const last = count - 1, ends = without(own[last]).find(w => right(w, parts[last]));
-        if (own.every((w, k) => w === parts[k])) take(name, own, 3); else if (own.every((w, k) => right(w, parts[k]))) take(name, own, 2); else if (ends && own.slice(0, last).every((w, k) => right(w, parts[k]))) take(name, [...own.slice(0, last), ends], 2); else if (own.every((w, k) => sameWord(w, parts[k]))) take(name, own, 1);
+        if (own.every((w, k) => w === parts[k])) take(name, own, 4); else if (own.every((w, k) => right(w, parts[k]))) take(name, own, 3); else if (ends && own.slice(0, last).every((w, k) => right(w, parts[k]))) take(name, [...own.slice(0, last), ends], 2); else if (own.every((w, k) => sameWord(w, parts[k]))) take(name, own, 1);
       }
       if (found.some(w => w.ids.length === 1 && w.ids[0] === String(n) && w.said === raw[i])) take(name, [low[i]], 0);
     });
-    /* The longest, then the closest, then the first on the list. */ const b = all.sort((x, y) => y.as.length - x.as.length || y.good - x.good)[0]; if (b) { out.push({ name: b.name, as: b.as }); i += b.as.length; } else i++;
+    /* The longest, then the closest (a whole name before a shorter one and an ending), then the first on the list. */ const b = all.sort((x, y) => y.as.length - x.as.length || y.good - x.good)[0]; if (b) { out.push({ name: b.name, as: b.as }); i += b.as.length; } else i++;
   }
   return out;
 }
@@ -34,8 +34,8 @@ export type Names = { /** How often a listed name was said. */ said: number; /**
 /** Null: no listed name was said. */
 export function namesRight(truth: string, heard: string, names: readonly string[]): Names | null {
   const list = [...new Map(names.map(n => ({ name: n.trim(), parts: words(n).map(plain) })).filter(n => n.parts.length).map(n => [n.parts.join(' '), n] as const)).values()]; if (!list.length) return null;
-  const said = saidIn(truth, list), b = words(heard).map(plain), listed = new Set(list.flatMap(n => n.parts)); if (!said.length) return null;
-  const at = (s: Said, j: number, is: (a: string, b: string) => boolean) => s.as.every((w, k) => { const h = b[j + k]; return h !== undefined && (is(w, h) || (k === s.as.length - 1 && !listed.has(h) && without(h).some(x => is(w, x)))); });
+  const said = saidIn(truth, list), b = words(heard).map(plain), listed = [...new Set(list.flatMap(n => n.parts))]; if (!said.length) return null;
+  const at = (s: Said, j: number, is: (a: string, b: string) => boolean) => s.as.every((w, k) => { const h = b[j + k]; return h !== undefined && (is(w, h) || (k === s.as.length - 1 && /* a listed name in any letters is that name, not this one and an ending */ !listed.some(p => right(p, h)) && without(h).some(x => is(w, x)))); });
   // In the order they were said, as many as fit; each word heard serves one name.
   const d = Array.from({ length: said.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
   for (let i = said.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) d[i][j] = Math.max(d[i + 1][j], d[i][j + 1], at(said[i], j, right) ? 1 + d[i + 1][Math.min(b.length, j + said[i].as.length)] : 0);
