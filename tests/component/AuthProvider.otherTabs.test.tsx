@@ -34,7 +34,7 @@ const kept = async () => { await act(async () => { reportSignInChanged(); }); aw
 it('S5-A4-09: the message came before the browser showed the new sign-in here: told by the browser itself, this tab looks again and lets go', async () => { await told(); expect(text()).toContain('ana'); stored(ben); await kept(); expect(text()).toContain('nobody'); await new Promise(r => setTimeout(r, 5)); expect(fake.reopen).toHaveBeenCalledTimes(1); expect(fake.auth.signOut).not.toHaveBeenCalled(); });
 it('S5-A4-09: told by the browser while this tab is still looking: it looks once more', async () => {
   let answer = (_: unknown) => {}; const before = fake.auth.getSession; fake.auth.getSession = () => new Promise(ok => { answer = ok as never; }); await told(); fake.auth.getSession = before; stored(ben); await kept(); expect(text()).toContain('ana');
-  await act(async () => { answer({ data: { session: fake.session }, error: null }); }); await flush(); expect(text()).toContain('nobody');
+  await act(async () => { answer({ data: { session: fake.session }, error: null }); }); await flush(); expect(text()).toContain('nobody'); await new Promise(r => setTimeout(r, 5)); expect(fake.reopen).toHaveBeenCalledTimes(1);
 });
 it('S5-A4-09: told twice of the same change, it opens again once: two at the same moment made the browser give the page up', async () => {
   const answers: ((v: unknown) => void)[] = [], before = fake.auth.getSession; fake.auth.getSession = () => new Promise(ok => { answers.push(ok as never); }); await act(async () => { reportSignInChanged(); reportSignInChanged(); });
