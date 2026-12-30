@@ -1,0 +1,29 @@
+import { expect, test } from '@playwright/test';
+import { HEAD, OF_A, OF_B, all, button, come, home, out, phoneOf, sb, service, signIn, signOut, site } from './kit';
+const setup = async (info: any, dir = HEAD) => { const s = await site(dir), sv = service(), phone = phoneOf(info.outputPath('phone'), s.url); return { s, sv, phone }; };
+const body = (p: any) => p.evaluate(() => document.body.innerText); const H = 3600_000;
+for (const when of ['while open', 'after reopening offline']) test(`R2 offline sign-out, expired token, running clock, ${when}`, async ({}, info) => {
+  const { sv, phone } = await setup(info); let p = await come(await phone.open(), sv, { form: true }); await home(p); await p.waitForTimeout(500);
+  await button(p, 'Menu').first().click(); await button(p, /Settings/).click(); await p.context().setOffline(true); await p.clock.setSystemTime(new Date(sv.nowMs + 2 * H)); await p.waitForTimeout(300); console.log('R2 clock runs', await p.evaluate(async () => { const a = Date.now(); await new Promise(r => setTimeout(r, 500)); return Date.now() - a; }));
+  await button(p, 'Sign out').click(); const t = Date.now();
+  for (let i = 0; i < 45; i++) { await p.waitForTimeout(1000); const k = await sb(p); if (!k.length || i === 44) { console.log('R2', when, Math.round((Date.now() - t) / 1000), 's keys', k.length, (await body(p)).slice(-500).replace(/\n/g, '|')); break; } }
+  await p.waitForTimeout(1500); console.log('R2 then', (await body(p)).slice(0, 200).replace(/\n/g, '|')); const again = await come(await phone.open(), sv, { ms: 2 * H + 60000 }); await out(again); expect(JSON.stringify(await all(again))).not.toMatch(OF_A); await phone.close();
+});
+test('R3 reset link for B opened while A is signed in, page closed before the new password', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), a = await come(c, sv, { form: true }); await home(a);
+  // ask for the link from a page that shows the form of a forgotten password is not possible while A is in: the proof is placed as the SDK keeps it
+  await a.evaluate(() => localStorage.setItem('parentplus.pkce.v1.sb-example-auth-token-flow-abcdefgh12345678-code-verifier', JSON.stringify({ version: 1, expiresAt: Date.now() + 3.6e6, value: JSON.stringify('verifier-verifier-verifier/recovery') })));
+  sv.next = 'B'; const l = await come(c, sv, { path: '/auth/recovery?module=coach&code=11111111-2222-3333-4444-555555555555&pkce_flow_id=abcdefgh12345678&flow_id=abcdefgh12345678' }); await l.waitForTimeout(4000); console.log('R3 link page', l.url(), (await body(l)).slice(0, 200).replace(/\n/g, '|')); console.log('R3 A tab', OF_A.test(await body(a)), OF_B.test(await body(a)), (await body(a)).slice(0, 120).replace(/\n/g, '|'));
+  const c2 = await phone.open(), n = await come(c2, sv); await n.waitForTimeout(4000); console.log('R3 reopened', (await body(n)).slice(0, 200).replace(/\n/g, '|')); expect(await body(n)).not.toMatch(OF_A); await phone.close();
+});
+test('R4 signed out everywhere from another phone while two tabs are open; deleted account', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), a = await come(c, sv, { form: true }), b = await come(c, sv); await home(b); Object.values(sv.sessions).forEach(s => (s.live = false)); sv.nowMs += 2 * H; for (const p of [a, b]) await p.clock.setSystemTime(new Date(sv.nowMs)); await a.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+  await out(a); await out(b); expect(await body(a)).not.toMatch(OF_A); expect(await body(b)).not.toMatch(OF_A); expect(await sb(a)).toEqual([]); await phone.close();
+});
+test('R5 a phone clock 200 days ahead at sign-in, then right again, then 60 days unused', async ({}, info) => {
+  const { sv, phone } = await setup(info); await home(await come(await phone.open(), sv, { form: true, days: 200 })); const p = await come(await phone.open(), sv, { days: 60 }); await p.waitForTimeout(3000); console.log('R5 still in after 60 unused days:', await p.getByTestId('v6-today').isVisible()); await phone.close();
+});
+test('R6 blocked storage: the page opens and says something', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(); await c.addInitScript(() => { for (const k of ['localStorage']) Object.defineProperty(window, k, { configurable: true, get() { throw new DOMException('denied', 'SecurityError'); } }); });
+  const p = await c.newPage(); const errs: string[] = []; p.on('pageerror', e => errs.push(e.message)); await p.goto('/'); await p.waitForTimeout(4000); console.log('R6', process.env.BUILD, (await p.evaluate(() => document.body.innerText)).slice(0, 200).replace(/\n/g, '|'), errs); await phone.close();
+});

@@ -1,0 +1,3 @@
+cd /home/user/Parent-plus-; sed 's#@T#/home/user/Parent-plus-#' testing/v6/p432/count-api.ts.txt > /tmp/claude-0/s/966834880034/scratchpad/api.ts; echo "export { everyday, unaccounted, saidInHindi } from '/home/user/Parent-plus-/src/v6/names/accounted'; export { plainly } from '/home/user/Parent-plus-/src/v6/names/everyday'" >> /tmp/claude-0/s/966834880034/scratchpad/api.ts
+cat /tmp/claude-0/s/966834880034/scratchpad/build.sh.extra >> /tmp/claude-0/s/966834880034/scratchpad/api.ts
+npx esbuild /tmp/claude-0/s/966834880034/scratchpad/api.ts --bundle --platform=node --format=cjs --outfile=/tmp/claude-0/s/966834880034/scratchpad/${1:-now}.cjs --log-level=error --external:react-native --external:react

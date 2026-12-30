@@ -1,0 +1,28 @@
+import { expect, test } from '@playwright/test';
+import * as I from './identityFixture';
+import { button } from './w6-support';
+// P387's own steps: the 2300 ms timer of the older message is held, and let go N steps after the app has read the answer of the save.
+// kind 'tick' = N message-channel turns; kind 'show' = at the moment the new timer-less state is asked for is not known to the page, so all N are swept.
+for (const refuse of [false, true]) for (const n of [0, 1, 2, 3, 4, 5, 6, 8, 10, 14, 20])
+  test(`${refuse ? 'refused' : 'saved'} ${n}`, async ({ page }) => {
+    await I.open(page, I.SUBJECTS[0], { live: true }); await page.evaluate((steps) => {
+      const w = window as any, set = w.setTimeout.bind(w), clear = w.clearTimeout.bind(w); let held: any = null, id = 9e8; w.__log = [];
+      w.setTimeout = (f: any, ms: any, ...a: any[]) => { if (ms === 2300 && !w.__free) { held = { id: ++id, f }; w.__log.push('toast timer ' + id); return id; } return set(f, ms, ...a); };
+      w.clearTimeout = (x: any) => { if (held && held.id === x) { w.__log.push('cleared ' + x); held = null; return; } clear(x); };
+      w.__arm = (match: string) => { const old = held?.id, inner = w.fetch; w.__log.push('armed ' + old); w.fetch = async (input: any, init: any) => { const url = String(input?.url ?? input), r = await inner(input, init);
+        if (url.includes(match)) { const c = new MessageChannel(); let left = steps; const go = () => { if (left-- > 0) c.port2.postMessage(0); else if (held?.id === old) { const h = held; held = null; w.__free = true; w.__log.push('OLD TIMER RAN'); h.f(); } else w.__log.push('too late'); }; c.port1.onmessage = go; c.port2.postMessage(0); }
+        return r; }; };
+    }, n);
+    await I.go(page, 'page');
+    await button(page, /^Correct what parents read/).click(); await page.getByLabel('Ages', { exact: true }).fill('6 – 9 years');
+    const url: string[] = []; page.on('request', r => { if (r.url().includes('supabase')) url.push(r.url().split('/').pop()!); });
+    await page.evaluate(() => { const w = window as any, f = w.fetch; w.__calls = []; w.fetch = (i: any, x: any) => { w.__calls.push(String(i?.url ?? i).split('/').pop()); return f(i, x); }; });
+    if (refuse) await page.evaluate(() => { const w = window as any, f = w.fetch; w.fetch = (i: any, x: any) => String(i?.url ?? i).includes('publish') ? Promise.resolve(new Response('{"message":"no","code":"P0001"}', { status: 400, headers: { 'content-type': 'application/json' } })) : f(i, x); });
+    await page.evaluate(() => (window as any).__arm('publish'));
+    const word = refuse ? /not changed/ : /^Saved$/;
+    const seen = page.evaluate(([s]) => new Promise<boolean>(done => { const re = new RegExp(s!); const look = () => re.test(document.querySelector('[data-testid="v6-toast"]')?.textContent ?? ''); const o = new MutationObserver(() => { if (look()) { o.disconnect(); done(true); } }); o.observe(document.body, { subtree: true, childList: true, characterData: true }); setTimeout(() => done(look()), 3000); }), [word.source]);
+    await button(page, 'Save').click();
+    const ok = await seen; await page.waitForTimeout(700); const still = word.test(await page.getByTestId('v6-toast').textContent({ timeout: 200 }).catch(() => '') ?? '');
+    console.log('P387', refuse ? 'refused' : 'saved', n, 'appeared', ok, 'stays 0.7s', still, JSON.stringify(await page.evaluate(() => (window as any).__log)));
+    expect(ok && still).toBe(true);
+  });

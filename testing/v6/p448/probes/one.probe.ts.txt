@@ -1,0 +1,61 @@
+import { expect, test } from '@playwright/test';
+import { BASE, HEAD, DAY, OF_A, OF_B, all, button, come, home, out, phoneOf, prepareWords, sb, service, sheet, signIn, signOut, site } from './kit';
+const setup = async (info: any, dir = HEAD) => { const s = await site(dir), sv = service(), phone = phoneOf(info.outputPath('phone'), s.url); return { s, sv, phone }; };
+const body = (p: any) => p.evaluate(() => document.body.innerText);
+const offlineReview = async (p: any, c: any) => { await p.getByText('Review Beginners', { exact: true }).click(); await prepareWords(p, 'Aarav enjoyed the crayons'); await c.setOffline(true); await button(p, /^Save \d+ notes?$/).click(); await expect.poll(() => p.evaluate(() => localStorage.getItem('parentplus.outbox.v1') ?? '')).toContain('crayons'); };
+
+test('P1 crash with a half-written review, reopened as A, signed out, then B: nothing of A', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), a = await come(c, sv, { form: true });
+  await a.getByText('Review Beginners', { exact: true }).click(); await prepareWords(a, 'Aarav enjoyed the crayons'); await a.waitForTimeout(500);
+  const c2 = await phone.open(), a2 = await come(c2, sv); await home(a2); console.log('P1 kept after crash', Object.keys(await all(a2)));
+  await signOut(a2); await a2.waitForTimeout(800); const ask = await body(a2); if (!/I already have an account/.test(ask)) { console.log('P1 asked:', ask.slice(-300)); const b = a2.getByRole('button', { name: /sign out/i }).last(); await b.click(); } await out(a2); await a2.waitForTimeout(800);
+  const left = await all(a2); console.log('P1 left', JSON.stringify(left).slice(0, 900)); expect(JSON.stringify(left)).not.toMatch(OF_A); expect(await sb(a2)).toEqual([]);
+  sv.next = 'B'; await signIn(a2); await home(a2); await a2.waitForTimeout(800); expect(await body(a2)).not.toMatch(OF_A); expect(await body(a2)).toMatch(OF_B); await phone.close();
+});
+test('P2 offline sign-out, valid token; and with an expired token', async ({}, info) => {
+  const { sv, phone } = await setup(info);
+  for (const ms of [0, 2 * 3600_000]) { sv.next = 'A'; const c = await phone.open(); let p = await come(c, sv, { form: true }); await home(p);
+    if (ms) { p = await come(await phone.open(), sv, { ms }); await home(p); sv.nowMs += 2 * 3600_000; await p.clock.setFixedTime(new Date(sv.nowMs)); }
+    await p.context().setOffline(true); await signOut(p); await p.waitForTimeout(1500); console.log('P2', ms, (await body(p)).slice(0, 300).replace(/\n/g, ' | '), await sb(p));
+    const again = await come(await phone.open(), sv, { ms: ms * 2 }); await out(again); expect(await sb(again)).toEqual([]); expect(JSON.stringify(await all(again))).not.toMatch(OF_A); }
+  await phone.close();
+});
+test('P3 two tabs of A: sign-out in one, the other and Back show nothing', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), one = await come(c, sv, { form: true }), two = await come(c, sv); await home(two); await button(two, 'Menu').first().click(); await button(two, /Settings/).click();
+  await signOut(one); await out(one); await out(two); expect(await body(two)).not.toMatch(OF_A); for (const p of [one, two]) { await p.goBack().catch(() => null); await p.waitForTimeout(700); expect(await body(p)).not.toMatch(OF_A); } expect(await sb(two)).toEqual([]); await phone.close();
+});
+test('P4 two tabs at the form: A in one, B in the other; A tab becomes B, A work not sent by B', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), one = await come(c, sv), two = await come(c, sv); await out(one); await out(two);
+  await signIn(one); await home(one); await offlineReview(one, c); await c.setOffline(false); await one.waitForTimeout(300); const before = sv.log.length;
+  sv.next = 'B'; await signIn(two); await home(two); await expect.poll(async () => OF_B.test(await body(one)) && !OF_A.test(await body(one)), { timeout: 12000 }).toBe(true);
+  const wrong = sv.log.slice(before).filter(x => x.who === 'B' && /crayons/.test(x.body)); expect(wrong).toEqual([]); expect(await body(two)).not.toMatch(OF_A); console.log('P4 kept', Object.keys(await all(two))); await phone.close();
+});
+test('P5 slow refresh of A while B signs in beside it: B stays B', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), two = await come(c, sv); await out(two); const one = await come(c, sv, { form: true }); await home(one);
+  sv.refreshDelay = 3000; sv.nowMs += 2 * 3600_000; await one.clock.setFixedTime(new Date(sv.nowMs)); await two.clock.setFixedTime(new Date(sv.nowMs)); await one.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await expect.poll(() => sv.refreshes).toBeGreaterThan(0);
+  sv.next = 'B'; await signIn(two); await two.waitForTimeout(5000); const t = await two.evaluate(() => JSON.stringify(localStorage)); console.log('P5 A in storage', /ana%40example/.test(t), 'B', /ben%40example/.test(t)); expect(t).not.toMatch(/ana%40example/); await home(two); expect(await body(two)).not.toMatch(OF_A); expect(await body(one)).not.toMatch(OF_A); expect((await sb(two)).length).toBeLessThan(5); await phone.close();
+});
+test('P6 clock: back a year, 29 days, set forward at sign-in then corrected', async ({}, info) => {
+  const { sv, phone } = await setup(info); await home(await come(await phone.open(), sv, { form: true }));
+  await home(await come(await phone.open(), sv, { days: 29 })); await home(await come(await phone.open(), sv, { days: 57 })); const back = await come(await phone.open(), sv, { days: -365 }); await back.waitForTimeout(2500); console.log('P6 back a year:', (await body(back)).slice(0, 120).replace(/\n/g, '|'), await sb(back));
+  const late = await come(await phone.open(), sv, { days: 120 }); await late.waitForTimeout(2500); console.log('P6 then 120:', (await body(late)).slice(0, 120).replace(/\n/g, '|')); await phone.close();
+});
+test('P7 revoked while closed, opened offline first, then online; a second tab', async ({}, info) => {
+  const { sv, phone } = await setup(info); await home(await come(await phone.open(), sv, { form: true })); Object.values(sv.sessions).forEach(s => (s.live = false));
+  const c = await phone.open(), p = await come(c, sv), q = await come(c, sv); await out(p); await out(q); expect(await sb(p)).toEqual([]); for (const x of [p, q]) { await x.goBack().catch(() => null); expect(await body(x)).not.toMatch(OF_A); } await phone.close();
+});
+test('P8 storage full: signing in and going on', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), p = await come(c, sv); await out(p); await p.evaluate(() => { let n = 1_000_000; for (let i = 0; n > 0; i++) { try { localStorage.setItem('fill' + i, 'x'.repeat(n)); } catch { n = Math.floor(n / 2); } } });
+  await signIn(p); await p.waitForTimeout(4000); console.log('P8 full:', (await body(p)).slice(0, 400).replace(/\n/g, '|'), await sb(p)); await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('fill')).forEach(k => localStorage.removeItem(k))); await phone.close();
+});
+test('P9 update from the live build: one tab stays in; two tabs with two people', async ({}, info) => {
+  const { s, sv, phone } = await setup(info, BASE), c = await phone.open(), one = await come(c, sv, { form: true }), two = await come(c, sv); await out(two); await offlineReview(one, c); await c.setOffline(false); await one.waitForTimeout(500); sv.next = 'B'; await signIn(two); await home(two); console.log('P9 old', await sb(one), await sb(two));
+  s.dir = HEAD; const n = sv.log.length; await one.reload(); await home(one); await one.waitForTimeout(1500); console.log('P9 one after', await sb(one), OF_A.test(await body(one))); console.log('P9 two before its own reload: B', OF_B.test(await body(two)), 'A', OF_A.test(await body(two)));
+  await two.reload(); await home(two); await two.waitForTimeout(1500); console.log('P9 two after reload: A', OF_A.test(await body(two)), 'B', OF_B.test(await body(two)), await sb(two)); expect(sv.log.slice(n).filter(x => x.who === 'B' && /crayons/.test(x.body))).toEqual([]);
+  await signOut(one); await one.waitForTimeout(1500); console.log('P9 out', await sb(one), await sb(two), (await body(two)).slice(0, 80)); await phone.close();
+});
+test('P10 two tabs renewing at once: no second copy of the tokens stays after sign-out', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), one = await come(c, sv, { form: true }), two = await come(c, sv); await home(two); let worst = 0;
+  for (let i = 0; i < 25; i++) { sv.nowMs += 2 * 3600_000; for (const p of [one, two]) await p.clock.setFixedTime(new Date(sv.nowMs)); await Promise.all([one, two].map(p => p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }))); await one.waitForTimeout(250); worst = Math.max(worst, (await sb(one)).length); }
+  console.log('P10 refreshes', sv.refreshes, 'most sb keys', worst, await sb(one)); await home(one); await home(two); await signOut(one); await out(one); await out(two); await one.waitForTimeout(500); console.log('P10 after', await sb(one)); expect(await sb(one)).toEqual([]); await phone.close();
+});

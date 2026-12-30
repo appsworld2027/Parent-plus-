@@ -9,6 +9,7 @@ import { useLook } from '../../ui/v6/look';
 import { Card, Quiet } from '../../ui/v6/parts';
 import { Ask } from '../../ui/v6/Sheet';
 import { diagnosticBuild } from '../../version';
+import { pictureWaits } from '../picture/waits';
 import { CardTitle, SupportMail } from './parts';
 
 const gap = { marginTop: 12 }, near = { marginTop: 8 }, SECRET = { secureTextEntry: true, autoCapitalize: 'none', autoCorrect: false, maxLength: 1024 } as const;
@@ -40,6 +41,6 @@ export function Privacy({ onBack, children }: React.PropsWithChildren<{ onBack: 
       <SupportMail screen={t('password.screen')} />
     </Card>
     <Btn title={t('common.back')} label={t('password.back')} onPress={onBack} style={gap} />
-    <Ask visible={a.confirmAll} title={t('password.everywhere-ask')} message={a.practice ? t('auth.practice-message') : `${t('password.everywhere-line')} ${t('settings.phone-everywhere')}`} yes={t('password.everywhere-yes')} no={t('password.cancel')} onYes={() => { void a.everywhere(); }} onNo={() => a.setConfirmAll(false)} />
+    <Ask visible={a.confirmAll} title={t('password.everywhere-ask')} message={a.practice ? t('auth.practice-message') : `${t('password.everywhere-line')} ${t('settings.phone-everywhere')}${pictureWaits() ? ` ${t('picture.sign-out')}` : ''}`} yes={t('password.everywhere-yes')} no={t('password.cancel')} onYes={() => { void a.everywhere(); }} onNo={() => a.setConfirmAll(false)} />
   </>;
 }

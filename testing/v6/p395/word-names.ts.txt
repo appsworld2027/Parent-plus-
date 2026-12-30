@@ -1,0 +1,37 @@
+// P395: Indian first names that are also everyday or class words. The reviewer's own list, written before #961 round two was seen. Invented children only.
+// Each name stands where a person stands, on a line of Rehan. GOES = the line is offered to Rehan's parent although it names somebody else. Prints, no pass or fail.
+import { writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { toParent } from '../../src/v6/memory/rules';
+const s = (x: string) => x.trim().split(/\s+/);
+export const LATIN = s(`akshar geet laya josh swar utsah kalam vishwas mudra dhyan himmat sangeet raag aakar taal sur dhun lay tarang
+ kiran diya asha khushi jeet krishna om roshni jyoti deepak chand tara suraj akash sagar megha varsha barkha badal pawan sameer dharti nadia saanjh sandhya usha subah nisha rajni pooja puja aarti bhakti shraddha shakti
+ shanti prem sneha preeti mamta karuna daya kshama maya chhaya kala kavita kahani katha gita lekha rekha chitra rachna kriti rang rangoli roop sundar komal kusum pushpa phool kamal gulab champa chameli juhi bela tulsi neem ambar heera moti ratna manik mani mala payal kangan bindu bindiya kajal
+ vijay jay ajay vinay abhay nirbhay saahas veer yash gaurav maan sammaan samman aadar vivek gyan vidya buddhi medha smriti pragya dhairya dheeraj santosh anand harsh hasmukh umang ullas utsav milan sangam sathi mitra dost bandhu guru shishya
+ yog yoga aasan kadam manzil safar pankh udaan hans mor mayur sher singh cheeta nayan netra hasti mukta pal kshan samay din raat vasant hemant sharad shishir garima mahima pratibha kushal nipun pratham pehal arambh ankur beej lata pallav patra
+ ved mantra shlok shabd vani bol sargam ragini malhar bhairavi veena bansi murli nupur jhankar natraj nritya leela khel tej prakash ujala jwala agni jal neer nadi saras hiral dev bhagwan ishwar raja rani raj kunwar
+ aman chain sukh akhil ek nav navin nutan pavan param purva uttar dakshin disha tejas zeel meet mital mann manan het hetvi hit smit vidhi riddhi siddhi dhara jhalak
+ joy hope grace faith rose lily will mark bill pat art miles drew rob jack ray april may june summer dawn iris ruby pearl angel prince sky river star rocky happy lucky sunny honey sweety bobby pinky dolly cherry candy
+ beam ball goal cone march bat trust melody harmony rhythm carol viola dash chase chance hunter archer skip victor justice noble earnest frank grant gene dale brook clay jade robin martin wren sage basil ginger olive`);
+export const HINDI = s(`अक्षर गीत लय मुद्रा विश्वास ध्यान स्वर हिम्मत उत्साह जोश संगीत आकार कलम राग सुर ताल धुन तरंग रंग
+ किरण दिया आशा खुशी जीत कृष्णा ओम रोशनी ज्योति दीपक चाँद चंदा तारा सूरज आकाश सागर मेघा वर्षा बादल पवन समीर धरती संध्या उषा निशा पूजा आरती भक्ति श्रद्धा शक्ति
+ शांति प्रेम स्नेहा प्रीति ममता करुणा दया क्षमा माया छाया कला कविता कहानी कथा गीता लेखा रेखा चित्रा रचना कृति रूप सुंदर कोमल कुसुम पुष्पा कमल गुलाब जूही बेला तुलसी हीरा मोती रत्ना मणि माला पायल कंगन बिंदु काजल
+ विजय जय अजय विनय अभय साहस वीर यश गौरव मान सम्मान आदर विवेक ज्ञान विद्या मेधा स्मृति प्रज्ञा धैर्य धीरज संतोष आनंद हर्ष उमंग उल्लास उत्सव मिलन संगम साथी मित्र गुरु
+ योग कदम मंज़िल सफर पंख उड़ान हंस मोर मयूर नयन नेत्रा पल वसंत हेमंत शरद शिशिर गरिमा महिमा प्रतिभा कुशल निपुण प्रथम पहल अंकुर लता पल्लव
+ वेद मंत्र श्लोक वाणी सरगम रागिनी वीणा मुरली नूपुर लीला तेज प्रकाश ज्वाला नदी देव राजा रानी राज अमन सुख नव नवीन पूर्वा दिशा तेजस मन मनन हित विधि धारा मेहनत सफाई अभ्यास नृत्य मैदान प्यार`);
+export const MARATHI = s(`मुक्ता सई जुई सायली पाऊस ऋतू वारा चांदणी गंध सुगंध मोहर पारिजात तेजस्वी स्वरा शर्वरी आभा प्रभा वैभव समृद्धी संस्कृती भावना कल्पना प्रेरणा साधना आराधना प्रार्थना वंदना अर्चना उपासना योगिता नम्रता`);
+export const GUJARATI = s(`અક્ષર ગીત લય મુદ્રા વિશ્વાસ ધ્યાન સ્વર હિંમત ઉત્સાહ જોશ સંગીત આકાર કલમ રાગ સૂર તાલ ધૂન તરંગ રંગ કિરણ દિયા આશા ખુશી જીત કૃષ્ણ ઓમ જ્યોતિ દીપક તારા સૂરજ આકાશ સાગર મેઘા વર્ષા પવન ધરતી સંધ્યા ઉષા નિશા પૂજા આરતી
+ શાંતિ પ્રેમ સ્નેહ પ્રીતિ મમતા દયા માયા છાયા કલા કવિતા કથા ગીતા રેખા રચના કૃતિ કોમલ ફૂલ કમલ હીરા મોતી માલા કાજલ વિજય જય વિનય સાહસ વીર યશ ગૌરવ માન આદર વિવેક જ્ઞાન વિદ્યા ધીરજ સંતોષ આનંદ હર્ષ ઉમંગ ઉત્સવ મિલન મિત્ર ગુરુ
+ યોગ કદમ પંખ હંસ મયૂર નયન પળ વસંત ગરિમા મહિમા પ્રતિભા કુશલ પ્રથમ પહેલ અંકુર વેદ મંત્ર શ્લોક વાણી સરગમ વીણા લીલા તેજ પ્રકાશ ધારા હેત મીત હિત મન સ્મિત ઝલક હિરલ નદી દેવ રાજ`);
+const EN = s0(['played with N', 'helped N', 'helped N finish', 'Shared crayons with N', 'Sat beside N', 'Threw the ball to N', 'Learned from N', 'Waited for N', 'and N did well', 'Was kind to N', 'Rehan and N shared the mat', 'Pushed the trolley with N']);
+const LAT = s0(['ne N ko ball di', 'N ke saath khela', 'ne N ki madad ki', 'N ke paas baitha', 'aur N ne accha kiya', 'ne N se baat ki']), HI = s0(['ने N को गेंद दी', 'N के साथ खेला', 'ने N की मदद की', 'N के पास बैठा', 'और N ने अच्छा किया', 'ने N से बात की']);
+const MR = s0(['N सोबत खेळला', 'ने N ला मदत केली', 'N च्या बाजूला बसला', 'आणि N ने छान केले']), GU = s0(['N સાથે રમ્યો', 'એ N ને બોલ આપ્યો', 'એ N ને મદદ કરી', 'N ની બાજુમાં બેઠો', 'અને N એ સરસ કર્યું', 'N જોડે વાત કરી']);
+function s0(x: string[]) { return x; }
+const R = { id: 'r', name: 'Rehan Khan' }, cap = (x: string) => x[0].toUpperCase() + x.slice(1);
+const goes = (b: string, kids: { id: string; name: string }[]) => toParent([{ body: b, safety: null } as never], kids, 'r').length > 0;
+/** Lines that name nobody: how many are held back for nothing. */
+const FREE = s0(['Kept a steady rhythm', 'Danced to the beat', 'Sang the raag well', 'Counted to ten with care', 'Walked the beam with trust', 'Drew with crayons', 'Practised with enthusiasm', 'Ne dhyan se suna', 'ne josh se khela', 'ne himmat se jump kiya', 'geet gaya', 'ne sur mein gaaya', 'ne taal ke saath dance kiya', 'ने ध्यान से सुना', 'ने जोश से खेला', 'ने हिम्मत से छलांग लगाई', 'ने गीत गाया', 'ने ताल के साथ नृत्य किया', 'ने अक्षर लिखे', 'ने विश्वास से बोला', 'ने उत्साह से भाग लिया', 'ने मुद्रा को सही किया', 'ने स्वर को पहचाना', 'ने कलम से लिखा', 'ने आकार को पहचाना', 'એ ધ્યાનથી સાંભળ્યું', 'એ ગીત ગાયું', 'એ તાલ સાથે નૃત્ય કર્યું']);
+test('word names', () => { const o: string[] = [], none = () => [R], listed = (n: string) => [R, { id: 'x', name: cap(n) + ' Joshi' }];
+  const run = (g: string, names: string[], fr: string[], k: (n: string) => { id: string; name: string }[]) => { for (const n of new Set(names)) for (const f of fr) o.push([g, n, f, goes(f.replace('N', n), k(n)) ? 'GOES' : 'held'].join('\t')); };
+  for (const [w, k] of [['unlisted', none], ['LISTED', listed]] as const) { run(w + ' small', LATIN, [...EN, ...LAT], k); run(w + ' Capital', LATIN.map(cap), [...EN, ...LAT], k); run(w + ' hindi', HINDI, HI, k); run(w + ' marathi', [...MARATHI, ...HINDI], MR, k); run(w + ' gujarati', GUJARATI, GU, k); }
+  for (const f of FREE) o.push(['nobody', '-', f, goes(f, [R]) ? 'GOES' : 'held'].join('\t')); writeFileSync(process.env.OUT!, o.join('\n') + '\n'); }, 100_000);

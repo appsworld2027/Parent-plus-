@@ -134,22 +134,23 @@ Now: P. Verification is required. No resend action. Standard checks: X2 X3 X5 X1
 | 1.1-F5-T4 | Resend for unknown or already verified email shows the same neutral M17 | S
 | 1.1-F5-T5 | Expired or reused confirmation link offers Resend and Sign in | S B
 ### 1.1-F6 Session, app entry and restore
-Now: P. Web session per tab; Android secure storage. The workspace check reruns whenever the access token changes. Standard checks: X2 X4 X5 X6 X10.
+Now: P. Web session kept in the browser (founder, 29 Dec 2026; details in `docs/product/fb16-s5-session/ACCEPTANCE.md`); Android secure storage. The workspace check reruns whenever the access token changes. Standard checks: X2 X4 X5 X6 X10.
 - On open, show Opening your workspace… until session and user are checked.
 - Route by state (see Entry states). Never show workspace content before the check passes.
 - Renewing the token for the same user happens quietly: the current screen, typed text and scroll position stay.
 - If the service ends the session, show M18 and return to sign-in. Keep unsent drafts locked to that user for up to 7 days.
 | Case | Scenario and expected result | Level
 | 1.1-F6-T1 | Token renewal for the same user keeps a half-filled form, open dialog and current screen; no full-screen spinner | B S M
-| 1.1-F6-T2 | Web reload restores the session; closing the tab ends it; Android restart restores it | B M
+| 1.1-F6-T2 | Web reload restores the session, and so does closing the page and opening it again, until sign-out or 30 days without a use (founder, 29 Dec 2026; replaces "closing the tab ends it"); Android restart restores it | B M
 | 1.1-F6-T3 | Revoked or expired session shows M18 and no private data, including with Back | S B
 | 1.1-F6-T4 | Involuntary sign-out keeps unsent drafts; only the same user can restore them within 7 days; another user never sees them and their sign-in deletes them | B M
 | 1.1-F6-T5 | Offline at start shows Let’s reconnect with Retry and Sign out, never an empty workspace or the academy setup form | B M
 | 1.1-F6-T6 | A bad email link opened while signed in shows M13 without replacing or ending the working session | B
-| 1.1-F6-T7 | A second tab signed in as another coach never changes the first tab’s account or data | B S
+| 1.1-F6-T7 | A second tab signed in as another coach never shows or changes the first coach’s data. The browser has one sign-in (29 Dec 2026), so the first tab lets go and opens again as the second coach | B S
 | 1.1-F6-T8 | Developer preview button and preview data are absent from the production build | B M
 ### 1.1-F7 Sign out: this device and all devices
 Now: P. This-device sign-out with a draft warning. No all-devices option. Standard checks: X2 X5 X6 X10.
+- Sign out ends the sign-in on this device at the tap, before the server is asked, and holds if the page is closed at once (29 Dec 2026, S5-A4-13, 14 in `../fb16-s5-session/ACCEPTANCE.md`).
 - Sign out ends this device only. If unsent drafts exist, warn first (current wording).
 - Sign out of all devices is in Settings, with a confirmation (M19).
 - Either chosen sign-out clears private screen data, diagnostics and drafts.

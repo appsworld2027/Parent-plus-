@@ -39,6 +39,25 @@ test('during a class started early, Feedback is about that class, and Quick note
   await expect(page.getByText('Advanced · today', { exact: true })).toBeVisible(); await expect(button(page, 'Aarav')).toHaveCount(0);
   await tab(page, 'Home'); await button(page, '✎ Quick note').click(); await expect(page.getByTestId('v6-check').getByText('Advanced, Wed, 23 Dec', { exact: true })).toBeVisible();
 });
+test('another coach started their class early: Feedback, To parents, stays with the owner’s own class (QA-DEF-15089)', async ({ page }) => {
+  const early = { ...SESSIONS[4], id: uuid(70), batch_id: uuid(32), starts_at: at('2026-12-23', '17:25'), ends_at: at('2026-12-23', '18:25') }, own = people(SUBJECTS[0]);
+  await open(page, SUBJECTS[0], { data: { ...own, academy_staff: [{ user_id: 'other', role: 'coach', batch_ids: [uuid(32)], granted_at: null }], batches: [...own.batches!, { ...(own.batches![0] as object), id: uuid(32), name: 'Advanced' }], class_sessions: [...SESSIONS, early], class_runs: [{ session_id: early.id, started_at: at('2026-12-23', '17:19'), ended_at: null }],
+    enrolments: [...own.enrolments!, { id: uuid(300), student_id: KID(5), batch_id: uuid(32), starts_on: '2026-01-01', ends_on: null }] } });
+  await expect(button(page, 'Aarav')).toBeVisible(); await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(page.getByText(/^Advanced · /)).toHaveCount(0);
+});
+test('a coach without a class of their own is offered none in Feedback, is told so, and reaches a family through the child', async ({ page }) => {
+  await open(page, SUBJECTS[0], { data: { ...people(SUBJECTS[0]), academy_staff: [{ user_id: 'other', role: 'coach', batch_ids: [BATCH], granted_at: null }] } }); await toParents(page); const card = page.getByTestId('v6-empty');
+  await expect(card.getByText('No class of your own yet', { exact: true })).toBeVisible(); await expect(card.getByText('Other coaches teach the classes here. To write to a family, open the child in Students.', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Beginners · /)).toHaveCount(0); await expect(button(page, 'Aarav')).toHaveCount(0); await expect(button(page, 'Preview message')).toHaveCount(0);
+  await card.getByRole('button', { name: 'Open Students', exact: true }).click(); await page.getByText('Aarav', { exact: true }).first().click(); await button(page, /feedback/i).first().click();
+  await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(button(page, 'Aarav')).toHaveAttribute('aria-pressed', 'true');
+});
+test('it is not known who else teaches here: Feedback offers no class by itself but "Try again", and what was typed is there again (P413, B1)', async ({ page }) => {
+  await open(page); await button(page, 'Aarav').click(); await button(page, '⌨ Type').click(); await box(page).fill('My own words');
+  await page.addInitScript(() => { (window as any).__broken = ['academy_staff']; }); await page.reload(); await tab(page, 'Feedback'); const again = page.getByTestId('v6-error').getByRole('button', { name: 'Try again', exact: true }); await expect(again).toBeVisible(); await expect(page.getByText(/^Beginners · /)).toHaveCount(0); await expect(page.getByText('No class yet', { exact: true })).toHaveCount(0);
+  await again.click(); await expect(again).toBeVisible(); await page.evaluate(() => { (window as any).__broken = []; }); await again.click(); await expect(page.getByText(/^Beginners · /)).toBeVisible(); await button(page, 'Aarav').click(); await expect(box(page)).toHaveValue('My own words');
+});
+test('an invited coach is given only their own classes: Feedback opens without the staff list', async ({ page }) => { await open(page, SUBJECTS[0], { role: 'coach', fail: ['academy_staff'], data: people(SUBJECTS[0], { 'rpc staff_role': ['coach'], 'rpc staff_batch_list': [people(SUBJECTS[0]).batches] }) }); await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0); });
 test('two children with the same name can be told apart in the chips and in the review; the message keeps the plain name (V6-R-25)', async ({ page }) => {
   const own = people(SUBJECTS[0]), kids = own.students as { name: string; created_at?: string }[]; kids[1].name = 'Aarav'; kids[0].created_at = '2026-11-03T10:00:00Z'; kids[1].created_at = '2026-12-21T10:00:00Z';
   await open(page, SUBJECTS[0], { data: own }); await button(page, 'Aarav, added 21 Dec 2026').click(); await button(page, 'Confidence').click(); await page.getByLabel('Topic covered', { exact: true }).click(); await button(page, 'Preview message').click();
@@ -207,19 +226,36 @@ for (const [size, width] of SIZES) test(`After class, ${size} text at ${width}: 
 // ---------- a message that starts from a review (V6.6-CHG-52) ----------
 const KEPT = klass(W23, { notes: [line({ section: 'student', student: KID(0), student_name: 'Aarav', body: 'More willing to try' }), line({ section: 'student', student: KID(0), body: 'Helped Mira with the paint' }), line({ section: 'student', student: KID(0), body: 'Cut a finger', safety: 'injury' as never }), line({ section: 'student', student: KID(0), body: 'आरव कबीर के साथ खेला' }), line({ section: 'student', student: KID(3), body: 'Quiet today' }), line({ section: 'student', student: KID(0), body: 'Confident by the end' })] });
 /** Reviews today's class with these words and takes "Write to a parent", as a coach does. From Save on the server has `KEPT`, unless told otherwise. */
-const fromReview = async (page: Page, setup: Setup = {}, before = async () => {}) => {
+const fromReview = async (page: Page, setup: Setup = {}, before = async () => {}, kept = KEPT) => {
   await past(page, SUBJECTS[0], { ...setup, data: { ...people(SUBJECTS[0], memory(...three)), 'rpc save_class_review': [{ id: 'r', revision: 1, saved_at: at('2026-12-23', '17:20'), joined: 0 }], ...setup.data } });
   await page.getByText('Review Beginners', { exact: true }).click(); const sheet = page.getByTestId('v6-review-sheet'); await sheet.getByRole('button', { name: 'Write', exact: true }).click(); await sheet.getByRole('textbox').fill('Aarav was more willing to try.');
-  await sheet.getByRole('button', { name: 'Prepare my review', exact: true }).click(); await page.evaluate(k => { (window as any).__data['rpc class_memory'] = [[k]]; }, KEPT); await before(); await page.getByTestId('v6-review-sheet').getByRole('button', { name: /^Save 1 note$/ }).click();
+  await sheet.getByRole('button', { name: 'Prepare my review', exact: true }).click(); await page.evaluate(k => { (window as any).__data['rpc class_memory'] = [[k]]; }, kept); await before(); await page.getByTestId('v6-review-sheet').getByRole('button', { name: /^Save 1 note$/ }).click();
   await page.getByTestId('v6-review-sheet').getByRole('button', { name: 'Write to a parent', exact: true }).click(); await expect(page.getByTestId('v6-feedback')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0);
 };
 const WORDS = 'Aarav: more willing to try. Aarav: confident by the end.', box = (page: Page) => page.getByLabel('Write feedback', { exact: true });
-test('from a review the message starts with that child’s kept notes, as V6 draws it; another child, a safety word and Hindi names stay out; nothing goes before the coach approves', async ({ page, browser }, info) => {
+test('from a review the message starts with that child’s kept notes, another child, a safety word and Hindi names stay out; nothing goes before the coach approves', async ({ page }) => {
   await fromReview(page); await expect(box(page)).toHaveValue(WORDS); await expect(button(page, 'Aarav')).toHaveAttribute('aria-pressed', 'true'); await expect(button(page, 'To parents')).toHaveAttribute('aria-pressed', 'true');
-  expect(await same(page, await v6On(browser, SUBJECTS[0], 'feedback', `S.fb.mode='type';S.fb.who='Aarav';S.fb.text=${JSON.stringify(WORDS)}`), 'feedback', n => info.outputPath(n))).toEqual([]);
   await button(page, 'Preview message').click(); await expect(page.getByText(WORDS, { exact: true })).toBeVisible(); await expect(page.getByText(/^Private to Aarav’s parent/)).toBeVisible(); expect((await sent(page)).filter(x => /save_observation|queue_parent/.test(x[0]))).toEqual([]);
   await button(page, 'Edit').click(); await expect(box(page)).toHaveValue(WORDS); await box(page).fill('Aarav was brave'); await button(page, 'Preview message').click(); await button(page, 'Edit').click(); await expect(box(page)).toHaveValue('Aarav was brave'); await button(page, 'Preview message').click(); await button(page, 'Approve and send').click(); await expect(page.getByTestId('v6-sent')).toBeVisible();
   expect((await sent(page, 'save_observation')).map(x => [x[1].note_text, x[1].recipient_ids])).toEqual([['Aarav was brave.', [KID(0)]]]);
+});
+/** V6 has no lines that were kept back (PROVISIONAL, 05-DECISIONS, P438), so it is compared where there are none. */
+test('from a review with nothing kept back the message stands as V6 draws it', async ({ page, browser }, info) => {
+  await fromReview(page, {}, undefined, { ...KEPT, notes: KEPT.notes.filter(n => /^(?:More willing|Confident by)/.test(n.body)) }); await expect(box(page)).toHaveValue(WORDS); await expect(button(page, 'Aarav')).toHaveAttribute('aria-pressed', 'true');
+  expect(await same(page, await v6On(browser, SUBJECTS[0], 'feedback', `S.fb.mode='type';S.fb.who='Aarav';S.fb.text=${JSON.stringify(WORDS)}`), 'feedback', n => info.outputPath(n))).toEqual([]);
+});
+test('what is kept back from the message is shown: a line that may name another child is added by one tap, a line about harm is only for the coach and never goes', async ({ page }, info) => {
+  await fromReview(page); const add = (name: RegExp) => page.getByRole('button', { name }); await expect(box(page)).toHaveValue(WORDS); await expect(page.getByText('Not in the message yet. Only about Aarav?', { exact: true })).toBeVisible(); await expect(add(/^Add: /)).toHaveCount(2);
+  await expect(page.getByText('Only for you', { exact: true })).toBeVisible(); await expect(page.getByText('Cut a finger', { exact: true })).toBeVisible(); await expect(page.getByText(/^This is about a child’s safety. It is never sent to parents/)).toBeVisible(); await expect(add(/finger/)).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('held.png'), fullPage: true });
+  await add(/^Add: .*Mira/).click(); await expect(box(page)).toHaveValue(`${WORDS} Aarav: helped Mira with the paint.`); await expect(add(/^Add: /)).toHaveCount(1); await expect(page.getByText('Cut a finger', { exact: true })).toBeVisible();
+  await button(page, 'Diya').click(); await expect(page.getByText('Cut a finger', { exact: true })).toHaveCount(0); await expect(add(/^Add: /)).toHaveCount(0); expect((await sent(page)).filter(x => /save_observation|queue_parent/.test(x[0]))).toEqual([]);
+});
+test('what is kept back follows the draft: Home and the Feedback tab, the app started again, and Voice (P454)', async ({ page }, info) => {
+  await fromReview(page); const add = page.getByRole('button', { name: /^Add: / }), harm = page.getByText('Cut a finger', { exact: true }), there = async () => { await expect(box(page)).toHaveValue(WORDS); await expect(add).toHaveCount(2); await expect(harm).toBeVisible(); }; await there();
+  await tab(page, 'Home'); await tab(page, 'Feedback'); await toParents(page); await there();
+  await page.addInitScript(k => { (window as any).__data['rpc class_memory'] = [[k]]; }, KEPT); /* the server still has the review */ await page.reload(); await tab(page, 'Feedback'); await toParents(page); await there(); await page.screenshot({ path: info.outputPath('kept-draft.png'), fullPage: true });
+  await button(page, '🎙 Voice').click(); await expect(harm).toBeVisible(); await expect(page.getByText('Some lines of your review are not in the message yet. See them under Type.', { exact: true })).toBeVisible(); await expect(add).toHaveCount(0); await page.screenshot({ path: info.outputPath('kept-voice.png'), fullPage: true });
 });
 test('words cleared by the coach stay cleared after a look elsewhere', async ({ page }) => { await fromReview(page); await box(page).fill(''); await button(page, 'After class').click(); await toParents(page); await expect(box(page)).toHaveValue(''); });
 test('what the coach had begun for this child stays', async ({ page }) => {
@@ -238,9 +274,10 @@ test('an unfinished review is offered first: Continue opens it, Discard takes it
 test('an administrator is offered no class to review, and whose classes they are not known offers none', async ({ page }) => {
   await past(page, SUBJECTS[0], { role: 'admin', data: people(SUBJECTS[0], memory(...three)) }); await expect(page.getByText('Review Beginners', { exact: true })).toHaveCount(0); await expect(button(page, /^Class history/)).toBeVisible();
 });
-test('the staff list could not be read: no class is offered as this owner’s, and To parents works', async ({ page }) => {
+test('the staff list could not be read: no class is offered as this owner’s, in To parents neither, until it can (P413, B1)', async ({ page }) => {
   await past(page, SUBJECTS[0], { data: people(SUBJECTS[0], memory(...three)), fail: ['academy_staff'] }); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText('Review Beginners', { exact: true })).toHaveCount(0);
-  await button(page, 'To parents').click(); await expect(button(page, 'Preview message')).toBeVisible();
+  await button(page, 'To parents').click(); const again = page.getByTestId('v6-error').getByRole('button', { name: 'Try again', exact: true }); await expect(again).toBeVisible(); await expect(button(page, 'Preview message')).toHaveCount(0); await expect(page.getByText(/^Beginners · /)).toHaveCount(0);
+  await page.evaluate(() => { (window as any).__broken = []; }); await again.click(); await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(button(page, 'Preview message')).toBeVisible();
 });
 test('two classes of one name on one day are told apart by their time (V6-GAP-25)', async ({ page }) => {
   const own = people(SUBJECTS[0], memory()), twin = { ...SESSIONS[4], id: uuid(71), batch_id: uuid(33), starts_at: at('2026-12-23', '14:00'), ends_at: at('2026-12-23', '15:00') };

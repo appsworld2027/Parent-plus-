@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClassMemoryRow } from '../src/contracts/classReview';
 import { classesOf } from '../src/v6/classes/model';
+import { loadTeam } from '../src/v6/today/team';
 import { agreementOf, askedClass, atOnce, defaultClass, fromToday, inOrder, steady } from '../src/v6/record/check/around';
 
 const NOW = new Date('2026-12-23T11:50:00Z'), H = 3_600_000;
@@ -29,6 +30,10 @@ describe('a group another coach teaches is never offered (QA-DEF-15085)', () => 
   it('the class stays in the list, to be chosen by hand', () => { expect(classesOf(rows(), new Date(at('15:45'))).map(c => [c.id, !!c.others])).toEqual([['mine', false], ['theirs', true]]); });
   it('nobody else teaches here: the class started early is the coach’s own (QA-DEF-15070)', () => { expect(offered('15:45', { theirs: [] })[0]).toBe('theirs'); });
   it('it is not known who else teaches here: none is offered, and all stay in the list (P413, B1)', () => { for (const time of ['15:45', '16:20', '17:30']) expect(offered(time, { theirs: undefined })).toEqual([null, null]); expect(classesOf(rows({ theirs: undefined }), new Date(at('15:45'))).map(c => c.id)).toEqual(['mine', 'theirs']); });
+  it('an administrator teaches no class: what Home knows offers none (QA-DEF-15095)', async () => {
+    const q: any = { then: (ok: any) => ok({ data: [{ user_id: 'desk', role: 'admin', batch_ids: [], granted_at: 'x' }], error: null }) }; for (const k of ['select', 'eq', 'is']) q[k] = () => q; const team = await loadTeam({ from: () => q }, 'a1', 'desk');
+    expect(fromToday({ timezone: 'Asia/Kolkata', batches: [{ id: 'b1', name: 'A' }, { id: 'b2', name: 'B' }], sessions: [], runs: [], everyone: [], teach: { students: [], enrolments: [], style: null }, team } as never).theirs).toEqual(['b1', 'b2']);
+  });
   it('what Home knows says it too', () => {
     const home = (team?: object) => fromToday({ timezone: 'Asia/Kolkata', batches: [], sessions: [], runs: [], everyone: [], teach: { students: [], enrolments: [], style: null }, ...(team && { team }) } as never); expect(home({ theirs: ['t'], joinedAt: null }).theirs).toEqual(['t']); expect(home().theirs).toBeUndefined();
   });

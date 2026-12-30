@@ -15,7 +15,7 @@ type Query = PromiseLike<Res> & { [k in 'select' | 'eq' | 'gte' | 'lte' | 'is' |
 export type RowsClient = { from: (table: string) => unknown };
 const DAY = 86_400_000, PAGE = 1000;
 
-export async function loadClassRows(i: { academyId: string; userId: string; timezone: string; now?: Date; client?: RowsClient }): Promise<ClassRows> {
+export async function loadClassRows(i: { academyId: string; userId: string; timezone: string; /** An academy administrator. */ admin?: boolean; now?: Date; client?: RowsClient }): Promise<ClassRows> {
   const { academyId, now = new Date() } = i, client = i.client ?? (supabase as unknown as RowsClient | null);
   if (!client) throw new Error('Client unavailable');
   const own = (table: string, columns: string) => (client.from(table) as Query).select(columns).eq('academy_id', academyId);
@@ -41,7 +41,7 @@ export async function loadClassRows(i: { academyId: string; userId: string; time
     loadTeachFacts(academyId, client),
   ]);
   const who = whoTeaches({ client, academyId, userId: i.userId, timezone: i.timezone, now, classes }); who.catch(() => undefined); // heard below
-  const [batches, dates, students, enrolments, pauses, runs, prefs, facts] = await classes, theirs = await given ? [] : await who; // an invited coach is given only their own groups
+  const [batches, dates, students, enrolments, pauses, runs, prefs, facts] = await classes, theirs = await given ? [] : i.admin ? batches.map(b => b.id) : await who; // an invited coach is given only their own groups; an administrator teaches none, and may not read who does (QA-DEF-15095)
   const sessions = dates.filter(s => Date.parse(s.starts_at) >= Date.parse(since) && Date.parse(s.starts_at) <= Date.parse(until));
   const style = asStyle((prefs as { courseStyle?: unknown }).courseStyle);
   return { timezone: i.timezone, batches, sessions, students, enrolments, pauses, runs, courses: Object.keys(facts.started), agreed: facts.weeks, style, teach: { timezone: i.timezone, academy: academyId, since: early, now: now.toISOString(), style, batches, students, enrolments, sessions: dates, ...facts }, ...(theirs && { theirs }) };

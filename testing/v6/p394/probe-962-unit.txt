@@ -1,0 +1,13 @@
+// P394: the parts of #962 that need no browser.
+import { expect, test, vi } from 'vitest';
+import { createSeen } from '../../../src/v6/shell/seenStore';
+import { askHomeGate, takeHomeGate } from '../../../src/onboarding/homeGateOnce';
+test('F3: a late answer of an older read makes Home forget the newer read', async () => {
+  const seen = createSeen({ online: () => true }); await seen.read('today a', async () => 'old');
+  let done!: (v: string) => void; const newer = seen.read('today a', () => new Promise<string>(r => { done = r; }));
+  seen.change<string>('today a', v => v); done('new'); await newer; expect(seen.peek('today a')).toBe('old');
+});
+test('F4: a gate that opened because nothing could be read is not asked again by the shell', async () => {
+  const no = vi.fn(async () => { throw new Error('Failed to fetch'); }); await askHomeGate('u', 'a', { role: 'owner', serverStep: no, rpcReady: no as never, roster: no as never });
+  expect(await takeHomeGate('u', 'a')).toEqual({ ready: true, source: 'open-on-failure' });
+});

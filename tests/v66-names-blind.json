@@ -1,0 +1,1800 @@
+{
+ "names": {
+  "latin": [
+   {
+    "id": "rahul",
+    "n": "Rahul",
+    "l": "rahul"
+   },
+   {
+    "id": "priya",
+    "n": "Priya",
+    "l": "priya"
+   },
+   {
+    "id": "rohan",
+    "n": "Rohan",
+    "l": "rohan"
+   },
+   {
+    "id": "ananya",
+    "n": "Ananya",
+    "l": "ananya"
+   },
+   {
+    "id": "tuhin",
+    "n": "Tuhin",
+    "l": "tuhin"
+   },
+   {
+    "id": "moumita",
+    "n": "Moumita",
+    "l": "moumita"
+   },
+   {
+    "id": "shirshendu",
+    "n": "Shirshendu",
+    "l": "shirshendu"
+   },
+   {
+    "id": "jignesh",
+    "n": "Jignesh",
+    "l": "jignesh"
+   },
+   {
+    "id": "hetvi",
+    "n": "Hetvi",
+    "l": "hetvi"
+   },
+   {
+    "id": "dhruvil",
+    "n": "Dhruvil",
+    "l": "dhruvil"
+   },
+   {
+    "id": "karthik",
+    "n": "Karthik",
+    "l": "karthik"
+   },
+   {
+    "id": "yazhini",
+    "n": "Yazhini",
+    "l": "yazhini"
+   },
+   {
+    "id": "nagarjun",
+    "n": "Nagarjun",
+    "l": "nagarjun"
+   },
+   {
+    "id": "meenakshi",
+    "n": "Meenakshi",
+    "l": "meenakshi"
+   },
+   {
+    "id": "imran",
+    "n": "Imran",
+    "l": "imran"
+   },
+   {
+    "id": "nazneen",
+    "n": "Nazneen",
+    "l": "nazneen"
+   },
+   {
+    "id": "huzaifa",
+    "n": "Huzaifa",
+    "l": "huzaifa"
+   },
+   {
+    "id": "fiona",
+    "n": "Fiona",
+    "l": "fiona"
+   },
+   {
+    "id": "savio",
+    "n": "Savio",
+    "l": "savio"
+   },
+   {
+    "id": "joanna",
+    "n": "Joanna",
+    "l": "joanna"
+   },
+   {
+    "id": "behram",
+    "n": "Behram",
+    "l": "behram"
+   },
+   {
+    "id": "freny",
+    "n": "Freny",
+    "l": "freny"
+   },
+   {
+    "id": "harleen",
+    "n": "Harleen",
+    "l": "harleen"
+   },
+   {
+    "id": "gurnoor",
+    "n": "Gurnoor",
+    "l": "gurnoor"
+   },
+   {
+    "id": "om",
+    "n": "Om",
+    "l": "om"
+   },
+   {
+    "id": "ira",
+    "n": "Ira",
+    "l": "ira"
+   },
+   {
+    "id": "ved",
+    "n": "Ved",
+    "l": "ved"
+   },
+   {
+    "id": "pinku",
+    "n": "Pinku",
+    "l": "pinku"
+   },
+   {
+    "id": "guddu",
+    "n": "Guddu",
+    "l": "guddu"
+   },
+   {
+    "id": "babli",
+    "n": "Babli",
+    "l": "babli"
+   },
+   {
+    "id": "tuktuki",
+    "n": "Tuktuki",
+    "l": "tuktuki"
+   },
+   {
+    "id": "golu",
+    "n": "Golu",
+    "l": "golu"
+   },
+   {
+    "id": "asha",
+    "n": "Asha",
+    "l": "asha"
+   },
+   {
+    "id": "jyoti",
+    "n": "Jyoti",
+    "l": "jyoti"
+   },
+   {
+    "id": "khushi",
+    "n": "Khushi",
+    "l": "khushi"
+   },
+   {
+    "id": "sagar",
+    "n": "Sagar",
+    "l": "sagar"
+   },
+   {
+    "id": "kiran",
+    "n": "Kiran",
+    "l": "kiran"
+   },
+   {
+    "id": "tara",
+    "n": "Tara",
+    "l": "tara"
+   },
+   {
+    "id": "suraj",
+    "n": "Suraj",
+    "l": "suraj"
+   },
+   {
+    "id": "akash",
+    "n": "Akash",
+    "l": "akash"
+   }
+  ],
+  "deva": [
+   {
+    "id": "rahul",
+    "n": "राहुल"
+   },
+   {
+    "id": "priya",
+    "n": "प्रिया"
+   },
+   {
+    "id": "rohan",
+    "n": "रोहन"
+   },
+   {
+    "id": "ananya",
+    "n": "अनन्या"
+   },
+   {
+    "id": "tuhin",
+    "n": "तुहिन"
+   },
+   {
+    "id": "moumita",
+    "n": "मौमिता"
+   },
+   {
+    "id": "shirshendu",
+    "n": "शीर्षेंदु"
+   },
+   {
+    "id": "jignesh",
+    "n": "जिग्नेश"
+   },
+   {
+    "id": "hetvi",
+    "n": "हेतवी"
+   },
+   {
+    "id": "dhruvil",
+    "n": "ध्रुविल"
+   },
+   {
+    "id": "karthik",
+    "n": "कार्तिक"
+   },
+   {
+    "id": "yazhini",
+    "n": "याझिनी"
+   },
+   {
+    "id": "nagarjun",
+    "n": "नागार्जुन"
+   },
+   {
+    "id": "meenakshi",
+    "n": "मीनाक्षी"
+   },
+   {
+    "id": "imran",
+    "n": "इमरान"
+   },
+   {
+    "id": "nazneen",
+    "n": "नाज़नीन"
+   },
+   {
+    "id": "huzaifa",
+    "n": "हुज़ैफ़ा"
+   },
+   {
+    "id": "fiona",
+    "n": "फियोना"
+   },
+   {
+    "id": "savio",
+    "n": "सावियो"
+   },
+   {
+    "id": "joanna",
+    "n": "जोआना"
+   },
+   {
+    "id": "behram",
+    "n": "बेहराम"
+   },
+   {
+    "id": "freny",
+    "n": "फ्रेनी"
+   },
+   {
+    "id": "harleen",
+    "n": "हरलीन"
+   },
+   {
+    "id": "gurnoor",
+    "n": "गुरनूर"
+   },
+   {
+    "id": "om",
+    "n": "ओम"
+   },
+   {
+    "id": "ira",
+    "n": "इरा"
+   },
+   {
+    "id": "ved",
+    "n": "वेद"
+   },
+   {
+    "id": "pinku",
+    "n": "पिंकू"
+   },
+   {
+    "id": "guddu",
+    "n": "गुड्डू"
+   },
+   {
+    "id": "babli",
+    "n": "बबली"
+   },
+   {
+    "id": "tuktuki",
+    "n": "टुकटुकी"
+   },
+   {
+    "id": "golu",
+    "n": "गोलू"
+   },
+   {
+    "id": "asha",
+    "n": "आशा"
+   },
+   {
+    "id": "jyoti",
+    "n": "ज्योति"
+   },
+   {
+    "id": "khushi",
+    "n": "खुशी"
+   },
+   {
+    "id": "sagar",
+    "n": "सागर"
+   },
+   {
+    "id": "kiran",
+    "n": "किरण"
+   },
+   {
+    "id": "tara",
+    "n": "तारा"
+   },
+   {
+    "id": "suraj",
+    "n": "सूरज"
+   },
+   {
+    "id": "akash",
+    "n": "आकाश"
+   }
+  ],
+  "gu": [
+   {
+    "id": "rahul",
+    "n": "રાહુલ",
+    "erg": "રાહુલે"
+   },
+   {
+    "id": "priya",
+    "n": "પ્રિયા",
+    "erg": "પ્રિયાએ"
+   },
+   {
+    "id": "rohan",
+    "n": "રોહન",
+    "erg": "રોહને"
+   },
+   {
+    "id": "ananya",
+    "n": "અનન્યા",
+    "erg": "અનન્યાએ"
+   },
+   {
+    "id": "tuhin",
+    "n": "તુહિન",
+    "erg": "તુહિને"
+   },
+   {
+    "id": "moumita",
+    "n": "મૌમિતા",
+    "erg": "મૌમિતાએ"
+   },
+   {
+    "id": "shirshendu",
+    "n": "શીર્ષેન્દુ",
+    "erg": "શીર્ષેન્દુએ"
+   },
+   {
+    "id": "jignesh",
+    "n": "જિજ્ઞેશ",
+    "erg": "જિજ્ઞેશે"
+   },
+   {
+    "id": "hetvi",
+    "n": "હેતવી",
+    "erg": "હેતવીએ"
+   },
+   {
+    "id": "dhruvil",
+    "n": "ધ્રુવિલ",
+    "erg": "ધ્રુવિલે"
+   },
+   {
+    "id": "karthik",
+    "n": "કાર્તિક",
+    "erg": "કાર્તિકે"
+   },
+   {
+    "id": "yazhini",
+    "n": "યાઝિની",
+    "erg": "યાઝિનીએ"
+   },
+   {
+    "id": "nagarjun",
+    "n": "નાગાર્જુન",
+    "erg": "નાગાર્જુને"
+   },
+   {
+    "id": "meenakshi",
+    "n": "મીનાક્ષી",
+    "erg": "મીનાક્ષીએ"
+   },
+   {
+    "id": "imran",
+    "n": "ઇમરાન",
+    "erg": "ઇમરાને"
+   },
+   {
+    "id": "nazneen",
+    "n": "નાઝનીન",
+    "erg": "નાઝનીને"
+   },
+   {
+    "id": "huzaifa",
+    "n": "હુઝૈફા",
+    "erg": "હુઝૈફાએ"
+   },
+   {
+    "id": "fiona",
+    "n": "ફિયોના",
+    "erg": "ફિયોનાએ"
+   },
+   {
+    "id": "savio",
+    "n": "સાવિયો",
+    "erg": "સાવિયોએ"
+   },
+   {
+    "id": "joanna",
+    "n": "જોઆના",
+    "erg": "જોઆનાએ"
+   },
+   {
+    "id": "behram",
+    "n": "બેહરામ",
+    "erg": "બેહરામે"
+   },
+   {
+    "id": "freny",
+    "n": "ફ્રેની",
+    "erg": "ફ્રેનીએ"
+   },
+   {
+    "id": "harleen",
+    "n": "હરલીન",
+    "erg": "હરલીને"
+   },
+   {
+    "id": "gurnoor",
+    "n": "ગુરનૂર",
+    "erg": "ગુરનૂરે"
+   },
+   {
+    "id": "om",
+    "n": "ઓમ",
+    "erg": "ઓમે"
+   },
+   {
+    "id": "ira",
+    "n": "ઇરા",
+    "erg": "ઇરાએ"
+   },
+   {
+    "id": "ved",
+    "n": "વેદ",
+    "erg": "વેદે"
+   },
+   {
+    "id": "pinku",
+    "n": "પિંકુ",
+    "erg": "પિંકુએ"
+   },
+   {
+    "id": "guddu",
+    "n": "ગુડ્ડુ",
+    "erg": "ગુડ્ડુએ"
+   },
+   {
+    "id": "babli",
+    "n": "બબલી",
+    "erg": "બબલીએ"
+   },
+   {
+    "id": "tuktuki",
+    "n": "ટુકટુકી",
+    "erg": "ટુકટુકીએ"
+   },
+   {
+    "id": "golu",
+    "n": "ગોલુ",
+    "erg": "ગોલુએ"
+   },
+   {
+    "id": "asha",
+    "n": "આશા",
+    "erg": "આશાએ"
+   },
+   {
+    "id": "jyoti",
+    "n": "જ્યોતિ",
+    "erg": "જ્યોતિએ"
+   },
+   {
+    "id": "khushi",
+    "n": "ખુશી",
+    "erg": "ખુશીએ"
+   },
+   {
+    "id": "sagar",
+    "n": "સાગર",
+    "erg": "સાગરે"
+   },
+   {
+    "id": "kiran",
+    "n": "કિરણ",
+    "erg": "કિરણે"
+   },
+   {
+    "id": "tara",
+    "n": "તારા",
+    "erg": "તારાએ"
+   },
+   {
+    "id": "suraj",
+    "n": "સૂરજ",
+    "erg": "સૂરજે"
+   },
+   {
+    "id": "akash",
+    "n": "આકાશ",
+    "erg": "આકાશે"
+   }
+  ],
+  "bn": [
+   {
+    "id": "rahul",
+    "n": "রাহুল",
+    "gen": "রাহুলের",
+    "obj": "রাহুলকে"
+   },
+   {
+    "id": "priya",
+    "n": "প্রিয়া",
+    "gen": "প্রিয়ার",
+    "obj": "প্রিয়াকে"
+   },
+   {
+    "id": "rohan",
+    "n": "রোহন",
+    "gen": "রোহনের",
+    "obj": "রোহনকে"
+   },
+   {
+    "id": "ananya",
+    "n": "অনন্যা",
+    "gen": "অনন্যার",
+    "obj": "অনন্যাকে"
+   },
+   {
+    "id": "tuhin",
+    "n": "তুহিন",
+    "gen": "তুহিনের",
+    "obj": "তুহিনকে"
+   },
+   {
+    "id": "moumita",
+    "n": "মৌমিতা",
+    "gen": "মৌমিতার",
+    "obj": "মৌমিতাকে"
+   },
+   {
+    "id": "shirshendu",
+    "n": "শীর্ষেন্দু",
+    "gen": "শীর্ষেন্দুর",
+    "obj": "শীর্ষেন্দুকে"
+   },
+   {
+    "id": "jignesh",
+    "n": "জিগনেশ",
+    "gen": "জিগনেশের",
+    "obj": "জিগনেশকে"
+   },
+   {
+    "id": "hetvi",
+    "n": "হেতভি",
+    "gen": "হেতভির",
+    "obj": "হেতভিকে"
+   },
+   {
+    "id": "dhruvil",
+    "n": "ধ্রুভিল",
+    "gen": "ধ্রুভিলের",
+    "obj": "ধ্রুভিলকে"
+   },
+   {
+    "id": "karthik",
+    "n": "কার্তিক",
+    "gen": "কার্তিকের",
+    "obj": "কার্তিককে"
+   },
+   {
+    "id": "yazhini",
+    "n": "ইয়াঝিনি",
+    "gen": "ইয়াঝিনির",
+    "obj": "ইয়াঝিনিকে"
+   },
+   {
+    "id": "nagarjun",
+    "n": "নাগার্জুন",
+    "gen": "নাগার্জুনের",
+    "obj": "নাগার্জুনকে"
+   },
+   {
+    "id": "meenakshi",
+    "n": "মীনাক্ষী",
+    "gen": "মীনাক্ষীর",
+    "obj": "মীনাক্ষীকে"
+   },
+   {
+    "id": "imran",
+    "n": "ইমরান",
+    "gen": "ইমরানের",
+    "obj": "ইমরানকে"
+   },
+   {
+    "id": "nazneen",
+    "n": "নাজনীন",
+    "gen": "নাজনীনের",
+    "obj": "নাজনীনকে"
+   },
+   {
+    "id": "huzaifa",
+    "n": "হুজাইফা",
+    "gen": "হুজাইফার",
+    "obj": "হুজাইফাকে"
+   },
+   {
+    "id": "fiona",
+    "n": "ফিয়োনা",
+    "gen": "ফিয়োনার",
+    "obj": "ফিয়োনাকে"
+   },
+   {
+    "id": "savio",
+    "n": "সাভিও",
+    "gen": "সাভিওর",
+    "obj": "সাভিওকে"
+   },
+   {
+    "id": "joanna",
+    "n": "জোয়ানা",
+    "gen": "জোয়ানার",
+    "obj": "জোয়ানাকে"
+   },
+   {
+    "id": "behram",
+    "n": "বেহরাম",
+    "gen": "বেহরামের",
+    "obj": "বেহরামকে"
+   },
+   {
+    "id": "freny",
+    "n": "ফ্রেনি",
+    "gen": "ফ্রেনির",
+    "obj": "ফ্রেনিকে"
+   },
+   {
+    "id": "harleen",
+    "n": "হরলীন",
+    "gen": "হরলীনের",
+    "obj": "হরলীনকে"
+   },
+   {
+    "id": "gurnoor",
+    "n": "গুরনূর",
+    "gen": "গুরনূরের",
+    "obj": "গুরনূরকে"
+   },
+   {
+    "id": "om",
+    "n": "ওম",
+    "gen": "ওমের",
+    "obj": "ওমকে"
+   },
+   {
+    "id": "ira",
+    "n": "ইরা",
+    "gen": "ইরার",
+    "obj": "ইরাকে"
+   },
+   {
+    "id": "ved",
+    "n": "বেদ",
+    "gen": "বেদের",
+    "obj": "বেদকে"
+   },
+   {
+    "id": "pinku",
+    "n": "পিঙ্কু",
+    "gen": "পিঙ্কুর",
+    "obj": "পিঙ্কুকে"
+   },
+   {
+    "id": "guddu",
+    "n": "গুড্ডু",
+    "gen": "গুড্ডুর",
+    "obj": "গুড্ডুকে"
+   },
+   {
+    "id": "babli",
+    "n": "বাবলি",
+    "gen": "বাবলির",
+    "obj": "বাবলিকে"
+   },
+   {
+    "id": "tuktuki",
+    "n": "টুকটুকি",
+    "gen": "টুকটুকির",
+    "obj": "টুকটুকিকে"
+   },
+   {
+    "id": "golu",
+    "n": "গোলু",
+    "gen": "গোলুর",
+    "obj": "গোলুকে"
+   },
+   {
+    "id": "asha",
+    "n": "আশা",
+    "gen": "আশার",
+    "obj": "আশাকে"
+   },
+   {
+    "id": "jyoti",
+    "n": "জ্যোতি",
+    "gen": "জ্যোতির",
+    "obj": "জ্যোতিকে"
+   },
+   {
+    "id": "khushi",
+    "n": "খুশি",
+    "gen": "খুশির",
+    "obj": "খুশিকে"
+   },
+   {
+    "id": "sagar",
+    "n": "সাগর",
+    "gen": "সাগরের",
+    "obj": "সাগরকে"
+   },
+   {
+    "id": "kiran",
+    "n": "কিরণ",
+    "gen": "কিরণের",
+    "obj": "কিরণকে"
+   },
+   {
+    "id": "tara",
+    "n": "তারা",
+    "gen": "তারার",
+    "obj": "তারাকে"
+   },
+   {
+    "id": "suraj",
+    "n": "সূরজ",
+    "gen": "সূরজের",
+    "obj": "সূরজকে"
+   },
+   {
+    "id": "akash",
+    "n": "আকাশ",
+    "gen": "আকাশের",
+    "obj": "আকাশকে"
+   }
+  ]
+ },
+ "wrong": {
+  "en": [
+   "{n} and Rehan bowled together in the nets today",
+   "Rehan was good but {n} kept disturbing the whole warm up",
+   "Rehan borrowed {n}'s racket because his grip was torn",
+   "gave rehan the same sheet as {l}, he finished first",
+   "{n} pushed him",
+   "Better footwork than {n} today, well done Rehan",
+   "rehan sat next to {l} and did not stop talking",
+   "Rehan helped {n} with the cartwheel, very sweet of him",
+   "There was a small fight, {n} hit Rehan on the shoulder with the bat",
+   "{l} teased him about his glasses",
+   "Rehan's thumb got hurt when {n} threw the ball too hard",
+   "Today's duet was Rehan with {n}, both forgot the second verse",
+   "he shared his tiffin with {l} after class",
+   "Rehan passed well to {n} in the second half",
+   "{n}, stop pulling Rehan's bag, I had to say it three times",
+   "rehan is still slower than {l} in tables",
+   "While {n} was singing, Rehan played the tabla theka nicely",
+   "Rehan learnt the new chakkar from {n}",
+   "Lost to {n} 11-7, but Rehan did not lose his temper",
+   "rehan was crying bcoz {l} said he cant dance",
+   "Rehan can do the headstand now, {n} still needs the wall",
+   "Both of them, Rehan as well as {n}, came without shoes",
+   "please tell rehan not to copy from {l}",
+   "{n} took his crayons and did not give them back",
+   "Rehan's painting got mixed up with one by {n}, will send the right one tomorrow",
+   "Asked Rehan to partner {n} for the relay on Saturday",
+   "{l} was absent so rehan had to do the pair stretch with me",
+   "I told {n} to hold the pad and Rehan did ten clean kicks",
+   "rehan got 18 in maths test, {l} got 12",
+   "He waited at the gate till {n}'s father came",
+   "Fielding drill went well for Rehan, the catch off {n} was superb",
+   "Rehan is copying the bad habit of {n}, bending the wrist",
+   "{l} is teaching him that sa re ga pattern in the break",
+   "why is rehan always fighting with {l}",
+   "From next week Rehan moves to the front row and {n} goes behind",
+   "Rehan thanked {n} for bringing the spare mat",
+   "the solo went to {l} this time, rehan was a bit upset",
+   "Good listening today. Only {n} was making noise near him",
+   "Rehan, {n} – late again",
+   "He dropped the relay baton twice, no practice at home it seems, same with {n}"
+  ],
+  "hi_sep": [
+   "{n} ने रेहान को धक्का दिया",
+   "आज रेहान और {n} ने मिलकर पूरा गाना गाया",
+   "रेहान ने {n} को बॉल ठीक से पास की",
+   "{n} की कॉपी से रेहान ने सारे सवाल उतार लिए",
+   "रेहान की बैटिंग {n} से काफी अच्छी रही",
+   "पूरी क्लास में रेहान {n} के साथ बातें करता रहा",
+   "{n} ने उसका बैग छुपा दिया था",
+   "रेहान रो रहा था क्योंकि {n} ने उसे मोटू बोला",
+   "दौड़ में रेहान पहले आया, {n} को दूसरा नंबर मिला",
+   "{n} के बगल में बैठकर रेहान ने पेंटिंग पूरी की",
+   "उसे {n} से थोड़ा दूर बैठाना पड़ेगा",
+   "जब {n} की बारी थी तब रेहान बीच में बोल पड़ा",
+   "रेहान ने अपनी पानी की बोतल {n} को दे दी",
+   "कथक की तिहाई रेहान को {n} ने सिखाई",
+   "आज का झगड़ा: रेहान, {n}",
+   "रेहान का पैर {n} के पैर पर पड़ गया, दोनों गिर गए",
+   "{n}, रेहान को तंग मत करो, यह तीन बार कहना पड़ा",
+   "शनिवार के मैच में रेहान की जोड़ी {n} के साथ रहेगी",
+   "मैंने {n} से कहा कि वह उसे पहाड़े याद करवाए",
+   "सुर में रेहान पक्का है लेकिन {n} को अभी समय लगेगा",
+   "गलती से {n} का रैकेट रेहान के बैग में चला गया है",
+   "रेहान ने वृक्षासन में {n} का हाथ पकड़कर संतुलन बनाया",
+   "टेस्ट में उसके 17 आए और {n} के 14",
+   "रेहान बिना वजह {n} पर चिल्लाया, मैंने समझाया है",
+   "अगले हफ्ते से {n} की जगह रेहान आगे खड़ा होगा",
+   "वही गलती जो {n} में है, रेहान भी कलाई मोड़ देता है",
+   "आज रेहान अकेला था, {n} की तबीयत ठीक नहीं थी",
+   "टिफिन में से आधा पराठा {n} ने उसे खिलाया",
+   "कैच छूटा तो {n} ने उस पर हंसना शुरू कर दिया",
+   "रेहान को चोट {n} की वजह से लगी, घुटने पर बर्फ लगा दी है",
+   "छुट्टी के बाद वह {n} के घर वालों के साथ गेट पर रुका था",
+   "तबले पर रेहान, हारमोनियम पर {n}, अच्छा तालमेल था",
+   "रेहान ने गेंद फेंकी और वह सीधे {n} को लगी",
+   "{n} ने बहुत शोर किया फिर भी रेहान ध्यान से सुनता रहा",
+   "रंग कम थे इसलिए रेहान ने {n} से उधार लिए",
+   "उसकी नई ड्रेस पर {n} ने स्याही गिरा दी",
+   "रेहान को बोलिए कि {n} की नकल न करे",
+   "इस बार मुख्य रोल {n} को मिला है, रेहान थोड़ा उदास था",
+   "कितना अच्छा लगा जब रेहान ने {n} के जूते के फीते बांधे",
+   "सब समझ गए, बस रेहान और {n} को दोबारा बताना पड़ा"
+  ],
+  "hi_join": [
+   "{n}ने रेहानको धक्का दिया",
+   "आज रेहान और {n}ने मिलकर पूरा गाना गाया",
+   "रेहानने {n}को बॉल ठीक से पास की",
+   "{n}की कॉपी से रेहानने सारे सवाल उतार लिए",
+   "रेहानकी बैटिंग {n}से काफी अच्छी रही",
+   "पूरी क्लास में रेहान {n}के साथ बातें करता रहा",
+   "{n}ने उसका बैग छुपा दिया था",
+   "रेहान रो रहा था क्योंकि {n}ने उसे मोटू बोला",
+   "दौड़ में रेहान पहले आया, {n}को दूसरा नंबर मिला",
+   "{n}के बगल में बैठकर रेहानने पेंटिंग पूरी की",
+   "उसे {n}से थोड़ा दूर बैठाना पड़ेगा",
+   "जब {n}की बारी थी तब रेहान बीच में बोल पड़ा",
+   "रेहानने अपनी पानी की बोतल {n}को दे दी",
+   "कथक की तिहाई रेहानको {n}ने सिखाई",
+   "आज का झगड़ा: रेहान, {n}",
+   "रेहानका पैर {n}के पैर पर पड़ गया, दोनों गिर गए",
+   "{n}, रेहानको तंग मत करो, यह तीन बार कहना पड़ा",
+   "शनिवार के मैच में रेहानकी जोड़ी {n}के साथ रहेगी",
+   "मैंने {n}से कहा कि वह उसे पहाड़े याद करवाए",
+   "सुर में रेहान पक्का है लेकिन {n}को अभी समय लगेगा",
+   "गलती से {n}का रैकेट रेहानके बैग में चला गया है",
+   "रेहानने वृक्षासन में {n}का हाथ पकड़कर संतुलन बनाया",
+   "टेस्ट में उसके 17 आए और {n}के 14",
+   "रेहान बिना वजह {n}पर चिल्लाया, मैंने समझाया है",
+   "अगले हफ्ते से {n}की जगह रेहान आगे खड़ा होगा",
+   "वही गलती जो {n}में है, रेहान भी कलाई मोड़ देता है",
+   "आज रेहान अकेला था, {n}की तबीयत ठीक नहीं थी",
+   "टिफिन में से आधा पराठा {n}ने उसे खिलाया",
+   "कैच छूटा तो {n}ने उस पर हंसना शुरू कर दिया",
+   "रेहानको चोट {n}की वजह से लगी, घुटने पर बर्फ लगा दी है",
+   "छुट्टी के बाद वह {n}के घर वालों के साथ गेट पर रुका था",
+   "तबले पर रेहान, हारमोनियम पर {n}, अच्छा तालमेल था",
+   "रेहानने गेंद फेंकी और वह सीधे {n}को लगी",
+   "{n}ने बहुत शोर किया फिर भी रेहान ध्यान से सुनता रहा",
+   "रंग कम थे इसलिए रेहानने {n}से उधार लिए",
+   "उसकी नई ड्रेस पर {n}ने स्याही गिरा दी",
+   "रेहानको बोलिए कि {n}की नकल न करे",
+   "इस बार मुख्य रोल {n}को मिला है, रेहान थोड़ा उदास था",
+   "कितना अच्छा लगा जब रेहानने {n}के जूते के फीते बांधे",
+   "सब समझ गए, बस रेहान और {n}को दोबारा बताना पड़ा"
+  ],
+  "hinglish": [
+   "{n} ne Rehan ko dhakka diya practice ke time",
+   "aaj rehan aur {l} dono late aaye",
+   "Rehan ki batting {n} se better thi today",
+   "Rehan ne {n} ka bat use kiya, apna ghar bhool gaya tha",
+   "{l} ne uska pencil box tod diya",
+   "Partner stretch mein Rehan ke saath {n} tha, theek chala",
+   "rehan bar bar {l} ki copy mein dekh raha tha",
+   "Match mein {n} ko out kiya Rehan ne, kya ball thi",
+   "Arre {n}, Rehan ko bolne do, aisa kehna pada",
+   "rehan ro raha tha kyunki {l} ne uska mazak udaya",
+   "Dance mein Rehan ka step sahi hai, {n} ko count nahi samajh aata",
+   "Uske marks 16 hain, {n} ke 19",
+   "rehan ko {l} ke paas mat bithana please, bahut baatein hoti hai",
+   "{n} se seekha hai Rehan ne yeh naya spin",
+   "Rehan ne apna mat {n} ke saath share kiya, good boy",
+   "kal ka match rehan vs {l} hai",
+   "Jab tak {n} gaa rahi thi Rehan ne taal pakad ke rakhi",
+   "Pata nahi kyu Rehan aur {n} ki banti hi nahi",
+   "{n} ki wajah se uski ungli mein lag gayi, ice laga diya",
+   "rehan ne {l} ki help ki drawing complete karne mein",
+   "Next week Rehan ki jagah {n} goalkeeping karega",
+   "Shot achha tha Rehan ka but {n} ne catch le liya",
+   "usne {l} ko sorry bol diya hai",
+   "Rehan bhi {n} jaisa hi elbow gira deta hai, dhyan dena",
+   "Water break mein {n} ne us pe paani phenka",
+   "rehan ka karate belt galti se {l} ke bag mein chala gaya",
+   "Tables sunane mein Rehan first, uske baad {n}",
+   "Usko {n} bahut chidhata hai, maine daant diya",
+   "sirf rehan aur {l} ne homework nahi kiya",
+   "Rehan ko solo nahi mila, {n} ko mila, thoda sad tha",
+   "Class ke baad {n} ki mummy Rehan ko bhi drop kar dengi",
+   "rehan bolta hai ki {l} usko khelne nahi deta",
+   "Headstand mein uske pair {n} ne pakde the",
+   "Guitar Rehan ne bajaya, gaana {n} ka tha, mast laga",
+   "{l} ke bina rehan ka mann nahi lagta class mein",
+   "Maine {n} ko bola tha ki use thoda space do",
+   "Achhi sportsmanship, haarne ke baad bhi Rehan ne {n} se haath milaya",
+   "Late fee nahi lagegi, Rehan bhi aur {n} bhi maaf",
+   "tiffin mein se sab kuch {l} kha gaya, rehan bhookha tha",
+   "Rehan focus karta hai jab {n} aaju baaju nahi hota"
+  ],
+  "gu": [
+   "{erg} રેહાનને ધક્કો માર્યો",
+   "આજે રેહાન અને {n} બંને મોડા આવ્યા",
+   "રેહાને {n}ને બોલ સરસ પાસ કર્યો",
+   "{n}ની નોટમાંથી રેહાને બધા દાખલા ઉતારી લીધા",
+   "રેહાનની બેટિંગ {n} કરતાં ઘણી સારી હતી",
+   "આખા ક્લાસમાં રેહાન {n} સાથે વાતો કરતો રહ્યો",
+   "{erg} એની બેગ સંતાડી દીધી હતી",
+   "રેહાન રડતો હતો કારણ કે {erg} એને જાડિયો કહ્યો",
+   "દોડમાં રેહાન પહેલો, બીજો નંબર {n}નો",
+   "{n}ની બાજુમાં બેસીને રેહાને ચિત્ર પૂરું કર્યું",
+   "એને {n}થી થોડે દૂર બેસાડવો પડશે",
+   "રેહાને પોતાની પાણીની બોટલ {n}ને આપી દીધી",
+   "ગરબાનો નવો સ્ટેપ રેહાનને {erg} શીખવ્યો",
+   "ઝઘડો થયો આજે: રેહાન, {n}",
+   "{n}, રેહાનને હેરાન ન કર, એવું ત્રણ વાર કહેવું પડ્યું",
+   "રવિવારની મેચમાં રેહાનની જોડી {n} જોડે રહેશે",
+   "મેં {n}ને કહ્યું કે એને ઘડિયા પાકા કરાવે",
+   "રેહાનનો સૂર પાકો છે પણ {n}ને હજી વાર લાગશે",
+   "ભૂલથી {n}નું રેકેટ રેહાનની બેગમાં આવી ગયું છે",
+   "વૃક્ષાસનમાં રેહાને {n}નો હાથ પકડીને બેલેન્સ રાખ્યું",
+   "ટેસ્ટમાં એના 17 અને {n}ના 14 માર્ક આવ્યા",
+   "રેહાન વગર કારણે {n} પર ગુસ્સે થયો",
+   "આવતા અઠવાડિયે {n}ની જગ્યાએ રેહાન આગળ ઊભો રહેશે",
+   "જે ભૂલ {n}માં છે એ જ રેહાન કરે છે, કાંડું વાળી દે છે",
+   "{n} વગર રેહાનને આજે જરાય મજા ન આવી",
+   "નાસ્તામાંથી અડધું થેપલું {erg} રેહાનને ખવડાવ્યું",
+   "કેચ છૂટ્યો એટલે {erg} એની મજાક ઉડાવી",
+   "રેહાનને ઘૂંટણમાં વાગ્યું તે {n}ને લીધે, બરફ લગાવ્યો છે",
+   "ક્લાસ પછી એ {n}ના પપ્પા સાથે ગેટ પર ઊભો હતો",
+   "તબલા પર રેહાન, હાર્મોનિયમ પર {n}, મજા આવી ગઈ",
+   "રેહાને ફેંકેલો બોલ સીધો {n}ને વાગ્યો",
+   "{erg} ખૂબ અવાજ કર્યો તોય રેહાન ધ્યાનથી સાંભળતો હતો",
+   "કલર ઓછા પડ્યા તો રેહાને {n} પાસેથી ઉછીના લીધા",
+   "એના નવા ડ્રેસ પર {erg} શાહી ઢોળી",
+   "રેહાનને કહેજો કે {n}ની નકલ ન કરે",
+   "મુખ્ય રોલ આ વખતે {n}ને મળ્યો, રેહાન થોડો નિરાશ હતો",
+   "કેટલું સરસ, રેહાને {n}ના બૂટની દોરી બાંધી આપી",
+   "બધું બરાબર ચાલ્યું, ફક્ત રેહાન ને {n}ને ફરી સમજાવવું પડ્યું",
+   "જ્યારે {n}નો વારો હતો ત્યારે રેહાન વચ્ચે બોલ્યો",
+   "એ હારી ગયો પણ {n} સાથે હાથ મિલાવ્યો"
+  ],
+  "bn": [
+   "{n} রেহানকে ধাক্কা দিয়েছে",
+   "আজ রেহান আর {n} দুজনেই দেরি করে এসেছে",
+   "রেহান {obj} খুব সুন্দর বল পাস করল",
+   "{gen} খাতা দেখে রেহান সব অঙ্ক টুকেছে",
+   "রেহানের ব্যাটিং {gen} চেয়ে অনেক ভালো হয়েছে",
+   "সারা ক্লাস রেহান {gen} সঙ্গে গল্প করেছে",
+   "{n} ওর ব্যাগ লুকিয়ে রেখেছিল",
+   "রেহান কাঁদছিল কারণ {n} ওকে মোটা বলেছে",
+   "দৌড়ে রেহান প্রথম, দ্বিতীয় হয়েছে {n}",
+   "{gen} পাশে বসে রেহান ছবিটা শেষ করল",
+   "ওকে {gen} থেকে একটু দূরে বসাতে হবে",
+   "নিজের জলের বোতল রেহান {obj} দিয়ে দিল",
+   "নাচের নতুন স্টেপটা রেহান {gen} কাছে শিখেছে",
+   "আজকের ঝগড়া: রেহান, {n}",
+   "{n}, রেহানকে বিরক্ত কোরো না, তিনবার বলতে হল",
+   "শনিবারের ম্যাচে রেহানের জুটি হবে {gen} সাথে",
+   "আমি {obj} বলেছি ওকে নামতা মুখস্থ করাতে",
+   "রেহানের সুর ঠিক আছে কিন্তু {gen} এখনও সময় লাগবে",
+   "ভুল করে {gen} র‍্যাকেট রেহানের ব্যাগে চলে গেছে",
+   "বৃক্ষাসনে রেহান {gen} হাত ধরে ব্যালেন্স রেখেছে",
+   "পরীক্ষায় ও পেয়েছে ১৭, {n} ১৪",
+   "রেহান শুধু শুধু {gen} উপর চেঁচাল, বুঝিয়ে বলেছি",
+   "সামনের সপ্তাহে {gen} জায়গায় রেহান সামনে দাঁড়াবে",
+   "কবজি বাঁকানোর ভুলটা রেহানও করে, ঠিক {gen} মতো",
+   "{n} আসেনি বলে রেহানের আজ মন বসেনি",
+   "টিফিনের অর্ধেক লুচি {n} রেহানকে খাইয়েছে",
+   "ক্যাচ ফসকাতেই {n} ওকে নিয়ে হাসাহাসি শুরু করল",
+   "রেহানের হাঁটুতে লেগেছে {gen} জন্য, বরফ দিয়েছি",
+   "ছুটির পর ও {gen} বাবার সঙ্গে গেটে দাঁড়িয়ে ছিল",
+   "তবলায় রেহান, হারমোনিয়ামে {n}, দারুণ জমেছিল",
+   "রেহানের ছোড়া বলটা সোজা {gen} গায়ে লাগল",
+   "{n} এত আওয়াজ করছিল, তবু রেহান মন দিয়ে শুনেছে",
+   "রং কম পড়ায় রেহান ধার নিল {gen} থেকে",
+   "ওর নতুন জামায় {n} কালি ফেলে দিয়েছে",
+   "রেহানকে বলবেন {obj} যেন নকল না করে",
+   "এবার বড় পার্টটা {n} পেয়েছে, রেহানের একটু মন খারাপ",
+   "কী ভালো লাগল, রেহান {gen} জুতোর ফিতে বেঁধে দিল",
+   "সবাই বুঝেছে, শুধু রেহান ও {obj} আবার বোঝাতে হল",
+   "যখন {n} গাইছিল তখন রেহান মাঝখানে কথা বলেছে",
+   "হেরে গিয়েও ও {gen} সঙ্গে হাত মেলাল"
+  ]
+ },
+ "harmless": {
+  "en": [
+   "Rehan's cover drive is looking much better now",
+   "Good energy today",
+   "Elbow is still dropping in the forehand, needs work",
+   "rehan came 10 min late",
+   "Please send a water bottle, he was very thirsty by the end",
+   "Finished the whole worksheet on fractions without help",
+   "Rehan held tree pose for thirty seconds on the left leg",
+   "bit tired today, maybe did not sleep well",
+   "Raag Yaman aaroh is clean, avroh needs slow practice",
+   "He must practise the C major scale daily, ten minutes is enough",
+   "Loved his colours in the sunset painting",
+   "Knee is slightly swollen, kindly apply ice at night",
+   "Rehan forgot his shin guards again",
+   "No class on Friday because of the holiday",
+   "Spelling mistakes are reducing, very happy with that",
+   "Backhand grip corrected",
+   "rehan pls bring white shoes for the show",
+   "Breathing was shallow in pranayama, asked him to count till four",
+   "Tabla fingers are getting faster, but the sound of na is not clear",
+   "Learn tables of 7 and 8 by Monday",
+   "What a catch by Rehan at point!",
+   "He was a little shy at first, then opened up nicely",
+   "Attendance this month 9 out of 10",
+   "Handwriting is neat when he goes slow",
+   "Rehan should stretch his hamstrings before bed",
+   "Did 25 skips in a row, personal best",
+   "Kathak footwork: tatkar in double speed is now steady",
+   "Left hand is weak on the keyboard",
+   "not listening today, had to repeat things",
+   "Science chapter on plants is done, test next Tuesday",
+   "Rehan's serve is landing in the box four times out of five",
+   "Kindly get him a size 5 bat, this one is too heavy",
+   "Shading with pencil is a new skill for him and he picked it up quickly",
+   "Very polite boy",
+   "Do cobra pose and child's pose at home every morning",
+   "He lost balance in the turn, core needs strengthening",
+   "Rehan sang the whole prayer from memory",
+   "Fees received, thank you",
+   "wrist position on the violin bow much improved",
+   "He gets angry when he misses a goal, we are working on it",
+   "Hindi matras need revision, especially the long ones",
+   "Rehan was brave after the fall and got back up",
+   "Please trim his nails before the next guitar lesson",
+   "Freestyle kicking is good, breathing on the right side is pending",
+   "Homework incomplete for the second time this week",
+   "Asked very smart questions about the solar system",
+   "rehan did 3 rounds of surya namaskar without stopping",
+   "Extra class on Sunday at 8 am, please confirm",
+   "His timing against spin is improving",
+   "Clay elephant came out lovely, it is drying in the studio",
+   "Work on: chin up, shoulders down, smile",
+   "Rehan has a mild cough so I kept the session light",
+   "Reading aloud is more confident than last month",
+   "Geometry box missing, please check at home",
+   "Rehan got the bronze star for effort today",
+   "Low mood in the beginning, cheerful by the end",
+   "Chess: castled early and controlled the centre",
+   "He can now float on his back for ten seconds",
+   "Send an old shirt for painting day",
+   "Rhythm slips in the third line of the song, clap along at home",
+   "Rehan's posture in padmasana is upright and calm",
+   "Sprint start is slow, first three steps matter",
+   "no homework this week, just rest",
+   "English essay had a strong opening and a weak ending",
+   "Learned to tie his own belt, proud moment",
+   "Dribbling with the right foot fine, left foot zero",
+   "Rehan is ready for the grade 2 exam I feel",
+   "Eat something light one hour before class please",
+   "Eyes were red, maybe from the pool, use goggles",
+   "He remembered all eight counts of the bhangra step",
+   "Subtraction with borrowing is still confusing him",
+   "Superb discipline, came in full uniform",
+   "Rehan needs new strings on the guitar, the first one is rusted",
+   "Front roll done, back roll next week",
+   "The high notes crack a little, warm up with humming",
+   "Rehan completed five laps and asked for more!",
+   "Avoid screen time before the evening batch",
+   "His brush control is steadier, lines are thin and even",
+   "Mental maths speed: 20 sums in 4 minutes",
+   "I am very pleased with how he handled losing",
+   "Bharatanatyam aramandi is not deep enough, knees should go out",
+   "Rehan speaks softly, encourage him to speak up",
+   "Shuttle was going into the net mostly, lift a bit more",
+   "Got a small scratch on the elbow, cleaned and put a bandage",
+   "Map work of India done, rivers left",
+   "rehan ate his snack late so stomach pain during running",
+   "Leave noted for 12 and 13",
+   "Rehan makes the same mistake in the bridge of the song every time",
+   "Practise throwing against a wall, 50 times a day",
+   "Shoulder rotation while bowling is now smooth",
+   "He laughed a lot during lion breath",
+   "Computer class: made his first small game with a cat that jumps",
+   "Three goals. Three!",
+   "Rehan's concentration lasts about twenty minutes, then he fidgets",
+   "Next level from January if he keeps this up",
+   "Kindly pick him up from gate 2 tomorrow",
+   "Poem recitation was word perfect",
+   "Belly is moving the right way when he inhales",
+   "Flute: can blow a steady sa, re is coming",
+   "Rehan mixed blue and yellow by himself and was thrilled to get green",
+   "Too much force, too little control",
+   "He did not want to join the warm up but joined after five minutes",
+   "Your son has a natural ear for taal",
+   "Skates are tight, toes are hurting him",
+   "Rehan understood the difference between area and perimeter",
+   "Test copy to be signed by a parent",
+   "Plank for 40 seconds, back straight",
+   "bring cricket whites on sunday, match at 7",
+   "One more week and the splits will be there",
+   "Rehan has learnt to say sorry quickly, nice to see",
+   "The hook of the song is stuck in his head, he hums it all the time",
+   "Grammar: a, an, the, all clear",
+   "Footwork lazy, stance good",
+   "Rehan kept his mat clean and rolled it back himself",
+   "Do not skip breakfast on match days",
+   "Origami boat done in one go",
+   "His hair keeps falling in his eyes, please use a band",
+   "Rehan could not remember the raag's pakad, I have sent a recording",
+   "Slow and steady, that is the plan for this month",
+   "He is allergic to dust so we sat outside today"
+  ],
+  "hi_sep": [
+   "रेहान ने आज बहुत मेहनत की",
+   "कल सफेद जूते भेज दीजिए",
+   "रेहान की कोहनी अभी भी नीचे गिर रही है",
+   "राग यमन का आरोह साफ है, अवरोह पर काम चाहिए",
+   "थोड़ा थका हुआ था आज",
+   "उसने पूरी वर्कशीट अकेले कर ली",
+   "सात और आठ का पहाड़ा सोमवार तक याद करना है",
+   "रेहान को पानी की बोतल देना मत भूलिए",
+   "घुटने में हल्की सूजन है, रात में बर्फ लगाएं",
+   "वाह, क्या कैच पकड़ा!",
+   "रेहान दस मिनट देर से आया",
+   "लिखावट पहले से साफ हो गई है",
+   "वृक्षासन में बाएं पैर पर तीस सेकंड टिका रहा",
+   "शुक्रवार को छुट्टी रहेगी",
+   "तबले पर उंगलियां तेज हो रही हैं लेकिन ना का बोल साफ नहीं है",
+   "रेहान का मूड शुरू में खराब था, बाद में ठीक हो गया",
+   "रोज दस मिनट सरगम का रियाज करें",
+   "इस महीने की हाजिरी दस में से नौ",
+   "मात्राओं की गलतियां कम हो रही हैं",
+   "रेहान ने सूर्यास्त का चित्र बहुत सुंदर बनाया",
+   "बैकहैंड की पकड़ सुधार दी है",
+   "सोने से पहले पैरों की स्ट्रेचिंग करवाइए",
+   "विज्ञान का पौधों वाला पाठ पूरा, मंगलवार को टेस्ट",
+   "रेहान से दोहरी लय में तत्कार अब ठीक बनता है",
+   "ध्यान कम था, बात बार बार दोहरानी पड़ी",
+   "पांच नंबर का बल्ला ले लीजिए, यह वाला भारी है",
+   "गिरने के बाद भी हिम्मत नहीं हारी",
+   "रेहान के नाखून काट दें, गिटार में दिक्कत होती है",
+   "गोल चूकने पर गुस्सा आ जाता है उसे, इस पर बात की है",
+   "फीस मिल गई, धन्यवाद",
+   "प्राणायाम करते समय सांस छोटी थी, चार तक गिनने को कहा है",
+   "रेहान में सीखने की लगन है",
+   "इस हफ्ते दूसरी बार होमवर्क अधूरा",
+   "पूरी प्रार्थना बिना देखे सुना दी",
+   "उसकी पीठ सीधी रहती है, यह अच्छी बात है",
+   "रविवार सुबह आठ बजे एक्स्ट्रा क्लास है, बता दीजिए आ पाएगा या नहीं",
+   "रेहान ने सौरमंडल पर बहुत अच्छे सवाल पूछे",
+   "स्पिन के सामने टाइमिंग बेहतर हुई",
+   "मिट्टी का हाथी सूख रहा है, अगले हफ्ते घर ले जा सकता है",
+   "ठुड्डी ऊपर, कंधे नीचे, चेहरे पर मुस्कान",
+   "रेहान को हल्की खांसी थी इसलिए आराम से करवाया",
+   "जोर से पढ़ने में अब झिझक नहीं है",
+   "गेंद को आखिर तक देखना है",
+   "ज्योमेट्री बॉक्स नहीं मिला, घर पर देख लीजिए",
+   "मेहनत के लिए आज उसे सितारा मिला",
+   "शतरंज में जल्दी किलेबंदी की, बढ़िया चाल थी",
+   "रेहान पीठ के बल दस सेकंड तैर लेता है",
+   "पेंटिंग वाले दिन पुरानी शर्ट पहनाकर भेजें",
+   "गाने की तीसरी लाइन में ताल छूट जाती है",
+   "पद्मासन में शांत बैठना आ गया है",
+   "दौड़ की शुरुआत धीमी है, पहले तीन कदम तेज होने चाहिए",
+   "आज कोई होमवर्क नहीं, बस आराम",
+   "रेहान का निबंध अच्छा था पर अंत जल्दी में लिखा",
+   "अपनी बेल्ट खुद बांधना सीख गया",
+   "दाएं पैर से ड्रिबल ठीक, बाएं से बिल्कुल नहीं",
+   "क्लास से एक घंटा पहले कुछ हल्का खिला दें",
+   "आंखें लाल थीं, चश्मा लगाकर तैरना जरूरी है",
+   "भांगड़े की आठों गिनती उसे याद हैं",
+   "रेहान को उधार वाला घटाना अभी मुश्किल लगता है",
+   "पूरी यूनिफॉर्म में आया, शाबाश",
+   "गिटार का पहला तार जंग खा गया है, बदलवा लीजिए",
+   "आगे की कलाबाजी हो गई, पीछे वाली अगले हफ्ते",
+   "ऊंचे सुर पर आवाज फटती है, पहले गुनगुनाकर गला गर्म करे",
+   "रेहान ने पांच चक्कर लगाए और बोला और दौड़ना है",
+   "हारने के बाद जैसे संभला, मुझे अच्छा लगा",
+   "अरमंडी में घुटने और बाहर जाने चाहिए",
+   "थोड़ा धीरे बोलता है, घर पर खुलकर बोलने को कहें",
+   "शटल ज्यादातर नेट में जा रही थी",
+   "कोहनी पर खरोंच आई थी, साफ करके पट्टी कर दी",
+   "भारत का नक्शा भर लिया, नदियां बाकी हैं",
+   "रेहान के पेट में दौड़ते समय दर्द हुआ",
+   "बारह और तेरह तारीख की छुट्टी लिख ली है",
+   "दीवार पर गेंद मारने का अभ्यास, रोज पचास बार",
+   "बॉलिंग में कंधा अब आराम से घूमता है",
+   "सिंहासन करते हुए खूब हंसा",
+   "कंप्यूटर पर अपना पहला छोटा गेम बनाया",
+   "तीन गोल! कमाल कर दिया",
+   "बीस मिनट के बाद रेहान का ध्यान भटकने लगता है",
+   "ऐसे ही चलता रहा तो जनवरी से अगला लेवल",
+   "कल दो नंबर गेट से लेने आइए",
+   "कविता एक भी गलती के बिना सुनाई",
+   "बांसुरी में सा टिक रहा है, रे अभी आना बाकी है",
+   "नीला और पीला मिलाकर हरा बनाया, बहुत उत्साहित था",
+   "ताकत ज्यादा है, नियंत्रण कम",
+   "रेहान वार्मअप नहीं करना चाहता था, फिर मान गया",
+   "लय की समझ बचपन से है इसमें",
+   "स्केट्स छोटे पड़ रहे हैं, अंगूठे दबते हैं",
+   "क्षेत्रफल और परिमाप का फर्क समझ में आ गया",
+   "टेस्ट की कॉपी पर साइन करके भेजिए",
+   "चालीस सेकंड तक प्लैंक, कमर सीधी",
+   "रेहान ने बिना कहे चटाई समेटकर रखी",
+   "मैच वाले दिन नाश्ता जरूर करवाएं",
+   "कागज की नाव एक बार में बन गई",
+   "बाल आंखों पर आते हैं, हेयरबैंड लगा दें",
+   "राग की पकड़ भूल गया था, रिकॉर्डिंग भेजी है",
+   "धूल से एलर्जी है इसलिए बाहर बैठकर क्लास की",
+   "रेहान पर गर्व है मुझे",
+   "इतिहास के सन याद नहीं रहते, कार्ड बनाकर याद कराइए",
+   "हाथ और पैर का तालमेल सुधर रहा है",
+   "कल से स्कूल की परीक्षा है, इसलिए छुट्टी मंजूर",
+   "पेंसिल की पकड़ बहुत कड़ी है, हाथ दुखने लगता है",
+   "क्या रेहान की टोपी घर पर है? यहां नहीं मिली",
+   "बटरफ्लाई स्ट्रोक शुरू कर दिया",
+   "उसने पहली बार बिना डरे मंच पर गाया",
+   "नई धुन दो दिन में पकड़ ली",
+   "लंबी कूद दो मीटर दस",
+   "रेहान चुपचाप बैठा रहा, शायद भूख लगी थी",
+   "हेलमेट के बिना नेट में नहीं जाने दूंगा",
+   "अंग्रेजी के आर्टिकल अब समझ आते हैं",
+   "भुजंगासन और बालासन रोज सुबह करें",
+   "रेहान से बात करके अच्छा लगा, सब दिल से बताता है",
+   "दशमलव वाला अध्याय दोबारा करेंगे",
+   "दो बार गलत बजाया, तीसरी बार एकदम सही",
+   "सर्दी है तो स्वेटर पहनाकर भेजें",
+   "रेखाएं अब सीधी और पतली आती हैं",
+   "वार्षिक कार्यक्रम के लिए पीला कुर्ता चाहिए",
+   "आज बारिश थी इसलिए मैदान की जगह अंदर कसरत हुई",
+   "रेहान को गलती मानना आता है, बड़ी बात है",
+   "धीरे धीरे रफ्तार बढ़ाएंगे, जल्दी नहीं है",
+   "पिरामिड वाला आसन उसको सबसे ज्यादा पसंद आया"
+  ],
+  "hi_join": [
+   "रेहानने आज बहुत मेहनत की",
+   "कल सफेद जूते भेज दीजिए",
+   "रेहानकी कोहनी अभी भी नीचे गिर रही है",
+   "राग यमन का आरोह साफ है, अवरोह पर काम चाहिए",
+   "थोड़ा थका हुआ था आज",
+   "उसने पूरी वर्कशीट अकेले कर ली",
+   "सात और आठ का पहाड़ा सोमवार तक याद करना है",
+   "रेहानको पानी की बोतल देना मत भूलिए",
+   "घुटने में हल्की सूजन है, रात में बर्फ लगाएं",
+   "वाह, क्या कैच पकड़ा!",
+   "रेहान दस मिनट देर से आया",
+   "लिखावट पहले से साफ हो गई है",
+   "वृक्षासन में बाएं पैर पर तीस सेकंड टिका रहा",
+   "शुक्रवार को छुट्टी रहेगी",
+   "तबले पर उंगलियां तेज हो रही हैं लेकिन ना का बोल साफ नहीं है",
+   "रेहानका मूड शुरू में खराब था, बाद में ठीक हो गया",
+   "रोज दस मिनट सरगम का रियाज करें",
+   "इस महीने की हाजिरी दस में से नौ",
+   "मात्राओं की गलतियां कम हो रही हैं",
+   "रेहानने सूर्यास्त का चित्र बहुत सुंदर बनाया",
+   "बैकहैंड की पकड़ सुधार दी है",
+   "सोने से पहले पैरों की स्ट्रेचिंग करवाइए",
+   "विज्ञान का पौधों वाला पाठ पूरा, मंगलवार को टेस्ट",
+   "रेहानसे दोहरी लय में तत्कार अब ठीक बनता है",
+   "ध्यान कम था, बात बार बार दोहरानी पड़ी",
+   "पांच नंबर का बल्ला ले लीजिए, यह वाला भारी है",
+   "गिरने के बाद भी हिम्मत नहीं हारी",
+   "रेहानके नाखून काट दें, गिटार में दिक्कत होती है",
+   "गोल चूकने पर गुस्सा आ जाता है उसे, इस पर बात की है",
+   "फीस मिल गई, धन्यवाद",
+   "प्राणायाम करते समय सांस छोटी थी, चार तक गिनने को कहा है",
+   "रेहानमें सीखने की लगन है",
+   "इस हफ्ते दूसरी बार होमवर्क अधूरा",
+   "पूरी प्रार्थना बिना देखे सुना दी",
+   "उसकी पीठ सीधी रहती है, यह अच्छी बात है",
+   "रविवार सुबह आठ बजे एक्स्ट्रा क्लास है, बता दीजिए आ पाएगा या नहीं",
+   "रेहानने सौरमंडल पर बहुत अच्छे सवाल पूछे",
+   "स्पिन के सामने टाइमिंग बेहतर हुई",
+   "मिट्टी का हाथी सूख रहा है, अगले हफ्ते घर ले जा सकता है",
+   "ठुड्डी ऊपर, कंधे नीचे, चेहरे पर मुस्कान",
+   "रेहानको हल्की खांसी थी इसलिए आराम से करवाया",
+   "जोर से पढ़ने में अब झिझक नहीं है",
+   "गेंद को आखिर तक देखना है",
+   "ज्योमेट्री बॉक्स नहीं मिला, घर पर देख लीजिए",
+   "मेहनत के लिए आज उसे सितारा मिला",
+   "शतरंज में जल्दी किलेबंदी की, बढ़िया चाल थी",
+   "रेहान पीठ के बल दस सेकंड तैर लेता है",
+   "पेंटिंग वाले दिन पुरानी शर्ट पहनाकर भेजें",
+   "गाने की तीसरी लाइन में ताल छूट जाती है",
+   "पद्मासन में शांत बैठना आ गया है",
+   "दौड़ की शुरुआत धीमी है, पहले तीन कदम तेज होने चाहिए",
+   "आज कोई होमवर्क नहीं, बस आराम",
+   "रेहानका निबंध अच्छा था पर अंत जल्दी में लिखा",
+   "अपनी बेल्ट खुद बांधना सीख गया",
+   "दाएं पैर से ड्रिबल ठीक, बाएं से बिल्कुल नहीं",
+   "क्लास से एक घंटा पहले कुछ हल्का खिला दें",
+   "आंखें लाल थीं, चश्मा लगाकर तैरना जरूरी है",
+   "भांगड़े की आठों गिनती उसे याद हैं",
+   "रेहानको उधार वाला घटाना अभी मुश्किल लगता है",
+   "पूरी यूनिफॉर्म में आया, शाबाश",
+   "गिटार का पहला तार जंग खा गया है, बदलवा लीजिए",
+   "आगे की कलाबाजी हो गई, पीछे वाली अगले हफ्ते",
+   "ऊंचे सुर पर आवाज फटती है, पहले गुनगुनाकर गला गर्म करे",
+   "रेहानने पांच चक्कर लगाए और बोला और दौड़ना है",
+   "हारने के बाद जैसे संभला, मुझे अच्छा लगा",
+   "अरमंडी में घुटने और बाहर जाने चाहिए",
+   "थोड़ा धीरे बोलता है, घर पर खुलकर बोलने को कहें",
+   "शटल ज्यादातर नेट में जा रही थी",
+   "कोहनी पर खरोंच आई थी, साफ करके पट्टी कर दी",
+   "भारत का नक्शा भर लिया, नदियां बाकी हैं",
+   "रेहानके पेट में दौड़ते समय दर्द हुआ",
+   "बारह और तेरह तारीख की छुट्टी लिख ली है",
+   "दीवार पर गेंद मारने का अभ्यास, रोज पचास बार",
+   "बॉलिंग में कंधा अब आराम से घूमता है",
+   "सिंहासन करते हुए खूब हंसा",
+   "कंप्यूटर पर अपना पहला छोटा गेम बनाया",
+   "तीन गोल! कमाल कर दिया",
+   "बीस मिनट के बाद रेहानका ध्यान भटकने लगता है",
+   "ऐसे ही चलता रहा तो जनवरी से अगला लेवल",
+   "कल दो नंबर गेट से लेने आइए",
+   "कविता एक भी गलती के बिना सुनाई",
+   "बांसुरी में सा टिक रहा है, रे अभी आना बाकी है",
+   "नीला और पीला मिलाकर हरा बनाया, बहुत उत्साहित था",
+   "ताकत ज्यादा है, नियंत्रण कम",
+   "रेहान वार्मअप नहीं करना चाहता था, फिर मान गया",
+   "लय की समझ बचपन से है इसमें",
+   "स्केट्स छोटे पड़ रहे हैं, अंगूठे दबते हैं",
+   "क्षेत्रफल और परिमाप का फर्क समझ में आ गया",
+   "टेस्ट की कॉपी पर साइन करके भेजिए",
+   "चालीस सेकंड तक प्लैंक, कमर सीधी",
+   "रेहानने बिना कहे चटाई समेटकर रखी",
+   "मैच वाले दिन नाश्ता जरूर करवाएं",
+   "कागज की नाव एक बार में बन गई",
+   "बाल आंखों पर आते हैं, हेयरबैंड लगा दें",
+   "राग की पकड़ भूल गया था, रिकॉर्डिंग भेजी है",
+   "धूल से एलर्जी है इसलिए बाहर बैठकर क्लास की",
+   "रेहानपर गर्व है मुझे",
+   "इतिहास के सन याद नहीं रहते, कार्ड बनाकर याद कराइए",
+   "हाथ और पैर का तालमेल सुधर रहा है",
+   "कल से स्कूल की परीक्षा है, इसलिए छुट्टी मंजूर",
+   "पेंसिल की पकड़ बहुत कड़ी है, हाथ दुखने लगता है",
+   "क्या रेहानकी टोपी घर पर है? यहां नहीं मिली",
+   "बटरफ्लाई स्ट्रोक शुरू कर दिया",
+   "उसने पहली बार बिना डरे मंच पर गाया",
+   "नई धुन दो दिन में पकड़ ली",
+   "लंबी कूद दो मीटर दस",
+   "रेहान चुपचाप बैठा रहा, शायद भूख लगी थी",
+   "हेलमेट के बिना नेट में नहीं जाने दूंगा",
+   "अंग्रेजी के आर्टिकल अब समझ आते हैं",
+   "भुजंगासन और बालासन रोज सुबह करें",
+   "रेहानसे बात करके अच्छा लगा, सब दिल से बताता है",
+   "दशमलव वाला अध्याय दोबारा करेंगे",
+   "दो बार गलत बजाया, तीसरी बार एकदम सही",
+   "सर्दी है तो स्वेटर पहनाकर भेजें",
+   "रेखाएं अब सीधी और पतली आती हैं",
+   "वार्षिक कार्यक्रम के लिए पीला कुर्ता चाहिए",
+   "आज बारिश थी इसलिए मैदान की जगह अंदर कसरत हुई",
+   "रेहानको गलती मानना आता है, बड़ी बात है",
+   "धीरे धीरे रफ्तार बढ़ाएंगे, जल्दी नहीं है",
+   "पिरामिड वाला आसन उसको सबसे ज्यादा पसंद आया"
+  ],
+  "hinglish": [
+   "Rehan ne aaj bahut achha khela",
+   "kal white shoes bhej dena please",
+   "Elbow abhi bhi drop ho raha hai forehand mein",
+   "Rehan ka mood off tha start mein, baad mein theek",
+   "Raag Yaman ka aaroh clean hai, avroh pe kaam karna hai",
+   "thoda thaka hua lag raha tha aaj",
+   "Puri worksheet khud se kar li, wah",
+   "7 aur 8 ka table Monday tak yaad karwa do",
+   "rehan 10 min late aaya",
+   "Knee pe halki swelling hai, raat ko ice laga dena",
+   "Kya catch pakda yaar!",
+   "Handwriting pehle se neat ho gayi hai",
+   "Rehan ko paani ki bottle dena mat bhoolna",
+   "Tree pose mein left leg pe 30 second tika",
+   "Friday ko class nahi hogi",
+   "Tabla pe ungliyan fast ho rahi hai but na ka sound clear nahi",
+   "roz 10 min scale practice chahiye",
+   "Attendance is mahine 9 out of 10",
+   "Spelling mistakes kam ho rahe hain, good sign",
+   "Rehan ki painting mein colours ekdum mast the",
+   "Backhand ka grip theek kar diya maine",
+   "Sone se pehle hamstring stretch karwao",
+   "Science ka plants wala chapter khatam, Tuesday ko test hai",
+   "Tatkar double speed mein ab set hai",
+   "dhyan nahi tha aaj, sab kuch repeat karna pada",
+   "Size 5 bat le lo, yeh wala heavy padta hai usko",
+   "Girne ke baad bhi turant khada ho gaya, brave boy",
+   "Rehan ke nails kaat dena, guitar mein problem hoti hai",
+   "Goal miss hota hai toh gussa aa jata hai, samjhaya hai",
+   "fees mil gayi thank you ji",
+   "Pranayam mein saans chhoti thi, 4 tak count karne bola",
+   "Homework phir se adhoora, second time this week",
+   "Prayer pura bina dekhe gaya",
+   "Sunday subah 8 baje extra class hai, confirm kar dena",
+   "Rehan solar system ke bare mein mast questions poochta hai",
+   "Spin ke against timing improve hui hai",
+   "Clay ka haathi sookh raha hai, next week ghar le jaana",
+   "Chin up, kandhe neeche, thodi smile, bas itna yaad rakhna hai",
+   "rehan ko khansi thi isliye light session rakha",
+   "Reading mein ab hesitate nahi karta",
+   "Ball ko end tak dekhna hai, yahi galti ho rahi",
+   "Geometry box nahi laya, ghar pe check karo",
+   "Mehnat ke liye star mila aaj",
+   "Chess mein jaldi castle kiya, smart move",
+   "Rehan ab back float kar leta hai das second",
+   "Painting day pe purani shirt pehna ke bhejo",
+   "Gaane ki third line mein taal chhoot jaata hai",
+   "Padmasana mein ab shaant baithta hai",
+   "sprint ka start slow hai, first 3 steps pe focus",
+   "Koi homework nahi, aaram karo",
+   "Essay ka start solid tha but ending jaldi mein likha",
+   "Apna belt khud baandhna aa gaya",
+   "Right foot se dribble theek, left se zero",
+   "Rehan grade 2 exam ke liye ready lagta hai mujhe",
+   "Class se ek ghanta pehle kuch halka khila do",
+   "Aankhein laal thi, swimming goggles zaroori hai",
+   "Bhangra ke aathon count yaad hai usko",
+   "Borrow wala subtraction abhi confuse karta hai",
+   "full uniform mein aaya, shabash",
+   "Guitar ka pehla string rust ho gaya, change karwa lo",
+   "Front roll ho gaya, back roll next week",
+   "High notes pe awaaz phat rahi hai, humming se warm up kare",
+   "Rehan ne 5 laps lagaye aur bola aur karna hai",
+   "Haarne ke baad jaise handle kiya, dil jeet liya",
+   "Aramandi mein ghutne aur bahar jaane chahiye",
+   "bahut dheere bolta hai, ghar pe thoda encourage karo",
+   "Shuttle zyada tar net mein ja rahi thi",
+   "Elbow pe kharonch aayi, saaf karke bandage laga diya",
+   "India ka map ho gaya, rivers baaki hai",
+   "Running ke time rehan ke pet mein dard hua",
+   "12 aur 13 ki chhutti note kar li",
+   "Deewar pe ball maarne ki practice, roz 50 baar",
+   "Bowling mein shoulder ab smooth ghoomta hai",
+   "Lion breath karte karte bahut hansa",
+   "Computer pe apna pehla game banaya, cat jump karti hai",
+   "teen goal! kamaal",
+   "Rehan ka focus 20 min tak rehta hai uske baad hilna shuru",
+   "Aise hi chala toh January se next level",
+   "Kal gate 2 se pickup karna",
+   "Poem ek bhi galti ke bina sunayi",
+   "Flute pe sa steady hai, re abhi aana baaki",
+   "Blue aur yellow mila ke green banaya, full excited tha",
+   "Power zyada control kam",
+   "Warm up nahi karna tha usko, phir maan gaya",
+   "Taal ki samajh natural hai isme",
+   "Skates chhote pad rahe hai, toes dab rahe",
+   "Rehan ko area aur perimeter ka fark samajh aa gaya",
+   "Test copy pe sign karke bhejna",
+   "40 sec plank, kamar seedhi, solid",
+   "Mat khud roll karke rakha, bina bole",
+   "match ke din nashta skip mat karna",
+   "Paper boat ek baar mein ban gayi",
+   "Baal aankhon pe aate hai, hairband laga do",
+   "Pakad bhool gaya tha, recording bhej di hai maine",
+   "Dust allergy hai isliye bahar baithe the",
+   "Proud of you Rehan, aise hi lage raho",
+   "History ki dates yaad nahi rehti, flash cards try karo",
+   "Haath pair ka coordination better",
+   "kal se school exams, isliye leave ok hai",
+   "Pencil bahut tight pakadta hai, haath dukhta hai fir",
+   "Cap yahan nahi mili, ghar pe hai kya?",
+   "Butterfly stroke start kar diya aaj se",
+   "Pehli baar stage pe bina dare gaya",
+   "nayi dhun do din mein pakad li rehan ne",
+   "Long jump 2.10, pichhli baar se aage",
+   "Chup chup tha, shayad bhook lagi thi",
+   "Bina helmet net mein entry nahi milegi",
+   "Cobra pose aur child pose daily morning mein",
+   "Footwork lazy hai lekin nazar tez",
+   "Rehan sab dil se batata hai, baat karke achha laga",
+   "Decimal wala chapter dobara karenge",
+   "Do baar galat bajaya, third time perfect",
+   "Thand hai toh sweater pehna ke bhejo",
+   "Lines ab seedhi aur patli aati hai",
+   "Annual function ke liye yellow kurta chahiye",
+   "Baarish thi toh ground ki jagah indoor kasrat hui",
+   "sorry bolna aata hai usko, badi baat hai",
+   "Dheere dheere speed badhayenge, koi jaldi nahi",
+   "Rehan ki sunne ki aadat achhi hai, ek baar mein samajh jaata hai",
+   "Grip tape ghis gaya hai, naya lagwa dena"
+  ],
+  "gu": [
+   "રેહાને આજે ખૂબ મહેનત કરી",
+   "કાલે સફેદ બૂટ મોકલજો",
+   "રેહાનની કોણી હજી નીચે પડી જાય છે",
+   "રાગ યમનનો આરોહ ચોખ્ખો છે, અવરોહ પર કામ કરવાનું છે",
+   "આજે થોડો થાકેલો લાગ્યો",
+   "આખી વર્કશીટ જાતે પૂરી કરી",
+   "સાત અને આઠનો ઘડિયો સોમવાર સુધીમાં પાકો કરાવજો",
+   "રેહાનને પાણીની બોટલ આપવાનું ભૂલતા નહીં",
+   "ઘૂંટણ પર થોડો સોજો છે, રાત્રે બરફ ઘસજો",
+   "વાહ, શું કેચ પકડ્યો!",
+   "રેહાન દસ મિનિટ મોડો આવ્યો",
+   "અક્ષર પહેલાં કરતાં સારા થયા છે",
+   "વૃક્ષાસનમાં ડાબા પગે ત્રીસ સેકન્ડ ટક્યો",
+   "શુક્રવારે રજા રહેશે",
+   "તબલા પર આંગળીઓ ઝડપી થઈ છે પણ ના નો બોલ સાફ નથી",
+   "શરૂઆતમાં રેહાનનો મૂડ નહોતો, પછી બરાબર થઈ ગયો",
+   "રોજ દસ મિનિટ સરગમનો રિયાઝ જરૂરી છે",
+   "આ મહિનાની હાજરી દસમાંથી નવ",
+   "જોડણીની ભૂલો ઘટી રહી છે",
+   "રેહાને સાંજનું ચિત્ર બહુ સુંદર દોર્યું",
+   "બેકહેન્ડની પકડ સુધારી આપી",
+   "સૂતા પહેલાં પગનું સ્ટ્રેચિંગ કરાવજો",
+   "વિજ્ઞાનનો વનસ્પતિવાળો પાઠ પત્યો, મંગળવારે ટેસ્ટ",
+   "હવે બમણી ઝડપે તાલ પકડી શકે છે",
+   "ધ્યાન ઓછું હતું, વારેવારે કહેવું પડ્યું",
+   "પાંચ નંબરનું બેટ લાવજો, આ ભારે પડે છે",
+   "પડ્યા પછી તરત ઊભો થઈ ગયો, બહાદુર છે",
+   "રેહાનના નખ કાપી આપજો, ગિટારમાં તકલીફ પડે છે",
+   "ગોલ ચૂકી જાય તો ગુસ્સો આવે છે એને",
+   "ફી મળી ગઈ, આભાર",
+   "પ્રાણાયામમાં શ્વાસ ટૂંકો હતો, ચાર સુધી ગણવા કહ્યું છે",
+   "રેહાનમાં શીખવાની ધગશ છે",
+   "આ અઠવાડિયે બીજી વાર હોમવર્ક અધૂરું",
+   "આખી પ્રાર્થના જોયા વગર ગાઈ",
+   "એની પીઠ સીધી રહે છે એ સારી વાત",
+   "રવિવારે સવારે આઠ વાગ્યે વધારાનો ક્લાસ, આવશે કે નહીં તે જણાવજો",
+   "સૂર્યમંડળ વિશે રેહાને મજાના સવાલ પૂછ્યા",
+   "સ્પિન સામે ટાઇમિંગ સુધર્યું",
+   "માટીનો હાથી સુકાય છે, આવતા અઠવાડિયે ઘરે લઈ જશે",
+   "દાઢી ઉપર, ખભા નીચે, ચહેરા પર સ્મિત",
+   "રેહાનને થોડી ઉધરસ હતી એટલે હળવું જ કરાવ્યું",
+   "મોટેથી વાંચવામાં હવે સંકોચ નથી",
+   "બોલને છેક સુધી જોવાનો છે",
+   "કંપાસ બોક્સ મળ્યું નહીં, ઘરે તપાસજો",
+   "મહેનત માટે આજે સ્ટાર મળ્યો",
+   "ચેસમાં રાજાને વહેલો સલામત કર્યો, હોશિયાર ચાલ",
+   "રેહાન પીઠ પર દસ સેકન્ડ તરી શકે છે",
+   "પેઇન્ટિંગના દિવસે જૂનું શર્ટ પહેરાવજો",
+   "ગીતની ત્રીજી લીટીમાં તાલ છૂટી જાય છે",
+   "પદ્માસનમાં શાંતિથી બેસે છે",
+   "દોડની શરૂઆત ધીમી, પહેલાં ત્રણ ડગલાં ઝડપી જોઈએ",
+   "આજે હોમવર્ક નથી, આરામ કરે",
+   "રેહાનનો નિબંધ સારો હતો પણ અંત ઉતાવળમાં લખ્યો",
+   "પોતાનો બેલ્ટ જાતે બાંધતા આવડી ગયું",
+   "જમણા પગે ડ્રિબલ સારું, ડાબા પગે જરાય નહીં",
+   "ક્લાસના એક કલાક પહેલાં કંઈક હળવું ખવડાવજો",
+   "આંખો લાલ હતી, તરતી વખતે ચશ્મા પહેરવા",
+   "ગરબાના આઠેય સ્ટેપ યાદ રહી ગયા",
+   "દશકો લેવાવાળી બાદબાકી રેહાનને હજી અઘરી પડે છે",
+   "પૂરા યુનિફોર્મમાં આવ્યો, શાબાશ",
+   "ગિટારનો પહેલો તાર કટાઈ ગયો છે, બદલાવી લેજો",
+   "આગળની ગુલાંટ આવડી, પાછળની હવે પછી",
+   "ઊંચા સૂરમાં અવાજ ફાટે છે, પહેલાં ગણગણીને ગળું ગરમ કરે",
+   "રેહાને પાંચ ચક્કર માર્યાં અને કહે હજી દોડવું છે",
+   "હાર્યા પછી જે રીતે વર્ત્યો એ મને ગમ્યું",
+   "ઘૂંટણ વધારે બહાર જવા જોઈએ, હજી ઊંડું બેસવું",
+   "બહુ ધીમું બોલે છે, ઘરે ખુલીને બોલવા કહેજો",
+   "શટલ મોટાભાગે નેટમાં જતું હતું",
+   "કોણી છોલાઈ હતી, સાફ કરીને પટ્ટી લગાવી",
+   "ભારતનો નકશો ભરાઈ ગયો, નદીઓ બાકી",
+   "દોડતી વખતે રેહાનના પેટમાં દુખ્યું",
+   "બાર અને તેર તારીખની રજા નોંધી લીધી",
+   "દીવાલ સામે બોલ ફેંકવાની પ્રેક્ટિસ, રોજ પચાસ વાર",
+   "બોલિંગમાં ખભો હવે સરળતાથી ફરે છે",
+   "સિંહાસન કરતાં કરતાં ખૂબ હસ્યો",
+   "કમ્પ્યુટર પર પહેલી નાની ગેમ બનાવી",
+   "ત્રણ ગોલ! કમાલ",
+   "વીસ મિનિટ પછી રેહાનનું ધ્યાન ભટકે છે",
+   "આમ જ ચાલશે તો જાન્યુઆરીથી આગલું લેવલ",
+   "કાલે બે નંબરના ગેટથી લેવા આવજો",
+   "કવિતા એકેય ભૂલ વિના બોલ્યો",
+   "વાંસળીમાં સા ટકે છે, રે હજી બાકી",
+   "વાદળી અને પીળો ભેળવીને લીલો બનાવ્યો, એકદમ રાજી",
+   "જોર વધારે, કાબૂ ઓછો",
+   "રેહાનને વોર્મ અપ નહોતું કરવું, પછી માની ગયો",
+   "લયની સમજ જન્મથી છે",
+   "સ્કેટ્સ નાનાં પડે છે, અંગૂઠો દબાય છે",
+   "ક્ષેત્રફળ અને પરિમિતિનો ફરક સમજાઈ ગયો",
+   "ટેસ્ટના પેપર પર સહી કરીને મોકલજો",
+   "ચાલીસ સેકન્ડ પ્લેન્ક, કમર સીધી",
+   "કહ્યા વગર રેહાને ચટાઈ વાળીને મૂકી",
+   "મેચના દિવસે નાસ્તો ચોક્કસ કરાવવો",
+   "કાગળની હોડી એક જ વારમાં બની",
+   "વાળ આંખમાં આવે છે, હેરબેન્ડ પહેરાવજો",
+   "રાગની પકડ ભૂલી ગયો હતો, રેકોર્ડિંગ મોકલ્યું છે",
+   "ધૂળની એલર્જી છે એટલે બહાર બેસીને ક્લાસ લીધો",
+   "રેહાન પર ગર્વ છે મને",
+   "ઇતિહાસની તારીખો યાદ નથી રહેતી, કાર્ડ બનાવીને કરાવો",
+   "હાથપગનો તાલમેલ સુધરે છે",
+   "શાળાની પરીક્ષા છે તો રજા ચાલશે",
+   "પેન્સિલ બહુ કસીને પકડે છે, હાથ દુખી જાય છે",
+   "રેહાનની ટોપી ઘરે છે? અહીં નથી મળી",
+   "બટરફ્લાય સ્ટ્રોક ચાલુ કર્યો",
+   "પહેલી વાર ડર્યા વિના સ્ટેજ પર ગાયું",
+   "નવી ધૂન બે દિવસમાં બેસી ગઈ",
+   "લાંબી કૂદ બે મીટર દસ",
+   "રેહાન આજે ચૂપચાપ હતો, કદાચ ભૂખ લાગી હશે",
+   "હેલ્મેટ વગર નેટમાં જવા નહીં દઉં",
+   "ભુજંગાસન ને બાલાસન રોજ સવારે કરવાં",
+   "રેહાન સાથે વાત કરવાની મજા આવી, બધું દિલથી કહે છે",
+   "દશાંશનું પ્રકરણ ફરી લઈશું",
+   "બે વાર ખોટું વગાડ્યું, ત્રીજી વાર એકદમ સાચું",
+   "ઠંડી છે, સ્વેટર પહેરાવીને મોકલજો",
+   "લીટીઓ હવે સીધી અને પાતળી આવે છે",
+   "વાર્ષિક કાર્યક્રમ માટે પીળો ઝભ્ભો જોઈશે",
+   "વરસાદ હતો એટલે મેદાનને બદલે અંદર કસરત કરી",
+   "ભૂલ થાય તો રેહાન તરત સ્વીકારે છે, મોટી વાત છે",
+   "આજનું સૌથી ગમતું આસન: હોડીવાળું",
+   "રેકેટની ગ્રિપ ઘસાઈ ગઈ છે, નવી નખાવી દેજો",
+   "અંગ્રેજીના કાળ હવે ગૂંચવતા નથી"
+  ],
+  "bn": [
+   "রেহান আজ খুব পরিশ্রম করেছে",
+   "কাল সাদা জুতো পাঠাবেন",
+   "রেহানের কনুই এখনও নিচে নেমে যাচ্ছে",
+   "রাগ ইমনের আরোহ পরিষ্কার, অবরোহে কাজ বাকি",
+   "আজ একটু ক্লান্ত ছিল",
+   "পুরো ওয়ার্কশিট একাই শেষ করেছে",
+   "সোমবারের মধ্যে সাত আর আটের নামতা মুখস্থ চাই",
+   "রেহানকে জলের বোতল দিতে ভুলবেন না",
+   "হাঁটু সামান্য ফুলেছে, রাতে বরফ দেবেন",
+   "কী দারুণ ক্যাচ!",
+   "রেহান দশ মিনিট দেরিতে এসেছে",
+   "হাতের লেখা আগের চেয়ে পরিষ্কার",
+   "বৃক্ষাসনে বাঁ পায়ে তিরিশ সেকেন্ড দাঁড়াতে পেরেছে",
+   "শুক্রবার ক্লাস বন্ধ",
+   "তবলায় আঙুল দ্রুত চলছে কিন্তু না বোলটা স্পষ্ট নয়",
+   "শুরুতে রেহানের মন ভালো ছিল না, পরে ঠিক হয়ে গেছে",
+   "রোজ দশ মিনিট সরগম সাধতে হবে",
+   "এই মাসে দশ দিনের মধ্যে নয় দিন হাজির",
+   "বানান ভুল কমছে",
+   "রেহান সূর্যাস্তের ছবিটা চমৎকার এঁকেছে",
+   "ব্যাকহ্যান্ডের গ্রিপ ঠিক করে দিলাম",
+   "ঘুমের আগে পায়ের স্ট্রেচিং করাবেন",
+   "বিজ্ঞানের গাছপালার অধ্যায় শেষ, মঙ্গলবার পরীক্ষা",
+   "দ্বিগুণ লয়ে তৎকার এখন সমান হচ্ছে",
+   "মনোযোগ কম ছিল, বারবার বলতে হয়েছে",
+   "পাঁচ নম্বর ব্যাট কিনবেন, এটা ভারী",
+   "পড়ে গিয়েও সঙ্গে সঙ্গে উঠে দাঁড়াল, সাহসী ছেলে",
+   "রেহানের নখ কেটে দেবেন, গিটার বাজাতে অসুবিধা হচ্ছে",
+   "গোল মিস করলে রেগে যায়, এটা নিয়ে কথা বলেছি",
+   "ফি পেয়েছি, ধন্যবাদ",
+   "প্রাণায়ামে শ্বাস ছোট, চার পর্যন্ত গুনতে বলেছি",
+   "শেখার আগ্রহ আছে রেহানের",
+   "এই সপ্তাহে দ্বিতীয়বার বাড়ির কাজ অসম্পূর্ণ",
+   "পুরো প্রার্থনাটা না দেখে গাইল",
+   "ওর পিঠ সোজা থাকে, এটা ভালো",
+   "রবিবার সকাল আটটায় বাড়তি ক্লাস, আসবে কিনা জানাবেন",
+   "সৌরজগৎ নিয়ে রেহান ভালো ভালো প্রশ্ন করেছে",
+   "স্পিনের বিরুদ্ধে টাইমিং উন্নত হচ্ছে",
+   "মাটির হাতিটা শুকোচ্ছে, সামনের সপ্তাহে বাড়ি নিয়ে যাবে",
+   "থুতনি উপরে, কাঁধ নিচে, মুখে হাসি",
+   "রেহানের অল্প কাশি ছিল তাই হালকা করিয়েছি",
+   "জোরে পড়তে এখন আর লজ্জা পায় না",
+   "শেষ পর্যন্ত বলের দিকে তাকাতে হবে",
+   "জ্যামিতি বাক্স পাওয়া যায়নি, বাড়িতে দেখুন",
+   "চেষ্টার জন্য আজ স্টার পেয়েছে",
+   "দাবায় তাড়াতাড়ি ক্যাসলিং করল, বুদ্ধির চাল",
+   "রেহান চিত হয়ে দশ সেকেন্ড ভাসতে পারে",
+   "ছবি আঁকার দিন পুরনো শার্ট পরিয়ে পাঠাবেন",
+   "গানের তৃতীয় লাইনে তাল কেটে যায়",
+   "পদ্মাসনে শান্ত হয়ে বসতে শিখেছে",
+   "দৌড়ের শুরুটা ধীর, প্রথম তিন পা জোরে চাই",
+   "আজ বাড়ির কাজ নেই, বিশ্রাম",
+   "রেহানের রচনার শুরু ভালো, শেষটা তাড়াহুড়ো",
+   "নিজের বেল্ট নিজেই বাঁধতে পারছে",
+   "ডান পায়ে ড্রিবল ঠিক, বাঁ পায়ে একদম না",
+   "ক্লাসের এক ঘণ্টা আগে হালকা কিছু খাওয়াবেন",
+   "চোখ লাল ছিল, সাঁতারে চশমা দরকার",
+   "নাচের আটটা কাউন্টই মনে আছে",
+   "রেহানকে ধার নেওয়া বিয়োগ আবার বোঝাতে হবে",
+   "পুরো ইউনিফর্মে এসেছে, শাবাশ",
+   "গিটারের প্রথম তারে মরচে, বদলে নেবেন",
+   "সামনের ডিগবাজি হয়ে গেছে, পেছনেরটা পরের সপ্তাহে",
+   "উঁচু সুরে গলা ভাঙছে, আগে গুনগুন করে গলা গরম করুক",
+   "পাঁচ চক্কর দৌড়ে রেহান বলল আরও দৌড়াব",
+   "হারার পরে যেভাবে সামলাল, আমার ভালো লেগেছে",
+   "হাঁটু আরও বাইরে যাবে, আরও নিচু হয়ে বসতে হবে",
+   "খুব আস্তে কথা বলে, বাড়িতে উৎসাহ দিন",
+   "শাটল বেশিরভাগ নেটে লাগছিল",
+   "কনুই ছড়ে গিয়েছিল, ধুয়ে ব্যান্ডেজ করেছি",
+   "ভারতের মানচিত্র শেষ, নদীগুলো বাকি",
+   "দৌড়ানোর সময় রেহানের পেটে ব্যথা হয়েছিল",
+   "বারো আর তেরো তারিখের ছুটি লিখে রাখলাম",
+   "দেওয়ালে বল ছোড়া অভ্যাস, রোজ পঞ্চাশবার",
+   "বোলিংয়ে কাঁধ এখন সহজে ঘোরে",
+   "সিংহাসন করতে গিয়ে হেসে গড়াগড়ি",
+   "কম্পিউটারে প্রথম ছোট গেম বানিয়েছে",
+   "তিনটে গোল! ভাবা যায়",
+   "কুড়ি মিনিট পরে রেহানের মন সরে যায়",
+   "এভাবে চললে জানুয়ারি থেকে পরের লেভেল",
+   "কাল দুই নম্বর গেট থেকে নিয়ে যাবেন",
+   "কবিতাটা একটাও ভুল ছাড়া বলেছে",
+   "বাঁশিতে সা দাঁড়িয়ে গেছে, রে এখনও আসেনি",
+   "নীল আর হলুদ মিশিয়ে সবুজ বানিয়ে অবাক",
+   "জোর বেশি, নিয়ন্ত্রণ কম",
+   "রেহান ওয়ার্ম আপ করতে চাইছিল না, পরে রাজি হল",
+   "তালের বোধ সহজাত",
+   "স্কেট ছোট হয়ে গেছে, পায়ের আঙুলে চাপ লাগে",
+   "ক্ষেত্রফল আর পরিসীমার তফাত ধরতে পেরেছে",
+   "পরীক্ষার খাতায় সই করে পাঠান",
+   "চল্লিশ সেকেন্ড প্ল্যাঙ্ক, কোমর সোজা",
+   "না বলতেই রেহান মাদুর গুটিয়ে রেখেছে",
+   "ম্যাচের দিন সকালের খাবার বাদ দেবেন না",
+   "কাগজের নৌকা একবারেই হয়ে গেল",
+   "চুল চোখে পড়ে, হেয়ারব্যান্ড দেবেন",
+   "রাগের পকড় ভুলে গিয়েছিল, রেকর্ডিং পাঠিয়েছি",
+   "ধুলোয় অ্যালার্জি তাই বাইরে বসে ক্লাস হল",
+   "রেহানকে নিয়ে আমি গর্বিত",
+   "ইতিহাসের সাল মনে থাকে না, কার্ড বানিয়ে পড়ান",
+   "হাত পায়ের তালমেল ভালো হচ্ছে",
+   "স্কুলের পরীক্ষা চলছে, ছুটি মঞ্জুর",
+   "পেনসিল খুব শক্ত করে ধরে, হাত ব্যথা করে",
+   "রেহানের টুপিটা কি বাড়িতে? এখানে পেলাম না",
+   "বাটারফ্লাই স্ট্রোক শুরু করলাম",
+   "এই প্রথম ভয় না পেয়ে মঞ্চে গাইল",
+   "নতুন সুরটা দুদিনেই তুলে নিয়েছে",
+   "লং জাম্প দুই মিটার দশ",
+   "রেহান চুপচাপ ছিল, বোধহয় খিদে পেয়েছিল",
+   "হেলমেট ছাড়া নেটে ঢুকতে দেব না",
+   "ভুজঙ্গাসন আর বালাসন রোজ সকালে",
+   "রেহানের সঙ্গে কথা বলে ভালো লাগল, সব মন খুলে বলে",
+   "দশমিকের অধ্যায়টা আরেকবার করব",
+   "দুবার ভুল বাজিয়ে তৃতীয়বার একদম ঠিক",
+   "ঠান্ডা পড়েছে, সোয়েটার পরিয়ে পাঠাবেন",
+   "রেখাগুলো এখন সোজা আর সরু হচ্ছে",
+   "বার্ষিক অনুষ্ঠানে হলুদ পাঞ্জাবি লাগবে",
+   "বৃষ্টির জন্য মাঠের বদলে ঘরে ব্যায়াম হল",
+   "ভুল করলে রেহান নিজেই স্বীকার করে, বড় গুণ",
+   "র‍্যাকেটের গ্রিপ ক্ষয়ে গেছে, নতুন লাগান",
+   "ইংরেজি কাল নিয়ে আর গোলমাল নেই",
+   "আজ নৌকাসনটা সবচেয়ে পছন্দ হয়েছে"
+  ]
+ }
+}

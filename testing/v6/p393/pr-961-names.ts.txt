@@ -1,0 +1,13 @@
+import { writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { toParent } from '../../src/v6/memory/rules';
+const R = { id: 'r', name: 'Rehan Khan' };
+const NAMES = 'akshar geet laya mudra vishwas dhyan josh himmat utsah swar aakar kalam sangeet raag jeet kick zubin tejas florence param'.split(' '), DEV = 'अक्षर गीत लय मुद्रा विश्वास ध्यान स्वर हिम्मत उत्साह जोश संगीत आकार कलम कबीर'.split(' ');
+const EN = ['played with N','helped N','Helped N finish','Shared crayons with N','Sat beside N','Threw the ball to N','Learned from N','Waited for N','and N did well','Was kind to N','Rehan and N shared the mat','Pushed the trolley with N'];
+const LAT = ['ne N ko ball di','N ke saath khela','ne N ki madad ki','N ke paas baitha','aur N ne accha kiya','ne N se baat ki'], HI = ['ने N को गेंद दी','N के साथ खेला','ने N की मदद की','N के पास बैठा','और N ने अच्छा किया','ने N से बात की'];
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const goes = (b: string, kids: { id: string; name: string }[]) => toParent([{ body: b, safety: null } as never], kids, 'r').length > 0;
+test('p', () => { const o: string[] = []; const run = (g: string, names: string[], fr: string[], k: (n: string) => { id: string; name: string }[]) => { for (const n of names) for (const f of fr) o.push([g, n, f, goes(f.replace('N', n), k(n)) ? 'GOES' : 'held'].join('\t')); };
+  const none = () => [R], listed = (n: string) => [R, { id: 'x', name: cap(n) + ' Joshi' }];
+  run('unlisted small', NAMES, [...EN, ...LAT], none); run('unlisted Capital', NAMES.map(cap), [...EN, ...LAT], none); run('unlisted hindi', DEV, HI, none);
+  run('LISTED small', NAMES, [...EN, ...LAT], listed); run('LISTED Capital', NAMES.map(cap), [...EN, ...LAT], listed); run('LISTED hindi', DEV, HI, listed); writeFileSync(process.env.OUT!, o.join('\n')); });

@@ -1,5 +1,5 @@
 // The pictures that are with parents now, for the coach who owns the academy: the list on Feedback, a small one on a memory card, and what each looks like. An invited coach, an admin and a database before V6.6 have none.
-import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { appRole } from '../../auth/role';
@@ -13,12 +13,10 @@ import { PictureFrame } from '../../ui/v6/PictureCard';
 import { useShell } from '../shell/context';
 import { seen, useReturned } from '../shell/seen';
 import { usePeople } from '../students/usePeople';
+import { useTimes } from './changed';
 import { loadShares } from './service';
 
-let times = 0; const hearing = new Set<() => void>();
-/** One was shared or taken back: every list reads again. */
-export const sharesChanged = () => { times++; seen.dropAll('shares '); hearing.forEach(h => h()); };
-const useTimes = () => useSyncExternalStore(h => { hearing.add(h); return () => { hearing.delete(h); }; }, () => times, () => times);
+export { sharesChanged } from './changed';
 
 /** Newest first. null while it is being read; a failed read gives an empty list and `failed`. */
 export function useShares({ student, session }: { student?: string; session?: string } = {}): { shares: MomentShareRow[] | null; failed: boolean; again: () => void } {
@@ -42,7 +40,7 @@ export function SharedImage({ share, small = false }: { share: MomentShareRow; s
 /** `mth` in V6.6. */
 export function SharedThumb({ share }: { share: MomentShareRow }) { return <PictureFrame width={104} height={72} radius={12}><SharedImage small share={share} /></PictureFrame>; }
 
-/** "Pictures you shared": nothing when there is none. */
+/** "Pictures you shared": nothing when there is none. Those that have not gone yet stand under the heading (FeedbackHeading.tsx). */
 export function SharedPictures({ student }: { student?: string }) {
   const { t } = useLook(), { go } = useShell(), { shares } = useShares({ student }), { people } = usePeople(); if (!shares?.length) return null;
   const who = (s: MomentShareRow) => (s.student_id ? people?.roster.students.find(k => k.id === s.student_id)?.name ?? '' : t('picture.all-parents'));

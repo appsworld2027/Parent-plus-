@@ -1,8 +1,10 @@
 // Browser tests for docs/product/quick-start-safety-card/ACCEPTANCE.md (SC-01..03). Fictional data.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
+import { istSafeNow } from './support/time';
 
 async function openAttendance(page: Page, fixture: { note: string; saves: string[]; failLoad?: boolean }) {
+  await page.clock.install({ time: istSafeNow() }); // the class is "today": one IST day for the whole test, also when the run crosses midnight in India
   await page.addInitScript(f => { (window as any).__safetyFixture = f; }, fixture);
   await backend(page, { academy: true, readyClass: true }); await login(page);
   await page.getByRole('tab', { name: 'Schedule', exact: true }).click();

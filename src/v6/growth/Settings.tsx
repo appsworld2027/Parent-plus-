@@ -10,6 +10,7 @@ import { useLook } from '../../ui/v6/look';
 import { Banner, ListRow } from '../../ui/v6/parts';
 import { Ask } from '../../ui/v6/Sheet';
 import { Body, Page } from '../shell/Frame';
+import { pictureWaits } from '../picture/waits';
 import { useShell } from '../shell/context';
 import type { V6Screen } from '../shell/lane';
 import { CoachTypeRow } from './CoachType';
@@ -39,6 +40,6 @@ export const Settings: V6Screen = ({ params }) => {
     <RecordPrefsCard />
     {failed && <Banner>{t('settings.signed-out-failed')}</Banner>}
     <Btn title={t('settings.sign-out')} disabled={busy} style={{ marginTop: 10 }} onPress={() => void once(async () => { const here = still(), [unsent, as] = await Promise.all([hasUnsentDrafts(session?.user.id), askedAs(session?.user.id)]), ask = isPractice(session) || unsent; if (!here()) return; setWhat(as); if (ask) setAsking(true); else await leave(); })} />
-    <Ask visible={asking} title={t(isPractice(session) ? 'auth.practice-title' : `settings.${what}-title`)} message={t(isPractice(session) ? 'auth.practice-message' : `settings.${what}-message`)} yes={t(isPractice(session) ? 'settings.sign-out' : `settings.${what}-yes`)} no={t('settings.drafts-no')} busy={busy} onNo={() => setAsking(false)} onYes={() => void once(leave)} />
+    <Ask visible={asking} title={t(isPractice(session) ? 'auth.practice-title' : `settings.${what}-title`)} message={isPractice(session) ? t('auth.practice-message') : `${pictureWaits() ? `${t('picture.sign-out')} ` : ''}${t(`settings.${what}-message`)}`} yes={t(isPractice(session) ? 'settings.sign-out' : `settings.${what}-yes`)} no={t('settings.drafts-no')} busy={busy} onNo={() => setAsking(false)} onYes={() => void once(leave)} />
   </Page>;
 };

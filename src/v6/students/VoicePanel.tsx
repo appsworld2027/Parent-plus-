@@ -18,6 +18,7 @@ import type { Written } from './forms';
 import { whichOf } from './model';
 import { newId } from './newId';
 import { heardWords, spokenDraft } from './spoken';
+import { holdPage } from './standing';
 import { WhoIsIt } from './WhoIsIt';
 
 /** The child a sentence is about: settled by the server or the coach, or the child chosen under "For" when the sentence names nobody. undefined: still to ask. */
@@ -27,13 +28,14 @@ export function childOf(item: PendingDraft['items'][number], settled: Record<str
 }
 export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice, onLate, engine: given, services = reviewServices }: { academy: string; batch: string; kids: { id: string; name: string }[]; shown: (id: string) => string; chosen: string; voice: Written['voice']; onVoice: (v: Written['voice']) => void; /** The words came when the coach had left. */ onLate: (v: NonNullable<Written['voice']>) => void; engine?: RecorderEngine | null; services?: Pick<Services, 'words' | 'online'> }) {
   const { t } = useLook(), tight = useTight(), { toast } = useShell(), [engine] = useState(() => given === undefined ? createWebEngine() : given);
-  const [listening, setListening] = useState(false), [busy, setBusy] = useState(false), live = useRef(true), stopping = useRef(false), /** The browser is asking for the microphone. */ asking = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [listening, setListening] = useState(false), [busy, setBusy] = useState(false), live = useRef(true), stopping = useRef(false), /** The browser is asking for the microphone. */ asking = useRef(false), /** Lets the page go again (standing.ts). */ letGo = useRef<(() => void) | null>(null), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // A recording that could not be read is read again instead of recorded again: in memory only, gone when the coach leaves.
   const sound = useRef<Blob | null>(null), /** The same, for the screen: the next tap sends it, so the button says so. */ [waits, setWaits] = useState(false);
   /** The words service said that it is off, or cannot be reached (quiet.ts): no words are promised, and nobody talks for nothing (15061). Looked at again while it is shown: it may be back. */
   const off = !busy && !listening && resting(REVIEW_FUNCTIONS.words), [, look] = useState(0);
   useEffect(() => { if (!off) return; const timer = setInterval(() => look(n => n + 1), 5000); return () => clearInterval(timer); }, [off]);
-  useEffect(() => { live.current = true; return () => { live.current = false; clearTimeout(cap.current); engine?.cancel(); }; }, [engine]);
+  useEffect(() => { live.current = true; return () => { live.current = false; clearTimeout(cap.current); engine?.cancel(); letGo.current?.(); letGo.current = null; }; }, [engine]);
+  /** Nothing was recorded, and no words stand here. */ const nothing = () => { if (voice) return; letGo.current?.(); letGo.current = null; };
   async function read(said: Blob) {
     sound.current = said; setWaits(false); setBusy(true);
     try {
@@ -45,13 +47,13 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
   }
   async function stop() {
     if (stopping.current) return; stopping.current = true; clearTimeout(cap.current); setListening(false);
-    let audio; try { audio = await engine!.stop(); } catch { toast(t('feedback.no-microphone')); return; }
+    let audio; try { audio = await engine!.stop(); } catch { nothing(); toast(t('feedback.no-microphone')); return; }
     await read(audio.blob);
   }
   /** The app went to the background, or the 3 minutes are over: the microphone is given back and nothing is sent. The coach's next tap reads what was said (P357). */
   const hush = useRef(async () => {}); hush.current = async () => {
     if (stopping.current || !engine) return; stopping.current = true; clearTimeout(cap.current); setListening(false);
-    try { sound.current = (await engine.stop()).blob; } catch { return; } if (live.current) { setWaits(true); toast(t('rec.ended-early'), 6000); }
+    try { sound.current = (await engine.stop()).blob; } catch { nothing(); return; } if (live.current) { setWaits(true); toast(t('rec.ended-early'), 6000); }
   };
   useEffect(() => {
     if (!listening || typeof document === 'undefined' || !document.addEventListener) return; const gone = () => void hush.current(), look = () => { if (document.hidden) gone(); }; look();
@@ -60,8 +62,8 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
   async function tap() {
     if (busy || asking.current) return; if (listening) return stop(); if (sound.current) { wakeServices(); /* their own tap: asked again */ return read(sound.current); }
     if (!engine || resting(REVIEW_FUNCTIONS.words) /* said before they talk, not after */) { toast(t('feedback.voice-unavailable')); return; }
-    asking.current = true;
-    try { await engine.start(); } catch { if (live.current) toast(t('feedback.no-microphone')); return; } finally { asking.current = false; }
+    asking.current = true; letGo.current ??= holdPage();
+    try { await engine.start(); } catch { nothing(); if (live.current) toast(t('feedback.no-microphone')); return; } finally { asking.current = false; }
     stopping.current = false; setListening(true); cap.current = setTimeout(() => { void hush.current(); }, MAX_VOICE_SECONDS * 1000);
   }
   const ask = voice?.draft.items.find(i => !isSafetyFlag(i.flag) && childOf(i, voice.settled, chosen, kids) === undefined);

@@ -4,7 +4,7 @@ import type { ClassMemoryRow, NoteLineOut } from '../src/contracts/classReview';
 import { shipped as t } from '../src/library';
 import { createForms, type Written } from '../src/v6/students/formStore';
 import { emptyForm } from '../src/v6/students/model';
-import { afterClass, begun, startFrom, wordsFrom } from '../src/v6/students/fromReview';
+import { afterClass, begun, heldFrom, linesFrom, startFrom, wordsFrom } from '../src/v6/students/fromReview';
 import { choosePane, forgetPane, paneOf } from '../src/v6/students/feedbackPane';
 
 let n = 0;
@@ -65,6 +65,11 @@ describe('what a fresh reader broke (P355, 28 Dec 2026)', () => {
     }
   });
   it('words that did not come from a review go along, as before', () => { const store = createForms(memory()); store.keep('u', 'a', 'b', typed('m1', 'My own words')); expect(store.turnTo('u', 'a', 'b', 'm2').form).toMatchObject({ who: 'm2', text: 'My own words' }); });
+  it('own words begun under a review with only held lines go along too, and the review stays with its child (P454)', () => {
+    const store = createForms(memory()), from = { review: 's1', child: 'm1', text: '' }; store.keep('u', 'a', 'b', { ...typed('m1', 'My own words'), from }); const there = store.turnTo('u', 'a', 'b', 'm2'); expect(there.form).toMatchObject({ who: 'm2', text: 'My own words' }); expect(there.from).toBeUndefined();
+    expect(store.turnTo('u', 'a', 'b', 'm1')).toMatchObject({ form: { who: 'm1', text: 'My own words' }, from });
+  });
+  it('a review that had only held lines fills an empty message once it has a line for it (P454)', () => { const empty = { ...typed('m1', ''), from: { review: 's1', child: 'm1', text: '' } }; expect(startFrom(empty, 'm1', 's1', 'Mira: calm.').form.text).toBe('Mira: calm.'); expect(startFrom(empty, 'm1', 's1', '')).toBe(empty); });
   it('the same review, opened for another child, gives that child’s words', () => expect(startFrom({ ...fromS1(), form: { ...fromS1().form, who: 'm2' } }, 'm2', 's1', 'Mira: brave.').form).toMatchObject({ who: 'm2', text: 'Mira: brave.' }));
   it('untouched words follow the review; not known, they stay', () => { expect(startFrom(fromS1(), 'm1', 's1', 'Mira: calm.').form.text).toBe('Mira: calm.'); expect(startFrom(fromS1(), 'm1', 's1', '').form.text).toBe(''); expect(startFrom(fromS1(), 'm1', 's1', null).form.text).toBe('Mira: cried less.'); });
   it('what was written for another child, or the whole group, comes back', async () => {
@@ -90,4 +95,19 @@ it('an invited coach is not offered classes from before they joined; whose class
 it.each(['Helped नील today', 'Helped सैम today', 'Shared with Niel'])('a classmate in Hindi letters or another spelling is left out: "%s"', body => {
   const all = [{ id: 'arv', name: 'Aarav' }, { id: 'neil', name: 'Neil' }, { id: 'sam', name: 'Sam' }], mine = (b: string) => line(b, { student: 'arv', student_name: 'Aarav' });
   expect(wordsFrom([row([mine(body), mine('Balanced well')])], 's1', 'arv', all, t)).toBe('Aarav: balanced well.');
+});
+describe('nothing is left out without a word (P438, 29 Dec 2026)', () => {
+  const held = (rows: ClassMemoryRow[], child = 'reh', all = kids) => heldFrom(rows, 's1', child, all, t).map(h => [h.line, h.word]);
+  it('a held line is given with the word that is asked about, written as it would stand in the message', () => expect(held([row([line('Helped Zubin up'), line('Calm today')])])).toEqual([['Rehan: helped Zubin up.', 'Zubin']]));
+  it('each kept line about the child is in the message or held, never neither and never both', () => {
+    const bodies = ['Calm today', 'Helped Anusha with the mat', 'Worked with Arav', 'आरव के साथ खेला', 'Copied Kabir', 'Rehan waited for his turn', 'Zubin was faster'], { sent, held } = linesFrom([row(bodies.map(b => line(b)))], 's1', 'reh', kids, t);
+    expect(sent.length + held.length).toBe(bodies.length); expect(new Set([...sent, ...held].map(x => x.id)).size).toBe(bodies.length); expect(sent.map(x => x.line)).toEqual(['Rehan: calm today.', 'Rehan waited for his turn.']);
+  });
+  it('two children of one first name: the line that may mean the other one asks about the name', () => { const two = [{ id: 'm1', name: 'Mira Shah' }, { id: 'm2', name: 'Mira Kapoor' }]; expect(held([row([line('Better than the other Mira', { student: 'm1', student_name: 'Mira Shah' })])], 'm1', two)).toEqual([['Mira: better than the other Mira.', 'Mira']]); });
+  it('a line about harm, marked or not, is given apart, so that the coach learns of it: never in the message and never one to add (P445)', () => {
+    const { sent, held, harm } = linesFrom([row([line('Calm today'), line('Pushed the others', { safety: 'injury' as never }), line('Zubin fell and hurt his knee'), line('Zubin won')])], 's1', 'reh', kids, t);
+    expect(harm.map(l => l.line)).toEqual(['Pushed the others', 'Zubin fell and hurt his knee']); expect(sent.map(l => l.line)).toEqual(['Rehan: calm today.']); expect(held.map(l => l.word)).toEqual(['Zubin']);
+    expect(linesFrom([row([line('Hurt his knee', { student: 'anu' }), line('Hurt his knee', { section: 'class', student: null })])], 's1', 'reh', kids, t).harm).toEqual([]); expect(linesFrom([row([line('Hurt his knee')], { review: null })], 's1', 'reh', kids, t).harm).toEqual([]);
+  });
+  it('a line about harm is not offered here, marked or not; nor one of another child, the class or a review that is not saved', () => { expect(held([row([line('Zubin bit him', { safety: 'injury' as never }), line('Zubin fell and hurt his knee'), line('Zubin won', { student: 'anu' }), line('Zubin won', { section: 'class', student: null })])])).toEqual([]); expect(held([row([line('Zubin won')], { review: null })])).toEqual([]); });
 });
