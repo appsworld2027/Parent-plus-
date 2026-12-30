@@ -44,8 +44,9 @@ export function counted(d: { env: Env; service: LabService; send: typeof fetch; 
     if (signal?.aborted) { state.late = true; throw fault(); }
     const began = Date.now(), text = typeof body === 'string' ? body : '', kept: Sent = { service: d.service, method: 'POST', url: withoutSecrets(d.env, url), body: text, ms: 0, bytes: new TextEncoder().encode(text).length, status: null, raw: '' };
     state.calls++; state.status = null; d.sent?.push(kept);
+    // Cleaned once, and only the cleaned answer is handed on: a key inside a good answer would else stand in a line or a transcript.
     // A redirect would be a second call to an address nobody checked.
-    try { const r = await d.send(url, { ...init, redirect: 'error' }), raw = await r.text(); state.status = kept.status = r.status; kept.raw = withoutSecrets(d.env, raw); return new Response([204, 205, 304].includes(r.status) ? null : raw, { status: r.status }); }
+    try { const r = await d.send(url, { ...init, redirect: 'error' }), raw = withoutSecrets(d.env, await r.text()); state.status = kept.status = r.status; kept.raw = raw; return new Response([204, 205, 304].includes(r.status) ? null : raw, { status: r.status }); }
     catch { if (signal?.aborted) state.late = true; throw fault(); }
     finally { kept.ms = Date.now() - began; }
   } };

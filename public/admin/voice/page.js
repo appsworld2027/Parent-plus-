@@ -3832,11 +3832,132 @@
 		"next",
 		"unsure"
 	];
-	function readyFor(words, inputs) {
-		const names = disguise(inputs.names.map((n, i) => ({
+	/** Where a new word begins without a space: "MiraShah", "MIRAShah", at a digit, at a letter of another script. Never inside small letters: "admiral" holds no Mira. */
+	const SCRIPTS = [
+		"Latin",
+		"Devanagari",
+		"Bengali",
+		"Gurmukhi",
+		"Gujarati",
+		"Oriya",
+		"Tamil",
+		"Telugu",
+		"Kannada",
+		"Malayalam"
+	];
+	const MARKS = "\\p{M}{0,3}";
+	const JOIN = new RegExp([
+		`(?<=\\p{Ll}${MARKS})(?=\\p{Lu})`,
+		"(?<=[\\p{L}\\p{M}])(?=\\p{N})",
+		"(?<=\\p{N})(?=\\p{L})",
+		...SCRIPTS.map((s) => `(?<=\\p{Script=${s}}${MARKS})(?=\\p{L})(?!\\p{Script=${s}})`)
+	].join("|"), "gu");
+	/** After capitals the new word begins with the last of them ("MIRAShah") or behind it ("KABIRcoach"): both are tried. */
+	const CAPITALS = [/(?<=\p{Lu})(?=\p{Lu}\p{Ll})/gu, /(?<=\p{Lu}{2})(?=\p{Ll})/gu];
+	/** A word of more parts than this is no word: it is cut everywhere, without weighing one way against another. */
+	const PARTS_OF_A_WORD = 40;
+	const isKnot = (word) => word.split(JOIN).length > PARTS_OF_A_WORD;
+	const letters = (t) => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").toLocaleLowerCase();
+	function namesOf(list, plain = []) {
+		const make = () => disguise(list.map((n, i) => ({
 			id: String(i),
-			names: [n]
-		})), [], [inputs.subject, ...inputs.skills]), said = readMaterial(words, names), withheld = said.sentences.flatMap((s) => s.safety ? [{
+			names: [.../* @__PURE__ */ new Set([n, n.replace(/(?<=[\p{L}\p{M}])\p{N}+|\p{N}+(?=\p{L})/gu, "")])]
+		})), [], plain), inner = make(), scales = make();
+		const listed = new Set(list.flatMap((n) => (n.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(letters))), longest = Math.max(0, ...[...listed].map((w) => w.length)), done = /* @__PURE__ */ new Map();
+		/** Of several ways to read a word the one that finds every child the others find; is there none, all of them side by side, so that nobody is guessed. The first: as it stands. */
+		const best = (ways) => {
+			const all = [...new Set(ways)];
+			if (all.length < 2) return all[0];
+			const seen = all.map((way) => ({
+				way,
+				ids: new Set(scales.hide(way).labels.flatMap((l) => {
+					const w = scales.who(l);
+					return w.listed ? w.ids : [];
+				})),
+				exact: way.split(" ").filter((w) => listed.has(letters(w))).length
+			})), kids = new Set(seen.flatMap((x) => [...x.ids]));
+			if (!kids.size) return all[0];
+			const whole = seen.filter((x) => x.ids.size === kids.size);
+			return whole.length ? whole.reduce((a, b) => b.exact >= a.exact ? b : a).way : seen.filter((x) => x.ids.size).map((x) => x.way).join(" ");
+		};
+		const read = (word) => {
+			const had = done.get(word);
+			if (had !== void 0) return had;
+			const seen = word.replace(/\p{Cf}/gu, "").replace(UNSEEN, "").normalize("NFC"), cut = seen.split(JOIN), parts = [];
+			for (let i = 0; i < cut.length;) {
+				let to = i + 1;
+				for (let n = i + 1, run = cut[i]; n < cut.length && (run += cut[n]).length <= longest; n++) if (listed.has(letters(run))) to = n + 1;
+				const part = cut.slice(i, to).join("");
+				parts.push(to > i + 1 || listed.has(letters(part)) ? part : best([part, ...CAPITALS.map((c) => part.replace(c, " "))]));
+				i = to;
+			}
+			const apart = parts.join(" "), out = apart === seen ? word : parts.length > PARTS_OF_A_WORD ? apart : best([seen, apart]), end = out === seen ? word : out;
+			done.set(word, end);
+			return end;
+		};
+		/** Links and addresses of a piece without spaces: they are hidden whole, so nothing in them is cut. */
+		const linksIn = (piece) => {
+			const h = scales.hide(piece);
+			return [...h.text.matchAll(/an address/g)].map((m) => h.back(m.index, m.index + m[0].length));
+		};
+		const cutUp = (text) => {
+			let out = "", at = 0;
+			const places = [];
+			for (const piece of text.matchAll(/\S+/gu)) {
+				let links = null;
+				for (const m of piece[0].matchAll(/[\p{L}\p{M}\p{N}\p{Cf}]+/gu)) {
+					const way = read(m[0]);
+					if (way === m[0]) continue;
+					links ??= linksIn(piece[0]);
+					if (links.some(([f, t]) => m.index < t && f < m.index + m[0].length)) continue;
+					const a = piece.index + m.index, b = a + m[0].length;
+					out += text.slice(at, a);
+					places.push({
+						a,
+						b,
+						from: out.length,
+						to: out.length + way.length
+					});
+					out += way;
+					at = b;
+				}
+			}
+			return {
+				text: out + text.slice(at),
+				places
+			};
+		};
+		const hide = (text) => {
+			const cut = cutUp(text), h = inner.hide(cut.text);
+			if (!cut.places.length) return h;
+			/** Any place inside a joined word means the whole word. */
+			const point = (n, end) => {
+				let shift = 0;
+				for (const p of cut.places) if (n >= p.to) shift = p.b - p.to;
+				else {
+					if (n > p.from) return end ? p.b : p.a;
+					break;
+				}
+				return n + shift;
+			};
+			return {
+				...h,
+				back: (from, to) => {
+					const [a, b] = h.back(from, to);
+					return [point(a, false), point(b, true)];
+				}
+			};
+		};
+		const apart = (t) => cutUp(t).text;
+		return {
+			...inner,
+			hide,
+			apart,
+			strays: (t, also) => inner.strays(t, also) || inner.strays(apart(t), also === void 0 ? also : `${also} ${apart(also)}`)
+		};
+	}
+	function readyFor(words, inputs) {
+		const names = namesOf(inputs.names, [inputs.subject, ...inputs.skills]), said = readMaterial(words, names), withheld = said.sentences.flatMap((s) => s.safety ? [{
 			quote: s.text,
 			why: "SAFETY"
 		}] : s.order ? [{
@@ -3919,7 +4040,7 @@
 		const at = place.at, from = at[0].from, to = at[at.length - 1].to, source = r.words.slice(from, to);
 		if (source.length > LIMITS$1.quote) return "NO_SOURCE";
 		if (!own && names.strays(text, r.given)) return "NAME";
-		if (!numbersSaid(text.replace(new RegExp(LABEL, "g"), ""), source)) return "NO_SOURCE";
+		if (!numbersSaid(text.replace(new RegExp(LABEL, "g"), ""), `${source} ${names.apart(source)}`)) return "NO_SOURCE";
 		const inText = names.labelsIn(text), known = (x) => !!names.who(x)?.ids.length, unknown = (x) => !known(x) && !names.who(x)?.word;
 		const line = {
 			quote: source,
@@ -4026,41 +4147,13 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 			return [];
 		});
 	}
-	const JOIN = [
-		"(?<=\\p{Ll})(?=\\p{Lu})",
-		"(?<=[\\p{L}\\p{M}])(?=\\p{N})",
-		"(?<=\\p{N})(?=\\p{L})",
-		...[
-			"Latin",
-			"Devanagari",
-			"Bengali",
-			"Gurmukhi",
-			"Gujarati",
-			"Oriya",
-			"Tamil",
-			"Telugu",
-			"Kannada",
-			"Malayalam"
-		].map((s) => `(?<=\\p{Script=${s}})(?=\\p{L})(?!\\p{Script=${s}})`)
-	].join("|");
-	/** After capitals the new word begins with the last of them ("MIRAShah") or behind it ("KABIRcoach"): both are tried. */
-	const JOINS = ["(?<=\\p{Lu})(?=\\p{Lu}\\p{Ll})", "(?<=\\p{Lu}{2})(?=\\p{Ll})"].map((x) => new RegExp(`${JOIN}|${x}`, "gu"));
-	/** The words to take out of a prompt, or of a version's name, before it may be sent or kept, as they stand there: whatever our name hiding takes for a listed child, unless the original uses the same word, spelled the same; words in letters that hiding cannot read; links and e-mail addresses. */
+	/** The words to take out of a prompt, or of a version's name, before it may be sent or kept, as they stand there: whatever our name hiding takes for a listed child, also joined to another word (check.ts), unless the original uses the same word, spelled the same; words in letters that hiding cannot read; links and e-mail addresses. */
 	function mayUsePrompt(instruction, names) {
-		const hiding = disguise(names.map((n, i) => ({
-			id: String(i),
-			names: [n]
-		}))), listed = (t) => {
-			const h = hiding.hide(t);
-			return h.labels.filter((l) => hiding.who(l).listed).flatMap((l) => [...placesOf(h, l, t)]).filter((w) => !wordsOf(w).every((x) => USUAL$1.has(x)));
-		};
-		const joined = (instruction.match(/[\p{L}\p{M}\p{N}\p{Cf}_]+/gu) ?? []).filter((w) => JOINS.some((j) => {
-			const seen = w.replace(/\p{Cf}/gu, ""), cut = seen.replace(j, " ");
-			return cut !== seen && listed(cut).length;
-		}));
+		const knots = (instruction.match(/[\p{L}\p{M}\p{N}\p{Cf}]+/gu) ?? []).filter(isKnot);
+		if (knots.length) return [...new Set(knots)];
+		const hiding = namesOf(names), h = hiding.hide(instruction);
 		const out = [
-			...listed(instruction),
-			...joined,
+			...h.labels.filter((l) => hiding.who(l).listed).flatMap((l) => [...placesOf(h, l, instruction)]).filter((w) => !wordsOf(w).every((x) => USUAL$1.has(x))),
 			...(instruction.match(/[\p{L}\p{M}]+/gu) ?? []).filter(unreadable),
 			...instruction.match(ADDRESS) ?? [],
 			...links(instruction)

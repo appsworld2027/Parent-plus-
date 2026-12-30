@@ -10,10 +10,10 @@ type Fetch = typeof fetch;
 /** The service gives up a little before the server does, so that "too slow" can still be told. */
 const MS = LAB.serverMs.feedback - 3_000;
 
-export async function runFeedback(request: FeedbackRequest, d: { env: Env; ask: Fetch; sent: Sent[]; signal: AbortSignal; /** Why the last call gave nothing (counted.ts). */ code(e: unknown): LabError }): Promise<Result<Feedback>> {
+export async function runFeedback(request: FeedbackRequest, d: { env: Env; ask: Fetch; sent: Sent[]; signal: AbortSignal; /** Why the last call gave nothing (counted.ts). */ code(e: unknown): LabError; /** The door has looked at the prompt already (handler.ts). */ promptChecked?: boolean }): Promise<Result<Feedback>> {
   const engine = ALL.find(t => t.option.id === request.engine), start = Date.now(), no = (code: LabError, words?: string[]): Result<Feedback> => ({ ok: false, code, sent: d.sent, ...(words && { words }) });
   if (!engine) return no('INVALID'); if (!mayAsk(d.env, engine.option.service)) return no('NEEDS_KEY');
-  const names = request.instruction === null ? [] : mayUsePrompt(request.instruction, request.inputs.names); if (names.length) return no('NAME_IN_PROMPT', names);
+  const names = request.instruction === null || d.promptChecked === true ? [] : mayUsePrompt(request.instruction, request.inputs.names); if (names.length) return no('NAME_IN_PROMPT', names);
   const { ready, question: q } = question(request); if (!q) return no('NOTHING_TO_SEND');
   let raw: unknown; try { raw = await engine.think(q, { env: d.env, ask: d.ask, signal: d.signal, ms: MS }); }
   // The service itself could not make the form that was asked for: that is an answer of no use, not a fault.
