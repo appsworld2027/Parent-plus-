@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DO, WHOLE_OF_A_REQUEST, type Sent } from '../../supabase/functions/_shared/voice-lab/contract';
 import { counted } from '../../supabase/functions/voice-lab/counted';
 import { realDeps } from '../../supabase/functions/voice-lab/deps';
+import { ServiceFault } from '../../supabase/functions/_shared/review/services';
 import { ENV, feedbackAsk, FEEDBACK, FOUNDER, GOOD, json, lab, wav, sound, type Answer } from './server-support';
 
 const same = (sent: Sent[], caught: { url: string; method: string; body: unknown }[]) => { expect(sent).toHaveLength(caught.length); sent.forEach((s, i) => { const c = { ...caught[i], url: caught[i].url.split(ENV.CLOUDFLARE_ACCOUNT_ID!).join('…') }; for (const k of WHOLE_OF_A_REQUEST) expect(s[k]).toBe(c[k]); }); };
@@ -24,6 +25,12 @@ describe('the way out lets nothing past the count', () => {
   it('two questions of one run: both counted, both shown; the third when nothing is left is not sent', async () => {
     const w = lab({ used: { groq: 18 }, feedback: { run: async (_r, d) => { for (let i = 0; i < 3; i++) await d.ask('https://api.groq.com/x', { method: 'POST', body: `{"n":${i}}` }); return { ok: true, ...FEEDBACK, sent: d.sent }; } } }), r = await w.ask('feedback', feedbackAsk());
     expect(r.body).toMatchObject({ ok: false, code: 'LIMIT', left: { groq: 0 } }); same(r.body.sent, w.caught); expect([w.caught.length, w.used.groq]).toEqual([2, 20]);
+  });
+});
+describe('why a call failed is told to the feedback code too (CONTRACT.md section 5)', () => {
+  const ask = (d: { ask: typeof fetch; signal: AbortSignal }) => d.ask('https://api.groq.com/x', { method: 'POST', body: '{}', signal: d.signal });
+  it.each<[string, Answer, number, string]>([['full', () => json({}, 429), 0, 'FULL'], ['at fault', () => json({}, 500), 0, 'PROVIDER'], ['without use', () => json({}), 0, 'BAD_ANSWER'], ['not allowed any more', () => json({}), 20, 'LIMIT']])('%s', async (_w, answer, groq, code) => {
+    let told = ''; const w = lab({ answer, used: { groq }, feedback: { run: async (_r, d) => { try { const r = await ask(d); throw new ServiceFault(r.status === 429 ? 'full' : 'fault'); } catch (e) { told = d.code(e); return { ok: false, code: d.code(e) }; } } } }); expect((await w.ask('feedback', feedbackAsk())).body.code).toBe(code); expect(told).toBe(code);
   });
 });
 describe('before it', () => {

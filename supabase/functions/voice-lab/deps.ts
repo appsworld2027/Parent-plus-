@@ -1,5 +1,5 @@
 // What voice-lab needs from outside: who asks, may they, our database, the settings. The real ones, on Supabase; the tests bring their own.
-import type { Feedback, FeedbackRequest, OptionsAnswer, Result, Sent } from '../_shared/voice-lab/contract.ts';
+import type { Feedback, FeedbackRequest, LabError, OptionsAnswer, Result, Sent } from '../_shared/voice-lab/contract.ts';
 import type { Env } from '../_shared/review/services.ts';
 import type { CloudEar } from './hear/list.ts';
 
@@ -9,7 +9,7 @@ export type DbAnswer = { ok: boolean; /** Of the refusal; its text is not read. 
 export type FeedbackSeam = {
   /** The lab's own instruction. */ original: string; options(env: Env): OptionsAnswer['options'];
   /** The listed names in a prompt; empty: it may go. */ mayUsePrompt(instruction: string, names: string[]): string[];
-  run(request: FeedbackRequest, d: { env: Env; ask: typeof fetch; sent: Sent[]; signal: AbortSignal }): Promise<Result<Feedback>>;
+  run(request: FeedbackRequest, d: { env: Env; ask: typeof fetch; sent: Sent[]; signal: AbortSignal; /** Why a call failed, as the page is told. */ code(e: unknown): LabError }): Promise<Result<Feedback>>;
 };
 export interface Deps {
   env: Env; /** To the services; only counted.ts calls it. */ fetch: typeof fetch; feedback: FeedbackSeam; /** Only for a test of a new engine. */ ears?: readonly CloudEar[];

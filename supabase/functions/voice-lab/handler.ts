@@ -69,7 +69,7 @@ export function createVoiceLab(deps: Deps) {
         const { option, status } = engine!, r = b as unknown as FeedbackRequest; must(status.state === 'ready' && option.service && statusOf(deps.env, option.service).state === 'ready', 'NEEDS_KEY');
         if (r.instruction !== null) noNames(r.inputs.names, r.instruction);
         const way = out(option.service!, user, true), { subject, className, ages, names, skills, language } = r.inputs;
-        const said = await deps.feedback.run({ engine: r.engine, words: r.words, instruction: r.instruction, inputs: { subject, className, ages, names, skills, language } }, { env: deps.env, ask: way.ask, sent, signal });
+        const said = await deps.feedback.run({ engine: r.engine, words: r.words, instruction: r.instruction, inputs: { subject, className, ages, names, skills, language } }, { env: deps.env, ask: way.ask, sent, signal, code: way.code });
         // What it was not told: a refused count, or the end of the time. All else it knows better.
         if (!said.ok) { if (way.refused || said.code === 'PROVIDER' || said.code === 'UNAVAILABLE') throw new ServiceFault('fault'); throw new Refused(said.code, said.words); }
         const { ok: _ok, ...result } = said; return { ...result, sent, left: way.left ?? undefined };
@@ -90,8 +90,7 @@ export function createVoiceLab(deps: Deps) {
     /** Why it failed. A service's own words are never in it; they stand in `sent` only. */
     const why = (e: unknown): LabError => {
       if (e instanceof Refused) return e.code; if (e instanceof Refusal) return e.code as LabError /* readForm and parse know only INVALID and TOO_LARGE */; const way = run as Counted | null;
-      if (way?.refused) return way.refused; if (!way?.calls) return 'UNAVAILABLE'; if (way.late || signal.aborted) return 'SLOW';
-      return e instanceof ServiceFault && e.kind === 'full' ? 'FULL' : way.status !== null && way.status >= 200 && way.status < 300 ? 'BAD_ANSWER' : 'PROVIDER';
+      return way?.calls && signal.aborted && !way.refused ? 'SLOW' : way?.code(e) ?? 'UNAVAILABLE';
     };
     try { return reply(200, { ok: true, ...await Promise.race([inTime(), late]) }); }
     catch (e) {

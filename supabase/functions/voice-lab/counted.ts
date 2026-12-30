@@ -24,10 +24,16 @@ export function withoutSecrets(env: Env, text: string): string {
 export type Counted = {
   ask: typeof fetch; /** Calls that left. */ calls: number; /** After the last count. */ left: Left | null; /** Why a call was not let out. */ refused: LabError | null;
   /** The time was over while a service was asked. */ late: boolean; /** Of the last call; null: no answer came. */ status: number | null;
+  /** Why the last call gave nothing of use: services.ts tells every error as fault or full, so it is remembered here. */ code(e: unknown): LabError;
 };
 /** `use` counts one request, or refuses. `sent` gets every call that leaves, before it leaves; without it nothing is kept (sound is not). */
 export function counted(d: { env: Env; service: LabService; send: typeof fetch; use(service: LabService): Promise<Left>; sent?: Sent[] }): Counted {
-  const state: Counted = { calls: 0, left: null, refused: null, late: false, status: null, async ask(input, init) {
+  const state: Counted = { calls: 0, left: null, refused: null, late: false, status: null,
+  code(e) {
+    if (state.refused) return state.refused; if (state.late) return 'SLOW'; if (!state.calls) return 'UNAVAILABLE';
+    return e instanceof ServiceFault && e.kind === 'full' ? 'FULL' : state.status !== null && state.status >= 200 && state.status < 300 ? 'BAD_ANSWER' : 'PROVIDER';
+  },
+  async ask(input, init) {
     const url = String(input), body = init?.body, signal = init?.signal, fault = () => new ServiceFault('fault');
     if (HOSTS[new URL(url).hostname] !== d.service || !url.startsWith('https:') || init?.method !== 'POST' || !open(d.env, d.service) || (d.sent && typeof body !== 'string')) { state.refused = 'UNAVAILABLE'; throw fault(); }
     if (signal?.aborted) { state.late = true; throw fault(); }
