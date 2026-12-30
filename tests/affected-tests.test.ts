@@ -1,6 +1,8 @@
 // The one chooser of tests (.github/workflows/affected.mjs) for GitHub and for the end check. Founder's efficiency rules E5 and E11, 30 Dec 2026: what changed and what depends on it, and never less than everything where it cannot tell.
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, globSync, readFileSync, readdirSync } from 'node:fs';
+import unit from '../vitest.config.mts';
+import component from '../vitest.component.config.mts';
 import { affected, onlyText, readCode, unproven } from '../.github/workflows/affected.mjs';
 
 const READS = "import { readFileSync, readdirSync } from 'node:fs';";
@@ -68,6 +70,12 @@ describe('in this repository', () => {
     expect(one.all).toBe(''); expect(one.unit.length).toBeGreaterThan(3); expect(one.unit.length + one.component.length).toBeLessThan(every / 4);
     expect(code['tests/support/allWords.ts']).toContain('library/late');
     for (const f of [...one.unit, ...one.component]) expect(existsSync(f), f).toBe(true);
+  });
+  it('AF-15 every test file that Vitest runs can be chosen, in the suite it belongs to, and none that it does not run', () => {
+    const [calculating, rest] = (unit as { test: { projects: { test: { include: string[] } }[] } }).test.projects.map(p => p.test.include), screens = (component as { test: { include: string[] } }).test.include;
+    const found = (include: string[]) => [...new Set(globSync(include).map(f => f.replaceAll('\\', '/')).filter(f => !f.startsWith('testing/v4/launch/')))].sort(), units = found([...calculating!, ...rest!]), parts = found(screens);
+    expect(units.length).toBeGreaterThan(800); expect(parts.length).toBeGreaterThan(300);
+    expect(here(...units, ...parts)).toMatchObject({ all: '', unit: units, component: parts });
   });
   it('AF-10 the rules bring the tests that lock them', () => {
     for (const [f, test] of [['AGENTS.md', 'tests/docs-governance.test.ts'], ['AGENTS.md', 'tests/superpowers-setup.test.ts'], ['CLAUDE.md', 'tests/superpowers-setup.test.ts'], ['.claude/skills/using-superpowers/SKILL.md', 'tests/superpowers-setup.test.ts'], ['docs/session-handover/RULES-DETAIL.md', 'tests/docs-governance.test.ts']] as const) expect(here(f).unit, f).toContain(test);
