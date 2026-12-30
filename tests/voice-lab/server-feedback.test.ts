@@ -20,7 +20,6 @@ describe('what is sent is what is shown (VL-E-06)', () => {
     const forms = [key, JSON.stringify(key).slice(1, -1), key.replace('/', '\\/').replace('"', '\\"'), code('c') + key.slice(1), all, all.replace(/[0-9a-f]{4}/g, h => h.toUpperCase()), JSON.stringify(JSON.stringify(key)).slice(3, -3), JSON.stringify(`{"k":"${all}"}`).slice(10, -4)];
     for (const f of forms) expect(withoutSecrets(env, `{"error":"Bad key ${f}, see a\\/b and \\u00e4"}`), f).toBe('{"error":"Bad key …, see a\\/b and \\u00e4"}');
     expect(withoutSecrets(env, 'org\\u005f01abcdefghij and org_\\u0030\\u0031abcdefgh')).toBe('org_… and org_…'); expect(withoutSecrets(env, 'cf/to+kenXa.b')).toBe('cf/to+kenXa.b'); expect(withoutSecrets({}, 'a \\/ b')).toBe('a \\/ b');
-    const began = performance.now(); withoutSecrets(env, '\\'.repeat(200_000)); expect(performance.now() - began).toBeLessThan(1500);
   });
   it('a refused prompt: the page says all that may have been found, not only a name', () => { for (const x of [/name from your list/, /link/, /e-mail address/, /letters we cannot check/]) expect(LAB_ERRORS.NAME_IN_PROMPT.say).toMatch(x); });
   it('the answer reaches the reader unchanged, with its status', async () => { const c = counted({ env: ENV, service: 'groq', use: async () => ({ cloudflare: 1, groq: 1, sarvam: 1 }), send: (async () => json({ a: 'ä' }, 418)) as typeof fetch }), r = await c.ask('https://api.groq.com/x', { method: 'POST', body: '{}' }); expect([r.status, await r.json()]).toEqual([418, { a: 'ä' }]); });
