@@ -14,7 +14,7 @@ Status: IN FORCE, 30 Dec 2026 (P458, P457; changed by P464 after the independent
 | e AI feedback | Providers, results side by side, "See what was sent", prompt editor and versions, rating | C |
 | Results | All runs, CSV, "Save as my choice", Delete one / Delete all | B |
 
-**Labels.** The option label in `ui.ts` (B1) is used by tabs a, b and e: status with reason, privacy, cost, free limit. Feedback with a service: "Your words leave this phone, names hidden. The sound stays." Without a service: "Nothing leaves this phone." An option that is not ready cannot be started.
+**Labels.** The option label in `ui.ts` (B1) is used by tabs a, b and e: status with reason, privacy, cost, free limit. Feedback with a service: "Your words and your inputs go to our server. It hides the names before an AI is asked, and keeps nothing. The sound stays." Without a service: "Nothing leaves this phone." An option that is not ready cannot be started.
 
 ## 2. Files: one owner each (split for five builders, P457, 30 Dec 2026)
 In ACCEPTANCE.md lane B = B1, B2, B3 and lane C = C1, C2: the owner of a row is the owner of its file here.

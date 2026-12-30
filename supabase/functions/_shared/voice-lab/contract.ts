@@ -76,7 +76,7 @@ export type Status = { state: 'ready' | 'needs-download' | 'needs-key' | 'not-on
 export type How = { signal: AbortSignal; /** 0 to 1, for a download or a long run. */ progress?(part: number): void };
 export interface Provider<In, Out> { option: Option; status(): Promise<Status>; run(input: In, how: How): Promise<Result<Out>> }
 
-/** Founder's inputs. They stay on the device; `feedback` sends them, and the server hides the names in all of them. */
+/** Founder's inputs. Kept on the device only; `feedback` sends them to our server, which hides the names in all of them before an AI is asked and keeps nothing. */
 export type Inputs = { subject: string; className: string; ages: string; names: string[]; skills: string[]; language: Language };
 export type Language = 'auto' | 'en' | 'hi' | 'hinglish';
 

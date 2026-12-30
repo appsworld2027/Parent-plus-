@@ -35,7 +35,7 @@ export function mountInputs(host: HTMLDetailsElement, keep: Storage, changed: ()
     if (!bad.subject) next.subject = t.subject.trim(); if (!bad.className) next.className = t.className.trim(); if (!bad.ages) next.ages = t.ages.trim(); if (!bad.names) next.names = listed(t.names); if (!bad.skills) next.skills = listed(t.skills); next.language = language.input.value as Language;
     now = next; try { keep.setItem(PLACE, JSON.stringify(now)); } catch { /* private window: kept until the page closes */ } line.textContent = short(now); changed(); return keys.every(k => !bad[k]);
   };
-  const summary = add(el('summary'), el('b', 'My inputs '), line), body = add(el('div', null, 'fields'), ...keys.map(k => f[k].box), language.box, el('p', 'They stay on this device. An AI gets them with the names hidden.', 'm'), button('Done', () => { if (read()) { host.open = false; summary.focus(); } }));
+  const summary = add(el('summary'), el('b', 'My inputs '), line), body = add(el('div', null, 'fields'), ...keys.map(k => f[k].box), language.box, el('p', 'Kept on this device only. For AI feedback, and when you save a prompt, our server gets them, hides the names before an AI is asked, and keeps nothing.', 'm'), button('Done', () => { if (read()) { host.open = false; summary.focus(); } }));
   host.textContent = ''; add(host, summary, body); fill(); for (const k of keys) f[k].input.oninput = read; language.input.onchange = read;
   return { now: () => ({ ...now, names: [...now.names], skills: [...now.skills] }), forget() { now = { ...NONE }; try { keep.removeItem(PLACE); } catch { /* nothing was kept */ } fill(); for (const k of keys) f[k].fault(''); changed(); } };
 }

@@ -19,7 +19,7 @@ export const SERVICE_NAMES: Record<LabService, string> = { cloudflare: 'Cloudfla
 export const STATES: Record<Status['state'], string> = { ready: '✓ Ready', 'needs-download': '↓ Needs download', 'needs-key': '! Needs key', 'not-on-this-phone': '✕ Not on this phone' };
 export const SOUND: Record<Option['sound'], string> = { stays: 'Sound stays on this phone', leaves: 'Sound leaves this phone', 'may-leave': 'Sound may leave this phone' };
 /** Where the sound and the words go, one text for the tabs a, b and e (CONTRACT.md section 1). */
-export const privacy = (o: Option): string => (o.kind !== 'feedback' ? SOUND[o.sound] : o.service ? 'Your words leave this phone, names hidden. The sound stays.' : 'Nothing leaves this phone.');
+export const privacy = (o: Option): string => (o.kind !== 'feedback' ? SOUND[o.sound] : o.service ? 'Your words and your inputs go to our server. It hides the names before an AI is asked, and keeps nothing. The sound stays.' : 'Nothing leaves this phone.');
 export const statusLabel = (s: Status): HTMLElement => { const t = el('span', STATES[s.state], 'tag'); t.dataset.state = s.state; return t; };
 export const megabytes = (bytes: number): string => `${Math.max(1, Math.round(bytes / 1e6))} MB`;
 /** One option as the founder reads it: name, state and why, where the sound goes, cost and limit (VL-B-01). `more`: buttons or a tick box of the tab. */
