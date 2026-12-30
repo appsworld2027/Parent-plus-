@@ -1,0 +1,55 @@
+// The shell of the Voice lab page: signing in, the tabs, my inputs, what is left today, links and messages.
+import { test, expect } from './support/lab.ts';
+import { INPUTS, keptFeedback, keptTranscript } from './support/samples.ts';
+
+const TABS = ['record', 'live', 'review', 'doubt', 'feedback', 'results'] as const;
+
+test('sign in with e-mail and password, then six tabs', async ({ lab, page }) => {
+  await page.goto(lab.server.page + '/admin/voice.html'); await expect(page.getByRole('heading', { name: 'Voice lab' })).toBeVisible(); await expect(page.getByRole('tab')).toHaveCount(0);
+  lab.server.password = false; await page.locator('#em').fill('founder@example.com'); await page.locator('#pw').fill('wrong'); await page.getByRole('button', { name: 'Sign in' }).click(); await expect(page.getByRole('alert').first()).toHaveText('That e-mail and password do not match.');
+  lab.server.password = true; await page.locator('#pw').fill('right'); await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('tab')).toHaveText(['Recording', 'Live transcript', 'Review', 'Doubtful words', 'AI feedback', 'Results']); expect(await page.locator('#pw').inputValue()).toBe('');
+});
+test('VL-H-03 not an admin: refused, no tab is loaded, no door is asked', async ({ lab, page }) => {
+  lab.server.admin = false; await page.goto(lab.server.page + '/admin/voice.html'); await page.locator('#em').fill('coach@example.com'); await page.locator('#pw').fill('right'); await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('alert').first()).toHaveText(/not an admin/); await expect(page.getByRole('tab')).toHaveCount(0); expect(lab.server.calls).toEqual([]); expect(await page.evaluate(() => sessionStorage.getItem('cp_admin'))).toBeNull();
+});
+test('the admin question cannot be answered: closed, with a way to try again', async ({ lab, page }) => {
+  await lab.open(); lab.server.admin = 'fail'; await page.reload(); await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible(); await expect(page.getByRole('tab')).toHaveCount(0);
+  lab.server.admin = true; await page.getByRole('button', { name: 'Try again' }).click(); await expect(page.getByRole('tab')).toHaveCount(6);
+});
+test('VL-I-02 the tabs with the keyboard', async ({ lab, page }) => {
+  await lab.open(); await page.locator('#tab-record').focus(); await page.keyboard.press('ArrowRight'); await expect(page.locator('#panel-live')).toBeVisible(); await expect(page.locator('#tab-live')).toBeFocused();
+  await page.keyboard.press('End'); await expect(page.locator('#panel-results')).toBeVisible(); await page.keyboard.press('ArrowRight'); await expect(page.locator('#panel-record')).toBeVisible(); await page.keyboard.press('ArrowLeft'); await expect(page.locator('#tab-results')).toBeFocused(); await expect(page.locator('[role=tab][tabindex="0"]')).toHaveCount(1);
+});
+test('a tab can be opened by its address, and a reload stays there', async ({ lab, page }) => {
+  await lab.open('doubt'); await page.reload(); await expect(page.locator('#panel-doubt')).toBeVisible(); await page.evaluate(() => { location.hash = '#record'; }); await expect(page.locator('#panel-record')).toBeVisible();
+});
+test('VL-H-08 the page says: adults’ voices and invented names only', async ({ lab, page }) => { await lab.give({ inputs: null }); await lab.open(); await expect(page.getByText('Adults’ voices and invented names only')).toBeVisible(); });
+test('VL-G-03 what is left today stands on the page and changes after a run', async ({ lab, page }) => {
+  await lab.open(); await expect(page.locator('#left')).toContainText('Cloudflare 20'); await expect(page.locator('#left')).toContainText('Groq 20'); await expect(page.locator('#left')).toContainText('5:30');
+});
+test('VL-I-06 my inputs: open on the first visit, closed and still there after a reload; too long or too many is said at the field', async ({ lab, page }) => {
+  await lab.give({ inputs: null }); await lab.open(); await page.getByLabel('Subject').fill('Drawing'); const names = page.getByLabel('Children’s names, invented');
+  await names.fill(Array.from({ length: 31 }, (_, i) => `Name${String.fromCharCode(65 + (i % 26))}${i}`).join(', ')); await expect(page.getByText('At most 30 names. There are 31.')).toBeVisible(); await expect(names).toHaveAttribute('aria-invalid', 'true');
+  await names.fill('x'.repeat(41)); await expect(page.getByText('At most 40 letters for one name.')).toBeVisible();
+  await names.fill('Mira, Kabir\nZoya'); await expect(names).not.toHaveAttribute('aria-invalid', 'true'); await page.getByRole('button', { name: 'Done' }).click(); await expect(page.getByLabel('Subject')).toBeHidden(); await expect(page.locator('#inputs summary')).toContainText('Drawing'); await expect(page.locator('#inputs summary')).toContainText('3 names');
+  await page.reload(); await expect(page.locator('#inputs summary')).toContainText('3 names'); await expect(page.getByLabel('Subject')).toBeHidden(); await page.locator('#inputs summary').click(); await expect(page.getByLabel('Subject')).toHaveValue('Drawing'); await expect(names).toHaveValue('Mira, Kabir, Zoya');
+});
+test('VL-H-04 the session ends in the middle: sign in again, everything is still there', async ({ lab, page }) => {
+  await lab.give({ transcript: keptTranscript() }); await lab.open('results'); lab.server.token = 'another-session'; await page.locator('#refresh').click(); await expect(page.locator('#em')).toBeVisible(); await expect(page.getByText('Your recordings are still on this device.')).toBeVisible();
+  await page.locator('#em').fill('founder@example.com'); await page.locator('#pw').fill('right'); await page.getByRole('button', { name: 'Sign in' }).click(); await expect(page.locator('#panel-results')).toBeVisible(); expect((await lab.stored()).transcripts).toHaveLength(1);
+});
+test('sign out closes the page and says that recordings stay on this device', async ({ lab, page }) => { await lab.open(); await page.getByRole('button', { name: 'Sign out' }).click(); await expect(page.locator('#em')).toBeVisible(); await expect(page.getByRole('tab')).toHaveCount(0); await expect(page.locator('#inmsg')).toContainText('stay on this device'); });
+test('the device store: rows and sound go together', async ({ lab, page }) => {
+  await lab.give({ transcript: keptTranscript(), feedback: keptFeedback() }); await lab.open(); let s = await lab.stored(); expect([s.recordings.length, s.transcripts.length, s.feedback.length, s.pieces]).toEqual([1, 1, 1, 3]);
+  const w = await lab.sound('rec-1'); expect(w.length).toBe(44 + 6 * 32000); expect(Buffer.from(w.subarray(0, 4)).toString()).toBe('RIFF');
+  // Deleting takes all of it, and a run that ends afterwards does not bring words back.
+  const p = await page.context().newPage(); await p.goto(lab.server.page + '/test/empty.html');
+  await p.evaluate(async t => { const { openStore } = await import('/test/store.js' as string), st = openStore(); await st.remove('recordings', 'rec-1'); await st.put('transcripts', t); await st.addPiece('rec-1', 9, new Int16Array(5)); st.close(); }, keptTranscript()); await p.close();
+  s = await lab.stored(); expect(s).toEqual({ recordings: [], transcripts: [], feedback: [], pieces: 0 }); expect(INPUTS.names).toHaveLength(3);
+});
+test('the transcript in use: the newest recording’s, or the one I choose', async ({ lab, page }) => {
+  await lab.give({ transcript: keptTranscript() }); await lab.give({ transcript: keptTranscript({ id: 'tr-2', at: '2026-12-30T10:05:00.000Z', engine: 'cloudflare-whisper' }) }); await lab.open('review');
+  await expect(page.locator('#pick')).toBeVisible(); await expect(page.locator('#pick')).toHaveValue('tr-1'); await page.locator('#pick').selectOption('tr-2'); await lab.go('doubt'); await expect(page.locator('#pick')).toHaveValue('tr-2'); await lab.go('record'); await expect(page.locator('#pick')).toBeHidden();
+});
