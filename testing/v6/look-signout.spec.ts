@@ -13,6 +13,7 @@ test('signing out removes the coach’s name, gender and look from the device', 
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Get started', exact: true })).toBeVisible();
   await expect.poll(() => kept(page)).toEqual([]);
+  await expect.poll(() => page.evaluate(() => history.state)).toBeNull(); // the closed screens' step back in the browser is over: under way, it stops the reload of this test (net::ERR_ABORTED)
   await page.reload();
   expect(await kept(page)).toEqual([]);
 });

@@ -23,7 +23,7 @@ A coach or parent should never be asked to sign in again on their own phone. On 
 | S5-A4-06 | Unused for 30 days: the sign-in is asked for again (PROVISIONAL, S5-D3). | the same two |
 | S5-A4-07 | A stored sign-in that cannot be read goes at opening, so the coach can sign in again. | `tests/auth-kept-sign-in.test.ts` |
 | S5-A4-08 | An unfinished password reset still asks for the new password after the page was closed (RC-03). | `tests/component/deviceStorage.place.test.tsx` |
-| S5-A4-09 | Another coach signs in in a window beside this one: this one lets go at once, told by that window or by the browser itself, whichever comes late, and opens again as the coach who is signed in, also when a sheet was open. | `tests/component/AuthProvider.otherTabs.test.tsx`, `tests/auth-sign-out-at-once.test.ts`, `testing/v6/stay-signed-in.spec.ts` |
+| S5-A4-09 | Another coach signs in in a window beside this one: this one lets go at once, told by that window or by the browser itself, whichever comes late, and opens again as the coach who is signed in, also when a sheet was open. | `tests/component/AuthProvider.otherTabs.test.tsx`, `tests/auth-reopen.test.ts`, `tests/auth-sign-out-at-once.test.ts`, `testing/v6/stay-signed-in.spec.ts` |
 | S5-A4-10 | A sign-out holds although another tab was just renewing the sign-in. | the same |
 | S5-A4-11 | The server ended the sign-in or refuses the account: sign-in page, nothing private, Back included. A second coach sees and sends nothing of the first. | `testing/v6/stay-signed-in.spec.ts` |
 | S5-A4-12 | A review saved offline goes once, for its own coach, after reopening. | the same |
