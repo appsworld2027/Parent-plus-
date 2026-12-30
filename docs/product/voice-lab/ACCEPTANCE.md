@@ -1,12 +1,12 @@
 # Voice lab: acceptance
 
-Status: DRAFT by P458, 30 Dec 2026, from [ORDER.md](ORDER.md). How it is built: [CONTRACT.md](CONTRACT.md). IDs are permanent. Lane B: page, recorders, engines on the phone, device store. Lane C: server, database, cloud engines, AI feedback, prompt record.
+Status: IN FORCE, 30 Dec 2026 (P458; changed by P464 after the review), from [ORDER.md](ORDER.md). How it is built: [CONTRACT.md](CONTRACT.md). IDs are permanent. Lane B: page, recorders, engines on the phone, device store. Lane C: server, database, cloud engines, AI feedback, prompt record.
 Proof: Unit and Integration = vitest with made-up services; DB = a throwaway database; E2E = real Chromium with a fake microphone and invented sound. Each row is a row of [SCENARIOS.csv](SCENARIOS.csv) with the same ID. A real phone, Safari and a real voice are tested by the founder and reported apart; until then they are NOT RUN.
 
 ## A Recording (tab a)
 | ID | What the founder sees | Proved by | Lane |
 |---|---|---|---|
-| VL-A-01 | Choose Standard, Voice focus or Raw; each says in one line what it does; one the phone cannot do is not offered and says why | E2E: Chromium with a fake microphone; asked settings read from the call | B |
+| VL-A-01 | Choose Standard, Voice focus or Raw; each says in one line what it does; one the phone cannot do is not offered and says why; status, privacy label, cost and free limit | E2E: Chromium with a fake microphone; asked settings read from the call | B |
 | VL-A-02 | Record, Pause, Stop and play back; pauses do not count in the length | E2E: invented sound, length within 0.3 s | B |
 | VL-A-03 | A live level moves; "Come closer" shows when it is too quiet or too noisy for 2 seconds, and goes away | Unit: levels made by hand | B |
 | VL-A-04 | "Use a sound file": a WAV, M4A or MP3 becomes a recording like any other | E2E: three small invented files | B |
@@ -36,7 +36,7 @@ Proof: Unit and Integration = vitest with made-up services; DB = a throwaway dat
 | VL-B-09 | No speech: "No speech was heard", no invented sentence; a silent recording is not sent and costs nothing | Integration: silent WAV, count unchanged | C |
 | VL-B-10 | Offline: phone engines run; cloud engines say "No connection" and send nothing | E2E: network cut | B |
 | VL-B-11 | A model downloads once, with size before and progress; stopped, it goes on or starts again; a file with another hash is refused | E2E: small invented file, broken file | B |
-| VL-B-12 | On-phone engines send no sound: not one request while they run | E2E: every request of the page is listed | B |
+| VL-B-12 | On-phone engines send no sound: not one request while they run | E2E: every request of the page is listed; a fetch out of the worker is refused | B |
 | VL-B-13 | The browser's own speech service says "sound may leave this phone" before first use | E2E: label seen before the start | B |
 | VL-B-14 | A second tap while it runs does not start it twice; Stop ends the run | E2E: double tap, stop | B |
 | VL-B-15 | Recording longer than an engine takes: said before it is sent | Unit: mostSeconds | B |
@@ -57,12 +57,12 @@ Proof: Unit and Integration = vitest with made-up services; DB = a throwaway dat
 ## D Doubtful words (tab d)
 | ID | What the founder sees | Proved by | Lane |
 |---|---|---|---|
-| VL-D-01 | Each word is sure, doubtful or too noisy; doubtful ones are underlined and listed with the reason in words | Unit: one case for each reason | B |
+| VL-D-01 | Each word is sure, doubtful or too noisy; doubtful and too noisy ones are underlined and listed with the reason in words | Unit: one case for each reason | B |
 | VL-D-02 | Two engines differ: both wordings stand there | Unit: pairs of texts, English and Hindi | B |
 | VL-D-03 | Whisper's own score alone never makes a word sure or doubtful; the page says why | Unit: scores 0 and 1 give the same marks | B |
 | VL-D-04 | Only one engine listened: one banner "nothing checks it", no word is called sure | Unit: no second text | B |
 | VL-D-05 | A word close to a listed name is marked and shows the name; the name itself is not | Unit: names of the shared tests | B |
-| VL-D-06 | Loud noise at that second is a reason | Unit: loudAt by hand | B |
+| VL-D-06 | Loud noise at that second is a reason | Unit: loudAt by hand, noise alone and noise with another reason | B |
 | VL-D-07 | Tap to hear; accept, take the other wording, or type; the list gets shorter | E2E: all three | B |
 | VL-D-08 | A slider for strictness; stricter never marks fewer words; it works with the keyboard | Unit: five steps on the same texts | B |
 | VL-D-09 | After corrections: wrong words marked, wrong words not marked, right words marked for nothing | Unit: counted by hand | B |
@@ -71,16 +71,16 @@ Proof: Unit and Integration = vitest with made-up services; DB = a throwaway dat
 ## E AI feedback and the prompt (tab e)
 | ID | What the founder sees | Proved by | Lane |
 |---|---|---|---|
-| VL-E-01 | Choose one or more providers and run them on the same transcript, side by side; "Fixed rules" works without AI and offline | E2E: two stand-ins and the rules | C |
+| VL-E-01 | Choose one or more providers and run them on the same transcript, side by side; "Fixed rules" works without AI and offline; status, privacy label, cost and free limit | E2E: two stand-ins and the rules | C |
 | VL-E-02 | Coach version, parent version, one line per child with its exact words, next step, "not sure about" | Unit: recorded answer | C |
 | VL-E-03 | A line whose words are not in the transcript is not among the results; it is listed as dropped, with the reason | Unit: one case for each reason of DROPS | C |
 | VL-E-04 | A line about another child than its words is dropped | Unit: two children in a sentence | C |
 | VL-E-05 | "See what was sent": instruction, inputs, transcript with names hidden, answer form, model, settings, raw answer, what we removed, time and size | E2E: every part is on the page | C |
 | VL-E-06 | What is shown is exactly what was sent | Integration: call caught at the far end equals sent[].body, letter by letter, for each provider, also when it fails | C |
-| VL-E-07 | No name of my list goes out: not in words, subject, class, skills or a prompt | Integration: names in every field, both scripts, with endings; body searched | C |
+| VL-E-07 | No name of my list goes out: not in words, subject, class, skills or a prompt | Integration: names in every field, Latin, Hindi and Urdu letters, with endings, in an address; body searched | C |
 | VL-E-08 | Names stand in the results again on my phone | Unit: labels put back | C |
 | VL-E-09 | Edit the prompt and run again; the original is always one tap away; the live app's prompt does not change | Integration: SORT_SYSTEM and live functions untouched | C |
-| VL-E-10 | A prompt with a listed name is refused and the word is shown; "may" does not block when a child is called May | Unit: both cases | C |
+| VL-E-10 | A prompt with a listed name is refused and the word is shown; "may" does not block when a child is called May | Unit: both cases; Urdu letters, an address, MiraShah; "Write for Indian parents" is allowed | C |
 | VL-E-11 | Versions with a name: save, open, compare two with the differences marked, delete | E2E: two versions | C |
 | VL-E-12 | Same name twice, 50 versions, deleted elsewhere, in use: plain words, the text I typed stays | Integration: each refusal | C |
 | VL-E-13 | Rate Good, OK or Bad with a note; it is there after a reload | E2E: reload | C |
@@ -95,7 +95,7 @@ Proof: Unit and Integration = vitest with made-up services; DB = a throwaway dat
 | VL-F-01 | A table of all runs with recorder, engine, time, wrong words %, rating; on a phone it is a list of cards | E2E: five runs, width 320 | B |
 | VL-F-02 | Export as CSV without sound; a cell that begins with =, +, - or @ is made harmless | Unit: file read back | B |
 | VL-F-03 | "Save as my choice" for recorder, transcript, second listener, AI and prompt version; says that nothing changes for coaches | Integration: saved, read again after a new sign-in | B |
-| VL-F-04 | An option that is not ready cannot be saved as my choice | E2E: button and reason | B |
+| VL-F-04 | An option that is not ready, or an edited prompt without a name, cannot be saved as my choice | E2E: button and reason | B |
 | VL-F-05 | Delete one takes its sound, transcripts and feedback; Delete all empties the device; both ask once | E2E: store is empty afterwards | B |
 | VL-F-06 | No run yet: the page says so, and export is off | E2E: empty store | B |
 
@@ -120,11 +120,11 @@ Proof: Unit and Integration = vitest with made-up services; DB = a throwaway dat
 | VL-H-02 | They are refused by the database too; no table can be read or written directly | DB: every role on every table and function | C |
 | VL-H-03 | Not an admin on the page: refused, tabs not loaded | E2E: library_admin_check false | B |
 | VL-H-04 | Session ended in the middle: sign in again, recordings are still there | E2E: 401 during a run | B |
-| VL-H-05 | No key, account number or service address reaches the browser | Unit: built files, and every answer searched | C |
+| VL-H-05 | No key, account or organisation number reaches the browser; service addresses stand only in "See what was sent" | Unit: built files, and every answer searched | C |
 | VL-H-06 | No sound, transcript, name, sent prompt or raw answer is stored or logged on the server | Integration: database calls and console listed during a full run | C |
 | VL-H-07 | The names list reaches the database in no call, also when a prompt is refused | Integration: arguments of all database calls | C |
 | VL-H-08 | The page says: adults' voices and invented names only | E2E: text seen before the first recording | B |
-| VL-H-09 | The header opens WebAssembly, playback and the model address only for the page and its worker; the other Admin pages keep theirs | Unit: exact text and order of the rules; curl on the preview | B |
+| VL-H-09 | The header opens WebAssembly, playback and the model address only for the page; its worker reaches no address; the other Admin pages keep theirs | Unit: exact text and order of the rules; curl on the preview | B |
 | VL-H-10 | The built files are those of the source | Unit: built again and compared | B |
 | VL-H-11 | Words from services, files and the database are shown as text, never as HTML | E2E: a name and an answer with tags | B |
 

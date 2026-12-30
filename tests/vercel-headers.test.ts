@@ -22,6 +22,15 @@ describe('vercel.json headers', () => {
     const at = (s: string) => config.headers!.findIndex(r => r.source === s); expect(at('/admin(.*)')).toBeGreaterThan(at('/(.*)'));   // the later rule wins
     expect(readFileSync(new URL('../public/admin/index.html', import.meta.url), 'utf8')).not.toMatch(/<script(?![^>]*src="\/admin\/)| on\w+=/);
   });
+  it('VL-H-09: only the Voice lab page and its worker may run WebAssembly, play sound and fetch a model; every other Admin page keeps its rule', () => {
+    const { supabaseUrl } = JSON.parse(readFileSync(new URL('../config/public-client.json', import.meta.url), 'utf8')), at = (s: string) => config.headers!.findIndex(r => r.source === s);
+    for (const source of ['/admin/voice.html', '/admin/voice/worker.js']) {
+      expect(header(source, 'Content-Security-Policy')).toBe(`default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self'; media-src blob:; worker-src 'self'; connect-src 'self' ${supabaseUrl} https://huggingface.co https://*.hf.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`);
+      expect(at(source), source).toBeGreaterThan(at('/admin(.*)')); // the later rule wins
+    }
+    expect(config.headers!.filter(r => r.headers.some(h => /wasm-unsafe-eval|hf\.co|blob:/.test(h.value))).map(r => r.source)).toEqual(['/admin/voice.html', '/admin/voice/worker.js']);
+    expect(readFileSync(new URL('../public/admin/voice.html', import.meta.url), 'utf8')).not.toMatch(/<script(?![^>]*src="\/admin\/)| on\w+=/);
+  });
   it('keeps the single-page rewrite', () => { expect(config.rewrites).toEqual([{ source: '/c/:ref([A-Za-z0-9-]+)', destination: '/api/coach-head?ref=:ref' }, { source: '/open', destination: '/open.html' }, { source: '/((?!_expo/|assets/|.*\\.(?:ttf|otf|woff2?|eot)$).*)', destination: '/index.html' }]); }); // 8.14: the coach-page head function comes first, then the FB16 deep link page /open; the single-page catch-all stays last
   it('QA-DEF-1101: a part of a version that is gone is not there, never the page under its name: that answer would be kept for a year', () => {
     const page = new RegExp(`^${(config.rewrites as { source: string }[]).at(-1)!.source}$`);

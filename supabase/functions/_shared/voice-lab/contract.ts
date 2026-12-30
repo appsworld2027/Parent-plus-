@@ -16,7 +16,7 @@ export type Do = (typeof DO)[number];
 
 export const LAB = {
   /** Every recording and every chosen file becomes this: WAV, 16 bit, one channel. */ rate: 16_000, /** Recording stops by itself. */ seconds: 180, /** 180 seconds are 5,760,044 bytes. */ soundBytes: 6_000_000,
-  /** Sound is written to the phone this often. */ pieceSeconds: 2,
+  /** Size of one stored row of sound; RecordInput.piece comes more often. */ pieceSeconds: 2,
   /** Requests to one service in one UTC day. One request = one call that leaves our server. */ usesPerDay: 20,
   serverMs: { transcribe: 60_000, feedback: 40_000, other: 10_000 }, pageMs: { transcribe: 65_000, feedback: 45_000, other: 12_000 },
   names: 30, nameLetters: 40, skills: 20, inputLetters: 80, words: 6_000, instruction: 8_000, promptName: 60, prompts: 50, lineLetters: 500,
@@ -60,7 +60,7 @@ export const PHONE_ERRORS: readonly LabError[] = ['OFFLINE', 'MIC_REFUSED', 'MIC
 /** After these a request has been used: it left, or was about to. */
 export const FAILED: readonly LabError[] = ['FULL', 'SLOW', 'BAD_ANSWER', 'PROVIDER'];
 
-/** `sent`: what had left before it failed, shown like that of a good run. `words`: only with NAME_IN_PROMPT, the words to take out. */
+/** `sent`: only of `feedback`, never of `transcribe` (sound and its raw answer are not sent back): what had left before it failed, shown like that of a good run. `words`: only with NAME_IN_PROMPT, the words to take out. */
 export type Failure = { ok: false; code: LabError; left?: Left; sent?: Sent[]; words?: string[] };
 export type Result<T> = ({ ok: true; left?: Left } & T) | Failure;
 
@@ -70,6 +70,7 @@ export type Option = {
   sound: 'stays' | 'leaves' | 'may-leave'; /** Plain words. */ cost: string; limit: string; /** The maker's own page, and the licence. */ maker: string; licence: string;
   /** False for every Whisper: its own score then never makes a word sure or doubtful by itself. */ scoreTrusted: boolean; /** Gives words while someone talks. */ live: boolean;
   /** Bytes to download first. */ download?: number; /** Longest sound it takes, when shorter than LAB.seconds. */ mostSeconds?: number;
+  /** Opens the microphone itself: feed() does nothing, and our recorder never runs beside it. */ ownMicrophone?: true;
 };
 export type Status = { state: 'ready' | 'needs-download' | 'needs-key' | 'not-on-this-phone'; /** Why, in plain words; empty when ready. */ why: string };
 export type How = { signal: AbortSignal; /** 0 to 1, for a download or a long run. */ progress?(part: number): void };
@@ -81,7 +82,7 @@ export type Language = 'auto' | 'en' | 'hi' | 'hinglish';
 
 /* recorder */
 export type Pcm = { /** Second in the recording, pauses left out. */ at: number; /** 16 bit, LAB.rate, one channel. */ samples: Int16Array };
-/** `piece` is called every LAB.pieceSeconds and once at the end; the store writes it before it is waited for. `level`: 0 to 1, about ten times a second. `ended`: a call or a pulled headset ended it. */
+/** `piece` is called about every 250 ms and once at the end; Lab.record collects them into rows of LAB.pieceSeconds. `level`: 0 to 1, about ten times a second. `ended`: a call or a pulled headset ended it. */
 export type RecordInput = { piece(p: Pcm): void; level(loud: number): void; ended(): void };
 /** `asked` and `on`: which processing was asked for, and which the phone says is on; null: it does not say. */
 export type Processing = Record<'voiceIsolation' | 'noiseSuppression' | 'autoGainControl' | 'echoCancellation', boolean | null>;
@@ -97,7 +98,7 @@ export type Word = { text: string; from: number; to: number; timed: 'engine' | '
 /** `text` is the words joined with one space, stops and commas with their word. `firstMs`, `lagMs`: only of a live run. */
 export type Transcript = { engine: string; text: string; pieces: { from: number; to: number; text: string }[]; words: Word[]; ms: number; firstMs: number | null; lagMs: number | null };
 export type LiveHearing = { feed(p: Pcm): void; finish(): Promise<Result<Transcript>>; cancel(): void };
-export type Transcriber = Provider<HearInput, Transcript> & { /** Only when option.live. `words` gives all words so far. */ live?(input: Omit<HearInput, 'sound'>, words: (t: Pick<Transcript, 'text' | 'words'>) => void, how: How): Promise<Result<{ hearing: LiveHearing }>> };
+export type Transcriber = Provider<HearInput, Transcript> & { /** Only when option.live. `words` gives all words so far; the first `settled` of them no longer change. */ live?(input: Omit<HearInput, 'sound'>, words: (t: Pick<Transcript, 'text' | 'words'> & { settled: number }) => void, how: How): Promise<Result<{ hearing: LiveHearing }>> };
 
 /* doubtful words, worked out on the device */
 export const REASONS = {
