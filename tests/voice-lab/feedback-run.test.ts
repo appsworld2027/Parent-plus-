@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { LAB, LAB_ERRORS, type FeedbackRequest, type Inputs, type LabError, type Sent } from '../../supabase/functions/_shared/voice-lab/contract';
 import type { Env } from '../../supabase/functions/_shared/review/services';
+import { counted, Refused } from '../../supabase/functions/voice-lab/counted';
 import { feedbackOptions } from '../../supabase/functions/voice-lab/feedback/list';
 import { runFeedback } from '../../supabase/functions/voice-lab/feedback/run';
 import { ORIGINAL } from '../../supabase/functions/voice-lab/prompt';
@@ -12,27 +13,25 @@ const request = (over: Partial<FeedbackRequest> = {}): FeedbackRequest => ({ eng
 const ANSWER = { coach: [{ text: 'The warm up was too long.', quote: 'The warm up was too long' }], parent: [], children: [{ child: 'Child A', text: 'Was brave on the beam.', quote: 'Child A was brave on the beam' }, { child: 'Child A', text: 'Sang a song.', quote: 'sang a song' }], next: [], unsure: [] };
 const chat = (content: unknown, finish = 'stop') => new Response(JSON.stringify({ choices: [{ finish_reason: finish, message: { content: typeof content === 'string' ? content : JSON.stringify(content) } }] }));
 type Far = (url: string, init: RequestInit) => Promise<Response> | Response;
-/** The far end, and in front of it a recorder that does what counted.ts does (CONTRACT.md, section 5). */
-function lab(far: Far, before: () => void = () => undefined) {
-  const sent: Sent[] = [], caught = vi.fn(far);
-  const ask = (async (url: string | URL | Request, init?: RequestInit) => {
-    before(); const body = String(init!.body), s: Sent = { service: String(url).includes('groq') ? 'groq' : 'cloudflare', method: 'POST', url: String(url).replace(ENV.CLOUDFLARE_ACCOUNT_ID!, '…'), body, ms: 0, bytes: new TextEncoder().encode(body).length, status: null, raw: '' }; sent.push(s);
-    const r = await caught(String(url), init!); s.status = r.status; s.raw = await r.text(); return new Response(s.raw, { status: r.status });
-  }) as typeof fetch;
-  return { sent, caught, d: { env: ENV, ask, sent, signal: new AbortController().signal } };
+/** The far end, behind the real way out of the lab (counted.ts): what a run says of a failure is what that file knows. `before` stands for the count. */
+function lab(far: Far, before: () => void = () => undefined, service: 'groq' | 'cloudflare' = 'groq') {
+  const sent: Sent[] = [], caught = vi.fn(far), way = counted({ env: ENV, service, sent, use: async () => { before(); return { cloudflare: 1, groq: 1, sarvam: 1 }; }, send: ((url: string, init: RequestInit) => Promise.resolve(caught(url, init))) as typeof fetch });
+  return { sent, caught, d: { env: ENV, ask: way.ask, sent, signal: new AbortController().signal, code: way.code } };
 }
 const ENGINES = [['cloudflare-feedback', '@cf/google/gemma-4-26b-a4b-it'], ['groq-feedback', 'openai/gpt-oss-120b'], ['groq-small-feedback', 'openai/gpt-oss-20b']] as const;
 
+const serviceOf = (engine: string) => (engine.startsWith('cloudflare') ? 'cloudflare' as const : 'groq' as const);
+
 describe.each(ENGINES)('%s', (engine, model) => {
   it('sends one request; what is recorded is what arrived, letter by letter, and holds no name and no key', async () => {
-    const l = lab(() => chat(ANSWER)), r = await runFeedback(request({ engine }), l.d); expect(l.caught).toHaveBeenCalledTimes(1); const [url, init] = l.caught.mock.calls[0];
+    const l = lab(() => chat(ANSWER), undefined, serviceOf(engine)), r = await runFeedback(request({ engine }), l.d); expect(l.caught).toHaveBeenCalledTimes(1); const [url, init] = l.caught.mock.calls[0];
     expect(r).toMatchObject({ ok: true, engine, coach: [{ text: 'The warm up was too long.' }], children: [{ child: 0, text: 'Was brave on the beam.', quote: 'Mira was brave on the beam.' }], dropped: [{ part: 'children', why: 'NO_SOURCE' }] }); if (!r.ok) return;
     expect(r.sent).toHaveLength(1); expect(r.sent[0].body).toBe(init.body); expect(r.sent[0].method).toBe(init.method); expect(r.sent[0].url).toBe(url.replace(ENV.CLOUDFLARE_ACCOUNT_ID!, '…')); expect(r.sent[0].raw).toContain('sang a song');
     const body = JSON.parse(String(init.body)); expect(body.model).toBe(model); expect(body.messages[0]).toEqual({ role: 'system', content: ORIGINAL }); expect(body.response_format.json_schema.schema.required).toHaveLength(5);
     expect(String(init.body)).not.toMatch(/mira|kabir/i); expect(JSON.stringify(r)).not.toMatch(/cf-token|groq-key|acc0000/);
   });
   it('the same holds for a run that failed', async () => {
-    const l = lab(() => new Response('{"error":"busy"}', { status: 429 })), r = await runFeedback(request({ engine }), l.d); expect(r).toMatchObject({ ok: false, code: 'FULL' }); if (r.ok) return;
+    const l = lab(() => new Response('{"error":"busy"}', { status: 429 }), undefined, serviceOf(engine)), r = await runFeedback(request({ engine }), l.d); expect(r).toMatchObject({ ok: false, code: 'FULL' }); if (r.ok) return;
     expect(r.sent![0].body).toBe(l.caught.mock.calls[0][1].body); expect(r.sent![0]).toMatchObject({ status: 429, raw: '{"error":"busy"}' });
   });
 });
@@ -51,8 +50,9 @@ describe('what can go wrong', () => {
   });
   it('the caller gave up', async () => { const stop = new AbortController(), l = lab(() => { stop.abort(); return Promise.reject(new DOMException('stop', 'AbortError')); }); expect(await runFeedback(request(), { ...l.d, signal: stop.signal })).toMatchObject({ ok: false, code: 'SLOW' }); });
   it('the count refuses, or could not be made: that reason is told, and nothing left', async () => {
-    for (const c of ['LIMIT', 'UNAVAILABLE'] as const) { const l = lab(() => chat(ANSWER), () => { throw Object.assign(new Error(c), { code: c }); }), r = await runFeedback(request(), l.d); expect(r).toMatchObject({ ok: false, code: c, sent: [] }); expect(l.caught).not.toHaveBeenCalled(); }
+    for (const c of ['LIMIT', 'UNAVAILABLE', 'NOT_ADMIN'] as const) { const l = lab(() => chat(ANSWER), () => { throw new Refused(c); }), r = await runFeedback(request(), l.d); expect(r).toMatchObject({ ok: false, code: c, sent: [] }); expect(l.caught).not.toHaveBeenCalled(); }
   });
+  it('whatever the way out knows of the reason is what is told', async () => { for (const c of ['LIMIT', 'UNAVAILABLE', 'NOT_ADMIN', 'SLOW', 'FULL', 'PROVIDER'] as const) { const l = lab(() => new Response('no', { status: 500 })), r = await runFeedback(request(), { ...l.d, code: () => c }); expect(r).toMatchObject({ ok: false, code: c }); if (!r.ok) expect(r.sent).toHaveLength(1); } });
   it('nothing leaves without a key, for an engine nobody knows, with a name in the prompt, or with nothing to send', async () => {
     const l = lab(() => chat(ANSWER)), none = { ...l.d, env: { ...ENV, GROQ_ZDR_CONFIRMED: undefined } }; expect(await runFeedback(request(), none)).toMatchObject({ ok: false, code: 'NEEDS_KEY' }); expect(await runFeedback(request({ engine: 'fixed-rules' }), l.d)).toMatchObject({ ok: false, code: 'INVALID' });
     expect(await runFeedback(request({ instruction: 'Praise Mira.' }), l.d)).toMatchObject({ ok: false, code: 'NAME_IN_PROMPT', words: ['Mira'] }); expect(await runFeedback(request({ words: 'Kabir hit Mira on the head.' }), l.d)).toMatchObject({ ok: false, code: 'NOTHING_TO_SEND' }); expect(l.caught).not.toHaveBeenCalled(); expect(l.sent).toEqual([]);

@@ -1,6 +1,6 @@
 // The Voice lab's question to an AI: the original instruction, the answer form, and the refusal of a prompt that holds a listed name (docs/product/voice-lab/CONTRACT.md, section 5).
 // It is the lab's own; the live app's instruction stands in _shared/review/sort.ts and is not touched. The page shows ORIGINAL too, so nothing secret may stand here.
-import { disguise } from '../_shared/review/names.ts';
+import { disguise, unreadable } from '../_shared/review/names.ts';
 import type { Question } from '../_shared/review/sort.ts';
 import type { FeedbackRequest, Language } from '../_shared/voice-lab/contract.ts';
 import { PARTS, readyFor, type Ready } from '../_shared/voice-lab/check.ts';
@@ -36,10 +36,17 @@ export function question(r: FeedbackRequest): { ready: Ready; question: Question
 }
 
 const wordsOf = (t: string) => t.normalize('NFC').match(/[\p{L}\p{M}\p{N}]+/gu) ?? [], USUAL = new Set(wordsOf(ORIGINAL));
-/** The words to take out of a prompt, or of a version's name, before it may be sent or kept: whatever our name hiding takes for a listed child, unless the original uses the same word, spelled the same. */
+/** Links, with http or without, and e-mail addresses. An ending only in small letters: "kind.In short" is a forgotten space. */
+const ADDRESS = /(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/|[Ww]{3}\.)[^\s<>"“”]*[\p{L}\p{N}/]|[\w.+-]+@[\w-]+(?:\.[\w-]+)*|(?<![\w@.])[\w-]{2,}(?:\.[\w-]+)*\.(?:com|in|org|net|ly|io|co|me|app|link|gl|be|info|xyz|ai|shop|site|online|test)(?:\/[^\s<>"“”]*[\p{L}\p{N}/])?(?![\w.]*\w)/gu;
+/** "MiraShah", "MIRAShah": where a new word begins without a space. */
+const JOIN = /(?<=\p{Ll})(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})/gu;
+/** The words to take out of a prompt, or of a version's name, before it may be sent or kept, as they stand there: whatever our name hiding takes for a listed child, unless the original uses the same word, spelled the same; words in letters that hiding cannot read; links and e-mail addresses. */
 export function mayUsePrompt(instruction: string, names: readonly string[]): string[] {
-  const hidden = disguise(names.map((n, i) => ({ id: String(i), names: [n] }))), found = hidden.hide(instruction); const out = found.labels.flatMap(l => { const who = hidden.who(l)!; return who.listed ? [...placesOf(found, l, instruction)] : []; });
-  return [...new Set(out)].filter(w => !wordsOf(w).every(x => USUAL.has(x)));
+  const hiding = disguise(names.map((n, i) => ({ id: String(i), names: [n] }))), listed = (t: string) => { const h = hiding.hide(t); return h.labels.filter(l => hiding.who(l)!.listed).flatMap(l => [...placesOf(h, l, t)]).filter(w => !wordsOf(w).every(x => USUAL.has(x))); };
+  const joined = (instruction.match(/[\p{L}\p{M}\p{N}_]+/gu) ?? []).filter(w => w.search(JOIN) > 0 && listed(w.replace(JOIN, ' ')).length);
+  const out = [...listed(instruction), ...joined, ...(instruction.match(/[\p{L}\p{M}]+/gu) ?? []).filter(unreadable), ...(instruction.match(ADDRESS) ?? [])], first = (w: string) => instruction.indexOf(w);
+  // Letters that are no word of their own are found too: the whole text is asked last.
+  if (!out.length && unreadable(instruction)) out.push(...instruction.split(/\s+/).filter(unreadable)); return [...new Set(out)].sort((a, b) => first(a) - first(b));
 }
 /** Every spelling that stands behind one label: "Mira" and "mira" may share it. */
 function* placesOf(h: ReturnType<ReturnType<typeof disguise>['hide']>, label: string, text: string): Generator<string> { for (const m of h.text.matchAll(new RegExp(`${label}(?![A-Za-z])`, 'g'))) yield text.slice(...h.back(m.index, m.index + label.length)); }
