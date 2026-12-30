@@ -1,7 +1,7 @@
 // IndicConformer Hindi by AI4Bharat, on this device: better than Shruti in noise and in silence, but it needs much memory. So it is opened for one run and closed again; looking at it never opens it.
-import type { Status, Transcriber } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
+import type { Status } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
 import type { Model } from './model.ts';
-import { browserParts, megabytes, onPhone, type PhoneParts } from './phone.ts';
+import { NO_PROGRAM, browserParts, megabytes, onPhone, type PhoneParts, type PhoneTranscriber } from './phone.ts';
 import { samplesOf } from './score.ts';
 import { transcript } from './shruti.ts';
 
@@ -14,13 +14,14 @@ export const INDIC: Model[] = [
 ];
 const BROKE: Status = { state: 'not-on-this-phone', why: 'The engine stopped before it was done, probably because this phone has too little free memory. Your recording is safe and the other engines still work. To try again, close other apps and reload the page.' };
 
-export function indic(parts: Partial<PhoneParts> = {}): Transcriber {
+export function indic(parts: Partial<PhoneParts> = {}): PhoneTranscriber {
   const d = { ...browserParts('indic'), files: INDIC, ...parts }, id = 'indic-hindi', phone = onPhone(d); let broke = false, /** Said to be ready: then nothing is fetched without a new tap on Download. */ ready = false;
   return {
     option: { id, kind: 'transcriber', name: 'IndicConformer Hindi', place: 'phone', service: null, sound: 'stays', cost: 'Free', limit: 'Hindi only: it writes English words in Hindi letters, often wrongly. Needs about 900 MB of memory while it listens: may not run on small or older phones or on iPhone.', maker: 'https://huggingface.co/ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large', licence: 'MIT', scoreTrusted: false, live: false, download: phone.bytes },
+    standBy: phone.prepare,
     async status() {
       const why = d.can(); if (why) return { state: 'not-on-this-phone', why }; if (broke) return BROKE;
-      ready = await phone.kept(); if (!ready) return { state: 'needs-download', why: `${megabytes(phone.bytes)} come once and then stay on this phone.` }; void phone.standBy(); return { state: 'ready', why: '' };
+      ready = await phone.kept(); if (!ready) return { state: 'needs-download', why: `${megabytes(phone.bytes)} come once and then stay on this phone.` }; await phone.standBy(); return !phone.up() ? NO_PROGRAM : { state: 'ready', why: '' };
     },
     async run(input, how) {
       if (d.can()) return { ok: false, code: 'NOT_HERE' }; const samples = samplesOf(input.sound); if (!samples) return { ok: false, code: 'NOT_SOUND' }; const free = await phone.turn();

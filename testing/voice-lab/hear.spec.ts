@@ -156,3 +156,16 @@ test('VL-B-06: the worker of the Hindi engine dies in the middle: its column say
   await page.reload(); await expect(card).toContainText('Ready'); await pick(page, 'indic-hindi', 'groq-a', 'talker'); await runAll(page).click(); await expect(answer(page, HINDI)).toContainText('too little free memory'); await expect(answer(page, 'GROQ-A')).toContainText('Good work'); await expect(answer(page, 'TALKER')).toContainText('Good walk'); await expect(card).toContainText('Not on this phone'); await expect(page.getByLabel('Recording', { exact: true })).toHaveValue('r0'); await expect(runAll(page)).toBeEnabled();
 });
 test('the Hindi engine says what was measured and what was not', async ({ page }) => { const { card } = await hindi(page); for (const t of ['Hindi 5 of 80', 'With noise: Hindi 8 of 72', 'Real voices, a phone and a gym: not measured yet']) await expect(card).toContainText(t); });
+/** The net is gone: nothing at all arrives any more, not the worker's program either. */
+const cut = async (page: Page) => { await page.context().setOffline(true); await page.context().route('**/*', r => r.abort()); };
+test('VL-B-10: engine downloaded, page opened, net gone, and only then the tab: it hears, again and again', async ({ page }) => {
+  await open(page, { files }); await engine(page, 'Shruti').getByRole('button', { name: 'Download 1 MB' }).click(); await expect(engine(page, 'Shruti')).toContainText('Ready');
+  const asked: string[] = []; page.on('request', r => asked.push(new URL(r.url()).pathname)); await page.goto('about:blank'); await page.goto(`${HOME}/admin/voice.html#${encodeURIComponent(JSON.stringify({ files, later: true }))}`); await expect.poll(() => asked).toContain('/admin/voice/needle/needle.js'); await page.waitForLoadState('networkidle'); await cut(page);
+  await page.getByRole('button', { name: 'Open the tab' }).click(); await expect(engine(page, 'Shruti')).toContainText('Ready'); await pick(page, 'shruti'); for (let i = 0; i < 2; i++) { await runAll(page).click(); await expect(answer(page, 'Shruti')).toContainText('Good work'); await expect(runAll(page)).toBeEnabled(); }
+});
+test('VL-B-10: the Hindi engine without a net: one run hears, then the page says that its program is missing, not the memory; with the net back it is ready by itself', async ({ page }) => {
+  const { model, indic } = hindiFiles(), hindi = engine(page, 'IndicConformer Hindi'); await open(page, { indic }, r => r.fulfill({ body: model, headers: { 'access-control-allow-origin': '*' } })); await hindi.getByRole('button', { name: /^Download \d/ }).click(); await expect(hindi).toContainText('Ready');
+  await pick(page, 'indic-hindi'); await expect(runAll(page)).toBeEnabled(); await page.waitForLoadState('networkidle'); const gone = (r: Route) => r.abort(); await page.context().route('**/*', gone); await page.context().setOffline(true);
+  await runAll(page).click(); await expect(answer(page, 'IndicConformer Hindi')).toContainText('मीरा'); await expect(hindi).toContainText('it needs a connection for a moment'); await expect(hindi).not.toContainText('too little free memory'); await expect(page.getByRole('checkbox', { name: /IndicConformer/ })).toBeDisabled();
+  await page.context().unroute('**/*', gone); await page.context().setOffline(false); await expect(hindi).toContainText('Ready');
+});

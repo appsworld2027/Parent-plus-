@@ -109,3 +109,10 @@ it('no room on the device: it works while the page is open', async () => { const
 it('a file that is no sound is refused before anything starts; an old browser says why', async () => {
   const l = lab(); expect(await l.engine.run(input(new Uint8Array(9)), how())).toEqual({ ok: false, code: 'NOT_SOUND' }); expect(l.made).toEqual([]); const old = indic({ files: FILES, can: () => 'Too old.' }); expect(await old.status()).toEqual({ state: 'not-on-this-phone', why: 'Too old.' }); expect(await old.run(input(), how())).toEqual({ ok: false, code: 'NOT_HERE' });
 });
+
+it('without a net the first run hears; the second says that its program is missing and never blames the memory; with the net back it hears', async () => {
+  const l = lab(); await l.engine.status(); await vi.waitFor(() => expect(l.made.map(m => m.got)).toEqual([['up']])); const first = l.engine.run(input(), how()); l.state.fate = 'no-program'; expect((await first).ok).toBe(true);
+  const s = await l.engine.status(); expect(s.state).not.toBe('ready'); expect(s.why).toContain('needs a connection'); expect(s.why).not.toContain('memory'); expect(await l.engine.run(input(), how())).toEqual({ ok: false, code: 'OFFLINE' }); expect((await l.engine.status()).why).not.toContain('memory'); expect(l.asked).toEqual([]); expect(l.state.open).toBe(0);
+  l.state.fate = 'hears'; expect((await l.engine.status()).state).toBe('ready'); expect((await l.engine.run(input(), how())).ok).toBe(true);
+});
+it('stands by only when its files are here', async () => { const none = lab({ kept: false }); await none.engine.standBy(); expect(none.made).toEqual([]); const l = lab(); await l.engine.standBy(); expect(l.made.map(m => m.got)).toEqual([['up']]); expect(l.state.open).toBe(0); });
