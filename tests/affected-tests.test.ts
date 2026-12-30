@@ -46,6 +46,10 @@ describe('the tests a change needs', () => {
       'e2e/a.spec.ts', 'testing/v4/e2e/a.spec.ts', 'testing/v6/firstBuild.ts', 'assets/a.png', 'src/a.json', 'something.new', 'scripts/test-report.mjs']) expect(of('docs/a.md', f).all, f).toContain(f);
     expect(of().all).not.toBe('');
   });
+  it('AF-16 a test or helper in a folder that is not looked through (the Voice lab, the V4+ browser tests, the QA lab) brings everything; its documents do not', () => {
+    for (const f of ['testing/voice-lab/a.spec.ts', 'testing/voice-lab/p1/helper.mjs', 'testing/voice-lab/words.json', 'testing/v4plus/e2e/a.spec.ts', 'qa/lab/a.spec.ts', 'docs/tool.mjs']) expect(of('docs/a.md', f).all, f).toContain(f);
+    expect(of('testing/voice-lab/README.md').all).toBe('');
+  });
   it('AF-08 code that no test reaches is not proven by running nothing', () => {
     expect(unproven(['docs/a.md', 'src/alone.ts'], [])).toBe('src/alone.ts'); expect(unproven(['src/alone.ts'], ['tests/a.test.ts'])).toBe(''); expect(unproven(['docs/a.md'], [])).toBe('');
     expect(onlyText(['a.md', 'docs/b.md'])).toBe(true); expect(onlyText(['a.md', 'b.ts'])).toBe(false);

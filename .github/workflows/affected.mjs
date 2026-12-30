@@ -12,12 +12,14 @@ export const SENSITIVE = new RegExp([
   '^src/(.*/)?[^/]*(sign-?(in|up|out)|log-?in|password|session|guardian|consent|privacy|private|child|student|roster|pupil|famil|parent|names?(?![a-z])|attend|absen|unwell|invite|enrol|academy|photo|picture|record|feedback|erase|delete|remov|withdraw|secret|token|access|storage|store(?![a-z])|supabase|database|persist|yourdata|profile|phone|workspace|linkreq|coachfrom|ownersonly|staff)[^/]*$',
 ].join('|'), 'i');
 /** What can be tied to its tests. Everything else (packages, settings, workflows, hooks, pictures, the app's shell) stands under every test. */
-const TIED = /^(src\/.*\.tsx?|tests\/(?!support\/).*|testing\/(?!v4\/e2e\/|v4\/tools\/|v6\/firstBuild).*|scripts\/.*|public\/admin\/.*|\.(claude|agents)\/skills\/.*|(docs|qa|founders|governance|ai-workspace)\/.*|\.github\/[^/]+\.md|[^/]+\.md)$/;
+const TIED = /^(src\/.*\.tsx?|tests\/(?!support\/).*|testing\/(?!v4\/e2e\/|v4\/tools\/|v6\/firstBuild|voice-lab\/.*(?<!\.md)$).*|scripts\/.*|public\/admin\/.*|\.(claude|agents)\/skills\/.*|(docs|qa|founders|governance|ai-workspace)\/.*|\.github\/[^/]+\.md|[^/]+\.md)$/;
 /** Scripts that run or build everything themselves: no test can stand in for them (tests/affected-tests.test.ts compares this with the workflow and package.json). */
 const RUNNER = /^scripts\/(test-[^/]*|lost-errors-reporter|local-supabase|check-first-load)\.mjs$/;
 const CODE = /^(src\/|scripts\/|public\/admin\/).*\.(tsx?|m?js|html)$/, TEXT = /\.md$/;
 const UNIT = /^(tests|testing\/v4)\/.*\.test\.ts$/, COMPONENT = /^(tests\/component|testing\/v4)\/.*\.test\.tsx$/, NOT_RUN = /^testing\/v4\/launch\//, SPEC = /^testing\/v6\/.*\.spec\.ts$/;
 const ROOTS = ['src', 'tests', 'testing/v4', 'testing/v6', 'e2e/support', 'scripts', 'supabase/functions', 'public/admin', 'qa/ai-qa', '.github/workflows', '.claude/hooks'];
+/** Code in a folder that is not looked through: nobody knows which tests it is or brings. */
+const unseen = (f) => /\.(tsx?|m[tj]s|c?js|sh)$/.test(f) && f.includes('/') && !/^\.(claude|agents)\/skills\//.test(f) && !ROOTS.some((dir) => f.startsWith(`${dir}/`));
 const ENDS = ['', '.ts', '.tsx', '.web.ts', '.web.tsx', '.native.ts', '.native.tsx', '.mjs', '.js', '.mts', '/index.ts', '/index.tsx'];
 /** In every test the words come from here (ALL_WORDS in vitest.config.mts). */
 const WORDS = 'tests/support/allWords.ts';
@@ -40,7 +42,7 @@ export function affected(changed, files) {
   const everything = (why) => ({ all: why, unit: [], component: [], specs: [] });
   if (!changed.length) return everything('the list of changed files is empty');
   for (const f of changed) if (SENSITIVE.test(f)) return everything(`${f} belongs to privacy, sign-in, database or children's data (E11)`);
-  for (const f of changed) if (!TIED.test(f) || RUNNER.test(f)) return everything(`${f} stands under every test, or is of a kind not known here`);
+  for (const f of changed) if (!TIED.test(f) || RUNNER.test(f) || unseen(f)) return everything(`${f} stands under every test, or is of a kind not known here`);
 
   const facts = new Map(), touched = new Set(changed);
   const look = (file) => {
