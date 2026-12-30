@@ -1,0 +1,6 @@
+-- WAY BACK of 202612301000_voice_lab.sql. NOT a file to apply. It deletes the saved prompt versions, the choices and the counts: only on the founder's word. Turn the server function voice-lab off first.
+begin;
+drop function if exists public.voice_lab_use(uuid, text), public.voice_lab_state(), public.voice_lab_prompt_list(), public.voice_lab_prompt_save(uuid, text, text), public.voice_lab_prompt_delete(uuid),
+  public.voice_lab_choice_read(), public.voice_lab_choice_save(uuid, text, text, text, text, uuid), coach_private.voice_lab_require_admin(uuid), coach_private.voice_lab_left(date);
+drop table if exists public.voice_lab_choices, public.voice_lab_prompts, public.voice_lab_uses;
+commit;

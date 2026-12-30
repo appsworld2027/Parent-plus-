@@ -12,9 +12,10 @@ import { NOT, turned } from './turned.ts';
 const SPOKEN = 1 / 3;
 /** The second listener is not waited for longer than this once the first has answered. */
 const WAIT_MS = 8000;
-const WORD = /[\p{L}\p{M}\p{N}]+/gu, wordsOf = (t: string) => t.normalize('NFC').match(WORD) ?? [], sounds = (w: string) => soundsLike(w) || w.toLowerCase();
+const WORD = /[\p{L}\p{M}\p{N}]+/gu;
+export const wordsOf = (t: string) => t.normalize('NFC').match(WORD) ?? [], sounds = (w: string) => soundsLike(w) || w.toLowerCase();
 /** For each word of `a` its place in `b`, in the same order; -1: it is not there. */
-function places(a: readonly string[], b: readonly string[]): number[] {
+export function places(a: readonly string[], b: readonly string[]): number[] {
   const d = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
   for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) d[i][j] = a[i] === b[j] ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]);
   const out = a.map(() => -1); for (let i = 0, j = 0; i < a.length && j < b.length;) if (a[i] === b[j]) out[i++] = j++; else if (d[i + 1][j] >= d[i][j + 1]) i++; else j++; return out;
