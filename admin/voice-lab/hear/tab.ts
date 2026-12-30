@@ -69,7 +69,7 @@ export function wordsTab(engines: typeof allEngines): Tab {
         const get = async () => {
           if (isOff(b)) return; halt = new AbortController(); off(b, true); bar.box.hidden = stop.hidden = false; told.textContent = '';
           // A moment of silence makes the engine fetch its model; that it hears nothing in it is the good end.
-          const r = await safely(() => t.run({ sound: SILENCE, language: 'auto', names: [] }, { signal: halt!.signal, progress: bar.to })); bar.box.hidden = true; hide(stop, true, b); off(b, false); if (r.ok || r.code === 'NO_SPEECH' || /* its card then says why */ r.code === 'NOT_HERE') await load(); else told.textContent = say(r.code);
+          const r = await safely(() => t.run({ sound: SILENCE, language: 'auto', names: [] }, { signal: halt!.signal, progress: bar.to })); bar.box.hidden = true; hide(stop, true, b); off(b, false); if (r.ok || r.code === 'NO_SPEECH' || /* its card then says why */ r.code === 'NOT_HERE' || r.code === 'OFFLINE') await load(); else told.textContent = say(r.code);
         }; extra.push(add(plain('div', null, 'row'), b, stop), bar.box, told);
       }
       const c = optionCard(o, status, ...extra), h = c.querySelector('h3')!; h.id = `hear-${o.id}`; h.tabIndex = -1; return el('li', { aria: { 'aria-labelledby': h.id } }, c);
@@ -96,7 +96,7 @@ export function wordsTab(engines: typeof allEngines): Tab {
     const column = (t: Transcriber, recording: string, sound: Uint8Array, halt: AbortController) => {
       const o = t.option, name = el('h3', { id: `hear-a-${o.id}` }, o.name), body = el('div', { aria: { role: 'status' } }, line('Listening…')), a = el('article', { className: 'card', aria: { 'aria-labelledby': name.id } }, name, body);
       const go = async () => {
-        const r = await safely(() => t.run({ sound, language: lab.inputs().language, names: lab.inputs().names }, { signal: halt.signal, progress: p => { body.replaceChildren(line(p < 1 ? `Getting ready: ${Math.round(p * 100)}%` : 'Listening…')); } })), row = await keep(recording, o.id, r), why = !r.ok && r.code === 'NOT_HERE' ? await t.status().then(s => s.why, () => '') : '', samples = r.ok ? samplesOf(sound) : null, holes = r.ok && samples ? unheard(samples, r.words) : [];
+        const r = await safely(() => t.run({ sound, language: lab.inputs().language, names: lab.inputs().names }, { signal: halt.signal, progress: p => { body.replaceChildren(line(p < 1 ? `Getting ready: ${Math.round(p * 100)}%` : 'Listening…')); } })), row = await keep(recording, o.id, r), why = !r.ok && (r.code === 'NOT_HERE' || (r.code === 'OFFLINE' && o.place === 'phone')) ? await t.status().then(s => s.why, () => '') : '', samples = r.ok ? samplesOf(sound) : null, holes = r.ok && samples ? unheard(samples, r.words) : [];
         const pick = r.ok ? button('Use this one', () => { lab.use({ transcript: row.id }); lab.choose({ transcriber: o.id }); }, true) : null; if (pick) a.append(pick);
         const paint = () => { if (!r.ok) return body.replaceChildren(line(why || say(r.code))); body.replaceChildren(line(r.text), line(`Took ${seconds(r.ms)}`), ...numbers(r).map(line), ...holes.map(h => line(`There was sound but no word from second ${Math.round(h.from)} to ${Math.round(h.to)}.`))); };
         const mark = () => { if (pick) { pick.hidden = !!unsaved.get(row.id)?.isNew; const on = lab.transcript()?.id === row.id; pick.textContent = on ? '✓ In use' : 'Use this one'; } }; paint(); mark(); rows.set(row.id, { row, paint: () => { paint(); mark(); } }); return r;
@@ -135,7 +135,7 @@ export function wordsTab(engines: typeof allEngines): Tab {
     };
     const speed = (r: Transcript) => `${r.firstMs === null ? 'Time to the first word: not known' : `First word after ${seconds(r.firstMs)}`}. ${r.lagMs === null ? 'This engine does not say how far it was behind' : `Usually ${seconds(r.lagMs)} behind`}.`;
     host.addEventListener('leave', () => talk?.leave());
-    refresh = () => { /* the part that records, while there is still a connection */ void prepare(); if (!running && !talk) void load(); void paintRecordings(); }; lab.changed(() => { if (!running && !talk) { void paintRecordings(); paintSecond(); } rows.forEach(r => r.paint()); }); refresh();
+    refresh = () => { /* the part that records, while there is still a connection */ void prepare(); if (!running && !talk) void load(); void paintRecordings(); }; let online = lab.online(); lab.changed(() => { const back = lab.online() && !online; online = lab.online(); /* An engine or the cloud was missing for want of a connection. */ if (back && !running && !talk) void load(); if (!running && !talk) { void paintRecordings(); paintSecond(); } rows.forEach(r => r.paint()); }); refresh();
   } };
 }
 export const liveTab: Tab = wordsTab(allEngines);

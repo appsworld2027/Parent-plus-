@@ -34,7 +34,7 @@ Proof: Unit and Integration = vitest with made-up services; DB = a throwaway dat
 | VL-B-07 | I type what was said: wrong words %, names right, invented words, time | Unit: texts with counted mistakes, English and Hindi | B |
 | VL-B-08 | Nothing typed: these numbers are left out, never shown as 0 | Unit: empty text | B |
 | VL-B-09 | No speech: "No speech was heard", no invented sentence; a silent recording is not sent and costs nothing | Integration: silent WAV, count unchanged | C |
-| VL-B-10 | Offline: phone engines run; cloud engines say "No connection" and send nothing | E2E: network cut | B |
+| VL-B-10 | Offline: phone engines run, also when tab b is first opened then; one whose program is not loaded says that it needs a connection and never blames the phone; cloud engines say "No connection" and send nothing | E2E: network cut | B |
 | VL-B-11 | A model downloads once, with size before and progress; stopped, it goes on or starts again; a file with another hash is refused | E2E: small invented file, broken file | B |
 | VL-B-12 | On-phone engines send no sound: not one request while they run | E2E: every request of the page is listed; a fetch out of the worker is refused | B |
 | VL-B-13 | The browser's own speech service says "sound may leave this phone" before first use | E2E: label seen before the start | B |

@@ -7,7 +7,7 @@ import { wordsTab } from '../../admin/voice-lab/hear/tab.ts';
 import type { Choice, LabError, Option, Pcm, Result, Transcriber, Transcript, Word } from '../../supabase/functions/_shared/voice-lab/contract.ts';
 import { spoken } from '../../tests/voice-lab/hear-sounds.ts';
 
-const set = JSON.parse(decodeURIComponent(location.hash.slice(1) || '%7B%7D')) as { files?: { url: string; bytes: number; sha256: string }[]; indic?: { url: string; bytes: number; sha256: string }[]; second?: string; noMicrophone?: boolean; full?: boolean; cloud?: string[]; recordings?: number; script?: string };
+const set = JSON.parse(decodeURIComponent(location.hash.slice(1) || '%7B%7D')) as { files?: { url: string; bytes: number; sha256: string }[]; indic?: { url: string; bytes: number; sha256: string }[]; second?: string; noMicrophone?: boolean; full?: boolean; cloud?: string[]; recordings?: number; script?: string; /** The page opens as main.ts does it; the tab only when the button is pressed. */ later?: boolean };
 const g = globalThis as unknown as { asked: { what: string; engine: string; bytes: number }[]; rows: KeptTranscript[]; stops: number; starts: number; used: unknown[]; chosen: Partial<Choice>; opened: (string | null)[]; shut: number; givenBack: number; /** The phone has no room. */ full: boolean; end(why: string): void };
 g.full = !!set.full; g.asked = []; g.rows = []; g.used = []; g.chosen = set.second ? { second: set.second } : {}; g.opened = []; g.shut = g.givenBack = 0; g.stops = g.starts = 0;
 const option = (id: string, more: Partial<Option> = {}): Option => ({ id, kind: 'transcriber', name: id.toUpperCase(), place: 'cloud', service: 'groq', sound: 'leaves', cost: 'Free', limit: '20 a day here', maker: 'https://maker.test', licence: 'MIT', scoreTrusted: false, live: false, ...more });
@@ -38,4 +38,6 @@ const lab = {
   },
 } as unknown as Lab;
 const mine = shruti(set.files ? { files: set.files } : {}), hindi = indic(set.indic ? { files: set.indic } : {});
-wordsTab(async l => { const c = await cloudTranscribers(l); return { list: [mine, talker, mayLeave, ...(set.indic ? [hindi] : []), ...(c.ok ? c.list : [])], cloud: c.ok ? null : c }; }).mount(document.querySelector('main')!, lab);
+for (const e of ['online', 'offline']) window.addEventListener(e, tell); // as main.ts
+const open = () => wordsTab(async l => { const c = await cloudTranscribers(l); return { list: [mine, talker, mayLeave, ...(set.indic ? [hindi] : []), ...(c.ok ? c.list : [])], cloud: c.ok ? null : c }; }).mount(document.querySelector('main')!, lab);
+if (set.later) { void Promise.all([mine.standBy(), hindi.standBy()]); const b = document.createElement('button'); b.textContent = 'Open the tab'; b.onclick = () => { b.remove(); open(); }; document.body.prepend(b); } else open();

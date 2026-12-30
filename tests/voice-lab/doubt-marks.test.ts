@@ -66,6 +66,11 @@ describe('names of my list (VL-D-05)', () => {
     ['another spelling', 'Meera and Vihan ran', ['Meera~Mira', 'Vihan~Vihaan']], ['with a comma', 'today Meera, ran', ['Meera,~Mira']], ['both in one sentence', 'Arav and Aarav ran', ['Arav~Aarav']],
     ['an ordinary word that is spelled like a name', 'it may rain', []], ['a name of nobody on the list', 'Neha ran', []],
   ])('%s', (_, text, want) => { expect(near(text)).toEqual(want); });
+  test.each([
+    ['side by side', 'today Meera Kabeer ran fast', ['Meera~Mira', 'Kabeer~Kabir']], ['the first is right', 'today Mira Kabeer ran fast', ['Kabeer~Kabir']], ['the second is right', 'today Meera Kabir ran fast', ['Meera~Mira']],
+    ['a surname of nobody behind it', 'today Meera Sharma ran fast', ['Meera~Mira']], ['three', 'today Meera Kabeer Vihan ran', ['Meera~Mira', 'Kabeer~Kabir', 'Vihan~Vihaan']], ['with a comma', 'today Meera, Kabeer, ran', ['Meera,~Mira', 'Kabeer,~Kabir']],
+    ['twice', 'today Meera Kabeer ran and Meera Kabeer sang', ['Meera~Mira', 'Kabeer~Kabir', 'Meera~Mira', 'Kabeer~Kabir']], ['both right', 'today Mira Kabir ran fast', []], ['nobody on the list', 'today Neha Gupta ran fast', []],
+  ])('two names without a word between them, %s', (_, text, want) => { expect(near(text)).toEqual(want); });
   it('twice in a text: marked twice', () => { expect(near('Meera ran and Meera sang')).toEqual(['Meera~Mira', 'Meera~Mira']); });
   it('no list, no mark', () => { expect(run('Meera ran', 'Meera ran').every(m => m.state === 'sure' && m.name === null)).toBe(true); });
 });
