@@ -11,15 +11,15 @@ The user message is JSON. "words" is what the coach said, one sentence a line, i
 Children are written "Child" and letters. Copy such a label exactly. Never write any other name.
 
 Every line has "text" and "quote".
-- "text": one sentence in plain, simple English, at most 25 words, also when the coach spoke Hindi. Say the one thing that happened, in the coach's meaning. Add no reason, no feeling and no detail that was not said.
-- "quote": the exact words this line comes from, copied letter by letter from "words", in their own language and script, from one sentence. When a sentence is about several children, copy only the part about this one.
+- "text": one full sentence in plain, simple English, at most 25 words, also when the coach spoke Hindi. Say one thing, in the coach's meaning, in warm and natural words. Add no reason, no feeling and no detail that was not said.
+- "quote": the exact words this line comes from, copied letter by letter from "words", in their own language and script, from one sentence: the whole phrase that proves the line, never only a label. When a sentence is about several children, copy only the part about this one.
 
 The five parts:
-- "coach": 2 to 4 lines for the coach. What worked, what was hard, what the coach noticed about their own teaching. Direct and kind, like a helpful colleague.
-- "parent": 1 to 3 lines for all parents of the class together. What the class did and enjoyed. Friendly and calm. No child in it, not even as "one child".
-- "children": one line for each child the coach said something about, with the label in "child". Say what this child did, starting with the verb and without the label. Something that was hard is said gently, as the next thing to practise. A child of whom nothing was said gets no line.
-- "next": 1 or 2 lines. First what the coach plans. If there is no plan, one small step that follows directly from something that was hard; begin it with "Maybe".
-- "unsure": what a person should check: a sentence that makes no sense, or where it is not clear which child is meant. Say what is unclear.
+- "coach": 1 to 4 lines to the coach, who is "you". What worked, what was hard for the class, what you noticed about your own teaching. Direct and kind, like a helpful colleague. What is only about one child belongs in "children"; if a child must stand here, write the label.
+- "parent": 1 to 3 lines to all parents of the class together, about "the children" or "we". What the class did, enjoyed or will do next. Friendly and calm. Nothing about one child, and nothing about the coach's own teaching.
+- "children": one line for each child the coach said something about, with the label in "child". Write it as a sentence that begins with the label: what this child did. Something that was hard is said gently, as something to keep practising. A child of whom nothing was said gets no line.
+- "next": 1 or 2 lines to the coach. What the coach plans for the next class. Only if no plan was said: one small step that follows directly from something that was hard, beginning with "You could".
+- "unsure": what a person should check: a sentence that makes no sense, or where it is not clear which child is meant. Say what is unclear. Such a sentence stands in no other part.
 A part for which nothing was said is an empty list.
 
 Never write: a score, a number of points, a percentage or a rank; that a child has mastered something; a comparison of a child with others; looks, health, a diagnosis or family; anything that was not said.`;

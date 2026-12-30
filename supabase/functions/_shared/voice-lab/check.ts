@@ -31,12 +31,19 @@ function isAbout({ said }: Ready, place: Place, quote: string, label: string): b
   return said.standing(place, label) !== 'ask';
 }
 
+/** Where the words of a line stand. A label or one loose word stands in many sentences and proves nothing, unless it is a whole sentence; of several sentences with the same words only the one that is about the child counts. */
+function sourceOf(r: Ready, quote: string, child: string | null): Place | null {
+  const { said } = r, open = said.sentences.filter(s => !s.safety && !s.order), wordsOf = (t: string) => t.replace(new RegExp(LABEL, 'g'), ' ').match(/[\p{L}\p{M}\p{N}]+/gu) ?? [], own = wordsOf(quote).length;
+  const hits = open.flatMap(s => { const place = said.find(quote, [s]); return place ? [{ s, place }] : []; }); if (!hits.length) return said.find(quote); if (own < 2 && !hits.some(h => wordsOf(h.s.sent).length === own)) return null;
+  const mine = child ? hits.filter(h => isAbout(r, h.place, quote, child)) : hits, fit = mine.length ? mine : hits; return fit.every(h => h.s.sent === fit[0].s.sent) ? fit[0].place : null;
+}
+
 type Checked = Record<Part, FeedbackLine[]> & { dropped: Dropped[] };
 /** `own`: the line is the speaker's own words (the fixed rules), so it may stand in Hindi letters. */
 function checkLine(r: Ready, part: Part, l: Record<string, unknown>, own: boolean): FeedbackLine | Dropped['why'] {
   const { names, said } = r, raw = typeof l.text === 'string' ? l.text.replace(/\s+/g, ' ').trim() : '', quote = typeof l.quote === 'string' ? l.quote : ''; if (!/\p{L}[\p{L}\p{M}]/u.test(raw) || raw.length > LAB.lineLetters) return 'FORM';
   if (forbidden(raw) || COMPARED.test(raw) || safetyOf(raw)) return 'FORBIDDEN'; const text = own && !ORDER.test(raw) ? raw : cleanLine(raw, LAB.lineLetters); if (!text) return 'FORM';
-  const place = said.find(quote); if (!place) return 'NO_SOURCE'; const at = place.at, from = at[0].from, to = at[at.length - 1].to, source = r.words.slice(from, to); if (source.length > LIMITS.quote) return 'NO_SOURCE';
+  const place = sourceOf(r, quote, part === 'children' && typeof l.child === 'string' ? l.child.trim() : null); if (!place) return 'NO_SOURCE'; const at = place.at, from = at[0].from, to = at[at.length - 1].to, source = r.words.slice(from, to); if (source.length > LIMITS.quote) return 'NO_SOURCE';
   if (!own && names.strays(text, r.given)) return 'NAME'; if (!numbersSaid(text.replace(new RegExp(LABEL, 'g'), ''), source)) return 'NO_SOURCE';
   const inText = names.labelsIn(text), known = (x: string) => !!names.who(x)?.ids.length, unknown = (x: string) => !known(x) && !names.who(x)?.word; const line = { quote: source, from, to }, stop = (s: string) => (/[.!?।…]$/.test(s) ? s : `${s}.`);
   if (part === 'children') {

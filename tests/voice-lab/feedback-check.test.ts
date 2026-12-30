@@ -29,6 +29,14 @@ describe('a line that stands', () => {
 });
 describe('a line that is dropped, with its reason', () => {
   it('words that nobody said, or no words at all', () => { expect(dropped('coach', { text: 'The music was lovely.', quote: 'the music was lovely' }).why).toBe('NO_SOURCE'); expect(dropped('next', { text: 'Try a cartwheel.', quote: '' }).why).toBe('NO_SOURCE'); expect(dropped('unsure', { text: 'Something is open.' }).why).toBe('NO_SOURCE'); });
+  it('only a label, or one loose word, is no source: it would point at the wrong sentence (seen at Groq, 30 Dec 2026)', () => {
+    const words = 'Mira was brave on the beam. Mira and Kabir helped each other with the mats. Super!'; for (const quote of ['Child A', 'Child A and Child B', 'mats']) expect(dropped('children', { child: 'Child A', text: 'Helped with the mats.', quote }, words).why, quote).toBe('NO_SOURCE');
+    expect(look({ coach: [{ text: 'You said super.', quote: 'Super!' }] }, words).coach).toHaveLength(1);
+  });
+  it('words that stand in two sentences: the one about the child, or none', () => {
+    const words = 'Mira was very good. Kabir was very good. The music was very good.'; expect(look({ children: [{ child: 'Child B', text: 'Was very good.', quote: 'was very good' }] }, words).children).toMatchObject([{ child: 1, quote: 'Kabir was very good.' }]);
+    expect(dropped('coach', { text: 'It was very good.', quote: 'was very good' }, words).why).toBe('NO_SOURCE');
+  });
   it('a number that was not said', () => { expect(dropped('coach', { text: 'The warm up took 25 minutes.', quote: 'The warm up was too long' }).why).toBe('NO_SOURCE'); });
   it('the words of another child', () => {
     expect(dropped('children', { child: 'Child B', text: 'Was happy.', quote: 'Child A was happy' }).why).toBe('WRONG_CHILD'); expect(dropped('children', { child: 'Child B', text: 'Was brave.', quote: 'Child A was brave on the beam' }).why).toBe('WRONG_CHILD');
