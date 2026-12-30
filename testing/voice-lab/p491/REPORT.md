@@ -25,6 +25,8 @@ Cause, `admin/voice-lab/hear/names.ts`:
 
 **Tests run on `fc6569c08`:** unit, all of `tests/voice-lab`: 1024 of 1024 (34 files). Browser (Chromium), `hear`, `hear-joined`, `review`, `doubt`: 94 of 94.
 
+**Red at `fc6569c08`, already repaired:** `tests/fresh-process.test.ts` ("every file, once": `feedback-joined.test.ts` measures time and was not in the list). Repaired by the builders in `14883de8d` on `feat/voice-lab`, joined here; that file passes again.
+
 **NOT RUN:** the other browser specs, the server part (P477), real engines, Safari, a phone, real voices, a coach.
 
 ## Jobs 2 and 3: not begun, wait for P490 to name the commit
