@@ -50,7 +50,7 @@ function checkLine(r: Ready, part: Part, l: Record<string, unknown>, own: boolea
     const label = typeof l.child === 'string' ? l.child.trim() : ''; if (!label) return 'WRONG_CHILD'; if (unknown(label)) return 'UNKNOWN_CHILD'; const who = names.who(label)!; if (who.ids.length !== 1 || who.word || !isAbout(r, place, quote, label)) return 'WRONG_CHILD';
     const shown = forChild(text, label, at.flatMap(s => s.labels), names); return shown && /\p{L}[\p{L}\p{M}]/u.test(shown) ? { ...line, text: stop(shown), child: Number(who.ids[0]) } : 'WRONG_CHILD';
   }
-  if (part === 'parent' && inText.length) return 'WRONG_CHILD';
+  if (part === 'parent' && inText.length) return 'PARENTS';
   for (const x of inText) { if (!names.who(x)) return 'UNKNOWN_CHILD'; if (!at.some(s => s.labels.includes(x) || (s.guess && s.about === x))) return 'WRONG_CHILD'; if (!own && unknown(x) && part !== 'unsure') return 'UNKNOWN_CHILD'; }
   // One child in the line, several in its words: it must be the one these words are about.
   if (!own && part !== 'unsure' && inText.length === 1 && known(inText[0]) && !isAbout(r, place, quote, inText[0]) && said.named(quote).length !== 1) return 'WRONG_CHILD';
