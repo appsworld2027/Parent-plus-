@@ -2086,14 +2086,23 @@
 			names: [n]
 		}))), ends = [], whole = main.map((w) => w.text.normalize("NFC")).join(" ");
 		main.reduce((at, w, i) => (ends[i] = at + w.text.normalize("NFC").length) + 1, 0);
-		const hidden = who.hide(whole);
-		for (const m of hidden.text.matchAll(/Child [A-Z]{1,2}/g)) {
-			const w = who.who(m[0]);
-			if (!w || w.unknown === null || !w.ids.length || w.word && !everyday) continue;
-			if (parts.some((p) => plain$2(p) === plain$2(w.said) || latin(p) !== latin(w.said) && soundsLike(p) === soundsLike(w.said))) continue;
-			const [from] = hidden.back(m.index, m.index + m[0].length), at = ends.findIndex((e) => e > from);
-			if (at >= 0) out[at] = w.ids.map((id) => list[Number(id)]).join(" or ");
-		}
+		const look = (text, start, several) => {
+			const hidden = who.hide(text);
+			for (const m of hidden.text.matchAll(/Child [A-Z]{1,2}/g)) {
+				const w = who.who(m[0]);
+				if (!w || w.unknown === null) continue;
+				const [from, to] = hidden.back(m.index, m.index + m[0].length), at = ends.findIndex((e) => e > start + from);
+				if (!w.ids.length && several && at >= 0) {
+					for (let i = at; i < main.length && startOf(i) < start + to; i++) if (/\s/.test(w.said)) look(main[i].text.normalize("NFC"), startOf(i), false);
+					continue;
+				}
+				if (!w.ids.length || w.word && !everyday) continue;
+				if (parts.some((p) => plain$2(p) === plain$2(w.said) || latin(p) !== latin(w.said) && soundsLike(p) === soundsLike(w.said))) continue;
+				if (at >= 0) out[at] = w.ids.map((id) => list[Number(id)]).join(" or ");
+			}
+		};
+		const startOf = (i) => i ? ends[i - 1] + 1 : 0;
+		look(whole, 0, true);
 		return out;
 	}
 	const inNoise = (w, loudAt, around) => loudAt.some((s) => around === null ? (w.from + w.to) / 2 >= s && (w.from + w.to) / 2 < s + 1 : w.from < s + 1 + around && w.to > s - around);
@@ -2798,6 +2807,11 @@
 
 // admin/voice-lab/hear/phone.ts
 	const megabytes$1 = (n) => `${Math.max(1, Math.round(n / 1e6))} MB`;
+	/** The model is kept, the maker's program is not: it is fetched each time the page opens, and after a run that ended its worker. */
+	const NO_PROGRAM = {
+		state: "not-on-this-phone",
+		why: "Not just now: the small program of this engine is not loaded, and it needs a connection for a moment. The model is safe on this phone and is not downloaded again. Connect, then this engine is ready by itself."
+	};
 	/** `program`: the worker loads this engine's own program as it starts. */
 	const browserParts = (program) => ({
 		fetch: (...a) => fetch(...a),
@@ -2843,25 +2857,19 @@
 			};
 			return p;
 		};
-		/** Has loaded its program already, so that after a Stop the next run needs no network. */
-		const standBy = () => new Promise((then) => {
-			if (spare) return then();
-			const late = setTimeout(then, 3e3), over = () => {
-				clearTimeout(late);
-				then();
-			};
+		let rising = Promise.resolve(false);
+		/** A worker that has loaded its program already, so that the next run needs no network. False: the program could not be fetched, which says nothing about this phone. */
+		const rise = () => spare ? rising : rising = new Promise((then) => {
 			try {
-				const p = spare = d.start();
-				p.onerror = () => {
+				const p = spare = d.start(), no = () => {
 					if (spare === p) spare = null;
-					over();
+					p.end();
+					then(false);
 				};
+				p.onerror = no;
 				p.onmessage = (m) => {
-					if (m.is === "failed" && spare === p) {
-						spare = null;
-						p.end();
-					}
-					over();
+					if (m.is === "failed") no();
+					else then(true);
 				};
 				p.post({
 					id: 0,
@@ -2869,8 +2877,16 @@
 				});
 			} catch {
 				spare = null;
-				over();
+				then(false);
 			}
+		});
+		/** Waits at most three seconds. */
+		const standBy = () => new Promise((then) => {
+			const late = setTimeout(then, 3e3);
+			rise().then(() => {
+				clearTimeout(late);
+				then();
+			});
 		});
 		/** One question to the worker, until it is done or stopped. Stopping ends the worker: a calculation cannot be interrupted otherwise. */
 		const ask = (m, how, also, move) => new Promise((then) => {
@@ -2914,6 +2930,14 @@
 				}
 				if (!await everyKept()) held = files;
 			}
+			if (!port) {
+				const up = await new Promise((then) => {
+					how.signal.addEventListener("abort", () => then(true), { once: true });
+					rise().then(then);
+				});
+				if (how.signal.aborted) return "STOPPED";
+				if (!up) return "OFFLINE";
+			}
 			const r = await ask({
 				id: ++count,
 				do: "load",
@@ -2933,13 +2957,18 @@
 			});
 			return before.then(() => free);
 		};
+		const kept = async () => !!held || await everyKept();
 		return {
 			bytes,
 			ask,
 			load,
 			turn,
 			standBy,
-			/** The files are here; whether they are still right is seen when they are used. */ kept: async () => !!held || await everyKept(),
+			/** Whether a run can begin without a network. */ up: () => !!(spare ?? port),
+			/** The files are here; whether they are still right is seen when they are used. */ kept,
+			/** For the moment the page opens: the program is fetched while there is a connection, but only for a model that is here. */ prepare: async () => {
+				if (!d.can() && await kept()) await standBy();
+			},
 			next: () => ++count,
 			end,
 			post: (m) => port?.post(m),
@@ -2965,7 +2994,7 @@
 					return !bad ? {
 						state: "ready",
 						why: ""
-					} : bad === "DOWNLOAD" ? needs : {
+					} : bad === "DOWNLOAD" ? needs : bad === "OFFLINE" ? NO_PROGRAM : {
 						state: "not-on-this-phone",
 						why: "The engine did not start here. Reload the page to try again."
 					};
@@ -3045,6 +3074,7 @@
 				live: true,
 				download: phone.bytes
 			},
+			standBy: phone.prepare,
 			status: () => phone.status(`${size} come once and then stay on this phone.`),
 			async run(input, how) {
 				if (d.can()) return {
@@ -3154,7 +3184,7 @@
 		"service-not-allowed": "NOT_HERE",
 		"language-not-supported": "NOT_HERE"
 	};
-	const own = {
+	const own$1 = {
 		make: () => {
 			const g = globalThis;
 			return g.SpeechRecognition ?? g.webkitSpeechRecognition ?? null;
@@ -3163,7 +3193,7 @@
 	};
 	function browserSpeech(parts = {}) {
 		const d = {
-			...own,
+			...own$1,
 			...parts
 		}, id = "browser-speech";
 		return {
@@ -3412,6 +3442,7 @@
 				live: false,
 				download: phone.bytes
 			},
+			standBy: phone.prepare,
 			async status() {
 				const why = d.can();
 				if (why) return {
@@ -3424,8 +3455,8 @@
 					state: "needs-download",
 					why: `${megabytes$1(phone.bytes)} come once and then stay on this phone.`
 				};
-				phone.standBy();
-				return {
+				await phone.standBy();
+				return !phone.up() ? NO_PROGRAM : {
 					state: "ready",
 					why: ""
 				};
@@ -3472,11 +3503,14 @@
 	}
 
 // admin/voice-lab/hear/list.ts
+	const own = [shruti(), indic()];
 	const here = [
-		shruti(),
+		own[0],
 		browserSpeech(),
-		indic()
+		own[1]
 	];
+	/** As the page opens, while there is a connection: the programs of the engines whose models are here. */
+	const standBy = () => Promise.all(own.map((e) => e.standBy().catch(() => {})));
 	/** `cloud`: why the engines of the cloud are missing; null when they are there. */
 	async function allEngines(lab) {
 		const c = await cloudTranscribers(lab);
@@ -6059,7 +6093,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 							bar.box.hidden = true;
 							hide(stop, true, b);
 							off(b, false);
-							if (r.ok || r.code === "NO_SPEECH" || r.code === "NOT_HERE") await load();
+							if (r.ok || r.code === "NO_SPEECH" || r.code === "NOT_HERE" || r.code === "OFFLINE") await load();
 							else told.textContent = say$1(r.code);
 						};
 						extra.push(add(el$1("div", null, "row"), b, stop), bar.box, told);
@@ -6147,7 +6181,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 							progress: (p) => {
 								body.replaceChildren(line(p < 1 ? `Getting ready: ${Math.round(p * 100)}%` : "Listening…"));
 							}
-						})), row = await keep(recording, o.id, r), why = !r.ok && r.code === "NOT_HERE" ? await t.status().then((s) => s.why, () => "") : "", samples = r.ok ? samplesOf$1(sound) : null, holes = r.ok && samples ? unheard(samples, r.words) : [];
+						})), row = await keep(recording, o.id, r), why = !r.ok && (r.code === "NOT_HERE" || r.code === "OFFLINE" && o.place === "phone") ? await t.status().then((s) => s.why, () => "") : "", samples = r.ok ? samplesOf$1(sound) : null, holes = r.ok && samples ? unheard(samples, r.words) : [];
 						const pick = r.ok ? button("Use this one", () => {
 							lab.use({ transcript: row.id });
 							lab.choose({ transcriber: o.id });
@@ -6355,7 +6389,11 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 					if (!running && !talk) load();
 					paintRecordings();
 				};
+				let online = lab.online();
 				lab.changed(() => {
+					const back = lab.online() && !online;
+					online = lab.online();
+					if (back && !running && !talk) load();
 					if (!running && !talk) {
 						paintRecordings();
 						paintSecond();
@@ -9067,6 +9105,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 		$("left").textContent ||= "Free requests left today: not known yet.";
 		if (!opened) {
 			opened = true;
+			standBy();
 			drawTabs();
 			show(fromAddress());
 		}

@@ -24,10 +24,10 @@ function boxes(...kept: [string, Uint8Array][]): Boxes & { inside: Map<string, U
   const inside = new Map(kept); return { inside, open: async () => ({ match: async u => (inside.has(u) ? new Response(inside.get(u)!.slice()) : undefined), put: async (u, r) => { inside.set(u, new Uint8Array(await r.arrayBuffer())); }, delete: async u => inside.delete(u) }) };
 }
 const both: [string, Uint8Array][] = [[model.url, file], [engineFile.url, program]];
-function lab(o: { answers?: Said[][]; kept?: boolean; boxes?: Boxes | null; fetch?: typeof fetch; broken?: boolean; slow?: boolean; now?: () => number } = {}) {
+function lab(o: { answers?: Said[][]; kept?: boolean; boxes?: Boxes | null; fetch?: typeof fetch; broken?: boolean; slow?: boolean; /** No net: a worker started now finds no program. */ net?: { gone: boolean }; now?: () => number } = {}) {
   const calls: Calls = { heard: [], fed: [], stops: 0 }, made: { ended: boolean; got: string[] }[] = [], loaded: Uint8Array[][] = [], asked: string[] = [];
   const start = (): Port => {
-    const me = { ended: false, got: [] as string[] }; made.push(me); const port: Port = { post: m => { me.got.push(m.do); const copy = structuredClone(m); setTimeout(() => { if (!me.ended && !(o.slow && m.do === 'hear' && made[0] === me)) hear(copy); }); }, onmessage: null, onerror: null, end: () => { me.ended = true; } };
+    const me = { ended: false, got: [] as string[] }, gone = !!o.net?.gone; made.push(me); if (gone) setTimeout(() => { if (!me.ended) port.onerror?.(); }); const port: Port = { post: m => { me.got.push(m.do); if (gone) return; const copy = structuredClone(m); setTimeout(() => { if (!me.ended && !(o.slow && m.do === 'hear' && made[0] === me)) hear(copy); }); }, onmessage: null, onerror: null, end: () => { me.ended = true; } };
     const hear = serve((m: FromWorker) => { const copy = structuredClone(m); setTimeout(() => { if (!me.ended) port.onmessage?.(copy); }); }, { open: async b => { loaded.push(b); if (o.broken) throw new Error('no engine'); return engine(o.answers ?? [], calls); } }) as (m: ToWorker) => void;
     return port;
   };
@@ -86,7 +86,7 @@ it('Stop while it listens ends the worker at once; the spare, which has its prog
   stop.abort(); expect(await r).toEqual({ ok: false, code: 'STOPPED' }); expect(l.made.map(m => m.ended)).toEqual([true, false]); expect((await l.hearing.run({ sound: talk, language: 'auto', names: [] }, how())).ok).toBe(true); expect(l.made[1].got).toEqual(['up', 'load', 'hear']); expect(l.asked).toEqual([]);
 });
 it('ready only after the engine has answered; the model comes from the device, nothing is asked', async () => {
-  const l = lab(); expect(await l.hearing.status()).toEqual({ state: 'ready', why: '' }); expect(l.made[0].got).toEqual(['load']); expect(l.loaded[0].map(b => b.length)).toEqual([2000, 3]); expect(l.asked).toEqual([]); await l.hearing.status(); expect(l.loaded).toHaveLength(1);
+  const l = lab(); expect(await l.hearing.status()).toEqual({ state: 'ready', why: '' }); expect(l.made[0].got).toEqual(['up', 'load']); expect(l.loaded[0].map(b => b.length)).toEqual([2000, 3]); expect(l.asked).toEqual([]); await l.hearing.status(); expect(l.loaded).toHaveLength(1);
   expect(await lab({ broken: true }).hearing.status()).toEqual({ state: 'not-on-this-phone', why: 'The engine did not start here. Reload the page to try again.' });
 });
 it('a kept model that has changed is not used, and looking at the state fetches nothing', async () => {
@@ -121,4 +121,19 @@ it('live: cancel gives the engine free for the next run; nothing said gives no s
   const l = lab({ answers: [[w('a', 0.5, 2.5)]] }), one = await l.hearing.live!({ language: 'auto', names: [] }, () => {}, how()); if (!one.ok) throw new Error(one.code); one.hearing.cancel(); expect(await one.hearing.finish()).toEqual({ ok: false, code: 'STOPPED' });
   const two = await l.hearing.live!({ language: 'auto', names: [] }, () => {}, how()); if (!two.ok) throw new Error(two.code); expect(await two.hearing.finish()).toEqual({ ok: false, code: 'NO_SPEECH' });
   expect((await l.hearing.run({ sound: talk, language: 'auto', names: [] }, how())).ok).toBe(true);
+});
+
+/* without a net (VL-B-10) */
+const once = { sound: talk, language: 'auto' as const, names: [] };
+it('stood by as the page opened: the net goes, only then somebody looks, and it hears', async () => {
+  const net = { gone: false }, l = lab({ net, answers: [[w('a', 0.5, 2.5)]] }); await l.hearing.standBy(); expect(l.made.map(m => m.got)).toEqual([['up']]); expect(l.loaded).toEqual([]); net.gone = true;
+  expect(await l.hearing.status()).toEqual({ state: 'ready', why: '' }); expect((await l.hearing.run(once, how())).ok).toBe(true); expect(l.asked).toEqual([]);
+});
+it('nothing stands by for a model that is not here', async () => { const l = lab({ kept: false }); await l.hearing.standBy(); expect(l.made).toEqual([]); expect(l.asked).toEqual([]); });
+it('its program is missing and there is no net: says that, not that it cannot start; with the net back it is ready', async () => {
+  const net = { gone: true }, l = lab({ net, answers: [[w('a', 0.5, 2.5)]] }), s = await l.hearing.status(); expect(s.state).not.toBe('ready'); expect(s.why).toContain('needs a connection'); expect(s.why).toContain('model is safe'); expect(s.why).not.toMatch(/Reload|did not start/);
+  expect(await l.hearing.run(once, how())).toEqual({ ok: false, code: 'OFFLINE' }); expect(l.loaded).toEqual([]); net.gone = false; expect(await l.hearing.status()).toEqual({ state: 'ready', why: '' }); expect((await l.hearing.run(once, how())).ok).toBe(true);
+});
+it('Stop while its program is still on the way ends the wait', async () => {
+  const l = lab(), silent = shruti({ files: [model, engineFile], boxes: boxes(...both), start: () => ({ post() {}, onmessage: null, onerror: null, end() {} }), can: () => '', now: () => 0 }), stop = new AbortController(), r = silent.run(once, how(stop.signal)); await new Promise(d => setTimeout(d, 20)); stop.abort(); expect(await r).toEqual({ ok: false, code: 'STOPPED' }); expect(l.made).toEqual([]);
 });

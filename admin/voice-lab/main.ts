@@ -4,7 +4,7 @@ import { LAB_ERRORS, SERVICES, type Left } from '../../supabase/functions/_share
 import { createAsk } from './ask.ts';
 import { doubtTab } from './doubt/tab.ts';
 import { feedbackTab } from './feedback/tab.ts';
-import { transcribers } from './hear/list.ts';
+import { standBy, transcribers } from './hear/list.ts';
 import { liveTab } from './hear/tab.ts';
 import { mountInputs } from './inputs.ts';
 import { recordFor } from './record/lab.ts';
@@ -94,7 +94,7 @@ async function start() {
   await reread().catch(() => say('This browser keeps nothing on the device, so recordings cannot be saved here. A private window does that. Open the page in a normal window.')); if (mine !== turn) return;
   $('checking').hidden = true; $('app').hidden = false; $('left').textContent ||= 'Free requests left today: not known yet.';
   // Signed in again in the middle: the tabs stand as they were.
-  if (!opened) { opened = true; drawTabs(); show(fromAddress()); } const tidy = place('sessionStorage'); if (tidy.getItem(WIPED)) { tidy.removeItem(WIPED); say('Everything is deleted from this device.', true); $('tab-results').focus(); } void options();
+  if (!opened) { opened = true; void standBy(); drawTabs(); show(fromAddress()); } const tidy = place('sessionStorage'); if (tidy.getItem(WIPED)) { tidy.removeItem(WIPED); say('Everything is deleted from this device.', true); $('tab-results').focus(); } void options();
 }
 async function options() { const a = await lab.ask('options', {}); if (!a.ok) { if (a.code !== 'SIGN_IN' && !left) $('left').textContent = `Free requests left today: not known. ${LAB_ERRORS[a.code].say}`; return; } for (const o of a.options) names.set(o.option.id, o.option.name); /* the engines on the phone too; the answer is here, so nothing is asked twice */ for (const t of await transcribers({ ...lab, ask: (async () => a) as unknown as Lab['ask'] })) names.set(t.option.id, t.option.name); drawPick(); tell(); }
 $<HTMLFormElement>('in').onsubmit = e => { e.preventDefault(); const pw = $<HTMLInputElement>('pw'), go = $('go') as HTMLButtonElement; if (go.disabled) return; go.disabled = true; $('inmsg').textContent = ''; session.signIn($<HTMLInputElement>('em').value.trim(), pw.value).then(() => { pw.value = ''; return start(); }, (x: Error) => { $('inmsg').textContent = x.message; }).finally(() => { go.disabled = false; }); };

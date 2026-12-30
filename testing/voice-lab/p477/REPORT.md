@@ -1,5 +1,21 @@
 # P477: independent review of the Voice lab's server, round two, 30 Dec 2026
 
+## Last word, on fc6569c08 (this part wins over all below)
+**FUNCTION: INSTALL on fc6569c08**, verify_jwt ON. No blocking point is left on the server. Read: the whole difference 802acae78 to fc6569c08 under `supabase` (6 files).
+- **Bundle** (esbuild 0.25.10, command in `coach-v6/LANES.md` line 57): 212,957 bytes, no import left, sha256 `ee90929876e9759ad1dfc3e5ca2b884e5965944e53d2f1bf6654b96fc5943c6d`. P469's whole probe ran on this bundle: 0 failed.
+- **Joined names, the blocking point: repaired.** 14,400 joined words (10 names, 12 words or digits around them, Latin, Hindi, Bengali, Tamil), each with only the names in it on the list: none left. The six cases below are hidden in the words, subject, class, ages and skills. An AI that writes a listed name joined is refused (NAME).
+- **Quotes and words:** 1500 random texts, 7103 sentences, 5786 quotes given back: each exactly the founder's own words at its place. No word is lost that was not left out before (a "sentence" of one single letter). 1500 texts without a joined name go out exactly as before; "admiral", "from", "iPad", "McDonald" untouched.
+- **Which child:** "TeamMira" is not taken for Mira, "MiraKabir" is given to nobody, "Mira2" is Mira.
+- **My rows 1 to 3: repaired.** Keys inside a good answer: hidden for all 7 engines, also when the setting ends with a line end. Slowest prompt or words of 5900 letters now 0.36 s (was 1.5 s).
+- `tests/voice-lab` and `tests/v66-ai-services.test.ts`: 1056 of 1056; `deno check`: clean.
+
+**Not blocking, for the list:** a name joined in the same small or the same capital letters (`teammira`, `TEAMMIRA`) still goes to the AI. A search inside words would also hit "admiral". The prompt field says so; **"My inputs" does not**: it promises "hides the names before an AI is asked" without the exception. Add there: "A name written inside another word in the same letters is not found." Row 4 below (one real 3-minute call to Cloudflare) stays open.
+
+**NOT RUN:** the hosted function, a real sign-in, real services, phones; the page changes of P487 and the other lanes in fc6569c08 were not reviewed by me.
+
+---
+Earlier rounds, kept as they were:
+
 Read: `feat/voice-lab` d4045d139 (server diff from ae8da272d, then the whole function). No product file changed, nothing installed, no AI service asked. Invented names, sound and keys. Robot-tested only.
 
 **FUNCTION: CHANGES (corrected 30 Dec, after P485's finding; my first word was INSTALL, and that was wrong).** One blocking point, below. When it is repaired: install with verify_jwt ON. If the line in `_shared/voice-lab/contract.ts` changes (P482), make the bundle again from that commit: its sha256 will differ.
