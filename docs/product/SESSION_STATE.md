@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P490 (after P478) orchestrates two outcomes: the Voice lab in the Admin portal, and the founder's efficiency rules (30 Dec 2026)
-**Read only this block.** Next free session number: P494. Next free defect: 15101. This block is newest on `feat/voice-lab`.
+**Read only this block.** Next free session number: P496. Next free defect: 15101. This block is newest on `feat/voice-lab`.
 
 **Goal.** `/admin/voice.html`: the founder tests (a) recording, (b) live transcript, (c) review, (d) doubtful words, (e) AI feedback with the exact prompt shown, compares the options and saves a choice.
 **Founder's order, 30 Dec 2026, typed in P457's chat, IN FORCE:** "Build all option to capture voice and transcript as API for me in Admin portal to test and use based on my inputs". It allows P457 and the workers it opens for this outcome only, despite the order of 29 Dec below. V6.7 stays ON HOLD; no coach or parent screen changes; no deletion of branches. `main` only with the founder's /approve for this work.
@@ -14,11 +14,10 @@
 | Session | Owns (CONTRACT.md section 2) | Status |
 |---|---|---|
 | **P490 Orchestrator**, opened by P478 `session_01GSzEddhgMaWCMrQgdCwKDP` | this record, contract, joins, building the page files, hosted steps, reports | in charge since 15:05 UTC |
-| P492 Installer, opened by P490 | installs `voice-lab` once on parentplus-dev, nothing else | open |
-| P493 Builder, `voice-lab/last` | names.ts (blocking point of P491), truth and correction in one moment, two sentences on the page | open |
-| P491 Independent reviewer, `session_01GSzEddZHqja3WiMi1HV3bF`, `review/p491` | closing check: P487 and P488 done (one blocking point), then P489, P493 and the phone script | open |
-| P484 Independent reviewer, `session_01GSzEddVCH9fH6Jb1w3Crct`, `review/p484` | efficiency rules 86123818d..ce5f99567 (P476, P479): MERGE or CHANGES | open, no answer yet |
-| P457 to P483, P485 to P489 | all pushed and joined | closed |
+| P493 Builder, `session_01GSzEdfdkHAqmy5MxX26mgx`, `voice-lab/last` | names.ts (P491's blocking point), truth and correction in one moment, two sentences | joined, 5abcc0d0a |
+| P495 Independent reviewer, `session_01GSzEdesr4zFvaDAf1979k6`, `review/p495` | last look at P493's change 99643b14e..5abcc0d0a: MERGE or CHANGES | open |
+| P494 Builder, `session_01GSzEde62mQdzrjeZMeHoKw`, `chore/efficiency-rules` | the four blocking points of P484 (review/p484); then a fresh reviewer, round two and the last | open |
+| P457 to P489, P491, P492 | all pushed and joined | closed |
 
 **Founder, 30 Dec, typed in P478's chat:** "Open up more sessions and agents as per sessions instructions and speedup the work pls".
 **Joined 14:25 UTC, d4045d139:** P473's list (P480), IndicConformer Hindi in tab b (P481; about 900 MB of memory, 152 MB download; phone and Safari NOT RUN).
@@ -37,7 +36,9 @@
    **Joined 14:45 UTC, 802acae78:** B1, B2, MIC_BUSY (P482); reports of P477, P483, P485 (browser 198 of 198 before P482's change; 101 acceptance rows: 81 PASS, 4 FAIL, 16 proved too little); the founder's phone script docs/product/voice-lab/PHONE_SCRIPT.md. 694 unit tests on the joined head.
    **Joined 15:01 UTC, fc6569c08:** joined names hidden and keys cleaned (P486), wrong words and names right counted truly (P487), Take asks at a line end instead of guessing (P488). Typecheck clean, 1,024 unit tests of tests/voice-lab. NOT RUN on this head: the browser specs all together (P489), phone, Safari, hosted function, coach. Not reviewed yet: P487 and P488 (the final reviewer).
    **Joined 15:35 UTC:** P489 (browser 216 of 216, unit 1,039 of 1,039 on its branch) and P477's report. **FUNCTION: INSTALL** (P477, c1ab201d3): 212,957 bytes, sha256 ee90929876e9759ad1dfc3e5ca2b884e5965944e53d2f1bf6654b96fc5943c6d; P490 built the same file itself from the joined head. CHECKPOINT before the hosted step: `voice-lab` is not installed; the installer looks first; the way back is that nothing else calls it.
-   **Then, in order:** P477 INSTALL -> a fresh session installs once -> join P489 -> one preview of the joined head -> PHONE_SCRIPT.md checked against the final button names (P488 changed tab d) -> report to the founder. A fresh reviewer reads only fc6569c08's changes of P487, P488, P489: that is the closing check; then pull request into pilot/development.
+   **16:02 UTC: `voice-lab` is INSTALLED**, version 1, by one line that imports commit 5abcc0d0a (DATABASE_CHANGES.md); the bundle was too long to type (P492). P491: MERGE for P487, P488, P489 with P493's repair; browser 216 of 216 on 99643b14e, 103 of 103 of the other specs again on 5abcc0d0a. PHONE_SCRIPT.md agrees with the page.
+   **Then, in order:** one preview of this head -> P495 MERGE -> report to the founder with link and script -> pull request into pilot/development.
+   **List, not blocking:** the text for a program that did not load says "needs a connection" also while online; of "Meera Meera" only the first is marked; the figures on the page wait for a new count (P489's handover, point 5).
    **Efficiency rules, left:** after MERGE of P484 a fresh session opens the ready pull request into `main` (its run must show everything; say there that the older browser tests and app builds then run only on the release), asks the founder for /approve in at most 6 lines, then brings it to pilot/development, feat/voice-lab and other active branches. P479's last full end check on ce5f99567 was cut off by closing it: NOT finished.
    **To know:** builders commit the built page files with their last commit (else the end check is red up to five times); the joiner builds again. A session starts at about 125,000 tokens: give it at most three points. Defect 15100 (live app, joined names) stands in 08-BACKLOG.md; VL-G-10 (a new company needs more than one file) goes to the founder's list.
    **Installing the function, ONCE, after P486 is joined and P477 agrees:** one file by the esbuild line in coach-v6/LANES.md (about 208 KB), non-ASCII written as \uXXXX, verify_jwt TRUE, read back and compared byte for byte. The tool wants the text typed: about 70,000 tokens to read and as much to write, so give it to a FRESH session of its own with nothing else to do, never to a helper of a session that is already large: the token hook counts a helper by its parent's transcript, and that stopped the first try with nothing sent. P469's server.deno.ts counts only when it prints "0 failed".
