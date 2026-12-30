@@ -1,3 +1,56 @@
-// Built here by its owner (docs/product/voice-lab/CONTRACT.md, section 2). Until then the page says so.
+// Tab d, Doubtful words: what no second listener confirms, why, and how well the marking did.
+import { LAB_ERRORS, REASONS, type Reason } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
+import { accept, textOf, undo, write } from '../review/corrections.ts';
+import { deskOf } from '../review/desk.ts';
+import { clock, focusOn, h, look, nothingYet, paint, walk } from '../review/dom.ts';
+import { player } from '../review/player.ts';
 import type { Tab } from '../tab.ts';
-export const doubtTab: Tab = { id: 'doubt', name: 'Doubtful words', mount: host => { host.textContent = 'Not built yet.'; } };
+import { howWell, STEPS, type Group, type Strictness } from './doubts.ts';
+
+const STEP_NAMES: Record<Strictness, string> = { 1: 'mildest', 2: 'mild', 3: 'usual', 4: 'strict', 5: 'strictest' };
+/** The other's wording with the stops of ours, so that a sentence keeps its end. */
+export const withStops = (ours: string, other: string): string => { if (!other) return ''; const edge = /[^\p{L}\p{M}\p{N}]*/u, front = ours.match(new RegExp(`^${edge.source}`, 'u'))![0], back = ours.match(new RegExp(`${edge.source}$`, 'u'))![0]; return `${other.startsWith(front) ? '' : front}${other}${other.endsWith(back) ? '' : back}`; };
+export const doubtTab: Tab = { id: 'doubt', name: 'Doubtful words', mount(host, lab) {
+  const desk = deskOf(lab), typed = new Map<string, string>(); let of = '';
+  const body = h('div', { class: 'rv' }), empty = h('div'), by = h('div', { class: 'rv-card' }), list = h('div', { class: 'rv' }), text = h('div', { class: 'rv-card' }), well = h('div', { class: 'rv-card' }), status = h('p', { role: 'status' }), note = h('p', { class: 'rv-m' }), tools = h('div', { class: 'rv-row' });
+  const step = h('input', { type: 'range', min: 1, max: 5, step: 1, value: 3, 'aria-label': 'How strict', oninput: () => desk.set({ strictness: Number(step.value) as Strictness }) }), stepText = h('p');
+  const audio = player(lab, host, () => { note.textContent = audio.state() === 'gone' ? 'The sound of this recording cannot be read, so nothing can be heard here.' : ''; });
+  const hear = (at: number, count = 1) => { const now = desk.sheet()?.now ?? [], a = now[at]?.word, b = now[at + count - 1]?.word; if (a && b) audio.play(a.from, Math.max(b.to, a.from + 0.3) + 0.7); };
+  /** After a word is settled the focus goes to the entry that took its place, else to the last one, else to the message. */
+  const settled = (n: number) => { const last = desk.open().length - 1; if (last < 0 || !focusOn(list, `hear${Math.min(n, last)}`)) { status.tabIndex = -1; status.focus(); } };
+  function settle(g: Group, n: number, text: string | null) {
+    const s = desk.sheet(); if (!s) return; const next = text === null ? s : write(s, g.at, g.count, text);
+    if (next === s) desk.act(x => accept(x, s.now.slice(g.at, g.at + g.count).flatMap(p => (p.first === null ? [] : [p.first])))); else desk.act(() => next); typed.clear(); settled(n);
+  }
+  function entry(g: Group, n: number) {
+    const w = desk.sheet()!.now[g.at].word, other = desk.second(), name = g.name && lab.inputs().names.includes(g.name) ? g.name : null, key = `${g.at} ${g.ours}`;
+    const why = (r: Reason) => (r === 'NEAR_NAME' ? `${REASONS[r]}: ${g.name}` : REASONS[r]);
+    const field = h('input', { type: 'text', 'data-k': `type${n}`, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', value: typed.get(key) ?? '', oninput: () => { typed.set(key, field.value); } });
+    return h('li', { class: 'rv-card' },
+      h('p', {}, h('strong', {}, `“${g.ours}”`), ` at ${clock(w.from)}${w.timed === 'estimated' ? ', about here' : ''}. `, g.state === 'noisy' ? 'Too noisy to be sure.' : 'Doubtful.'),
+      g.other === null || !other ? null : h('p', {}, `${desk.nameOf(other.engine)} heard: `, g.other ? h('strong', {}, `“${g.other}”`) : 'nothing here'), h('p', { class: 'rv-m' }, `Why: ${g.reasons.map(why).join('. ')}.`),
+      h('div', { class: 'rv-row' }, h('button', { type: 'button', 'data-k': `hear${n}`, 'aria-label': `Hear “${g.ours}”`, onclick: () => hear(g.at, g.count) }, 'Hear'), h('button', { type: 'button', 'data-k': `keep${n}`, onclick: () => settle(g, n, null) }, `Keep “${g.ours}”`),
+        g.other === null ? null : h('button', { type: 'button', 'data-k': `take${n}`, onclick: () => settle(g, n, withStops(g.ours, g.other!)) }, g.other ? `Take “${g.other}”` : 'Take it out'), name && g.count === 1 ? h('button', { type: 'button', 'data-k': `name${n}`, onclick: () => settle(g, n, withStops(g.ours, name)) }, `Take “${name}”`) : null),
+      h('form', { class: 'rv-row', onsubmit: e => { e.preventDefault(); if (field.value.trim()) settle(g, n, field.value); else field.focus(); } }, h('label', { style: 'flex:1 1 160px' }, 'Or type it', field), h('button', { 'data-k': `use${n}`, style: 'align-self:end' }, 'Use this')));
+  }
+  function draw() {
+    const row = desk.row(), s = desk.sheet(); body.hidden = !row; empty.hidden = !!row;
+    if (!row || !s) { audio.load(null); of = ''; const t = lab.transcript(); paint(empty, nothingYet(t && !t.result.ok ? `This run gave no words: ${LAB_ERRORS[t.result.code].say} Run it again in the tab Live transcript, or choose another one.` : '')); return; }
+    if (of !== row.id) { of = row.id; typed.clear(); } audio.load(row.recording);
+    const other = desk.second(), others = desk.others(), marks = desk.marks(), open = desk.open(), touched = s.steps.length > 0, strict = desk.strictness(), me = desk.nameOf(row.engine);
+    const pick = other ? h('select', { 'data-k': 'second', onchange: () => desk.set({ second: pick!.value }) }, ...others.map(o => h('option', { value: o.engine }, desk.nameOf(o.engine)))) : null; if (pick && other) { [...pick.options].forEach((o, i) => { o.value = others[i].engine; }); pick.value = other.engine; }
+    paint(by, h('p', {}, `Written by ${me}.`), pick ? h('label', {}, 'Checked by', pick) : h('p', {}, h('strong', {}, `${REASONS.ONE_LISTENER}. `), 'So no word here is called sure. Run a second engine on this recording in the tab Live transcript.'),
+      h('p', { class: 'rv-m' }, 'A word counts as sure only when two engines heard the same. Whisper’s own score is not trustworthy: it is as sure of words it made up as of real ones, so it changes nothing here.'),
+      desk.trusted() ? h('p', { class: 'rv-m' }, `${me} gives a score of its own. A low one is a reason to look, a high one proves nothing. How good that score is has not been measured by us yet.`) : null);
+    if (document.activeElement !== step) step.value = String(strict); step.setAttribute('aria-valuetext', `${strict} of 5, ${STEP_NAMES[strict]}`); stepText.textContent = `${strict} of 5, ${STEP_NAMES[strict]}. Stricter marks more words, never fewer. What another engine heard differently is always marked.`;
+    const any = marks.some(m => m.reasons.some(r => r !== 'ONE_LISTENER')), said = open.length ? `${open.length} place${open.length === 1 ? '' : 's'} to look at.` : any ? 'Every marked word is settled.' : other ? 'Nothing is marked.' : ''; const line = desk.saving() === 'failed' ? `${said} Your last change is not saved on this phone yet.` : said; if (status.textContent !== line) status.textContent = line;
+    paint(tools, h('button', { type: 'button', 'data-k': 'undo', disabled: !touched, onclick: () => { desk.act(undo); if (!desk.sheet()?.steps.length) settled(0); } }, 'Undo'), desk.saving() === 'failed' ? h('button', { type: 'button', class: 'rv-main', 'data-k': 'retry', onclick: () => desk.retry() }, 'Save again') : null);
+    paint(list, open.length ? h('ol', { 'aria-label': 'Doubtful words' }, ...open.map(entry)) : null, other && !open.length ? h('p', { class: 'rv-m' }, 'That does not prove that every word is right: two engines can make the same mistake.') : null);
+    const at = new Map(open.flatMap(g => Array.from({ length: g.count }, (_, i) => [g.at + i, g.state] as const)));
+    paint(text, h('h3', {}, 'The whole text'), h('p', { class: 'rv-m' }, 'Tap a word to hear it. ? and a dashed line: doubtful. ≈ and a wavy line: too noisy.'), h('div', { class: 'rv-words', role: 'group', 'aria-label': 'The whole text', onkeydown: e => walk(e, text) }, ...s.now.map((p, i) => { const state = at.get(i); return h('button', { type: 'button', class: 'rv-w', lang: /[\u0900-\u097F]/.test(p.word.text) ? 'hi' : null, 'data-word': i, 'data-k': `t${i}`, tabindex: i ? -1 : 0, onclick: () => hear(i) }, state ? h('span', { class: `rv-doubt${state === 'noisy' ? ' rv-noise' : ''}` }, p.word.text) : p.word.text, state ? h('span', { class: 'rv-sign', 'aria-hidden': 'true' }, state === 'noisy' ? '≈' : '?') : null, state ? h('span', { class: 'rv-sr' }, state === 'noisy' ? ' too noisy' : ' doubtful') : null); })));
+    const truth = row.truth?.trim() ? row.truth : touched ? textOf(s.now) : null, n = other && truth !== null ? howWell(marks, truth) : null, number = (id: string, value: number, what: string) => h('div', {}, h('dt', {}, what), h('dd', { 'data-testid': id }, String(value)));
+    paint(well, h('h3', {}, 'How well did the marking do?'), n ? h('dl', {}, number('wrong-marked', n.wrongMarked, 'wrong words that were marked'), number('wrong-missed', n.wrongMissed, 'wrong words that were not marked'), number('right-marked', n.rightMarked, 'right words marked for nothing')) : null,
+      h('p', { class: 'rv-m' }, !other ? 'There is nothing to count while only one engine listened.' : !n ? 'Three numbers stand here once you have corrected or kept a word: wrong words marked, wrong words not marked, right words marked for nothing.' : row.truth?.trim() ? 'Counted against what you typed as really said.' : 'Counted against your corrected text. A mistake you did not correct counts as right, so correct the whole text first.'));
+  }
+  body.append(by, h('div', { class: 'rv-card' }, h('h3', {}, 'How strict'), step, stepText), tools, status, note, list, text, well, audio.element); host.replaceChildren(h('div', { class: 'rv' }, look(), h('h2', {}, 'Doubtful words'), empty, body)); desk.on(draw); draw();
+} };
