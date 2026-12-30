@@ -1,12 +1,13 @@
 // Tab b, live transcript: the engines and what they need, words while someone talks, and one recording through several engines side by side. All words are put in as text, never as HTML.
 import { LAB, LAB_ERRORS, type LabError, type LiveHearing, type Result, type Transcriber, type Transcript, type Status } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
 import type { Kept, KeptRecording, KeptTranscript, Lab, Tab } from '../tab.ts';
+import { prepare } from '../record/microphone.ts';
 import { SOUND, STATES, add, button, el as plain, megabytes, optionCard, progress, when } from '../ui.ts';
 import { allEngines } from './list.ts';
 import { differences, measure, samplesOf, unheard, type Bit } from './score.ts';
 
 type Shown = { transcriber: Transcriber; status: Status };
-const LOOK = '.hear>h2{margin:22px 0 8px}.hear ul{list-style:none;padding:0}.hear li,.hear .field{margin:0 0 12px}.hear .tick{display:flex;gap:10px;align-items:center;min-height:44px}.hear fieldset{border:0;padding:0;margin:0 0 12px}.hear legend{font-weight:600;font-size:14px;padding:0}.hear mark{background:#ffe9a8;color:#000;text-decoration:underline;text-decoration-thickness:2px}.hear .words{font-size:18px;overflow-wrap:anywhere}.hear .unsettled{color:var(--mut);text-decoration:underline dotted 2px;text-underline-offset:4px}.hear .btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}.hear .row{margin:0 0 8px}.hear .card>.row,.hear .card>.btn{margin-top:12px}';
+const LOOK = '.hear>h2{margin:22px 0 8px}.hear ul{list-style:none;padding:0}.hear li,.hear .field{margin:0 0 12px}.hear .tick{display:flex;gap:10px;align-items:center;min-height:44px}.hear fieldset{border:0;padding:0;margin:0 0 12px}.hear legend{font-weight:600;font-size:14px;padding:0}.hear mark{background:#ffe9a8;color:#000;text-decoration:underline;text-decoration-thickness:2px}.hear .words{font-size:18px;overflow-wrap:anywhere}.hear .unsettled{color:var(--mut);text-decoration:underline dotted 2px;text-underline-offset:4px}.hear .btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}.hear .row{margin:0 0 8px}.hear p+.row{margin-top:12px}.hear .card>.row,.hear .card>.btn{margin-top:12px}';
 const MEASURED = 'What we measured, with computer voices: Hindi 4 of 80 words wrong, English 20 of 174, both mixed 32 of 88. English names are often wrong. With voices in the background it may write words nobody said. Sound without a word is shown under the text. Real voices, a phone and a gym: not measured yet.';
 const ENDED: Partial<Record<string, string>> = { taken: 'A call or another app took the microphone. All that was heard before is kept.', 'full-length': `Three minutes are the most. The recording ended there and is kept.` };
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, more: Partial<HTMLElementTagNameMap[K]> & { aria?: Record<string, string> } = {}, ...inside: (Node | string)[]): HTMLElementTagNameMap[K] {
@@ -120,7 +121,7 @@ export function wordsTab(engines: typeof allEngines): Tab {
     };
     const speed = (r: Transcript) => `${r.firstMs === null ? 'Time to the first word: not known' : `First word after ${seconds(r.firstMs)}`}. ${r.lagMs === null ? 'This engine does not say how far it was behind' : `Usually ${seconds(r.lagMs)} behind`}.`;
     host.addEventListener('leave', () => talk?.leave());
-    refresh = () => { if (!running && !talk) void load(); void paintRecordings(); }; lab.changed(() => { if (!running && !talk) { void paintRecordings(); paintSecond(); } rows.forEach(r => r.paint()); }); refresh();
+    refresh = () => { /* the part that records, while there is still a connection */ void prepare(); if (!running && !talk) void load(); void paintRecordings(); }; lab.changed(() => { if (!running && !talk) { void paintRecordings(); paintSecond(); } rows.forEach(r => r.paint()); }); refresh();
   } };
 }
 export const liveTab: Tab = wordsTab(allEngines);

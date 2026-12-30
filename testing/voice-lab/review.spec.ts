@@ -58,3 +58,8 @@ for (const width of [320, 360, 390, 430, 1280]) test(`VL-I-01, 03 ${width} wide:
   await page.setViewportSize({ width, height: 800 }); await words(lab, 'review', { transcripts: [heard('t1', 'one', `${MIXED} Donaudampfschifffahrtsgesellschaftskapitaenswitwenrente a`)], names: ['Mira'] }); await word(page, 'beam').click(); expect(await misfits(page)).toEqual([]);
   expect((await new AxeBuilder({ page }).analyze()).violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
 });
+/** Read in the same moment as the event: a phone that puts the page away draws no further picture, so nothing may wait for one. */
+for (const tab of ['review', 'doubt'] as const) for (const [how, what] of [['another tab', '#tab-record'], ['Sign out', '#out'], ['the page is put away', '']] as const) test(`${tab}: the sound stops at once: ${how}`, async ({ lab, page }) => {
+  await words(lab, tab, { transcripts: [heard('t1', 'one', MIXED)] }); const audio = page.locator(`#panel-${tab} audio`); await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.readyState)).toBeGreaterThan(2);
+  const [playing, after] = await audio.evaluate(async (a: HTMLAudioElement, press) => { await a.play(); const was = !a.paused; if (press) document.querySelector<HTMLElement>(press)!.click(); else window.dispatchEvent(new Event('pagehide')); return [was, a.paused]; }, what); expect(playing).toBe(true); expect(after).toBe(true);
+});

@@ -11,6 +11,8 @@ export function player(lab: Lab, host: HTMLElement, tick: () => void): Player {
     if (!host.getClientRects().length || (until !== null && element.currentTime >= until)) element.pause(); else frame = requestAnimationFrame(watch); tick();
   };
   element.addEventListener('play', watch); for (const e of ['pause', 'ended', 'seeked', 'loadedmetadata']) element.addEventListener(e, () => { if (e === 'pause') until = null; tick(); }); element.addEventListener('error', () => { if (url) { state = 'gone'; tick(); } });
+  // Another tab, Sign out, or the page is put away: at once, for no further picture may be drawn there.
+  host.addEventListener('leave', () => element.pause());
   return {
     element, state: () => state, seconds: () => (Number.isFinite(element.duration) ? element.duration : 0),
     load(recording) {

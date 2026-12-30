@@ -36,7 +36,9 @@ function drawPick() {
   const now = using.transcript()?.id ?? '', list = all.map(t => [t.id, `${when(using.madeAt(t))} · ${names.get(t.engine) ?? t.engine}${t.corrected !== null ? ' · corrected' : ''}`] as const);
   const s = choice(now ? list : [['', 'None yet for the recording in use'], ...list], now), old = document.getElementById('pick') as HTMLSelectElement | null;
   if (old && old.innerHTML === s.innerHTML) { old.value = now; return; } const had = document.activeElement === old && !!old;
-  s.id = 'pick'; s.onchange = () => { if (s.value) lab.use({ transcript: s.value }); }; box.textContent = ''; add(box, add(el('label', 'Transcript in use'), s)); if (had) s.focus();
+  // A narrow phone cuts the picker's own text off; the screen reader has it from the picker already.
+  const whole = el('p', list.find(([id]) => id === now)?.[1] ?? '', 'm'); whole.id = 'picktext'; whole.setAttribute('aria-hidden', 'true');
+  s.id = 'pick'; s.onchange = () => { if (s.value) lab.use({ transcript: s.value }); }; box.textContent = ''; add(box, add(el('label', 'Transcript in use'), s), whole); if (had) s.focus();
 }
 /** Names of the engines as the founder knows them. */
 const names = new Map<string, string>();

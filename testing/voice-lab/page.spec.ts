@@ -1,4 +1,5 @@
 // The shell of the Voice lab page: signing in, the tabs, my inputs, what is left today, links and messages.
+import type { Locator } from '@playwright/test';
 import { test, expect } from './support/lab.ts';
 import { INPUTS, keptFeedback, keptTranscript, recording } from './support/samples.ts';
 
@@ -37,7 +38,9 @@ test('VL-I-06 my inputs: open on the first visit, closed and still there after a
   await page.reload(); await expect(page.locator('#inputs summary')).toContainText('3 names'); await expect(page.getByLabel('Subject')).toBeHidden(); await page.locator('#inputs summary').click(); await expect(page.getByLabel('Subject')).toHaveValue('Drawing'); await expect(names).toHaveValue('Mira, Kabir, Zoya');
 });
 test('VL-H-04 the session ends in the middle: sign in again, everything is still there', async ({ lab, page }) => {
-  await lab.give({ transcript: keptTranscript() }); await lab.open('results'); lab.server.token = 'another-session'; await page.locator('#refresh').click(); await expect(page.locator('#em')).toBeVisible(); await expect(page.getByText('Your recordings are still on this device.')).toBeVisible();
+  await lab.give({ transcript: keptTranscript() }); await lab.open('results');
+  // The page asks five things as it opens. One that is still on its way would meet the new session first, and close the page before the button is pressed.
+  await expect.poll(() => lab.server.calls.map(c => c.door).sort()).toEqual(['choice', 'options', 'options', 'options', 'prompts']); lab.server.token = 'another-session'; await page.locator('#refresh').click(); await expect(page.locator('#em')).toBeVisible(); await expect(page.getByText('Your recordings are still on this device.')).toBeVisible();
   await page.locator('#em').fill('founder@example.com'); await page.locator('#pw').fill('right'); await page.getByRole('button', { name: 'Sign in' }).click(); await expect(page.locator('#panel-results')).toBeVisible(); expect((await lab.stored()).transcripts).toHaveLength(1);
 });
 test('sign out closes the page and says that recordings stay on this device', async ({ lab, page }) => { await lab.open(); await page.getByRole('button', { name: 'Sign out' }).click(); await expect(page.locator('#em')).toBeVisible(); await expect(page.getByRole('tab')).toHaveCount(0); await expect(page.locator('#inmsg')).toContainText('stay on this device'); });
@@ -58,3 +61,13 @@ test('a recording without a transcript in use is not shown with the words of ano
   await expect(page.locator('#pick')).toHaveValue(''); await expect(page.locator('#panel-review')).toContainText('No transcript yet'); await page.locator('#pick').selectOption('tr-1'); await expect(page.locator('#panel-review')).toContainText('brave');
   await page.reload(); await expect(page.locator('#pick')).toHaveValue('tr-1'); await expect(page.locator('#panel-review')).toContainText('brave');
 });
+/** Pixels between the lower edge of one and the upper edge of the other. */
+const gap = async (a: Locator, b: Locator) => { const [x, y] = [await a.boundingBox(), await b.boundingBox()]; return y!.y - (x!.y + x!.height); };
+test('at 320 the transcript in use can be read whole, and no button touches what stands above it', async ({ lab, page }) => {
+  await page.setViewportSize({ width: 320, height: 700 }); await lab.give({ transcript: keptTranscript({ engine: 'cloudflare-whisper', corrected: 'Mira was brave.' }), feedback: keptFeedback() }); let tab = await lab.open('feedback');
+  const whole = page.locator('#picktext'); await expect(whole).toBeVisible(); await expect(whole).toHaveText(/30 Dec, \d\d:\d\d · Whisper on Cloudflare · corrected/); expect(await whole.evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
+  expect(await gap(tab.getByLabel('Note').first(), tab.getByRole('button', { name: 'Take for my choice' }).first())).toBeGreaterThanOrEqual(8);
+  tab = await lab.go('live'); const start = tab.getByRole('button', { name: 'Start talking' }); expect(await gap(tab.locator('p', { hasText: /^Sound may leave|^No engine can/ }).last(), start)).toBeGreaterThanOrEqual(8);
+  tab = await lab.go('record'); const box = tab.locator('details', { hasText: 'Compare recorders' }); await box.locator('summary').click(); expect(await box.evaluate(d => d.getBoundingClientRect().bottom - d.querySelector('[data-compare=raw]')!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(8);
+});
+test('on a wide screen the picker shows it all, so it is not said twice', async ({ lab, page }) => { await page.setViewportSize({ width: 1280, height: 800 }); await lab.give({ transcript: keptTranscript() }); await lab.open('review'); await expect(page.locator('#pick')).toBeVisible(); await expect(page.locator('#picktext')).toBeHidden(); });

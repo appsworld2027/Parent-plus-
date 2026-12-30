@@ -64,3 +64,6 @@ for (const width of [320, 360, 390, 430, 1280]) test(`VL-I-05 the editor and the
   await page.setViewportSize({ width, height: 800 }); lab.server.prompts = [version(1, 'Donaudampfschifffahrtsgesellschaftskapitaenswitwenrente', 'x'.repeat(300))]; await start(lab, page); await press(page, 'Run').click(); await expect(card(page).getByRole('group', { name: 'My rating' })).toBeVisible(); await page.getByLabel('Second text').selectOption({ index: 1 }); await press(page, 'Compare').click(); await expect(page.getByRole('region', { name: 'Differences' })).toBeVisible();
   expect(await misfits(page)).toEqual([]); expect((await new AxeBuilder({ page }).analyze()).violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
 });
+test('the field says which names our check does not find', async ({ lab, page }) => {
+  await start(lab, page); const area = text(page); await expect(area).toHaveAccessibleDescription(/misspelt name/); await expect(area).toHaveAccessibleDescription(/hidden inside a word in small letters/); await expect(area).toHaveAccessibleDescription(/not found/); await expect(area).toHaveAccessibleDescription(/check the text yourself/);
+});

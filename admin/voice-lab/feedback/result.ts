@@ -6,7 +6,7 @@ import { add, el, field, newId, SERVICE_NAMES } from '../ui.ts';
 import { fixedRules } from './rules.ts';
 import { readAnswer, readBody } from './sent.ts';
 
-export const LOOK = `.fb{display:grid;gap:14px}.fb>*{margin:0}.fb h4{font-size:15px;margin:12px 0 0}.fb h5{font-size:14px;margin:10px 0 2px;color:var(--mut)}.fb ul{list-style:none;padding:0;margin:4px 0}.fb li{margin:0 0 8px}.fb .q{color:var(--mut);font-size:14px;display:block}.fb .use{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}
+export const LOOK = `.fb .after{margin-top:12px}.fb{display:grid;gap:14px}.fb>*{margin:0}.fb h4{font-size:15px;margin:12px 0 0}.fb h5{font-size:14px;margin:10px 0 2px;color:var(--mut)}.fb ul{list-style:none;padding:0;margin:4px 0}.fb li{margin:0 0 8px}.fb .q{color:var(--mut);font-size:14px;display:block}.fb .use{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}
 .fb summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600}.fb pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;margin:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0f1a26;font:13px/1.5 ui-monospace,Menlo,monospace}.fb article:focus{outline:none}.fb ins{background:#163d2d;color:var(--ink);text-decoration:none}.fb del{background:#4a2323;color:var(--ink)}.fb textarea{max-height:420px}.fb .edit{display:grid;gap:12px;padding-bottom:12px}`;
 export const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 /** A long text with its name above: it scrolls by itself, by finger and by keyboard. */
