@@ -67,6 +67,8 @@ Proof: Unit and Integration = vitest with made-up services; DB = a throwaway dat
 | VL-D-08 | A slider for strictness; stricter never marks fewer words; it works with the keyboard | Unit: five steps on the same texts | B |
 | VL-D-09 | After corrections: wrong words marked, wrong words not marked, right words marked for nothing | Unit: counted by hand | B |
 | VL-D-10 | No doubtful word: "Nothing is marked" and what that does not prove | E2E: two equal texts | B |
+| VL-D-11 | A wording taken or typed that runs over the end of a line, or adds words there: the page asks where the line ends, shows both lines, and guesses nothing. No word is taken twice | Unit: many random texts, each word in its own line, undo to the first text. E2E: ask, answer, back, reload, undo | B |
+| VL-D-12 | Several engines listened: the second listener chosen in the tab Live transcript checks if it has run, else always the same one; the page names it and those not compared | Unit: three orders of finishing. E2E: three engines | B |
 
 ## E AI feedback and the prompt (tab e)
 | ID | What the founder sees | Proved by | Lane |

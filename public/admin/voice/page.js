@@ -1712,14 +1712,80 @@
 			]
 		};
 	}
-	/** Puts `text` where `count` words stand from `at` on; an empty text deletes them. */
-	function write(s, at, count, text) {
+	const key = (text) => wordsOf$2(text).map(sounds).join(" ") || text;
+	/** One word heard a little differently: fewer than half of its sounds are other ones. */
+	function alike(a, b) {
+		const x = [...key(a)], y = [...key(b)];
+		let row = y.map((_, j) => j + 1);
+		x.forEach((c, i) => {
+			let left = i + 1, corner = i;
+			row = y.map((d, j) => {
+				const best = Math.min(left + 1, row[j] + 1, corner + (c === d ? 0 : 1));
+				corner = row[j];
+				return left = best;
+			});
+		});
+		return (row[y.length - 1] ?? x.length) * 2 < Math.max(x.length, y.length);
+	}
+	/** For each new word the line it certainly belongs to, else null. Certain: every best way to lay the two wordings side by side puts it on a word of that line, or it stands one for one in the place of a word it sounds like. */
+	function certain(out, typed) {
+		const a = out.map((p) => key(p.word.text)), b = typed.map(key), n = a.length, m = b.length, table = () => Array.from({ length: n + 1 }, () => new Uint16Array(m + 1)), head = table(), tail = table();
+		for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) head[i][j] = a[i - 1] === b[j - 1] ? head[i - 1][j - 1] + 1 : Math.max(head[i - 1][j], head[i][j - 1]);
+		for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) tail[i][j] = a[i] === b[j] ? tail[i + 1][j + 1] + 1 : Math.max(tail[i + 1][j], tail[i][j + 1]);
+		const best = tail[0][0], on = b.map((w, j) => {
+			for (let i = 0; i <= n; i++) if (head[i][j] + tail[i][j + 1] === best) return [];
+			return a.flatMap((v, i) => v === w && head[i][j] + 1 + tail[i + 1][j + 1] === best ? [i] : []);
+		});
+		const sure = on.map((at) => at.length && at.every((i) => out[i].line === out[at[0]].line) ? out[at[0]].line : null);
+		for (let j = 0, last = -1; j <= m; j++) {
+			if (j < m && sure[j] === null) continue;
+			const i0 = last < 0 ? 0 : Math.max(...on[last]) + 1;
+			if ((j < m ? Math.min(...on[j]) : n) - i0 === j - last - 1) for (let k = last + 1; k < j; k++) {
+				const old = out[i0 + k - last - 1];
+				if (alike(old.word.text, typed[k])) sure[k] = old.line;
+			}
+			last = j;
+		}
+		return sure;
+	}
+	/** All line ends that lie inside or at the edge of what `text` would replace. */
+	function ends(s, at, count, text) {
+		const out = s.now.slice(at, at + count), typed = split(text), sure = certain(out, typed), lines = [...new Set([...at ? [s.now[at - 1]] : [], ...s.now.slice(at, at + count + 1)].map((p) => p.line))];
+		return lines.slice(1).map((next, i) => {
+			const line = lines[i], first = sure.findIndex((l) => l !== null && l >= next);
+			return {
+				line,
+				next,
+				from: sure.reduce((k, l, j) => l !== null && l <= line ? j + 1 : k, 0),
+				to: first < 0 ? typed.length : first
+			};
+		});
+	}
+	/** The line of each new word. An unclear one gets a line of its own between the two, which is given to nobody. */
+	function apart(all, typed, line) {
+		return typed.map((_, i) => {
+			const open = all.find((e) => i >= e.from && i < e.to);
+			return open ? open.line + (open.next - open.line) / 2 : all.reduce((l, e) => i >= e.to ? e.next : l, all[0]?.line ?? line);
+		});
+	}
+	/** Puts `text` where `count` words stand from `at` on; an empty text deletes them. `cuts`: for each of `ends` how many of the new words stand before it. Without them words written inside one line stay in it, and of several lines no unclear word is given to one. */
+	function write(s, at, count, text, cuts) {
 		const out = s.now.slice(at, at + count);
 		if (at < 0 || count < 1 || out.length < count) return s;
-		const typed = split(text);
+		const typed = split(text), all = cuts || out.some((p) => p.line !== out[0].line) ? ends(s, at, count, text) : [];
+		return put(s, at, out, typed, apart(cuts ? all.map((e, i) => {
+			const k = Math.min(e.to, Math.max(e.from, ...cuts.slice(0, i + 1)));
+			return {
+				...e,
+				from: k,
+				to: k
+			};
+		}) : all, typed, out[0].line));
+	}
+	function put(s, at, out, typed, lines) {
 		if (typed.join(" ") === textOf(out)) return s;
-		const from = out[0].word.from, each = (out[count - 1].word.to - from) / Math.max(1, typed.length);
-		const word = (t, i) => typed.length === count ? {
+		const count = out.length, from = out[0].word.from, each = (out[count - 1].word.to - from) / Math.max(1, typed.length);
+		const word = (t, i) => typed.length === count ? t === out[i].word.text ? out[i].word : {
 			...out[i].word,
 			text: t,
 			score: null
@@ -1733,15 +1799,15 @@
 		return take(s, {
 			at,
 			out,
-			in: typed.map((t, i) => typed.length === count && t === out[i].word.text ? out[i] : {
+			in: typed.map((t, i) => ({
 				word: word(t, i),
 				first: null,
-				line: out[Math.min(i, count - 1)].line
-			})
+				line: lines[i]
+			}))
 		});
 	}
-	/** Adds words behind place `after`; -1: at the very beginning. */
-	function add$1(s, after, text) {
+	/** Adds words behind place `after`; -1: at the very beginning. `line`: the line they belong to; else that of the word before them. */
+	function add$1(s, after, text, line) {
 		const typed = split(text);
 		if (!typed.length || after < -1 || after >= s.now.length) return s;
 		const before = s.now[after], next = s.now[0], at = before?.word.to ?? next?.word.from ?? 0;
@@ -1757,7 +1823,7 @@
 					score: null
 				},
 				first: null,
-				line: before?.line ?? next?.line ?? 0
+				line: line ?? before?.line ?? next?.line ?? 0
 			}))
 		});
 	}
@@ -1819,8 +1885,8 @@
 		let head = 0, tail = 0;
 		while (head < want.length && head < have.length && want[head] === have[head]) head++;
 		while (tail < want.length - head && tail < have.length - head && want[want.length - 1 - tail] === have[have.length - 1 - tail]) tail++;
-		const text = want.slice(head, want.length - tail).join(" "), count = have.length - tail - head;
-		return count ? write(s, head, count, text) : add$1(s, head - 1, text);
+		const text = want.slice(head, want.length - tail).join(" "), count = have.length - tail - head, a = s.now[head - 1]?.line, b = s.now[head]?.line;
+		return count ? put(s, head, s.now.slice(head, head + count), split(text), apart(ends(s, head, count, text), split(text), b)) : add$1(s, head - 1, text, a !== void 0 && b !== void 0 ? (a + b) / 2 : void 0);
 	}
 
 // admin/voice-lab/doubt/doubts.ts
@@ -2095,10 +2161,11 @@
 				const seen = /* @__PURE__ */ new Set([entry.row.engine, entry.row.result.engine]);
 				others = [];
 				quality = recording?.quality ?? null;
-				for (const r of [...all].sort((a, b) => b.at.localeCompare(a.at))) if (isGood(r) && !r.live && r.recording === entry.row.recording && !seen.has(r.engine)) {
+				for (const r of [...all].sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id))) if (isGood(r) && !r.live && r.recording === entry.row.recording && !seen.has(r.engine)) {
 					seen.add(r.engine);
 					others.push(r);
 				}
+				others.sort((a, b) => a.engine < b.engine ? -1 : 1);
 			} catch {
 				if (turn === looking) {
 					others = [];
@@ -2169,6 +2236,20 @@
 			return first ? [first, ...others.filter((o) => o !== first)] : others;
 		};
 		const second = () => others.find((o) => o.engine === now?.work.second) ?? chosenFirst()[0] ?? null, trusted = () => !!now && !!options.get(now.row.engine)?.scoreTrusted;
+		const why = () => {
+			const s = second()?.engine;
+			return s && s === now?.work.second ? "here" : s && s === lab.choice().second ? "live" : "order";
+		};
+		/** The other's words already stand here because a person put them beside ours: taking them again would double them. */
+		const stands = (g) => {
+			const want = wordsOf$2(g.other ?? "").map(sounds), pieces = now.sheet.now, more = want.length - g.count;
+			if (more < 1) return false;
+			for (let from = Math.max(0, g.at - more); from <= g.at; from++) {
+				const there = pieces.slice(from, from + want.length);
+				if (there.length === want.length && there.every((p, i) => from + i >= g.at && from + i < g.at + g.count || p.first === null) && there.map((p) => wordsOf$2(p.word.text).map(sounds).join(" ")).join(" ") === want.join(" ")) return true;
+			}
+			return false;
+		};
 		const marks = () => {
 			if (!now) return [];
 			const s = second();
@@ -2189,6 +2270,7 @@
 			strictness: () => now?.work.strictness ?? 3,
 			others: chosenFirst,
 			second,
+			why,
 			trusted,
 			marks,
 			act(change) {
@@ -2231,7 +2313,15 @@
 					reasons: [],
 					other: null,
 					name: null
-				}));
+				})).flatMap((g) => {
+					if (!stands(g)) return [g];
+					const reasons = g.reasons.filter((r) => r !== "HEARD_DIFFERENTLY");
+					return reasons.length ? [{
+						...g,
+						other: null,
+						reasons
+					}] : [];
+				});
 			},
 			saving: () => !now || now.saved === now.version && !now.failed ? "saved" : now.failed && !now.busy ? "failed" : "saving",
 			retry() {
@@ -3359,6 +3449,14 @@
 		const edge = /[^\p{L}\p{M}\p{N}]*/u, front = ours.match(new RegExp(`^${edge.source}`, "u"))[0], back = ours.match(new RegExp(`${edge.source}$`, "u"))[0];
 		return `${other.startsWith(front) ? "" : front}${other}${other.endsWith(back) ? "" : back}`;
 	};
+	/** The listed name in place of the part that sounds like it: what hangs on it (“ko”, “’s”, a stop) stays. */
+	const withName = (ours, name) => {
+		const there = disguise([{
+			id: "0",
+			names: [name]
+		}]).hide(ours).text, put = there.replace(/Child [A-Z]{1,2}/g, () => name);
+		return put === there ? withStops(ours, name) : put;
+	};
 	/** As if the tab itself were pressed; the focus goes along. The recording in use stays, so tab b has it chosen already. */
 	const toLive = () => {
 		const tab = document.getElementById("tab-live");
@@ -3372,8 +3470,9 @@
 		show: () => again$2(),
 		mount(host, lab) {
 			const desk = deskOf(lab), typed = /* @__PURE__ */ new Map();
-			again$2 = () => learn$1(lab, desk);
 			let of = "";
+			/** A wording of which it is not clear where a line ends in it. Forgotten as soon as the text is another one. */
+			let asking = null;
 			const body = h("div", { class: "rv" }), empty = h("div"), by = h("div", { class: "rv-card" }), list = h("div", { class: "rv" }), text = h("div", { class: "rv-card" }), well = h("div", { class: "rv-card" }), status = h("p", { role: "status" }), note = h("p", { class: "rv-m" }), tools = h("div", { class: "rv-row" });
 			const step = h("input", {
 				type: "range",
@@ -3399,14 +3498,77 @@
 					status.focus();
 				}
 			};
-			function settle(g, n, text) {
+			function settle(g, n, text, cuts) {
 				const s = desk.sheet();
 				if (!s) return;
-				const next = text === null ? s : write(s, g.at, g.count, text);
+				asking = null;
+				if (text !== null && !cuts) {
+					const all = ends(s, g.at, g.count, text), known = all.map((e) => e.from === e.to ? e.from : null);
+					if (known.includes(null)) {
+						asking = {
+							sheet: s,
+							at: g.at,
+							count: g.count,
+							text,
+							all,
+							cuts: known
+						};
+						draw();
+						focusOn(list, `end${n}-${known.indexOf(null)}`);
+						return;
+					}
+					cuts = known;
+				}
+				const next = text === null ? s : write(s, g.at, g.count, text, cuts);
 				if (next === s) desk.act((x) => accept(x, s.now.slice(g.at, g.at + g.count).flatMap((p) => p.first === null ? [] : [p.first])));
 				else desk.act(() => next);
 				typed.clear();
 				settled(n);
+			}
+			/** Which line do the words belong to? Only the person can say it, so nothing is chosen beforehand. */
+			function question(g, n) {
+				const a = asking, s = a.sheet, typed = a.text.split(/\s+/).filter(Boolean), number = (line) => [...new Set(s.now.map((p) => p.line))].indexOf(line) + 1, child = (line) => {
+					const who = desk.lines()[line];
+					return who ? ` (${who})` : "";
+				};
+				const place = (k) => {
+					const w = typed[k ? k - 1 : 0], twice = typed.filter((t) => t === w).length > 1;
+					return `${k ? "behind" : "before"} “${w}”${twice ? `, word ${k || 1}` : ""}`;
+				};
+				const picks = a.all.map((e, i) => {
+					if (e.from === e.to) return null;
+					const least = Math.max(e.from, ...a.cuts.slice(0, i).map((c) => c ?? 0));
+					const pick = h("select", {
+						"data-k": `end${n}-${i}`,
+						onchange: () => {
+							a.cuts[i] = pick.value ? Number(pick.value) : null;
+							for (let j = i + 1; j < a.cuts.length; j++) if (a.all[j].from < a.all[j].to && (a.cuts[j] ?? 0) < (a.cuts[i] ?? 0)) a.cuts[j] = null;
+							draw();
+						}
+					}, h("option", { value: "" }, "Please choose"), ...Array.from({ length: e.to - least + 1 }, (_, k) => h("option", { value: least + k }, place(least + k))));
+					pick.value = a.cuts[i] === null ? "" : String(a.cuts[i]);
+					return h("label", {}, `Line ${number(e.line)}${child(e.line)} ends`, pick);
+				});
+				const ready = !a.cuts.includes(null), then = ready ? write(s, a.at, a.count, a.text, a.cuts).now : [], touched = [a.all[0].line, ...a.all.map((e) => e.next)];
+				return h("div", {
+					class: "rv-card rv-warn",
+					role: "group",
+					"aria-label": "To which line do the words belong?"
+				}, h("p", {}, h("strong", {}, `“${a.text}” stands where one line ends and the next begins.`), " The page cannot know which word belongs to which line, and a line can be about another child. Please say it."), ready ? null : h("p", { class: "rv-m" }, "Now: ", touched.map((l) => `Line ${number(l)}${child(l)}: “${textOf(s.now.filter((p) => p.line === l))}”`).join(" ")), ...picks, ready ? h("div", { "data-testid": "lines-then" }, ...touched.map((l) => h("p", {}, `Line ${number(l)}${child(l)}: ${then.some((p) => p.line === l) ? `“${textOf(then.filter((p) => p.line === l))}”` : "no word left"}`))) : null, h("div", { class: "rv-row" }, h("button", {
+					type: "button",
+					class: "rv-main",
+					"data-k": `sure${n}`,
+					disabled: !ready,
+					onclick: () => settle(g, n, a.text, a.cuts)
+				}, "Put it so"), h("button", {
+					type: "button",
+					"data-k": `back${n}`,
+					onclick: () => {
+						asking = null;
+						draw();
+						focusOn(list, `hear${n}`);
+					}
+				}, "Back")));
 			}
 			function entry(g, n) {
 				const w = desk.sheet().now[g.at].word, other = desk.second(), name = g.name && lab.inputs().names.includes(g.name) ? g.name : null, key = `${g.at} ${g.ours}`;
@@ -3438,8 +3600,8 @@
 				}, g.other ? `Take “${g.other}”` : "Take it out"), name && g.count === 1 ? h("button", {
 					type: "button",
 					"data-k": `name${n}`,
-					onclick: () => settle(g, n, withStops(g.ours, name))
-				}, `Take “${name}”`) : null), h("form", {
+					onclick: () => settle(g, n, withName(g.ours, name))
+				}, `Take “${withName(g.ours, name).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, "")}”`) : null), h("form", {
 					class: "rv-row",
 					onsubmit: (e) => {
 						e.preventDefault();
@@ -3449,7 +3611,7 @@
 				}, h("label", { style: "flex:1 1 160px" }, "Or type it", field), h("button", {
 					"data-k": `use${n}`,
 					style: "align-self:end"
-				}, "Use this")));
+				}, "Use this")), asking && asking.at === g.at && asking.count === g.count ? question(g, n) : null);
 			}
 			function draw() {
 				const row = desk.row(), s = desk.sheet();
@@ -3462,6 +3624,7 @@
 					paint(empty, nothingYet(t && !t.result.ok ? `This run gave no words: ${LAB_ERRORS[t.result.code].say} Run it again in the tab Live transcript, or choose another one.` : ""));
 					return;
 				}
+				if (asking && asking.sheet !== s) asking = null;
 				if (of !== row.id) {
 					of = row.id;
 					typed.clear();
@@ -3484,7 +3647,11 @@
 					"data-k": "live",
 					style: "justify-self:start",
 					onclick: toLive
-				}, "Open the tab Live transcript"), h("p", { class: "rv-m" }, "A word counts as sure only when two engines heard the same. Whisper’s own score is not trustworthy: it is as sure of words it made up as of real ones, so it changes nothing here."), desk.trusted() ? h("p", { class: "rv-m" }, `${me} gives a score of its own. A low one is a reason to look, a high one proves nothing. How good that score is has not been measured by us yet.`) : null);
+				}, "Open the tab Live transcript"), other && others.length > 1 ? h("p", { class: "rv-m" }, `Compared with ${desk.nameOf(other.engine)} alone${{
+					here: ", as you chose here",
+					live: ", the second listener you chose in the tab Live transcript",
+					order: ". Without a choice of yours it is always the same one"
+				}[desk.why()]}. Also listened, not compared: ${others.filter((o) => o !== other).map((o) => desk.nameOf(o.engine)).join(", ")}.`) : null, h("p", { class: "rv-m" }, "A word counts as sure only when two engines heard the same. Whisper’s own score is not trustworthy: it is as sure of words it made up as of real ones, so it changes nothing here."), desk.trusted() ? h("p", { class: "rv-m" }, `${me} gives a score of its own. A low one is a reason to look, a high one proves nothing. How good that score is has not been measured by us yet.`) : null);
 				if (document.activeElement !== step) step.value = String(strict);
 				step.setAttribute("aria-valuetext", `${strict} of 5, ${STEP_NAMES[strict]}`);
 				stepText.textContent = `${strict} of 5, ${STEP_NAMES[strict]}. Stricter marks more words, never fewer. What another engine heard differently is always marked.`;
@@ -3533,7 +3700,10 @@
 			body.append(by, h("div", { class: "rv-card" }, h("h3", {}, "How strict"), step, stepText), tools, status, note, list, text, well, audio.element);
 			host.replaceChildren(h("div", { class: "rv" }, look(), h("h2", {}, "Doubtful words"), empty, body));
 			desk.on(draw);
-			draw();
+			again$2 = () => {
+				learn$1(lab, desk);
+				draw();
+			};
 			again$2();
 		}
 	};
@@ -8025,7 +8195,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 					close(at);
 				} else {
 					const behind = how === "before" || !s.now.length ? at - 1 : at;
-					desk.act((x) => add$1(x, behind, draft));
+					desk.act((x) => add$1(x, behind, draft, x.now[at]?.line));
 					close(draft.trim() ? behind + 1 : at);
 				}
 			}
