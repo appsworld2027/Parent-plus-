@@ -964,3 +964,12 @@ QA-DEF-15108 (S3, P360, 28 Dec 2026). A coach saves a class review or a moment; 
 - **Not covered:** the teaching plan and the public page refuse clear names only (another check, without an answer); Rihan, Raihan, Reyhan for Rehan go without a question.
 - **Tested:** `tests/names-long-short-db.test.ts`, 37 tests, 27 of them fail without the file (`LONG_RED=1`): each way, the answer, another recipient, another person, an invited coach, a second academy, rights, twice, a database that is not as tested, the way back. PostgreSQL 16: from empty with every file, and on top of the live order. 200 children: 70 ms for a short note, 123 ms for 1,000 letters, 217 ms for 2,000 (before 52, 146, 246). Of 10,215 ordinary words beside 459 names it asks about three rare ones (rem, rop, ver). NOT RUN: anything hosted.
 - **Read back after applying** (md5 of `prosrc`): `name_check` b2d20f85d3977086583aa53deb6a4afd, `share_moment_picture` 172809c47a079c74f66f84336e51a593, `name_longs` d770d86c4882ddbfedbd15fe8820ad83. Way back: `202612291000_v66_names_long_short.down.txt`.
+
+## 30 Dec 2026 (Voice lab in the Admin portal): CANDIDATE, NOT APPLIED
+`202612301000_voice_lab` (P462; [CONTRACT.md](../product/voice-lab/CONTRACT.md) section 6). Needs `202611270023` (provider admins). Additions only, re-runnable, nothing existing changes.
+- **Adds:** three tables, `voice_lab_uses` (at most 20 requests a UTC day to each service), `voice_lab_prompts` (saved instructions, at most 50), `voice_lab_choices` (the newest counts); seven functions `public.voice_lab_*`; two private ones in `coach_private`.
+- **Who:** no role reads or writes a table, the server's own included. The functions may be run by `service_role` only, that is by the server function `voice-lab`; those that write check the founder admin once more.
+- **Not stored:** sound, transcript, names list, sent prompt, raw answer. No function takes one.
+- **Decision:** only the newest choice keeps its prompt version from being deleted; an older choice then loses its link, and nothing reads it.
+- **Tested:** `tests/voice-lab/db-lab.test.ts` (every role on every table and function, with the hosted database's open default rights); `tests/voice-lab/db-race.sh` on PostgreSQL 16, 40 calls at one moment. NOT RUN: anything hosted.
+- **Way back:** `202612301000_voice_lab.down.txt`; it deletes the saved versions, choices and counts.
