@@ -7,13 +7,16 @@ import { join, posix } from 'node:path';
 /** E11: these always get their full tests. Whole folders first, then names of files anywhere in the app's code; supabase/ is the database. A name too many costs minutes, a name too few costs trust. */
 export const SENSITIVE = new RegExp([
   '^(supabase|api|config)/', '^public/admin/.*\\.(html|js)$',
-  '^src/(account|analytics|auth|checkins|class-media|classshare|coachpage|contracts|identity|messages|observations|outbound|parent|photos|privacy|provider|reports|roster|safety|settings|sharing|spaces|staff|support|trials|visitors|voice)/',
-  '^src/v6/(invited|memory|names|outbox|parent|picture|record|review|students)/',
+  '^src/(account|analytics|auth|checkins|class-media|classshare|coachpage|contracts|creative|identity|messages|observations|outbound|parent|photos|privacy|provider|quickstart|reports|roster|safety|settings|sharing|spaces|staff|support|trials|visitors|voice)/',
+  '^src/v6/(identity|invited|memory|more|names|outbox|parent|picture|record|review|students)/',
+  '^src/(learning/homePractice|onboarding/homeGate|v6/week/(ClassSheet|hidden))\\.', // they save or guard only through what they are handed, so nothing in them shows it
   '^src/(classes|fees|v6/classes)/', '^src/(.*/)?[^/]*(mark(s|ed)|make-?up|fees?(?![a-z])|money|spotlight)[^/]*$',
   '^src/(.*/)?[^/]*(sign-?(in|up|out)|log-?in|password|session|guardian|consent|privacy|private|child|student|roster|pupil|famil|parent|names?(?![a-z])|attend|absen|unwell|invite|enrol|academy|photo|picture|record|feedback|erase|delete|remov|withdraw|secret|token|access|storage|store(?![a-z])|supabase|database|persist|yourdata|profile|phone|workspace|linkreq|coachfrom|ownersonly|staff)[^/]*$',
 ].join('|'), 'i');
-/** The same by what a file of the app holds, whatever its name: it calls the database or the server, keeps something on the phone, or saves through the attendance, fees or waiting-list code. */
-const KEEPS = /(?<!Array|Buffer)\s*\??\.\s*(from|rpc)\s*(<[^;()]*>)?\s*\(|functions\s*\??\.\s*invoke|\bfetch\s*\(|(local|session)Storage|AsyncStorage|SecureStore|indexedDB|deviceStorage|expo-(file-system|sqlite|secure-store)|['"][^'"\n]*(\/outbox|classes\/(service|marks)|fees\/(service|moneyService))['"]/;
+/** The same by what a file of the app holds, whatever its name: it calls the database or the server, keeps something on the phone, uses the camera or the place, or saves through the attendance, fees or waiting-list code. */
+const KEEPS = /(?<!Array|Buffer)\s*\??\.\s*(from|rpc)\s*(<[^;()]*>)?\s*\(|functions\s*\??\.\s*invoke|\bfetch\s*\(|(local|session)Storage|AsyncStorage|SecureStore|indexedDB|deviceStorage|\b[gs]etItem\b|getUserMedia|geolocation|expo-(file-system|sqlite|secure-store)|['"][^'"\n]*(\/outbox|classes\/(service|marks)|fees\/(service|moneyService))['"]/;
+/** An import of types only: it is gone when the app runs. */
+const TYPES = /\b(?:import|export)\s+type\s+(?:\{[^{}]*\}|\*(?:\s*as\s+\w+)?|\w+)\s*from\s*['"][^'"\n]+['"]|\b(?:import|export)\s*\{(?:\s*type\s+\w+(?:\s+as\s+\w+)?\s*(?:,|(?=\})))+\s*\}\s*from\s*['"][^'"\n]+['"]/g;
 /** What can be tied to its tests. Everything else (packages, settings, workflows, hooks, pictures, the app's shell) stands under every test. */
 const TIED = /^(src\/.*\.tsx?|tests\/(?!support\/).*|testing\/(?!v4\/e2e\/|v4\/tools\/|v6\/firstBuild|voice-lab\/.*(?<!\.md)$).*|scripts\/.*|public\/admin\/.*|\.(claude|agents)\/skills\/.*|(docs|qa|founders|governance|ai-workspace)\/.*|\.github\/[^/]+\.md|[^/]+\.md)$/;
 /** Scripts that run or build everything themselves: no test can stand in for them (tests/affected-tests.test.ts compares this with the workflow and package.json). */
@@ -23,6 +26,7 @@ const UNIT = /^(tests|testing\/v4)\/.*\.test\.ts$/, COMPONENT = /^(tests\/compon
 const ROOTS = ['src', 'tests', 'testing/v4', 'testing/v6', 'e2e/support', 'scripts', 'supabase/functions', 'public/admin', 'qa/ai-qa', '.github/workflows', '.claude/hooks'];
 /** Code in a folder that is not looked through: nobody knows which tests it is or brings. */
 const unseen = (f) => /\.(tsx?|m[tj]s|c?js|sh)$/.test(f) && f.includes('/') && !/^\.(claude|agents)\/skills\//.test(f) && !ROOTS.some((dir) => f.startsWith(`${dir}/`));
+const IMPORT = /(?:from|import|require|mock|importActual|URL)\s*(?:<[^>]*>)?\s*\(?\s*['"`](\.[^'"`]+)['"`]/gi;
 const ENDS = ['', '.ts', '.tsx', '.web.ts', '.web.tsx', '.native.ts', '.native.tsx', '.mjs', '.js', '.mts', '/index.ts', '/index.tsx'];
 /** In every test the words come from here (ALL_WORDS in vitest.config.mts). */
 const WORDS = 'tests/support/allWords.ts';
@@ -48,24 +52,28 @@ export function textsAt(git, tree) {
 }
 
 /** @param {string[]} changed also the deleted ones @param {Record<string, string>} files the code of the repository, by path @param {(file: string) => string | undefined} [before] textsAt() of the content it is compared with: a file that stopped saving, or is gone, is judged by what it held
- * @returns {{ all: string, unit: string[], component: string[], specs: string[] }} `all`: why everything has to run, or ''. `specs`: V6 browser tests that import or read a changed file; the screens they show are for touchedSpecs() in ci-plan.mjs */
+ * @returns {{ all: string, unit: string[], component: string[], specs: string[] }} `all`: why everything has to run, or ''. `specs`: V6 browser tests that import or read a changed file; touchedSpecs() in ci-plan.mjs adds all of them when the change reaches the app */
 export function affected(changed, files, before) {
   const everything = (why) => ({ all: why, unit: [], component: [], specs: [] });
   if (!changed.length) return everything('the list of changed files is empty');
   for (const f of changed) if (SENSITIVE.test(f)) return everything(`${f} belongs to privacy, sign-in, database or children's data (E11)`);
   for (const f of changed) if (!TIED.test(f) || RUNNER.test(f) || unseen(f)) return everything(`${f} stands under every test, or is of a kind not known here`);
 
+  // The file of E11 from which a text takes a value, one step far. One further step would be nearly the whole app.
+  const from = (f, text) => { for (const m of text.replace(TYPES, '').matchAll(IMPORT)) { const path = posix.join(posix.dirname(f), m[1]), at = [path, ...ENDS.map((e) => path + e).filter((p) => p in files)].find((p) => SENSITIVE.test(p) || KEEPS.test(files[p] ?? '')); if (at) return at; } return ''; };
   for (const f of changed) if (/^src\/.*\.tsx?$/.test(f)) {
     const held = [files[f], before?.(f)].filter((t) => t !== undefined);
     if (before && !held.length) return everything(`${f} cannot be read, now or before`);
     if (held.some((t) => KEEPS.test(t))) return everything(`${f} calls the database or the server, or keeps something on the phone: it may save children's data (E11)`);
+    const source = held.map((t) => from(f, t)).find(Boolean);
+    if (source) return everything(`${f} uses ${source}, which belongs to privacy, sign-in, database or children's data (E11)`);
   }
 
   const facts = new Map(), touched = new Set(changed);
   const look = (file) => {
     if (facts.has(file)) return facts.get(file);
     const text = files[file] ?? '', next = new Set();
-    for (const m of text.matchAll(/(?:from|import|require|mock|importActual|URL)\s*(?:<[^>]*>)?\s*\(?\s*['"`](\.[^'"`]+)['"`]/gi)) {
+    for (const m of text.matchAll(IMPORT)) {
       const path = posix.join(posix.dirname(file), m[1]);
       for (const e of ENDS) if (path + e in files || touched.has(path + e)) next.add(path + e); // a deleted file is still what the test asked for
       if (/\/arrived$/.test(m[1])) next.add(WORDS);

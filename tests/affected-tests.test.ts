@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, globSync, readFileSync, readdirSync } from 'node:fs';
 import unit from '../vitest.config.mts';
 import component from '../vitest.component.config.mts';
-import { affected, onlyText, readCode, unproven } from '../.github/workflows/affected.mjs';
+import { affected, onlyText, readCode, SENSITIVE, unproven } from '../.github/workflows/affected.mjs';
 
 const READS = "import { readFileSync, readdirSync } from 'node:fs';";
 const app: Record<string, string> = {
@@ -56,6 +56,24 @@ describe('the tests a change needs', () => {
     expect(affected(['src/sum.ts'], app, was("db.from('fees').insert(x)")).all).toContain('E11'); expect(affected(['src/sum.ts'], app, was('1')).all).toBe('');
     expect(affected(['src/gone.ts'], app, was("db.rpc('mark')")).all).toContain('E11'); expect(affected(['src/gone.ts'], app, was('1')).all).toBe(''); expect(affected(['src/gone.ts'], app, was()).all).toContain('src/gone.ts');
   });
+  it('AF-20 E11: a file of the app that imports a value from a file E11 covers brings everything; types alone do not count (review P497, point 2)', () => {
+    const with_ = (text: string, was?: string) => affected(['src/plain.ts'], { ...app, 'src/roster/service.ts': 'export const save = 1;', 'src/spaces/index.ts': '', 'src/calls.ts': "db.rpc('x')", 'src/plain.ts': text }, was === undefined ? undefined : () => was).all;
+    for (const text of ["import { save } from './roster/service';", "import {\n  type Row,\n  save,\n} from './roster/service';", "import save, { type Row } from './roster/service';", "import * as all from './roster/service';", "import './roster/service';", "export { save } from './roster/service';", "export * from './roster/service';",
+      "const s = await import('./roster/service');", "const s = require('./roster/service');", "import { a } from './spaces';", "import { a } from './calls';", "import key from '../config/key.json';", "// import type {\nimport { save } from './roster/service';", "import type { Row } from './sum';\nimport { save } from './roster/service';"]) expect(with_(text), text).toContain('E11');
+    for (const text of ["import type { Row } from './roster/service';", "import type Row from './roster/service';", "import type * as all from './roster/service';", "import { type Row, type Other as Mine } from './roster/service';", "import {\n  type Row,\n} from './roster/service';", "export type { Row } from './roster/service';", "import { a } from './sum';"]) expect(with_(text), text).toBe('');
+    expect(with_('1', "import { save } from './roster/service';")).toContain('E11'); // it did so before the change
+    expect(affected(['tests/a.test.ts'], { ...app, 'src/roster/service.ts': '', 'tests/a.test.ts': "import '../src/roster/service';" }).all).toBe(''); // a test of such a file is no such file
+  });
+  it('AF-21 E11: the five files of review P497, and the others that save or guard through what they are handed', () => {
+    const code = readCode('.');
+    for (const f of ['src/v6/more/SafetyNote.tsx', 'src/v6/extra/Support.tsx', 'src/workshops/WorkshopsCard.tsx', 'src/menu/SpeakLauncher.tsx', 'src/v6/identity/actions.ts',
+      'src/quickstart/QuickStart.tsx', 'src/quickstart/plan.ts', 'src/learning/homePractice.ts', 'src/onboarding/homeGate.ts', 'src/onboarding/drafts.ts', 'src/onboarding/handoff.ts', 'src/onboarding/location.ts', 'src/v6/more/can.ts', 'src/v6/identity/useFacts.ts', 'src/v6/identity/give.ts',
+      'src/v6/week/ClassSheet.tsx', 'src/v6/week/Camera.tsx', 'src/v6/week/hidden.ts', 'src/creative/reencode.ts', 'src/creative/jpegScan.ts']) { expect(code[f], f).toBeDefined(); expect(affected([f], code).all, f).toContain('E11'); }
+  });
+  it('AF-22 E11: those five are found by the import rule, not because somebody wrote their names down, so others of their kind are found too', () => {
+    for (const f of ['src/v6/extra/Support.tsx', 'src/workshops/WorkshopsCard.tsx', 'src/menu/SpeakLauncher.tsx']) expect(SENSITIVE.test(f), f).toBe(false);
+    for (const name of ['more/SafetyNote.tsx', 'identity/actions.ts']) { const f = `src/v6/plain/${name.split('/')[1]}`; expect(SENSITIVE.test(f), f).toBe(false); expect(affected([f], { ...readCode('.'), [f]: readFileSync(`src/v6/${name}`, 'utf8') }).all, f).toContain('E11'); } // the same text in a folder no list knows
+  });
   it('AF-07 what every test stands on, a kind of file not known, and no list at all bring everything', () => {
     for (const f of ['package.json', 'package-lock.json', 'App.tsx', 'tsconfig.json', 'vitest.config.mts', 'playwright.v6.config.ts', '.github/workflows/checks.yml', '.github/workflows/affected.mjs', '.claude/hooks/quality-gate.mjs', '.claude/settings.json', 'tests/support/freshProcess.ts',
       'e2e/a.spec.ts', 'testing/v4/e2e/a.spec.ts', 'testing/v6/firstBuild.ts', 'assets/a.png', 'src/a.json', 'something.new', 'scripts/test-report.mjs']) expect(of('docs/a.md', f).all, f).toContain(f);
@@ -105,8 +123,8 @@ describe('in this repository', () => {
     expect(used.length).toBeGreaterThan(2); for (const f of [...used, 'scripts/lost-errors-reporter.mjs']) expect(here(f).all, f).not.toBe('');
   });
   it('AF-12 every folder of the app that holds children, families, sign-in or privacy is on the list; a new folder has to be judged here', () => {
-    const judged = ['classes', 'creative', 'curriculum', 'earlier', 'experience', 'faq', 'fees', 'followups', 'holidays', 'insights', 'learning', 'library', 'menu', 'onboarding', 'persona', 'possibilities', 'quickstart', 'shared', 'space', 'start', 'teaching', 'teachingpath', 'today', 'ui', 'v6', 'workshops'];
-    const v6 = ['classes', 'coachType', 'extra', 'growth', 'help', 'identity', 'look', 'more', 'shell', 'today', 'week'];
+    const judged = ['classes', 'curriculum', 'earlier', 'experience', 'faq', 'fees', 'followups', 'holidays', 'insights', 'learning', 'library', 'menu', 'onboarding', 'persona', 'possibilities', 'shared', 'space', 'start', 'teaching', 'teachingpath', 'today', 'ui', 'v6', 'workshops'];
+    const v6 = ['classes', 'coachType', 'extra', 'growth', 'help', 'look', 'shell', 'today', 'week'];
     const tied = (dir: string) => readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory() && !here(`${dir}/${d.name}/x.ts`).all).map(d => d.name);
     expect(tied('src').filter(d => !judged.includes(d))).toEqual([]); expect(tied('src/v6').filter(d => !v6.includes(d))).toEqual([]);
   });

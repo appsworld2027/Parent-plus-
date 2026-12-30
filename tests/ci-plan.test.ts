@@ -1,72 +1,56 @@
 // What GitHub runs for a change: ci-plan.mjs beside it decides, .github/workflows/checks.yml obeys.
 import { describe, expect, it } from 'vitest';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { globSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { alreadyRan, plan, stillDraft, touchedSpecs } from '../.github/workflows/ci-plan.mjs';
 
-const files = { // a small app: a screen, a part only that screen uses, a colour every screen uses, and a file no traced screen reaches
+const files: Record<string, string> = { // a small app: a screen, a part only that screen uses, a colour every screen uses, and a file no unit or component test reaches
   'src/a/Screen.tsx': "import { Part } from './Part'; import { ink } from '../ui/ink';", 'src/a/Part.tsx': '', 'src/ui/ink.ts': '', 'src/b/Screen.tsx': "import { ink } from '../ui/ink';", 'src/lonely.ts': '', 'src/c.ts': '',
   'testing/v6/a.spec.ts': "import { open } from './open';", 'testing/v6/b.spec.ts': "import { open } from './open';", 'testing/v6/c.spec.ts': '', 'testing/v6/open.ts': "import { deep } from './deep';", 'testing/v6/deep.ts': '',
 };
-const trace = [{ code: ['src/a/Screen.tsx'], tests: ['testing/v6/a.spec.ts'] }, { code: ['src/b/Screen.tsx'], tests: ['testing/v6/b.spec.ts', 'testing/v6/gone.spec.ts'] }, { code: ['src/c.ts'], tests: ['testing/v6/c.spec.ts'] }];
-const touched = (...changed: string[]) => touchedSpecs(changed, { files, trace });
+const touched = (...changed: string[]) => touchedSpecs(changed, files);
 const all = ['testing/v6/a.spec.ts', 'testing/v6/b.spec.ts', 'testing/v6/c.spec.ts'];
 
-describe('a draft runs the browser tests its change touches', () => {
-  it('a screen brings its own tests, and a part brings those of the screens that use it', () => {
-    expect(touched('src/a/Screen.tsx')).toEqual(['testing/v6/a.spec.ts']);
-    expect(touched('src/a/Part.tsx')).toEqual(['testing/v6/a.spec.ts']);
-    expect(touched('src/ui/ink.ts')).toEqual(['testing/v6/a.spec.ts', 'testing/v6/b.spec.ts']); // a test file that is gone is not asked for
+describe('the V6 browser tests: a change that reaches a screen brings them all, nobody guesses which test opens which screen (review P497, point 1)', () => {
+  it('any file of the app, a deleted one too, brings all of them: a screen, a part, a colour, a file nobody seems to use', () => {
+    for (const f of ['src/a/Screen.tsx', 'src/a/Part.tsx', 'src/ui/ink.ts', 'src/lonely.ts', 'src/gone.tsx']) { expect(touched(f), f).toEqual(all); expect(touched('docs/README.md', f), f).toEqual(all); }
   });
-  it('a changed test runs, and a changed helper brings every test that uses it, however deep', () => {
+  it('a changed test brings itself, and a changed helper brings all of them', () => {
     expect(touched('testing/v6/c.spec.ts')).toEqual(['testing/v6/c.spec.ts']);
-    expect(touched('testing/v6/deep.ts')).toEqual(['testing/v6/a.spec.ts', 'testing/v6/b.spec.ts']);
+    expect(touched('testing/v6/deep.ts')).toEqual(all); expect(touched('testing/v6/README.md', 'testing/v6/gone.spec.ts')).toEqual([]); // a test file that is gone is not asked for
   });
   it('what every screen stands on brings all of them', () => {
     for (const shared of ['package-lock.json', 'App.tsx', 'playwright.v6.config.ts', 'app.json', 'docs/product/coach-v6/reference/prototype.html']) expect(touched(shared), shared).toEqual(all);
   });
-  it('a document, a database file or a file no screen reaches brings none', () => {
-    expect(touched('docs/README.md', 'supabase/migrations/1.sql', 'src/lonely.ts', 'public/admin/copy-seed.json')).toEqual([]);
+  it('a document or a database file brings none', () => { expect(touched('docs/README.md', 'supabase/migrations/1.sql', 'public/admin/copy-seed.json')).toEqual([]); });
+  it('however many there are, they get as many parts as the full run and no more, and the app builds stay with the release', () => {
+    const many = (n: number) => { const f: Record<string, string> = { 'src/S.tsx': '', 'tests/s.test.ts': "import '../src/S';", ...Object.fromEntries(Array.from({ length: n }, (_, i) => [`testing/v6/s${i}.spec.ts`, ''])) }; return plan({ event: 'pull_request', draft: false, base: 'pilot/development', changed: ['src/S.tsx'] }, f); };
+    for (const [n, parts] of [[8, 1], [9, 2], [104, 13], [105, 13], [200, 13]] as const) { expect(many(n)).toMatchObject({ mode: 'affected', tests: 'some', browsers: false }); expect(many(n).specs).toHaveLength(n); expect(many(n).parts).toHaveLength(parts); }
   });
-});
-
-describe('what a change touches is followed to the end: ready-to-merge rests on it (review P484, point 1)', () => {
-  const app = { 'src/w/Row.tsx': 'testID="v6-row"', 'src/w/Week.tsx': "import { Row } from './Row'; testID={`v6-week-${id}`}", 'src/w/look/Ink.tsx': '', 'src/w/Page.tsx': "import { Week } from './Week'; import './look/Ink';", 'src/alone.ts': '', 'src/x.ts': '',
-    'testing/v6/row.spec.ts': '', 'testing/v6/week.spec.ts': '', 'testing/v6/page.spec.ts': '', 'testing/v6/look.spec.ts': '', 'testing/v6/walk.spec.ts': "getByTestId('v6-row')", 'testing/v6/through.spec.ts': "import { openWeek } from './opens';", 'testing/v6/opens.ts': "getByTestId('v6-week-1')", 'testing/v6/other.spec.ts': "getByTestId('v6-other')", 'testing/v6/unknown.spec.ts': '' };
-  const rows = [['src/w/Row.tsx', 'row'], ['src/w/Week.tsx', 'week'], ['src/w/Page.tsx', 'page'], ['src/w/look', 'look'], ['src/x.ts', 'walk'], ['src/x.ts', 'through'], ['src/x.ts', 'other']].map(([code, t]) => ({ code: [code!], tests: [`testing/v6/${t}.spec.ts`] }));
-  const names = (...changed: string[]) => touchedSpecs(changed, { files: app, trace: rows }).map((s: string) => s.slice(11, -8));
-  it('a listed file brings its own tests and those of every listed file above it', () => { expect(names('src/w/Row.tsx')).toEqual(expect.arrayContaining(['row', 'week', 'page'])); });
-  it('a test that opens the screen by its name comes too, also when a helper opens it, though TRACE.csv ties it to other files', () => { expect(names('src/w/Row.tsx')).toEqual(expect.arrayContaining(['walk', 'through'])); expect(names('src/w/Row.tsx')).not.toContain('other'); });
-  it('a folder in TRACE.csv stands for the files in it', () => { expect(names('src/w/look/Ink.tsx')).toEqual(expect.arrayContaining(['look', 'page'])); });
-  it('a test TRACE.csv does not know comes with every change to a screen, and with nothing else', () => { expect(names('src/w/Page.tsx')).toContain('unknown'); expect(names('src/alone.ts')).toEqual([]); expect(names('testing/v6/opens.ts')).toEqual(['through']); });
-  it('a test whose rows in TRACE.csv name no code of the app is one it does not know', () => { for (const code of [[], ['supabase/a.sql']]) expect(touchedSpecs(['src/w/Page.tsx'], { files: { ...app, 'testing/v6/loose.spec.ts': '' }, trace: [...rows, { code, tests: ['testing/v6/loose.spec.ts'] }] })).toContain('testing/v6/loose.spec.ts'); });
-  it('a name the change took away still brings the tests that ask for it', () => { expect(touchedSpecs(['src/w/Page.tsx'], { files: app, trace: rows }, () => 'testID="v6-other"')).toContain('testing/v6/other.spec.ts'); });
-  it('a deleted file is followed to the screens that still ask for it', () => { const { 'src/w/Row.tsx': gone, ...left } = app; expect(gone).not.toBe(''); expect(touchedSpecs(['src/w/Row.tsx'], { files: left, trace: rows })).toContain('testing/v6/page.spec.ts'); });
-  it('more browser tests than the parts can hold: everything runs', () => {
-    const many = (n: number) => { const f: Record<string, string> = { 'src/S.tsx': '', 'tests/s.test.ts': "import '../src/S';", ...Object.fromEntries(Array.from({ length: n }, (_, i) => [`testing/v6/s${i}.spec.ts`, ''])) }; return plan({ event: 'pull_request', draft: false, base: 'pilot/development', changed: ['src/S.tsx'] }, { files: f, trace: [{ code: ['src/S.tsx'], tests: Object.keys(f) }] }, f); };
-    expect(many(104)).toMatchObject({ mode: 'affected' }); expect(many(104).parts).toHaveLength(13); expect(many(105)).toMatchObject({ mode: 'full', tests: 'all', browsers: true });
-  });
-  it('the proof of the review: a broken Close in HelpWindow.tsx is seen by v64-touch.spec.ts, so that test is chosen', () => {
-    expect(touchedSpecs(['src/v6/help/HelpWindow.tsx'])).toContain('testing/v6/v64-touch.spec.ts');
-    const p = plan({ event: 'pull_request', draft: false, base: 'pilot/development', changed: ['src/v6/help/HelpWindow.tsx'] }); expect(p.mode === 'full' || (p.specs as string[]).includes('testing/v6/v64-touch.spec.ts'), p.mode).toBe(true);
+  it('the proofs of the two reviews: HelpWindow.tsx (P484), and the screens of which typed-back.spec.ts and the walks through every screen were left out (P497)', () => {
+    const every = globSync('testing/v6/**/*.spec.ts').map(f => f.replaceAll('\\', '/')).sort(); expect(every.length).toBeGreaterThan(100); expect(every).toContain('testing/v6/typed-back.spec.ts'); expect(every).toContain('testing/v6/v64-touch.spec.ts');
+    for (const f of ['src/v6/help/HelpWindow.tsx', 'src/v6/extra/Support.tsx', 'src/v6/today/TodayScreen.tsx', 'src/v6/week/ManualForm.tsx']) {
+      const p = plan({ event: 'pull_request', draft: false, base: 'pilot/development', changed: [f] }); expect(touchedSpecs([f]), f).toEqual(every); expect(p.mode === 'full' || p.specs.length === every.length, `${f} ${p.mode}`).toBe(true);
+    }
+    expect(plan({ event: 'pull_request', draft: false, base: 'pilot/development', changed: ['src/v6/help/HelpWindow.tsx'] })).toMatchObject({ mode: 'affected', specs: every, parts: Array.from({ length: 13 }, (_, i) => i + 1) }); // the same parts as the full run
   });
 });
 
 // The code affected.mjs looks at: the same small app with two tests, and one that reads a document.
 const code: Record<string, string> = { ...files, 'src/ui/ink.ts': '', 'tests/ink.test.ts': "import { ink } from '../src/ui/ink';", 'tests/component/Screen.test.tsx': "import { Screen } from '../../src/a/Screen';", 'tests/doc.test.ts': "import { readFileSync } from 'node:fs'; readFileSync('docs/README.md');", 'tests/plain.test.ts': '' };
-const got = (event: string, base: string, changed: string[], more = {}) => plan({ event, draft: false, base, changed, ...more }, { files, trace }, code);
+const got = (event: string, base: string, changed: string[], more = {}) => plan({ event, draft: false, base, changed, ...more }, code);
 const EVERYTHING = { mode: 'full', tests: 'all', browsers: true, specs: [], parts: [], unit: [], component: [] };
 
 describe('which checks a change gets (founder, 30 Dec 2026)', () => {
   it('a release into main gets everything, whatever changed: one part, a document, or a list that could not be read', () => {
     for (const changed of [['src/a/Part.tsx'], ['docs/README.md'], ['tests/plain.test.ts'], []]) expect(got('pull_request', 'main', changed), String(changed)).toMatchObject(EVERYTHING);
   });
-  it('a small pull request into another branch gets only its affected tests and the browser tests of the screens it touches', () => {
+  it('a small pull request into another branch gets only its affected tests and, when it reaches the app, all V6 browser tests', () => {
     for (const base of ['pilot/development', 'MM/development', 'feat/some-work']) {
-      expect(got('pull_request', base, ['src/a/Part.tsx']), base).toMatchObject({ mode: 'affected', tests: 'some', browsers: false, specs: ['testing/v6/a.spec.ts'], parts: [1], unit: [], component: ['tests/component/Screen.test.tsx'], machines: [1] });
-      expect(got('pull_request', base, ['src/ui/ink.ts']), base).toMatchObject({ mode: 'affected', unit: ['tests/ink.test.ts'], component: ['tests/component/Screen.test.tsx'], specs: ['testing/v6/a.spec.ts', 'testing/v6/b.spec.ts'] });
+      expect(got('pull_request', base, ['src/a/Part.tsx']), base).toMatchObject({ mode: 'affected', tests: 'some', browsers: false, specs: all, parts: [1], unit: [], component: ['tests/component/Screen.test.tsx'], machines: [1] });
+      expect(got('pull_request', base, ['src/ui/ink.ts']), base).toMatchObject({ mode: 'affected', unit: ['tests/ink.test.ts'], component: ['tests/component/Screen.test.tsx'], specs: all });
       expect(got('pull_request', base, ['docs/README.md']), base).toMatchObject({ mode: 'affected', tests: 'some', unit: ['tests/doc.test.ts'], component: [], specs: [], parts: [] });
       expect(got('pull_request', base, ['tests/plain.test.ts']), base).toMatchObject({ mode: 'affected', unit: ['tests/plain.test.ts'], component: [], specs: [] });
     }
@@ -77,17 +61,17 @@ describe('which checks a change gets (founder, 30 Dec 2026)', () => {
     expect(got('pull_request', 'pilot/development', ['docs/README.md', 'supabase/migrations/1.sql'])).toMatchObject(EVERYTHING);
     expect(got('pull_request', 'pilot/development', [])).toMatchObject(EVERYTHING);
   });
-  it('a draft: the affected tests and the touched screens, never called ready; everything of the quick kind when it cannot be tied', () => {
-    for (const base of ['pilot/development', 'main']) expect(got('pull_request', base, ['src/a/Part.tsx'], { draft: true })).toMatchObject({ mode: 'quick', tests: 'some', browsers: false, specs: ['testing/v6/a.spec.ts'], component: ['tests/component/Screen.test.tsx'] });
+  it('a draft: the affected tests and, when it reaches the app, all V6 browser tests, never called ready; everything of the quick kind when it cannot be tied', () => {
+    for (const base of ['pilot/development', 'main']) expect(got('pull_request', base, ['src/a/Part.tsx'], { draft: true })).toMatchObject({ mode: 'quick', tests: 'some', browsers: false, specs: all, component: ['tests/component/Screen.test.tsx'] });
     expect(got('pull_request', 'main', ['package.json'], { draft: true })).toMatchObject({ mode: 'quick', tests: 'all', browsers: false, specs: all, unit: [] });
   });
   it('a draft that touches everything is cut into as many parts as the full run, so that no part reaches its time limit (#969)', () => {
     const many = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`testing/v6/s${i}.spec.ts`, '']));
-    expect(plan({ event: 'pull_request', draft: true, base: 'pilot/development', changed: ['package.json'] }, { files: many, trace: [] }, many).parts).toHaveLength(13);
+    expect(plan({ event: 'pull_request', draft: true, base: 'pilot/development', changed: ['package.json'] }, many).parts).toHaveLength(13);
   });
   it('many affected tests are shared over up to three machines', () => {
     const many = (n: number) => ({ 'src/x.ts': '', ...Object.fromEntries(Array.from({ length: n }, (_, i) => [`tests/t${i}.test.ts`, "import '../src/x';"])) });
-    for (const [n, machines] of [[300, [1]], [301, [1, 2]], [2000, [1, 2, 3]]] as const) expect(plan({ event: 'pull_request', draft: false, base: 'pilot/development', changed: ['src/x.ts'] }, { files, trace }, many(n)).machines).toEqual(machines);
+    for (const [n, machines] of [[300, [1]], [301, [1, 2]], [2000, [1, 2, 3]]] as const) expect(plan({ event: 'pull_request', draft: false, base: 'pilot/development', changed: ['src/x.ts'] }, many(n)).machines).toEqual(machines);
   });
   it('a run by hand and the agents\' own pull requests always get everything, drafts too', () => {
     expect(got('workflow_dispatch', '', [])).toMatchObject(EVERYTHING);
@@ -155,12 +139,4 @@ describe('runs that wait for each other (review P484, point 3)', () => {
     expect(new Set(['1f0d8b5ca', '37690400d', 'c888279fa'].map(s => value('group', push(s)))).size).toBe(3); expect(value('group', push('a'))).not.toBe(value('group', push('a', 'refs/heads/main'))); expect(value('cancel-in-progress', push('a'))).toBe('false');
   });
   it('a newer push to a pull request still ends the older run of that pull request only', () => { expect(value('group', pull(7, 'a'))).toBe(value('group', pull(7, 'b'))); expect(value('group', pull(7, 'a'))).not.toBe(value('group', pull(8, 'a'))); expect(value('cancel-in-progress', pull(7, 'a'))).toBe('true'); });
-});
-
-describe('in this repository', () => {
-  it('a real screen finds its real tests, and every test it names exists', () => {
-    const specs = touchedSpecs(['src/onboarding/Welcome.tsx']);
-    expect(specs).toContain('testing/v6/welcome.spec.ts');
-    expect(specs.every((s: string) => existsSync(s))).toBe(true);
-  });
 });

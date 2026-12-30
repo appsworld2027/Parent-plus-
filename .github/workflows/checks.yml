@@ -149,7 +149,7 @@ jobs:
           path: reports/
           retention-days: 14
 
-  # Not the full run: the V6 browser tests of the screens the change touches.
+  # Not the full run: all V6 browser tests when the change reaches the app, else those that changed or read what changed (ci-plan.mjs).
   touched-screens:
     needs: plan
     if: needs.plan.outputs.count > 0
