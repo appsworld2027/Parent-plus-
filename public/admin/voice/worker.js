@@ -461,6 +461,7 @@
 					timed: "estimated",
 					score: null
 				}))],
+				settled: sure.length,
 				covered: end
 			};
 		};
@@ -475,117 +476,6 @@
 				close();
 				return sure;
 			}
-		};
-	}
-
-// admin/voice-lab/hear/model.ts
-	const BOX = "voice-lab-models";
-	const open = async (boxes) => {
-		try {
-			return await boxes?.open("voice-lab-models") ?? null;
-		} catch {
-			return null;
-		}
-	};
-	const partOf = (m, n) => `${m.url}?part=${n}`;
-	const right = async (m, b) => b.length === m.bytes && [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map((x) => x.toString(16).padStart(2, "0")).join("") === m.sha256;
-	const read = async (box, url) => {
-		const r = await box.match(url);
-		return r ? new Uint8Array(await r.arrayBuffer()) : null;
-	};
-	const dropParts = async (m, box) => {
-		for (let n = 0; box && await box.delete(partOf(m, n)); n++);
-	};
-	async function getModel(m, f) {
-		const box = await open(f.boxes), piece = f.piece ?? 4e6, no = (code) => ({
-			ok: false,
-			code: f.signal.aborted ? "STOPPED" : code
-		});
-		if (f.signal.aborted) return no("STOPPED");
-		try {
-			const kept = box && await read(box, m.url);
-			if (kept) {
-				if (await right(m, kept)) {
-					f.progress?.(1);
-					return {
-						ok: true,
-						bytes: kept
-					};
-				}
-				await box.delete(m.url);
-			}
-		} catch {}
-		const all = new Uint8Array(m.bytes);
-		let have = 0, parts = 0;
-		try {
-			for (let p; box && (p = await read(box, partOf(m, parts))) && have + p.length <= m.bytes; parts++) {
-				all.set(p, have);
-				have += p.length;
-			}
-		} catch {
-			have = parts = 0;
-		}
-		const ask = (from) => f.fetch(m.url, {
-			credentials: "omit",
-			signal: f.signal,
-			...from ? { headers: { range: `bytes=${from}-` } } : {}
-		});
-		try {
-			if (have < m.bytes) {
-				let r = have ? await ask(have).catch(() => null) : await ask(0);
-				f.signal.throwIfAborted();
-				if (have && r?.status !== 206) {
-					await dropParts(m, box);
-					have = parts = 0;
-					if (!r?.ok) r = await ask(0);
-				}
-				if (!r?.ok || !r.body) return no("DOWNLOAD");
-				const reader = r.body.getReader();
-				let saved = have, room = !!box;
-				const save = async () => {
-					if (!room || have === saved) return;
-					try {
-						await box.put(partOf(m, parts), new Response(all.slice(saved, have)));
-						parts++;
-						saved = have;
-					} catch {
-						room = false;
-						await dropParts(m, box);
-					}
-				};
-				for (;;) {
-					const { done, value } = await reader.read();
-					if (done) break;
-					f.signal.throwIfAborted();
-					if (have + value.length > m.bytes) {
-						reader.cancel().catch(() => {});
-						await dropParts(m, box);
-						return no("WRONG_FILE");
-					}
-					all.set(value, have);
-					have += value.length;
-					f.progress?.(have / m.bytes);
-					if (have - saved >= piece) await save();
-				}
-				if (have < m.bytes) {
-					await save();
-					return no("DOWNLOAD");
-				}
-			}
-		} catch {
-			return no("DOWNLOAD");
-		}
-		if (!await right(m, all)) {
-			await dropParts(m, box);
-			return no("WRONG_FILE");
-		}
-		await dropParts(m, box);
-		try {
-			await box?.put(m.url, new Response(all.slice()));
-		} catch {}
-		return {
-			ok: true,
-			bytes: all
 		};
 	}
 
@@ -627,21 +517,9 @@
 				ms: Math.round(performance.now() - t)
 			});
 			try {
+				if (m.do === "up") return done();
 				if (m.do === "load") {
-					if (!needle) {
-						const got = await getModel(m.model, {
-							fetch: tools.fetch,
-							boxes: tools.boxes,
-							signal: new AbortController().signal,
-							progress: (part) => post({
-								id: m.id,
-								is: "progress",
-								part
-							})
-						});
-						if (!got.ok) return failed(m.id, got.code);
-						needle = await tools.open(got.bytes);
-					}
+					needle ??= await tools.open(m.files);
 					return done();
 				}
 				if (!needle) return failed(m.id, "NOT_HERE");
@@ -673,20 +551,12 @@
 
 // admin/voice-lab/hear/worker.ts
 	const me = globalThis;
-	const hear = serve((m) => me.postMessage(m), {
-		fetch: (...a) => fetch(...a),
-		boxes: me.caches ?? null,
-		open: async (model) => {
-			me.importScripts("needle/needle.js");
-			const r = await fetch("needle/needle.wasm");
-			if (!r.ok) throw new Error("NOT_HERE");
-			return openNeedle(await me.createNeedle({
-				wasmBinary: await r.arrayBuffer(),
-				print() {},
-				printErr() {}
-			}), model);
-		}
-	});
+	me.importScripts("needle/needle.js");
+	const hear = serve((m) => me.postMessage(m), { open: async ([model, wasmBinary]) => openNeedle(await me.createNeedle({
+		wasmBinary,
+		print() {},
+		printErr() {}
+	}), model) });
 	me.onmessage = (e) => {
 		hear(e.data);
 	};
