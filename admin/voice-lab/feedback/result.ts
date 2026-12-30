@@ -1,13 +1,13 @@
 // One run on the page: what the provider made of the words, what our checks took away, and exactly what was sent. Every word is set as text.
 import { readyFor } from '../../../supabase/functions/_shared/voice-lab/check.ts';
 import { DROPS, LAB_ERRORS, type Dropped, type FeedbackLine, type LabError, type Sent, type Withheld } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
-import type { KeptFeedback } from '../tab.ts';
-import { add, el, newId, SERVICE_NAMES } from '../ui.ts';
+import type { KeptFeedback, Rating } from '../tab.ts';
+import { add, el, field, newId, SERVICE_NAMES } from '../ui.ts';
 import { fixedRules } from './rules.ts';
 import { readAnswer, readBody } from './sent.ts';
 
 export const LOOK = `.fb{display:grid;gap:14px}.fb>*{margin:0}.fb h4{font-size:15px;margin:12px 0 0}.fb h5{font-size:14px;margin:10px 0 2px;color:var(--mut)}.fb ul{list-style:none;padding:0;margin:4px 0}.fb li{margin:0 0 8px}.fb .q{color:var(--mut);font-size:14px;display:block}.fb .use{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}
-.fb summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600}.fb pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;margin:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0f1a26;font:13px/1.5 ui-monospace,Menlo,monospace}.fb article:focus{outline:none}.fb ins{background:#163d2d;color:var(--ink);text-decoration:none}.fb del{background:#4a2323;color:var(--ink)}`;
+.fb summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600}.fb pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;margin:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0f1a26;font:13px/1.5 ui-monospace,Menlo,monospace}.fb article:focus{outline:none}.fb ins{background:#163d2d;color:var(--ink);text-decoration:none}.fb del{background:#4a2323;color:var(--ink)}.fb textarea{max-height:420px}.fb .edit{display:grid;gap:12px;padding-bottom:12px}`;
 export const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 /** A long text with its name above: it scrolls by itself, by finger and by keyboard. */
 export function long(name: string, text: string): DocumentFragment { const p = el('pre', text); p.tabIndex = 0; p.setAttribute('role', 'region'); p.setAttribute('aria-label', name); return add(document.createDocumentFragment() as unknown as Element, el('h5', name), p) as unknown as DocumentFragment; }
@@ -47,4 +47,11 @@ export function outcome(row: KeptFeedback): Node[] {
   }
   const line = (l: FeedbackLine) => add(el('li'), l.child === null ? null : el('strong', `${input.inputs.names[l.child] ?? 'A child'}: `), l.text, quoted(l.quote));
   return [...(['coach', 'parent', 'children', 'next', 'unsure'] as const).map(p => part(PARTS[p], r[p].map(line))), ...(r.dropped.length ? [part('Dropped lines', droppedLines(r.dropped))] : []), ...(r.withheld.length ? [part('Kept back, not sent', withheldLines(r.withheld))] : [])];
+}
+/** Good, OK or Bad, and a note. `keep` gets what changed; `now` hands over a note that is still being typed. */
+export function rating(row: KeptFeedback, keep: (part: Partial<Rating>) => void): { box: HTMLElement; now(): void } {
+  const buttons = el('div', null, 'row'), names = [['good', 'Good'], ['ok', 'OK'], ['bad', 'Bad']] as const; let is = row.is, wait: ReturnType<typeof setTimeout> | null = null; buttons.setAttribute('role', 'group'); buttons.setAttribute('aria-label', 'My rating');
+  const all = names.map(([value, name]) => { const b = el('button', name, 'pill'); b.type = 'button'; b.onclick = () => { is = is === value ? null : value; show(); keep({ is }); }; add(buttons, b); return [value, b] as const; }), show = () => { for (const [value, b] of all) b.setAttribute('aria-pressed', String(is === value)); }; show();
+  const area = el('textarea'); area.rows = 2; area.value = row.note; const now = () => { if (wait === null) return; clearTimeout(wait); wait = null; keep({ note: area.value }); }; area.oninput = () => { if (wait !== null) clearTimeout(wait); wait = setTimeout(now, 600); }; area.onchange = now;
+  return { box: add(el('div', null, 'stack'), el('h4', 'My rating'), buttons, field('Note', area, 'It stays on this phone.').box), now };
 }

@@ -13,3 +13,7 @@ it('the differences of two texts, and both texts can be read out of them', () =>
   expect(differences(one, one)).toEqual([{ is: 'same', text: one }]); expect(differences('', 'a b')).toEqual([{ is: 'in', text: 'a b' }]); expect(differences('a', '')).toEqual([{ is: 'out', text: 'a' }]); expect(differences('', '')).toEqual([]);
 });
 it('two long prompts are compared in a moment', () => { const words = Array.from({ length: 1500 }, (_, i) => `w${i % 97}`), other = words.map((w, i) => (i % 7 ? w : 'new')); const t = Date.now(), d = differences(words.join(' '), other.join(' ')); expect(Date.now() - t).toBeLessThan(2000); expect(d.filter(p => p.is !== 'in').map(p => p.text).join('')).toBe(words.join(' ')); });
+it('changed words next to each other are one change: a space both texts have does not tear them apart', () => {
+  expect(differences('Say one short thing now.', 'Say two long lines now.')).toEqual([{ is: 'same', text: 'Say ' }, { is: 'out', text: 'one short thing' }, { is: 'in', text: 'two long lines' }, { is: 'same', text: ' now.' }]);
+  const one = 'a b\n\nc d e', two = 'x y\n\nz d f', d = differences(one, two); expect(d.filter(p => p.is !== 'in').map(p => p.text).join('')).toBe(one); expect(d.filter(p => p.is !== 'out').map(p => p.text).join('')).toBe(two);
+});
