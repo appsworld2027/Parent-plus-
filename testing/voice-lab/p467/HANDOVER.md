@@ -17,3 +17,16 @@ Branch `voice-lab/page`. Orders: the brief of P464, CONTRACT.md sections 1, 2, 7
 **NOT RUN:** VL-G-03 after a real run in tab b, a real phone, Safari, screenshots seen by a person. Merges only of 6c68e1292; the work of P465, P466 and P468 is not on this branch.
 **Known:** Shruti does not start until P466 hands `needle.wasm` over from the page.
 **To judge:** tab d compares with ONE other engine, the one under "Checked by" (first the chosen second), not with all others at once as section 2 can be read.
+
+**Open in tabs c and d** (from P461's notes, read after the hand-in):
+- Tab d without a second engine: the banner is there, the button to tab b (CONTRACT.md section 2) is not.
+- Neither tab listens for `leave`: the player stops only by noticing that its tab is hidden, while playing. Wire `leave` on the host to `audio.pause()`, also for sign-out.
+- The time of the transcript in use stands only in the picker above the tab, not in the tab's own text; decide whether that is enough.
+- Look by eye at 320 and 390: each word is a 44-pixel button, so long texts may look airy.
+
+**Advice for step 3** (P459, not tried):
+- One real table with explicit roles, turned into cards by CSS: `display:block` drops the table's meaning for a screen reader.
+- CSV: quote every cell; a leading =, +, -, @, tab or line end gets a ' in front; begin with a byte order mark, so that Excel reads Hindi. `save()` in `ui.ts` gives the file; not tried under the header.
+- "Needs download" is not ready either. "Delete one" = the recording with all that hangs on it.
+- After the links run `tests/courses-admin-page.test.ts` and the tests of the wording page.
+- Notice, inputs, limits and tabs may push the content far down on a phone. No CI workflow runs `test:voice-lab`, as far as P459 saw.
