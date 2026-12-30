@@ -1,6 +1,6 @@
 // The shell of the Voice lab page: signing in, the tabs, my inputs, what is left today, links and messages.
 import { test, expect } from './support/lab.ts';
-import { INPUTS, keptFeedback, keptTranscript } from './support/samples.ts';
+import { INPUTS, keptFeedback, keptTranscript, recording } from './support/samples.ts';
 
 const TABS = ['record', 'live', 'review', 'doubt', 'feedback', 'results'] as const;
 
@@ -52,4 +52,9 @@ test('the device store: rows and sound go together', async ({ lab, page }) => {
 test('the transcript in use: the newest recording’s, or the one I choose', async ({ lab, page }) => {
   await lab.give({ transcript: keptTranscript() }); await lab.give({ transcript: keptTranscript({ id: 'tr-2', at: '2026-12-30T10:05:00.000Z', engine: 'cloudflare-whisper' }) }); await lab.open('review');
   await expect(page.locator('#pick')).toBeVisible(); await expect(page.locator('#pick')).toHaveValue('tr-1'); await page.locator('#pick').selectOption('tr-2'); await lab.go('doubt'); await expect(page.locator('#pick')).toHaveValue('tr-2'); await lab.go('record'); await expect(page.locator('#pick')).toBeHidden();
+});
+test('a recording without a transcript in use is not shown with the words of another one; the choice is there after a reload', async ({ lab, page }) => {
+  await lab.give({ transcript: keptTranscript() }); await lab.give({ recording: recording({ id: 'rec-2', at: '2026-12-30T11:00:00.000Z' }) }); await lab.open('review');
+  await expect(page.locator('#pick')).toHaveValue(''); await expect(page.locator('#panel-review')).toContainText('No transcript yet'); await page.locator('#pick').selectOption('tr-1'); await expect(page.locator('#panel-review')).toContainText('brave');
+  await page.reload(); await expect(page.locator('#pick')).toHaveValue('tr-1'); await expect(page.locator('#panel-review')).toContainText('brave');
 });

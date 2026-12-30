@@ -22,12 +22,11 @@ describe('vercel.json headers', () => {
     const at = (s: string) => config.headers!.findIndex(r => r.source === s); expect(at('/admin(.*)')).toBeGreaterThan(at('/(.*)'));   // the later rule wins
     expect(readFileSync(new URL('../public/admin/index.html', import.meta.url), 'utf8')).not.toMatch(/<script(?![^>]*src="\/admin\/)| on\w+=/);
   });
-  it('VL-H-09: only the Voice lab page and its worker may run WebAssembly, play sound and fetch a model; every other Admin page keeps its rule', () => {
+  it('VL-H-09: only the Voice lab page may run WebAssembly, play sound and fetch a model; its worker reaches no address; every other Admin page keeps its rule', () => {
     const { supabaseUrl } = JSON.parse(readFileSync(new URL('../config/public-client.json', import.meta.url), 'utf8')), at = (s: string) => config.headers!.findIndex(r => r.source === s);
-    for (const source of ['/admin/voice.html', '/admin/voice/worker.js']) {
-      expect(header(source, 'Content-Security-Policy')).toBe(`default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self'; media-src blob:; worker-src 'self'; connect-src 'self' ${supabaseUrl} https://huggingface.co https://*.hf.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`);
-      expect(at(source), source).toBeGreaterThan(at('/admin(.*)')); // the later rule wins
-    }
+    expect(header('/admin/voice.html', 'Content-Security-Policy')).toBe(`default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self'; media-src blob:; worker-src 'self'; connect-src 'self' ${supabaseUrl} https://huggingface.co https://*.hf.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`);
+    expect(header('/admin/voice/worker.js', 'Content-Security-Policy')).toBe("default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    for (const source of ['/admin/voice.html', '/admin/voice/worker.js']) expect(at(source), source).toBeGreaterThan(at('/admin(.*)')); // the later rule wins
     expect(config.headers!.filter(r => r.headers.some(h => /wasm-unsafe-eval|hf\.co|blob:/.test(h.value))).map(r => r.source)).toEqual(['/admin/voice.html', '/admin/voice/worker.js']);
     expect(readFileSync(new URL('../public/admin/voice.html', import.meta.url), 'utf8')).not.toMatch(/<script(?![^>]*src="\/admin\/)| on\w+=/);
   });

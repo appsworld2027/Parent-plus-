@@ -4241,6 +4241,79 @@
 		};
 	}
 
+// admin/voice-lab/use.ts
+	const USE = "voice-lab-use";
+	const CHOICE = "voice-lab-choice";
+	const TEXTS = [
+		"recorder",
+		"transcriber",
+		"feedback"
+	];
+	const OPEN = ["second", "prompt"];
+	function createUse(keep) {
+		const read = (place) => {
+			try {
+				const j = JSON.parse(keep.getItem(place) ?? "null");
+				return j && typeof j === "object" ? j : {};
+			} catch {
+				return {};
+			}
+		};
+		const write = (place, what) => {
+			try {
+				keep.setItem(place, JSON.stringify(what));
+			} catch {}
+		};
+		const id = (x) => typeof x === "string" ? x : null, was = read(USE), chosen = read(CHOICE);
+		let recordings = [], transcripts = [], recordingId = id(was.recording), transcriptId = id(was.transcript), wish = {};
+		for (const k of TEXTS) if (typeof chosen[k] === "string") wish[k] = chosen[k];
+		for (const k of OPEN) if (typeof chosen[k] === "string" || chosen[k] === null) wish[k] = chosen[k];
+		const newestFirst = (a, b) => b.localeCompare(a), good = () => transcripts.filter((t) => t.result.ok && !t.live).sort((a, b) => a.at.localeCompare(b.at));
+		const recording = () => recordings.find((r) => r.id === recordingId) ?? recordings.filter((r) => r.whole).sort((a, b) => newestFirst(a.at, b.at))[0] ?? null;
+		const madeAt = (t) => recordings.find((r) => r.id === t.recording)?.at ?? t.at;
+		return {
+			recording,
+			transcript() {
+				const r = recording(), own = r ? good().filter((t) => t.recording === r.id) : [];
+				return own.find((t) => t.id === transcriptId) ?? own[0] ?? null;
+			},
+			rows(r, t) {
+				recordings = r;
+				transcripts = t;
+			},
+			list: () => good().sort((a, b) => newestFirst(madeAt(a), madeAt(b))),
+			madeAt,
+			use(what) {
+				if ("recording" in what) {
+					recordingId = what.recording;
+					transcriptId = null;
+				} else {
+					transcriptId = what.transcript;
+					recordingId = transcripts.find((t) => t.id === what.transcript)?.recording ?? recordingId;
+				}
+				write(USE, {
+					recording: recordingId,
+					transcript: transcriptId
+				});
+			},
+			choose(part) {
+				wish = {
+					...wish,
+					...part
+				};
+				write(CHOICE, wish);
+			},
+			choice: () => ({ ...wish }),
+			forget() {
+				recordingId = transcriptId = null;
+				wish = {};
+				for (const p of [USE, CHOICE]) try {
+					keep.removeItem(p);
+				} catch {}
+			}
+		};
+	}
+
 // admin/voice-lab/main.ts
 	const TABS = [
 		recordTab,
@@ -4261,25 +4334,23 @@
 		setItem: () => void 0,
 		removeItem: () => void 0
 	};
+	const place = (which) => {
+		try {
+			return window[which];
+		} catch {
+			return nowhere;
+		}
+	};
 	const session = createSession({
 		url: supabaseUrl,
 		key: supabasePublishableKey,
 		fetch: fetch.bind(window),
-		keep: (() => {
-			try {
-				return sessionStorage;
-			} catch {
-				return nowhere;
-			}
-		})()
+		keep: place("sessionStorage")
 	});
+	const using = createUse(place("localStorage"));
 	const device = openStore();
 	const waiting = [];
 	let left = null;
-	let transcripts = [];
-	let recordings = [];
-	let picked = null;
-	let wish = {};
 	let shownTab = null;
 	let turn = 0;
 	const mounted = /* @__PURE__ */ new Set();
@@ -4303,34 +4374,27 @@
 			}
 		});
 	};
-	const good = () => transcripts.filter((t) => t.result.ok && !t.live);
-	const madeAt = (t) => recordings.find((r) => r.id === t.recording)?.at ?? t.at;
-	const newest = () => good().sort((a, b) => madeAt(b).localeCompare(madeAt(a)) || a.at.localeCompare(b.at))[0] ?? null;
-	const inUse = () => good().find((t) => t.id === picked) ?? newest();
 	async function reread() {
-		const before = newest()?.recording;
-		[recordings, transcripts] = await Promise.all([device.all("recordings"), device.all("transcripts")]);
-		if (picked && (newest()?.recording !== before || !good().some((t) => t.id === picked))) picked = null;
+		using.rows(...await Promise.all([device.all("recordings"), device.all("transcripts")]));
 		drawPick();
 	}
-	const sorted = () => good().sort((a, b) => madeAt(b).localeCompare(madeAt(a)) || a.at.localeCompare(b.at));
 	function drawPick() {
-		const box = $("pickbox"), now = inUse();
-		box.hidden = !now || !shownTab || !USES_TRANSCRIPT.includes(shownTab);
-		if (!now) {
+		const box = $("pickbox"), all = using.list();
+		box.hidden = !all.length || !shownTab || !USES_TRANSCRIPT.includes(shownTab);
+		if (!all.length) {
 			box.textContent = "";
 			return;
 		}
-		const list = sorted().map((t) => [t.id, `${when(madeAt(t))} · ${names.get(t.engine) ?? t.engine}${t.corrected !== null ? " · corrected" : ""}`]), s = choice(list, now.id), old = document.getElementById("pick");
+		const now = using.transcript()?.id ?? "", list = all.map((t) => [t.id, `${when(using.madeAt(t))} · ${names.get(t.engine) ?? t.engine}${t.corrected !== null ? " · corrected" : ""}`]);
+		const s = choice(now ? list : [["", "None yet for the recording in use"], ...list], now), old = document.getElementById("pick");
 		if (old && old.innerHTML === s.innerHTML) {
-			old.value = now.id;
+			old.value = now;
 			return;
 		}
 		const had = document.activeElement === old && !!old;
 		s.id = "pick";
 		s.onchange = () => {
-			picked = s.value;
-			tell();
+			if (s.value) lab.use({ transcript: s.value });
 		};
 		box.textContent = "";
 		add(box, add(el("label", "Transcript in use"), s));
@@ -4348,26 +4412,21 @@
 		inputs: mountInputs($("inputs"), localStorage, tell).now,
 		left: () => left,
 		online,
-		transcript: inUse,
-		recording: () => recordings.find((r) => r.id === inUse()?.recording) ?? recordings[0] ?? null,
+		transcript: using.transcript,
+		recording: using.recording,
 		say,
 		changed(then) {
 			waiting.push(then);
 		},
 		choose(part) {
-			wish = {
-				...wish,
-				...part
-			};
+			using.choose(part);
 			tell();
 		},
-		choice: () => wish,
+		choice: using.choice,
 		use(what) {
-			if ("transcript" in what) {
-				picked = what.transcript;
-				drawPick();
-				tell();
-			}
+			using.use(what);
+			drawPick();
+			tell();
 		},
 		record: async () => ({
 			ok: false,
@@ -4400,9 +4459,9 @@
 			}
 		}
 	};
-	/** The tab is no longer seen. Whoever has a microphone open listens for "leave" on its host and gives it back. */
+	/** The tab is no longer seen. Whoever has a microphone open listens for "leave" on its host, or on the document, and gives it back. */
 	const leave = () => {
-		if (shownTab) $(`panel-${shownTab}`).dispatchEvent(new Event("leave"));
+		if (shownTab) $(`panel-${shownTab}`).dispatchEvent(new Event("leave", { bubbles: true }));
 	};
 	function show(id, focus = false) {
 		if (shownTab !== id) leave();

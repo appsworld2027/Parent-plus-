@@ -18,13 +18,14 @@ export function choice(options: readonly (readonly [value: string, text: string]
 export const SERVICE_NAMES: Record<LabService, string> = { cloudflare: 'Cloudflare', groq: 'Groq', sarvam: 'Sarvam' };
 export const STATES: Record<Status['state'], string> = { ready: '✓ Ready', 'needs-download': '↓ Needs download', 'needs-key': '! Needs key', 'not-on-this-phone': '✕ Not on this phone' };
 export const SOUND: Record<Option['sound'], string> = { stays: 'Sound stays on this phone', leaves: 'Sound leaves this phone', 'may-leave': 'Sound may leave this phone' };
+/** Where the sound and the words go, one text for the tabs a, b and e (CONTRACT.md section 1). */
+export const privacy = (o: Option): string => (o.kind !== 'feedback' ? SOUND[o.sound] : o.service ? 'Your words leave this phone, names hidden. The sound stays.' : 'Nothing leaves this phone.');
 export const statusLabel = (s: Status): HTMLElement => { const t = el('span', STATES[s.state], 'tag'); t.dataset.state = s.state; return t; };
 export const megabytes = (bytes: number): string => `${Math.max(1, Math.round(bytes / 1e6))} MB`;
 /** One option as the founder reads it: name, state and why, where the sound goes, cost and limit (VL-B-01). `more`: buttons or a tick box of the tab. */
 export function optionCard(o: Option, s: Status, ...more: (Node | null)[]): HTMLElement {
   const c = el('article', null, 'card option'); c.dataset.option = o.id; c.dataset.state = s.state;
-  const sound = o.kind === 'feedback' ? (o.place === 'phone' ? 'Your words stay on this phone' : 'Your words leave this phone, names hidden') : SOUND[o.sound];
-  return add(c, add(el('header'), el('h3', o.name), statusLabel(s)), s.why ? el('p', s.why) : null, el('p', sound), el('p', [o.cost, o.limit, o.download && s.state === 'needs-download' ? `Download: ${megabytes(o.download)}` : '', o.mostSeconds ? `At most ${o.mostSeconds} seconds` : ''].filter(Boolean).join(' · '), 'm'), ...more);
+  return add(c, add(el('header'), el('h3', o.name), statusLabel(s)), s.why ? el('p', s.why) : null, el('p', privacy(o)), el('p', [o.cost, o.limit, o.download && s.state === 'needs-download' ? `Download: ${megabytes(o.download)}` : '', o.mostSeconds ? `At most ${o.mostSeconds} seconds` : ''].filter(Boolean).join(' · '), 'm'), ...more);
 }
 /** A bar for a download or a long run, read out by name; `to(0.4)`. */
 export function progress(name: string): { box: HTMLElement; to(part: number): void } { const p = el('progress'), t = el('span', '0%', 'm'); p.max = 100; p.value = 0; p.setAttribute('aria-label', name); return { box: add(el('div', null, 'row bar'), p, t), to(part) { const n = Math.round(Math.min(1, Math.max(0, part)) * 100); p.value = n; t.textContent = `${n}%`; } }; }
