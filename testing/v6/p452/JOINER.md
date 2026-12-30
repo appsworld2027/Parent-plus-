@@ -6,7 +6,7 @@ Fictional data only. `release/train-2` is the same chain as `release/train-1` wi
 |---|---|---|
 | #981 class-safety test over midnight | 2da152c5e | MERGE, REVIEW-981.md |
 | #980 waiting picture, contains #977 | f9cb1fbd2, and 7ec1ab754 (one test waits for the video's first frame; for the reviewer of the join) | MERGE, REVIEW-980.md. Its join with #978 is void: that folder was overwritten during the run |
-| #978 stay signed in | bc0504b07 | CHANGES in tests at 5e87ac4e2 (REVIEW-978.md); the difference to bc0504b07 is judged together with the join |
+| #978 stay signed in | bc0504b07 | CHANGES in tests at 5e87ac4e2 (REVIEW-978.md); MERGE for the difference to bc0504b07 with the join, REVIEW-982.md |
 | #968, #973 the right class | cbaf28d1f, 4dbe831ec | MERGE, REVIEW-968-973.md |
 | #971 names in Gujarati, held lines | 3cc8b10a6 | MERGE, REVIEW-971.md |
 | #974 lessons only from fresh facts | 4059e8452, then 28d01ec5b | **LEFT OUT.** CHANGES at 4059e8452 (REVIEW-974.md, lost words). At 28d01ec5b `offline-work.spec.ts:43` fails 2 of 8, 4 of 10 on the join, 0 of 8 on b2aff0730 just before. In the backlog (15088) |
@@ -25,7 +25,12 @@ Fictional data only. `release/train-2` is the same chain as `release/train-1` wi
 | GitHub's draft run 52630586257 on d9bf11c22: types, every unit, database and component test, touched-screens 1 to 13, baseline and prototype trace | PASS, none failed |
 | Here: typecheck; unit shards 1 and 2 | PASS, 10,476 |
 | Here, the shared sign-in: every offline file and look-signout | PASS, 77 |
-After d9bf11c22 only papers were added.
+| Here: unit shard 3, every component test | PASS, 5,422 (2 expected fails) and 3,547 |
+| The first full run, 52643041130 on df5f35d73 | FAILED, two admin tests of `students-roles.spec.ts`: they expected the rule from before #968 (the same on cbaf28d1f alone). They follow it now |
+| `AuthProvider.otherTabs.test.tsx`, unsteady (T1 of REVIEW-982) | repaired: 18 of 30 runs failed before, 0 of 40 after |
+| **Full run 52648127842 on 415a294b8** | **PASS, `ready-to-merge` success** |
+
+**Merged:** #982 at 415a294b8 into `pilot/development` as 4aa5b9c74, 30 Dec 2026, 01:03 UTC, on the independent MERGE for that head. Then `pilot/development` into `release/pilot-2` (#979): its tree was the reviewed one, c2951bfe2, to the letter; after that only papers.
 
 ## Runs by the joiner on release/train-1 (the same with #974)
 | What | Result |
