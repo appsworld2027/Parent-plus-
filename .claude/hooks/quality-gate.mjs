@@ -1,7 +1,8 @@
 // The end gate: the checks of `npm run check` before a turn may end (AGENTS.md A9). Called by quality-gate.sh, or by hand: npm run check:gate.
 // Quicker, never weaker (founder's Job 3, 29 Dec 2026). It ran everything, one after the other, at every end of a turn; that took longer than its own 15 minutes, and Claude Code lets a turn end when a hook is cut off.
 //   1. Content that passed is not checked twice. Content = every file git knows or would add, the installed packages, the local settings (.env*) and the Node version.
-//   2. Only text (.md) changed since content that passed: the check:* scripts and every test that reads files. Anything else: everything, in parts at the same time.
+//   2. Since content that passed only what changed is tested, and what depends on it (founder's efficiency rules E5 and E11, 30 Dec 2026): the types, the check:* scripts and the tests that
+//      .github/workflows/affected.mjs chooses, the same as on GitHub. It says "everything" for privacy, sign-in, database and children's data and wherever it cannot tell; so does this gate when no content is known to have passed.
 //   3. "Passed" is: this gate saw it pass here in the last 24 hours, or it is the tip of the integration branch or of main, or the place where this branch left one of them.
 // Not finished in time, content changed meanwhile, packages missing, a fault in the gate: all refusals. After five rounds it lets the turn end, as before (ai:blocked), and remembers nothing.
 // From 330,000 tokens the token hook refuses repairs, so there it says once that nothing passed and what the handover must say.
@@ -10,8 +11,9 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
-import { dirname, join, normalize, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { affected, onlyText, readCode, unproven } from '../../.github/workflows/affected.mjs';
 import { CLOSE, measure } from './token-guard.mjs';
 
 const BASES = ['origin/pilot/development', 'origin/main'], DAY = 24 * 3600_000;
@@ -21,27 +23,14 @@ const PARTS = { 'npm test': 6, 'npm run test:component': 2 };
 export const jobs = check => check.split('&&').map(c => c.trim()).filter(Boolean)
   .flatMap(c => PARTS[c] ? Array.from({ length: PARTS[c] }, (_, i) => `${c} -- --shard=${i + 1}/${PARTS[c]}`) : [c]);
 
-/** Every test that can see a text: it, or something it imports, reads files and names an .md, a folder listing or a script. The three database helpers list folders for .sql alone. */
-export function textTests(root) {
-  const seen = new Map(), ENDS = ['', '.ts', '.tsx', '.mjs', '.js', '.mts', '/index.ts', '/index.tsx'];
-  const file = p => ENDS.map(e => p + e).find(f => existsSync(join(root, f)) && statSync(join(root, f)).isFile());
-  const look = f => {
-    if (!seen.has(f)) {
-      const text = /\.(tsx?|m[tj]s|js)$/.test(f) ? readFileSync(join(root, f), 'utf8') : '';
-      seen.set(f, { reads: /node:fs|['"]fs['"]|child_process/.test(text) && /\.md\b|readdir|glob|ls-files|scripts\//.test(text) && !/^tests\/(support\/supabaseDatabase|v4plus\/coachpage-candidates|v66-database)\.ts$/.test(f),
-        next: [...text.matchAll(/(?:from|import|require|mock)\s*\(?\s*['"](\.[^'"]+)['"]/g)].map(m => file(normalize(join(dirname(f), m[1])))).filter(Boolean) });
-    }
-    return seen.get(f);
-  };
-  const sees = f => { const done = new Set(), todo = [f]; while (todo.length) { const x = todo.pop(); if (done.has(x)) continue; done.add(x); if (look(x).reads) return true; todo.push(...look(x).next); } return false; };
-  return ['tests', 'testing/v4'].filter(d => existsSync(join(root, d))).flatMap(d => readdirSync(join(root, d), { recursive: true }).map(f => `${d}/${f}`))
-    .filter(f => /\.test\.tsx?$/.test(f) && !f.startsWith('testing/v4/launch/')).sort().filter(sees);
-}
-
-function textJobs(check, root) {
-  const chosen = textTests(root), screens = chosen.filter(f => f.startsWith('tests/component/')), others = chosen.filter(f => !screens.includes(f));
-  if (!others.length) return jobs(check); // nothing found to run is no proof of anything
-  return [...jobs(check).filter(c => /^npm run check:/.test(c)), ...[1, 2, 3].map(i => `npm test -- ${others.join(' ')} --shard=${i}/3`), ...(screens.length ? [`npm run test:component -- ${screens.join(' ')}`] : [])];
+const deal = (command, files, n) => Array.from({ length: Math.min(n, files.length) }, (_, i) => `${command} -- ${files.filter((_, at) => at % n === i).join(' ')}`);
+/** The commands for the files changed since content that passed: the affected tests, or everything. */
+export function jobsFor(check, changed, code) {
+  const all = jobs(check), a = affected(changed, code), chosen = [...a.unit, ...a.component];
+  // A test that no command of `npm run check` would run is no proof, so a check without the two suites means everything too.
+  if (a.all || unproven(changed, chosen) || !Object.keys(PARTS).every(c => all.some(j => j.startsWith(`${c} -- --shard=`)))) return { all: true, list: all, tests: Infinity };
+  return { all: false, tests: chosen.length, list: [...all.filter(c => !Object.keys(PARTS).some(p => c.startsWith(`${p} -- `)) && !(c === 'npm run typecheck' && onlyText(changed))),
+    ...deal('npm test', a.unit, 3), ...deal('npm run test:component', a.component, 2)] };
 }
 
 function gate(root, tmp) {
@@ -62,14 +51,14 @@ function gate(root, tmp) {
       return { tree: git(['write-tree'], { GIT_INDEX_FILE: index }), around: around.digest('hex') };
     } finally { rmSync(index, { force: true }); }
   };
-  const passed = around => (existsSync(book) ? readFileSync(book, 'utf8').split('\n') : []).map(l => l.split(' ')).filter(([, a, , at]) => a === around && Date.now() - Number(at) < DAY).map(([tree, , kind]) => ({ tree, kind }));
+  const passed = around => (existsSync(book) ? readFileSync(book, 'utf8').split('\n') : []).map(l => l.split(' ')).filter(([, a, , at]) => a === around && Date.now() - Number(at) < DAY).map(([tree]) => tree);
   // The tip of an integration branch, and the place where this branch left it; only if that place was itself such a tip, not a half-done commit that came in later by a merge.
   const trusted = () => BASES.flatMap(b => {
     const tip = ask('rev-parse', '--verify', '-q', `${b}^{commit}`); if (!tip) return [];
     const left = ask('merge-base', 'HEAD', tip), tips = (ask('rev-list', '--first-parent', '-n', '2000', tip) ?? '').split('\n');
     return [tip, ...(left && tips.includes(left) ? [left] : [])].map(c => ask('rev-parse', `${c}^{tree}`)).filter(Boolean);
   });
-  const onlyText = (from, to) => { const names = ask('diff', '--name-only', '--no-renames', '-z', from, to); return names !== null && names.split('\0').filter(Boolean).every(f => f.endsWith('.md') && !f.startsWith('e2e/')); };
+  const changes = (from, to) => { const names = ask('diff', '--name-only', '--no-renames', '-z', from, to); return names === null ? [] : names.split('\0').filter(Boolean); }; // none, or no answer: affected() then says everything
 
   /** One check at a time on one computer: a second one waits for the first, and may then find its answer. */
   const lock = join(store, 'running');
@@ -104,19 +93,20 @@ function gate(root, tmp) {
     if (!existsSync(packages)) return 'NOT CHECKED: the packages are not installed. Run: npm ci. This is no failed test.';
     const minutes = Number(process.env.QUALITY_GATE_MINUTES || 45), until = Date.now() + minutes * 60_000;
     const late = `NOT CHECKED: the checks were not finished after ${minutes} minutes. Run them by hand in the background (npm run check:gate); when they pass, the turn can end.`;
-    const known = now => trusted().includes(now.tree) || passed(now.around).some(p => p.tree === now.tree);
+    const known = now => trusted().includes(now.tree) || passed(now.around).includes(now.tree);
     if (known(content())) return null;
     if (!await enter(until)) return late;
     try {
       const now = content(); if (known(now)) return null;
-      const from = [...trusted(), ...passed(now.around).filter(p => p.kind === 'all').map(p => p.tree)];
-      const text = from.some(t => onlyText(t, now.tree)), check = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts.check;
-      const { late: cut, bad } = await runAll(text ? textJobs(check, root) : jobs(check), until);
+      const check = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts.check, code = readCode(root);
+      // The nearest content that passed asks for the fewest tests; each of them alone is proof enough.
+      const list = [...new Set([...trusted(), ...passed(now.around)])].map(t => jobsFor(check, changes(t, now.tree), code)).sort((a, b) => a.tests - b.tests)[0]?.list ?? jobs(check);
+      const { late: cut, bad } = await runAll(list, until);
       if (bad.length && !cut) return `Quality gate FAILED: ${bad.map(b => b.command).join('; ')}. You may not report done while checks fail (AGENTS.md A9). Fix the cause; never edit, skip or delete a test to get green.\n`
         + bad.slice(0, 3).map(b => `--- ${b.command}, last lines ---\n${b.text.split('\n').slice(-40).join('\n')}`).join('\n');
       if (cut) return late;
       const then = content(); if (then.tree !== now.tree || then.around !== now.around) return 'NOT CHECKED: the content changed during the check, so its answer does not count. Finish the turn again.';
-      appendFileSync(book, `${now.tree} ${now.around} ${text ? 'text' : 'all'} ${Date.now()}\n`);
+      appendFileSync(book, `${now.tree} ${now.around} checked ${Date.now()}\n`);
       return null;
     } finally { rmSync(lock, { force: true }); }
   };

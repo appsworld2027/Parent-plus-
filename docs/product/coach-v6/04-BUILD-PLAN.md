@@ -123,19 +123,23 @@ Parent branch `v6.6/development` (from `main` 8713d7467); each lane has its own 
 5. `check:v6` fails when a listed row or one of its changes (`V6.6-CHG-..`) is "Done", when a line has no row, when a line is added that was not there when the lock moved (`listAtTheLock` in LOCK.json), or when V6.5 stays although the list is empty.
 6. `V6_NOT_YET=off npm run test:v6 -- <spec>` compares with V6.6 whatever the list says: to see what is left, and for the last test. **The list has to be empty before V6.6 is called done.** Then `coach-plus-v6.5.html` and `before` in LOCK.json are removed; Git keeps them.
 
-## Checks on GitHub (founder, 26 Dec 2026: they must not hold up fast work)
+## Checks on GitHub (founder, 26 and 30 Dec 2026: affected tests while building, everything on the release)
 
-`.github/workflows/checks.yml`; `ci-plan.mjs` beside it decides what a change gets. No test was dropped; the full set runs once, before the merge, and not on every push.
+`.github/workflows/checks.yml`; `ci-plan.mjs` beside it decides what a change gets and `affected.mjs` which tests it affects: those that import, start or read what changed. No test was dropped; the full set runs once, on the release into `main` (AGENTS.md E5).
 
-| Pull request | What runs |
+| Change | What runs |
 |---|---|
-| **Draft** (while you build) | Types and every unit, database and component test on three machines, and the V6 browser tests of the screens the change touches (TRACE.csv ties code to tests). A shortcut, not a verdict. |
-| **Ready for review** | Everything: all V6 browser tests on thirteen machines, the earlier ones on three, both app builds, and with them the offline tests once more with the sign-in shared over tabs, as on the preview (`V6_SHARED_SIGN_IN=1 npm run test:v6 -- offline`; QA-DEF-14609). |
-| **Ready, only documents or test results, into `main`, `MM/development`, `v6/integration` or `pilot/development`** | Everything without the browser tests and app builds. One file of another kind brings them back. |
-| Push to `main`, `MM/development` or `pilot/development`, a run by hand, a pull request into `ai/contract-*` | Everything. |
+| **Pull request into `main`, ready** (a release) | Everything, whatever changed: types, every unit, database and component test on three machines, all V6 browser tests on thirteen, the earlier ones on three, both app builds, and with them the offline tests once more with the sign-in shared over tabs, as on the preview (`V6_SHARED_SIGN_IN=1 npm run test:v6 -- offline`; QA-DEF-14609). |
+| **Pull request into any other branch, ready** (`pilot/development` and working branches) | Types, the document and register checks, the affected unit and component tests, and the V6 browser tests of the screens the change touches (TRACE.csv ties code to tests). |
+| The same, but the change is about **privacy, sign-in, database or children's data** (E11), about something every test stands on (packages, settings, workflows, `App.tsx`, `e2e/`), or no test reaches it | Everything. The run says which file is the reason. |
+| **Draft** | The affected tests and the touched screens. A shortcut, not a verdict. |
+| After a merge into `main`, `MM/development` or `pilot/development` | Nothing, when exactly this content passed in its pull request. Otherwise everything on `main` and the affected tests on the others. |
+| A run by hand, a pull request into `ai/contract-*` | Everything. |
+
+What this leaves for the release: the earlier browser tests (they pin the old screens, V6 off) and the app builds run on a pull request into another branch only when everything runs.
 
 1. Open a pull request as a draft. Mark it ready when it is finished: `gh api -X POST repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review`. To go on building, turn it back into a draft.
-2. Merge only when **`ready-to-merge`** of the newest full run on the exact commit says `success`. It is skipped on a draft, and skipped or cancelled is not a pass (GitHub itself counts a skipped check as passed, so do not make it a required check as it is). Pointing a pull request at another branch starts everything again: wait for that run.
+2. Merge only when **`ready-to-merge`** of the newest run on the exact commit says `success`. It is skipped on a draft, and skipped or cancelled is not a pass (GitHub itself counts a skipped check as passed, so do not make it a required check as it is). Pointing a pull request at another branch starts everything again: wait for that run.
 3. A documents-only pull request says only that its documents are right, not that the parent is. When the parent's newest finished run is red, repair the parent before the next merge; GitHub does not stop you.
 4. Push seldom: the new push cancels the run before it, and that one still holds the next one back until its closing jobs (`browserless-report`, `foundation`, `ready-to-merge`) got a machine.
 5. A part that failed for the machine's sake is run again alone (`rerun-failed-jobs`); a test that is unsteady is a defect, and is not retried until it passes.
