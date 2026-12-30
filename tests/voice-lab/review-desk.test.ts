@@ -37,6 +37,9 @@ describe('saving', () => {
     const r = room([row('t1', 'one two')]), d = deskOf(r.lab); await d.ready(); r.o.fail = true; d.act(s => write(s, 0, 1, 'a')); await d.ready(); expect(d.saving()).toBe('failed'); expect(r.said.join()).toMatch(/not saved/i); expect(text(d)).toBe('a two');
     r.tell(); expect(text(d)).toBe('a two'); r.o.fail = false; d.retry(); await d.ready(); expect(d.saving()).toBe('saved'); expect(r.kept().corrected).toBe('a two');
   });
+  it('whoever draws the page is told again once a save has failed, or was done', async () => {
+    const r = room([row('t1', 'one two')]), d = deskOf(r.lab), seen: string[] = []; await d.ready(); d.on(() => { seen.push(d.saving()); }); r.o.fail = true; d.act(s => write(s, 0, 1, 'a')); await d.ready(); expect(seen[seen.length - 1]).toBe('failed'); r.o.fail = false; d.retry(); await d.ready(); expect(seen[seen.length - 1]).toBe('saved');
+  });
   it('what another tab wrote meanwhile is not lost: the typed truth and the rating stay', async () => {
     const r = room([row('t1', 'one two')]), d = deskOf(r.lab); await d.ready(); r.set({ ...r.kept(), truth: 'one too', is: 'good', note: 'clear' }); d.act(s => write(s, 0, 1, 'a')); await d.ready(); expect(r.kept()).toMatchObject({ truth: 'one too', is: 'good', note: 'clear', corrected: 'a two' }); expect(d.row()!.truth).toBe('one too');
   });

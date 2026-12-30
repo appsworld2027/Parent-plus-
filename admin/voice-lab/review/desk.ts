@@ -53,7 +53,7 @@ function desk(lab: Lab): Desk {
     tell();
   }
   function changed(e: Entry) { e.version++; start(e); tell(); }
-  function start(e: Entry) { e.busy ??= Promise.resolve().then(() => save(e)).finally(() => { e.busy = null; if (!e.failed && e.saved < e.version && entries.has(e.row.id)) start(e); }); }
+  function start(e: Entry) { e.busy ??= Promise.resolve().then(() => save(e)).finally(() => { e.busy = null; if (!e.failed && e.saved < e.version && entries.has(e.row.id)) start(e); tell(); }); }
   const second = () => others.find(o => o.engine === now?.work.second) ?? others[0] ?? null, trusted = () => !!now && !!options.get(now.row.engine)?.scoreTrusted;
   const marks = (): Marked[] => { if (!now) return []; const s = second(); return mark({ ...now.row.result, engine: now.row.engine }, s ? [{ ...s.result, engine: s.engine }] : [], quality, lab.inputs().names, now.work.strictness, trusted()); };
   lab.changed(refresh); refresh();

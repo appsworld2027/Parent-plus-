@@ -21,7 +21,7 @@ globalThis.lab = {
   transcript: () => { const r = read(); return (r.transcripts ?? []).find(t => t.id === (r.chosen === undefined ? r.transcripts?.[0]?.id : r.chosen)) ?? null; },
   say: text => { document.getElementById('msg').textContent = text; }, changed: f => told.push(f),
   store: {
-    put: async (table, row) => { if (globalThis.full) throw new Error('full'); const r = read(); r[table] = [...(r[table] ?? []).filter(x => x.id !== row.id), row]; r.chosen ??= r.transcripts[0].id; localStorage.setItem(KEY, JSON.stringify(r)); told.forEach(f => f()); },
+    put: async (table, row) => { if (globalThis.full) throw new Error('full'); const r = read(); r.chosen ??= r.transcripts[0].id; r[table] = [...(r[table] ?? []).filter(x => x.id !== row.id), row]; localStorage.setItem(KEY, JSON.stringify(r)); told.forEach(f => f()); },
     get: async (table, id) => table === 'recordings' ? { id, at: '', recorder: 'raw', whole: true, quality: read().quality === null ? null : quality(read().quality) } : (read()[table] ?? []).find(x => x.id === id) ?? null,
     all: async table => read()[table] ?? [], sound: async () => { if (globalThis.noSound) throw new Error('gone'); return wav(read().seconds ?? 20); }, remove: async () => {}, clear: async () => {},
   },

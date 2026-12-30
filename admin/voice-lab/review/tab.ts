@@ -32,7 +32,7 @@ export const reviewTab: Tab = { id: 'review', name: 'Review', mount(host, lab) {
   function save() {
     const s = desk.sheet(); if (!edit || !s) return; const { at, how, draft } = edit, own = s.now[at]?.word.text ?? '';
     if (how === 'write') { const typed = english ? keepLetters(own, draft) : draft; if (typed.trim()) desk.act(x => write(x, at, 1, typed)); close(at); }
-    else { const behind = how === 'before' ? at - 1 : at; desk.act(x => add(x, behind, draft)); close(draft.trim() ? behind + 1 : at); }
+    else { const behind = how === 'before' || !s.now.length ? at - 1 : at; desk.act(x => add(x, behind, draft)); close(draft.trim() ? behind + 1 : at); }
   }
   function panel() {
     const s = desk.sheet()!, { at, how, draft } = edit!, w = s.now[at]?.word, name = w ? shown(w.text) : '';

@@ -8,7 +8,7 @@ const word = (page: import('@playwright/test').Page, name: string) => page.getBy
 
 test('VL-C-01 the word now heard is marked, at three places', async ({ page }) => {
   await openRoom(page, 'review', { transcripts: [heard('t1', 'one', MIXED)] }); const place = page.getByRole('slider', { name: 'Place in the recording' });
-  for (const [second, text] of [[0.7, 'ने'], [3.2, 'किया।'], [5.1, 'today.']] as const) { await place.fill(String(second)); await expect(page.locator('[aria-current=true]')).toHaveText(text); }
+  for (const [second, text] of [[0.7, 'ने'], [3.2, 'किया।'], [5.6, 'today.']] as const) { await place.fill(String(second)); await expect(page.locator('[aria-current=true]')).toHaveText(text); }
   await place.fill('0'); await page.getByRole('button', { name: 'Play', exact: true }).click(); await expect(page.locator('[aria-current=true]')).toHaveText('beam', { timeout: 4000 }); const { at } = await player(page); expect(at).toBeGreaterThan(0.95); expect(at).toBeLessThan(1.8);
   await page.getByRole('button', { name: 'Pause', exact: true }).click(); expect((await player(page)).paused).toBe(true);
 });
