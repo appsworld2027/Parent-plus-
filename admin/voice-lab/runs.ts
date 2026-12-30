@@ -1,5 +1,5 @@
 // What the Results tab works out, without a page: the runs of each recording, the file for a spreadsheet, why a choice cannot be saved yet, and emptying the device.
-import { LAB_ERRORS, type Choice, type LabError, type Option, type PromptVersion, type Status } from '../../supabase/functions/_shared/voice-lab/contract.ts';
+import { DROPS, LAB_ERRORS, type Choice, type Dropped, type FeedbackLine, type LabError, type Option, type PromptVersion, type Status } from '../../supabase/functions/_shared/voice-lab/contract.ts';
 import { measure, type Measure } from './hear/score.ts';
 import type { KeptFeedback, KeptRecording, KeptTranscript, Rating } from './tab.ts';
 
@@ -27,12 +27,14 @@ export function groupsOf(recordings: readonly KeptRecording[], transcripts: read
 export function cell(v: string | number | null | undefined): string { const t = String(v ?? ''); return `"${/^(?:[\t\r\n]|\s*[=+\-@＝＋－＠])/.test(t) ? "'" : ''}${t.replaceAll('"', '""')}"`; }
 /** 2026-12-30 14:05, in the time of this device. */
 const minute = (iso: string) => { const d = new Date(iso), two = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`; };
+const PARTS: Record<Dropped['part'], string> = { coach: 'Coach version', parent: 'Parent version', children: 'Each child', next: 'Next step', unsure: 'Not sure about' };
 /** All runs with all their words, never the sound. Begins with a byte order mark, so that Excel reads Hindi. */
 export function csvOf(groups: readonly Group[], name: (id: string) => string): string {
-  const head = ['Recorded', 'Recorder', 'What', 'Run at', 'Engine', 'Prompt', 'Seconds', 'Result', 'Wrong words %', 'Wrong words', 'Words said', 'Names right', 'Names said', 'Words I corrected', 'Rating', 'Note', 'Words heard', 'Really said', 'After my corrections', 'Coach version', 'Parent version'];
+  const head = ['Recorded', 'Recorder', 'What', 'Run at', 'Engine', 'Prompt', 'Seconds', 'Result', 'Wrong words %', 'Wrong words', 'Words said', 'Names right', 'Names said', 'Words I corrected', 'Rating', 'Note', 'Words heard', 'Really said', 'After my corrections', PARTS.coach, PARTS.parent, PARTS.children, PARTS.next, PARTS.unsure, 'Dropped lines'];
   const rows = groups.flatMap(g => g.runs.map(r => {
-    const t = r.kind === 'feedback' ? null : r.row, f = r.kind === 'feedback' ? r.row : null, lines = (part: 'coach' | 'parent') => (f?.result.ok ? f.result[part].map(l => l.text).join('\n') : '');
-    return [minute(g.recording.at), name(r.recorder), KIND[r.kind], minute(r.at), name(r.engine), f?.prompt.name, r.ms === null ? '' : (r.ms / 1000).toFixed(1), r.failed || 'Done', r.wrong?.percent, r.wrong?.wrong, r.wrong?.words, r.wrong?.names?.right, r.wrong?.names?.said, t && t.corrected !== null ? t.changed : '', r.is ? RATING[r.is] : '', r.note, t?.result.ok ? t.result.text : '', t?.truth, t?.corrected, lines('coach'), lines('parent')];
+    const t = r.kind === 'feedback' ? null : r.row, f = r.kind === 'feedback' ? r.row : null, said = (l: FeedbackLine) => `${l.child === null ? '' : `${f!.input.inputs.names[l.child] ?? 'A child'}: `}${l.text}`, lines = (part: Dropped['part']) => (f?.result.ok ? f.result[part].map(said).join('\n') : ''),
+      dropped = f?.result.ok ? f.result.dropped.map(d => `${d.text || '(empty line)'} (${PARTS[d.part]}: ${DROPS[d.why]})`).join('\n') : '';
+    return [minute(g.recording.at), name(r.recorder), KIND[r.kind], minute(r.at), name(r.engine), f?.prompt.name, r.ms === null ? '' : (r.ms / 1000).toFixed(1), r.failed || 'Done', r.wrong?.percent, r.wrong?.wrong, r.wrong?.words, r.wrong?.names?.right, r.wrong?.names?.said, t && t.corrected !== null ? t.changed : '', r.is ? RATING[r.is] : '', r.note, t?.result.ok ? t.result.text : '', t?.truth, t?.corrected, lines('coach'), lines('parent'), lines('children'), lines('next'), lines('unsure'), dropped];
   }));
   return '\ufeff' + [head, ...rows].map(r => r.map(cell).join(',') + '\r\n').join('');
 }
