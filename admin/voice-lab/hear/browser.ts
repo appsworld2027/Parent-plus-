@@ -14,7 +14,7 @@ const own = { make: () => { const g = globalThis as { SpeechRecognition?: Make; 
 export function browserSpeech(parts: Partial<{ make(): Make | null; now(): number }> = {}): Transcriber {
   const d = { ...own, ...parts }, id = 'browser-speech';
   return {
-    option: { id, kind: 'transcriber', name: 'The browser’s speech service', place: 'browser', service: null, sound: 'may-leave', cost: 'Free', limit: 'Microphone only: it cannot hear a saved recording. It listens for one language, English unless you choose Hindi or both.', maker: 'https://developer.mozilla.org/docs/Web/API/SpeechRecognition', licence: 'Part of the browser', scoreTrusted: false, live: true },
+    option: { id, kind: 'transcriber', name: 'The browser’s speech service', place: 'browser', service: null, sound: 'may-leave', cost: 'Free', limit: 'Microphone only: it cannot hear a saved recording. It listens for one language, English unless you choose Hindi or both.', maker: 'https://developer.mozilla.org/docs/Web/API/SpeechRecognition', licence: 'Part of the browser', scoreTrusted: false, live: true, ownMicrophone: true },
     async status() { return d.make() ? { state: 'ready', why: '' } : { state: 'not-on-this-phone', why: 'This browser has no speech service of its own.' }; },
     async run() { return { ok: false, code: 'NOT_HERE' }; },
     async live(input, words, how) {
@@ -30,7 +30,7 @@ export function browserSpeech(parts: Partial<{ make(): Make | null; now(): numbe
         s.continuous = false; s.onspeechstart = () => { spoke ??= d.now(); if (!guess) since = d.now(); };
         s.onresult = e => {
           if (over) return; quick = 0; guess = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const text = e.results[i][0].transcript; if (e.results[i].isFinal) { done.push(...lay(text)); since = d.now(); } else guess += ` ${text}`; }
-          const all = [...done, ...lay(guess)], text = all.map(w => w.text).join(' '); if (text) { first ??= d.now(); clock.shown(text, null); words({ text, words: all }); }
+          const all = [...done, ...lay(guess)], text = all.map(w => w.text).join(' '); if (text) { first ??= d.now(); clock.shown(text, null); words({ text, words: all, settled: done.length }); }
         };
         s.onerror = e => { const code = CODES[e.error]; if (code) finish(code); };
         s.onend = () => { if (over || speech !== s) return; if (guess.trim()) { done.push(...lay(guess)); guess = ''; } if (ending) return finish('end'); since = d.now(); if (d.now() - begin < 500 && ++quick > 5) return finish('PROVIDER'); listen(); };

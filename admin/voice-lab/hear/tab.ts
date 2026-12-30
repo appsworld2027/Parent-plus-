@@ -1,98 +1,126 @@
 // Tab b, live transcript: the engines and what they need, words while someone talks, and one recording through several engines side by side. All words are put in as text, never as HTML.
-import { LAB, LAB_ERRORS, type LabError, type LiveHearing, type Recorder, type Result, type RecordInput, type Status, type Transcriber, type Transcript } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
+import { LAB, LAB_ERRORS, type LabError, type LiveHearing, type Result, type Transcriber, type Transcript, type Status } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
 import type { Kept, KeptRecording, KeptTranscript, Lab, Tab } from '../tab.ts';
+import { SOUND, STATES, add, button, el as plain, megabytes, optionCard, progress, when } from '../ui.ts';
 import { allEngines } from './list.ts';
 import { differences, measure, samplesOf, unheard, type Bit } from './score.ts';
-import { megabytes } from './shruti.ts';
 
-/** Records and stores like the Recording tab, and hands the sound on for live words. Owner: record/ (B1). */
-export type Keep = (lab: Lab, recorder: Recorder, on: { heard?: RecordInput['piece']; level?(loud: number): void; ended?(): void }, signal: AbortSignal) => Promise<Result<{ recording: string; stop(): Promise<KeptRecording>; cancel(): void }>>;
-type Parts = { engines: typeof allEngines; recorders: Recorder[]; /** Null until the Recording tab gives it: then live words are not offered. */ keep: Keep | null };
 type Shown = { transcriber: Transcriber; status: Status };
-
-const LOOK = `.hear ul{list-style:none;padding:0}.hear li,.hear article{border:1px solid #8888;border-radius:8px;padding:8px 12px;margin:8px 0;overflow-wrap:anywhere}.hear .answers{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.hear p{margin:4px 0}.hear textarea,.hear select,.hear progress{width:100%;box-sizing:border-box;font:inherit}.hear button,.hear select{min-height:44px}.hear mark{background:#ffe9a8;color:#000;text-decoration:underline;text-decoration-thickness:2px}.hear fieldset{border:0;padding:0;margin:8px 0;min-width:0}.hear fieldset label{display:block;padding:8px 0}`;
-const STATE: Record<Status['state'], string> = { ready: 'Ready', 'needs-download': 'Needs download', 'needs-key': 'Needs key', 'not-on-this-phone': 'Not on this phone' }, SOUND = { stays: 'Sound stays on this phone', leaves: 'Sound leaves this phone', 'may-leave': 'Sound may leave this phone' };
+const LOOK = '.hear>h2{margin:22px 0 8px}.hear ul{list-style:none;padding:0}.hear li,.hear .field{margin:0 0 12px}.hear .tick{display:flex;gap:10px;align-items:center;min-height:44px}.hear fieldset{border:0;padding:0;margin:0 0 12px}.hear legend{font-weight:600;font-size:14px;padding:0}.hear mark{background:#ffe9a8;color:#000;text-decoration:underline;text-decoration-thickness:2px}.hear .words{font-size:18px;overflow-wrap:anywhere}.hear .unsettled{color:var(--mut);text-decoration:underline dotted 2px;text-underline-offset:4px}.hear .btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}.hear .row{margin:0 0 8px}';
+const MEASURED = 'What we measured, with computer voices: Hindi 4 of 80 words wrong, English 20 of 174, both mixed 32 of 88. English names are often wrong. With voices in the background it may write words nobody said. Sound without a word is shown under the text. Real voices, a phone and a gym: not measured yet.';
+const ENDED: Partial<Record<string, string>> = { taken: 'A call or another app took the microphone. All that was heard before is kept.', 'full-length': `Three minutes are the most. The recording ended there and is kept.` };
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, more: Partial<HTMLElementTagNameMap[K]> & { aria?: Record<string, string> } = {}, ...inside: (Node | string)[]): HTMLElementTagNameMap[K] {
-  const { aria, ...own } = more, e = Object.assign(document.createElement(tag), own); for (const [k, v] of Object.entries(aria ?? {})) e.setAttribute(k, v); e.append(...inside); return e;
+  const { aria, ...own } = more, e = Object.assign(plain(tag), own); for (const [k, v] of Object.entries(aria ?? {})) e.setAttribute(k, v); e.append(...inside); return e;
 }
 const line = (text: string) => el('p', {}, text), seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`, say = (code: LabError) => LAB_ERRORS[code].say, bits = (l: Bit[]) => l.flatMap(b => [b.same ? b.text : el('mark', {}, b.text), ' ']);
 /** An engine that breaks is a failed run, never a broken page. */
 const safely = async <T>(go: () => Promise<Result<T>>): Promise<Result<T>> => { try { return await go(); } catch { return { ok: false, code: 'PROVIDER' }; } };
 const SILENCE = (() => { const b = new Uint8Array(44 + 3200), v = new DataView(b.buffer); [...'RIFF    WAVEfmt '].forEach((c, i) => { b[i] = c.charCodeAt(0); }); v.setUint32(4, 36 + 3200, true); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, LAB.rate, true); v.setUint32(28, LAB.rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); [...'data'].forEach((c, i) => { b[36 + i] = c.charCodeAt(0); }); v.setUint32(40, 3200, true); return b; })();
 
-export function wordsTab(parts: Parts): Tab {
+export function wordsTab(engines: typeof allEngines): Tab {
   let refresh = () => {};
   return { id: 'live', name: 'Live transcript', show: () => refresh(), mount(host, lab) {
-    let shown: Shown[] = [], recordings: KeptRecording[] = [], running: AbortController | null = null, talk: { stop(): void } | null = null; const rows = new Map<string, { row: KeptTranscript; paint(): void }>();
-    const keepRow = (recording: string, engine: string, result: Result<Transcript>, live = false): KeptTranscript => ({ live, id: crypto.randomUUID(), at: new Date().toISOString(), recording, engine, result, truth: truth.value.trim() || null, corrected: null, changed: 0, marked: [], is: null, note: '' });
+    let shown: Shown[] = [], recordings: KeptRecording[] = [], running: AbortController | null = null, talk: { stop(): void; leave(): void } | null = null, answersFor = '', loading = 0; const rows = new Map<string, { row: KeptTranscript; paint(): void }>();
+    const optionOf = (id: string) => shown.find(s => s.transcriber.option.id === id), secondId = () => { const id = lab.choice().second ?? null, s = id ? optionOf(id) : null; return id && id !== liveEngine.value && s?.status.state === 'ready' && s.transcriber.option.place !== 'browser' ? id : null; };
     const store = async (row: KeptTranscript) => { try { await lab.store.put('transcripts', row); } catch { note.textContent = say('NO_ROOM'); } };
+    const keep = async (recording: string, engine: string, result: Result<Transcript>, live = false) => { const row: KeptTranscript = { live, id: crypto.randomUUID(), at: new Date().toISOString(), recording, engine, result, truth: truth.value.trim() || null, corrected: null, changed: 0, marked: [], is: null, note: '' }; await store(row); return row; };
+    /** What is painted anew never takes the focus away. */
+    const holding = (paint: () => void) => { const id = host.contains(document.activeElement) ? document.activeElement!.id : ''; paint(); if (id && document.activeElement?.id !== id) (document.getElementById(id) ?? document.getElementById(id.replace(/^hear-get-/, 'hear-')))?.focus(); };
+    /** Stays where it is and keeps the focus while it cannot be used, so a second tap never lands on Stop. */
+    const off = (b: HTMLButtonElement, is: boolean) => { b.setAttribute('aria-disabled', String(is)); }, isOff = (b: HTMLButtonElement) => b.getAttribute('aria-disabled') === 'true';
+    const hide = (b: HTMLButtonElement, is: boolean, then: HTMLButtonElement) => { const had = document.activeElement === b; b.hidden = is; if (is && had) then.focus(); };
+    const field = (name: string, input: HTMLElement & { id: string }, ...more: Node[]) => add(plain('div', null, 'field'), el('label', { htmlFor: input.id }, name), input, ...more);
 
     const list = el('ul'), missing = el('p', { aria: { role: 'status' } }), note = el('p', { aria: { role: 'status' } });
     /* words while talking */
-    const liveEngine = el('select', { id: 'hear-live' }), warn = line(''), start = el('button', { type: 'button' }, 'Start talking'), stopTalk = el('button', { type: 'button', hidden: true }, 'Stop'), liveWords = el('p'), liveNote = el('p', { aria: { role: 'status' } }), pair = el('div', { className: 'answers' }); liveWords.dataset.testid = 'live-words';
+    const liveEngine = el('select', { id: 'hear-live' }), second = el('select', { id: 'hear-second' }), warn = line(''), start = button('Start talking', () => { void begin(); }), stopTalk = button('Stop', () => talk?.stop(), true), level = el('progress', { max: 1, value: 0, hidden: true, aria: { 'aria-label': 'Loudness' } }), liveWords = el('p', { className: 'words' }), mayChange = el('p', { className: 'm', hidden: true }, 'Words with dots under them may still change.'), liveNote = el('p', { aria: { role: 'status' } }), pair = el('div', { className: 'grid' }); liveWords.dataset.testid = 'live-words';
     /* one recording, several engines */
-    const which = el('select', { id: 'hear-recording' }), choices = el('fieldset', { aria: { role: 'group', 'aria-label': 'Engines to compare' } }), run = el('button', { type: 'button' }, 'Run all'), stopAll = el('button', { type: 'button', hidden: true }, 'Stop all'), truth = el('textarea', { id: 'hear-truth', rows: 3 }), none = line('No recording yet. Make one in the Recording tab or talk above.'), answers = el('div', { className: 'answers' });
+    const which = el('select', { id: 'hear-recording' }), choices = el('fieldset', { aria: { role: 'group', 'aria-label': 'Engines to compare' } }), run = button('Run all', () => { void compareAll(); }), stopAll = button('Stop all', () => running?.abort(), true), truth = el('textarea', { id: 'hear-truth', rows: 3 }), none = line('No recording yet. Make one in the Recording tab or talk above.'), answers = el('div', { className: 'grid' });
     host.replaceChildren(el('div', { className: 'hear' }, el('style', {}, LOOK),
       el('h2', {}, 'Engines'), missing, list,
-      el('h2', {}, 'Words while you talk'), el('label', { htmlFor: 'hear-live' }, 'Engine for live words'), liveEngine, warn, start, stopTalk, liveNote, liveWords, pair,
-      el('h2', {}, 'One recording, several engines'), none, el('label', { htmlFor: 'hear-recording' }, 'Recording'), which, choices, run, stopAll, note,
-      el('label', { htmlFor: 'hear-truth' }, 'What was really said'), truth, line('Type it to see wrong words. The same sound in another spelling or other letters counts as right.'), answers));
+      el('h2', {}, 'Words while you talk'), field('Engine for live words', liveEngine), field('Second listener', second, el('span', { className: 'm' }, 'Hears the same recording after Stop, so that doubtful words can be found.')), warn, el('div', { className: 'row' }, start, stopTalk), level, liveNote, liveWords, mayChange, pair,
+      el('h2', {}, 'One recording, several engines'), none, field('Recording', which), choices, el('div', { className: 'row' }, run, stopAll), note,
+      field('What was really said', truth, el('span', { className: 'm' }, 'Type it to see wrong words. The same sound in another spelling or other letters counts as right.')), answers));
 
-    const buttons = () => { const live = shown.find(s => s.transcriber.option.id === liveEngine.value); run.disabled = !!running || !!talk || !recordings.length; /* Start buttons stay where they are, so a second tap never lands on Stop. */ stopAll.hidden = !running; start.disabled = !!talk || !!running || !parts.keep || !live; stopTalk.hidden = !talk; none.hidden = !!recordings.length;
-      warn.textContent = !parts.keep ? 'Live words come with the Recording tab.' : !live ? 'No engine can write live words here yet. Download Shruti first.' : live.transcriber.option.sound === 'stays' ? `${SOUND.stays}.` : `${SOUND[live.transcriber.option.sound]}: ${live.transcriber.option.name} decides where it is turned into words. Recording at the same time may fail.`; };
-    const card = ({ transcriber: t, status }: Shown): HTMLElement => {
-      const o = t.option, name = el('h3', { id: `hear-${o.id}` }, o.name), left = o.service && lab.left()?.[o.service], c = el('li', { aria: { 'aria-labelledby': name.id } }, name, line(`${STATE[status.state]}${status.why ? `. ${status.why}` : ''}`), line(`${SOUND[o.sound]}. ${o.cost}. ${o.limit}`));
-      if (typeof left === 'number') c.append(line(`${left} of ${LAB.usesPerDay} left today`)); c.append(line(o.live ? 'Writes words while you talk.' : 'Words come after Stop.'), line(o.scoreTrusted ? 'Says how sure it is of each word. Not measured by us yet.' : 'Its own sureness is not trusted.'));
-      if (status.state === 'needs-download') {
-        const b = el('button', { type: 'button' }, `Download ${megabytes(o.download ?? 0)}`), stop = el('button', { type: 'button', hidden: true }, 'Stop download'), bar = el('progress', { max: 1, value: 0, hidden: true, aria: { 'aria-label': `Download of ${o.name}` } }), told = el('p', { aria: { role: 'status' } });
-        b.onclick = async () => {
-          if (b.disabled) return; const halt = new AbortController(); stop.onclick = () => halt.abort(); b.disabled = true; bar.hidden = stop.hidden = false; told.textContent = '';
-          // A moment of silence makes the engine fetch its model; that it hears nothing in it is the good end.
-          const r = await safely(() => t.run({ sound: SILENCE, language: 'auto', names: [] }, { signal: halt.signal, progress: p => { bar.value = p; } })); bar.hidden = stop.hidden = true; b.disabled = false; if (r.ok || r.code === 'NO_SPEECH') await load(); else told.textContent = say(r.code);
-        }; c.append(b, stop, bar, told);
-      }
-      return c;
+    const buttons = () => {
+      const live = optionOf(liveEngine.value), o = live?.transcriber.option, busy = !!running || !!talk; off(run, busy || !recordings.length); off(start, busy || !live); hide(stopAll, !running, run); hide(stopTalk, !talk, start); none.hidden = !!recordings.length; liveEngine.disabled = second.disabled = which.disabled = busy;
+      warn.textContent = !o ? 'No engine can write live words here yet. Download Shruti first.' : `${SOUND[o.sound]}${o.sound === 'may-leave' ? `: ${o.name} decides where it is turned into words.` : '.'}${o.ownMicrophone ? ' This service uses the microphone itself. Nothing is recorded, so there is no final transcript, Review or Run all.' : ''}`;
     };
-    const options = (s: HTMLSelectElement, all: [string, string][]) => { const now = s.value; s.replaceChildren(...all.map(([value, text]) => el('option', { value }, text))); if (all.some(([v]) => v === now)) s.value = now; };
-    const paintRecordings = async () => { try { recordings = (await lab.store.all('recordings')).filter(r => r.whole); } catch { recordings = []; } options(which, recordings.map((r: Kept) => [r.id, new Date(r.at).toLocaleString()])); buttons(); };
+    const cardOf = ({ transcriber: t, status }: Shown): HTMLElement => {
+      const o = t.option, left = o.service ? lab.left()?.[o.service] : undefined, extra: Node[] = []; if (typeof left === 'number') extra.push(line(`${left} of ${LAB.usesPerDay} left today`));
+      extra.push(line(o.live ? 'Writes words while you talk.' : 'Words come after Stop.'), line(o.id === 'shruti' ? MEASURED : 'Its own sureness is not trusted.'));
+      if (status.state === 'needs-download') {
+        const told = el('p', { aria: { role: 'status' } }), bar = progress(`Download of ${o.name}`), b = button(`Download ${megabytes(o.download ?? 0)}`, () => { void get(); }), stop = button('Stop download', () => halt?.abort(), true); let halt: AbortController | null = null; b.id = `hear-get-${o.id}`; bar.box.hidden = stop.hidden = true;
+        const get = async () => {
+          if (isOff(b)) return; halt = new AbortController(); off(b, true); bar.box.hidden = stop.hidden = false; told.textContent = '';
+          // A moment of silence makes the engine fetch its model; that it hears nothing in it is the good end.
+          const r = await safely(() => t.run({ sound: SILENCE, language: 'auto', names: [] }, { signal: halt!.signal, progress: bar.to })); bar.box.hidden = true; hide(stop, true, b); off(b, false); if (r.ok || r.code === 'NO_SPEECH') await load(); else told.textContent = say(r.code);
+        }; extra.push(add(plain('div', null, 'row'), b, stop), bar.box, told);
+      }
+      const c = optionCard(o, status, ...extra), h = c.querySelector('h3')!; h.id = `hear-${o.id}`; h.tabIndex = -1; return el('li', { aria: { 'aria-labelledby': h.id } }, c);
+    };
+    const options = (s: HTMLSelectElement, all: [string, string][], now = s.value) => { const had = [...s.options].map(o => `${o.value} ${o.text}`).join('|'); if (had !== all.map(a => a.join(' ')).join('|')) s.replaceChildren(...all.map(([value, text]) => el('option', { value }, text))); if (all.some(([v]) => v === now)) s.value = now; };
+    const paintSecond = () => {
+      const fit = shown.filter(({ transcriber: { option: o }, status }) => status.state === 'ready' && o.place !== 'browser' && o.id !== liveEngine.value), now = secondId() ?? ''; options(second, [['', 'None'], ...fit.map(s => [s.transcriber.option.id, s.transcriber.option.name] as [string, string])], now); buttons();
+    };
+    const paintChoices = () => {
+      const before = new Map([...choices.querySelectorAll('input')].map(i => [i.value, i.checked]));
+      choices.replaceChildren(el('legend', {}, 'Engines'), ...shown.map(({ transcriber: { option: o }, status }) => { const can = status.state === 'ready' && o.place !== 'browser', why = can ? (o.sound === 'leaves' ? ' (sound leaves this phone)' : '') : ` (${o.place === 'browser' ? 'microphone only, cannot hear a recording' : STATES[status.state].slice(2).toLowerCase()})`; return el('label', { className: 'tick' }, el('input', { type: 'checkbox', id: `hear-c-${o.id}`, value: o.id, disabled: !can, checked: can && (before.get(o.id) ?? true) }), el('span', {}, `${o.name}${why}`)); }));
+    };
+    const paintRecordings = async () => {
+      try { recordings = (await lab.store.all('recordings')).filter(r => r.whole); } catch { recordings = []; } const now = lab.recording()?.id ?? '';
+      options(which, recordings.map((r: Kept) => [r.id, when(r.at)]), now); if (!running && !talk && answersFor && answersFor !== now) clear(); buttons();
+    };
+    const clear = () => { rows.clear(); answers.replaceChildren(); pair.replaceChildren(); truth.value = ''; answersFor = ''; };
     const load = async () => {
-      const all = await parts.engines(lab); shown = await Promise.all(all.list.map(async transcriber => ({ transcriber, status: await transcriber.status() }))); missing.textContent = all.cloud ? `The cloud engines are missing: ${say(all.cloud.code)}` : ''; list.replaceChildren(...shown.map(card));
-      options(liveEngine, shown.filter(s => s.transcriber.option.live && s.status.state === 'ready').map(s => [s.transcriber.option.id, s.transcriber.option.name]));
-      const before = new Map([...choices.querySelectorAll('input')].map(i => [i.value, i.checked])); choices.replaceChildren(...shown.map(({ transcriber: t, status }) => { const can = status.state === 'ready' && t.option.place !== 'browser'; return el('label', {}, el('input', { type: 'checkbox', value: t.option.id, disabled: !can, checked: can && (before.get(t.option.id) ?? true) }), ` ${t.option.name}${can ? '' : ` (${t.option.place === 'browser' ? 'microphone only, cannot hear a recording' : STATE[status.state].toLowerCase()})`}`); })); buttons();
+      const mine = ++loading, all = await engines(lab), next = await Promise.all(all.list.map(async transcriber => ({ transcriber, status: await transcriber.status() }))); if (mine !== loading) return; shown = next;
+      holding(() => { missing.textContent = all.cloud ? `The cloud engines are missing: ${say(all.cloud.code)}` : ''; list.replaceChildren(...shown.map(cardOf)); options(liveEngine, shown.filter(s => s.transcriber.option.live && s.status.state === 'ready').map(s => [s.transcriber.option.id, s.transcriber.option.name])); paintChoices(); paintSecond(); });
     };
 
     const numbers = (r: Transcript): string[] => { const m = measure(truth.value, r.text, lab.inputs().names); return m ? [`${m.percent}% wrong words (${m.wrong} of ${m.words})`, ...(m.names ? [`Names right: ${m.names.right} of ${m.names.said}`] : []), `Words nobody said: ${m.invented.join(', ') || 'none'}`] : []; };
     const column = (t: Transcriber, recording: string, sound: Uint8Array, halt: AbortController) => {
-      const o = t.option, name = el('h3', { id: `hear-a-${o.id}` }, o.name), body = el('div', { aria: { role: 'status' } }, line('Listening…')), a = el('article', { aria: { 'aria-labelledby': name.id } }, name, body);
+      const o = t.option, name = el('h3', { id: `hear-a-${o.id}` }, o.name), body = el('div', { aria: { role: 'status' } }, line('Listening…')), a = el('article', { className: 'card', aria: { 'aria-labelledby': name.id } }, name, body);
       const go = async () => {
-        const r = await safely(() => t.run({ sound, language: lab.inputs().language, names: lab.inputs().names }, { signal: halt.signal, progress: p => { if (p < 1) body.replaceChildren(line(`Getting ready: ${Math.round(p * 100)}%`)); else body.replaceChildren(line('Listening…')); } })), row = keepRow(recording, o.id, r);
-        const paint = () => { if (!r.ok) return body.replaceChildren(line(say(r.code))); const samples = samplesOf(sound), holes = samples ? unheard(samples, r.words) : []; body.replaceChildren(line(r.text), line(`Took ${seconds(r.ms)}`), ...numbers(r).map(line), ...holes.map(h => line(`There was sound but no word from second ${Math.round(h.from)} to ${Math.round(h.to)}.`))); };
-        paint(); rows.set(row.id, { row, paint }); await store(row);
-      }; return { a, go };
+        const r = await safely(() => t.run({ sound, language: lab.inputs().language, names: lab.inputs().names }, { signal: halt.signal, progress: p => { body.replaceChildren(line(p < 1 ? `Getting ready: ${Math.round(p * 100)}%` : 'Listening…')); } })), row = await keep(recording, o.id, r), samples = r.ok ? samplesOf(sound) : null, holes = r.ok && samples ? unheard(samples, r.words) : [];
+        const pick = r.ok ? button('Use this one', () => { lab.use({ transcript: row.id }); lab.choose({ transcriber: o.id }); }, true) : null; if (pick) a.append(pick);
+        const paint = () => { if (!r.ok) return body.replaceChildren(line(say(r.code))); body.replaceChildren(line(r.text), line(`Took ${seconds(r.ms)}`), ...numbers(r).map(line), ...holes.map(h => line(`There was sound but no word from second ${Math.round(h.from)} to ${Math.round(h.to)}.`))); };
+        const mark = () => { if (pick) { const on = lab.transcript()?.id === row.id; pick.textContent = on ? '✓ In use' : 'Use this one'; } }; paint(); mark(); rows.set(row.id, { row, paint: () => { paint(); mark(); } }); return r;
+      }; return { id: o.id, a, go };
     };
-    run.onclick = async () => {
-      if (running || talk) return; const halt = (running = new AbortController()), recording = which.value, picked = [...choices.querySelectorAll('input')].filter(i => i.checked && !i.disabled).map(i => i.value), use = shown.filter(s => picked.includes(s.transcriber.option.id)); buttons(); note.textContent = use.length ? '' : 'Choose at least one engine.'; rows.clear(); answers.replaceChildren();
-      try { if (use.length) { const sound = await lab.store.sound(recording), all = use.map(s => column(s.transcriber, recording, sound, halt)); answers.replaceChildren(...all.map(c => c.a)); await Promise.all(all.map(c => c.go())); } } catch { note.textContent = 'This recording could not be read.'; } finally { running = null; buttons(); void load(); }
+    /** The same recording through each engine; one that fails never stops the others. */
+    const compare = async (recording: string, ids: string[], halt: AbortController): Promise<Map<string, Result<Transcript>>> => {
+      rows.clear(); answers.replaceChildren(); answersFor = recording; const sound = await lab.store.sound(recording), all = shown.filter(s => ids.includes(s.transcriber.option.id)).map(s => column(s.transcriber, recording, sound, halt)); answers.replaceChildren(...all.map(c => c.a));
+      return new Map(await Promise.all(all.map(async c => [c.id, await c.go()] as const)));
     };
-    stopAll.onclick = () => running?.abort(); which.onchange = () => { if (!running) { rows.clear(); answers.replaceChildren(); truth.value = ''; } };
-    truth.oninput = () => rows.forEach(r => r.paint()); truth.onchange = () => { for (const r of rows.values()) { r.row = { ...r.row, truth: truth.value.trim() || null }; void store(r.row); } };
+    const compareAll = async () => {
+      if (isOff(run) || running || talk) return; const halt = (running = new AbortController()), ids = [...choices.querySelectorAll('input')].filter(i => i.checked && !i.disabled).map(i => i.value), other = secondId(); if (ids.length && other && !ids.includes(other)) ids.push(other); buttons(); pair.replaceChildren(); note.textContent = ids.length ? '' : 'Choose at least one engine.';
+      try { if (ids.length) await compare(which.value, ids, halt); } catch { note.textContent = 'This recording could not be read.'; } finally { running = null; buttons(); void load(); }
+    };
+    which.onchange = () => { clear(); lab.use({ recording: which.value }); };
+    truth.oninput = () => rows.forEach(r => r.paint());
+    // Tabs c and d may have changed the row meanwhile, and a deleted one stays deleted.
+    truth.onchange = async () => { const text = truth.value.trim() || null; for (const id of [...rows.keys()]) { const now = await lab.store.get('transcripts', id).catch(() => null); if (now) await store({ ...now, truth: text }); } };
 
-    liveEngine.onchange = buttons;
-    start.onclick = async () => {
-      const t = shown.find(s => s.transcriber.option.id === liveEngine.value)?.transcriber, keep = parts.keep; if (talk || running || !t?.live || !keep) return;
-      const halt = new AbortController(); let stop = () => {}; const pressed = new Promise<void>(r => { stop = r; }); talk = { stop }; buttons(); liveNote.textContent = 'Getting ready…'; liveWords.textContent = ''; pair.replaceChildren(); let hearing: LiveHearing | null = null;
+    liveEngine.onchange = paintSecond; second.onchange = () => { lab.choose({ second: second.value || null }); buttons(); };
+    const showWords: NonNullable<Parameters<NonNullable<Transcriber['live']>>[1]> = w => { const n = w.settled ?? 0, sure = w.words.slice(0, n).map(x => x.text).join(' '), open = w.words.slice(n).map(x => x.text).join(' '); liveWords.replaceChildren(sure, ...(open ? [' ', el('span', { className: 'unsettled' }, open)] : [])); mayChange.hidden = !open; };
+    const begin = async () => {
+      const t = optionOf(liveEngine.value)?.transcriber; if (isOff(start) || talk || running || !t?.live) return;
+      const own = !!t.option.ownMicrophone, halt = new AbortController(); let stop = () => {}, recording = false, why = '', left = false, hearing: LiveHearing | null = null; const pressed = new Promise<void>(r => { stop = r; });
+      // The recording itself is ended by the page. A service with its own microphone gives it back here; so does a start that is not done yet.
+      talk = { stop: () => { if (!hearing) halt.abort(); stop(); }, leave: () => { if (recording) return; left = true; hearing?.cancel(); halt.abort(); stop(); } }; buttons(); clear(); note.textContent = ''; liveNote.textContent = 'Getting ready…'; liveWords.textContent = '';
       try {
-        const { names, language } = lab.inputs(), l = await safely(() => t.live!({ names, language }, w => { liveWords.textContent = w.text; }, { signal: halt.signal })); if (!l.ok) { liveNote.textContent = say(l.code); return; } hearing = l.hearing;
-        const recorder = parts.recorders[0], k = recorder ? await safely(() => keep(lab, recorder, { heard: p => hearing?.feed(p), ended: stop }, halt.signal)) : null; if (!k?.ok && t.option.place !== 'browser') { liveNote.textContent = say(k ? k.code : 'NOT_HERE'); hearing.cancel(); return; }
-        liveNote.textContent = k?.ok ? 'Talk now.' : 'Talk now. This talk is not being recorded.'; await pressed; liveNote.textContent = 'Finishing…'; const kept = k?.ok ? await k.stop() : null, live = await hearing.finish(); hearing = null; if (kept) await store(keepRow(kept.id, t.option.id, live, true)); if (!live.ok) { liveNote.textContent = say(live.code); return; }
-        liveWords.textContent = ''; liveNote.textContent = `${live.firstMs === null ? 'Time to the first word: not known' : `First word after ${seconds(live.firstMs)}`}. ${live.lagMs === null ? 'This engine does not say how far it was behind' : `Usually ${seconds(live.lagMs)} behind`}.`;
-        const again = kept && t.option.place !== 'browser' ? await safely(async () => t.run({ sound: await lab.store.sound(kept.id), names, language }, { signal: halt.signal })) : null; if (again && kept) await store(keepRow(kept.id, t.option.id, again));
-        const d = differences(live.text, again?.ok ? again.text : live.text), side = (label: string, ...inside: (Node | string)[]) => el('section', { aria: { 'aria-label': label } }, el('h3', {}, label), el('p', {}, ...inside));
-        pair.replaceChildren(side('While talking', ...bits(d.left)), side('Final', ...(again?.ok ? bits(d.right) : [again ? say(again.code) : 'This engine cannot hear the recording again, so its live words are its final words.'])), line('Underlined words differ.'));
-      } catch { hearing?.cancel(); liveNote.textContent = say('PROVIDER'); } finally { talk = null; await paintRecordings(); }
+        const { names, language } = lab.inputs(), l = await safely(() => t.live!({ names, language }, showWords, { signal: halt.signal })); if (!l.ok) { liveNote.textContent = say(l.code); return; } hearing = l.hearing; if (halt.signal.aborted) { hearing.cancel(); liveNote.textContent = say('STOPPED'); return; }
+        if (own) { liveNote.textContent = 'Talk now. This talk is not being recorded.'; await pressed; if (left) { liveNote.textContent = say('STOPPED'); return; } const r = await hearing.finish(); hearing = null; mayChange.hidden = true; if (r.ok) liveWords.textContent = r.text; liveNote.textContent = r.ok ? speed(r) : say(r.code); return; }
+        const k = await safely(() => lab.record(null, { piece: p => hearing?.feed(p), level: x => { level.value = x; }, ended: x => { why = ENDED[x] ?? (x in LAB_ERRORS ? say(x as LabError) : ''); stop(); } })); if (!k.ok) { hearing.cancel(); liveNote.textContent = say(k.code); return; }
+        recording = true; level.hidden = false; liveNote.textContent = 'Talk now.'; await pressed; level.hidden = true; liveNote.textContent = 'Finishing…'; await k.recording.stop(); const live = await hearing.finish(); hearing = null; await keep(k.id, t.option.id, live, true);
+        running = new AbortController(); buttons(); const other = secondId(), again = (await compare(k.id, [t.option.id, ...(other ? [other] : [])], running)).get(t.option.id);
+        const d = differences(live.ok ? live.text : '', again?.ok ? again.text : ''), side = (label: string, r: Result<Transcript> | undefined, words: Bit[]) => el('section', { className: 'card', aria: { 'aria-label': label } }, el('h3', {}, label), el('p', {}, ...(!r?.ok ? [say(r?.code ?? 'PROVIDER')] : live.ok && again?.ok ? bits(words) : [r.text])));
+        liveWords.textContent = ''; mayChange.hidden = true; pair.replaceChildren(side('While talking', live, d.left), side('Final', again, d.right), ...(live.ok && again?.ok ? [line('Underlined words differ.')] : [])); liveNote.textContent = [why, live.ok ? speed(live) : say(live.code)].filter(Boolean).join(' ');
+      } catch { hearing?.cancel(); liveNote.textContent = say('PROVIDER'); } finally { talk = running = null; level.hidden = true; await paintRecordings(); void load(); }
     };
-    stopTalk.onclick = () => talk?.stop();
-    refresh = () => { if (!running && !talk) void load(); void paintRecordings(); }; lab.changed(() => { if (!running && !talk) void paintRecordings(); }); refresh();
+    const speed = (r: Transcript) => `${r.firstMs === null ? 'Time to the first word: not known' : `First word after ${seconds(r.firstMs)}`}. ${r.lagMs === null ? 'This engine does not say how far it was behind' : `Usually ${seconds(r.lagMs)} behind`}.`;
+    host.addEventListener('leave', () => talk?.leave());
+    refresh = () => { if (!running && !talk) void load(); void paintRecordings(); }; lab.changed(() => { if (!running && !talk) { void paintRecordings(); paintSecond(); } rows.forEach(r => r.paint()); }); refresh();
   } };
 }
-export const liveTab: Tab = wordsTab({ engines: allEngines, recorders: [], keep: null });
+export const liveTab: Tab = wordsTab(allEngines);
