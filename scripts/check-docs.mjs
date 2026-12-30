@@ -37,6 +37,9 @@ if (existsSync('AGENTS.md')) {
     if (!a.includes(core)) fail(`CORE RULE MISSING in AGENTS.md: ${core}`);
   for (const id of [...Array.from({ length: 16 }, (_, i) => `A${i + 1}`), ...Array.from({ length: 12 }, (_, i) => `C${i + 1}`)])
     for (const [file, text] of [['AGENTS.md', a], [DETAIL, d]]) if (!text.includes(`| ${id} |`)) fail(`RULE ${id} is not in ${file}`);
+  // The founder's efficiency rules (30 Dec 2026), E1 to E12: each stands at the start of its own line, in their section, with its words.
+  const own = a.split(/^## Efficiency rules .*$/m)[1]?.split(/^## /m)[0] ?? '';
+  for (let n = 1; n <= 12; n++) if (!new RegExp(`^E${n}\\. \\S+(?:\\s+\\S+){5}`, 'm').test(own)) fail(`EFFICIENCY RULE E${n} is not in AGENTS.md`);
   if (words > 1600) fail(`AGENTS.md has ${words} words (at most 1600): move detail to ${DETAIL}`);
 }
 

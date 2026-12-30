@@ -78,6 +78,11 @@ describe('documentation governance', () => {
       expect(check({ 'AGENTS.md': rules.replaceAll(core, '...'), [DETAIL]: detail }), core).toContain('CORE RULE MISSING');
     expect(rules).not.toMatch(/frozen/); // the founder lifted the freeze on 29 Dec 2026
     expect(check({ 'AGENTS.md': rules.replace('| A9 |', '| |'), [DETAIL]: detail })).toContain('RULE A9 is not in AGENTS.md');
+    // The founder's efficiency rules (30 Dec 2026): each of the twelve is required, by its number and with its words.
+    for (let n = 1; n <= 12; n++) {
+      const rule = new RegExp(`^E${n}\\. [\\s\\S]*?(?=^E${n + 1}\\. |^$)`, 'm'); expect(rules, `E${n}`).toMatch(rule);
+      for (const without of [rules.replace(rule, ''), rules.replace(rule, `E${n}.\n`)]) expect(check({ 'AGENTS.md': without, [DETAIL]: detail }), `E${n}`).toContain(`EFFICIENCY RULE E${n} is not in AGENTS.md`);
+    }
     expect(check({ 'AGENTS.md': rules, [DETAIL]: detail.replace('| C10 |', '| |') })).toContain('RULE C10 is not in docs/session-handover/RULES-DETAIL.md');
   });
   it('DG-11 AGENTS.md is loaded into every session: more than 1,600 words is reported', () => {

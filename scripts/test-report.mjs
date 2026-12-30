@@ -1,7 +1,7 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { availableParallelism } from 'node:os';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const run = (cmd, args, timeout = 600000) =>
@@ -150,27 +150,41 @@ const [machine, machines] = (process.env.TEST_PART || '1/1').split('/').map(Numb
 if (!(Number.isInteger(machine) && Number.isInteger(machines) && machine >= 1 && machine <= machines && machines <= PARTS)) throw new Error(`TEST_PART must be like 2/3, at most ${PARTS} machines: ${process.env.TEST_PART}`);
 const mine = Array.from({ length: PARTS }, (_, i) => i + 1).filter((n) => n % machines === machine % machines);
 const takesTypes = machine === 1;
+// Only the files a change affects (TEST_FILES=1 with UNIT_FILES and COMPONENT_FILES, chosen by .github/workflows/affected.mjs). Either list may be empty: that suite is then named as not asked for. Dealt out by
+// hand and not with --shard, which is an error with fewer files than shards. The lists are taken out of the environment: the tests of this script start it again.
+const chosen = process.env.TEST_FILES === '1' ? [process.env.UNIT_FILES, process.env.COMPONENT_FILES].map((list) => (list || '').split(' ').filter(Boolean).filter((_, i) => i % machines === machine - 1)) : null;
+for (const name of ['TEST_FILES', 'UNIT_FILES', 'COMPONENT_FILES']) delete process.env[name];
+const notAsked = (name) => ({ name: `${name} (none affected)`, files: [], total: 0, passed: 0, failed: 0, skipped: 0, runner_status: 'PASS', exit_code: 0, failures: [], notAsked: true });
+/** What each part of the component suite is told to run: its share of the chosen files, or its shard of all. */
+const componentParts = chosen ? mine.map((_, at) => chosen[1].filter((_, i) => i % mine.length === at)).filter((files) => files.length) : mine.map((n) => [`--shard=${n}/${PARTS}`]);
 const componentReport = 'reports/component.json';
 rmSync(componentReport, { force: true });
 const parts = [];
 let free = cores - unitWorkers - (takesTypes ? 1 : 0), next = 0, partsDone; // one core for the types first
 const allParts = new Promise((resolve) => { partsDone = resolve; });
 function startParts() {
-  while (free > 0 && next < mine.length) {
-    const at = next++, n = mine[at]; free--;
-    void runSuite('Component and journey', ['vitest', 'run', '-c', 'vitest.component.config.mts', `--shard=${n}/${PARTS}`], `reports/component-${n}.json`).then((part) => {
+  while (free > 0 && next < componentParts.length) {
+    const at = next++, n = at + 1; free--;
+    void runSuite('Component and journey', ['vitest', 'run', '-c', 'vitest.component.config.mts', ...componentParts[at]], `reports/component-${n}.json`).then((part) => {
       rmSync(`reports/component-${n}.json`, { force: true }); parts[at] = part; free++;
-      if (parts.filter(Boolean).length === mine.length) partsDone(); else startParts();
+      if (parts.filter(Boolean).length === componentParts.length) partsDone(); else startParts();
     });
   }
 }
-startParts();
+if (componentParts.length) startParts(); else partsDone();
 const typesDone = takesTypes ? checkTypes().then((result) => { free++; startParts(); return result; }) : null;
-const unit = await runSuite('Unit and in-memory database', ['vitest', 'run', '--fileParallelism', `--maxWorkers=${unitWorkers}`, ...(machines > 1 ? [`--shard=${machine}/${machines}`] : [])], 'reports/unit.json');
+const UNIT = 'Unit and in-memory database', COMPONENT = 'Component and journey';
+const unit = chosen && !chosen[0].length ? notAsked(UNIT) : await runSuite(UNIT, ['vitest', 'run', '--fileParallelism', `--maxWorkers=${unitWorkers}`, ...(chosen ? chosen[0] : machines > 1 ? [`--shard=${machine}/${machines}`] : [])], 'reports/unit.json');
 free += unitWorkers; startParts();
 await allParts;
 const types = await typesDone;
-const suites = [unit, joinParts('Component and journey', parts, componentReport)];
+const suites = [unit, componentParts.length ? joinParts(COMPONENT, parts, componentReport) : notAsked(COMPONENT)];
+
+// A chosen file that did not run is a fault, not a saving.
+if (chosen) suites.forEach((suite, i) => {
+  const ran = new Set(suite.files.map((file) => relative(realpathSync('.'), file).replaceAll('\\', '/'))), missing = chosen[i].filter((file) => !ran.has(file) && !suite.files.includes(file));
+  if (missing.length) { suite.runner_status = 'FAIL'; suite.failures.push({ name: 'Chosen files that did not run', message: missing.join(', ') }); }
+});
 
 let auditNote = 'Not run (local execution).';
 if (!takesTypes) auditNote = 'On the first machine.';
@@ -190,7 +204,7 @@ const passed = allSuites.reduce((sum, suite) => sum + suite.passed, 0);
 const failed = allSuites.reduce((sum, suite) => sum + suite.failed, 0);
 const skipped = allSuites.reduce((sum, suite) => sum + suite.skipped, 0);
 const runnerOk = allSuites.every((suite) => suite.runner_status === 'PASS');
-const ok = runnerOk && failed === 0 && suites.every((suite) => suite.total > 0);
+const ok = runnerOk && failed === 0 && suites.every((suite) => suite.notAsked || suite.total > 0);
 
 const lines = [
   machines > 1 ? `# Test report, machine ${machine} of ${machines}` : '# Test report',

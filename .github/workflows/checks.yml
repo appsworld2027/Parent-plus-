@@ -1,17 +1,18 @@
 name: Parent Plus full validation
 on:
   workflow_dispatch:
-  # Integrated branches are checked after every merge (BRANCH_MANAGEMENT.md), documentation included:
-  # the Coach Plus baseline lives in documents.
+  # Integrated branches are looked at after every merge (BRANCH_MANAGEMENT.md), documentation included: what already passed
+  # on the same content is not run again, anything else is (ci-plan.mjs).
   push:
     branches: [main, MM/development, pilot/development]
-  # A draft gets the quick checks; marking it ready runs everything (docs/product/coach-v6/04-BUILD-PLAN.md).
+  # Into main everything runs, into any other branch what the change affects (founder, 30 Dec 2026; docs/product/coach-v6/04-BUILD-PLAN.md).
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 permissions:
   contents: read
 concurrency:
-  group: parent-plus-validation-${{ github.event.pull_request.number || github.ref }}
+  # A push has a group of its own per commit: GitHub cancels a run that waits when the next one comes, and each run after a merge tests only what that merge brought.
+  group: parent-plus-validation-${{ github.event.pull_request.number || format('{0}-{1}', github.ref, github.event_name == 'push' && github.sha || 'by-hand') }}
   # Superseded pull-request runs are cancelled; post-merge runs are kept as evidence.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
@@ -22,12 +23,18 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      checks: read
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
+      tests: ${{ steps.plan.outputs.tests }}
       browsers: ${{ steps.plan.outputs.browsers }}
       specs: ${{ steps.plan.outputs.specs }}
       parts: ${{ steps.plan.outputs.parts }}
       count: ${{ steps.plan.outputs.count }}
+      unit: ${{ steps.plan.outputs.unit }}
+      component: ${{ steps.plan.outputs.component }}
+      machines: ${{ steps.plan.outputs.machines }}
+      machine_count: ${{ steps.plan.outputs.machine_count }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -41,9 +48,13 @@ jobs:
           EVENT: ${{ github.event_name }}
           DRAFT: ${{ github.event.pull_request.draft }}
           BASE: ${{ github.event.pull_request.base.ref }}
+          BRANCH: ${{ github.ref_name }}
+          BEFORE: ${{ github.event.before }}
           NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
   workspace-concurrency:
+    needs: plan
+    if: needs.plan.outputs.tests == 'all'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     services:
@@ -64,8 +75,10 @@ jobs:
       - run: npm run test:workspace:postgres
         env:
           WORKSPACE_TEST_DATABASE_URL: postgres://postgres:fictional-local-test-only@127.0.0.1:5432/parentplus_workspace_test
-  # The types, every unit, database and component test: on every push, drafts too.
+  # The types, every unit, database and component test.
   fast-tests:
+    needs: plan
+    if: needs.plan.outputs.tests == 'all'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -94,7 +107,49 @@ jobs:
           path: reports/
           retention-days: 14
 
-  # A draft only: the V6 browser tests of the screens the change touches.
+  # The types, every check of the documents and registers, and the tests the change affects: affected.mjs beside this file chose them.
+  affected-tests:
+    needs: plan
+    if: needs.plan.outputs.tests == 'some'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.machines) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Documents, registers, Coach Plus baseline and prototype trace
+        if: matrix.part == 1
+        run: |
+          node scripts/check-coach-baseline.mjs
+          node scripts/check-prototype-trace.mjs --strict
+          npm run check:docs
+          npm run check:scenarios
+          npm run check:qa
+          npm run check:v4-register
+          npm run check:v4plus-register
+          npm run check:v6
+          npm run check:library
+      - run: npm run test:report
+        env:
+          TEST_PART: ${{ matrix.part }}/${{ needs.plan.outputs.machine_count }}
+          TEST_FILES: '1'
+          UNIT_FILES: ${{ needs.plan.outputs.unit }}
+          COMPONENT_FILES: ${{ needs.plan.outputs.component }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: affected-test-report-${{ matrix.part }}-${{ github.run_attempt }}
+          path: reports/
+          retention-days: 14
+
+  # Not the full run: all V6 browser tests when the change reaches the app, else those that changed or read what changed (ci-plan.mjs).
   touched-screens:
     needs: plan
     if: needs.plan.outputs.count > 0
@@ -213,7 +268,7 @@ jobs:
 
   # One answer each, under the names the agents' loop knows (.ai-org/manifest.json). GitHub skips `foundation` and `ready-to-merge` on a draft.
   browserless-report:
-    needs: [plan, fast-tests]
+    needs: [plan, fast-tests, affected-tests]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -238,7 +293,7 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
   # The one check to wait for before a merge.
   ready-to-merge:
-    needs: [plan, workspace-concurrency, fast-tests, v6-screens, earlier-screens, app-builds]
+    needs: [plan, workspace-concurrency, fast-tests, affected-tests, touched-screens, v6-screens, earlier-screens, app-builds]
     if: always() && needs.plan.outputs.mode != 'quick'
     runs-on: ubuntu-latest
     timeout-minutes: 5
