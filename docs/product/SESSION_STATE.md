@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P470 (after P464) orchestrates one outcome, the Voice lab in the Admin portal (30 Dec 2026)
-**Read only this block.** Next free session number: P474. Next free defect: 15100. This block is newest on `feat/voice-lab`.
+**Read only this block.** Next free session number: P476. Next free defect: 15100. This block is newest on `feat/voice-lab`.
 
 **Goal.** `/admin/voice.html`: the founder tests (a) recording, (b) live transcript, (c) review, (d) doubtful words, (e) AI feedback with the exact prompt shown, compares the options and saves a choice.
 **Founder's order, 30 Dec 2026, typed in P457's chat, IN FORCE:** "Build all option to capture voice and transcript as API for me in Admin portal to test and use based on my inputs". It allows P457 and the workers it opens for this outcome only, despite the order of 29 Dec below. V6.7 stays ON HOLD; no coach or parent screen changes; no deletion of branches. `main` only with the founder's /approve for this work.
@@ -13,21 +13,22 @@
 
 | Session | Owns (CONTRACT.md section 2) | Status |
 |---|---|---|
-| **P470 Orchestrator**, opened by P464 `session_01GSzEdexuBeVJkNvGGeUSu7` | everything CONTRACT.md gives to P457: this record, contract, joins, hosted steps, reports | takes over; P464 (299,160 tokens, over its line) closes once P470 has read this back |
-| P465 Builder, recording, `session_01GSzEdfLxEc9MsJFyAx4VEM`, voice-lab/record | CONTRACT.md section 2, second shift | open; 18e799391 joined (tab a built, its hand-in message not yet received) |
-| P466 Builder, words and live tab, `session_01GSzEdgAg8s6sVoM23nQkd7`, voice-lab/words | the same | open, nothing handed in yet; until it does, Shruti does NOT start on the joined page |
-| P459 to P463, P467, P468, P469 | all pushed and joined, over their token line | rename "Closed", tag closed, archive |
-| P471 Builder, results and links (after P467) | results.ts, links, widths of page and results; all files of P467. Start: testing/voice-lab/p467/HANDOVER.md; branch voice-lab/page | TO OPEN |
-| P472 Builder, AI feedback tab (after P468) | files of C2; start: `git show 04ba1b72d` (its message holds the design); branch voice-lab/feedback | TO OPEN |
-| P473 Independent reviewer, part two (after P469) | testing/voice-lab/p469/REPORT.md on review/p469; every hand-in, then the whole | TO OPEN |
+| **P470 Orchestrator**, `session_01GSzEdewtAGGBZZMphQpmjQ`, after P464 | everything CONTRACT.md gives to P457: this record, contract, joins, hosted steps, reports | open |
+| P473 Independent reviewer, part two, `session_01GSzEdhGvhF8UZ4CXcDkBWd`, review/p473 | testing/voice-lab/p473/REPORT.md; job 1 done, job 2 = the whole page | open |
+| P474 Builder, server repairs, voice-lab/server | supabase/functions/voice-lab/*, _shared/voice-lab/check.ts, tests/voice-lab/{server,db,feedback-prompt}* | opens with this join |
+| P475 Builder, page repairs, voice-lab/page | admin/voice-lab/*, their specs | opens with this join |
+| P457 to P469, P471, P472 | all pushed and joined | Closed, archived |
 
 **Founder, 30 Dec, typed in P457's chat:** "Open up multiple sessions and agents to build this super fast and quick". So five builders at once, six sessions with P457; helpers inside each.
 **Done:** record, parent branch, contract (101 checks), engine facts. **NOT RUN:** everything else. **Risks:** no word engine is proved on a phone yet; Vercel previews are switched off on purpose (DEBT-15), one is needed for this branch; free limits are shared with the live app.
 **Contract review** (P457, 24 confirmed findings, testing/voice-lab/p457/CONTRACT-REVIEW.md): all taken into CONTRACT.md, ACCEPTANCE.md, contract.ts and tab.ts by P464, 30 Dec. Skeletons of B1 (3b9de914a) and C1 (e0621817b) are joined. `Lab.record` and `Lab.use` in main.ts are the joiner's stand-ins until B1 builds them.
 
 **Next steps, in order**
-1. **State, 12:25 UTC, all joined on feat/voice-lab:** typecheck clean, 684 unit, 95 of 96 browser tests; RED: hear.spec.ts:72, phone width of the words tab's own test page (P466). After each join: `node scripts/build-voice-lab.mjs`, `python3 scripts/qa_traceability.py`, commit. Open P471 to P473, close the finished sessions. Hand the rest of tabs b, e and results in, then the first preview.
-   **Review part one (P469):** DATABASE: INSTALL. FUNCTION: CHANGES, one blocking point (prompt.ts, a listed name in Urdu letters, an address or joined is saved); repaired in a6ed196fd, joined, to be looked at again by P473. Not blocking, no owner yet: handler.ts:58 a made-up WAV with two heads passes the 30 s limit of an engine; counted.ts:19 a key repeated with JSON escapes stays readable.
+1. **State, 12:50 UTC:** tabs a to e and Results are built and joined on feat/voice-lab. After each join: `node scripts/build-voice-lab.mjs`, `python3 scripts/qa_traceability.py`, commit.
+   **Reviews:** DATABASE: INSTALL (P469; tried again by P470 on a throwaway database, 0 failed). FUNCTION: INSTALL on ae8da272d (P473), server code the same on the joined head. To repair before the merge, then ONE more installation (P474): prompt.ts:39 and :41, contract.ts:40, counted.ts:19 (escaped key), handler.ts:58 (two heads), db-lab.test.ts (two versions in one millisecond). The page must state the limit: a misspelt name or a name inside a small-letter word is not found.
+   **Page repairs (P475):** tab d without a second engine: button to tab b; tabs c and d stop their player on 'leave'; prepare() of record/microphone.ts when tab b opens; "microphone in use by another app" says "not allowed"; page.spec VL-H-04 failed once, cause unknown; looks at 320 and 390. IndicConformer after the preview.
+   **Joined head db283f7b2:** typecheck clean, 666 unit, 176 of 176 browser tests (robot). Full `check:gate`, phone, Safari, real voices: NOT RUN.
+   **CHECKPOINT before hosted steps, 30 Dec, 12:55 UTC (P470):** (1) `202612301000_voice_lab.sql` on `parentplus-dev`, additions only; way back = the .down.txt. (2) Function `voice-lab`, new, as one file made from the joined head by the esbuild line in coach-v6/LANES.md; way back = nothing calls it but this page. (3) One Vercel preview.
    **For the installation:** verify_jwt TRUE (P462's "false" was wrong, proved by P469). SQL first. 28 files under supabase/functions: voice-lab/{index,handler,deps,counted,prompt}.ts, voice-lab/hear/{list,cloudflare,groq,sarvam,transcript}.ts, voice-lab/feedback/{list,run,cloudflare,groq,groq-small}.ts, _shared/voice-lab/{contract,check}.ts, _shared/review/{contract,doer,http,material,names,safe,services,sort,sound,words}.ts, voice-draft/splitByChild.ts; follow the imports again before installing. Real Groq calls used today: 10. NOT RUN: everything hosted, phone, Safari, real voices, 3 minutes at Cloudflare.
    **Rulings by P464:** IndicConformer is offered after the first preview (15 MB in public/admin/voice/onnx/, P466). Tab left = Event 'leave' on the host. Tab d compares with one other engine, "Checked by" (accepted). A broken-off recording is in use only when chosen (accepted). D-09's numbers with one listener only where noise or a name marked something (accepted).
 2. Hand-ins: join one at a time by PR into `feat/voice-lab`, tests of what it touches. Close a builder whose rows are done; then open one independent reviewer (lane R) on the joined head: privacy, access, tests, every claim on the page. At most two rounds.
