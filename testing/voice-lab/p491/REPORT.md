@@ -19,7 +19,7 @@ Cause, `admin/voice-lab/hear/names.ts`:
 **No blocking point in P488** (a taken wording and its line). My own random run, with repeated words, Hindi and English, stops, near words: about 10,600 pairs of texts. No word lost or doubled, lines always in order, the same after a reload, undo back to the first text: 0 faults.
 
 **Short list, not blocking**
-1. `corrections.ts`, `certain`: of 9,451 words placed without a question, 49 (0.5%) went to a neighbouring line, all in heavily garbled random texts with words repeated in both lines. Example: "very accha today / jumped को today…" against "very jumped ko and / jumped को ne…". Not to be known from words alone; undo and the line view show it.
+1. `corrections.ts`, `certain`: of 9,451 words placed without a question, 49 (0.5%) went to a wrong line. The 14 I looked at were heavily garbled random texts, mostly with words repeated across lines. Example: "very accha today / jumped को today…" against "very jumped ko and / jumped को ne…". Not to be known from words alone; undo and the line view show it.
 2. `same.ts`: in the same letters, words that sound different still count as one: ten/then, full/fool, साथ/सात, बड़ा/बढ़ा, पिता/पीता. It was so before (rule of `names.ts`), but the sentence under "What was really said" says only "the same sound".
 3. "Karan" heard as "कारण" (reason) counts as right; "Pari" heard as "Paris" and "Dev" heard as "देवकी" too when the longer name is not listed. A name and an ending cannot be told apart there.
 
