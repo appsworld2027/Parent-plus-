@@ -1,9 +1,9 @@
 // The Voice lab's question to an AI: the original instruction, the answer form, and the refusal of a prompt that holds a listed name (docs/product/voice-lab/CONTRACT.md, section 5).
 // It is the lab's own; the live app's instruction stands in _shared/review/sort.ts and is not touched. The page shows ORIGINAL too, so nothing secret may stand here.
-import { disguise, unreadable } from '../_shared/review/names.ts';
+import { unreadable, type Hidden } from '../_shared/review/names.ts';
 import type { Question } from '../_shared/review/sort.ts';
 import type { FeedbackRequest, Language } from '../_shared/voice-lab/contract.ts';
-import { PARTS, readyFor, type Ready } from '../_shared/voice-lab/check.ts';
+import { isKnot, namesOf, PARTS, readyFor, type Ready } from '../_shared/voice-lab/check.ts';
 
 export const ORIGINAL = `You turn what a children's coach said after a class into short, warm feedback. A person reads it before anybody else does. A missing line is fine; an invented one is not.
 
@@ -56,18 +56,14 @@ function links(text: string): string[] {
     return [];
   });
 }
-/** Where a new word begins without a space: "MiraShah", "MIRAShah", at a digit, at a letter of another script. Never inside small letters: "admiral" holds no Mira. */
-const SCRIPTS = ['Latin', 'Devanagari', 'Bengali', 'Gurmukhi', 'Gujarati', 'Oriya', 'Tamil', 'Telugu', 'Kannada', 'Malayalam'];
-const JOIN = ['(?<=\\p{Ll})(?=\\p{Lu})', '(?<=[\\p{L}\\p{M}])(?=\\p{N})', '(?<=\\p{N})(?=\\p{L})', ...SCRIPTS.map(s => `(?<=\\p{Script=${s}})(?=\\p{L})(?!\\p{Script=${s}})`)].join('|');
-/** After capitals the new word begins with the last of them ("MIRAShah") or behind it ("KABIRcoach"): both are tried. */
-const JOINS = ['(?<=\\p{Lu})(?=\\p{Lu}\\p{Ll})', '(?<=\\p{Lu}{2})(?=\\p{Ll})'].map(x => new RegExp(`${JOIN}|${x}`, 'gu'));
-/** The words to take out of a prompt, or of a version's name, before it may be sent or kept, as they stand there: whatever our name hiding takes for a listed child, unless the original uses the same word, spelled the same; words in letters that hiding cannot read; links and e-mail addresses. */
+/** The words to take out of a prompt, or of a version's name, before it may be sent or kept, as they stand there: whatever our name hiding takes for a listed child, also joined to another word (check.ts), unless the original uses the same word, spelled the same; words in letters that hiding cannot read; links and e-mail addresses. */
 export function mayUsePrompt(instruction: string, names: readonly string[]): string[] {
-  const hiding = disguise(names.map((n, i) => ({ id: String(i), names: [n] }))), listed = (t: string) => { const h = hiding.hide(t); return h.labels.filter(l => hiding.who(l)!.listed).flatMap(l => [...placesOf(h, l, t)]).filter(w => !wordsOf(w).every(x => USUAL.has(x))); };
-  const joined = (instruction.match(/[\p{L}\p{M}\p{N}\p{Cf}_]+/gu) ?? []).filter(w => JOINS.some(j => { const seen = w.replace(/\p{Cf}/gu, ''), cut = seen.replace(j, ' '); return cut !== seen && listed(cut).length; }));
-  const out = [...listed(instruction), ...joined, ...(instruction.match(/[\p{L}\p{M}]+/gu) ?? []).filter(unreadable), ...(instruction.match(ADDRESS) ?? []), ...links(instruction)], first = (w: string) => instruction.indexOf(w);
+  // A run of letters with dozens of such places is no word, and slow to read: refused unread.
+  const knots = (instruction.match(/[\p{L}\p{M}\p{N}\p{Cf}]+/gu) ?? []).filter(isKnot); if (knots.length) return [...new Set(knots)];
+  const hiding = namesOf(names), h = hiding.hide(instruction), listed = h.labels.filter(l => hiding.who(l)!.listed).flatMap(l => [...placesOf(h, l, instruction)]).filter(w => !wordsOf(w).every(x => USUAL.has(x)));
+  const out = [...listed, ...(instruction.match(/[\p{L}\p{M}]+/gu) ?? []).filter(unreadable), ...(instruction.match(ADDRESS) ?? []), ...links(instruction)], first = (w: string) => instruction.indexOf(w);
   // Letters that are no word of their own are found too: the whole text is asked last.
   if (!out.length && unreadable(instruction)) out.push(...instruction.split(/\s+/).filter(unreadable)); return [...new Set(out)].sort((a, b) => first(a) - first(b));
 }
 /** Every spelling that stands behind one label: "Mira" and "mira" may share it. */
-function* placesOf(h: ReturnType<ReturnType<typeof disguise>['hide']>, label: string, text: string): Generator<string> { for (const m of h.text.matchAll(new RegExp(`${label}(?![A-Za-z])`, 'g'))) yield text.slice(...h.back(m.index, m.index + label.length)); }
+function* placesOf(h: Hidden, label: string, text: string): Generator<string> { for (const m of h.text.matchAll(new RegExp(`${label}(?![A-Za-z])`, 'g'))) yield text.slice(...h.back(m.index, m.index + label.length)); }

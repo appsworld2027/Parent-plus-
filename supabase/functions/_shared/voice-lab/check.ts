@@ -1,6 +1,6 @@
 // The Voice lab's look at what an AI, or the fixed rules, made of a transcript: only a line whose words were said, about the child it is about, comes through (docs/product/voice-lab/CONTRACT.md, section 5).
 // Names, sentences, harm and "who is meant" are the live app's own code (../review); nothing here is a second copy. Used by the server and by the page.
-import { disguise, unreadable, type Disguise } from '../review/names.ts';
+import { disguise, unreadable, UNSEEN, type Disguise, type Hidden } from '../review/names.ts';
 import { readMaterial, type Material, type Place } from '../review/material.ts';
 import { leads, onlyWith } from '../review/doer.ts';
 import { capital, cleanLine, forbidden, harmless, list, numbersSaid, ORDER, safetyOf } from '../review/safe.ts';
@@ -9,11 +9,61 @@ import { LIMITS } from '../review/contract.ts';
 import { LAB, type Dropped, type Feedback, type FeedbackLine, type Inputs, type Part, type Withheld } from './contract.ts';
 
 export const PARTS = ['coach', 'parent', 'children', 'next', 'unsure'] as const satisfies readonly Part[];
+/** Where a new word begins without a space: "MiraShah", "MIRAShah", at a digit, at a letter of another script. Never inside small letters: "admiral" holds no Mira. */
+const SCRIPTS = ['Latin', 'Devanagari', 'Bengali', 'Gurmukhi', 'Gujarati', 'Oriya', 'Tamil', 'Telugu', 'Kannada', 'Malayalam'], MARKS = '\\p{M}{0,3}';
+const JOIN = new RegExp([`(?<=\\p{Ll}${MARKS})(?=\\p{Lu})`, '(?<=[\\p{L}\\p{M}])(?=\\p{N})', '(?<=\\p{N})(?=\\p{L})', ...SCRIPTS.map(s => `(?<=\\p{Script=${s}}${MARKS})(?=\\p{L})(?!\\p{Script=${s}})`)].join('|'), 'gu');
+/** After capitals the new word begins with the last of them ("MIRAShah") or behind it ("KABIRcoach"): both are tried. */
+const CAPITALS = [/(?<=\p{Lu})(?=\p{Lu}\p{Ll})/gu, /(?<=\p{Lu}{2})(?=\p{Ll})/gu];
+/** A word of more parts than this is no word: it is cut everywhere, without weighing one way against another. */
+const PARTS_OF_A_WORD = 40;
+export const isKnot = (word: string): boolean => word.split(JOIN).length > PARTS_OF_A_WORD;
+const letters = (t: string) => t.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLocaleLowerCase();
+/** The live app's hiding, and before it the lab's own step: a listed name that is joined to another word is read as if the space stood there. `apart`: the text as it is read so. All places are those of the text as it was given. */
+export type Names = Disguise & { apart(text: string): string };
+export function namesOf(list: readonly string[], plain: readonly string[] = []): Names {
+  // "Mira2" on the list is hidden as "Mira" too, since the hiding reads a word without its digits.
+  const make = () => disguise(list.map((n, i) => ({ id: String(i), names: [...new Set([n, n.replace(/(?<=[\p{L}\p{M}])\p{N}+|\p{N}+(?=\p{L})/gu, '')])] })), [], plain), inner = make(), /** Only to weigh: it uses up no label. */ scales = make();
+  const listed = new Set(list.flatMap(n => (n.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(letters))), longest = Math.max(0, ...[...listed].map(w => w.length)), done = new Map<string, string>();
+  /** Of several ways to read a word the one that finds every child the others find; is there none, all of them side by side, so that nobody is guessed. The first: as it stands. */
+  const best = (ways: string[]): string => {
+    const all = [...new Set(ways)]; if (all.length < 2) return all[0];
+    const seen = all.map(way => ({ way, ids: new Set(scales.hide(way).labels.flatMap(l => { const w = scales.who(l)!; return w.listed ? w.ids : []; })), exact: way.split(' ').filter(w => listed.has(letters(w))).length })), kids = new Set(seen.flatMap(x => [...x.ids])); if (!kids.size) return all[0];
+    const whole = seen.filter(x => x.ids.size === kids.size); return whole.length ? whole.reduce((a, b) => (b.exact >= a.exact ? b : a)).way : seen.filter(x => x.ids.size).map(x => x.way).join(' ');
+  };
+  const read = (word: string): string => {
+    const had = done.get(word); if (had !== undefined) return had; const seen = word.replace(/\p{Cf}/gu, '').replace(UNSEEN, '').normalize('NFC'), cut = seen.split(JOIN), parts: string[] = [];
+    for (let i = 0; i < cut.length;) {
+      // A listed name with such a place inside ("DeVansh") stays whole.
+      let to = i + 1; for (let n = i + 1, run = cut[i]; n < cut.length && (run += cut[n]).length <= longest; n++) if (listed.has(letters(run))) to = n + 1;
+      const part = cut.slice(i, to).join(''); parts.push(to > i + 1 || listed.has(letters(part)) ? part : best([part, ...CAPITALS.map(c => part.replace(c, ' '))])); i = to;
+    }
+    const apart = parts.join(' '), out = apart === seen ? word : parts.length > PARTS_OF_A_WORD ? apart : best([seen, apart]), end = out === seen ? word : out; done.set(word, end); return end;
+  };
+  /** Links and addresses of a piece without spaces: they are hidden whole, so nothing in them is cut. */
+  const linksIn = (piece: string): [number, number][] => { const h = scales.hide(piece); return [...h.text.matchAll(/an address/g)].map(m => h.back(m.index, m.index + m[0].length)); };
+  const cutUp = (text: string) => {
+    let out = '', at = 0; const places: { from: number; to: number; a: number; b: number }[] = [];
+    for (const piece of text.matchAll(/\S+/gu)) { let links: [number, number][] | null = null; for (const m of piece[0].matchAll(/[\p{L}\p{M}\p{N}\p{Cf}]+/gu)) {
+      const way = read(m[0]); if (way === m[0]) continue; links ??= linksIn(piece[0]); if (links.some(([f, t]) => m.index < t && f < m.index + m[0].length)) continue;
+      const a = piece.index + m.index, b = a + m[0].length; out += text.slice(at, a); places.push({ a, b, from: out.length, to: out.length + way.length }); out += way; at = b;
+    } }
+    return { text: out + text.slice(at), places };
+  };
+  const hide = (text: string): Hidden => {
+    const cut = cutUp(text), h = inner.hide(cut.text); if (!cut.places.length) return h;
+    /** Any place inside a joined word means the whole word. */
+    const point = (n: number, end: boolean) => { let shift = 0; for (const p of cut.places) { if (n >= p.to) shift = p.b - p.to; else { if (n > p.from) return end ? p.b : p.a; break; } } return n + shift; };
+    return { ...h, back: (from, to) => { const [a, b] = h.back(from, to); return [point(a, false), point(b, true)]; } };
+  };
+  const apart = (t: string) => cutUp(t).text;
+  return { ...inner, hide, apart, strays: (t, also) => inner.strays(t, also) || inner.strays(apart(t), also === undefined ? also : `${also} ${apart(also)}`) };
+}
+
 /** `given`: all that was said or typed; a name in an answer must stand there. `about`: the inputs with names hidden, as they may go out. */
-export type Ready = { words: string; names: Disguise; said: Material; given: string; withheld: Withheld[]; about: { subject: string; class: string; ages: string; skills: string[] } };
+export type Ready = { words: string; names: Names; said: Material; given: string; withheld: Withheld[]; about: { subject: string; class: string; ages: string; skills: string[] } };
 export function readyFor(words: string, inputs: Inputs): Ready {
   // Subject and skills are nobody's name when they stand in the words; a listed name in them is hidden all the same.
-  const names = disguise(inputs.names.map((n, i) => ({ id: String(i), names: [n] })), [], [inputs.subject, ...inputs.skills]), said = readMaterial(words, names), withheld: Withheld[] = said.sentences.flatMap((s): Withheld[] => (s.safety ? [{ quote: s.text, why: 'SAFETY' }] : s.order ? [{ quote: s.text, why: 'ORDER' }] : []));
+  const names = namesOf(inputs.names, [inputs.subject, ...inputs.skills]), said = readMaterial(words, names), withheld: Withheld[] = said.sentences.flatMap((s): Withheld[] => (s.safety ? [{ quote: s.text, why: 'SAFETY' }] : s.order ? [{ quote: s.text, why: 'ORDER' }] : []));
   const clear = (t: string): string => { if (!t.trim()) return ''; if (unreadable(t) || !harmless(t)) { withheld.push({ quote: t, why: 'ORDER' }); return ''; } return names.hide(t).text; };
   const about = { subject: clear(inputs.subject), class: clear(inputs.className), ages: clear(inputs.ages), skills: inputs.skills.map(clear).filter(Boolean) };
   return { words, names, said, given: [words, inputs.subject, inputs.className, inputs.ages, ...inputs.skills].join(' '), withheld, about };
@@ -44,7 +94,7 @@ function checkLine(r: Ready, part: Part, l: Record<string, unknown>, own: boolea
   const { names, said } = r, raw = typeof l.text === 'string' ? l.text.replace(/\s+/g, ' ').trim() : '', quote = typeof l.quote === 'string' ? l.quote : ''; if (!/\p{L}[\p{L}\p{M}]/u.test(raw) || raw.length > LAB.lineLetters) return 'FORM';
   if (forbidden(raw) || COMPARED.test(raw) || safetyOf(raw)) return 'FORBIDDEN'; const text = own && !ORDER.test(raw) ? raw : cleanLine(raw, LAB.lineLetters); if (!text) return 'FORM';
   const place = sourceOf(r, quote, part === 'children' && typeof l.child === 'string' ? l.child.trim() : null); if (!place) return 'NO_SOURCE'; const at = place.at, from = at[0].from, to = at[at.length - 1].to, source = r.words.slice(from, to); if (source.length > LIMITS.quote) return 'NO_SOURCE';
-  if (!own && names.strays(text, r.given)) return 'NAME'; if (!numbersSaid(text.replace(new RegExp(LABEL, 'g'), ''), source)) return 'NO_SOURCE';
+  if (!own && names.strays(text, r.given)) return 'NAME'; if (!numbersSaid(text.replace(new RegExp(LABEL, 'g'), ''), `${source} ${names.apart(source)}`)) return 'NO_SOURCE';
   const inText = names.labelsIn(text), known = (x: string) => !!names.who(x)?.ids.length, unknown = (x: string) => !known(x) && !names.who(x)?.word; const line = { quote: source, from, to }, stop = (s: string) => (/[.!?।…]$/.test(s) ? s : `${s}.`);
   if (part === 'children') {
     const label = typeof l.child === 'string' ? l.child.trim() : ''; if (!label) return 'WRONG_CHILD'; if (unknown(label)) return 'UNKNOWN_CHILD'; const who = names.who(label)!; if (who.ids.length !== 1 || who.word || !isAbout(r, place, quote, label)) return 'WRONG_CHILD';

@@ -2,6 +2,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DO, LAB_ERRORS, WHOLE_OF_A_REQUEST, type Sent } from '../../supabase/functions/_shared/voice-lab/contract';
 import { counted, withoutSecrets } from '../../supabase/functions/voice-lab/counted';
+import { feedbackOptions, mayUsePrompt } from '../../supabase/functions/voice-lab/feedback/list';
+import { runFeedback } from '../../supabase/functions/voice-lab/feedback/run';
 import { realDeps } from '../../supabase/functions/voice-lab/deps';
 import { ServiceFault } from '../../supabase/functions/_shared/review/services';
 import { ENV, feedbackAsk, FEEDBACK, FOUNDER, GOOD, json, lab, wav, sound, type Answer } from './server-support';
@@ -38,6 +40,30 @@ describe('why a call failed is told to the feedback code too (CONTRACT.md sectio
   const ask = (d: { ask: typeof fetch; signal: AbortSignal }) => d.ask('https://api.groq.com/x', { method: 'POST', body: '{}', signal: d.signal });
   it.each<[string, Answer, number, string]>([['full', () => json({}, 429), 0, 'FULL'], ['at fault', () => json({}, 500), 0, 'PROVIDER'], ['without use', () => json({}), 0, 'BAD_ANSWER'], ['not allowed any more', () => json({}), 20, 'LIMIT']])('%s', async (_w, answer, groq, code) => {
     let told = ''; const w = lab({ answer, used: { groq }, feedback: { run: async (_r, d) => { try { const r = await ask(d); throw new ServiceFault(r.status === 429 ? 'full' : 'fault'); } catch (e) { told = d.code(e); return { ok: false, code: d.code(e) }; } } } }); expect((await w.ask('feedback', feedbackAsk())).body.code).toBe(code); expect(told).toBe(code);
+  });
+});
+describe('a key inside a good answer (P477 rows 1 and 2)', () => {
+  const key = ENV.GROQ_API_KEY!, inside = [key, key.replace('-', '\\u002d')];
+  it('feedback: it reaches neither the lines nor what is shown', async () => {
+    for (const k of inside) {
+      const line = `{"text":"We danced ${k} well.","quote":"We danced"}`, content = `{"coach":[${line}],"parent":[],"children":[],"next":[],"unsure":[{"text":"Odd ${k}.","quote":"nobody said this"}]}`, w = lab({ feedback: { options: feedbackOptions, run: runFeedback, mayUsePrompt }, answer: () => new Response(`{"choices":[{"finish_reason":"stop","message":{"content":${JSON.stringify(content)}}}]}`) });
+      const r = await w.ask('feedback', feedbackAsk({ engine: 'groq-feedback', words: 'We danced.' })); expect(r.body.ok).toBe(true); expect(r.body.coach.length + r.body.dropped.length).toBe(2); expect(r.text).not.toContain(key); expect(r.text).not.toContain('key-secret');
+    }
+  });
+  it('transcribe: it does not reach the transcript', async () => {
+    for (const k of inside) { const w = lab({ answer: () => new Response(`{"text":"We danced ${k} well","segments":[{"start":0,"end":1,"text":"We danced ${k} well"}]}`) }), r = await w.ask('transcribe', sound()); expect(r.body.ok).toBe(true); expect(r.text).toContain('We danced'); expect(r.text).not.toContain('key-secret'); }
+  });
+  it('a setting saved with a space or a line end is read without it', () => {
+    const { env } = realDeps(n => (n === 'GROQ_API_KEY' ? ` ${key}\n` : n === 'GROQ_ZDR_CONFIRMED' ? 'yes\n' : n === 'SARVAM_API_KEY' ? ' \n' : undefined), fetch); expect(env.GROQ_API_KEY).toBe(key); expect(env.GROQ_ZDR_CONFIRMED).toBe('yes'); expect(env.SARVAM_API_KEY || undefined).toBeUndefined(); expect(withoutSecrets(env, `x ${key} y`)).toBe('x … y');
+  });
+});
+describe('the prompt is looked at once (P477 row 3)', () => {
+  it('by the door, which says so to the feedback code', async () => {
+    const seen = vi.fn(() => [] as string[]); let told: unknown; const w = lab({ feedback: { mayUsePrompt: seen, run: async (_r, d) => { told = d.promptChecked; return { ok: true, ...FEEDBACK, sent: [] }; } } }); await w.ask('feedback', feedbackAsk({ instruction: 'Be short.', promptChecked: false })); expect(seen).toHaveBeenCalledTimes(1); expect(told).toBe(true);
+  });
+  it('who does not say so is checked in there: no door is open', async () => {
+    const asked = feedbackAsk({ engine: 'groq-feedback', instruction: 'Praise Mira.', promptChecked: true }), ask = vi.fn(async () => json({})), d = { env: ENV, ask: ask as typeof fetch, sent: [], signal: new AbortController().signal, code: () => 'PROVIDER' as const }; expect(await runFeedback(asked as never, d)).toMatchObject({ ok: false, code: 'NAME_IN_PROMPT' }); expect(ask).not.toHaveBeenCalled();
+    const w = lab({ feedback: { options: feedbackOptions, run: runFeedback, mayUsePrompt } }); expect((await w.ask('feedback', asked)).body).toEqual({ ok: false, code: 'NAME_IN_PROMPT', words: ['Mira'] }); expect([w.db, w.caught]).toEqual([[], []]);
   });
 });
 describe('before it', () => {
