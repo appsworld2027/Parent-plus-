@@ -6,6 +6,7 @@ import { doubtTab } from './doubt/tab.ts';
 import { feedbackTab } from './feedback/tab.ts';
 import { liveTab } from './hear/tab.ts';
 import { mountInputs } from './inputs.ts';
+import { recordFor } from './record/lab.ts';
 import { recordTab } from './record/tab.ts';
 import { resultsTab } from './results.ts';
 import { reviewTab } from './review/tab.ts';
@@ -43,11 +44,11 @@ const online = () => navigator.onLine !== false, inputs = mountInputs($<HTMLDeta
 const lab: Lab = {
   inputs: inputs.now, left: () => left, online, transcript: using.transcript, recording: using.recording, say, changed(then) { waiting.push(then); }, choose(part) { using.choose(part); tell(); }, choice: using.choice,
   use(what) { using.use(what); drawPick(); tell(); },
-  // Stand-in of the joiner until P465 builds the microphone.
-  record: async () => ({ ok: false, code: 'NOT_HERE' }),
+  record: (recorder, on) => record(recorder, on),
   ask: createAsk({ session, url: client.supabaseUrl, key: client.supabasePublishableKey, fetch: fetch.bind(window), online, left: showLeft }),
   store: { ...device, async put(table, row) { await device.put(table, row); await reread(); tell(); }, async remove(table, id) { await device.remove(table, id); await reread(); tell(); }, async clear() { await device.clear(); await reread(); tell(); } } as typeof device,
 };
+const record = recordFor(lab, lab.store as typeof device);
 
 /* ---------- tabs ---------- */
 /** The tab is no longer seen. Whoever has a microphone open listens for "leave" on its host, or on the document, and gives it back. */

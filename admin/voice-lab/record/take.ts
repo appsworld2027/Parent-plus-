@@ -1,5 +1,5 @@
 // One recording from Start to the store. Each piece is written as soon as it comes, so a reload or a crash loses only the piece that was open. Whatever ends it, what was said is kept.
-import { LAB, type Pcm, type RecordInput, type Recorder, type Result } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
+import { LAB, type Pcm, type RecordInput, type Recorder, type Recording, type Result } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
 import { LabFault, type DeviceStore } from '../store.ts';
 import type { KeptRecording, Lab } from '../tab.ts';
 import { newId } from '../ui.ts';
@@ -8,7 +8,7 @@ import { qualityOf } from './quality.ts';
 
 /** stop: asked for. limit: 3 minutes. ended: a call or a pulled headset. full: no room on the phone. left: the tab was left or somebody signed out. */
 export type Why = 'stop' | 'limit' | 'ended' | 'full' | 'left';
-export type Take = { id: string; pause(): void; resume(): void; seconds(): number; /** Null: nothing was said, so nothing is kept. Again: the same answer. */ stop(why?: Why): Promise<KeptRecording | null> };
+export type Take = Pick<Recording, 'asked' | 'on'> & { id: string; pause(): void; resume(): void; seconds(): number; /** Null: nothing was said, so nothing is kept. Again: the same answer. */ stop(why?: Why): Promise<KeptRecording | null> };
 export type OnTake = { level?(loud: number): void; /** Sound about every 0.1 s, for an engine that listens live. */ hear?(p: Pcm): void; /** Once, whatever ended it. */ over(row: KeptRecording | null, why: Why): void };
 /** What our own recorders take besides RecordInput. */
 export type TakeInput = RecordInput & { hear?(p: Pcm): void };
@@ -44,5 +44,5 @@ export async function startTake(lab: Lab, recorder: Recorder, on: OnTake, signal
       release(); on.over(out, full ? 'full' : why); return out;
     })();
   }
-  return { ok: true, take: { id, pause: () => rec.pause(), resume: () => rec.resume(), seconds: () => Math.min(LAB.seconds, rec.seconds()), stop } };
+  return { ok: true, take: { id, asked: rec.asked, on: rec.on, pause: () => rec.pause(), resume: () => rec.resume(), seconds: () => Math.min(LAB.seconds, rec.seconds()), stop } };
 }

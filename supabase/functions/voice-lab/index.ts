@@ -1,4 +1,4 @@
-// The Voice lab in the Admin portal, on Supabase. verify_jwt is false: the browser's first question (OPTIONS) carries no sign-in, and handler.ts asks Auth and library_admin_check itself, for every door.
+// The Voice lab in the Admin portal, on Supabase. Installed with verify_jwt true, a second lock: handler.ts asks Auth and library_admin_check itself, for every door.
 import { createVoiceLab } from './handler.ts';
 import { realDeps } from './deps.ts';
 import { feedbackOptions, mayUsePrompt, ORIGINAL } from './feedback/list.ts';
