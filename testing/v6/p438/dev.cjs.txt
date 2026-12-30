@@ -1,0 +1,4 @@
+// dev.cjs bundle tune|check [show]
+const S=__dirname,A=require(S+'/'+process.argv[2]+'.cjs'),L=JSON.parse(require('fs').readFileSync(S+'/dev/lines.json'));const K=['Rehan Shah','Mira Sen','Tanvi Iyer'].map(n=>({id:n.split(' ')[0],name:n}));
+for(const v in L){const cut=Math.round(L[v].length*2/3),part=process.argv[3]==='tune'?L[v].slice(0,cut):L[v].slice(cut);const words={},blank=[];let h=0;for(const l of part){const r=A.heldForParent([{body:l,safety:null}],K,'Rehan')[0];if(r){h++;if(r.word)(words[r.word]??=[]).push(l);else blank.push(l)}}
+console.log(v,'held',h,'/',part.length);if(process.argv[4]){console.log(Object.keys(words).join(' '));console.log('BLANK\n'+blank.join('\n'))}}

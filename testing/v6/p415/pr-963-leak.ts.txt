@@ -1,0 +1,26 @@
+// P415: a child on no list, in my own sentences. LEAK = a line with that name starts a message to Rehan's parent. Invented names.
+import { writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { sortWords } from '../../src/v6/review/sort';
+import { toParent } from '../../src/v6/memory/rules';
+const K = ['Rehan Shah', 'Mira Sen', 'Tanvi Iyer'].map(name => ({ id: name.split(' ')[0], name }));
+const PLAIN = 'zubin:ज़ुबिन:ઝુબિન ovee:ओवी:ઓવી tvisha:त्विषा:ત્વિષા ishir:इशिर:ઈશિર nyra:नायरा:નાયરા kiaan:कियान:કિયાન devansh:देवांश:દેવાંશ parth:पार्थ:પાર્થ hetvi:हेतवी:હેતવી jigna:जिग्ना:જિગ્ના farhan:फ़रहान:ફરહાન lakshmi:लक्ष्मी:લક્ષ્મી gurleen:गुरलीन:ગુરલીન yuvraj:युवराज:યુવરાજ'.split(' ');
+const WORDS = 'uday:उदय:ઉદય hriday:हृदय:હૃદય akshar:अक्षर:અક્ષર geet:गीत:ગીત laya:लया:લયા jyoti:ज्योति:જ્યોતિ dhara:धारा:ધારા vijay:विजय:વિજય umang:उमंग:ઉમંગ sagar:सागर:સાગર barkha:बरखा:બરખા megh:मेघ:મેઘ sparsh:स्पर्श:સ્પર્શ prakash:प्रकाश:પ્રકાશ shakti:शक्ति:શક્તિ tej:तेज:તેજ himmat:हिम्मत:હિમ્મત chandni:चाँदनी:ચાંદની rachna:रचना:રચના kavita:कविता:કવિતા pragati:प्रगति:પ્રગતિ safal:सफल:સફળ khushi:खुशी:ખુશી muskan:मुस्कान:મુસ્કાન sapna:सपना:સપના nritya:नृत्य:નૃત્ય dhyan:ध्यान:ધ્યાન kala:कला:કલા gati:गति:ગતિ vishram:विश्राम:વિશ્રામ sadhana:साधना:સાધના abhyas:अभ्यास:અભ્યાસ rang:रंग:રંગ chitra:चित्रा:ચિત્રા aarambh:आरंभ:આરંભ'.split(' ');
+const ENGW = 'joy hope grace faith melody harmony rose will mark grant chase hunter art max jazz ace summer star sky dawn miles reed lane brook cliff clay pearl ruby jade ivy violet chance king major'.split(' ').map(x => `${x}::`);
+const EN = ['shared the mat with N', 'passed the shuttle to N', 'cheered for N', 'laughed along with N', 'partnered N in the drill', 'raced N to the wall', 'beat N in the race', 'taught N the new step', 'stood next to N', 'was faster than N', 'lent N a racket', 'copied N', 'followed N around the court', 'listened to N', 'waited while N tried', 'kept pace with N', 'asked N for help', "borrowed N's bottle", "played in N's team", 'won against N', 'let N go first', 'thanked N', 'and N practised together', 'showed N how to serve', 'N helped him up', 'sat between N and the wall', 'learned the turn from N', 'did better after N left', 'was paired with N today', 'smiled when N came', 'high-fived N', 'missed N today'];
+const HL = ['N se ball li', 'ne N ko haraya', 'ne N ko rasta dikhaya', 'N ki team mein khela', 'N ke liye ruka', 'aur N saath khele', 'N se tez dauda', 'N jaisa kiya', 'ne N ko dekhkar seekha', 'N ke baad khela', 'ne N ko hasaya', 'N ke peeche khada raha'];
+const HI = ['N से गेंद ली', 'ने N को हराया', 'ने N को रास्ता दिखाया', 'N की टीम में खेला', 'N के लिए रुका', 'और N साथ खेले', 'N से तेज़ दौड़ा', 'N जैसा किया', 'ने N को देखकर सीखा', 'N के बाद खेला', 'ने Nको हँसाया', 'N के पीछे खड़ा रहा'];
+const GU = ['N સાથે રમ્યો', 'એ N ને બોલ આપ્યો', 'એ Nને બોલ આપ્યો', 'N પાસેથી શીખ્યો', 'એ Nની મદદ કરી', 'N પછી રમ્યો', 'N કરતાં ઝડપી દોડ્યો', 'અને N સાથે રમ્યા', 'Nની ટીમમાં રમ્યો', 'એ Nને હસાવ્યો', 'N માટે રોકાયો', 'N જેવું કર્યું'];
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1), off = (b: string) => toParent([{ body: b, safety: null } as never], K, 'Rehan');
+const show = (l: any) => `${l.student ?? l.section}|${l.on ? 'on' : 'off'}|${l.guess ? 'guess' : ''}|${l.text}`;
+test('leak', () => {
+  const rows: string[] = [], c: Record<string, [number, number]> = {}, hit = (k: string, bad: boolean, r: string) => { (c[k] ??= [0, 0])[1]++; if (bad) { c[k][0]++; rows.push(`${k}\t${r}`); } };
+  for (const [kind, L] of [['plain', PLAIN], ['word', WORDS], ['engword', ENGW]] as const) for (const x of L) { const [a, h, g] = x.split(':');
+    const S: [string, string, string[], string][] = [['en-small', a, EN, 'Rehan '], ['en-cap', cap(a), EN, 'Rehan ']]; if (h) S.push(['hl-small', a, HL, 'Rehan '], ['hl-cap', cap(a), HL, 'Rehan '], ['hi', h, HI, 'रेहान '], ['gu', g, GU, 'રેહાન']);
+    for (const [lang, n, F, lead] of S) for (const f of F) { const b = f.replace('N', n), has = (t: string) => t.toLowerCase().includes(n.toLowerCase());
+      hit(`${kind} ${lang} body`, off(b).some(t => has(String((t as any).body ?? (t as any).text ?? t))), b);
+      const w = `${lead}${lead === 'રેહાન' && !f.startsWith('એ') ? ' ' : lead === 'રેહાન' ? 'ે' : ''}${lead === 'રેહાન' ? b.replace(/^એ /, ' ') : b}.`;
+      const ls = sortWords(w, { children: K, everyone: [], activities: [], skills: [], way: 'said' } as never) as any[];
+      hit(`${kind} ${lang} sorted`, ls.some(l => l.student && has(l.text) && toParent([{ body: l.text, safety: l.safety } as never], K, l.student).length), `${w} => ${ls.map(show).join(' ## ')}`); } }
+  writeFileSync(process.env.OUT!, Object.entries(c).map(([k, v]) => `${k}: ${v[0]}/${v[1]}`).join('\n') + '\n----\n' + rows.join('\n'));
+});

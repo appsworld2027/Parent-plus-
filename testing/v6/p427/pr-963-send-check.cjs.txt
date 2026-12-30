@@ -1,0 +1,6 @@
+// Which of the leaks would a later check hear? namesIn: certain = refused, ask = the coach is asked, none = nothing said.
+const m=require('./head.cjs');const src=require('fs').readFileSync('./a.cjs','utf8').split('const res={}')[0];
+const {F,N,kids,lang}=eval(src+';({F,N,kids,lang})');const c={};
+for(let s=0;s<9;s++)for(const f of F[s])for(const k in N){const b=f.replace('N',N[k][s]);if(!m.toParent([{body:b,safety:null}],kids,'rehan').length)continue;
+ const r=m.namesIn(b,kids.filter(x=>x.id!=='rehan').map(x=>({name:x.name})).map(x=>x.name),'Rehan Rao');const v=r.certain?'certain':r.ask.length?'ask':'NONE';const q=(c[lang[s]+' | '+f]??={certain:0,ask:0,NONE:0,who:[]});q[v]++;if(q.who.length<2)q.who.push(k);}
+for(const k in c)console.log(k,JSON.stringify(c[k]));

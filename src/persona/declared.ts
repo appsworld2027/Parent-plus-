@@ -4,7 +4,7 @@
 import type { AccentKey, PackCode } from '../curriculum';
 import { validateCoachName } from '../coachpage';
 import type { AvatarStyle, CoachType, PersonaOverrides } from './derive';
-import { LANGUAGES, type Language } from '../identity';
+import { LANGUAGES, type Language } from '../identity/languages';
 
 // W2.14: the five coach types of the V4+ prototype, in its order. Declared by the coach only; never inferred.
 export const DECLARED_COACH_TYPES = ['independent', 'home_tutor', 'part_time', 'academy_owner', 'academy_coach'] as const;

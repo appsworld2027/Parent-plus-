@@ -29,10 +29,10 @@ function useNews(data: Identity, problem: Published | null): { words: string; fi
   const here = taken.every(r => HERE.includes(r.field)); return { words: `${t('page.taken-off', { what: said(taken.map(r => r.field)) })}${here ? ` ${t('page.write-again')}` : ''}`, field: here };
 }
 function Bar({ data, facts, reload, settled, onCorrect }: Parts & { /** This opening no longer adds classes by itself. */ settled: React.MutableRefObject<boolean>; onCorrect: () => void }) {
-  const { t, c } = useLook(), room = useRoom('100%'), { go, toast } = useShell(), still = useStillUnasked(), stays = useStill(), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Published | null>(null), lock = useRef(false), news = useNews(data, problem);
+  const { t, c } = useLook(), room = useRoom('100%'), { go, toast } = useShell(), still = useStillUnasked(), stays = useStill(), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Published | null>(null), lock = useRef(false), old = useRef<(() => void) | void>(undefined), news = useNews(data, problem);
   const once = async (work: () => Promise<void>) => {
     if (lock.current) return;
-    lock.current = true; setBusy(true);
+    lock.current = true; setBusy(true); old.current?.(); old.current = undefined; // what the last try said is no longer true
     try { await work(); await reload(); } finally { lock.current = false; setBusy(false); }
   };
   // Once per opening: if it cannot be done the page stays as it was, and the next opening tries again.
@@ -42,14 +42,14 @@ function Bar({ data, facts, reload, settled, onCorrect }: Parts & { /** This ope
     const added = data.adds.map(b => b.name).join(', ');
     void once(async () => { if (await showNewClasses(data)) toast(t('page.added', { classes: added })); });
   });
-  const off = () => once(async () => { setProblem(null); notedLeftOut([]); const keeps = hasAddress(data.published ? data.published.slug : data.my.v2.slug, data.names, data.my.ownAddress), done = await unpublish(); toast(t(done === 'unconfirmed' ? 'auth.verify-email' : done ? (keeps ? 'page.unpublished-address' : 'page.unpublished') : done === null ? 'page.not-known' : 'page.not-changed')); });
+  const off = () => once(async () => { setProblem(null); notedLeftOut([]); const keeps = hasAddress(data.published ? data.published.slug : data.my.v2.slug, data.names, data.my.ownAddress), done = await unpublish(); if (done === true) toast(t(keeps ? 'page.unpublished-address' : 'page.unpublished')); else old.current = toast(t(done === 'unconfirmed' ? 'auth.verify-email' : done === null ? 'page.not-known' : 'page.not-changed'), 'stays'); });
   const on = () => once(async () => {
     setProblem(null); notedLeftOut([]);
     const here = stays(), r = await publish(data, { activity: facts.subject, about: facts.about }, still());
     if ('left' in r) return;
     if (r.ok) { notedLeftOut(r.replaced); if (here()) go('published'); }
     else if ('fields' in r) setProblem(r);
-    else if (here()) toast(t(r.unconfirmed ? 'auth.verify-email' : r.unknown ? 'page.not-known' : 'page.not-changed'));
+    else if (here()) old.current = toast(t(r.unconfirmed ? 'auth.verify-email' : r.unknown ? 'page.not-known' : 'page.not-changed'), 'stays');
   });
   return <>
     {!!news.words && <View accessibilityRole="alert"><Banner tone="warn">{news.words}</Banner>{news.field && <View style={{ marginTop: 8 }}><Btn small title={t('page.correct-it')} onPress={onCorrect} /></View>}</View>}

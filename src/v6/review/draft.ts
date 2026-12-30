@@ -16,8 +16,7 @@ export type ReviewDraft = {
 /** What is known about the class while its review is made. */
 export type DraftFacts = { children: Child[]; everyone: Child[]; activities: Act[]; /** Keys the coach ticked: "we did it". */ done: string[]; skills: string[]; pack: string; topic: string | null; course: string | null; month: number | null; week: number | null; lesson: string | null };
 
-/** Which unfinished review it is, for the phone's own store. */
-export const rootOf = (d: ReviewDraft): string => d.root ?? d.id;
+export { rootOf } from './root';
 export const newDraft = (about: ReviewClass, id = newId()): ReviewDraft => ({ id, root: id, class: about, step: 'choose', mode: null, words: '', sounds: [], lines: [], offered: null, ideas: {}, gone: [], aim: null, pace: null, keep: false, base: 0, before: null, at: 0 });
 /** "Add more to this review": the same review, on the revision that was read. */
 export const onSaved = (d: ReviewDraft, row: ClassMemoryRow | null): ReviewDraft => (row?.review ? { ...d, id: row.review.id, base: row.review.revision, before: { aim: row.review.aim, pace: row.review.pace } } : d);

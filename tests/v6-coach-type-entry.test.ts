@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 const slow = vi.hoisted(() => ({ on: false }));
 const library = vi.hoisted(() => ({ newest: null as null | (() => Promise<unknown>) }));
-vi.mock('../src/curriculum', async real => { const m = await real<typeof import('../src/curriculum')>(); return { ...m, loadCoachType: (e: never) => (library.newest ? library.newest() : m.loadCoachType(e)) }; });
+vi.mock('../src/curriculum/lessons', async real => { const m = await real<typeof import('../src/curriculum/lessons')>(); return { ...m, loadCoachType: (e: never) => (library.newest ? library.newest() : m.loadCoachType(e)) }; });
 vi.mock('../src/library', async real => { const m = await real<typeof import('../src/library')>(); return { ...m, loadCoachTypeWords: () => (slow.on ? new Promise<never>(() => undefined) : m.loadCoachTypeWords()) }; });
 import { coachEntry, entryNow } from '../src/v6/coachType/useCoachEntry';
 

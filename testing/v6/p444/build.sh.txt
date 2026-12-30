@@ -1,0 +1,5 @@
+# build.sh <root> <name>
+S=/tmp/claude-0/s/671032639473/scratchpad/w
+sed "s#@T#$1#" /home/user/Parent-plus-/testing/v6/p432/count-api.ts.txt > $S/api-$2.ts
+echo "export { everyday, unaccounted } from '$1/src/v6/names/accounted';" >> $S/api-$2.ts
+cd /home/user/Parent-plus- && npx esbuild $S/api-$2.ts --bundle --platform=node --format=cjs --outfile=$S/$2.cjs --log-level=error --external:react-native --external:react

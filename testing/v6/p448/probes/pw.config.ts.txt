@@ -1,0 +1,2 @@
+import { defineConfig } from '@playwright/test';
+export default defineConfig({ testDir: '.', testMatch: '*.probe.ts', workers: 4, fullyParallel: true, timeout: 75_000, expect: { timeout: 6_000 }, reporter: 'list', outputDir: process.env.OUT || '/tmp/claude-0/s/375221290502/scratchpad/res', use: { trace: 'off' } });

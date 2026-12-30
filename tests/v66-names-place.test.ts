@@ -1,6 +1,6 @@
 // P406, 29 Dec 2026 (P400 on #961, round two): the place in the sentence says whether a word is a person, not the look of the word and not a list of names. In doubt the line is asked about or held back. Invented names. No native speaker has read the Hindi and Gujarati.
 import { expect, it } from 'vitest';
-import { toParent } from '../src/v6/memory/rules';
+import { heldForParent, toParent } from '../src/v6/memory/rules';
 import { editLine } from '../src/v6/review/draft';
 import { kindOf, safetyOfText, sortWords } from '../src/v6/review/sort';
 
@@ -31,8 +31,10 @@ it.each(ON_THE_LIST)('%s: a word of a class is a person where only a person stan
   for (const n of [small, small[0].toUpperCase() + small.slice(1)]) for (const f of ['helped N', 'Sat beside N', 'Threw the ball to N', 'Shared crayons with N', 'played with N', 'Learned from N', 'Waited for N', 'Was kind to N', 'N ke saath khela', 'ne N ko ball di', 'ne N ki madad ki', 'N ke paas baitha', 'ne N se baat ki', 'aur N ne accha kiya']) expect(goes(f.replace('N', n)), f.replace('N', n)).toBe(false);
   for (const f of ['N के साथ खेला', 'ने N को गेंद दी', 'ने N की मदद की', 'N के पास बैठा', 'ने N से बात की', 'और N ने अच्छा किया']) expect(goes(f.replace('N', hindi)), f.replace('N', hindi)).toBe(false);
 });
-it.each(['गेंद के साथ खेला', 'दोस्त के साथ खेला', 'सबके साथ खेला', 'गेंद को पकड़ा', 'नियम का पालन किया', 'ताल से नाचा', 'मेहनत से खेला', 'gend ke saath khela', 'dost ko gend di', 'teacher se baat ki', 'taal se naacha', 'Threw the ball to the coach', 'Helped with the cleanup', 'Asked for help', 'Waited for help', 'Went from yoga to music'])('and stays a word where a thing stands: %s', body => expect(goes(body)).toBe(true));
+it.each(['गेंद के साथ खेला', 'दोस्त के साथ खेला', 'सबके साथ खेला', 'गेंद को पकड़ा', 'मेहनत से खेला', 'gend ke saath khela', 'dost ko gend di', 'teacher se baat ki', 'taal se naacha', 'Threw the ball to the coach', 'Helped with the cleanup', 'Asked for help', 'Waited for help', 'Went from yoga to music'])('and stays a word where a thing stands: %s', body => expect(goes(body)).toBe(true));
 
+/* Since P432 a line goes on its own only when every word is accounted for. पालन is on no list, and ताल is Taal as well: the coach is asked, and sees the word. They went on their own before. */
+it.each([['नियम का पालन किया', 'पालन'], ['ताल से नाचा', 'ताल']])('held, and the coach is asked about the word: %s', (body, word) => { expect(goes(body)).toBe(false); expect(heldForParent([{ body, safety: null } as never], [{ id: 'r', name: 'Rehan Khan' }], 'r').map(h => h.word)).toEqual([word]); });
 it.each(['Lada played well.', 'Marya sang well.', 'Today Lada played well.', 'Mara jumped high.'])('a name that is a blow in Hindi, where the one who does it stands: %s', w => expect(safetyOfText(w)).toBeNull());
 it.each(['Lada hit Mira.', 'Marya was crying.', 'Rehan lada.', 'Rehan ne Mira ko mara.', 'Papa ne mara.', 'usne mara and Mira cried.'])('and harm stays harm: %s', w => expect(safetyOfText(w)).not.toBeNull());
 
@@ -59,4 +61,4 @@ it.each(['samman', 'niyam', 'shabd', 'phool'])('a child on no list who is called
   }
   expect(went).toEqual([]);
 });
-it.each(['Helped with cleanup', 'Caught the gend', 'Passed the ball', 'नियम का पालन किया', 'मेहनत से खेला'])('and a thing of the class still goes: %s', b => { expect(goes(b)).toBe(true); });
+it.each(['Helped with cleanup', 'Caught the gend', 'Passed the ball', 'मेहनत से खेला'])('and a thing of the class still goes: %s', b => { expect(goes(b)).toBe(true); });

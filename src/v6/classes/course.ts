@@ -3,7 +3,7 @@
 // moved or called off leaves the others alone. Then the dates are walked in the order they are taught: a lesson that was saved or taught stands, and one that would come twice running gives way.
 import { localParts } from '../../classes/model';
 import { BUILDS_ON, FIRST_LESSONS, needsOf, safeCourse, waitsFor, type AgeBand, type ExpertisePack } from '../../curriculum/lessons';
-import { stableId } from '../week/save';
+import { stableId } from '../week/stableId';
 import { bandFor, monthsFor, type BandRows, type Month } from './month';
 
 /** One approval of a course: when, and the weeks parents were given with the names of their lessons. */

@@ -13,9 +13,9 @@ export type Send = First & { batch: string; refused?: true; unsure?: true };
 export const FORMS_KEY = 'parentplus.feedback-forms.v1';
 /** `gone`: these words went, and the coach was told so elsewhere: approving them here says it first (P401). */
 export type Numbered = First & { gone?: true };
-export type Written = { form: Form; /** What the empty fields showed when Preview was pressed: the message is made of exactly that. */ offered?: Suggested; /** The child the form was opened for, so opening it for another starts afresh. */ openedFor: string; /** The message the owner gave back, which these words replace. */ replaces?: string; /** The class date whose review gave the first words, the child they are about, and those words (fromReview.ts).  */ from?: { review: string; child: string; text: string }; /** The number of the typed words, and the one of the Quick choices: each way of writing is a message of its own (P377, 29 Dec 2026). Given when the writing begins, so a second window with a copy of it sends under the same one; `words` stays empty until it was approved, and the number ends with that send (P401). */ sendId?: Numbered; quickId?: Numbered; voice?: { draft: PendingDraft; transcript: string; /** Item id to child id, where the coach settled an unclear name. */ settled: Record<string, string> } };
+export type Written = { form: Form; /** What the empty fields showed when Preview was pressed: the message is made of exactly that. */ offered?: Suggested; /** The child the form was opened for, so opening it for another starts afresh. */ openedFor: string; /** The message the owner gave back, which these words replace. */ replaces?: string; /** The class date whose review gave the first words, the child they are about, and those words ('' when it only had lines that were kept back), and the ids of the lines the coach added (fromReview.ts). */ from?: { review: string; child: string; text: string; added?: string[] }; /** The number of the typed words, and the one of the Quick choices: each way of writing is a message of its own (P377, 29 Dec 2026). Given when the writing begins, so a second window with a copy of it sends under the same one; `words` stays empty until it was approved, and the number ends with that send (P401). */ sendId?: Numbered; quickId?: Numbered; voice?: { draft: PendingDraft; transcript: string; /** Item id to child id, where the coach settled an unclear name. */ settled: Record<string, string> } };
 type Forms = Map<string, Written>;
-type Kept = { owner: string; /** By academy. */ places: Record<string, Record<string, Written>>; /** By academy: the sends without a known answer (P401). The name begins with the class. */ asked?: Record<string, Record<string, Omit<Send, 'batch'>>>; /** Reviews and their child whose words were sent or cleared. No words. */ done?: string[] };
+type Kept = { owner: string; /** By academy. */ places: Record<string, Record<string, Written>>; /** By academy: the sends without a known answer (P401). The name begins with the class. */ asked?: Record<string, Record<string, Omit<Send, 'batch'>>>; /** Reviews and their child whose words were sent or cleared, and `line` with the id of a line the coach added to a message that was sent. No words. */ done?: string[] };
 const DONE_MAX = 1000;
 const isFirst = (v: unknown): v is First => typeof (v as First | null)?.id === 'string' && typeof (v as First).words === 'string';
 /** Quick's part of the form. */
@@ -37,6 +37,8 @@ const isHeard = (v: Written['voice']) => isHere(v?.draft) && typeof v?.transcrip
 export const busy = (w: Written) => worth(w) || !!w.voice;
 /** Only the words that a review gave, exactly as they came. Once they were approved they carry a message number, which the review cannot give again: without it a second try could reach the parent twice (QA-DEF-15064). */
 export const untouched = (w: Written) => !!w.from?.text && !w.sendId?.words && !w.sendId?.gone && w.form.mode === 'type' && w.form.text === w.from.text && !w.voice && !worth({ ...w, form: { ...w.form, text: '' } });
+/** The review gave words to this form, by itself or by the coach's tap on a line: they are about its child alone. */
+const given = (from: Written['from']) => !!from && (!!from.text || !!from.added?.length);
 const isWritten = (v: unknown): v is Written => { const f = (v as Written | null)?.form; return !!f && ['mode', 'who', 'conf', 'eff', 'milestone', 'text'].every(k => typeof f[k as 'text'] === 'string') && Array.isArray(f.skills) && Object.values((v as Written).offered ?? {}).every(x => typeof x === 'string'); };
 
 /** A line about harm stays this long, as an unfinished class review does (P314, 29 Dec 2026). */
@@ -73,8 +75,8 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
   const besides = (batch: string, who: string) => `${batch}|${who}`;
   /** Words, before the mark that there are none. */
   const waitsFor = (forms: Forms, batch: string, who: string) => { const key = besides(batch, who), all = [...forms.keys()].filter(k => k === key || k.startsWith(`${key}|`)); return all.find(k => busy(forms.get(k)!)) ?? all[0]; };
-  /** The coach emptied what a review gave for this child: that is remembered under the child, or the review would give it again (QA-DEF-15066). It is no waiting work. */
-  const markCleared = (forms: Forms, batch: string, w: Written) => { const { from, form } = w; if (!from || !isCleared(w)) return; sent.add(`${from.review} ${from.child}`); forms.set(`${besides(batch, form.who)}|0`, { form: { ...emptyForm(form.who), mode: 'type' }, openedFor: form.who, from }); };
+  /** The coach emptied what a review gave for this child: that is remembered under the child, or the review would give it again (QA-DEF-15066). It is no waiting work. A review that only had lines kept back stays known there too (P454). */
+  const markCleared = (forms: Forms, batch: string, w: Written) => { const { from, form } = w; if (!from || from.child !== form.who) return; if (isCleared(w)) sent.add(`${from.review} ${from.child}`); forms.set(`${besides(batch, form.who)}|0`, { form: { ...emptyForm(form.who), mode: 'type' }, openedFor: form.who, from }); };
   /** What the coach began waits under its own child, beside anything that waits there already: never over it (QA-DEF-15062). */
   const park = (forms: Forms, batch: string, w: Written | undefined) => { if (!w) return; if (!busy(w)) { markCleared(forms, batch, w); return; } const place = besides(batch, w.form.who); let key = place; for (let n = 2; forms.has(key); n++) key = `${place}|${n}`; const v = heard(w); if (v) forms.delete(apart(v.draft.draftId)); /* one recording waits in one place */ forms.set(key, { ...w, openedFor: w.form.who }); };
   /** The class's form is now about this child, or the whole group: with what was begun for them, else afresh. Untouched words of a review need not wait, the review gives them again. */
@@ -126,9 +128,10 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
     /** Another child, or the whole group, is chosen for the message. Words a review gave about one child, changed or not, stay with that child, and so do any words when others wait for the one chosen now: those come back. Else words go along, as before V6.6. */
     turnTo(user: string, place: string, batch: string, who: string): Written {
       const forms = mine(user, place), now = forms.get(batch) ?? { form: emptyForm(who), openedFor: who }, own = now.form.who; if (own === who) return now;
-      const theirs = !!now.from && now.from.child === own && !!now.form.text, key = waitsFor(forms, batch, who), words = !!key && busy(forms.get(key)!); let next: Written = { ...now, form: { ...now.form, who } }; if (!now.form.text || !now.sendId?.words) delete next.sendId; if (!chose(now.form) || !now.quickId?.words) delete next.quickId; // a number goes along only with words that were approved: a second window may have sent under the other, to the first child
-      if (now.from?.child === own && !now.form.text) { markCleared(forms, batch, now); delete next.from; }
+      const theirs = given(now.from) && now.from!.child === own && !!now.form.text, key = waitsFor(forms, batch, who), words = !!key && busy(forms.get(key)!); let next: Written = { ...now, form: { ...now.form, who } }; if (!now.form.text || !now.sendId?.words) delete next.sendId; if (!chose(now.form) || !now.quickId?.words) delete next.quickId; // a number goes along only with words that were approved: a second window may have sent under the other, to the first child
+      if (now.from?.child === own && !theirs) { markCleared(forms, batch, now); delete next.from; }
       if (theirs || words) { park(forms, batch, now); next = key ? forms.get(key)! : { form: { ...emptyForm(who), mode: 'type' }, openedFor: who }; if (key) forms.delete(key); }
+      const aside = `${besides(batch, who)}|0`, back = !next.from && forms.get(aside)?.from; if (back) { next = { ...next, from: { ...back, text: '' } }; forms.delete(aside); } // the lines its review kept back are there again
       next = numbered(next); forms.set(batch, next); write(); return next;
     },
     keep(user: string, place: string, batch: string, w: Written) { const forms = mine(user, place), was = forms.get(batch); if (was?.from && was.from.review !== w.from?.review && isCleared(was)) sent.add(`${was.from.review} ${was.from.child}`); setAside(forms, was, w.voice); forms.set(batch, without(w)); tidy(place); write(); },
@@ -176,7 +179,7 @@ export function createForms(store: StorageDriver, clock: () => number = Date.now
      *  coach wrote in another way or for another child, and what was heard (QA-DEF-15063, 15077). */
     forget(user: string, place: string, batch: string, went?: Written) {
       const at = went && numberIn(went), id = at && went[at]?.id; if (id) answered(id); if (away(user)) return;
-      const forms = mine(user, place), typed = went?.form.mode === 'type', from = went ? (typed ? went.from : undefined) : forms.get(batch)?.from; if (from) sent.add(`${from.review} ${from.child}`);
+      const forms = mine(user, place), typed = went?.form.mode === 'type', from = went ? (typed ? went.from : undefined) : forms.get(batch)?.from; if (from && given(from)) sent.add(`${from.review} ${from.child}`); from?.added?.forEach(id => sent.add(`line ${id}`));
       if (!went || !at) { setAside(forms, forms.get(batch)); forms.delete(batch); write(); return; }
       for (const [key, w] of [...forms]) {
         if ((key !== batch && !key.startsWith(`${batch}|`)) || w.form.who !== went.form.who || w[at]?.id !== id || ![partOf(went.form, typed), partOf(emptyForm(), typed)].includes(partOf(w.form, typed))) continue; // sent, or emptied meanwhile: then only the number goes

@@ -18,7 +18,7 @@ import { useShell } from '../shell/context';
 import { seen, useReturned } from '../shell/seen';
 import { classTime } from '../today/model';
 import { loadTeam, type Team } from '../today/team';
-import { Heading } from './Heading';
+import { FeedbackHeading as Heading } from './FeedbackHeading';
 import { dayIn } from './service';
 import { afterClass } from './fromReview';
 import { SmallTiles } from './SmallTiles';

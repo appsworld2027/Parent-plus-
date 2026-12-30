@@ -1,0 +1,4 @@
+// P434: the walk of five rows of Record. Not part of the full run (its files are not *.spec.ts). Start the app first, then: BASE=http://127.0.0.1:18090 OUT=<folder> npx playwright test -c testing/v6/p434/playwright.config.mts
+import { defineConfig } from '@playwright/test';
+export default defineConfig({ testDir: '.', testMatch: ['**/*.walk.ts'], fullyParallel: true, workers: Number(process.env.WORKERS ?? 2), timeout: 90_000, reporter: 'line', outputDir: `${process.env.OUT ?? 'test-results/p434'}/pw`,
+  use: { baseURL: process.env.BASE ?? 'http://127.0.0.1:18090', viewport: { width: 390, height: 812 }, deviceScaleFactor: 2, trace: 'off', actionTimeout: 8000, launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] } } });

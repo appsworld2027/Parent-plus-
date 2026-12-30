@@ -1,0 +1,89 @@
+// @vitest-environment happy-dom
+// P393: own attacks on #959. The real wiring, a model of the server's class review (one per coach and class, refuses a stale revision). Invented names only.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+const net = vi.hoisted(() => ({ me: null as string | null, line: true, deaf: 0, calls: [] as { me: string | null; fn: string; body: any }[], hold: null as null | Promise<void>, rows: {} as Record<string, any>, refuse: '' }));
+vi.mock('react-native', () => ({ Platform: { OS: 'web' }, AppState: { addEventListener: () => ({ remove: () => {} }) } }));
+vi.mock('expo-secure-store', () => ({}));
+vi.mock('../../src/config', async old => { const real = await old<any>(); return { ...real, appConfig: { ...real.appConfig, environment: 'production' } }; });
+vi.mock('../../src/auth/client', () => {
+  const rpc = async (fn: string, body: any) => {
+    if (!net.line) throw new Error('Failed to fetch'); const me = net.me; net.calls.push({ me, fn, body }); if (net.hold) await net.hold;
+    if (net.refuse) return { data: null, error: { code: net.refuse, hint: 'access' } };
+    let data: any = { state: 'alone' };
+    if (fn === 'save_class_review') { const k = `${me} ${body.p_review.session}`, row = net.rows[k]; if ((row?.revision ?? 0) !== body.p_expected_revision) return { data: null, error: { code: '40001', hint: 'changed' } };
+      const r = net.rows[k] = { id: row?.id ?? body.p_review.id, revision: (row?.revision ?? 0) + 1, aim: null, pace: null, notes: { ...(row?.notes ?? {}), ...Object.fromEntries(body.p_lines.map((l: any) => [l.id, l.text])) } }; data = { id: r.id, revision: r.revision }; }
+    if (net.deaf) { net.deaf--; throw new Error('Failed to fetch'); } return { data, error: null };
+  };
+  const from = () => { const eq: Record<string, string> = {}; const c: any = { select: () => c, eq: (a: string, b: string) => { eq[a] = b; return c; }, maybeSingle: async () => { if (!net.line) throw new Error('Failed to fetch'); const r = net.rows[`${eq.coach_id} ${eq.session_id}`]; return { data: r ? { ...r, class_notes: Object.keys(r.notes).map(id => ({ id })), coach_reflections: [] } : null, error: null }; } }; return c; };
+  return { supabase: { auth: { getSession: async () => ({ data: { session: net.me ? { user: { id: net.me } } : null } }) }, from, rpc } };
+});
+const KEY = 'parentplus.outbox.v1', DAY = 86_400_000, stops: (() => void)[] = [];
+type Live = typeof import('../../src/v6/outbox/live');
+const page = async () => { vi.resetModules(); const live = await import('../../src/v6/outbox/live'), out = await import('../../src/v6/outbox/signOut'); if (!net.me) await out.removeNames({ closed: true }); return { ...live, ...out }; };
+const settle = (n = 50) => vi.advanceTimersByTimeAsync(n);
+const signIn = async (l: Live, who = 'ana') => { net.me = who; stops.push(l.startOutbox(who)); await settle(); };
+const close = () => { stops.splice(0).forEach(f => f()); sessionStorage.clear(); net.me = null; };
+const rev = (id: string, text: string, o: any = {}) => ({ owner: 'ana', academy: 'a1', review: { id: o.rid ?? 'r1', session: o.s ?? 's1' }, lines: [{ id, text }], skills: [], reflections: [], base: o.base ?? 0, shown: { batch: 'b', className: 'Drawing', startsAt: '', endsAt: '', children: { k1: 'Zebulon' } }, ...(o.owner && { owner: o.owner }) }) as never;
+const turns = new Map<string, Promise<unknown>>(), browserLocks = { request: (n: string, a: any, b?: any) => { const run = (turns.get(n) ?? Promise.resolve()).then(b ?? a); turns.set(n, run.catch(() => undefined)); return run; } };
+const locksAre = (value: unknown) => Object.defineProperty(navigator, 'locks', { value, configurable: true });
+const sent = () => net.calls.map(c => `${c.me} ${c.body.p_lines?.map((l: any) => l.text).join('+')}`);
+beforeEach(() => { turns.clear(); locksAre(browserLocks); vi.useFakeTimers(); vi.spyOn(navigator, 'onLine', 'get').mockImplementation(() => net.line); Object.assign(net, { me: null, line: true, deaf: 0, calls: [], hold: null, rows: {}, refuse: '' }); localStorage.clear(); sessionStorage.clear(); });
+afterEach(() => { close(); vi.unstubAllGlobals(); vi.useRealTimers(); vi.restoreAllMocks(); });
+
+it('A1 ana leaves in the middle of a send and ben signs in, same tab: the second item is never sent as ben', async () => {
+  const one = await page(); await signIn(one); net.line = false; await one.keepReview(rev('l1', 'one')); await one.keepReview(rev('l2', 'two', { s: 's2', rid: 'r2' })); net.line = true;
+  let go!: () => void; net.hold = new Promise(r => { go = r; }); window.dispatchEvent(new Event('online')); await settle(); expect(sent()).toEqual(['ana one']);
+  net.me = 'ben'; stops.splice(0).forEach(f => f()); stops.push(one.startOutbox('ben')); net.hold = null; go(); await settle(500); expect(sent()).toEqual(['ana one']); expect(one.outbox.state()).toMatchObject({ waiting: 0, refused: [], kept: {} });
+  close(); await signIn(await page()); expect(sent()).toEqual(['ana one', 'ana two']); expect(localStorage.getItem(KEY)).toBeNull();
+});
+it('A2 page closed during a send whose answer is lost, then more notes on the same class: each note once on the server', async () => {
+  const one = await page(); await signIn(one); net.deaf = 1; expect(await one.keepReview(rev('l1', 'one'))).toBe('kept'); close(); net.line = false;
+  const two = await page(); net.me = 'ana'; stops.push(two.startOutbox('ana')); await settle(); await two.keepReview(rev('l2', 'two', { rid: 'rX' })); close(); net.line = true; const three = await page(); await signIn(three); await settle(500);
+  expect(net.rows['ana s1'].notes).toEqual({ l1: 'one', l2: 'two' }); expect(localStorage.getItem(KEY)).toBeNull(); expect(three.outbox.state().refused).toEqual([]);
+});
+it('A3 a refused review of ana is not told to ben, and ana still has the words after a restart', async () => {
+  const one = await page(); await signIn(one); net.line = false; await one.keepReview(rev('l1', 'secret')); close(); net.line = true; net.refuse = '42501'; const two = await page(); await signIn(two); expect(two.outbox.state().refused).toHaveLength(1); await two.outbox.told(two.outbox.state().refused[0].id); close();
+  net.refuse = ''; const b = await page(); await signIn(b, 'ben'); expect(b.outbox.state().refused).toEqual([]); expect(await b.queuedReviews('ben', 'a1')).toEqual([]); await b.removeUnsentWork('ben'); close();
+  const c = await page(); await signIn(c); expect((await c.queuedReviews('ana', 'a1'))[0]).toMatchObject({ state: 'refused', lines: [{ text: 'secret' }] }); expect(await c.hasUnsentWork('ana')).toBe(true);
+});
+it('A4 ben signs out while the phone cannot write: the words of ana stay', async () => {
+  const one = await page(); await signIn(one); net.line = false; await one.keepReview(rev('l1', 'one')); close(); const b = await page(); await signIn(b, 'ben'); await b.keepReview(rev('b1', 'bens', { owner: 'ben', s: 's9' }));
+  const real = localStorage; vi.stubGlobal('localStorage', { getItem: (k: string) => real.getItem(k), removeItem: (k: string) => real.removeItem(k), setItem: () => { throw new DOMException('full', 'QuotaExceededError'); } }); await b.removeUnsentWork('ben').catch(() => undefined); vi.stubGlobal('localStorage', real);
+  expect(localStorage.getItem(KEY) ?? '').toContain('one');
+});
+for (const locks of [true, false]) it(`A5 two tabs of ana, ${locks ? 'with' : 'without'} browser locks, line returns to both at once: one review, both notes, nothing refused`, async () => {
+  if (!locks) locksAre(undefined); const one = await page(); await signIn(one); const two = await page(); await signIn(two); net.line = false;
+  await Promise.all([one.keepReview(rev('l1', 'one')), two.keepReview(rev('l2', 'two', { rid: 'r2' }))]); net.line = true; window.dispatchEvent(new Event('online')); await settle(500);
+  expect(net.rows['ana s1']?.notes).toEqual({ l1: 'one', l2: 'two' }); expect(localStorage.getItem(KEY)).toBeNull();
+});
+for (const [name, raw] of Object.entries({ 'not JSON': '{oops', 'a word': '"x"', null: 'null', 'odd rows': '[null,1,{"id":"x"},{"id":"a","kind":"nosuch","key":"k","owner":"ana","academy":"a","at":1,"before":[],"data":{}}]' })) it(`A6 damaged data (${name}): the app opens and new work is kept and sent`, async () => {
+  localStorage.setItem(KEY, raw); sessionStorage.setItem(KEY, raw); const one = await page(); await signIn(one); net.line = false; expect(await one.keepReview(rev('l1', 'one'))).toBe('kept'); net.line = true; window.dispatchEvent(new Event('online')); await settle(500); expect(sent()).toEqual(['ana one']);
+});
+it('A7 the browser refuses storage: online it is saved, offline it is said, never "kept"', async () => {
+  const no = () => { throw new DOMException('denied', 'SecurityError'); }; vi.stubGlobal('localStorage', { getItem: no, setItem: no, removeItem: no }); vi.stubGlobal('sessionStorage', { getItem: no, setItem: no, removeItem: no, clear: () => {} });
+  net.me = 'ana'; const one = await page(); await signIn(one); expect(await one.keepReview(rev('l1', 'one'))).toBe('saved'); net.line = false; await expect(one.keepReview(rev('l2', 'two', { base: 1 }))).rejects.toThrow();
+});
+it('A8 the page stays open 8 days without a connection, is closed, and opened the next minute by nobody: the words stay for ana', async () => {
+  const one = await page(); await signIn(one); net.line = false; await one.keepReview(rev('l1', 'one')); await vi.advanceTimersByTimeAsync(8 * DAY); close(); await settle(60_000); await page(); expect(localStorage.getItem(KEY) ?? '').toContain('one');
+});
+it('A9 the older version left ben\'s and ana\'s work in this tab; ben signs out: ana\'s stays', async () => {
+  const old = (id: string, owner: string) => ({ id, kind: 'review', key: id, owner, academy: 'a1', at: Date.now(), tried: false, before: [], data: rev(id, id) }); sessionStorage.setItem(KEY, JSON.stringify([old('x', 'ana'), old('y', 'ben')])); net.line = false; net.me = 'ben';
+  const b = await page(); await b.removeUnsentWork('ben'); expect(JSON.parse(localStorage.getItem(KEY)!).map((i: any) => i.owner)).toEqual(['ana']); expect(sessionStorage.getItem(KEY)).toBeNull();
+});
+it('A10 ana signs out and in again while a send waits for its answer: one review, no refusal', async () => {
+  const one = await page(); await signIn(one); let go!: () => void; net.hold = new Promise(r => { go = r; }); void one.keepReview(rev('l1', 'one')); await settle(); close(); const two = await page(); net.hold = null; await signIn(two); go(); await settle(500);
+  expect(net.rows['ana s1'].notes).toEqual({ l1: 'one' }); expect(two.outbox.state().refused).toEqual([]); expect(localStorage.getItem(KEY)).toBeNull();
+});
+it('A11 ben cannot read ana\'s waiting work through any question of the app', async () => {
+  const one = await page(); await signIn(one); net.line = false; await one.keepReview(rev('l1', 'one')); close(); const b = await page(); await signIn(b, 'ben');
+  expect([await b.queuedReviews('ben', 'a1'), await b.queuedCaptures('ben', 'a1'), await b.queuedTicks('ben'), await b.hasUnsentWork('ben'), b.outbox.state().kept]).toEqual([[], [], [], false, {}]);
+});
+
+it('A12 no browser locks (old Safari): kept one after the other, both tabs send at once: both notes arrive, nothing is refused', async () => {
+  locksAre(undefined); const one = await page(); await signIn(one); const two = await page(); await signIn(two); net.line = false;
+  await one.keepReview(rev('l1', 'one')); await two.keepReview(rev('l2', 'two', { rid: 'r2' })); net.line = true; window.dispatchEvent(new Event('online')); await settle(500);
+  expect(net.rows['ana s1']?.notes).toEqual({ l1: 'one', l2: 'two' }); expect(two.outbox.state().refused).toEqual([]); expect(localStorage.getItem(KEY)).toBeNull();
+});
+it('A13 a refused review stays with a coach whose page was open for 8 days, then closed', async () => {
+  const one = await page(); await signIn(one); net.line = false; await one.keepReview(rev('l1', 'one')); net.refuse = '42501'; net.line = true; window.dispatchEvent(new Event('online')); await settle(); await vi.advanceTimersByTimeAsync(8 * DAY); close(); await page(); expect(localStorage.getItem(KEY) ?? '').toContain('one');
+});

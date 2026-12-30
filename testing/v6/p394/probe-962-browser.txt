@@ -1,0 +1,49 @@
+// P394 probes for #962. Fictional data only.
+import { expect, test, type Page } from '@playwright/test';
+import { at, button, calls, openToday, SUBJECTS } from '../w6-support';
+const paths = [{ batch_id: 'b1', created_at: '2026-12-20T03:30:00Z', version: 1, stages: ['One', 'Two', 'Three', 'Four'].map(name => ({ name, acts: [] })) }];
+const told = (ages: string) => [{ batch_id: 'b1', started_at: '2026-12-20T03:30:00Z', weeks: ['One', 'Two', 'Three', 'Four'], kit: ['mats'], no_kit: [], subjects: ['gymnastics'], ages }];
+const home = (p: Page) => p.getByTestId('v6-today');
+const text = async (p: Page) => (await home(p).innerText()).replace(/\s*\n\s*/g, ' | ').slice(0, 900);
+const late = (p: Page, body: unknown = []) => p.evaluate(b => (window as any).__late?.(b), body);
+const RUN = at('2026-12-21', '16:20');
+test('A running class, slow lessons', async ({ page }) => {
+  await openToday(page, SUBJECTS[2], { now: RUN, rpcs: { class_lessons: 'never' }, tables: { batch_teaching_paths: paths } });
+  await page.waitForTimeout(2500); console.log('A waiting:', await text(page)); await page.screenshot({ path: '/tmp/claude-0/s/625219658859/scratchpad/A.png' });
+  await late(page); await page.waitForTimeout(1500); console.log('A after:', await text(page));
+});
+for (const [B, back] of [['B', at('2026-12-23', '16:20')], ['B2', at('2026-12-21', '16:20')]]) test(`${B} facts changed elsewhere, Home opened again in the running class (${back}), slow answer: which lesson is kept`, async ({ page }) => {
+  await openToday(page, SUBJECTS[2], { rpcs: { class_teaching: told('3-5'), class_lessons: [] }, tables: { batch_teaching_paths: paths } });
+  await page.waitForTimeout(1500); console.log(`\n${B} day 1:`, await text(page));
+  await page.getByRole('tab', { name: /Feedback/ }).or(button(page, 'Feedback')).first().click(); await page.waitForTimeout(1500);
+  await page.clock.setFixedTime(new Date(back));
+  await page.evaluate(t => { const d = (window as any).__data; d.rpcs.class_teaching = t; d.rpcs.class_lessons = 'never'; (window as any).__calls.length = 0; }, told('9-12'));
+  await page.getByRole('tab', { name: /Home/ }).or(button(page, 'Home')).first().click(); await page.waitForTimeout(4000);
+  console.log(`\n${B} waiting:`, (await home(page).count()) ? await text(page) : 'no home');
+  console.log(`\n${B} kept while waiting:`, JSON.stringify((await calls(page)).filter(c => /session_plans/.test(c[0])).map(c => [c[0], c[1]?.session_id, c[1]?.plan?.templateId, c[1]?.plan?.title])));
+  await late(page); await page.waitForTimeout(2500); console.log(`\n${B} after:`, await text(page));
+  console.log(`\n${B} kept at the end:`, JSON.stringify((await calls(page)).filter(c => /session_plans/.test(c[0])).map(c => [c[0], c[1]?.session_id, c[1]?.plan?.templateId, c[1]?.plan?.title])));
+});
+test('C sign out while waiting, late answer afterwards, then another coach', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+  await openToday(page, SUBJECTS[2], { rpcs: { class_lessons: 'never' }, tables: { batch_teaching_paths: paths } });
+  await button(page, 'Menu').click(); await button(page, /Settings/).click(); await button(page, 'Sign out').click(); await expect(button(page, 'Get started')).toBeVisible();
+  await late(page, [{ batch_id: 'b1', first_class: '2026-12-01', months: [], taught: {} }]); await page.waitForTimeout(500);
+  await page.evaluate(() => { const d = (window as any).__data; (window as any).__late = undefined; d.tables.batches = [{ id: 'zz', name: 'Second coach class', archived_at: null }]; d.tables.class_sessions = []; d.tables.students = []; d.tables.enrolments = []; d.tables.batch_teaching_paths = []; });
+  await button(page, 'I already have an account').click(); await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password'); await button(page, 'Sign in').click();
+  await expect(home(page)).toBeVisible(); await page.waitForTimeout(2500); console.log('C second coach:', await text(page)); expect(await text(page)).not.toMatch(/Beginners|Rehan|Theme/); expect(errors).toEqual([]);
+});
+test('D typed words stay when the late answer comes', async ({ page }) => {
+  await openToday(page, SUBJECTS[2], { now: RUN, rpcs: { class_lessons: 'never' }, tables: { batch_teaching_paths: paths } });
+  await home(page).getByRole('button', { name: /Quick note/ }).click(); const box = page.getByRole('textbox').first(); await box.fill('Rehan balanced for ten seconds'); await late(page); await page.waitForTimeout(1500);
+  await expect(box).toHaveValue('Rehan balanced for ten seconds');
+});
+test('E no course at all: what moves when the answer comes; and an answer that fails', async ({ page }) => {
+  await openToday(page, SUBJECTS[2], { rpcs: { class_lessons: 'never' }, tables: { batch_teaching_paths: [] } });
+  await page.waitForTimeout(1500); console.log('E waiting:', await text(page)); await late(page, { fail: 500 }); await page.waitForTimeout(1500); console.log('E after a failure:', await text(page));
+});
+test('G the gate cannot be read once: where does a coach with no class land', async ({ page }) => {
+  await page.addInitScript(() => { (window as any).__gate = 0; });
+  await openToday(page, SUBJECTS[2], { rpcs: { class_lessons: [], coach_onboarding_get: { fail: 500 }, coach_home_ready: { fail: 500 } }, tables: { batches: [], class_sessions: [], students: [], enrolments: [], batch_teaching_paths: [] } }).catch(() => undefined);
+  await page.waitForTimeout(1000); console.log('\nG:', (await page.locator('body').innerText()).replace(/\s*\n\s*/g, ' | ').slice(0, 400), JSON.stringify((await calls(page)).filter(c => /coach_(home|onb)/.test(c[0])).map(c => c[0])));
+});

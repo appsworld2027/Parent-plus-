@@ -16,8 +16,9 @@ export const PARENT = part('parent', () => import('../parent/ParentStart'));
 /** The page behind a coach's link, and the one before V6. */
 export const GUEST = part('guest', () => import('../v6/parent/PublicPage'));
 export const GUEST_EARLIER = part('guest-earlier', () => import('../coachpage/PublicCoachPage'));
-/** Between a coach's sign-in and the app. */
+/** Between a coach's sign-in and the app: for every coach, and for those who set up, were invited or assist. */
 export const INSIDE = part('inside', () => import('../auth/inside'));
+export const SET_UP = part('set-up', () => import('../auth/setUp'));
 /** The app itself, with Today. Its other screens are parts of their own (src/v6/shell/registry.ts). */
 export const HOME = part('home', () => import('../v6/shell/V6Shell'));
 export const PARENT_HOME = part('parent-home', () => import('../parent/ParentApp'));

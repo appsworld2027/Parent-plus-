@@ -6,7 +6,7 @@ import { queuedReviews, useKept } from '../outbox';
 import type { ReviewData } from '../outbox/review';
 import { seen, useReturned } from '../shell/seen';
 import type { KnownChild } from './names';
-import { classDays, everyone, type ClassDay, type MemoryRow } from './rules';
+import { classDays, everyone, type ClassDay, type MemoryRow } from './days';
 import { loadClasses, loadKnown, withWaiting } from './service';
 
 let times = 0; const hearing = new Set<() => void>();

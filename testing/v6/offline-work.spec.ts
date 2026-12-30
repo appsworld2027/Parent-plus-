@@ -76,7 +76,7 @@ test('signing out with half-written feedback asks first, then leaves no word of 
 
 /** Opens the app again with no answer from the service, as in a hall without signal; `stored` changes the kept sign-in first. */
 const again = async (page: Page, stored: 'old' | 'none') => {
-  await page.evaluate(how => { for (const area of [sessionStorage, localStorage]) for (const k of Object.keys(area)) if (/^sb-.*auth-token/.test(k)) { if (how === 'none') area.removeItem(k); else if (!area.getItem(k)!.startsWith('{"version"')) { const was = area.getItem(k)!, old = was.replace(/%22expires_at%22%3A\d+/, '%22expires_at%22%3A1000'); if (old !== was) { area.setItem(k, old); (window as any).__aged = true; } } } }, stored);
+  await page.evaluate(how => { for (const area of [sessionStorage, localStorage]) for (const k of Object.keys(area)) if (/^sb-.*auth-token/.test(k)) { if (how === 'none') area.removeItem(k); else { const was = area.getItem(k)!, old = was.replace(/%22expires_at%22%3A\d+/, '%22expires_at%22%3A1000').replace(/\\"expires_at\\":\d+/, '\\"expires_at\\":1000'); /* in pieces, or as one entry where the tabs share it */ if (old !== was) { area.setItem(k, old); (window as any).__aged = true; } } } }, stored);
   if (stored === 'old') expect(await page.evaluate(() => (window as any).__aged)).toBe(true);
   await page.addInitScript(() => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).includes('.supabase.co')) throw new TypeError('Failed to fetch'); return inner(i, o); }; }); await page.reload();
 };

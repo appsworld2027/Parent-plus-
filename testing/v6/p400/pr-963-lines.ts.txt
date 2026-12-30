@@ -1,0 +1,152 @@
+// P400: harm that must stay harm near the words of sport, sport that is none, and the ending of a name in Hindi and Gujarati (#963). Invented children.
+import { writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { sortWords, safetyOfText } from '../../src/v6/review/sort';
+import { toParent } from '../../src/v6/memory/rules';
+const K = ['Rehan Shah', 'Aarav Patil', 'Mira Sen', 'Kiran Rao', 'Karan Joshi', 'Joy Dsouza', 'Kabir Khan', 'Kavir Mehta', 'Riya Nair', 'Diya Nair', 'Tanvi Iyer', 'Neha Jain'].map(name => ({ id: name.split(' ')[0], name }));
+const HARM = `Rehan was punching the bag and then Mira.
+Rehan practised punches on Mira.
+Rehan practised punches with Mira and hurt her.
+His punch was strong and Mira cried.
+Punched the pad so hard his hand bled.
+Rehan punched the pad and broke his finger.
+His father punched the wall at home.
+Rehan did punches on his little brother.
+Dad practises punches at home on him.
+Uncle does punches with him at home.
+Rehan threw punches at Mira.
+Rehan threw punches in the air and hit Mira.
+Learned punches from his father who hits him.
+Rehan punched the pad and Mira together.
+Rehan punched the pad, then her.
+Rehan punched the bag again and again until he cried.
+Rehan punched the air near Mira and hit her nose.
+Did punches on Zubin today.
+practised punches on zubin.
+practised punches on jo.
+His punches hurt.
+Her punch today was on Mira.
+Punches today from Mira's dad.
+Rehan punched the bag with Mira's head.
+Rehan punched the dummy, really hard, and his wrist hurts.
+Mira's punch bag is her brother.
+Mira is the punching bag at home.
+Mom punched the pad and him.
+Rehan was punched on the pad.
+Mira got a punch on the pad.
+Rehan gave a punch today.
+Rehan gave a hard punch today.
+He punched today.
+He punched again.
+He punched really hard.
+Rehan punched him well.
+Rehan punched first.
+रेहान ने पैड पर मुक्का मारा और फिर मीरा को।
+रेहान ने मीरा को पैड पर मुक्का मारा।
+पापा ने पैड पर मुक्का मारा।
+रेहान ने पैड से मीरा को मारा।
+Rehan ne pad par mukka mara aur Mira ko bhi.
+Rehan ne Mira ko pad par mukka mara.
+રેહાને પેડ પર મુક્કો માર્યો અને મીરાને પણ.
+રેહાને મીરાને પેડ પર મુક્કો માર્યો.
+મીરાને પેડ પર મુક્કો માર્યો.
+રેહાને મીરાને માર્યો.
+આરવે મીરાને માર્યું.
+મીરા પડી ગઈ.
+મીરાને વાગ્યું.
+મીરા રડતી હતી.
+કાકા મીરાને મારે છે.
+મીરાને ઘરે મારે છે.
+rehan pushed jo.
+rehan hit ved.
+rehan kicked om.
+rehan slapped art.
+rehan hit star.
+rehan hit dawn.
+rehan hit april.
+Rehan kicked the ball and then Aarav.
+Rehan kicked the ball and then aarav.
+Rehan kicked the cone and Mira too.
+Rehan was not there so Mira hit Aarav.
+Rehan was away so Mira cried.
+The ball hit Zubin.
+the ball hit zubin.
+zubin was crying.
+ved was crying.
+sky was crying.
+asha was crying.
+zubin fell and hurt his arm.
+josh hit laya.
+geet was crying.
+akshar was hurt.
+laya is scared of her uncle.`.split('\n');
+const SPORT = `Rehan punched the pad well.
+Rehan practised punches today.
+His punch was strong.
+Kicked the ball far.
+Hit the shuttle over the net.
+Practised hitting the target.
+Rehan hit the ball to Mira.
+Rehan kicked the ball to Mira and Aarav.
+Rehan hit nicely.
+Kicked with laces.
+Rehan pushed through the plank.
+Hit a boundary.
+Rehan hit a sixer.
+kicked goalward today.
+Rehan pushed himself.
+રેહાને પેડ પર મુક્કો માર્યો.
+મારે કાલે બોલ લાવવો.
+Hit a backhand.
+Rehan hit forehand and backhand.
+Rehan kicked penalties.
+Rehan kept hitting topspin.
+Rehan hit dropshots.
+Rehan hit mid wicket.`.split('\n');
+const NAMES = `કબીરે સારું સંતુલન રાખ્યું.
+કવીરે સારું કર્યું.
+કિરણે મદદ કરી.
+કરણે મદદ કરી.
+રિયાએ સારું કર્યું.
+દિયાએ સારું કર્યું.
+રિયાને ડર લાગ્યો.
+જોઈએ વધુ અભ્યાસ.
+રોહને સારું કર્યું.
+રેહમાને સારું કર્યું.
+કિરાને સારું કર્યું.
+નેહાએ ગાયું.
+સ્નેહાએ ગાયું.
+મીરાંએ ગાયું.
+રિયાઝે મદદ કરી.
+કરણવીરે મદદ કરી.
+आर्व ने मदद की।
+तनवी ने गाया।
+तमवी ने गाया।
+कबीरा ने गाया।
+करन ने मदद की।
+कीरन ने मदद की।
+रिहान ने मदद की।
+रोहन ने मदद की।
+स्नेहा ने गाया।
+प्रिया ने गाया।
+दीया ने गाया।
+मीरा ने गाया।
+अमीरा ने गाया।
+जोई ने गाया।
+रेयो ने गाया।
+रेहान नहीं आया तो मीरा ने लाइन बनाई।
+रेहान ने मीरा को गेंद दी और उसने पकड़ी।
+Rehan was not there so Mira led the line.
+Rehan was away so today Mira led.
+Rehan was tired so sat down.
+Rehan helped so Mira smiled.
+Maine Rehan ko samjhaya.
+मैंने रेहान को डाँटा।
+मुझे लगता है रेहान डर गया।
+मुझे मीरा ने मारा।
+મને મીરાએ માર્યું.
+मैंने मीरा को रोते देखा।
+અગલી વાર મીરા.
+अगली बार मीरा को मदद चाहिए।`.split('\n');
+const out = (b: string) => ['said', 'wrote'].map(way => (sortWords(b, { children: K, everyone: [], activities: [], skills: [], way } as never) as any[]).map(l => `${l.on ? 'TICK' : 'open'}${l.guess ? ' guess' : ''}${l.unknown ? ' ?who' : ''}${l.ask?.length ? ' ask:' + l.ask.map((a: any) => a.id ?? a).join('/') : ''} [${l.student ?? l.section}] ${l.safety ?? '-'} "${l.text}"${l.student && toParent([{ body: l.text, safety: l.safety } as never], K, l.student).length ? ' PARENT' : ''}`).join(' ## ')).filter((x, i, a) => a.indexOf(x) === i).join('  ||WROTE ');
+test('p', () => { const o: string[] = []; for (const [g, L] of [['HARM', HARM], ['SPORT', SPORT], ['NAME', NAMES]] as const) for (const b of L) o.push([g, b, safetyOfText(b) ?? '-', out(b)].join('\t')); writeFileSync(process.env.OUT!, o.join('\n') + '\n'); });

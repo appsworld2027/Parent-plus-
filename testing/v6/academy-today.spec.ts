@@ -1,5 +1,5 @@
 // What Today, Menu and the bell say to an owner, a coach, a returning coach and a home tutor (QA-DEF-14013 to 14016, 14420, 14424). Fictional data.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { at, BATCHES, button, calls, openToday, SESSIONS, SUBJECTS } from './w6-support';
 
 const who = SUBJECTS[0], NOTE = { id: 'n1', batch_id: 'b1', note: 'Today the group worked well together.', revision: 1, audience: 'batch', student_ids: ['k0', 'k1'], coach_name: 'Fictional Asha' };
@@ -32,8 +32,20 @@ test('"Review one by one" while "Approve and send all" still reads the names: th
 });
 test('"Review one by one" opens that message', async ({ page }) => { await openToday(page, who, { rpcs: { v6_waiting_for_owner: [NOTE] } }); await button(page, 'Review one by one').click(); await expect(page.getByTestId('v6-review').getByText(NOTE.note, { exact: true })).toBeVisible(); });
 test('while and after a coach teaches, the owner is neither asked to mark the class nor praised for it', async ({ page }) => {
-  await openToday(page, who, { now: at('2026-12-21', '16:20'), tables: { academy_staff: STAFF } }); await expect(page.getByText('Next class', { exact: true })).toBeVisible(); await expect(page.getByText('Class in progress', { exact: true })).toHaveCount(0); await expect(page.getByText('End class', { exact: true })).toHaveCount(0);
+  await openToday(page, who, { now: at('2026-12-21', '16:20'), tables: { academy_staff: STAFF } }); await expect(page.getByText('Next class', { exact: true })).toBeVisible(); await expect(page.getByText(/Class in progress/)).toHaveCount(0); await expect(page.getByText('End class', { exact: true })).toHaveCount(0);
   await page.clock.setFixedTime(new Date(at('2026-12-21', '19:10'))); await page.reload(); await expect(page.getByTestId('v6-today')).toBeVisible(); await expect(page.getByText('Next class', { exact: true })).toBeVisible(); await expect(page.getByText(/That’s|That's/)).toHaveCount(0);
+});
+// P413, B1 on #967: a staff list that cannot be read is not "nobody else teaches here". The class of 4 PM may be another coach's.
+const setStaff = (page: Page, to: unknown) => page.evaluate(x => { (window as any).__data.tables.academy_staff = x; }, to);
+test('it is not known who else teaches: Home offers no running class and no Quick note into it, but "Try again", which brings it', async ({ page }) => {
+  await openToday(page, who, { now: at('2026-12-21', '16:20'), tables: { academy_staff: { fail: 500 } } }); const again = page.getByTestId('v6-error').getByRole('button', { name: 'Try again', exact: true });
+  await expect(again).toBeVisible(); await expect(page.getByText(/Class in progress/)).toHaveCount(0); await expect(button(page, /Quick note/)).toHaveCount(0); await expect(page.getByText('Next class', { exact: true })).toBeVisible();
+  await setStaff(page, []); await again.click(); await expect(page.getByText(/Class in progress/)).toBeVisible(); await expect(again).toHaveCount(0); await button(page, /Quick note/).click(); await expect(page.getByTestId('v6-check').getByText(/^Beginners, .*21 Dec/)).toBeVisible();
+});
+test('the staff list was read and then fails: the last one counts, so another coach’s class is not offered', async ({ page }) => {
+  await openToday(page, who, { now: at('2026-12-21', '16:20'), tables: { academy_staff: STAFF } }); await expect(page.getByText('Next class', { exact: true })).toBeVisible(); await setStaff(page, { fail: 500 }); const bar = page.getByTestId('v6-bottombar');
+  await bar.getByRole('button', { name: 'Classes', exact: true }).click(); await expect(page.getByTestId('v6-classes')).toBeVisible(); await bar.getByRole('button', { name: 'Home', exact: true }).click();
+  await expect(page.getByTestId('v6-today')).toBeVisible(); await page.waitForTimeout(1500); await expect(page.getByText('Next class', { exact: true })).toBeVisible(); await expect(page.getByText(/Class in progress/)).toHaveCount(0); await expect(page.getByTestId('v6-error')).toHaveCount(0);
 });
 for (const [joined, says, not] of [['2026-12-01', 'Prepare your next class', 'Meet your students'], ['2026-12-24', 'Meet your students', 'Prepare your next class']]) test(`a coach who joined on ${joined}, the owner has chosen no course: "${says}"`, async ({ page }) => {
   await openToday(page, who, { ...coach, now: at('2026-12-24', '10:00'), tables: { batches: [], batch_teaching_paths: [], academy_staff: [{ user_id: '00000000-0000-0000-0000-000000000001', role: 'coach', batch_ids: ['b1'], granted_at: at(joined, '09:00') }] } }); await expect(page.getByText(says, { exact: true })).toBeVisible(); await expect(page.getByText(not, { exact: true })).toHaveCount(0);

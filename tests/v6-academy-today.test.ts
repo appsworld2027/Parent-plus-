@@ -50,9 +50,21 @@ describe('classes of an invited coach on the owner’s Today (14014)', () => {
     expect(build({ team }, '2026-12-23', '16:20')).toMatchObject({ live: null, next: { sessionId: 'fri' } }); expect(build({ team }, '2026-12-23', '16:20').stage).not.toBe(8);
     const after = build({ team }, '2026-12-23', '17:10'); expect(after.stage).not.toBe(9); expect(after.rhythm).toMatchObject({ done: 1, planned: 1 }); // the owner's own class of Tuesday
   });
-  test('the owner’s own classes are as before, and so is an academy without coaches or an unread list', () => {
+  test('the owner’s own classes are as before, and so is an academy without coaches, and rows for which it was not asked', () => {
     expect(build({ team }, '2026-12-22', '16:20').live).toMatchObject({ sessionId: 'own' }); for (const team of [undefined, { theirs: [], joinedAt: null }]) expect(build({ team }, '2026-12-23', '17:10')).toMatchObject({ stage: 9, rhythm: { done: 3, planned: 4 } });
   });
+});
+
+// Not known who else teaches is never "nobody" (P413, B1 on #967): Home begins no note, mark or review in a class that may be another coach's.
+describe('it could not be read who else teaches', () => {
+  test('no class is offered as running or just ended, and Home knows that it has to say so', () => {
+    expect(build({ teamUnknown: true }, '2026-12-23', '16:20')).toMatchObject({ live: null, unsure: true, next: { sessionId: 'fri' } }); expect(build({ teamUnknown: true }, '2026-12-23', '16:20').stage).not.toBe(8);
+    const after = build({ teamUnknown: true }, '2026-12-23', '17:10'); expect(after).toMatchObject({ ended: null, lately: false, unsure: true }); expect(after.stage).not.toBe(9);
+  });
+  test('nothing is said while no class would have been offered, nor where the list is known', () => {
+    expect(build({ teamUnknown: true }, '2026-12-24', '10:00').unsure).toBe(false); for (const team of [undefined, { theirs: [], joinedAt: null }, { theirs: ['b1'], joinedAt: null }]) expect(build({ team }, '2026-12-23', '16:20').unsure).toBe(false);
+  });
+  test('the weeks taught are counted as before', () => expect(build({ teamUnknown: true }, '2026-12-23', '17:10').rhythm).toEqual(build({}, '2026-12-23', '17:10').rhythm));
 });
 
 describe('a coach who has taught (14015)', () => {

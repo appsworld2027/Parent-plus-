@@ -81,9 +81,14 @@ const tailsOf = { raw: '', at: new Map<string, number>() };
 /** THE rule for what is written onto a name, for every script and every ending (P403, 29 Dec 2026): the letters that are left may be a listed child only when the word as heard, and each step on the way to the name, could not be the name of somebody else. "राशिका" is Rashika as well as "of Rashi", "Manas" is Manas as well as "Mana's": both are asked. No name ends in the vowels e and o in an Indian script, and none in a whole word such as "साठी" or "bhai". */
 const couldBeNamed = (heard: string, ending: string): boolean => [...ending].length < 4 && !/^[a-z]{4,}ko$/i.test(heard) /* Marko and Niko are shorter */ && !(INDIAN.test(heard) && /[ेैोौंँःएओ]$/u.test(devanagari(heard)));
 /** Gujarati "-ને" has two readings, "to Raj" and "Rajan did it" (રાજને). Only the sentence decides: behind these the word is the one who gets or needs something, behind those the one who does it. No native speaker has read them. */
-const GETS = /^\s*(?:[\p{L}\p{M}]+\s+){0,2}?(?:લાગ[\p{L}\p{M}]*|જોઈએ|ગમ[\p{L}\p{M}]*|આવડ[\p{L}\p{M}]*|ફાવ[\p{L}\p{M}]*|વાગ[\p{L}\p{M}]*|મજા|મઝા)(?![\p{L}\p{M}])/u, DOES_IT_GU = /^\s*(?:(?:સરસ|સારું|સારો|ખૂબ|આજે|એક|ગીત|ગરબા)\s+)*(?:(?:બોલ|બૉલ|દડો|કેચ|કૅચ) પકડ્ય[\p{L}\p{M}]*|રમ્ય[\p{L}\p{M}]*|ગાય[ુાો][\p{L}\p{M}]*|કૂદ્ય[\p{L}\p{M}]*|દોડ્ય[\p{L}\p{M}]*|નાચ્ય[\p{L}\p{M}]*)(?![\p{L}\p{M}])/u;
-/** "રાજની બેગ સરસ હતી": behind "-ની" stand a thing one has and only what it was like, so the sentence has its subject and Rajni has no place in it. With any deed ("લાવી") she may be the one who does it, and the line asks (P406). */
-const OF_HER = /^\s+(?:બેગ|બૅગ|બોટલ|બૉટલ|વારી|પેન્સિલ|ચોપડી|નોટબુક|ખુરશી|સાઇકલ|સાયકલ|પ્રેક્ટિસ|કિક|બેટિંગ|બોલિંગ|ગતિ)\s+(?:(?:સરસ|સારી|નવી|જૂની|મોટી|નાની|લાલ|વાદળી|ખૂબ|બહુ|આજે|પણ|વધુ|ઝડપી)\s+){0,3}(?:હતી|છે|નથી|નહોતી)\s*(?:[.!?।]|$)/u;
+const GETS = /^(?!.*(?<![\p{L}\p{M}])(?:નથી|નહીં|નહિ|નહોત[\p{M}]*|ન|ઘરે|ઘરમાં)(?![\p{L}\p{M}]).*(?:મળ|આવ|પડ))\s*(?:(?![\p{L}\p{M}]*(?:્ય[ોુાી]|ીધ|ધું|ધો|ઈને|ીને)|કે(?!\p{L}|\p{M}))[\p{L}\p{M}]+\s+){0,3}?(?:લાગ[\p{L}\p{M}]*|જોઈએ|જોઇએ|ગમ[\p{L}\p{M}]*|આવડ[\p{L}\p{M}]*|ફાવ[\p{L}\p{M}]*|વાગ[\p{L}\p{M}]*|મજા|મઝા|મળ(?:્ય[\p{M}]*|ી|ે|શે|તી|તું|તો|તા)|આવ(?:્ય[\p{M}]*|ી|ે|શે|તી|તું|તો|તા)|પડ(?:્ય[\p{M}]*|ી|ે|શે|તી|તું|તો|તા))(?![\p{L}\p{M}])/u, DOES_IT_GU = /^\s*(?:(?:સરસ|સારું|સારો|ખૂબ|આજે|એક|ગીત|ગરબા)\s+)*(?:(?:બોલ|બૉલ|દડો|કેચ|કૅચ) પકડ્ય[\p{L}\p{M}]*|રમ્ય[\p{L}\p{M}]*|ગાય[ુાો][\p{L}\p{M}]*|કૂદ્ય[\p{L}\p{M}]*|દોડ્ય[\p{L}\p{M}]*|નાચ્ય[\p{L}\p{M}]*|(?<=(?:સરસ|સારું|ખૂબ)\s+)કર્યું)(?![\p{L}\p{M}])/u;
+/** "રેહાને ... ગીત ગાયું": what is done here is done to a thing and never to a person, and nobody else in the line does it (no other word in "-એ"), so the "-ને" is Rehan's own. "બોલ આપ્યો, મદદ કરી, કહ્યું, બતાવ્યું" can be done to Reha: they stay a question. */
+const NO_OTHER_DOER = '(?:(?:[\\p{L}\\p{M}]+(?:ી|ઈ)ને|આજે|સાથે|માટે|હવે|વખતે|અંતે|ધીમે|ધીરે|દિવસે|કાલે|વચ્ચે|પાસે|રીતે|(?![\\p{L}\\p{M}]*[ેએ](?![\\p{L}\\p{M}]))(?!(?:મેં|અમે|તેણે|એણે|કે)(?![\\p{L}\\p{M}]))[\\p{L}\\p{M}]+)\\s+){0,7}?', DONE = '(?:્યો|્યું|્યા|્યાં|ી|યો|યું|યા|યાં|ઈ)(?:\\s+(?:છે|હતો|હતી|હતું|હતા|હતાં))?\\s*(?:[.!?।]|$)';
+const TO_A_THING = new RegExp(`^\\s+${NO_OTHER_DOER}(?:(?:દોર|ગા|વગાડ|જાળવ|સુધાર|ફટકાર|ઝીલ|પૂર|ભેળવ|પાથર)${DONE}|(?:પ્રેક્ટિસ|પ્રૅક્ટિસ|કસરત|કસરતો|બેટિંગ|બોલિંગ|ફિલ્ડિંગ|ડ્રિબલિંગ|મહેનત|પ્રયત્ન|કોશિશ|ડાન્સ|નૃત્ય|યોગ|આસન|ગોલ|અભ્યાસ|સુધારો|નમન|રજૂઆત|નમસ્કાર|વોર્મઅપ|પૂરું|પૂરી|પૂરો|પૂરા) કર${DONE}|(?:બોલ|બૉલ|દડો|કેચ|કૅચ|તાલ|લય) પકડ${DONE}|ભાગ લી(?:ધો|ધું)\\s*(?:છે|હતો)?\\s*(?:[.!?।]|$)|(?:પોઇન્ટ|પોઈન્ટ|રન) (?:મેળવ|બનાવ)${DONE})`, 'u');
+/** "રાજની મહેનત સારી હતી": a thing of the right gender right behind it, and then only what that thing is or did, to the end of the sentence. Then "-ની" and "-ના" can only mean "of", whoever the longer name could be. With a deed ("રાજની બેગ લાવી") Rajni may be the one, and a role ("કેપ્ટન છે") is no thing. */
+const HOW_IT_IS = '(?:દરેક|આખ[ીા]|ખૂબ|બહુ|ઘણ[ીાોું]|એકદમ|આજે|હવે|પણ|વધુ|થોડ[ીાોું]|સરસ|સુંદર|ઉત્તમ|મસ્ત|જોરદાર|જબરદસ્ત|મજબૂત|સ્થિર|સ્પષ્ટ|યોગ્ય|બરાબર|ઝડપી|લાલ|વાદળી|સાર[ીા]|નવ[ીા]|જૂન[ીા]|મોટ[ીા]|નાન[ીા]|સીધ[ીા]|ઊંચ[ીા]|ધીમ[ીા]|પહેલ[ીા]|બીજ[ીા]|છેલ્લ[ીા]|બધ[ીા]|પાક[ીા]|ચોખ્ખ[ીા]|સ્વચ્છ)', IT_IS = '(?:(?:હત[ીા]|છે|નથી|નહોત[ીા]|દેખા(?:ઈ|ય|યા|ઇ)|વધ(?:ી|્યા|ે)|સુધર(?:ી|્યા|ે)|ઘટ(?:ી|્યા|ે)|થ(?:ઈ|યા|ાય)|બદલા(?:ઈ|યા)|લાગ(?:ી|્યા))(?![\\p{L}\\p{M}])\\s*){1,2}(?:[.!?।]|$)';
+const OF_HER = new RegExp(`^\\s+(?:${HOW_IT_IS}\\s+){0,2}(?:બેગ|બૅગ|બોટલ|બૉટલ|વારી|પેન્સિલ|ચોપડી|નોટબુક|ખુરશી|સાઇકલ|સાયકલ|પ્રેક્ટિસ|પ્રૅક્ટિસ|કિક|બેટિંગ|બોલિંગ|ફિલ્ડિંગ|સર્વિસ|ગતિ|ઝડપ|સ્પીડ|મહેનત|એનર્જી|ઊર્જા|તાકાત|ટેકનિક|ટેક્નિક|પકડ|ગ્રીપ|લવચીકતા|એકાગ્રતા|ચપળતા|સ્ફૂર્તિ|શિસ્ત|આવડત|રમત|તૈયારી|ભૂલ|ડ્રોઇંગ|વાર્તા|છલાંગ|દોડ|યાદશક્તિ|આંગળીઓ|આંખો|મુદ્રા|સમજ|જિજ્ઞાસા|સ્થિરતા)\\s+(?:${HOW_IT_IS}\\s+){0,3}${IT_IS}`, 'u');
+const OF_HIS = new RegExp(`^\\s+(?:${HOW_IT_IS}\\s+){0,2}(?:શોટ|શૉટ|શોટ્સ|પગ|હાથ|ખભા|ઘૂંટણ|સ્ટેપ|સ્ટેપ્સ|પાસ|કેચ|કૅચ|પંચ|થ્રો|સ્ટ્રોક|સ્ટ્રોક્સ|અક્ષરો|રંગો|શબ્દો|જવાબ|જવાબો|સવાલો|પ્રશ્નો|પ્રયત્નો|આસનો|પોઝ|કૂદકા|ગુણ|વાળ|શ્વાસ|હાવભાવ|મૂવ્સ|સ્કોર|રન|ચિત્રો)\\s+(?:${HOW_IT_IS}\\s+){0,3}${IT_IS}`, 'u');
 /** "મેં રાજને બોલ આપ્યો": the one who gives stands right in front, so the "-ને" is "to Raj". */
 const I_DID = /(?:^|[.!?।]\s*)(?:(?:આજે|કાલે|પછી|અને)\s+)?(?:મેં|અમે)\s+$/u;
 /** Verbs that are also a name: "कर दिया" is no child. */
@@ -118,6 +123,8 @@ const HARDLY_SOUNDS = new Set([...HARDLY_WORDS].map(sound));
 const COMMON_WORD = (w: string): boolean => !HARDLY_WORDS.has(norm(w));
 /** "Taught", "climbed", "was": behind a name it says what somebody does. */
 /** A word that is somebody's name as well: with a capital inside a sentence it is most likely the name. */
+/** The most common Hindi words of a class in Latin or Hindi letters, written exactly so. */
+export const ofAClass = (raw: string): boolean => OF_A_CLASS.has(norm(raw));
 export const alsoAName = (raw: string): boolean => EVERYDAY.has(norm(raw));
 /** A word of a class that children are called as well (kiran, दिया, आशा, vikas): where a person stands it is the child. */
 export const calledToo = (raw: string): boolean => ALSO_WORDS.has(sound(raw)) || HARDLY_WORDS.has(norm(raw)) || HARDLY_SOUNDS.has(sound(raw)) || CALLED_TOO.has(sound(raw));
@@ -215,21 +222,23 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
       if (TAMIL.test(raw)) { const t = forTamil(sound(raw)); for (let n = t.length; n > 1 && !all.size; n--) if (n === t.length || n > 2) tamil.get(t.slice(0, n))?.forEach(k => all.add(k)); }
       // Without its a's "अमीरा" is Mira and "समीरा" is Samir: another a at either end is another name.
       const edges = (k: string) => `${k[0] === 'a'}${k.endsWith('a')}`, mine = edges(sound(raw)); if (thin) thin = ![...all].some(n => isKid(n) && tokens[n].flat().some(t => edges(sound(t)) === mine && (bones(sound(t)) === bones(sound(raw)) || sounds(t).some(x => sounds(raw).includes(x)))));
-      return all.size ? { exact, all, ...(thin && { soft: true }) } : null;
+      // "Manish Shah" read as one word sounds like Manisha: where only first name and surname together sound like it, somebody else may be meant (P415).
+      const heard = sounds(raw), seam = [...all].some(n => isKid(n) && !exact.has(n) && tokens[n].some(name => name.length > 1 && sounds(name.join('')).some(x => heard.includes(x))) && !tokens[n].flat().some(t => sounds(t).some(x => heard.includes(x))));
+      return all.size ? { exact, all, ...((thin || seam) && { soft: true }) } : null;
     };
     const ownersOf = (i: number, inName = false): Found | null => {
       const w = all[i], key = norm(w.raw), indian = INDIAN.test(w.raw), big = large(w.raw), common = EVERYDAY.has(key) || COMMON.has(key) || NOBODY.has(key);
       const free = OF_A_CLASS.has(key) && (indian || !big || starts(i)); let found = free ? null : look(w.raw), to = w.to, soft = false, doer = false;
       if (free) { const exact = new Set(written.get(key)); if (!exact.size) return null; found = { exact, all: exact }; }
       // Up to three endings, one behind the other: "ashajiko", "आशाजीको".
-      const cutOff = (raw: string, times: number): void => { for (const e of indian ? JOINED : ['s', ...JOINED_LATIN]) if (!found && !OF_A_CLASS.has(key)) { const at = indian ? endingWritten(raw, e) : norm(raw).endsWith(e) ? raw.length - e.length : -1, stem = raw.slice(0, Math.max(at, 0)); if ([...stem].length < 2) continue; found = look(stem); if (found) to = w.from + stem.length; else if (times) cutOff(stem, times - 1); if (found && couldBeNamed(raw, e) && !(e === 'ની' && raw === w.raw && OF_HER.test(text.slice(w.to)))) soft = true; } };
+      const cutOff = (raw: string, times: number): void => { for (const e of indian ? JOINED : ['s', ...JOINED_LATIN]) if (!found && !OF_A_CLASS.has(key)) { const at = indian ? endingWritten(raw, e) : norm(raw).endsWith(e) ? raw.length - e.length : -1, stem = raw.slice(0, Math.max(at, 0)); if ([...stem].length < 2) continue; found = look(stem); if (found) to = w.from + stem.length; else if (times) cutOff(stem, times - 1); if (found && couldBeNamed(raw, e) && !(raw === w.raw && ((e === 'ની' && OF_HER.test(text.slice(w.to))) || (e === 'ના' && OF_HIS.test(text.slice(w.to)))))) soft = true; } };
       if (!found) cutOff(w.raw, 2);
       // Gujarati writes the doer's -એ as a sign on the last letter: "કબીરે", "રેહાને". On a short name or a word it is asked; in Hindi letters the word is only compared with first names, further down.
       if (!found && !common && /\u0AC7$/.test(w.raw)) { const stem = w.raw.slice(0, -1); found = [...stem].length > 1 ? look(stem) : null; doer = !!found; if (found) soft = sound(stem).length < 4 || alsoWord(stem); }
       if (!found) return null;
       if ((doer || to < w.to) && /ને$/u.test(w.raw) && !w.raw.endsWith('નને')) {
         const other = look(w.raw.slice(0, doer ? -2 : -1)); if (other) found = { exact: new Set([...found.exact, ...other.exact]), all: new Set([...found.all, ...other.all]) };
-        const toHim = !doer && I_DID.test(text.slice(0, w.from)); if ((other && !toHim) || (!toHim && !(doer ? DOES_IT_GU : GETS).test(text.slice(w.to))) || (doer && I_DID.test(text.slice(0, w.from)))) soft = true;
+        const toHim = !doer && I_DID.test(text.slice(0, w.from)); if ((other && !toHim) || (!toHim && !(doer ? DOES_IT_GU.test(text.slice(w.to)) || TO_A_THING.test(text.slice(w.to)) : GETS.test(text.slice(w.to)))) || (doer && I_DID.test(text.slice(0, w.from)))) soft = true;
       }
       // "રાજની બેગ" is Raj's bag, also where a Rajni is in the class.
       if (to === w.to && !doer && /[\u0A80-\u0AFF]ન[ીા]$/u.test(w.raw) && bones(sound(w.raw.slice(0, -2))).replace(/[aeiou]/g, '').length > 1) soft = true;

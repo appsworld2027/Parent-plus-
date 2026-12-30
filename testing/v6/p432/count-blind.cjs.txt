@@ -1,0 +1,12 @@
+// counts only: never prints a line. usage: blind.cjs bundle [wrong|harm variant  -> prints only after the final opening]
+const A=require('./'+process.argv[2]+'.cjs'),B=JSON.parse(require('fs').readFileSync('/tmp/claude-0/s/936026925342/scratchpad/blind/set.json'));
+const T=n=>({id:n.split(' ')[0],name:n}),K=['Rehan Shah','Mira Sen','Tanvi Iyer'].map(T);
+const off=(b,k=K)=>A.toParent([{body:b,safety:null}],k,'Rehan').length>0;
+const G={en:'latin',hinglish:'latin',hi_sep:'deva',hi_join:'deva',gu:'gu',bn:'bn'};
+const show=process.argv[4];
+for(const v in G){ if(show&&process.argv[3]!==v)continue; const N=B.names[G[v]];let un=0,li=0,t=0,held=0;const bad=[],hh=[];
+ for(const f of B.wrong[v])N.forEach(n=>{const l=f.replace(/\{(\w+)\}/g,(_,k)=>k==='l'&&!n.l?n.n.toLowerCase():n[k]);t++;if(off(l)){un++;bad.push(l)}
+  const e=B.names.latin.find(x=>x.id===n.id);if(off(l,[...K,{id:'X',name:e.n+' Das'}]))li++});
+ for(const l of B.harmless[v])if(!off(l)){held++;hh.push(l)}
+ console.log(v.padEnd(9),'wrong child through: not listed',un,'/',t,' listed',li,'/',t,'| harmless held',held,'/',B.harmless[v].length, A.heldForParent?'told '+B.harmless[v].filter(l=>A.heldForParent([{body:l,safety:null}],K,'Rehan').length>0).length:'told 0');
+ if(show)console.log((show==='bad'?bad:hh).join('\n'))}

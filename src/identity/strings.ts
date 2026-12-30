@@ -2,8 +2,8 @@
 // and an unknown key to the key itself, so a screen is never blank. Pure: no clock, no database, no React. Strings are generic
 // (no child data, no contact details). More keys are added by screen owners; Hindi may lag English and then falls back.
 import { HEADLINE_REVIEW_KEYS } from './headlinesHi';
-export const LANGUAGES = ['en', 'hi'] as const;
-export type Language = (typeof LANGUAGES)[number];
+import { LANGUAGES, type Language } from './languages';
+export { LANGUAGES, type Language } from './languages';
 
 const EN = {
   'today.greeting': 'Welcome back',

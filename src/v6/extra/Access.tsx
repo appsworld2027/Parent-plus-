@@ -7,6 +7,7 @@ import { useLook } from '../../ui/v6/look';
 import { Ask } from '../../ui/v6/Sheet';
 import { Toast } from '../../ui/v6/Toast';
 import { Opening } from '../more/Opening';
+import { pictureWaits } from '../picture/waits';
 import { PlainPage } from './parts';
 
 export function CheckingAccess() { return <Opening />; }
@@ -24,5 +25,5 @@ export function InviteNote({ note, children }: React.PropsWithChildren<{ note: s
 export function SignOut({ disabled = false, loadVoiceDrafts }: Parameters<typeof useSignOut>[0]) {
   const { t } = useLook(), o = useSignOut({ loadVoiceDrafts });
   return <><Btn title={t(o.busy ? 'access.signing-out' : 'settings.sign-out')} disabled={disabled || o.busy} onPress={() => { void o.check(); }} />
-    <Ask visible={o.confirm} title={t(o.practice ? 'auth.practice-title' : 'access.drafts-title')} message={o.practice ? t('auth.practice-message') : `${o.items.length ? `${t('access.drafts-list', { items: o.items.join(', ') })} ` : ''}${t('access.drafts-message')}`} yes={t(o.practice ? 'settings.sign-out' : 'settings.drafts-yes')} no={t('shell.keep-editing')} onYes={() => { void o.finish(); }} onNo={() => o.setConfirm(false)} /></>;
+    <Ask visible={o.confirm} title={t(o.practice ? 'auth.practice-title' : 'access.drafts-title')} message={o.practice ? t('auth.practice-message') : `${pictureWaits() ? `${t('picture.sign-out')} ` : ''}${o.items.length ? `${t('access.drafts-list', { items: o.items.join(', ') })} ` : ''}${t('access.drafts-message')}`} yes={t(o.practice ? 'settings.sign-out' : 'settings.drafts-yes')} no={t('shell.keep-editing')} onYes={() => { void o.finish(); }} onNo={() => o.setConfirm(false)} /></>;
 }
