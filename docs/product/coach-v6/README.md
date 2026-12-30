@@ -4,6 +4,8 @@ Status: **APPROVED**. Founder directive, chat, 23 Dec 2026, 08:38 IST: V6 is the
 
 **One rule: if V6 and any other document, screen or test disagree, V6 wins.** The only things above V6 are the platform limits in AGENTS.md section 2 item 1, child privacy (A8) and rules that need the founder's money or account.
 
+> **NEXT, ON HOLD: V6.7, [11-V6.7-CHANGES.md](11-V6.7-CHANGES.md)** (Record asks first, tips before, during and after class, fold away). Build nothing from it before the founder says "start"; then begin with its section 0.
+>
 > **CURRENT WORK, 28 Dec 2026: V6.6, the final prototype (founder, chat, 28 Dec 2026, 03:15 IST).** Start with [10-V6.6-CHANGES.md](10-V6.6-CHANGES.md): it is the master for everything V6.6 adds, from screen to database, with the order of work and the orchestrator's prompt. **The lock is on V6.6** ([prototype/coach-plus-v6.html](prototype/coach-plus-v6.html), section 11 done on 28 Dec 2026), and the pictures in `reference/` show it. It is built on the separate parent branch `v6.6/development`; nothing of it goes to `main` before the founder says so. The avatars and characters of the app stay (05-DECISIONS section 25).
 >
 > **What the app does not have yet** is every row of TRACE.csv that says "To do" or "In progress": also the seven new screens, both sheets, and changes that do not alter a screen's look (Provide feedback on Classes, the message behind Sent). `testing/v6/not-yet-v66.json` holds only the part the comparison tests need: the ten earlier screens that look different in V6.6, and the bottom bar, each with its rows in TRACE.csv. Those are compared with V6.5 (`prototype/coach-plus-v6.5.html`), all others with V6.6. **V6.5 is not a second authority:** V6.6 decides everything; the older file only keeps a screen from changing while it waits. The list only gets shorter, nobody can add to it; when it is empty, `coach-plus-v6.5.html` is deleted in the same change. Rules: [04-BUILD-PLAN.md](04-BUILD-PLAN.md) section 2, lock 4.
@@ -12,6 +14,7 @@ Status: **APPROVED**. Founder directive, chat, 23 Dec 2026, 08:38 IST: V6 is the
 
 | Read | For |
 |---|---|
+| [11-V6.7-CHANGES.md](11-V6.7-CHANGES.md) | **On hold until the founder says "start":** every change and decision after V6.6, with its prototype in `prototype/next/` |
 | [10-V6.6-CHANGES.md](10-V6.6-CHANGES.md) | **To build now:** V6.6: record anything, class review, memory of class, activity and child, my teaching, a picture for parents; backend and database; prompt |
 | [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md) | **Built:** V6.5 from screen to database, with the rulings made on the way |
 | [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md) | Built: V6.2 to V6.4, gaps against the app, backend and database, next steps, founder comments |
