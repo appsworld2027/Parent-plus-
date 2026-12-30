@@ -1,4 +1,8 @@
-CHANGES at affbc84d7dc9918d72171f26341e1245b25f0ea7
+MERGE at df5f35d73df172050d7b94cee83a1f16e837f64b
+
+**Second look, 30 Dec 2026, only the difference affbc84d7..df5f35d73.** It holds the repair of T1 exactly as asked, one backlog row for later items 1 and 2, and this report with its probes. No app code. The test's file: 0 failures in 40 runs, 25 of 25 tests, nothing weakened (one expectation more). Typecheck, `check:docs`, `check:v6`: PASS. GitHub's run on this head was still going when this was written: no part had failed; the full run (not a draft) is NOT RUN and must be green before the merge.
+
+The first look, as it was written ("CHANGES at affbc84d7dc9918d72171f26341e1245b25f0ea7"):
 
 # Review of PR #982, release train 2 (independent, 29 Dec 2026)
 **One test must be repaired; no app code.** No blocking fault was found in the app or in the join. Fictional data only. After the repair below, only the changed test needs a look.
