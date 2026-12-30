@@ -4,19 +4,21 @@ import { LAB_ERRORS, SERVICES, type Left } from '../../supabase/functions/_share
 import { createAsk } from './ask.ts';
 import { doubtTab } from './doubt/tab.ts';
 import { feedbackTab } from './feedback/tab.ts';
+import { transcribers } from './hear/list.ts';
 import { liveTab } from './hear/tab.ts';
 import { mountInputs } from './inputs.ts';
 import { recordFor } from './record/lab.ts';
 import { recordTab } from './record/tab.ts';
 import { resultsTab } from './results.ts';
 import { reviewTab } from './review/tab.ts';
+import { emptyDevice } from './runs.ts';
 import { createSession, type Keep } from './session.ts';
 import { openStore } from './store.ts';
 import type { Lab, Tab } from './tab.ts';
 import { add, choice, el, SERVICE_NAMES, when } from './ui.ts';
 import { createUse } from './use.ts';
 
-const TABS: readonly Tab[] = [recordTab, liveTab, reviewTab, doubtTab, feedbackTab, resultsTab], USES_TRANSCRIPT: readonly Tab['id'][] = ['review', 'doubt', 'feedback'];
+const TABS: readonly Tab[] = [recordTab, liveTab, reviewTab, doubtTab, feedbackTab, resultsTab({ wipe })], USES_TRANSCRIPT: readonly Tab['id'][] = ['review', 'doubt', 'feedback'];
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const nowhere: Keep = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined }, place = (which: 'localStorage' | 'sessionStorage'): Keep => { try { return window[which]; } catch { return nowhere; } };
 const session = createSession({ url: client.supabaseUrl, key: client.supabasePublishableKey, fetch: fetch.bind(window), keep: place('sessionStorage') }), using = createUse(place('localStorage'));
@@ -49,6 +51,12 @@ const lab: Lab = {
   store: { ...device, async put(table, row) { await device.put(table, row); await reread(); tell(); }, async remove(table, id) { await device.remove(table, id); await reread(); tell(); }, async clear() { await device.clear(); await reread(); tell(); } } as typeof device,
 };
 const record = recordFor(lab, lab.store as typeof device);
+/** Delete all. The page then opens anew, so that no name, text or model stays in its memory or on the screen. */
+const WIPED = 'cp-lab-wiped';
+async function wipe(): Promise<string[]> {
+  leave(); const left = await emptyDevice({ clear: () => device.clear(), caches: 'caches' in window ? caches : null, keep: localStorage, forget() { inputs.forget(); using.forget(); } });
+  if (!left.length) { place('sessionStorage').setItem(WIPED, '1'); location.reload(); } return left;
+}
 
 /* ---------- tabs ---------- */
 /** The tab is no longer seen. Whoever has a microphone open listens for "leave" on its host, or on the document, and gives it back. */
@@ -84,9 +92,9 @@ async function start() {
   await reread().catch(() => say('This browser keeps nothing on the device, so recordings cannot be saved here. A private window does that. Open the page in a normal window.')); if (mine !== turn) return;
   $('checking').hidden = true; $('app').hidden = false; $('left').textContent ||= 'Free requests left today: not known yet.';
   // Signed in again in the middle: the tabs stand as they were.
-  if (!opened) { opened = true; drawTabs(); show(fromAddress()); } void options();
+  if (!opened) { opened = true; drawTabs(); show(fromAddress()); } const tidy = place('sessionStorage'); if (tidy.getItem(WIPED)) { tidy.removeItem(WIPED); say('Everything is deleted from this device.', true); $('tab-results').focus(); } void options();
 }
-async function options() { const a = await lab.ask('options', {}); if (!a.ok) { if (a.code !== 'SIGN_IN' && !left) $('left').textContent = `Free requests left today: not known. ${LAB_ERRORS[a.code].say}`; return; } for (const o of a.options) names.set(o.option.id, o.option.name); drawPick(); tell(); }
+async function options() { const a = await lab.ask('options', {}); if (!a.ok) { if (a.code !== 'SIGN_IN' && !left) $('left').textContent = `Free requests left today: not known. ${LAB_ERRORS[a.code].say}`; return; } for (const o of a.options) names.set(o.option.id, o.option.name); /* the engines on the phone too; the answer is here, so nothing is asked twice */ for (const t of await transcribers({ ...lab, ask: (async () => a) as unknown as Lab['ask'] })) names.set(t.option.id, t.option.name); drawPick(); tell(); }
 $<HTMLFormElement>('in').onsubmit = e => { e.preventDefault(); const pw = $<HTMLInputElement>('pw'), go = $('go') as HTMLButtonElement; if (go.disabled) return; go.disabled = true; $('inmsg').textContent = ''; session.signIn($<HTMLInputElement>('em').value.trim(), pw.value).then(() => { pw.value = ''; return start(); }, (x: Error) => { $('inmsg').textContent = x.message; }).finally(() => { go.disabled = false; }); };
 $('out').onclick = () => { leave(); session.signOut(); opened = false; shownTab = null; $('tabs').textContent = ''; $('panels').textContent = ''; say(''); closed('You are signed out. Recordings stay on this device until you delete them.'); };
 $('again').onclick = () => { void start(); }; $('refresh').onclick = () => { void options(); }; $('msgx').onclick = () => say('');
