@@ -37,9 +37,11 @@ describe('Superpowers for Claude Code', () => {
     const out = execFileSync('bash', ['.claude/hooks/superpowers-session-start.sh'], { env: { ...process.env, CLAUDE_PROJECT_DIR: '/nonexistent-dir' }, encoding: 'utf8' });
     expect(out).toBe('');
   });
-  it('SP-06 CLAUDE.md requires the skills; AGENTS.md and START_HERE.md say founder direction replaces the brainstorming wait', () => {
+  it('SP-06 CLAUDE.md asks for a skill when it clearly fits, and names those for building; AGENTS.md and START_HERE.md say founder direction replaces the brainstorming wait', () => {
     const c = readFileSync('CLAUDE.md', 'utf8').toLowerCase();
-    for (const t of ['before any action', 'writing-plans', 'test-driven-development', 'verification-before-completion', 'name each skill']) expect(c, t).toContain(t);
+    for (const t of ['clearly fits', 'writing-plans', 'test-driven-development', 'verification-before-completion']) expect(c, t).toContain(t);
+    // Founder's efficiency rule E8 (30 Dec 2026): only when it clearly fits. The text loaded at every start says the same.
+    for (const f of ['CLAUDE.md', 'AGENTS.md', '.claude/skills/using-superpowers/SKILL.md']) { expect(readFileSync(f, 'utf8'), f).toMatch(/clearly fits/); expect(readFileSync(f, 'utf8'), f).not.toMatch(/1% chance|name each skill/i); }
     for (const f of ['AGENTS.md', 'docs/product/coach-plus/START_HERE.md']) expect(readFileSync(f, 'utf8'), f).toMatch(/[Bb]rainstorming/);
     expect(readFileSync('AGENTS.md', 'utf8')).toContain('hard gates');
   });
