@@ -55,7 +55,7 @@ export function wordsTab(engines: typeof allEngines): Tab {
       el('h2', {}, 'Engines'), missing, list,
       el('h2', {}, 'Words while you talk'), field('Engine for live words', liveEngine), field('Second listener', second, el('span', { className: 'm' }, 'Hears the same recording after Stop, so that doubtful words can be found.')), warn, el('div', { className: 'row' }, start, stopTalk), level, liveNote, liveWords, mayChange, pair, saveNote, saveBox,
       el('h2', {}, 'One recording, several engines'), none, field('Recording', which), choices, el('div', { className: 'row' }, run, stopAll), note,
-      field('What was really said', truth, el('span', { className: 'm' }, 'Type it to see wrong words. The same sound in another spelling or other letters counts as right.')), answers));
+      field('What was really said', truth, el('span', { className: 'm' }, 'Type it to see wrong words. The same sound in another spelling or other letters counts as right. Numbers written as figures, and some English words in Hindi letters, still count as wrong.')), answers));
 
     const buttons = () => {
       const live = optionOf(liveEngine.value), o = live?.transcriber.option, busy = !!running || !!talk; off(run, busy || !recordings.length); off(start, busy || !live); hide(stopAll, !running, run); hide(stopTalk, !talk, start); none.hidden = !!recordings.length; liveEngine.disabled = second.disabled = which.disabled = busy;

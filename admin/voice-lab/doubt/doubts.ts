@@ -1,6 +1,7 @@
 // Doubtful words, worked out on the device (docs/product/voice-lab/CONTRACT.md, section 9). Plain functions, no page.
 // The rule is that of the live app (review-words/ears.ts): what two listeners heard alike is sure, all else is not. A listener's own score never makes a word sure.
-import { compare, places, sounds, wordsOf } from '../../../supabase/functions/review-words/ears.ts';
+import { otherLetters, sameWord } from '../hear/same.ts';
+import { compare, wordsOf } from '../../../supabase/functions/review-words/ears.ts';
 import { disguise, soundsLike } from '../../../supabase/functions/_shared/review/names.ts';
 import type { Marked, Quality, Reason, Transcript, Word } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
 
@@ -14,6 +15,12 @@ const LIMITS: Record<Strictness, { score: number; noise: number | null; spelling
 };
 const plain = (w: string) => w.normalize('NFC').toLowerCase(), latin = (w: string) => /\p{Script=Latin}/u.test(w);
 
+/** For each word of `a` its place in `b`, in the same order; -1: it is not there. As `places` of the live app, with a rule in place of equal letters. */
+function places(a: readonly string[], b: readonly string[], same: (x: string, y: string) => boolean): number[] {
+  const like = a.map(x => b.map(y => same(x, y))), d = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) d[i][j] = like[i][j] ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]);
+  const out = a.map(() => -1); for (let i = 0, j = 0; i < a.length && j < b.length;) if (like[i][j] && d[i][j] === d[i + 1][j + 1] + 1) out[i++] = j++; else if (d[i + 1][j] >= d[i][j + 1]) i++; else j++; return out;
+}
 type Token = { text: string; word: number; from: number; end: number };
 /** The parts of a text that are compared, each with the word it stands in and its place in the whole. */
 function tokensOf(words: readonly Word[]): { whole: string; tokens: Token[] } {
@@ -23,7 +30,7 @@ function tokensOf(words: readonly Word[]): { whole: string; tokens: Token[] } {
 }
 /** For each word of `main` the other's wording where it heard something else, null where both heard the same. Taking every wording gives the other's text. */
 function wordings(main: readonly Word[], other: readonly Word[], spelling: boolean): (string | null)[] {
-  const a = tokensOf(main), b = tokensOf(other), at = places(a.tokens.map(t => sounds(t.text)), b.tokens.map(t => sounds(t.text)));
+  const a = tokensOf(main), b = tokensOf(other), at = places(a.tokens.map(t => t.text), b.tokens.map(t => t.text), sameWord);
   const differs = main.map(() => false), theirs = main.map(() => new Set<number>()), matched = new Set<number>();
   at.forEach((j, i) => { const { word, text } = a.tokens[i]; if (j < 0) { differs[word] = true; return; } matched.add(j); theirs[word].add(j); const said = b.tokens[j].text; if (spelling && plain(said) !== plain(text) && latin(said) === latin(text)) differs[word] = true; });
   // What the other heard between two shared words belongs to our words there; if we have none there, to the shared word before it, at the beginning to the one behind it.
@@ -85,9 +92,9 @@ export function groups(marked: readonly Marked[]): Group[] {
 
 /** Words, not places: a word the engine left out is one wrong word, and it was marked when a word beside it was. */
 export type Well = { /** Wrong, and marked. */ wrongMarked: number; /** Wrong, and nobody was warned. */ wrongMissed: number; /** Right, and marked for nothing. */ rightMarked: number };
-/** The marks held against what was really said. Capitals and stops are no mistake. */
+/** The marks held against what was really said. Capitals, stops and other letters are no mistake; another spelling in the same letters is one the founder put right. */
 export function howWell(marked: readonly Marked[], truth: string): Well {
-  const said = wordsOf(truth).map(plain), own = marked.flatMap((m, word) => wordsOf(m.text).map(t => ({ t: plain(t), word }))), at = places(own.map(o => o.t), said), doubted = marked.map(isMarked), wrong = marked.map(() => false), used = marked.map(() => false), out: Well = { wrongMarked: 0, wrongMissed: 0, rightMarked: 0 };
+  const said = wordsOf(truth).map(plain), own = marked.flatMap((m, word) => wordsOf(m.text).map(t => ({ t: plain(t), word }))), at = places(own.map(o => o.t), said, (x, y) => x === y || (otherLetters(x, y) && sameWord(x, y))), doubted = marked.map(isMarked), wrong = marked.map(() => false), used = marked.map(() => false), out: Well = { wrongMarked: 0, wrongMissed: 0, rightMarked: 0 };
   at.forEach((j, i) => { if (j < 0) wrong[own[i].word] = true; });
   const pairs = at.flatMap((j, i) => (j < 0 ? [] : [{ i, j }]));
   for (let g = 0; g <= pairs.length; g++) {

@@ -1,6 +1,6 @@
 // Counting on the page: wrong words, names, invented words, differences, stretches without words, seconds behind (VL-B-03, B-04, B-07, B-08).
 import { readFileSync } from 'node:fs';
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { differences, liveClock, measure, samplesOf, unheard } from '../../admin/voice-lab/hear/score';
 import { countWords } from '../../testing/v6/ai-measure/count';
 import { wavOf, tone } from './hear-sounds';
@@ -51,4 +51,18 @@ it('seconds to the first word start when speaking starts, and the lag is the mid
 });
 it('an engine that gives no times has no lag, and silence no first word', () => {
   let now = 0; const c = liveClock(() => now); c.sound({ at: 0, samples: new Int16Array(16000) }); now = 500; c.shown('', null); expect([c.firstMs(), c.lagMs()]).toEqual([null, null]);
+});
+describe('names right (P483 B2): was the name heard right, not is the app sure who is meant', () => {
+  const names = (truth: string, heard: string, list: string[]) => { const n = measure(truth, heard, list)!.names; return n && [n.right, n.said, n.lost, n.asked]; };
+  it.each([
+    ['small letters', 'Mira danced', 'mira danced', ['Mira'], [1, 1, [], []]], ['both in small letters', 'mira danced', 'mira danced', ['Mira'], [1, 1, [], []]], ['Hindi letters', 'मीरा नाची', 'मीरा नाची', ['Mira'], [1, 1, [], []]],
+    ['typed in English letters, heard in Hindi ones', 'Mira nachi', 'मीरा नाची', ['Mira'], [1, 1, [], []]], ['with an ending written onto it', 'मीराको दो', 'मीरा को दो', ['Mira'], [1, 1, [], []]], ["Mira's", "Mira's turn", 'miras turn', ['Mira'], [1, 1, [], []]],
+    ['a name that is a word too', 'May danced well', 'May danced well', ['May'], [1, 1, [], []]], ['and heard in small letters', 'May danced well', 'may danced well', ['May'], [1, 1, [], []]], ['the word is not the name', 'it may rain', 'it may rain', ['May'], null],
+    ['two like names, one said', 'Arav jumped', 'Arav jumped', ['Arav', 'Aarav'], [1, 1, [], []]], ['the other of the two', 'Aarav jumped', 'aarav jumped', ['Arav', 'Aarav'], [1, 1, [], []]], ['both said', 'Arav and Aarav', 'Arav and Aarav', ['Arav', 'Aarav'], [2, 2, [], []]],
+    ['the wrong one of two heard', 'Arav jumped', 'Aarav jumped', ['Arav', 'Aarav'], [0, 1, [], ['Arav']]], ['another spelling', 'Mira danced', 'Meera danced', ['Mira'], [0, 1, [], ['Mira']]], ['one letter for both in Hindi', 'आरव कूदा', 'आरव कूदा', ['Arav', 'Aarav'], [1, 1, [], []]],
+    ['another word', 'Mira danced', 'mirror danced', ['Mira'], [0, 1, ['Mira'], []]], ['left out', 'Mira danced', 'danced', ['Mira'], [0, 1, ['Mira'], []]], ['said twice, lost once', 'Mira ran and Mira sang', 'Mira ran and mirror sang', ['Mira'], [1, 2, ['Mira'], []]],
+    ['two words', 'Mira Shah ran', 'mira shah ran', ['Mira Shah'], [1, 1, [], []]], ['only the first of two words', 'Mira ran', 'mira ran', ['Mira Shah'], [1, 1, [], []]], ['two children with one first name', 'Mira Shah ran', 'mira shah ran', ['Mira Shah', 'Mira Iyer'], [1, 1, [], []]],
+    ['the family name heard wrong', 'Mira Shah ran', 'Mira shop ran', ['Mira Shah'], [0, 1, ['Mira Shah'], []]], ['typed twice on the list', 'Mira ran', 'mira ran', ['Mira', 'mira '], [1, 1, [], []]], ['a name inside a word', 'the miracle', 'the miracle', ['Mira'], null], ['another name that only ends like it', 'Vikas ran', 'Vika ran', ['Vikas'], [0, 1, ['Vikas'], []]], ['another usual way to write it', 'लक्ष्मी नाची', 'लक्ष्मी नाची', ['Laxmi'], [1, 1, [], []]], ['changed places', 'Mira and Kabir ran', 'Mira and Neha ran Kabir', ['Mira', 'Kabir'], [2, 2, [], []]],
+    ['nobody', 'they ran', 'Mira ran', ['Mira', ' '], null],
+  ] as [string, string, string, string[], unknown][])('%s', (_, truth, heard, list, want) => { expect(names(truth, heard, list)).toEqual(want); });
 });
