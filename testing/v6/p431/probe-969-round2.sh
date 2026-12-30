@@ -1,0 +1,14 @@
+# P431, round two of #969: the real gate in small throwaway repositories, invented input. Usage: bash probe-969-round2.sh <checkout of the pull request>
+R=$1; mk(){ D=$(mktemp -d); T=$(mktemp -d); cd $D; git init -q -b work; git config user.name t; git config user.email t@e.com; mkdir -p .claude/hooks node_modules; cp $R/.claude/hooks/{quality-gate.sh,quality-gate.mjs,token-guard.mjs} .claude/hooks/; echo '{}' > node_modules/.package-lock.json; printf 'node_modules\n' > .gitignore; echo one > code.ts
+echo '{"scripts":{"check":"npm run typecheck","typecheck":"bash t.sh"}}' > package.json; echo '! grep -q bad code.ts' > t.sh; git add -A; git commit -qm base; git update-ref refs/remotes/origin/pilot/development HEAD; }
+use(){ echo "{\"message\":{\"usage\":{\"input_tokens\":$1}}}" > $T/t.jsonl; }
+# end <stop_hook_active>: prints the exit code, whether the session (stderr) is told NOT PASSED, and whether the end is said aloud (stdout)
+end(){ echo "{\"session_id\":\"s\",\"stop_hook_active\":${1:-false},\"transcript_path\":\"$T/t.jsonl\"}" | CLAUDE_PROJECT_DIR=$D TMPDIR=${TD:-$T} timeout 60 bash .claude/hooks/quality-gate.sh 2>$T/err >$T/out; c=$?; echo "  exit $c told=$(grep -c 'NOT PASSED' $T/err) round=$(grep -o '(round [^)]*)' $T/err) aloud=$(node -e 'try{console.log(/NOT PASSED/.test(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).systemMessage))}catch{console.log(false)}' $T/out)"; }
+echo "P1 rounds 1 to 4 at 325k, then above 330k: told once, then let go aloud, then refused again"; mk; echo bad > code.ts; use 325000; end; end true; end true; end true; use 331000; end true; end true; end
+echo "P2 fifth refusal at 329k, then above 330k: told before it is let go"; mk; echo bad > code.ts; use 329000; for i in 1 2 3 4 5; do end true; done; use 331000; end true; end true
+echo "P3 told late, then the context shrinks under 330k: refused again, not silent"; mk; echo bad > code.ts; use 331000; end; use 90000; end true; end true
+echo "P4 temporary folder missing: refused, let go aloud, no lock-in; next turn refused again"; mk; echo bad > code.ts; use 1000; export TD=/nonexistent; end; end true; end false; unset TD
+echo "P5 temporary folder full"; mk; echo bad > code.ts; use 1000; M=$(mktemp -d); if mount -t tmpfs -o size=64k tmpfs $M; then dd if=/dev/zero of=$M/fill bs=1k count=200 2>/dev/null; TD=$M end; TD=$M end true; umount $M; fi
+echo "P6 let go is not remembered as passed; repaired content passes and clears the count"; mk; echo bad > code.ts; use 331000; end; end true; end; echo good > code.ts; end; ls $T | grep -c count
+echo "P7 above 330k with good content: ends quietly"; mk; echo two > code.ts; use 340000; end
+echo "P8 count left over by an older gate (a number only), above 330k"; mk; echo bad > code.ts; use 331000; echo 5 > $T/quality-gate-s.count; end true; end true

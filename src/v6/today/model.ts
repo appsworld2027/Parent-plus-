@@ -41,7 +41,7 @@ export type TodayRows = {
   /** What the lesson and the idea are chosen from. */ teach: FactRows;
   /** What the coach's own record says about their way of working (V6-R-36). Left out: it could not be read. */ about?: AboutCoach; /** Others work in this academy; asked for its owner only. */ staff?: boolean;
   /** Messages that coaches saved, for the owner to send (V6-R-24). */ forOwner?: SavedNote[];
-  /** Which classes an invited coach has, and since when the reader is one. Left out: it could not be read. */ team?: Team;
+  /** Which classes an invited coach has, and since when the reader is one. Left out: not asked for, or not known. */ team?: Team; /** Asked for and not known, which is not "nobody else teaches here". */ teamUnknown?: true;
 };
 export type DayMark = 'done' | 'due' | 'none';
 export type Rhythm = { weeks: number; done: number; planned: number; days: DayMark[] };
@@ -51,6 +51,7 @@ export type UpdateView = DraftItem & { draftId: string };
 export type TodayView = {
   stage: Stage; facts: StageFacts; next: NextClassView | null; live: LiveView | null; rhythm: Rhythm; courseUnknown: boolean; /** The week of the running or next class in its own month (1 to 4). null: that month is not confirmed, so there is one to look at. */ course: { week: number } | null;
   ended: TodaySession | null; /** It ended in the last two hours. */ lately: boolean; attendanceSaved: boolean;
+  /** A class runs or just ended, and it is not known whose it is: it is not offered. */ unsure: boolean;
   /** A class of theirs has taken place since this coach joined. */ hasTaught: boolean;
   updates: UpdateView[]; studentNames: string[]; studentCount: number; tomorrow: boolean;
 };
@@ -127,23 +128,24 @@ export function buildToday(rows: TodayRows, at: Date, reviewed?: ReadonlySet<str
 
   // For the owner, a class that an invited coach has is that coach's: nobody is asked to mark it or praised for it here (QA-DEF-14014). It still counts as the academy's next class.
   const theirs = new Set(rows.team?.theirs), own = sessions.filter(s => !theirs.has(s.batch_id));
-  const running = own.find(s => {
+  // Not known who else teaches: a class that runs may be another coach's, so none is offered here, and no note begins in one (P413, B1).
+  const unknown = !!rows.teamUnknown, begun = own.find(s => {
     if (s.status === 'cancelled') return false;
     const run = runs.get(s.id);
     if (run?.ended_at) return false;
     // Over at its planned end, also when nobody tapped End class: as Classes says it (V6-GAP-24).
     return (!!run || Date.parse(s.starts_at) <= now) && now < Date.parse(s.ends_at);
-  });
+  }), running = unknown ? undefined : begun;
   const endOf = (s: TodaySession) => {
     const run = runs.get(s.id);
     return run?.ended_at ? Date.parse(run.ended_at) : Date.parse(s.ends_at);
   };
-  const taught = new Set(own.filter(s => s.status !== 'cancelled' && s !== running && endOf(s) <= now).map(s => s.id));
+  const taught = new Set(own.filter(s => s.status !== 'cancelled' && s !== begun && endOf(s) <= now).map(s => s.id));
   const lastEnded = own.filter(s => taught.has(s.id)).reduce((latest, s) => Math.max(latest, endOf(s)), -Infinity);
-  const ended = own.find(s => taught.has(s.id) && endOf(s) === lastEnded) ?? null;
+  const last = own.find(s => taught.has(s.id) && endOf(s) === lastEnded) ?? null, ended = unknown ? null : last;
   const sent = rows.feedbackBy && ended ? rows.feedbackBy[ended.batch_id] : rows.lastFeedbackAt, feedback = sent ? Date.parse(sent) : -Infinity;
 
-  const soon = nextSession(sessions.filter(s => s !== running && !runs.has(s.id)), at);
+  const soon = nextSession(sessions.filter(s => s !== begun && !runs.has(s.id)), at);
   const child = (id?: string) => (id && rows.everyone.find(k => k.id === id && !k.left)?.name) || null;
   const updates: UpdateView[] = [...rows.drafts.flatMap(d => d.items.map(i => ({ ...i, draftId: d.draftId }))),
     ...(rows.forOwner ?? []).map(n => ({ id: n.id, studentId: n.oneChild ? n.kids[0] ?? null : null, name: n.oneChild ? child(n.kids[0]) : null, text: n.text, scope: n.oneChild ? 'student' as const : 'batch' as const, sendable: !n.oneChild || !!child(n.kids[0]), draftId: '' }))];
@@ -180,7 +182,7 @@ export function buildToday(rows: TodayRows, at: Date, reviewed?: ReadonlySet<str
   // Without a class to come, the class whose course was confirmed last speaks for the academy.
   const about = running?.batch_id ?? soon?.batch_id ?? Object.entries(rows.teach.started ?? {}).sort((a, b) => b[1].localeCompare(a[1]))[0]?.[0], course = about ? courseOf(rows.teach, about, at) : null;
   return {
-    stage: stageOf(facts), facts, live, updates, ended, lately, attendanceSaved: !!ended && (rows.marks[ended.id] ?? 0) > 0,
+    stage: stageOf(facts), facts, live, updates, ended, lately, unsure: unknown && (!!begun || (!!last && now - lastEnded < ENDED_FOR_MS)), attendanceSaved: !!ended && (rows.marks[ended.id] ?? 0) > 0,
     next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id), hasCourse: !!rows.courseUnknown || courseOf(rows.teach, soon.batch_id, at) !== null } : null,
     tomorrow: !!soon && dayNumber(localParts(soon.starts_at, tz).date) - dayNumber(today) === 1,
     rhythm: rhythmOf(own, taught, seen, missed, today, now, tz),

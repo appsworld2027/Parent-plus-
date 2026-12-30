@@ -1,0 +1,26 @@
+// P420 probe: is anything old shown on Home as if it were true, when something was saved between the gate and Home? Fictional data.
+import { readFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+import { SUBJECTS, button, toReview } from './week-support';
+import { KIDS, open, press, sent, toClass, week } from './classesFixture';
+
+for (const slow of [0, 11_000]) test(`a kept week is confirmed right after opening, Home ${slow ? 'after 11 s' : 'at once'}`, async ({ page }) => {
+  test.setTimeout(55_000); await toReview(page, SUBJECTS[0], 'Mon 4pm Clay');
+  await page.reload(); await expect(page.getByTestId('v6-b_review')).toBeVisible({ timeout: 20_000 }); const t = Date.now();
+  await button(page, 'Confirm my week').click(); await button(page, 'Your profile is ready →').click({ timeout: 20_000 });
+  await expect(page.getByTestId('v6-profprev')).toBeVisible(); if (slow) await page.waitForTimeout(slow);
+  const done = button(page, 'Looks good');
+  await done.last().click(); const today = page.getByTestId('v6-today'); await expect(today).toBeVisible(); console.log('Home after', Date.now() - t, 'ms since the review stood');
+  await page.waitForTimeout(3000); console.log('saved classes', await page.evaluate(() => (window as any).__v6.saves.length), 'HOME:', (await today.innerText()).replace(/\s+/g, ' ').slice(0, 400));
+  await page.screenshot({ path: `${process.env.SHOTS}/week-${slow}.png` });
+  await expect(today.getByRole('button', { name: /Tell us when you teach/ })).toHaveCount(0);
+});
+test('attendance kept on the phone goes out while the app opens: Home counts it', async ({ page }) => {
+  const SAVE = 'save_class_attendance_checked', data = week(), mon = data.class_sessions.find(s => s.id === 'mon1')!; data.class_runs = [{ session_id: 'mon1', started_at: mon.starts_at, ended_at: null }];
+  await open(page, { data }); await toClass(page); await page.getByText('Attendance', { exact: true }).click();
+  await page.evaluate(n => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).endsWith(`/rpc/${n}`)) throw new TypeError('Failed to fetch'); return inner(i, o); }; }, SAVE);
+  for (const k of KIDS.drawing) await page.getByRole('group', { name: k, exact: true }).getByRole('button', { name: k === 'Kabir' ? 'Absent' : 'Present', exact: true }).click(); await press(page, 'Done', 'class');
+  await page.clock.setFixedTime(new Date(Date.parse(mon.starts_at) + 600_000)); await page.reload(); await expect(page.getByTestId('v6-today')).toBeVisible({ timeout: 20_000 }); await page.waitForTimeout(3000);
+  console.log('sent', (await sent(page, SAVE)).length, 'HOME:', (await page.getByTestId('v6-today').innerText()).replace(/\s+/g, ' ').slice(0, 500));
+  await expect(page.getByText('5 of 6 marked present', { exact: true })).toBeVisible();
+});

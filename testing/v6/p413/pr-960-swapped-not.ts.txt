@@ -1,0 +1,11 @@
+import { writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { doubted } from '../../src/v6/review/prepare';
+import { sortWords } from '../../src/v6/review/sort';
+import { compare } from '../../supabase/functions/review-words/ears';
+const N=['Rehan','Mira','Aarav'],K=N.map(id=>({id,name:id+' Shah'}));
+const V:[string,string][]=[['can jump',"can't jump"],['was shy','was not shy'],['did listen','did not listen'],['is ready','is not ready'],['was brave on the beam today','was not brave on the beam today'],['likes the rope','never likes the rope'],['ने अच्छा किया','ने अच्छा नहीं किया']];
+test('s',()=>{const o:string[]=[];let n=0,bad=0,clean=0,quiet=0;for(const [y,z] of V)for(const joint of ['. ',' and '])for(let k=2;k<=3;k++)for(let m=0;m<1<<k;m++)for(let q=0;q<1<<k;q++){const mk=(b:number)=>N.slice(0,k).map((c,i)=>`${c} ${(b>>i)&1?z:y}`).join(joint)+'.';const a=mk(m),b=mk(q);
+const parts=compare([{at:0,text:a}],[b]),text=parts.map(p=>p.text).join(' ');const ls=doubted(sortWords(text,{children:K,everyone:[],activities:[],skills:[],way:'said'} as never),parts,K as never,text);
+for(const l of ls){const i=N.indexOf(l.student as string);if(i<0)continue;n++;const turnedRound=((m^q)>>i)&1;if(m===q&&!l.on)quiet++;if(turnedRound&&l.on){bad++;const mark=l.unsure?.length||l.other;if(!mark)clean++;if(o.length<40||!mark)o.push(`${mark?'marked':'CLEAN '} ${a} <> ${b} :: [${l.student}] "${l.text}" u:${l.unsure??''} o:${l.other??''}`);}}}
+writeFileSync(process.env.OUT!,`lines ${n}; turned but ticked ${bad}; of these with no mark at all ${clean}; same words but not ticked ${quiet}\n`+o.join('\n')+'\n');});

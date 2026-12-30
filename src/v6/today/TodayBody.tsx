@@ -1,5 +1,5 @@
 // Today, top to bottom, for each stage (02-DESIGN-SPEC.md section 5; the prototype's SC.today). Words, colours and pictures come from the library.
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import type { AppTextKey } from '../../library';
 import type { CoachTypeEntry } from '../../curriculum';
@@ -17,6 +17,7 @@ import { roadCard, roadLine, themeOf } from '../classes/picked';
 import { ideaOf, type FactRows } from '../classes/picked';
 import { peek, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
+import { homeStands } from '../../start/stands';
 import { Activities } from './Activities';
 import { activitiesOf, type ClassActivity } from '../classes/activities';
 import type { RecordAsk } from '../shell/sheets';
@@ -37,6 +38,8 @@ export function TodayBody(p: TodayBodyProps) {
   // The same lesson as on Plan and Class: the one the coach saved, else the one chosen for that class.
   const about = view.live ?? view.next, taught = useMemo(() => about && { id: about.sessionId, batchId: about.batchId, session: { id: about.sessionId, batch_id: about.batchId, starts_at: about.startsAt, ends_at: about.endsAt } }, [about?.sessionId, about?.batchId, about?.startsAt, about?.endsAt]); // eslint-disable-line react-hooks/exhaustive-deps -- the view is made anew each minute
   const course = useLesson(taught, p.teach), { facts, pack } = course, plan = course.ready && !course.failed ? course.plan : null, history = useIdeaHistory(stage === 11 ? userId : '');
+  // The files of the course come before those that nobody waits for (start/stands.ts).
+  const waits = !!taught && !course.ready && !course.failed; useEffect(() => { if (!waits) homeStands(); }, [waits]);
   const idea = useMemo(() => (stage === 11 && pack && history && !p.teach.unread ? ideaOf(pack, facts, userId, today, history)?.title ?? null : null), [stage, pack, facts, history, userId, today, p.teach.unread]);
 
   const greeting = (text: string, size = 14) => { const [a, name, b] = splitName(text, coach.name); return <T size={size} weight={600}>{a}{!!name && <T size={20} weight={800}>{name}</T>}{b}</T>; };

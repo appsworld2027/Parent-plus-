@@ -130,11 +130,13 @@ Parent branch `v6.6/development` (from `main` 8713d7467); each lane has its own 
 | Pull request | What runs |
 |---|---|
 | **Draft** (while you build) | Types and every unit, database and component test on three machines, and the V6 browser tests of the screens the change touches (TRACE.csv ties code to tests). A shortcut, not a verdict. |
-| **Ready for review** | Everything: all V6 browser tests on ten machines, the earlier ones on three, both app builds, and with them the offline tests once more with the sign-in shared over tabs, as on the preview (`V6_SHARED_SIGN_IN=1 npm run test:v6 -- offline`; QA-DEF-14609). |
-| **Ready, only documents or test results, into `main`, `MM/development` or `v6/integration`** | Everything without the browser tests and app builds. One file of another kind brings them back. |
-| Push to `main` or `MM/development`, a run by hand, a pull request into `ai/contract-*` | Everything. |
+| **Ready for review** | Everything: all V6 browser tests on thirteen machines, the earlier ones on three, both app builds, and with them the offline tests once more with the sign-in shared over tabs, as on the preview (`V6_SHARED_SIGN_IN=1 npm run test:v6 -- offline`; QA-DEF-14609). |
+| **Ready, only documents or test results, into `main`, `MM/development`, `v6/integration` or `pilot/development`** | Everything without the browser tests and app builds. One file of another kind brings them back. |
+| Push to `main`, `MM/development` or `pilot/development`, a run by hand, a pull request into `ai/contract-*` | Everything. |
 
 1. Open a pull request as a draft. Mark it ready when it is finished: `gh api -X POST repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review`. To go on building, turn it back into a draft.
-2. Merge only when **`ready-to-merge`** is green on the exact commit. It is skipped on a draft, and skipped or cancelled is not a pass (GitHub itself counts a skipped check as passed, so do not make it a required check as it is). Pointing a pull request at another branch starts everything again: wait for that run.
-3. A part that failed for the machine's sake is run again alone (`rerun-failed-jobs`); a test that is unsteady is a defect, and is not retried until it passes.
-4. Measured on the first run (#908, eight parts): quick checks 4 minutes, everything 14 (38 before). When a part of `v6-screens` passes 12 minutes, add a part.
+2. Merge only when **`ready-to-merge`** of the newest full run on the exact commit says `success`. It is skipped on a draft, and skipped or cancelled is not a pass (GitHub itself counts a skipped check as passed, so do not make it a required check as it is). Pointing a pull request at another branch starts everything again: wait for that run.
+3. A documents-only pull request says only that its documents are right, not that the parent is. When the parent's newest finished run is red, repair the parent before the next merge; GitHub does not stop you.
+4. Push seldom: the new push cancels the run before it, and that one still holds the next one back until its closing jobs (`browserless-report`, `foundation`, `ready-to-merge`) got a machine.
+5. A part that failed for the machine's sake is run again alone (`rerun-failed-jobs`); a test that is unsteady is a defect, and is not retried until it passes.
+6. Measured on the first run (#908, eight parts): quick checks 4 minutes, everything 14 (38 before). When a part of `v6-screens` passes 12 minutes, add a part.

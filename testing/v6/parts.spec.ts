@@ -1,5 +1,6 @@
 // Every shared V6 part next to the place it appears in the locked prototype: words, places, sizes, colours, and every drawn box (fill, line, corner, gradient).
 // V6-R-01, 02, 03, 04, 06, 08, 33, 40, 46. The app side is the sample page (src/ui/v6/Sample.tsx, opened with ?v6parts).
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { differences, measure, prototype, serverRefused } from './compare';
 import { reach } from './reach';
@@ -113,11 +114,17 @@ for (const [size, scale] of [['L', 1] /* chosen before V6.5: nothing changes any
     if (document.documentElement.scrollWidth > innerWidth + 1) out.push('the page scrolls sideways'); return [...new Set(out)]; });
   expect(wrong).toEqual([]);
 });
-test('the font files load on web, in all five weights, and the other two fonts apply', async ({ page }) => {
-  const files: string[] = []; page.on('response', r => { if (/PlusJakartaSans.*\.ttf/.test(r.url())) files.push(`${r.status()}`); });
+test('the font file loads on web, one for all five weights, each drawn as the phone app draws it, and the other two fonts apply', async ({ page }) => {
+  const files: string[] = []; page.on('response', r => { if (/PlusJakartaSans.*\.(ttf|woff2)/.test(r.url())) files.push(`${r.status()}`); });
   await page.goto('/?v6parts'); await expect(page.getByTestId('part-hero')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => [...document.fonts].filter(f => f.family.includes('PlusJakartaSans') && f.status === 'loaded').map(f => f.weight).sort().join())).toBe('400,500,600,700,800');
-  expect(files.length).toBeGreaterThanOrEqual(5); expect(files.every(s => s === '200')).toBe(true);
+  await expect.poll(() => page.evaluate(() => [...document.fonts].filter(f => f.family.includes('PlusJakartaSans') && f.status === 'loaded').map(f => f.weight).sort().join())).toBe('400 800');
+  await page.waitForLoadState('networkidle'); expect(files).toEqual(['200']);
+  // Said to hold five weights is not enough: each is measured, width and ink, beside the phone app's own file of that weight, and each is wider and darker than the one before.
+  const phone = ([['400Regular', 400], ['500Medium', 500], ['600SemiBold', 600], ['700Bold', 700], ['800ExtraBold', 800]] as const).map(([name, weight]) => ({ weight, file: readFileSync(`assets/fonts/PlusJakartaSans_${name}.ttf`).toString('base64') }));
+  const drawn = await page.evaluate(async list => { const draw = (font: string) => { const e = document.createElement('canvas'); e.width = 1300; e.height = 140; const c = e.getContext('2d')!; c.font = font; c.fillText('Explore Class Activities', 10, 100); const d = c.getImageData(0, 0, e.width, e.height).data; let ink = 0; for (let i = 3; i < d.length; i += 4) ink += d[i] / 255; return { width: c.measureText('Explore Class Activities').width, ink }; };
+    return Promise.all(list.map(async ({ weight, file }) => { const own = new FontFace(`Phone${weight}`, `url(data:font/ttf;base64,${file})`); document.fonts.add(await own.load()); return { weight, web: draw(`${weight} 100px PlusJakartaSans, monospace`), phone: draw(`100px Phone${weight}, monospace`) }; })); }, phone);
+  for (const [i, { weight, web, phone: want }] of drawn.entries()) { expect(Math.abs(web.width / want.width - 1), `width of ${weight}`).toBeLessThan(0.002); expect(Math.abs(web.ink / want.ink - 1), `ink of ${weight}`).toBeLessThan(0.01);
+    if (i) { expect(web.width, `${weight} is wider than the weight before`).toBeGreaterThan(drawn[i - 1].web.width + 1); expect(web.ink / drawn[i - 1].web.ink, `${weight} is darker than the weight before`).toBeGreaterThan(1.03); } }
   // Loaded is not enough: the same words must be drawn with it, so they are not as wide as in the fallback.
   const wide = (font: string) => page.evaluate(f => { const c = document.createElement('canvas').getContext('2d')!; c.font = f; return c.measureText('Explore Class Activities').width; }, font);
   expect(Math.abs(await wide('700 20px PlusJakartaSans, monospace') - await wide('700 20px monospace'))).toBeGreaterThan(5);

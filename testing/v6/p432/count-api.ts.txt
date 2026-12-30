@@ -1,0 +1,7 @@
+export { toParent, heldForParent } from '@T/src/v6/memory/rules';
+export { maybeSomebody, classmates, namesAnother } from '@T/src/v6/memory/names';
+export { namesIn, childNamesOf } from '@T/src/shared/childNames';
+export { kindOf, sortWords } from '@T/src/v6/review/sort';
+export { nobodysName, doesIt, alsoAName, calledToo, soundsLike, isRole } from '@T/supabase/functions/_shared/review/names';
+export { isThing, isWay } from '@T/supabase/functions/_shared/review/doer';
+export { aThing } from '@T/src/v6/names/place';

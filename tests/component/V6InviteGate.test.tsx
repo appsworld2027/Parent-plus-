@@ -24,8 +24,8 @@ import { AccountForm } from '../../src/auth/AccountForm';
 import { AuthGate } from '../../src/auth/AuthGate';
 import { InvitedFlow } from '../../src/v6/invited/InvitedFlow';
 import { FeedbackProvider, useFeedback } from '../../src/ui/ActionFeedback';
-import { INSIDE } from '../../src/start/parts';
-beforeAll(async () => { await INSIDE.load(); }, 60_000); // fetched ahead, as it is while a person signs in (QA-DEF-1101)
+import { INSIDE, SET_UP } from '../../src/start/parts';
+beforeAll(async () => { await Promise.all([INSIDE.load(), SET_UP.load()]); }, 60_000); // fetched ahead, as it is while a person signs in (QA-DEF-1101)
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let host: HTMLDivElement, root: Root;

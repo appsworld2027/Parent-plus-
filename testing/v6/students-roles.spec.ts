@@ -11,7 +11,8 @@ for (const role of ['admin', 'coach'] as const) {
   });
   test(`${role}: with no students yet, the screens say who adds them`, async ({ page }) => {
     await signIn(page, who, { role, data: data({ students: [], enrolments: [] }) }); await tab(page, 'Students'); await expect(page.getByText('The academy’s owner adds the students', { exact: true })).toBeVisible(); await expect(button(page, /Add students/)).toHaveCount(0);
-    await tab(page, 'Feedback'); await expect(page.getByText('The academy’s owner adds the students', { exact: true })).toBeVisible(); await expect(button(page, /Add students/)).toHaveCount(0);
+    // An administrator teaches no class, so Feedback begins with none and says where to write (05-DECISIONS, 29 Dec 2026, P435).
+    await tab(page, 'Feedback'); await expect(page.getByText(role === 'admin' ? 'No class of your own yet' : 'The academy’s owner adds the students', { exact: true })).toBeVisible(); await expect(button(page, /Add students/)).toHaveCount(0);
   });
   test(`${role}: with no class yet, no class to add either`, async ({ page }) => {
     await signIn(page, who, { role, data: data({ batches: [], enrolments: [], class_sessions: [] }) }); await tab(page, 'Feedback'); await expect(page.getByText('Start with a class', { exact: true })).toBeVisible(); await expect(button(page, 'Add a Batch')).toHaveCount(0);
@@ -20,7 +21,12 @@ for (const role of ['admin', 'coach'] as const) {
     await signIn(page, who, { role, data: data({ enrolments: [] }) }); await tab(page, 'Students'); await page.getByRole('button', { name: new RegExp(`^${who.kids[0]}`) }).first().click(); await expect(page.getByTestId('v6-student')).toBeVisible(); await expect(button(page, 'Add to a class')).toHaveCount(0);
   });
   test(`${role}: feedback is saved for the owner`, async ({ page }) => {
-    await signIn(page, who, { role, data: data({ marker: [1] }) }); await tab(page, 'Feedback'); await expect(button(page, '⚡ Quick')).toBeVisible(); await expect(button(page, '🎙 Voice')).toBeVisible(); /* V6 draws it for every coach (QA-DEF-14206) */
+    await signIn(page, who, { role, data: data({ marker: [1] }) }); await tab(page, 'Feedback');
+    if (role === 'admin') { // no class by itself: the way the page names, through the child, works
+      await expect(page.getByText('No class of your own yet', { exact: true })).toBeVisible(); await expect(button(page, '⚡ Quick')).toHaveCount(0); await button(page, 'Open Students').click();
+      await page.getByRole('button', { name: new RegExp(`^${who.kids[0]}`) }).first().click(); await expect(page.getByTestId('v6-student')).toBeVisible(); await page.locator('main').getByRole('button', { name: /^(?!Feedback$).*feedback/i }).first().click();
+    }
+    await expect(button(page, '⚡ Quick')).toBeVisible(); await expect(button(page, '🎙 Voice')).toBeVisible(); /* V6 draws it for every coach (QA-DEF-14206) */
     await button(page, '⌨ Type').click(); await page.getByLabel('Write feedback', { exact: true }).fill('We mixed two colours.'); await button(page, 'Preview message').click(); await button(page, 'Approve and save for the owner').click();
     await expect.poll(async () => (await sent(page, 'save_observation')).length).toBe(1); expect((await sent(page)).filter(x => OWNER_ONLY.test(x[0]))).toEqual([]);
   });

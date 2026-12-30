@@ -102,6 +102,8 @@ const saysClass = (words: string[]) => words.length > 0 && words.every(w => CLAS
 const NAME_WORD = `(?!(?:at|on|every|from|for|with|then|also|and|or|aur|in|near|by|my|our|am|pm|baje|${DAY_WORD})(?!\\p{L}))\\p{L}[\\p{L}\\p{M}'’.-]*`, NAME_SAID = `(?:(?:my|our|his|her|their|the)\\s+)?${NAME_WORD}(?:\\s+${NAME_WORD}){0,2}`, JOINS = '(?:\\s+(?:and|or|with|aur)\\s+|\\s*&\\s*)', HOMES = '(?:homes?|houses?|flats?|places?|apartments?|residence|bungalow|villa)';
 const BEFORE_HOME = new RegExp(`(?<!\\p{L})(at\\s+(?:the\\s+)?)((?:${NAME_SAID}(?:\\s*,\\s*|${JOINS})){0,5}?${NAME_SAID}\\s*,?${JOINS})(${NAME_SAID}\\s+${HOMES})(?!\\p{L})`, 'giu');
 const AFTER_HOME = new RegExp(`(?<!\\p{L})(${HOMES}\\s+of\\s+${NAME_SAID}?)((?:(?:\\s*,\\s*|${JOINS})${NAME_WORD}(?:\\s+${NAME_WORD})?){0,5}?${JOINS}${NAME_WORD}(?:\\s+${NAME_WORD})?)(?=\\s*(?:$|[.;\\n]|&)|\\s+(?:and|in|near)\\s|(\\s*,|\\s+(?:on|every|from|${DAY_WORD}(?!\\p{L}))))`, 'giu');
+/** "Rose and Lily Hall", "Little Stars and Big Dreams Hall in Baner": one place (QA-DEF-15023). A day or an hour after it may belong to a class called "Happy Hands Studio", unless no hour was said yet. */
+const HALLS = '(?:hall|school|academy|studio|cent(?:re|er)|club|gym|theat(?:re|er)|institute|college)', PLACE_AND = new RegExp(`(?<!\\p{L})(at\\s+(${NAME_SAID})\\s+)and(\\s+(${NAME_WORD}(?:\\s+${NAME_WORD}){0,2}?)\\s+${HALLS})(?=\\s*(?:$|[.;,\\n])|\\s+(?:in|near)\\s|(\\s+(?:at|on|every|from|\\d|${DAY_WORD}(?!\\p{L}))))`, 'giu'), /** Beside a name they say no class: "Little Stars". */ SIZE = /(?<!\p{L})(?:little|big|stars)(?!\p{L})/giu, IS_HALL = new RegExp(`(?<!\\p{L})${HALLS}$`, 'iu');
 const SMALL = new Set(['and', 'or', 'with', 'the', 'of', 'my', 'student']);
 const aClass = (words: string) => wordsOf(words).some(w => !HOME_WORD.test(w) && CLASS_WORDS.includes(w.toLowerCase()) && !SMALL.has(w.toLowerCase()));
 function oneHome(text: string): string {
@@ -109,6 +111,8 @@ function oneHome(text: string): string {
     // A day after the names may belong to a class of its own ("the home of Riya and Sketchers on Tuesday"), unless no hour was said yet.
     .replace(AFTER_HOME, (all, home: string, others: string, day: string | undefined, from: number) => (SOMEONES_HOME.test(home) && !aClass(others) && !(day && readTime(text.slice(0, from))) ? home : all));
 }
+/** Its "and" is marked, so that it neither parts two classes nor ends the place. */
+const onePlace = (text: string) => text.replace(PLACE_AND, (all, before: string, first: string, after: string, second: string, more: string | undefined, from: number) => (aClass(first.replace(SIZE, '')) || aClass(second.replace(SIZE, '')) || IS_HALL.test(first) || (more && readTime(text.slice(0, from))) ? all : `${before}a${IN_NAME}nd${after}`));
 /** "Beginners at Kothrud": the class, and where it is. V6 has no field for a place, so it is taken from the coach's words and never guessed. A name before "home" is left out: it may be a child's. */
 function placed(rest: string, /** The class is named elsewhere: all after "at" is the place. */ only = false): { name: string; place?: string } {
   const words = wordsOf(rest.replace(/@/g, ' at '));
@@ -126,7 +130,7 @@ function placed(rest: string, /** The class is named elsewhere: all after "at" i
     return { name: className([...before, ...(saysClass(tail) ? tail : []), ...(stop < 0 ? [] : after.slice(stop))].join(' ')), place: 'Home' };
   }
   if (!only && !named && where.length > 1) return { name: className(rest) };
-  const place = where.join(' ').slice(0, PLACE_MAX).trim();
+  const place = where.join(' ').replaceAll(IN_NAME, '').slice(0, PLACE_MAX).trim();
   return { name: className([...before, ...(stop < 0 ? [] : after.slice(stop))].join(' ')), place: big(place) };
 }
 function className(rest: string): string {
@@ -252,7 +256,7 @@ function readWeek(text: string): { week: Sitting[]; missed: Missed[] } {
     const words = unknownIn(readDays(piece).raw), { name, days, off } = about(words ? piece.replace(words, ' ') : piece);
     if (!off && (days.length ? name || beside || words : name && (joined || words))) missed.push({ name, days, ...ask(words) });
   };
-  for (const segment of oneHome(dayInName(plainWords(text))).split(/[;\n|]+|\.(?=\s|$)/)) {
+  for (const segment of onePlace(oneHome(dayInName(plainWords(text)))).split(/[;\n|]+|\.(?=\s|$)/)) {
     let broad: Day[] = [], said: Day[] = []; // "Sun 4 pm Clay, 5 pm Collage": a time with no day of its own belongs to the days just said
     const { out: read, left } = pieces(segment);
     const heard = read.filter(part => { if (!NO_CLASS.test(part.text)) return true; const at = readTime(part.text)!; for (const d of about(part.text).days) free.push({ day: d, start: hhmm(at.from) }); return false; })

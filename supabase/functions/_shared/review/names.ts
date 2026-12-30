@@ -4,7 +4,7 @@
 // Two children it could be, or a name that is not on the list: a label too, and the app asks who is meant. Nobody is guessed.
 // Not found, and said so: a nickname the app does not know in small letters or in an Indian script; a name the speech service wrote as another word.
 import type { AiChild } from './contract.ts';
-import { ENDINGS, EVERYDAY_ENGLISH, ORDINARY, PLAIN_ENGLISH, SMALL_WORDS, TAILS } from './words.ts';
+import { ENDINGS, EVERYDAY_ENGLISH, ORDINARY, PLAIN_ENGLISH, SMALL_WORDS, TAILS, canon } from './words.ts';
 
 const words = (s: string) => new Set(s.split(' '));
 /** Names that are also words, in English, in Hindi written in Latin letters and in Hindi: the child only where they stand like a name. The English ones are those of voice-draft/splitByChild.ts. */
@@ -70,7 +70,27 @@ const sounds = (w: string): string[] => {
   return [...new Set([...all, ...all.map(k => `~${usual(k)}`), ...all.map(k => `^${usual(indian ? k : k.replace(/e/g, 'a')).replace(/e/g, 'a')}`)])].filter(k => k.length > 2 || /^[^~^]/.test(k));
 };
 /** Written onto a name: in Indian scripts the app's own list, longest first; in Latin letters what coaches type. */
-const JOINED = [...new Set([...ENDINGS, ...TAILS].map(e => e.normalize('NFC')))].sort((a, b) => b.length - a.length), JOINED_LATIN = ['bhaiya', 'beta', 'mein', 'bhai', 'aur', 'koo', 'kee', 'didi', 'jee', 'ben', 'ji', 'ne', 'ko', 'ka', 'ki', 'ke', 'se'];
+const JOINED = [...new Set([...ENDINGS, ...TAILS].map(e => canon(e.normalize('NFC'))))].sort((a, b) => b.length - a.length), JOINED_LATIN = ['bhaiya', 'beta', 'mein', 'bhai', 'aur', 'koo', 'kee', 'didi', 'jee', 'ben', 'ji', 'ne', 'ko', 'ka', 'ki', 'ke', 'se'];
+/** Where an ending of that list begins in a word as it was written, or -1. The list is kept in one spelling, so what stands at the end of the word is brought into the same one first ("નું" is "નૂં", "ിൽ" is "ില്"). */
+export const endingWritten = (raw: string, ending: string): number => {
+  if (tailsOf.raw !== raw) { tailsOf.raw = raw; tailsOf.at = new Map(); for (let i = raw.length - 1; i > 0; i--) tailsOf.at.set(canon(raw.slice(i).replace(UNSEEN, '').normalize('NFC')), i); }
+  return tailsOf.at.get(ending) ?? -1;
+};
+/** The tails of the last word asked about: it is held against every ending in turn. */
+const tailsOf = { raw: '', at: new Map<string, number>() };
+/** THE rule for what is written onto a name, for every script and every ending (P403, 29 Dec 2026): the letters that are left may be a listed child only when the word as heard, and each step on the way to the name, could not be the name of somebody else. "राशिका" is Rashika as well as "of Rashi", "Manas" is Manas as well as "Mana's": both are asked. No name ends in the vowels e and o in an Indian script, and none in a whole word such as "साठी" or "bhai". */
+const couldBeNamed = (heard: string, ending: string): boolean => [...ending].length < 4 && !/^[a-z]{4,}ko$/i.test(heard) /* Marko and Niko are shorter */ && !(INDIAN.test(heard) && /[ेैोौंँःएओ]$/u.test(devanagari(heard)));
+/** Gujarati "-ને" has two readings, "to Raj" and "Rajan did it" (રાજને). Only the sentence decides: behind these the word is the one who gets or needs something, behind those the one who does it. No native speaker has read them. */
+const GETS = /^(?!.*(?<![\p{L}\p{M}])(?:નથી|નહીં|નહિ|નહોત[\p{M}]*|ન|ઘરે|ઘરમાં)(?![\p{L}\p{M}]).*(?:મળ|આવ|પડ))\s*(?:(?![\p{L}\p{M}]*(?:્ય[ોુાી]|ીધ|ધું|ધો|ઈને|ીને)|કે(?!\p{L}|\p{M}))[\p{L}\p{M}]+\s+){0,3}?(?:લાગ[\p{L}\p{M}]*|જોઈએ|જોઇએ|ગમ[\p{L}\p{M}]*|આવડ[\p{L}\p{M}]*|ફાવ[\p{L}\p{M}]*|વાગ[\p{L}\p{M}]*|મજા|મઝા|મળ(?:્ય[\p{M}]*|ી|ે|શે|તી|તું|તો|તા)|આવ(?:્ય[\p{M}]*|ી|ે|શે|તી|તું|તો|તા)|પડ(?:્ય[\p{M}]*|ી|ે|શે|તી|તું|તો|તા))(?![\p{L}\p{M}])/u, DOES_IT_GU = /^\s*(?:(?:સરસ|સારું|સારો|ખૂબ|આજે|એક|ગીત|ગરબા)\s+)*(?:(?:બોલ|બૉલ|દડો|કેચ|કૅચ) પકડ્ય[\p{L}\p{M}]*|રમ્ય[\p{L}\p{M}]*|ગાય[ુાો][\p{L}\p{M}]*|કૂદ્ય[\p{L}\p{M}]*|દોડ્ય[\p{L}\p{M}]*|નાચ્ય[\p{L}\p{M}]*|(?<=(?:સરસ|સારું|ખૂબ)\s+)કર્યું)(?![\p{L}\p{M}])/u;
+/** "રેહાને ... ગીત ગાયું": what is done here is done to a thing and never to a person, and nobody else in the line does it (no other word in "-એ"), so the "-ને" is Rehan's own. "બોલ આપ્યો, મદદ કરી, કહ્યું, બતાવ્યું" can be done to Reha: they stay a question. */
+const NO_OTHER_DOER = '(?:(?:[\\p{L}\\p{M}]+(?:ી|ઈ)ને|આજે|સાથે|માટે|હવે|વખતે|અંતે|ધીમે|ધીરે|દિવસે|કાલે|વચ્ચે|પાસે|રીતે|(?![\\p{L}\\p{M}]*[ેએ](?![\\p{L}\\p{M}]))(?!(?:મેં|અમે|તેણે|એણે|કે)(?![\\p{L}\\p{M}]))[\\p{L}\\p{M}]+)\\s+){0,7}?', DONE = '(?:્યો|્યું|્યા|્યાં|ી|યો|યું|યા|યાં|ઈ)(?:\\s+(?:છે|હતો|હતી|હતું|હતા|હતાં))?\\s*(?:[.!?।]|$)';
+const TO_A_THING = new RegExp(`^\\s+${NO_OTHER_DOER}(?:(?:દોર|ગા|વગાડ|જાળવ|સુધાર|ફટકાર|ઝીલ|પૂર|ભેળવ|પાથર)${DONE}|(?:પ્રેક્ટિસ|પ્રૅક્ટિસ|કસરત|કસરતો|બેટિંગ|બોલિંગ|ફિલ્ડિંગ|ડ્રિબલિંગ|મહેનત|પ્રયત્ન|કોશિશ|ડાન્સ|નૃત્ય|યોગ|આસન|ગોલ|અભ્યાસ|સુધારો|નમન|રજૂઆત|નમસ્કાર|વોર્મઅપ|પૂરું|પૂરી|પૂરો|પૂરા) કર${DONE}|(?:બોલ|બૉલ|દડો|કેચ|કૅચ|તાલ|લય) પકડ${DONE}|ભાગ લી(?:ધો|ધું)\\s*(?:છે|હતો)?\\s*(?:[.!?।]|$)|(?:પોઇન્ટ|પોઈન્ટ|રન) (?:મેળવ|બનાવ)${DONE})`, 'u');
+/** "રાજની મહેનત સારી હતી": a thing of the right gender right behind it, and then only what that thing is or did, to the end of the sentence. Then "-ની" and "-ના" can only mean "of", whoever the longer name could be. With a deed ("રાજની બેગ લાવી") Rajni may be the one, and a role ("કેપ્ટન છે") is no thing. */
+const HOW_IT_IS = '(?:દરેક|આખ[ીા]|ખૂબ|બહુ|ઘણ[ીાોું]|એકદમ|આજે|હવે|પણ|વધુ|થોડ[ીાોું]|સરસ|સુંદર|ઉત્તમ|મસ્ત|જોરદાર|જબરદસ્ત|મજબૂત|સ્થિર|સ્પષ્ટ|યોગ્ય|બરાબર|ઝડપી|લાલ|વાદળી|સાર[ીા]|નવ[ીા]|જૂન[ીા]|મોટ[ીા]|નાન[ીા]|સીધ[ીા]|ઊંચ[ીા]|ધીમ[ીા]|પહેલ[ીા]|બીજ[ીા]|છેલ્લ[ીા]|બધ[ીા]|પાક[ીા]|ચોખ્ખ[ીા]|સ્વચ્છ)', IT_IS = '(?:(?:હત[ીા]|છે|નથી|નહોત[ીા]|દેખા(?:ઈ|ય|યા|ઇ)|વધ(?:ી|્યા|ે)|સુધર(?:ી|્યા|ે)|ઘટ(?:ી|્યા|ે)|થ(?:ઈ|યા|ાય)|બદલા(?:ઈ|યા)|લાગ(?:ી|્યા))(?![\\p{L}\\p{M}])\\s*){1,2}(?:[.!?।]|$)';
+const OF_HER = new RegExp(`^\\s+(?:${HOW_IT_IS}\\s+){0,2}(?:બેગ|બૅગ|બોટલ|બૉટલ|વારી|પેન્સિલ|ચોપડી|નોટબુક|ખુરશી|સાઇકલ|સાયકલ|પ્રેક્ટિસ|પ્રૅક્ટિસ|કિક|બેટિંગ|બોલિંગ|ફિલ્ડિંગ|સર્વિસ|ગતિ|ઝડપ|સ્પીડ|મહેનત|એનર્જી|ઊર્જા|તાકાત|ટેકનિક|ટેક્નિક|પકડ|ગ્રીપ|લવચીકતા|એકાગ્રતા|ચપળતા|સ્ફૂર્તિ|શિસ્ત|આવડત|રમત|તૈયારી|ભૂલ|ડ્રોઇંગ|વાર્તા|છલાંગ|દોડ|યાદશક્તિ|આંગળીઓ|આંખો|મુદ્રા|સમજ|જિજ્ઞાસા|સ્થિરતા)\\s+(?:${HOW_IT_IS}\\s+){0,3}${IT_IS}`, 'u');
+const OF_HIS = new RegExp(`^\\s+(?:${HOW_IT_IS}\\s+){0,2}(?:શોટ|શૉટ|શોટ્સ|પગ|હાથ|ખભા|ઘૂંટણ|સ્ટેપ|સ્ટેપ્સ|પાસ|કેચ|કૅચ|પંચ|થ્રો|સ્ટ્રોક|સ્ટ્રોક્સ|અક્ષરો|રંગો|શબ્દો|જવાબ|જવાબો|સવાલો|પ્રશ્નો|પ્રયત્નો|આસનો|પોઝ|કૂદકા|ગુણ|વાળ|શ્વાસ|હાવભાવ|મૂવ્સ|સ્કોર|રન|ચિત્રો)\\s+(?:${HOW_IT_IS}\\s+){0,3}${IT_IS}`, 'u');
+/** "મેં રાજને બોલ આપ્યો": the one who gives stands right in front, so the "-ને" is "to Raj". */
+const I_DID = /(?:^|[.!?।]\s*)(?:(?:આજે|કાલે|પછી|અને)\s+)?(?:મેં|અમે)\s+$/u;
 /** Verbs that are also a name: "कर दिया" is no child. */
 const GAVE = words('diya kiya liya gaya aya दिया किया लिया गया आया दी की ली');
 /** Common words that sound like a name, or are one letter away from one. */
@@ -80,6 +100,8 @@ const NOT_A_NAME = words('में मे खेल खेला खेली �
 /** The most common Hindi and Hinglish words of a class: hidden only when a name on the list is written exactly so (P314, 28 Dec 2026). Those that are also names, such as "khushi", stand in ALSO_WORDS instead. */
 const OF_A_CLASS = new Set(words('शांत शान्त खेल खेला खेली खेले खेलो खेलते खेलना रस्सी समय आकार मेरा मेरी मेरे हमारा हमारी हमारे तुम्हारा उसका उसकी उसके इसका इसकी अपना अपनी अपने हम तुम आप मैं में मे मैंने हमने सबने उसने इसने उनको इनको मुझे हमें यह ये वह वो जो जब तब अब आज कल अभी फिर बाद पहले साथ पास दूर ऊपर नीचे आगे पीछे अंदर बाहर यहाँ यहां वहाँ वहां कहाँ कैसे क्यों क्या कौन कितना कितने बहुत थोड़ा थोड़ी ज़्यादा ज्यादा कम सब सभी कुछ एक दो तीन चार पांच पाँच दस बार है हैं था थी थे हो हुआ हुई हुए रहा रही रहे गए गई गयी जाना जाओ आना आओ आए आई आते करो करना करते करके कर रखना रखो पकड़ो पकड़ा पकड़ना कूदा कूदना कूदो दौड़ा दौड़ना दौड़ो भागा चला चली चले चलो चलना बैठा बैठो बैठना खड़ा खड़े उठा उठो देखा देखो देखना सुना सुनो सुनना बोला बोले बोलो सीखा सीखो सीखना सिखाया गाना गाया गाने नाच नाचे बनाया बनाना बनाए रंग लाल पीला पीली नीला काला काली हरा सफेद गोल गेंद बॉल खिलौना कागज कैंची काम पानी हाथ पैर सिर कमर घुटना मज़ा मजा मज़े मजे अच्छा अच्छी अच्छे सही गलत तेज़ धीरे जल्दी मुश्किल आसान बड़ा बड़ी छोटा छोटी नया नई नए बच्चे बच्चों बच्चा कक्षा क्लास कहानी कविता मिला मिले मिली मिलाया मिलाओ आराम '
   + 'khel khela kheli khele khelo khelte khelna rassi samay aakar akaar akar mera meri mere hamara hamari hamare uska uski uske iska iski apna apni apne hum tum main mein mai maine humne sabne usne isne unko mujhe hame yeh ye woh wo jab tab ab aaj kal abhi phir baad pehle saath sath paas door upar neeche niche aage peeche andar bahar yahan wahan kahan kaise kyun kya kaun kitna kitne bahut thoda thodi zyada jyada kam sab sabhi kuch ek teen paanch panch das baar hai hain tha thi the hua hui hue raha rahi rahe gaye gayi jana jao aana aao aaye aayi karo karna karte karke kar rakhna rakho pakdo pakda pakadna kooda koodna koodo dauda daudna daudo bhaga chala chali chale chalo chalna baitha baitho baithna khada khade utha utho dekha dekho dekhna suna suno sunna bola bole bolo seekha seekho seekhna sikhaya gaana gaya gaane naach naache banaya banana banaye rang laal peela peeli neela kaala kaali hara safed gol gend khilona kagaz kainchi kaam pani haath hath pair sir kamar ghutna maza mazaa maze accha acha acchi acche achha sahi galat tez dheere jaldi mushkil aasan bada badi chhota chota chhoti choti naya nayi naye bachche bachcho bachchon bachcha kaksha kahani mila mile mili milaya milao aaram aram').values().map(w => w.normalize('NFC')));
+/** Everyday Gujarati words of a class, above all those that end like a doer's name (-એ, -ને) or sound like a name: "જોઈએ" (needs) is not Joy (P385, 29 Dec 2026). No native speaker has read this list. */
+for (const w of words('જોઈ જોઈએ જોઈને જોયું જોયો જોયા જોવા જોવું સવારે સાંજે બપોરે રાતે દિવસે વખતે સમયે સાથે હાથે પગે ઘરે અંતે છેલ્લે પહેલે પહેલા બીજે ત્રીજે આગળ પાછળ ઉપર નીચે વચ્ચે ધીમે ધીરે મારે તારે અમારે તમારે મને તને એને તેને તેમને અમને તમને બધાને કોઈને કોને જેને પોતાને એણે તેણે મેં તમે અમે આપણે બધાએ બધા સૌએ બંનેએ કોઈએ કોણે એકે બાળકોએ બાળકો બાળકે બાળકને છોકરાએ છોકરીએ છોકરાઓએ છોકરીઓએ છોકરાને છોકરીને શિક્ષકે કોચે ટીમે મમ્મીએ પપ્પાએ આવે જાય રમે કરે બોલે ચાલે દોડે કૂદે પકડે ફેંકે મૂકે રાખે શીખે સાંભળે બેસે ત્યારે જ્યારે અત્યારે ક્યારે અને છે હતો હતી હતા રમીને કરીને લઈને જઈને આવીને ગાઈને કૂદીને દોડીને પકડીને બેસીને હસીને બોલીને રહીને શીખીને સાંભળીને ચાલીને બનાવીને રમવાને બોલને દડાને ગીતને રંગને તાલને દોરડાને રમ્યો રમ્યું રમ્યા રમી આજે કાલે હવે પછી સારું સારી સરસ ખૂબ મદદ')) OF_A_CLASS.add(w.normalize('NFC'));
 /** Names that are also words, by their sound, so in both scripts: such a child is always asked. Besides these, every word of the lists above. */
 const ALSO_WORDS = new Set([...words('khushi joy asha aasha taara hope grace faith will may rose star sunny happy lucky honey sweety angel dream sky rain summer autumn winter spring april june august dawn eve holly ivy lily jasmine poppy daisy violet iris olive ruby pearl amber crystal jade gem jewel melody harmony mercy patience charity prudence verity trinity christian frank ernest mark bill bob jack rob nick pat drew art sandy rich rusty gene grant chase hunter miles river brook forest cliff glen heath ray skye king prince princess earl major '
   + 'om dil mann man suraj sooraj chand chanda jyoti roshni pooja puja prem pyar shanti shakti suman kiran kamal aarti arti deepak deep deepa sagar megha badal barsha varsha barkha pushpa phool lata gita geeta kavita kahani kalpana sapna smriti bharat laal lal nil neela nila hari shyam kala kali moti heera ratna mani sona chandi raja rani raj maharaja guru vir jeet jay vijay vijaya ajay khel akash aakash dharti usha sandhya rekha naina madhu amrit jal ganga nadi hawa pavan pawan anand ananda sukh karma dharma satya shraddha bhakti mala maya leela kriti aakriti vandana prarthana sadhana seema himmat bahadur noor nur iman insaan pari gulab chameli mehndi mehendi suhana suhani sundar pyari meethi laddu chotu chhotu motu munna munni guddu guddi babu baby prakash ujjwal aman shaan shan umang utsav tarang lehar sangeeta sangeet sur swara sargam raag taal nritya titli mor koyal mayur hans sher chetan chetna jeevan umeed ummeed dua barkat sahil kinara manzil mehak khushbu khushboo sugandh chandan kesar tulsi neem sneh prerna prerana bhavna bhavana ichha akanksha abhilasha tamanna armaan gaurav garima mahima samarth saksham sahaj saral shubh mangal ravi ekta anant amar kushal anmol param uday vani dhara tej tejas chanchal sheetal shital komal nirmal pavitra nishchay sankalp lakshya laksh kadam dhyan dhyaan vishwas samay gyan vidya shiksha pragati unnati vikas nayan lakshmi durga saraswati ganesh krishna shiva ram ')].filter(Boolean).map(sound));
@@ -95,10 +117,17 @@ export const nobodysName = (raw: string): boolean => { const k = norm(raw); retu
 const IS_DOING = new Set([...PEOPLE_DO].filter(w => !/^(?:ka|ki|ke|se|का|की|के|से)$/.test(w))), TO_PERSON = words('give gave help helped ask asked tell told show showed remind praise encourage encouraged watched saw let paired');
 /** Also names, and nothing one says of a class: typed in small letters they are the child. */
 const HARDLY_WORDS = words('raj ravi akash aakash gaurav vijay vijaya ajay krishna ganesh lakshmi laxmi durga saraswati shiva hari shyam garima mahima vikas tejas anmol vir jeet aman chetan naina kiran suman');
+/** In no other list, but children are called so. */
+const CALLED_TOO = new Set([...words('दिया jaya roshni रोशनी navin नवीन')].map(sound));
+const HARDLY_SOUNDS = new Set([...HARDLY_WORDS].map(sound));
 const COMMON_WORD = (w: string): boolean => !HARDLY_WORDS.has(norm(w));
 /** "Taught", "climbed", "was": behind a name it says what somebody does. */
 /** A word that is somebody's name as well: with a capital inside a sentence it is most likely the name. */
+/** The most common Hindi words of a class in Latin or Hindi letters, written exactly so. */
+export const ofAClass = (raw: string): boolean => OF_A_CLASS.has(norm(raw));
 export const alsoAName = (raw: string): boolean => EVERYDAY.has(norm(raw));
+/** A word of a class that children are called as well (kiran, दिया, आशा, vikas): where a person stands it is the child. */
+export const calledToo = (raw: string): boolean => ALSO_WORDS.has(sound(raw)) || HARDLY_WORDS.has(norm(raw)) || HARDLY_SOUNDS.has(sound(raw)) || CALLED_TOO.has(sound(raw));
 export const doesIt = (raw: string): boolean => { const k = norm(raw); return IS_DOING.has(k) || DID.has(k) || /^[a-z]{2,}ed$/.test(k); };
 /** Letters this rule cannot read (Urdu, Cyrillic and others): a name in them would not be found, so the sentence is not sent. */
 export const unreadable = (text: string): boolean => /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}\u0900-\u0D7F]/u.test(text.replace(UNSEEN, ''));
@@ -143,6 +172,20 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
   children.forEach((c, i) => c.names.forEach(n => learn(n, i))); others.forEach((n, i) => learn(n, children.length + i));
   const almost = (raw: string) => { const k = sound(raw); return k.length > 3 && [-1, 0, 1].some(d => near.get(k.length + d)?.some(p => p.length > 3 && p[0] === k[0] && apartByOne(p, k))); };
   const tokens = children.map(c => c.names.map(n => cut(n).map(w => w.raw.normalize('NFC')))), capital = (w: string) => w.charAt(0).toLocaleUpperCase() + w.slice(1);
+  /** First names as they sound, for a word that is nearly one. */
+  const firstSounds = children.flatMap((c, i) => c.names.flatMap(n => cut(n).slice(0, 1).map(w => ({ kid: i, k: sound(w.raw), raw: w.raw }))));
+  /** Misheard in Indian letters ("આર્વ", "तमवी"): the children it is nearly. They are offered, never guessed. */
+  const nearly = (raw: string): number[] => {
+    const k = sound(raw), b = bones(k); if (!INDIAN.test(raw) || k.length < 3) return [];
+    return [...new Set(firstSounds.filter(f => f.k.length > 3 && f.k[0] === k[0] && (f.k === k || apartByOne(f.k, k) || (b.length > 1 && bones(f.k) === b) || (b.length > 3 && apartByOne(bones(f.k), b)))).map(f => f.kid))];
+  };
+  /** Only a loose likeness between the scripts, and too little of it: "રેયો" and Rao share one consonant; "जोई" is not how Joy is written ("जॉय"). Then the child is asked about, with whoever else it may be. */
+  const loosely = (raw: string, kid: number): boolean => {
+    if (!INDIAN.test(raw)) return false; const hits = sounds(raw).filter(s => alike.get(s)?.has(kid)), own = tokens[kid].flat();
+    if (hits.length && hits.every(s => s[0] === '^' && s.slice(1).replace(/[aeiouy]/g, '').length < 2)) return true;
+    const k = sound(raw), same = own.filter(w => sound(w) === k); return /[\u0907\u0908\u0A87\u0A88]$/.test(raw.normalize('NFC')) && same.length > 0 && same.every(w => /[aeo]y$/i.test(w));
+  };
+  const rivals = (raw: string): number[] => { const k = sound(raw); return firstSounds.filter(f => f.k.length > 2 && f.k[0] === k[0] && apartByOne(f.k, k)).map(f => f.kid); };
   /** Whoever has a name that sounds like this one. */
   const soundAlikes = (raw: string) => new Set([raw, ...(OTHER_FORM.get(norm(raw)) ?? [])].flatMap(w => sounds(w)).flatMap(s => [...(alike.get(s) ?? [])]));
   /** The one rule for being sure (P314, 28 Dec 2026): the listed name itself, letter for letter and with a capital, from its first word on; a name that is also a word (Diya, Khushi) only with a capital where a person stands (`person`); typed words also in small letters ("raj was shy") when nobody would use the name as a word in a class; and no other child of this class has a name that sounds the same: the note is about this class, so a namesake in another one changes nothing (P314). `rest`: what is written onto it. */
@@ -169,23 +212,37 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
     const starts = (i: number) => i === 0 || /[.!?।\n:"“]/.test(text.slice(all[i - 1].to, all[i].from));
     const follows = (i: number, set: Set<string>) => i + 1 < all.length && !starts(i + 1) && set.has(norm(all[i + 1].raw)), after = (i: number, set: Set<string>) => i > 0 && !starts(i) && set.has(norm(all[i - 1].raw));
     /** Who a word may be: `exact` as spelled on the list, `all` also by its sound; and how much of it is the name. `inName`: it stands right behind the first name. */
-    type Found = { exact: Set<number>; all: Set<number>; to: number; /** It may be the word. */ doubt?: boolean };
+    type Found = { exact: Set<number>; all: Set<number>; to: number; /** It may be the word. */ doubt?: boolean; /** Too little to go by: asked. */ soft?: boolean };
     const look = (said: string): Omit<Found, 'to'> | null => {
+      let thin = false;
       const raw = /\p{L}/u.test(said) ? said.replace(/\p{N}+/gu, '') : said, exact = new Set(spelling.get(norm(raw))), all = new Set([...exact, ...(forms.get(norm(raw)) ?? [])]), indian = INDIAN.test(raw), own = indian ? heardIndian : heardLatin, other = indian ? heardLatin : heardIndian;
       // The children of this class by their sound. Everybody else of the academy as spelled, in both scripts: with hundreds of names nearly every word would sound like one (P314).
-      for (const s of sounds(raw)) { if (raw.length > 2 && s[0] !== '^') own.get(s)?.forEach(n => isKid(n) && all.add(n)); other.get(s)?.forEach(n => all.add(n)); if (!all.size && /^[^~^]/.test(s) && bones(s).length > 2) (indian ? bareLatin : bareIndian).get(bones(s))?.forEach(n => all.add(n)); }
+      for (const s of sounds(raw)) { if (raw.length > 2 && s[0] !== '^') own.get(s)?.forEach(n => isKid(n) && all.add(n)); other.get(s)?.forEach(n => { if (s[0] === '^' && !all.has(n)) thin = true; all.add(n); }); if (!all.size && /^[^~^]/.test(s) && bones(s).length > 2) (indian ? bareLatin : bareIndian).get(bones(s))?.forEach(n => { all.add(n); thin = true; }); }
       // An ending may stand behind the name: "கபீருக்கு", for Kabir.
       if (TAMIL.test(raw)) { const t = forTamil(sound(raw)); for (let n = t.length; n > 1 && !all.size; n--) if (n === t.length || n > 2) tamil.get(t.slice(0, n))?.forEach(k => all.add(k)); }
-      return all.size ? { exact, all } : null;
+      // Without its a's "अमीरा" is Mira and "समीरा" is Samir: another a at either end is another name.
+      const edges = (k: string) => `${k[0] === 'a'}${k.endsWith('a')}`, mine = edges(sound(raw)); if (thin) thin = ![...all].some(n => isKid(n) && tokens[n].flat().some(t => edges(sound(t)) === mine && (bones(sound(t)) === bones(sound(raw)) || sounds(t).some(x => sounds(raw).includes(x)))));
+      // "Manish Shah" read as one word sounds like Manisha: where only first name and surname together sound like it, somebody else may be meant (P415).
+      const heard = sounds(raw), seam = [...all].some(n => isKid(n) && !exact.has(n) && tokens[n].some(name => name.length > 1 && sounds(name.join('')).some(x => heard.includes(x))) && !tokens[n].flat().some(t => sounds(t).some(x => heard.includes(x))));
+      return all.size ? { exact, all, ...((thin || seam) && { soft: true }) } : null;
     };
     const ownersOf = (i: number, inName = false): Found | null => {
       const w = all[i], key = norm(w.raw), indian = INDIAN.test(w.raw), big = large(w.raw), common = EVERYDAY.has(key) || COMMON.has(key) || NOBODY.has(key);
-      const free = OF_A_CLASS.has(key) && (indian || !big || starts(i)); let found = free ? null : look(w.raw), to = w.to;
+      const free = OF_A_CLASS.has(key) && (indian || !big || starts(i)); let found = free ? null : look(w.raw), to = w.to, soft = false, doer = false;
       if (free) { const exact = new Set(written.get(key)); if (!exact.size) return null; found = { exact, all: exact }; }
       // Up to three endings, one behind the other: "ashajiko", "आशाजीको".
-      const cutOff = (raw: string, times: number): void => { for (const e of indian ? JOINED : ['s', ...JOINED_LATIN]) if (!found && (indian ? raw : norm(raw)).endsWith(e) && [...raw].length - [...e].length > 1 && !OF_A_CLASS.has(key)) { const stem = raw.slice(0, -e.length); found = look(stem); if (found) to = w.from + stem.length; else if (times) cutOff(stem, times - 1); } };
+      const cutOff = (raw: string, times: number): void => { for (const e of indian ? JOINED : ['s', ...JOINED_LATIN]) if (!found && !OF_A_CLASS.has(key)) { const at = indian ? endingWritten(raw, e) : norm(raw).endsWith(e) ? raw.length - e.length : -1, stem = raw.slice(0, Math.max(at, 0)); if ([...stem].length < 2) continue; found = look(stem); if (found) to = w.from + stem.length; else if (times) cutOff(stem, times - 1); if (found && couldBeNamed(raw, e) && !(raw === w.raw && ((e === 'ની' && OF_HER.test(text.slice(w.to))) || (e === 'ના' && OF_HIS.test(text.slice(w.to)))))) soft = true; } };
       if (!found) cutOff(w.raw, 2);
-      if (!found) return null; const hit = { ...found, to }; if (!common || (inName && (big || indian))) return hit;
+      // Gujarati writes the doer's -એ as a sign on the last letter: "કબીરે", "રેહાને". On a short name or a word it is asked; in Hindi letters the word is only compared with first names, further down.
+      if (!found && !common && /\u0AC7$/.test(w.raw)) { const stem = w.raw.slice(0, -1); found = [...stem].length > 1 ? look(stem) : null; doer = !!found; if (found) soft = sound(stem).length < 4 || alsoWord(stem); }
+      if (!found) return null;
+      if ((doer || to < w.to) && /ને$/u.test(w.raw) && !w.raw.endsWith('નને')) {
+        const other = look(w.raw.slice(0, doer ? -2 : -1)); if (other) found = { exact: new Set([...found.exact, ...other.exact]), all: new Set([...found.all, ...other.all]) };
+        const toHim = !doer && I_DID.test(text.slice(0, w.from)); if ((other && !toHim) || (!toHim && !(doer ? DOES_IT_GU.test(text.slice(w.to)) || TO_A_THING.test(text.slice(w.to)) : GETS.test(text.slice(w.to)))) || (doer && I_DID.test(text.slice(0, w.from)))) soft = true;
+      }
+      // "રાજની બેગ" is Raj's bag, also where a Rajni is in the class.
+      if (to === w.to && !doer && /[\u0A80-\u0AFF]ન[ીા]$/u.test(w.raw) && bones(sound(w.raw.slice(0, -2))).replace(/[aeiou]/g, '').length > 1) soft = true;
+      const hit = { ...found, to, soft: soft || !!found.soft }; if (!common || (inName && (big || indian))) return hit;
       if ((big && MONTHS.has(key) && after(i, BEFORE_TIME)) || !(follows(i, PEOPLE_DO) || (big && !starts(i)) || (big && follows(i, AND)))) return { ...hit, doubt: true }; return hit;
     };
     const labels: string[] = [];
@@ -197,14 +254,15 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
       const w = all[i], found = ownersOf(i);
       if (!found) {
         const key = norm(w.raw); if ([...w.raw].length < 3 || OF_A_CLASS.has(key) || NOBODY.has(key) || nobody.has(key) || EVERYDAY.has(key) || COMMON.has(key)) continue;
-        if (/^(?:ने|ne)$/i.test(all[i + 1]?.raw ?? '') && beside(i + 1) && !DOER.has(w.raw.normalize('NFC').toLowerCase())) { swap(w.from, w.to, [], false); continue; }
+        if (/^(?:ने|ne)$/i.test(all[i + 1]?.raw ?? '') && beside(i + 1) && !DOER.has(w.raw.normalize('NFC').toLowerCase())) { swap(w.from, w.to, nearly(w.raw), false); continue; }
+        const stem = /^(.+?)(?:ને|એ|ે|(?<!ा)ने|े)$/u.exec(w.raw)?.[1] /* "मिलाने" is a verb */, offered = stem ? nearly(stem) : []; if (offered.length) { swap(w.from, w.to, offered, false); continue; }
         const near = almost(w.raw); if ((INDIAN.test(w.raw) || !large(w.raw)) && !near) continue;
         // Reads like a name that is not on the list.
         const mid = !starts(i), pair = i + 2 < all.length && follows(i, AND) && large(all[i + 2].raw), row = mid && /^,\s*$/.test(text.slice(all[i - 1].to, w.from)) && (follows(i, AND) || text[w.to] === ',');
         if (near || follows(i, PEOPLE_DO) || pair || row || (mid && after(i, BEFORE_PEOPLE))) swap(w.from, w.to, [], false);
         continue;
       }
-      let { exact, all: who, to, doubt = false } = found, stranger = i > 0 && TITLES.has(norm(all[i - 1].raw)) && /^\.? $/.test(text.slice(all[i - 1].to, w.from)); const from = w.from, start = i, said = [{ raw: text.slice(w.from, to), rest: text.slice(to, w.to) }];
+      let { exact, all: who, to, doubt = false, soft = false } = found, stranger = i > 0 && TITLES.has(norm(all[i - 1].raw)) && /^\.? $/.test(text.slice(all[i - 1].to, w.from)); const from = w.from, start = i, said = [{ raw: text.slice(w.from, to), rest: text.slice(to, w.to) }];
       while (to === all[i].to && beside(i + 1)) {
         const more = ownersOf(i + 1, true); if (!more) break; const both = new Set([...who].filter(n => more.all.has(n)));
         if (!both.size) { // "Rehan Shah", where Rehan is a Khan: somebody else.
@@ -217,7 +275,8 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
       const kids = kidsOf(who), alone = kids.length === 1 && !(beside(i + 1) && strange(i + 1)) && !(beside(start) && strange(start - 1)), behind = text.slice(to), next = norm(all[i + 1]?.raw ?? ''), person = /^['’]s(?!\p{L})/u.test(behind) || /^\s*(?:ko|ne)(?!\p{L})/iu.test(behind) || (/^\s+$/.test(text.slice(to, all[i + 1]?.from ?? to)) && (IS_DOING.has(next) || DID.has(next) || /^[a-z]{2,}ed$/.test(next))) || (start > 0 && !starts(start) && TO_PERSON.has(norm(all[start - 1].raw))), sure = alone && certain(kids[0], said, person && !MONTHS.has(norm(w.raw)));
       // A word that is also a name: only where it stands like one. "Khushi se", "khushi ki baat" is joy. And a name spelled as that of a child of another class is that child's.
       const asWord = said.some(s => alsoWord(s.raw)) && ((doubt && !(large(w.raw) && /^['’]s(?!\p{L})/u.test(text.slice(to))) && !(starts(start) && large(w.raw) && i + 1 < all.length && !starts(i + 1) && (DID.has(next) || /^[a-z]{2,}ed$/.test(next)))) || next === 'se' || next === 'से' || /^(?:baat|बात)$/.test(norm(all[i + 2]?.raw ?? '')));
-      const likely = alone && !stranger && !asWord && !(exact.size && !kids.some(k => exact.has(k))); swap(from, to, stranger ? [] : kids, sure && likely, !INDIAN.test(all[i].raw) ? text.slice(to, all[i].to) : '', !doubt && kids.some(k => exact.has(k)), true, doubt && !stranger && !likely && isWord(w.raw), likely);
+      if (!soft && kids.length === 1 && said.length === 1 && loosely(said[0].raw, kids[0])) { soft = true; kids.push(...rivals(said[0].raw).filter(n => !kids.includes(n))); kids.sort((a, b) => a - b); }
+      const likely = !soft && alone && !stranger && !asWord && !(exact.size && !kids.some(k => exact.has(k))); swap(from, to, stranger ? [] : kids, sure && likely, !INDIAN.test(all[i].raw) ? text.slice(to, all[i].to) : '', !doubt && kids.some(k => exact.has(k)), true, doubt && !stranger && !likely && isWord(w.raw), likely);
     }
     swaps.sort((a, b) => a.from - b.from); let out = '', at = 0; const places: { from: number; to: number; a: number; b: number }[] = [];
     for (const s of swaps) { out += text.slice(at, s.from); places.push({ from: out.length, to: out.length + s.put.length, a: s.from, b: s.to }); out += s.put; at = s.to; }

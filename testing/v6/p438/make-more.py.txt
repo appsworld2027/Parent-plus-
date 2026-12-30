@@ -1,0 +1,33 @@
+import os,re
+S='/tmp/claude-0/s/966834880034/scratchpad/'
+rd=lambda f:open(S+f).read().split() if os.path.exists(S+f) else []
+fl=set(rd('flag.txt'))|set(rd('flag2.txt'))
+def rows(ws,q=250):
+    out=[];cur=''
+    for w in ws:
+        if len(cur)+len(w)>q: out.append(cur.strip());cur=''
+        cur+=' '+w
+    out.append(cur.strip());return '\n'.join(out)
+hi=sorted((set(rd('hi_new.txt'))|set(rd('hi_add.txt')))-fl);st=sorted((set(rd('st_new.txt'))|set(rd('st_add.txt')))-fl);en=sorted((set(rd('en_new.txt'))|set(rd('en_add.txt')))-fl);hl=sorted(set(rd('hl_add.txt'))-fl);cal=sorted(set(rd('called.txt')))
+open('src/v6/names/more.ts','w').write(f'''// More everyday words of a class (P438, 29 Dec 2026), written for this app from no other list, and read against 2,300 names (tests/v66-names-of-children.json): a word that is also somebody's name does not stand here, so that it stays a question.
+// Add words freely; tests/v66-names-more.test.ts refuses one that is a name.
+/** Hindi, as `plainly` (everyday.ts) writes it. */
+export const HINDI_MORE = `
+{rows(hi)}`;
+/** Hindi doings without an ending. */
+export const HINDI_DOINGS = `
+{rows(st)}`;
+/** English, small letters. */
+export const ENGLISH_MORE = `
+{rows(en)}`;
+/** Hindi in Latin letters that is not written as it is said. */
+export const HINGLISH = `
+{rows(hl)}`;
+/** Children are called so, or nearly so, and it is said like a Hindi word (Karan, करना): in Latin letters no Hindi word excuses these. */
+export const CALLED_LIKE_A_WORD = `
+{rows(cal)}`;
+/** Hindi words that children are really called (मुस्कान, दिशा): asked about wherever they stand. */
+export const CALLED_IN_HINDI = `
+{rows(sorted(set(rd('block_hi.txt'))))}`;
+''')
+print(len(hi),len(st),len(en),len(hl),len(cal))

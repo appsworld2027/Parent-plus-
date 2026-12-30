@@ -29,14 +29,14 @@ export function Correct(props: Props) {
 }
 
 function Panel({ data, facts, reload, onClass, edit, setEdit, onSaved }: Props & Kept) {
-  const { t } = useLook(), { toast } = useShell(), [busy, setBusy] = useState(false), [problem, setProblem] = useState(''), lock = useRef(false), still = useStillUnasked();
+  const { t } = useLook(), { toast } = useShell(), [busy, setBusy] = useState(false), [problem, setProblem] = useState(''), lock = useRef(false), old = useRef<(() => void) | void>(undefined), still = useStillUnasked();
   const classes = data.batches.filter(b => !b.archived_at);
   const once = async (work: () => Promise<void>) => {
     if (lock.current) return;
-    lock.current = true; setBusy(true); setProblem('');
+    lock.current = true; setBusy(true); setProblem(''); old.current?.(); old.current = undefined;
     try { await work(); } catch (e) {
       if (e instanceof PublishRefused) setProblem(t('page.fix', { what: Object.keys(e.fieldErrors).map(field).join(', ') }));
-      else toast(t(noAnswer(e) ? 'page.not-known' : 'page.not-changed'));
+      else old.current = toast(t(noAnswer(e) ? 'page.not-known' : 'page.not-changed'), 'stays');
     } finally { await reload(); lock.current = false; setBusy(false); }
   };
   const field = (f: string) => t((['activity', 'about', 'age_group', 'area', 'price_note', 'slug'].includes(f) ? `page.field-${f}` : 'page.field-other') as never);

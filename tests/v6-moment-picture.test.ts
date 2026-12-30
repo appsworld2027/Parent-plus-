@@ -4,7 +4,7 @@ vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { captionNames, preview, standing, suggestCaption, type MomentForShare } from '../src/v6/picture/model';
 
 const meera = { id: 'k1', name: 'Meera Shah' }, rehan = { id: 'k2', name: 'Rehan Iyer' }, kids = [meera, rehan];
-const m = (more: Partial<MomentForShare> = {}): MomentForShare => ({ id: 'c1', mode: 'photo', academy: 'a1', session: 's1', className: 'Little Artists', activity: 'Colour table', who: [meera], nobody: false, words: '', good: true, points: [], ...more });
+const m = (more: Partial<MomentForShare> = {}): MomentForShare => ({ id: 'c1', mode: 'photo', academy: 'a1', session: 's1', batch: 'b1', className: 'Little Artists', activity: 'Colour table', who: [meera], nobody: false, words: '', good: true, points: [], ...more });
 const yes = { photos: true, videos: true, sharing: true, ai_notes: false }, agreed = [{ student_id: 'k1', ...yes }, { student_id: 'k2', ...yes }], facts = { owner: true, agreements: agreed, connected: ['k1', 'k2'] };
 
 describe('whether a picture may be shared at all', () => {
@@ -38,6 +38,17 @@ describe('the suggested caption', () => {
 describe('a caption that names a child', () => {
   it('another child stops it, by first name, full name and in small letters; the child’s own name may stand', () => { for (const c of ['Rehan helped too', 'next to rehan iyer']) expect(captionNames(m(), c, kids).certain, c).toBe(true); expect(captionNames(m(), 'Meera mixed green', kids)).toMatchObject({ certain: false, ask: [] }); });
   it('for the whole class any child stops it', () => expect(captionNames(m({ who: [], nobody: true }), 'Meera mixed green', kids).certain).toBe(true));
+  describe('a name written with a longer or shorter vowel (QA-DEF-15162)', () => {
+    const neil = { id: 'k3', name: 'Neil Das' }, ben = { id: 'k4', name: 'Ben Roy' }, all = [...kids, neil, ben];
+    it('is asked about, in capital and in small letters, also when the list has the long one', () => {
+      expect(captionNames(m(), 'Reehan helped too', all)).toEqual({ certain: false, ask: ['Reehan'] }); expect(captionNames(m(), 'next to reehan, at the table', all).ask).toEqual(['reehan']); expect(captionNames(m(), 'Neel drew the sun', all).ask).toEqual(['Neel']);
+      expect(captionNames(m(), 'Rohan helped', [meera, { id: 'k5', name: 'Roohan Iyer' }]).ask).toEqual(['Rohan']);
+    });
+    it('for the whole class too, and it is asked once', () => { expect(captionNames(m({ who: [], nobody: true }), 'Reehan and Reehan mixed green', all).ask).toEqual(['Reehan']); expect(captionNames(m(), 'Rehaan helped', all).ask).toEqual(['Rehaan']); });
+    it('the child in the picture may be written either way', () => expect(captionNames(m(), 'Mera mixed green', all)).toEqual({ certain: false, ask: [] }));
+    it('everyday words are not asked about', () => { for (const words of ['Tried it alone and smiled at the end', 'It has been a good day', 'Needed no help at all']) expect(captionNames(m(), words, all), words).toEqual({ certain: false, ask: [] }); });
+    it('such words are never suggested as a caption', () => expect(suggestCaption(m({ words: 'Reehan helped at the table' }), all)).toBe(''));
+  });
   it('the word to take out is known', () => expect(captionNames(m(), 'Rehan helped too', kids).word).toBe('Rehan'));
 });
 describe('the card the coach sees is the card the parent gets', () => {

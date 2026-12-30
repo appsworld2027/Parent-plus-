@@ -4,6 +4,7 @@ import { SUBJECTS, button, calls, compare, cutOff, go, open, likeSafari, slowly 
 
 for (const who of SUBJECTS) for (const live of [false, true]) test(`Your page, ${live ? 'live' : 'draft'}, ${who.id}: matches V6`, async ({ page, browser }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page, who, { live }); await go(page, 'page');
+  if (live) await expect(page.getByText(/^Added to your page: /)).toBeVisible(); // it comes a moment after the page; without this "gone" was true before it had come, and it stood in the picture
   await page.addStyleTag({ content: '[data-testid=v6-correct-row]{display:none!important}' }); // the one row V6 does not draw, below the page (05-DECISIONS section 23); page-correct.spec.ts
   await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 }); expect(await compare(page, browser, who, 'page', n => info.outputPath(n), live)).toEqual([]);
 });
@@ -23,6 +24,13 @@ for (const [width, height] of [[320, 568], [360, 640], [390, 812]]) for (const l
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width, height }); await open(page, SUBJECTS[0], { live }); await go(page, 'page'); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 }); await page.waitForTimeout(300);
   const menu = (await page.getByTestId('v6-bottombar').boundingBox())!.y; for (const name of live ? ['Unpublish', 'Share'] : ['Publish my page']) { const b = button(page, name).last(), r = (await b.boundingBox())!; expect(r.y + r.height, name).toBeLessThanOrEqual(menu); expect(await b.evaluate(e => { const q = e.getBoundingClientRect(); return [q.top + 3, q.bottom - 3].every(y => e.contains(document.elementFromPoint(q.left + q.width / 2, y))); }), name).toBe(true); }
   expect(await page.getByTestId('v6-body').last().evaluate(e => e.scrollTop)).toBe(0); expect(await readable(page)).toBeGreaterThanOrEqual(200);
+});
+test('Your page at 320 x 568, live: measured before the bar has said how high it is, the page still ends over the menu (QA-DEF-15050)', async ({ page }) => {
+  // Which of the two comes first was chance (3 of 20 runs, 29 Dec 2026). Here the bar's answer always comes late.
+  await page.addInitScript(() => { const Real = window.ResizeObserver; window.ResizeObserver = class extends Real { constructor(tell: ResizeObserverCallback) { super((all, me) => { const bar = (e: ResizeObserverEntry) => e.target.lastElementChild?.getAttribute('data-testid') === 'v6-publish-bar', now = all.filter(e => !bar(e)), later = all.filter(bar); if (now.length) tell(now, me); if (later.length) setTimeout(() => tell(later, me), 600); }); } }; });
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width: 320, height: 568 }); await open(page, SUBJECTS[0], { live: true }); await go(page, 'page');
+  const end = async () => { const r = (await button(page, 'Unpublish').last().boundingBox())!; return r.y + r.height; }, menu = (await page.getByTestId('v6-bottombar').boundingBox())!.y;
+  expect(await end(), 'before the bar has answered').toBeGreaterThan(menu); await expect.poll(end).toBeLessThanOrEqual(menu); await page.waitForTimeout(300); expect(await end()).toBeLessThanOrEqual(menu);
 });
 test('publish, celebrate, share, and Back returns to Your page; the coach’s own view counts no visit', async ({ page }) => {
   await open(page, SUBJECTS[0]); await go(page, 'published'); await expect(page.getByTestId('v6-bottombar')).toHaveCount(0); await expect(page.getByTestId('v6-pubshare')).toBeVisible({ timeout: 9000 });

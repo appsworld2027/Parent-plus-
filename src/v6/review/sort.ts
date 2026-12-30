@@ -5,7 +5,7 @@ import { THEMES, type SortAnswer } from '../../contracts/reviewAi';
 import { shipped, type Words } from '../../library';
 import { childNamesOf } from '../../shared/childNames';
 import { disguise, labelOf, roleBefore, type Disguise } from '../../../supabase/functions/_shared/review/names';
-import { safetyOf } from '../../../supabase/functions/_shared/review/safe';
+import { A_DAY, safetyOf, strangerIn } from '../../../supabase/functions/_shared/review/safe';
 import { closed, onlyWith, plainly, standing as standingOf, tangled, type Standing } from '../../../supabase/functions/_shared/review/doer';
 import { readMaterial } from '../../../supabase/functions/_shared/review/material';
 import { onlyAWord } from '../memory/names';
@@ -20,7 +20,7 @@ export type SortContext = {
 export type DraftLine = {
   id: string; section: 'class' | 'student' | 'you' | 'next'; student: string | null; text: string; quote: string | null; from: number | null; at: number | null; source: NoteSource; on: boolean; edited: boolean; /** The only child who fits, but not without doubt: `said` is the name or the "he" it was taken from. The coach sees the mark and the words, and takes it off with one tap. */ guess: boolean;
   /** A question: these children it may be; none with `unknown`: a name that is not on the list. `key`: lines that one answer settles. */ ask: string[]; unknown: boolean; said: string | null; key: string | null;
-  activity: Act | null; worked: boolean | null; skills: { skill: string; value: SkillValue }[]; theme: string | null; safety: SafetyKind | null; /** It is saved already, as a moment that waits for this review. */ waiting?: boolean; /** Not made from the words on this screen (a moment that was moved, a line of an earlier save): sorting or recording again leaves it. */ own?: boolean; /** Changed since it was saved. */ touched?: boolean; /** A guess the coach has had in sight, with its mark and words. */ seen?: boolean; /** A question about several children: the words as they stand on the page of each. */ whose?: Record<string, string>; capture?: string | null;
+  activity: Act | null; worked: boolean | null; skills: { skill: string; value: SkillValue }[]; theme: string | null; safety: SafetyKind | null; /** Words of it that only one of two listeners heard. */ unsure?: string[]; /** The same words as the other listener heard them. */ other?: string; /** It is saved already, as a moment that waits for this review. */ waiting?: boolean; /** Not made from the words on this screen (a moment that was moved, a line of an earlier save): sorting or recording again leaves it. */ own?: boolean; /** Changed since it was saved. */ touched?: boolean; /** A guess the coach has had in sight, with its mark and words. */ seen?: boolean; /** A question about several children: the words as they stand on the page of each. */ whose?: Record<string, string>; capture?: string | null;
 };
 export const kindOf = (l: DraftLine): 'ask' | 'line' => (l.ask.length || l.unknown ? 'ask' : 'line');
 export const ALWAYS = ['Confidence', 'Focus', 'Engagement'] as const;
@@ -57,7 +57,7 @@ function partsIn(bare: string, refs: readonly Ref[]): Map<string, { text: string
   const has = (text: string, l: string) => new RegExp(`${l}(?![A-Za-z])`).test(text), out = new Map<string, { text: string; about: string | null }>();
   const both = new RegExp(`^(?:${LABEL.source}(?:\\s*,\\s*(?:and\\s+)?|\\s+and\\s+))+${LABEL.source}\\s+(?:(?:both\\s+)?(?:were|are|seemed)\\s+)?(.+)$`).exec(bare)?.[1];
   if (both && !refs.some(r => has(both, r.label))) { refs.forEach(r => out.set(r.label, { text: both, about: both })); return out; }
-  const cuts = [0, ...[...bare.matchAll(/\s*[,;]\s*(?:(?:and|but)\s+)?|\s+(?:and|but)\s+/gi)].map(m => m.index + m[0].length)], clauses = cuts.map((from, i) => ({ from, to: cuts[i + 1] ?? bare.length })), said = (c: { from: number; to: number }) => bare.slice(c.from, c.to).replace(/\s*(?:[,;]|\b(?:and|but))*\s*(?:and|but)?\s*$/i, '');
+  const cuts = [0, ...[...bare.matchAll(/\s*[,;]\s*(?:(?:and|but|so(?=\s+Child [A-Z]))\s+)?|\s+(?:and|but)\s+|\s+so\s+(?=(?:today\s+)?Child [A-Z])/gi)].map(m => m.index + m[0].length)], clauses = cuts.map((from, i) => ({ from, to: cuts[i + 1] ?? bare.length })), said = (c: { from: number; to: number }) => bare.slice(c.from, c.to).replace(/\s*(?:[,;]|\b(?:and|but))*\s*(?:and|but|so)?\s*$/i, '');
   const LEAD = /^(?:(?:today|yesterday|then|also|later|first|again|while|when|so|now|I think)\s+)*(Child [A-Z]{1,2})(?![A-Za-z])/i; const owned: { label: string; from: number; to: number }[] = [];
   for (const c of clauses) { const lead = LEAD.exec(bare.slice(c.from, c.to))?.[1]; const owner = owned[owned.length - 1]; if (lead && lead !== owner?.label) owned.push({ label: lead, from: c.from, to: c.to }); else if (owner) owner.to = c.to; }
   for (const r of refs) {
@@ -101,7 +101,7 @@ export function skillsIn(text: string, skills: readonly string[]): DraftLine['sk
 export const themeOf = (text: string): string | null => (/expla|talk/i.test(text) && /too (much|long)|long/i.test(text) && !/\bnot\b|n[’']t\b/i.test(text) ? THEMES[0] : /every (child|one)|quiet|attention|turns/i.test(text) ? THEMES[1] : /rush|ran out|late|too (short|fast)|time/i.test(text) ? THEMES[2] : /well|better|good|happy|proud/i.test(text) ? THEMES[3] : null);
 
 /** The safety kind of words the coach typed. */
-export const safetyOfText = (text: string): SafetyKind | null => safetyOf(text) ?? safetyOf(text.replace(/\b(at|into|onto|on) \p{Lu}\p{L}+/gu, '$1 him') /* a ball kicked at a child by name */);
+export const safetyOfText = (text: string): SafetyKind | null => safetyOf(text) ?? safetyOf(text.replace(/\b(at|into|onto|on) (\p{Lu}\p{L}+)/gu, (said, at: string, who: string) => (A_DAY.test(who) ? said : `${at} him`)) /* a ball kicked at a child by name */);
 /** Words with one child: as they stand. With two, only the short list of plain forms is sure; in their own part each is a marked guess, and where nobody can tell the parts apart both are asked (P314, 28 Dec 2026). */
 const standingIn = (about: string | null, label: string, whole: string): Standing => {
   if (new Set(whole.match(LABEL)).size < 2 || plainly(whole) || about === null) return standingOf(whole, label);
@@ -112,6 +112,10 @@ const ABOUT_ME = /\b(spent|should|could|talk\w*|expla\w*|rush\w*|forgot|gave|giv
 const WORKED = /^(?:the |our )?(.+?)\s+(worked|works|went|did not work|didn[’']t work|never worked|was a hit)\b(.*)$/i, NO_ACTIVITY = /\b(we|class|session|it|everything|lesson|children|kids|they|all|everyone|everybody)\b/i;
 const actNamed = (name: string, ctx: SortContext): Act | null => { const key = ownActivityKey(name); return key ? ctx.activities.find(a => ownActivityKey(a.name) === key) ?? { key, name: capital(name.trim()) } : null; };
 const actIn = (text: string, ctx: SortContext): Act | null => { const words = ` ${partsOf(text).join(' ')} `; return [...ctx.activities].sort((a, b) => b.name.length - a.name.length).find(a => partsOf(a.name).length && words.includes(` ${partsOf(a.name).join(' ')} `)) ?? null; };
+
+/** The next class, and the coach about themself, in Hindi and Gujarati as well (P385). No native speaker has read these words. */
+const NEXT = /\bnext (?:time|class|session|week)\b|(?<![\p{L}\p{M}])(?:अगली (?:बार|क्लास|कक्षा)|अगले (?:हफ़्ते|हफ्ते|सप्ताह|सेशन|सत्र)|agl[ie] (?:baar|bar|class|hafte|session)|(?:આગલી|આવતી|હવેની) (?:વખતે|વાર|ક્લાસ|વખત)|(?:આવતા|આગલા) (?:અઠવાડિયે|ક્લાસમાં)|a+vti vakhte|a+gli vakhte)(?![\p{L}\p{M}])/iu;
+const MYSELF = /^(?:(?:आज|और|aaj|aur|આજે|અને),?\s+)?(?:मैंने|मैने|मैं|मुझे|मुझको|maine|mujhe|mujhko|મેં|મને|હું)(?![\p{L}\p{M}])/iu;
 
 const PIECE = 480; // the database takes 500 letters a line
 /** Dictation without a stop: cut between words, so that nothing is cut off later. */
@@ -135,14 +139,15 @@ const bareOf = (sent: string) => sent.replace(/[.।\s]+$/, '').replace(/^(?:and
 export function sortWords(words: string, ctx: SortContext): DraftLine[] {
   const names = bookOf(ctx), mate = shipped('memory.a-classmate'), source: NoteSource = ctx.way, out: DraftLine[] = []; let before: Ref | null = null;
   for (const s of readMaterial(words, names).sentences.flatMap(inPieces)) {
-    const { refs, sent } = refsIn(s.text, names, ctx), bare = bareOf(sent), called = (l: string) => refs.find(r => r.label === l)?.said ?? null, other = (l: string) => refs.find(r => r.label === l)?.mateSafe ?? mate, shown = (text: string) => names.show(text, called);
+    const read = refsIn(s.text, names, ctx), at: { from: number; to: number } | null = s.safety && !read.refs.length && !(before && (s.guess || HE.test(s.text))) ? strangerIn(s.text) : null, said: string | null = at && s.text.slice(at.from, at.to);
+    const { refs, sent }: { refs: Ref[]; sent: string } = at && said ? { refs: [{ label: labelOf(0), said, mate, mateSafe: said, listed: false, child: null, guess: true, ask: [], unknown: true, key: `said:${clean(said)}` }], sent: `${s.text.slice(0, at.from)}${labelOf(0)}${s.text.slice(at.to)}`.replace(/\s+/g, ' ') } : read, bare = bareOf(sent), called = (l: string) => refs.find(r => r.label === l)?.said ?? null, other = (l: string) => refs.find(r => r.label === l)?.mateSafe ?? mate, shown = (text: string) => names.show(text, called);
     const base: DraftLine = { id: newId(), section: 'class', student: null, text: capital(shown(bare)), quote: s.text.slice(0, 500), from: s.from, at: ctx.second?.(s.from) ?? null, source, on: true, edited: false, guess: false, ask: [], unknown: false, said: null, key: null, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
     const forOne = (text: string, own: string) => onPage(text, own, refs, names, !!s.safety);
     const guess: boolean = !refs.length && !!before && (s.guess || HE.test(s.text));
     if (s.safety) {
       const one: Ref | null = refs.length === 1 ? refs[0] : guess ? before : null; before = one && standingOf(bare, refs.length ? one.label : null) !== 'ask' ? one : null;
       const several = one ? [] : [...new Set(refs.flatMap(idsOf))]; // "Rehan hit Aarav": nobody can say on whose page it belongs, so all of them are asked about
-      out.push(one ? { ...base, ...asked(one, 'ask', true), section: 'student', text: guess ? capital(bare.replace(/^(he|she)\s+(?:(?:was|is|seemed)\s+)?/i, '')) : forOne(bare, one.label) } : several.length ? { ...base, section: 'student', text: capital(names.show(bare, other)), said: refs.find(r => r.child || r.ask.length)?.said ?? null, whose: whoseOf(bare, refs, names, true, ctx.children), ask: several, key: `one:${newId()}`, on: false } : base); continue;
+      out.push(one ? { ...base, ...asked(one, 'ask', true), section: 'student', text: guess ? capital(bare.replace(/^(he|she)\s+(?:(?:was|is|seemed)\s+)?/i, '')) : forOne(bare, one.label) } : several.length ? { ...base, section: 'student', text: capital(names.show(bare, other)), said: refs.find(r => r.child || r.ask.length)?.said ?? null, whose: whoseOf(bare, refs, names, true, ctx.children), ask: several, key: `one:${newId()}`, on: false } : refs.length ? { ...base, section: 'student', text: capital(names.show(bare, other)), said: refs[0].said, whose: whoseOf(bare, refs, names, true, ctx.children), unknown: true, key: `one:${newId()}`, on: false } /* two of another class: asked too */ : base); continue;
     }
     if (refs.length) {
       const plain = refs.length > 1 && refs.every(r => r.child && !r.guess) ? closed(bare) : null, parts = refs.length > 1 ? plain ? new Map([...plain].map(([l, text]) => [l, { text, about: text }])) : partsIn(bare, refs) : null;
@@ -151,8 +156,8 @@ export function sortWords(words: string, ctx: SortContext): DraftLine[] {
     }
     if (guess) { const how = standingOf(bare, null); out.push({ ...base, ...later(before!, s.text, how), section: 'student', text: capital(bare.replace(/^(he|she)\s+(?:(?:was|is|seemed)\s+)?/i, '')), skills: skillsIn(s.text, ctx.skills), activity: actIn(s.text, ctx) }); if (how === 'ask') before = null; continue; }
     before = null;
-    if (/\bnext (time|class|session|week)\b/i.test(s.text)) { out.push({ ...base, section: 'next' }); continue; }
-    if (/(?<![\p{L}])i(?![\p{L}.])/iu.test(s.text) && ABOUT_ME.test(s.text)) { out.push({ ...base, section: 'you', text: capital(base.text.replace(/^(I think|I feel|I felt|Maybe)\s+(that\s+)?/i, '')), theme: themeOf(s.text) }); continue; }
+    if (NEXT.test(s.text)) { out.push({ ...base, section: 'next' }); continue; }
+    if (/(?<![\p{L}])i(?![\p{L}.])/iu.test(s.text) && ABOUT_ME.test(s.text) || MYSELF.test(s.text)) { out.push({ ...base, section: 'you', text: capital(base.text.replace(/^(I think|I feel|I felt|Maybe)\s+(that\s+)?/i, '')), theme: themeOf(s.text) }); continue; }
     const w = WORKED.exec(shown(bare).replace(SAYING, ''));
     if (w && w[1].length < 40 && !NO_ACTIVITY.test(w[1])) { const activity = actIn(w[1], ctx) ?? actNamed(w[1], ctx); out.push({ ...base, activity, worked: activity ? !(/n[’']t|not|never/i.test(w[2]) || /\b(badly|poorly|slowly|wrong|nowhere|too (?:long|slow|fast))\b/i.test(w[3])) : null, text: capital(base.text.replace(SAYING, '').replace(/^the /i, '')) }); continue; }
     out.push({ ...base, activity: actIn(s.text, ctx), text: capital(base.text.replace(/^today,?\s+/i, '').replace(/^we\s+(?=worked)/i, '')) });
@@ -188,7 +193,7 @@ export function fromAnswer(answer: SortAnswer, words: string, ctx: SortContext):
       }
     }
     const id = newId(); ids.set(l.id, id); const activity = ctx.activities.find(a => a.key === l.activity) ?? null;
-    out.push({ id, section: l.section, text: l.text, quote: l.quote, from: l.from, at: ctx.second?.(l.from) ?? null, source: ctx.way, edited: false, ...who, activity, worked: l.section === 'class' && activity ? l.worked : null, skills: l.section === 'student' ? l.skills.flatMap(s => { const skill = book.get(s.skill.toLowerCase()); return skill ? [{ skill, value: s.value }] : []; }) : [], theme: l.section === 'you' ? l.theme : null, safety: l.safety, ...(!child && (l.safety ? refs.length > 1 && meant.length > 0 : meant.length > 1 && refs.filter(r => r.child && meant.includes(r.child.id)).length > 1) && { whose: whoseOf(bareOf(sent), refs, names, !!l.safety, ctx.children) }) });
+    out.push({ id, section: l.section, text: l.text, quote: l.quote, from: l.from, at: ctx.second?.(l.from) ?? null, source: ctx.way, edited: false, ...who, activity, worked: l.section === 'class' && activity ? l.worked : null, skills: l.section === 'student' ? l.skills.flatMap(s => { const skill = book.get(s.skill.toLowerCase()); return skill ? [{ skill, value: s.value }] : []; }) : [], theme: l.section === 'you' ? l.theme : null, safety: l.safety, ...(!child && (l.safety ? refs.length > 1 && l.section === 'student' : meant.length > 1 && refs.filter(r => r.child && meant.includes(r.child.id)).length > 1) && { whose: whoseOf(bareOf(sent), refs, names, !!l.safety, ctx.children) }) });
   }
   // Sentences that stand side by side are read together, so that "he" finds the child before it, also when a whole part of a long note comes back.
   const left = [...answer.rest].sort((a, b) => a.from - b.from).reduce<{ from: number; to: number }[]>((l, r) => { const was = l[l.length - 1]; if (was && !words.slice(was.to, r.from).trim()) was.to = r.to; else l.push({ from: r.from, to: r.to }); return l; }, []);

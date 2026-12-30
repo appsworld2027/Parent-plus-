@@ -19,8 +19,8 @@ vi.mock('../../src/ui/WorkspaceSwitcher', () => ({ WorkspaceSwitcher: () => null
 vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; });
 import { AuthGate } from '../../src/auth/AuthGate';
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
-import { INSIDE } from '../../src/start/parts';
-beforeAll(async () => { await INSIDE.load(); }, 60_000); // fetched ahead, as it is while a person signs in (QA-DEF-1101)
+import { INSIDE, SET_UP } from '../../src/start/parts';
+beforeAll(async () => { await Promise.all([INSIDE.load(), SET_UP.load()]); }, 60_000); // fetched ahead, as it is while a person signs in (QA-DEF-1101)
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe('the invited coach\'s session ends (signed out by the service, or by them)', () => {

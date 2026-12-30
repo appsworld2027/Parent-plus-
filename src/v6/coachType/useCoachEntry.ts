@@ -1,6 +1,6 @@
 // The library's words for the coach's type: the copy in the app, or the newer one the founders published.
 import { useEffect, useState } from 'react';
-import { loadCoachType, type CoachTypeEntry, type CoachTypeId } from '../../curriculum';
+import { loadCoachType, type CoachTypeEntry, type CoachTypeId } from '../../curriculum/lessons';
 import { loadCoachTypeWords } from '../../library';
 
 const WAIT_MS = 3000;

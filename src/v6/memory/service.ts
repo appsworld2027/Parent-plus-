@@ -4,7 +4,7 @@ import type { ClassMemoryRow, MyTeachingRow, StudentMemoryRow } from '../../cont
 import { loadRoster } from '../../roster/service';
 import type { ReviewData } from '../outbox/review';
 import type { KnownChild } from './names';
-import { PAGE, type MemoryRow } from './rules';
+import { PAGE, type MemoryRow } from './days';
 
 type Paged = { class_memory: ClassMemoryRow; student_memory: StudentMemoryRow; my_teaching: MyTeachingRow };
 /** At most this many pages: a thousand class dates, more than two years of daily classes. */

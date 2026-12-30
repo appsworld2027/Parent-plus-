@@ -1,5 +1,5 @@
 // Module M2 hero copy (requirements 2.04, 2.07, 3.03). Daily rotation by a stable hash, never randomness.
-import { fnv1a, type ExpertisePack } from '../curriculum';
+import { fnv1a, type ExpertisePack } from '../curriculum/lessons';
 import { packHeadline } from './headlines';
 import { resolveLanguage, tr, type Language } from './strings';
 

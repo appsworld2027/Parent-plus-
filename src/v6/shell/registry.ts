@@ -14,11 +14,12 @@ import type { LaneModule, V6Screen } from './lane';
 import type { RecordSheetProps, ReviewSheetProps } from './sheets';
 import { ROUTES, ROUTE_NAMES, type EarlierScreen, type Lane, type RouteName } from './routes';
 
-const EXTRA = part('v6-extra', () => import('../more'));
+// Each through ./lanes, which brings the words of the whole app before its screens (tests/first-words.test.ts).
+const EXTRA = part('v6-extra', () => import('./lanes/more'));
 const FAR = {
-  classes: part('v6-classes', () => import('../classes')), students: part('v6-students', () => import('../students')), week: part('v6-week', () => import('../week')), growth: part('v6-growth', () => import('../growth')),
-  identity: part('v6-identity', () => import('../identity')), look: part('v6-look', () => import('../look')), parent: part('v6-parent', () => import('../parent')), invited: part('v6-invited', () => import('../invited')),
-  record: part('v6-record', () => import('../record')), review: part('v6-review', () => import('../review')), picture: part('v6-picture', () => import('../picture')),
+  classes: part('v6-classes', () => import('./lanes/classes')), students: part('v6-students', () => import('./lanes/students')), week: part('v6-week', () => import('./lanes/week')), growth: part('v6-growth', () => import('./lanes/growth')),
+  identity: part('v6-identity', () => import('./lanes/identity')), look: part('v6-look', () => import('./lanes/look')), parent: part('v6-parent', () => import('./lanes/parent')), invited: part('v6-invited', () => import('./lanes/invited')),
+  record: part('v6-record', () => import('./lanes/record')), review: part('v6-review', () => import('./lanes/review')), picture: part('v6-picture', () => import('./lanes/picture')),
 } satisfies Partial<Record<Lane, Part<{ lane: LaneModule }>>>;
 /** In the order a coach is likely to need them. */
 export const SHELL_PARTS: readonly Part[] = [FAR.classes, FAR.students, FAR.record, FAR.review, FAR.week, FAR.growth, FAR.identity, EXTRA, FAR.look, FAR.parent, FAR.picture, FAR.invited];

@@ -1,0 +1,21 @@
+import { writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { doubted } from '../../src/v6/review/prepare';
+import { sortWords } from '../../src/v6/review/sort';
+import { toParent } from '../../src/v6/memory/rules';
+import { spokenDraft } from '../../src/v6/students/spoken';
+import { twoEars } from '../../supabase/functions/review-words/ears';
+const ZDR = { CLOUDFLARE_ACCOUNT_ID: 'abcdef0123456789', CLOUDFLARE_API_TOKEN: 't', CLOUDFLARE_ZDR_CONFIRMED: 'yes', GROQ_API_KEY: 'k', GROQ_ZDR_CONFIRMED: 'yes' };
+const K = ['Rehan Shah', 'Aarav Patil', 'Mira Sen', 'Kiran Rao', 'Karan Joshi'].map(name => ({ id: name.split(' ')[0], name }));
+const ears = async (cf: string, gq: string) => twoEars(ZDR, ['cloudflare', 'groq'], new Uint8Array(3), 'webm', new AbortController().signal, 3000, async () => true, (async (u: unknown) => { const s = String(u).includes('cloudflare') ? cf : gq; return new Response(JSON.stringify({ result: { segments: [{ start: 0, text: s }] }, segments: [{ start: 0, text: s }] })); }) as never);
+const P: [string, string][] = [
+ ['Mira was happy. He was shy today.', 'Mira was happy. Kiran was shy today.'], ['Mira was happy and Kiran was shy.', 'Mira was happy and Karan was shy.'], ['Kiran was shy. She cried in the corner.', 'Karan was shy. She cried in the corner.'],
+ ['Rehan jumped well. Mira was brave.', 'Rehan jumped well. Mira was brave. Rehan hit Mira.'], ['Rehan jumped well. Mira was brave.', 'Rehan hit Mira. Rehan jumped well. Mira was brave.'], ['Mira said uncle teaches her at home.', 'Mira said uncle touches her at home.'], ['Rehan had me today.', 'Rehan hit me today.'], ['Mira was trying after class.', 'Mira was crying after class.'], ['Mira feels fine.', 'Mira feels pain.'],
+ ['Rehan helped the class. Kiran was calm. Mira sang well.', 'Rehan helped the class. Mira sang well.'], ['Rehan was not shy.', 'Rehan was now shy.'], ['Rehan can jump.', 'Rehan can\'t jump.'], ['Rehan did well. Next Mira led.', 'Rehan did well next. Mira hit Rehan led.'], ['Mira jumped well', 'Mira jumped well and Kiran pushed her off the beam'],
+ ['रेहान ने आरव को मिला।', 'रेहान ने आरव को मारा।'], ['Mira was shy today. Rehan was late.', 'Mira was shy today Rehan bit her late.'], ['Thank you.', 'Rehan hit Mira.'], ['Mira is tired. Rehan is fine. Aarav won.', 'Mira is tired of Rehan hitting her. Aarav won.'],
+];
+test('m', async () => { const o: string[] = []; for (const [a, b] of P) for (const [x, y] of [[a, b], [b, a]]) { const parts = await ears(x, y), text = parts.map(p => p.text).join(' ');
+ const ls = doubted(sortWords(text, { children: K, everyone: [], activities: [], skills: [], way: 'said' } as never), parts, K as never, text); let n = 0;
+ o.push(`${x} <> ${y}`); for (const l of ls) o.push(`   R ${l.on ? 'TICK' : 'open'}${l.guess ? ' guess' : ''}${l.ask.length || l.unknown ? ' asks' : ''} [${l.student ?? l.section}] ${l.safety ?? '-'} "${l.text}" u:${l.unsure?.join('|') ?? ''} o:${l.other ?? ''}`);
+ const d = spokenDraft({ academy: 'a', batch: 'b', kids: K, text, parts } as never, () => String(n++)) as any; for (const i of d.items) o.push(`   P [${i.scope === 'batch' ? 'batch' : i.studentId ?? '?'}] ${i.flag ?? '-'} "${i.text}"`); }
+ writeFileSync(process.env.OUT!, o.join('\n') + '\n'); });

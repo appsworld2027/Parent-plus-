@@ -1,0 +1,36 @@
+import { appendFileSync } from 'node:fs'; const LOG = (...a: unknown[]) => appendFileSync(process.env.OUT!, a.join(' ') + '\n');
+import { test, vi } from 'vitest';
+import { compare, twoEars, looksGujarati } from '../../supabase/functions/review-words/ears';
+import { prepare, doubted } from '../../src/v6/review/prepare';
+const Z = { CLOUDFLARE_ACCOUNT_ID: 'abcdef0123456789', CLOUDFLARE_API_TOKEN: 't', CLOUDFLARE_ZDR_CONFIRMED: 'yes', GROQ_API_KEY: 'k', GROQ_ZDR_CONFIRMED: 'yes' };
+const kids = ['Rehan Shah', 'Aarav Patil', 'Mira Sen', 'Karan Joshi', 'Kiran Rao'].map(name => ({ id: name, name }));
+const facts = { children: kids, everyone: kids, activities: [], done: [], skills: ['Confidence', 'Focus'], pack: 'x' } as never;
+async function ears(cf: string | null, gq: string | null, o: { hi?: string; gu?: string } = {}) { const calls: string[] = [];
+  const ask = vi.fn(async (u: unknown, i?: RequestInit) => { const c = String(u).includes('cloudflare'), lang = c ? JSON.parse(String(i!.body)).language : (i!.body as FormData).get('language'); calls.push((c ? 'cf' : 'gq') + (lang ? '-' + lang : ''));
+    const s = lang === 'gu' ? o.gu ?? null : lang === 'hi' ? o.hi ?? null : c ? cf : gq; if (s === null) return new Response('{}', { status: 500 }); const segments = [{ start: 0, text: s }]; return new Response(JSON.stringify({ result: { segments }, segments })); });
+  const parts = await twoEars(Z, ['cloudflare', 'groq'], new Uint8Array(3), 'webm', new AbortController().signal, 5000, async () => true, ask as unknown as typeof fetch); return { parts, calls }; }
+const lines = async (parts: never[], typed = '') => { const p = await prepare({ academy: 'a', coach: '', way: 'said', typed, facts, sounds: [{ id: 's', seconds: 5, sound: new Blob(['x']) }] as never }, { online: () => true, sort: async () => { throw new Error('off'); }, words: async () => ({ text: (parts as { text: string }[]).map(x => x.text).join(' '), parts }) } as never); return 'lines' in p ? p.lines.map(l => `${l.on ? 'ON' : 'off'} ${l.section} ${l.ask.length || l.unknown ? 'ASK' : (l.guess ? 'guess ' : 'sure ') + l.student} ${l.safety ?? ''} "${l.text}" unsure=${l.unsure ?? ''}`) : [JSON.stringify(p)]; };
+const say = async (n: string, cf: string, gq: string, o = {}, typed = '') => { try { const { parts, calls } = await ears(cf, gq, o); LOG(`# ${n}\n  calls ${calls} words=${JSON.stringify(parts.map(p => p.text))}\n  ` + (parts.length ? await lines(parts as never[], typed) : ['NO WORDS HEARD']).join('\n  ')); } catch (e) { LOG('# ' + n + ' THROWS ' + e); } };
+const LONG = 'Rehan was brave on the beam today. Aarav needs practice with balance. Mira was focused in the warm up. The beam walk worked well for everybody. Next time we start with the long rope. Karan listened to every word and helped to put the mats away.';
+test('voice', async () => {
+  await say('the second dropped "not"... first has it', 'Rehan was not brave today.', 'Rehan was brave today.');
+  await say('the FIRST dropped "not", second heard it', 'Rehan was brave today.', 'Rehan was not brave today.');
+  await say('Hindi: first dropped nahi', 'रेहान ने अच्छा किया।', 'रेहान ने अच्छा नहीं किया।');
+  await say('first dropped the harm sentence', 'Rehan was brave today. Good class.', 'Rehan was brave today. Aarav hit Mira. Good class.');
+  await say('second stops early in a long note', LONG, 'Rehan was brave on the beam today. Aarav needs practice.');
+  await say('first stops early in a long note', 'Rehan was brave on the beam today.', LONG);
+  await say('second answers in Urdu letters', 'रेहान ने आज बहुत अच्छा किया और सबकी मदद की।', 'ریحان نے آج بہت اچھا کیا اور سب کی مدد کی۔');
+  await say('second translates to English', 'रेहान ने आज बहुत अच्छा किया।', 'Rehan did very well today.');
+  await say('second Latin Hindi', 'रेहान ने आज बहुत अच्छा किया।', 'Rehan ne aaj bahut achha kiya.');
+  await say('short harm, badly heard', 'Aarav hit Mira.', 'Our of hit mirror.');
+  await say('harm, nothing agrees', 'Aarav hit Mira.', 'Our love hidden mirror.');
+  await say('Karan or Kiran', 'Karan was shy today.', 'Kiran was shy today.');
+  await say('name differs, "he" follows', 'Karan was shy today. He held the balance.', 'Kiran was shy today. He held the balance.');
+  await say('noise, both invent alike', 'This is the end of the day.', 'This is the end of the day.');
+  await say('noise, small words alike', 'I am going to go to the next one.', 'I was going to see the one.');
+  await say('Marathi', 'आरव पण छान खेळला. मीरा पण छान खेळली.', 'आरव पण छान खेळला. मीरा पण छान खेळली.', { gu: 'આરવ પણ છાન ખેળલા. મીરા પણ છાન ખેળલી.' });
+  await say('typed words beside a badly heard sound', 'Rehan was shy today.', 'Karan had tea today was.', {}, 'Mats were wet.');
+  await say('same, nothing typed', 'Rehan was shy today.', 'Karan had tea today was.');
+  await say('service one down', 'x', 'Rehan was brave today.');
+  const t = Date.now(); const big = Array.from({ length: 700 }, (_, i) => 'w' + (i % 97)).join(' '); compare([{ at: 0, text: big }], [big]); LOG('700 words ms', Date.now() - t, looksGujarati(['पण पण']));
+});

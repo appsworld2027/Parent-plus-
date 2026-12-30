@@ -54,7 +54,7 @@ export async function topUpWeek(academy: string, timezone: string, deps: TopUpDe
     if (!plan.ok) continue;
     for (const item of plan.items) {
       const id = stableId(academy, 'class', s.batch, item.date, s.start);
-      if (!ids.has(id) && !(item.date === today && s.start <= here.time)) drafts.push({ draft: { ...item.draft, id }, slot: s });
+      if (!ids.has(id) && !(item.date === today && s.end <= here.time)) drafts.push({ draft: { ...item.draft, id }, slot: s });
     }
   }
   let added = 0, failed = 0; const over = new Set<Slot>();

@@ -25,7 +25,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
   const server = 'http://127.0.0.1:18090'; // the dev server refuses another origin, so the forwarded request names its own
   await page.route(`https://${HOST}/**`, async route => {
     const headers = { ...route.request().headers() }; delete headers.origin; delete headers.referer;
-    await route.fulfill({ response: await route.fetch({ url: route.request().url().replace(`https://${HOST}`, server), headers }) });
+    await route.fulfill({ response: await route.fetch({ url: route.request().url().replace(`https://${HOST}`, server), headers, maxRetries: route.request().method() === 'GET' ? 2 : 0 /* only for a kept-open connection that the dev server had closed (ECONNRESET); a wrong answer is never asked again */ }) });
   });
   await backend(page, { academy: true });
   const batches = fake.noClasses ? [] : ((fake as any).names ?? ['Beginners', 'Intermediate', 'Advanced']).map((n: string, i: number) => ({ id: `b${i + 1}`, name: n, archived_at: null, show_on_page: false, page_seats: null }));

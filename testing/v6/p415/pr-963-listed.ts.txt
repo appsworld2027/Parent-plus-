@@ -1,0 +1,10 @@
+import { writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { sortWords } from '../../src/v6/review/sort';
+import { toParent } from '../../src/v6/memory/rules';
+const NM: [string, string, string][] = [['Mira', 'मीरा', 'મીરા'], ['Kabir', 'कबीर', 'કબીર'], ['Aarav', 'आरव', 'આરવ'], ['Tanvi', 'तन्वी', 'તન્વી'], ['Uday', 'उदय', 'ઉદય'], ['Geet', 'गीत', 'ગીત'], ['Raj', 'राज', 'રાજ'], ['Akshar', 'अक्षर', 'અક્ષર'], ['Laya', 'लया', 'લયા'], ['Niyam', 'नियम', 'નિયમ'], ['Samman', 'सम्मान', 'સમ્માન']];
+const K = [{ id: 'Rehan', name: 'Rehan Rao' }, ...NM.map(([a]) => ({ id: a, name: `${a} Sen` }))];
+const F: [number, string][] = [[2, 'N સાથે રમ્યો'], [2, 'Nને બોલ આપ્યો'], [2, 'Nની મદદ કરી'], [2, 'Nનું કામ જોયું'], [2, 'N પાસેથી શીખ્યો'], [2, 'અને Nએ સરસ કર્યું'], [1, 'ने N को गेंद दी'], [1, 'N के साथ खेला'], [1, 'Nको हँसाया'], [0, 'helped N'], [0, 'and N shared the mat'], [0, 'N ke saath khela']];
+test('l', () => { const o: string[] = []; let n = 0; for (const [k, f] of F) for (const nm of NM) for (const x of k ? [nm[k]] : [nm[0], nm[0].toLowerCase()]) { n++; const b = f.replace('N', x); if (toParent([{ body: b, safety: null } as never], K, 'Rehan').length) o.push(`body ${b}`);
+  const lead = k === 2 ? 'રેહાન ' : k === 1 ? 'रेहान ' : 'Rehan ', l = sortWords(lead + b + '.', { children: K, everyone: [], activities: [], skills: [], way: 'said' } as never) as any[]; for (const z of l) if (z.student === 'Rehan' && String(z.text).toLowerCase().includes(x.toLowerCase()) && toParent([{ body: z.text, safety: z.safety } as never], K, 'Rehan').length) o.push(`sorted ${lead}${b} => ${z.text}`); }
+ writeFileSync(process.env.OUT!, `${n} lines, leaks ${o.length}\n${o.join('\n')}\n`); });

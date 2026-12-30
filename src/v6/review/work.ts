@@ -21,7 +21,7 @@ import { newId } from '../students/newId';
 import { countKept, newDraft, onDeleted, onNewer, onSaved, plainLine, questions, rootOf, secondsOf, standing, toSave, waitingLines, withHanded, withMoments, withRefused, worthKeeping, type ReviewClass, type ReviewDraft } from './draft';
 import { drafts } from './drafts';
 import { keepSoundRows } from './keepSounds';
-import { prepare, sorted, type Problem } from './prepare';
+import { heardIn, prepare, sorted, type Problem } from './prepare';
 import { reviewServices } from './services';
 import { safetyOfText } from './sort';
 import { useReview } from './useReview';
@@ -86,7 +86,7 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
     try { await e.start(() => { ended.current = true; void halt(); }); } catch { if (live.current && mine === turn.current) { engine.current = null; setAsking(false); setD(from); fail('blocked'); } return; }
     if (!live.current || mine !== turn.current) { e.cancel(); return; }
     // Only now the earlier recording goes: a microphone that is refused takes nothing away.
-    if (!more) { from.sounds.forEach(s => sounds.current.delete(s.id)); from = { ...from, sounds: [], words: '', lines: from.lines.filter(standing) }; }
+    if (!more) { parts.current = []; from.sounds.forEach(s => sounds.current.delete(s.id)); from = { ...from, sounds: [], words: '', lines: from.lines.filter(standing) }; }
     if (recordPrefs(owner).words) along.current = writeDownNow(() => { along.current = null; setRecordPrefs(owner, { words: false }); setMessage(t('rec.write-down-off')); }); before.current = secondsOf(from); setAsking(false); setElapsed(before.current); setRunning(true); go({ ...from, mode: 'voice', step: 'hear' }, 'record');
   }
   // A page that is closed now would lose what is being said: the browser asks first.
@@ -134,11 +134,11 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
   const [steps, setSteps] = useState(0);
   async function ready(from: ReviewDraft) {
     if (sending()) return; const mine = busy.current = ++turn.current, stopped = () => !live.current || mine !== turn.current, way = from.mode === 'write' ? 'wrote' as const : 'said' as const; setD(from); setSteps(0); setPage('read');
-    const r = await prepare({ onStep: n => { if (!stopped()) setSteps(n); }, academy, way, typed: from.words, facts, coach: coach.name, stopped, heard: heard.current, sounds: way === 'said' ? from.sounds.filter(s => !s.done).flatMap(s => { const sound = sounds.current.get(s.id); return sound ? [{ ...s, sound }] : []; }) : [] }, reviewServices);
+    const r = await prepare({ onStep: n => { if (!stopped()) setSteps(n); }, academy, way, typed: from.words, earlier: parts.current.length ? parts.current : heardIn(from.lines), facts, coach: coach.name, stopped, heard: heard.current, sounds: way === 'said' ? from.sounds.filter(s => !s.done).flatMap(s => { const sound = sounds.current.get(s.id); return sound ? [{ ...s, sound }] : []; }) : [] }, reviewServices);
     if (stopped()) return; busy.current = 0; if ('problem' in r) return fail(r.problem);
-    parts.current = r.parts; go({ ...from, words: r.words, lines: [...r.lines, ...others(from)], offered: r.offered, ideas: {}, step: 'review' });
+    parts.current = r.parts; go({ ...from, words: r.words, lines: [...r.lines, ...others(from)], offered: r.offered, ideas: {}, step: 'review' }); if (r.missed) setMessage(t('rev.part-empty'));
   }
-  const again = async (words: string) => { if (!d || sending()) return; const mine = busy.current = ++turn.current, from = { ...d, box: words }; setD(from); setSteps(2); setPage('read'); /* the cross brings the coach back to these words */ const r = await sorted({ academy, way: from.mode === 'write' ? 'wrote' : 'said', facts, coach: coach.name, stopped: () => !live.current || mine !== turn.current }, words, parts.current, reviewServices); if (!live.current || mine !== turn.current) return; busy.current = 0; go({ ...from, words, box: null, lines: [...r.lines, ...others(from)], offered: r.offered, ideas: {} }); };
+  const again = async (words: string) => { if (!d || sending()) return; const mine = busy.current = ++turn.current, from = { ...d, box: words }; setD(from); setSteps(2); setPage('read'); /* the cross brings the coach back to these words */ const r = await sorted({ academy, way: from.mode === 'write' ? 'wrote' : 'said', facts, coach: coach.name, stopped: () => !live.current || mine !== turn.current }, words, parts.current.length ? parts.current : heardIn(d.lines, from.mode === 'write' ? '' : d.words) /* a kept draft has the marks on its lines */, reviewServices); if (!live.current || mine !== turn.current) return; busy.current = 0; go({ ...from, words, box: null, lines: [...r.lines, ...others(from)], offered: r.offered, ideas: {} }); };
   const write = () => { if (d) go({ ...d, mode: 'write', step: 'write' }); }, taps = () => { if (d) go({ ...d, mode: 'taps', step: 'review' }); };
   /** "Save my words as they are": lines for the class, unsorted. */
   const plain = () => { if (!d) return; const text = d.words.trim(), bits = text.match(/[\s\S]{1,480}(?:\s|$)|[\s\S]{1,480}/g) ?? [text]; go({ ...d, words: '', step: 'review', lines: [...bits.map(b => plainLine({ section: 'class', text: b.trim(), source: 'added', safety: safetyOfText(b) })), ...others(d)] }); };
@@ -152,7 +152,7 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
       try { for (const s of stay) if (!await inTwoSeconds(onThisPhone.keep(owner, s.id, sounds.current.get(s.id)!, s.seconds).then(() => true), undefined, 8000 /* three minutes of sound on a slow phone */)) throw new Error('Not kept'); } catch { await unkeep(); if (live.current) setMessage(t('rev.sound-not-kept')); return; }
       let how: 'saved' | 'kept'; try { how = await keepReview({ owner, academy, took: !!d.took, ...data }); } catch (e) { await unkeep(); throw e; } settled.current = true; holds(true);
       const listed = await keepSoundRows({ owner, academy, about: d.class, mode: d.mode === 'file' ? 'file' : 'audio', title: t('rev.sound-title', { name: d.class.name }), sounds: stay }), lostSound = stay.some(s => !listed.has(s.id)); for (const s of stay) if (!listed.has(s.id)) await inTwoSeconds(onThisPhone.remove(owner, s.id));
-      await inTwoSeconds(drafts.discard(owner, academy, rootOf(d))); /* what is slow is still deleted, behind the coach's back */ await dropReview(owner, d.class.session).catch(() => undefined); sounds.current = new Map(); heard.current = new Map(); memoryChanged();
+      await inTwoSeconds(drafts.discard(owner, academy, rootOf(d))); /* what is slow is still deleted, behind the coach's back */ await dropReview(owner, d.class.session).catch(() => undefined); sounds.current = new Map(); heard.current = new Map(); parts.current = []; memoryChanged();
       const news = newAcross(was, classDays(withWaiting(memory.rows, [{ ...data, state: 'waiting' }], owner)), t);
       if (!live.current) return; setDone({ data, news, had: d.sounds.length > 0, keep: listed.size > 0, lostSound, sent: how === 'saved', cancelled: false }); setPage('kept');
       // Cancelled on another phone meanwhile: the notes stay with that date, and the coach is told (4.7).
@@ -169,7 +169,7 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
 
   /* ---------- leaving ---------- */
   /** A refused save goes with it only when its words were on this screen. */
-  const discard = async () => { const session = d?.class.session ?? '', took = !!d?.took; settled.current = true; turn.current++; engine.current?.cancel(); engine.current = null; void along.current?.end(); along.current = null; holds(true); sounds.current = new Map(); heard.current = new Map(); await Promise.all([inTwoSeconds(drafts.discard(owner, academy, d ? rootOf(d) : undefined)), took ? dropReview(owner, session).catch(() => undefined) : undefined]); };
+  const discard = async () => { const session = d?.class.session ?? '', took = !!d?.took; settled.current = true; turn.current++; engine.current?.cancel(); engine.current = null; void along.current?.end(); along.current = null; holds(true); sounds.current = new Map(); heard.current = new Map(); parts.current = []; await Promise.all([inTwoSeconds(drafts.discard(owner, academy, d ? rootOf(d) : undefined)), took ? dropReview(owner, session).catch(() => undefined) : undefined]); };
   const later = async () => { if (!d) return onClose(); const told = message === t('rev.draft-not-kept'), writing = drafts.keep(owner, academy, d, sounds.current); if (told || await inTwoSeconds(writing)) { settled.current = true; onClose(); } else setMessage(t('rev.draft-not-kept')); };
   /** The recording waits while the coach is asked. */
   const paused = page === 'leave' && !!engine.current;

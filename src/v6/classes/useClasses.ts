@@ -10,7 +10,7 @@ import { startTicker } from '../today/ticker';
 import { loadClassRows } from './load';
 import type { ClassRows } from './model';
 import { withTold } from './service';
-import { onAnswer } from './teachFacts';
+import { asRemembered, onAnswer } from './teachFacts';
 
 let last: { key: string; rows: ClassRows } | null = null;
 seen.onForget(() => { last = null; });
@@ -24,18 +24,19 @@ export function usePick({ key, today }: Pick<Classes, 'key' | 'today'>) {
 }
 export type Classes = { rows: ClassRows | null; now: Date; /** The academy's day. */ today: string; failed: boolean; reload: () => void; key: string; academyId: string; userId: string; timezone: string; /** The owner: the only role the database lets add, cancel or move a class, or confirm a course. */ manages: boolean; /** The owner and the class's own coach: the database takes marks and messages from nobody else. An academy admin only looks. */ teaches: boolean };
 export function useClasses(): Classes {
-  const auth = useAuth(), academyId = auth.academy?.id ?? '', userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata', key = `${userId}|${academyId}`;
-  const [read, setRead] = useState(() => (last?.key === key ? last : null)), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
-  const returned = useReturned();
+  const auth = useAuth(), academyId = auth.academy?.id ?? '', userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata', key = `${userId}|${academyId}`, admin = appRole(auth.academy) === 'Admin';
+  const [read, setRead] = useState<{ key: string; rows: ClassRows; /** The question it answers; none: from the memory. */ ask?: string } | null>(() => (last?.key === key ? last : null)), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
+  const returned = useReturned(), ask = `${key} ${again} ${returned}`;
   useEffect(() => startTicker(t => setMinute(Math.floor(t / 60_000)), page), []);
   useEffect(() => { const sub = AppState.addEventListener('change', s => { if (s === 'active') setAgain(n => n + 1); }); return () => sub.remove(); }, []);
   useEffect(() => {
     if (!academyId) return;
     let live = true; setFailed(false);
-    loadClassRows({ academyId, userId, timezone }).then(read => { if (live) { const rows = { ...read, sessions: withTold(read.sessions) }; last = { key, rows }; seen.got('classes'); setRead(last); } }).catch(() => { if (!live) return; if (last?.key === key) { seen.missed('classes'); setRead(last); } setFailed(true); }); // what is shown is from before: the line says so (QA-DEF-13520)
+    loadClassRows({ academyId, userId, timezone, admin }).then(read => { if (live) { const rows = { ...read, sessions: withTold(read.sessions) }; last = { key, rows }; seen.got('classes'); setRead({ ...last, ask }); } }).catch(() => { if (!live) return; if (last?.key === key) { seen.missed('classes'); setRead(last); } setFailed(true); }); // what is shown is from before: the line says so (QA-DEF-13520)
     return () => { live = false; };
-  }, [key, academyId, userId, timezone, again, returned]);
-  const rows = read?.key === key ? read.rows : null;
+  }, [key, academyId, userId, timezone, admin, again, returned]);
+  // Until the answer of now is here the rows are shown, and no lesson is saved from them (the rule is in lesson.ts).
+  const shown = read?.key === key ? read.rows : null, older = read?.ask !== ask, rows = useMemo(() => (shown && older ? asRemembered(shown) : shown), [shown, older]);
   const now = useMemo(() => new Date(), [rows, minute]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock is read when the minute turns
-  return { rows, now, today: localParts(now.toISOString(), timezone).date, failed: failed && !rows, reload: useCallback(() => setAgain(n => n + 1), []), key, academyId, userId, timezone, manages: appRole(auth.academy) === 'Owner', teaches: appRole(auth.academy) !== 'Admin' };
+  return { rows, now, today: localParts(now.toISOString(), timezone).date, failed: failed && !rows, reload: useCallback(() => setAgain(n => n + 1), []), key, academyId, userId, timezone, manages: appRole(auth.academy) === 'Owner', teaches: !admin };
 }

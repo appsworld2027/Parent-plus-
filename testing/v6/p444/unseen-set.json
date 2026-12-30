@@ -1,0 +1,3248 @@
+{
+ "names": [
+  {
+   "id": 1,
+   "en": "Max",
+   "hi": "मैक्स",
+   "gu": "મેક્સ",
+   "bn": "ম্যাক্স",
+   "hard": true
+  },
+  {
+   "id": 2,
+   "en": "Kiya",
+   "hi": "किया",
+   "gu": "કિયા",
+   "bn": "কিয়া",
+   "hard": true
+  },
+  {
+   "id": 3,
+   "en": "Janhavi",
+   "hi": "जान्हवी",
+   "gu": "જાહ્નવી",
+   "bn": "জাহ্নবী",
+   "hard": false
+  },
+  {
+   "id": 4,
+   "en": "Preeti",
+   "hi": "प्रीति",
+   "gu": "પ્રીતિ",
+   "bn": "প্রীতি",
+   "hard": true
+  },
+  {
+   "id": 5,
+   "en": "Deepak",
+   "hi": "दीपक",
+   "gu": "દીપક",
+   "bn": "দীপক",
+   "hard": true
+  },
+  {
+   "id": 6,
+   "en": "Swapnil",
+   "hi": "स्वप्निल",
+   "gu": "સ્વપ્નિલ",
+   "bn": "স্বপ্নিল",
+   "hard": false
+  },
+  {
+   "id": 7,
+   "en": "Harman",
+   "hi": "हरमन",
+   "gu": "હરમન",
+   "bn": "হরমন",
+   "hard": false
+  },
+  {
+   "id": 8,
+   "en": "Utsav",
+   "hi": "उत्सव",
+   "gu": "ઉત્સવ",
+   "bn": "উৎসব",
+   "hard": true
+  },
+  {
+   "id": 9,
+   "en": "Kevin",
+   "hi": "केविन",
+   "gu": "કેવિન",
+   "bn": "কেভিন",
+   "hard": false
+  },
+  {
+   "id": 10,
+   "en": "Kaizad",
+   "hi": "कैज़ाद",
+   "gu": "કૈઝાદ",
+   "bn": "কাইজাদ",
+   "hard": false
+  },
+  {
+   "id": 11,
+   "en": "Jagannath",
+   "hi": "जगन्नाथ",
+   "gu": "જગન્નાથ",
+   "bn": "জগন্নাথ",
+   "hard": false
+  },
+  {
+   "id": 12,
+   "en": "Pushpa",
+   "hi": "पुष्पा",
+   "gu": "પુષ્પા",
+   "bn": "পুষ্পা",
+   "hard": true
+  },
+  {
+   "id": 13,
+   "en": "Chandni",
+   "hi": "चांदनी",
+   "gu": "ચાંદની",
+   "bn": "চাঁদনি",
+   "hard": true
+  },
+  {
+   "id": 14,
+   "en": "Somnath",
+   "hi": "सोमनाथ",
+   "gu": "સોમનાથ",
+   "bn": "সোমনাথ",
+   "hard": false
+  },
+  {
+   "id": 15,
+   "en": "Sirisha",
+   "hi": "सिरीशा",
+   "gu": "સિરીષા",
+   "bn": "শিরীষা",
+   "hard": false
+  },
+  {
+   "id": 16,
+   "en": "Prarthana",
+   "hi": "प्रार्थना",
+   "gu": "પ્રાર્થના",
+   "bn": "প্রার্থনা",
+   "hard": true
+  },
+  {
+   "id": 17,
+   "en": "Kiran",
+   "hi": "किरण",
+   "gu": "કિરણ",
+   "bn": "কিরণ",
+   "hard": true
+  },
+  {
+   "id": 18,
+   "en": "Chinnu",
+   "hi": "चिन्नू",
+   "gu": "ચિન્નુ",
+   "bn": "চিন্নু",
+   "hard": false
+  },
+  {
+   "id": 19,
+   "en": "Alo",
+   "hi": "आलो",
+   "gu": "આલો",
+   "bn": "আলো",
+   "hard": true
+  },
+  {
+   "id": 20,
+   "en": "Raha",
+   "hi": "राहा",
+   "gu": "રાહા",
+   "bn": "রাহা",
+   "hard": true
+  },
+  {
+   "id": 21,
+   "en": "Pari",
+   "hi": "परी",
+   "gu": "પરી",
+   "bn": "পরী",
+   "hard": true
+  },
+  {
+   "id": 22,
+   "en": "Neethu",
+   "hi": "नीतू",
+   "gu": "નીતુ",
+   "bn": "নীতু",
+   "hard": false
+  },
+  {
+   "id": 23,
+   "en": "Tithi",
+   "hi": "तिथि",
+   "gu": "તિથિ",
+   "bn": "তিথি",
+   "hard": true
+  },
+  {
+   "id": 24,
+   "en": "Ayaan",
+   "hi": "अयान",
+   "gu": "અયાન",
+   "bn": "আয়ান",
+   "hard": false
+  },
+  {
+   "id": 25,
+   "en": "Lakshya",
+   "hi": "लक्ष्य",
+   "gu": "લક્ષ્ય",
+   "bn": "লক্ষ্য",
+   "hard": true
+  },
+  {
+   "id": 26,
+   "en": "Emma",
+   "hi": "एम्मा",
+   "gu": "એમ્મા",
+   "bn": "এমা",
+   "hard": false
+  },
+  {
+   "id": 27,
+   "en": "Mateo",
+   "hi": "मातेओ",
+   "gu": "માતેઓ",
+   "bn": "মাতেও",
+   "hard": false
+  },
+  {
+   "id": 28,
+   "en": "Zara",
+   "hi": "ज़ारा",
+   "gu": "ઝારા",
+   "bn": "জারা",
+   "hard": true
+  },
+  {
+   "id": 29,
+   "en": "Brishti",
+   "hi": "बृष्टि",
+   "gu": "બૃષ્ટિ",
+   "bn": "বৃষ্টি",
+   "hard": true
+  },
+  {
+   "id": 30,
+   "en": "Rutuja",
+   "hi": "ऋतुजा",
+   "gu": "ઋતુજા",
+   "bn": "ঋতুজা",
+   "hard": false
+  },
+  {
+   "id": 31,
+   "en": "Pragati",
+   "hi": "प्रगति",
+   "gu": "પ્રગતિ",
+   "bn": "প্রগতি",
+   "hard": true
+  },
+  {
+   "id": 32,
+   "en": "Neha",
+   "hi": "नेहा",
+   "gu": "નેહા",
+   "bn": "নেহা",
+   "hard": false
+  },
+  {
+   "id": 33,
+   "en": "Pratiksha",
+   "hi": "प्रतीक्षा",
+   "gu": "પ્રતીક્ષા",
+   "bn": "প্রতীক্ষা",
+   "hard": true
+  },
+  {
+   "id": 34,
+   "en": "Shreya",
+   "hi": "श्रेया",
+   "gu": "શ્રેયા",
+   "bn": "শ্রেয়া",
+   "hard": false
+  },
+  {
+   "id": 35,
+   "en": "Aarti",
+   "hi": "आरती",
+   "gu": "આરતી",
+   "bn": "আরতি",
+   "hard": true
+  },
+  {
+   "id": 36,
+   "en": "Jaspal",
+   "hi": "जसपाल",
+   "gu": "જસપાલ",
+   "bn": "যশপাল",
+   "hard": false
+  },
+  {
+   "id": 37,
+   "en": "Bubbly",
+   "hi": "बबली",
+   "gu": "બબલી",
+   "bn": "বাবলি",
+   "hard": true
+  },
+  {
+   "id": 38,
+   "en": "Pema",
+   "hi": "पेमा",
+   "gu": "પેમા",
+   "bn": "পেমা",
+   "hard": false
+  },
+  {
+   "id": 39,
+   "en": "Alisha",
+   "hi": "अलीशा",
+   "gu": "અલીશા",
+   "bn": "আলিশা",
+   "hard": false
+  },
+  {
+   "id": 40,
+   "en": "Himmat",
+   "hi": "हिम्मत",
+   "gu": "હિંમત",
+   "bn": "হিম্মত",
+   "hard": true
+  },
+  {
+   "id": 41,
+   "en": "Priya",
+   "hi": "प्रिया",
+   "gu": "પ્રિયા",
+   "bn": "প্রিয়া",
+   "hard": false
+  },
+  {
+   "id": 42,
+   "en": "Muskan",
+   "hi": "मुस्कान",
+   "gu": "મુસ્કાન",
+   "bn": "মুসকান",
+   "hard": true
+  },
+  {
+   "id": 43,
+   "en": "Kushal",
+   "hi": "कुशल",
+   "gu": "કુશલ",
+   "bn": "কুশল",
+   "hard": true
+  },
+  {
+   "id": 44,
+   "en": "Chaitra",
+   "hi": "चैत्रा",
+   "gu": "ચૈત્રા",
+   "bn": "চৈত্রা",
+   "hard": false
+  },
+  {
+   "id": 45,
+   "en": "Smriti",
+   "hi": "स्मृति",
+   "gu": "સ્મૃતિ",
+   "bn": "স্মৃতি",
+   "hard": true
+  },
+  {
+   "id": 46,
+   "en": "Aman",
+   "hi": "अमन",
+   "gu": "અમન",
+   "bn": "আমান",
+   "hard": true
+  },
+  {
+   "id": 47,
+   "en": "Happy",
+   "hi": "हैप्पी",
+   "gu": "હેપ્પી",
+   "bn": "হ্যাপি",
+   "hard": true
+  },
+  {
+   "id": 48,
+   "en": "Irfan",
+   "hi": "इरफान",
+   "gu": "ઇરફાન",
+   "bn": "ইরফান",
+   "hard": false
+  },
+  {
+   "id": 49,
+   "en": "Freny",
+   "hi": "फ्रेनी",
+   "gu": "ફ્રેની",
+   "bn": "ফ্রেনি",
+   "hard": false
+  },
+  {
+   "id": 50,
+   "en": "Titir",
+   "hi": "तितिर",
+   "gu": "તિતિર",
+   "bn": "তিতির",
+   "hard": false
+  },
+  {
+   "id": 51,
+   "en": "Bhargav",
+   "hi": "भार्गव",
+   "gu": "ભાર્ગવ",
+   "bn": "ভার্গব",
+   "hard": false
+  },
+  {
+   "id": 52,
+   "en": "Ketan",
+   "hi": "केतन",
+   "gu": "કેતન",
+   "bn": "কেতন",
+   "hard": false
+  },
+  {
+   "id": 53,
+   "en": "Charan",
+   "hi": "चरण",
+   "gu": "ચરણ",
+   "bn": "চরণ",
+   "hard": true
+  },
+  {
+   "id": 54,
+   "en": "Gudiya",
+   "hi": "गुड़िया",
+   "gu": "ગુડિયા",
+   "bn": "গুড়িয়া",
+   "hard": true
+  },
+  {
+   "id": 55,
+   "en": "Himangshu",
+   "hi": "हिमांशु",
+   "gu": "હિમાંશુ",
+   "bn": "হিমাংশু",
+   "hard": false
+  },
+  {
+   "id": 56,
+   "en": "Nisha",
+   "hi": "निशा",
+   "gu": "નિશા",
+   "bn": "নিশা",
+   "hard": true
+  },
+  {
+   "id": 57,
+   "en": "Siya",
+   "hi": "सिया",
+   "gu": "સિયા",
+   "bn": "সিয়া",
+   "hard": true
+  },
+  {
+   "id": 58,
+   "en": "Hamza",
+   "hi": "हमज़ा",
+   "gu": "હમઝા",
+   "bn": "হামজা",
+   "hard": false
+  },
+  {
+   "id": 59,
+   "en": "Sagar",
+   "hi": "सागर",
+   "gu": "સાગર",
+   "bn": "সাগর",
+   "hard": true
+  },
+  {
+   "id": 60,
+   "en": "Srinu",
+   "hi": "श्रीनु",
+   "gu": "શ્રીનુ",
+   "bn": "শ্রীনু",
+   "hard": false
+  },
+  {
+   "id": 61,
+   "en": "Lobsang",
+   "hi": "लोबसांग",
+   "gu": "લોબસાંગ",
+   "bn": "লোবসাং",
+   "hard": false
+  },
+  {
+   "id": 62,
+   "en": "Dimple",
+   "hi": "डिंपल",
+   "gu": "ડિમ્પલ",
+   "bn": "ডিম্পল",
+   "hard": true
+  },
+  {
+   "id": 63,
+   "en": "Karuna",
+   "hi": "करुणा",
+   "gu": "કરુણા",
+   "bn": "করুণা",
+   "hard": true
+  },
+  {
+   "id": 64,
+   "en": "Megh",
+   "hi": "मेघ",
+   "gu": "મેઘ",
+   "bn": "মেঘ",
+   "hard": true
+  },
+  {
+   "id": 65,
+   "en": "Jehan",
+   "hi": "जेहान",
+   "gu": "જેહાન",
+   "bn": "জেহান",
+   "hard": false
+  },
+  {
+   "id": 66,
+   "en": "Aravind",
+   "hi": "अरविंद",
+   "gu": "અરવિંદ",
+   "bn": "অরবিন্দ",
+   "hard": false
+  },
+  {
+   "id": 67,
+   "en": "Mitul",
+   "hi": "मितुल",
+   "gu": "મિતુલ",
+   "bn": "মিতুল",
+   "hard": false
+  },
+  {
+   "id": 68,
+   "en": "Liya",
+   "hi": "लिया",
+   "gu": "લિયા",
+   "bn": "লিয়া",
+   "hard": true
+  },
+  {
+   "id": 69,
+   "en": "Mini",
+   "hi": "मिनी",
+   "gu": "મિની",
+   "bn": "মিনি",
+   "hard": true
+  },
+  {
+   "id": 70,
+   "en": "Anirban",
+   "hi": "अनिर्बान",
+   "gu": "અનિર્બાન",
+   "bn": "অনির্বাণ",
+   "hard": false
+  },
+  {
+   "id": 71,
+   "en": "Daya",
+   "hi": "दया",
+   "gu": "દયા",
+   "bn": "দয়া",
+   "hard": true
+  },
+  {
+   "id": 72,
+   "en": "Navjot",
+   "hi": "नवजोत",
+   "gu": "નવજોત",
+   "bn": "নভজোৎ",
+   "hard": false
+  },
+  {
+   "id": 73,
+   "en": "Sonu",
+   "hi": "सोनू",
+   "gu": "સોનુ",
+   "bn": "সোনু",
+   "hard": false
+  },
+  {
+   "id": 74,
+   "en": "Fateh",
+   "hi": "फतेह",
+   "gu": "ફતેહ",
+   "bn": "ফতেহ",
+   "hard": true
+  },
+  {
+   "id": 75,
+   "en": "Jasleen",
+   "hi": "जसलीन",
+   "gu": "જસલીન",
+   "bn": "জসলিন",
+   "hard": false
+  },
+  {
+   "id": 76,
+   "en": "Sadhana",
+   "hi": "साधना",
+   "gu": "સાધના",
+   "bn": "সাধনা",
+   "hard": true
+  },
+  {
+   "id": 77,
+   "en": "Nandana",
+   "hi": "नंदना",
+   "gu": "નંદના",
+   "bn": "নন্দনা",
+   "hard": false
+  },
+  {
+   "id": 78,
+   "en": "Abigail",
+   "hi": "एबिगेल",
+   "gu": "એબિગેલ",
+   "bn": "অ্যাবিগেল",
+   "hard": false
+  },
+  {
+   "id": 79,
+   "en": "Daisy",
+   "hi": "डेज़ी",
+   "gu": "ડેઝી",
+   "bn": "ডেইজি",
+   "hard": true
+  },
+  {
+   "id": 80,
+   "en": "Soham",
+   "hi": "सोहम",
+   "gu": "સોહમ",
+   "bn": "সোহম",
+   "hard": false
+  },
+  {
+   "id": 81,
+   "en": "Vaishnavi",
+   "hi": "वैष्णवी",
+   "gu": "વૈષ્ણવી",
+   "bn": "বৈষ্ণবী",
+   "hard": false
+  },
+  {
+   "id": 82,
+   "en": "Mahira",
+   "hi": "माहिरा",
+   "gu": "માહિરા",
+   "bn": "মাহিরা",
+   "hard": false
+  },
+  {
+   "id": 83,
+   "en": "Alan",
+   "hi": "एलन",
+   "gu": "એલન",
+   "bn": "অ্যালান",
+   "hard": false
+  },
+  {
+   "id": 84,
+   "en": "Nila",
+   "hi": "निला",
+   "gu": "નીલા",
+   "bn": "নীলা",
+   "hard": true
+  },
+  {
+   "id": 85,
+   "en": "Tara",
+   "hi": "तारा",
+   "gu": "તારા",
+   "bn": "তারা",
+   "hard": true
+  },
+  {
+   "id": 86,
+   "en": "Rakhi",
+   "hi": "राखी",
+   "gu": "રાખી",
+   "bn": "রাখি",
+   "hard": true
+  },
+  {
+   "id": 87,
+   "en": "Sweety",
+   "hi": "स्वीटी",
+   "gu": "સ્વીટી",
+   "bn": "সুইটি",
+   "hard": true
+  },
+  {
+   "id": 88,
+   "en": "Grace",
+   "hi": "ग्रेस",
+   "gu": "ગ્રેસ",
+   "bn": "গ্রেস",
+   "hard": true
+  },
+  {
+   "id": 89,
+   "en": "Arnav",
+   "hi": "अर्णव",
+   "gu": "અર્ણવ",
+   "bn": "অর্ণব",
+   "hard": false
+  },
+  {
+   "id": 90,
+   "en": "Zoya",
+   "hi": "ज़ोया",
+   "gu": "ઝોયા",
+   "bn": "জোয়া",
+   "hard": false
+  },
+  {
+   "id": 91,
+   "en": "Tiyasha",
+   "hi": "तियाशा",
+   "gu": "તિયાશા",
+   "bn": "তিয়াশা",
+   "hard": false
+  },
+  {
+   "id": 92,
+   "en": "Pintu",
+   "hi": "पिंटू",
+   "gu": "પિન્ટુ",
+   "bn": "পিন্টু",
+   "hard": false
+  },
+  {
+   "id": 93,
+   "en": "Yash",
+   "hi": "यश",
+   "gu": "યશ",
+   "bn": "যশ",
+   "hard": false
+  },
+  {
+   "id": 94,
+   "en": "Ananya",
+   "hi": "अनन्या",
+   "gu": "અનન્યા",
+   "bn": "অনন্যা",
+   "hard": false
+  },
+  {
+   "id": 95,
+   "en": "Sahithi",
+   "hi": "साहिती",
+   "gu": "સાહિતી",
+   "bn": "সাহিতি",
+   "hard": false
+  },
+  {
+   "id": 96,
+   "en": "Karan",
+   "hi": "करण",
+   "gu": "કરણ",
+   "bn": "করণ",
+   "hard": true
+  },
+  {
+   "id": 97,
+   "en": "Hasi",
+   "hi": "हासी",
+   "gu": "હાસી",
+   "bn": "হাসি",
+   "hard": true
+  },
+  {
+   "id": 98,
+   "en": "Dhruvi",
+   "hi": "ध्रुवी",
+   "gu": "ધ્રુવી",
+   "bn": "ধ্রুবী",
+   "hard": false
+  },
+  {
+   "id": 99,
+   "en": "Oindrila",
+   "hi": "ओइंद्रिला",
+   "gu": "ઓઇન્દ્રિલા",
+   "bn": "ঐন্দ্রিলা",
+   "hard": false
+  },
+  {
+   "id": 100,
+   "en": "Bunny",
+   "hi": "बनी",
+   "gu": "બની",
+   "bn": "বানি",
+   "hard": true
+  },
+  {
+   "id": 101,
+   "en": "Heli",
+   "hi": "हेली",
+   "gu": "હેલી",
+   "bn": "হেলি",
+   "hard": false
+  },
+  {
+   "id": 102,
+   "en": "Debjani",
+   "hi": "देबजानी",
+   "gu": "દેબજાની",
+   "bn": "দেবযানী",
+   "hard": false
+  },
+  {
+   "id": 103,
+   "en": "Lipsa",
+   "hi": "लिप्सा",
+   "gu": "લિપ્સા",
+   "bn": "লিপ্সা",
+   "hard": false
+  },
+  {
+   "id": 104,
+   "en": "Sahaj",
+   "hi": "सहज",
+   "gu": "સહજ",
+   "bn": "সহজ",
+   "hard": true
+  },
+  {
+   "id": 105,
+   "en": "Mark",
+   "hi": "मार्क",
+   "gu": "માર્ક",
+   "bn": "মার্ক",
+   "hard": true
+  },
+  {
+   "id": 106,
+   "en": "Anand",
+   "hi": "आनंद",
+   "gu": "આનંદ",
+   "bn": "আনন্দ",
+   "hard": true
+  },
+  {
+   "id": 107,
+   "en": "Rituraj",
+   "hi": "ऋतुराज",
+   "gu": "ઋતુરાજ",
+   "bn": "ঋতুরাজ",
+   "hard": false
+  },
+  {
+   "id": 108,
+   "en": "Veer",
+   "hi": "वीर",
+   "gu": "વીર",
+   "bn": "বীর",
+   "hard": true
+  },
+  {
+   "id": 109,
+   "en": "Yuki",
+   "hi": "युकी",
+   "gu": "યુકી",
+   "bn": "ইউকি",
+   "hard": false
+  },
+  {
+   "id": 110,
+   "en": "Dhwani",
+   "hi": "ध्वनि",
+   "gu": "ધ્વનિ",
+   "bn": "ধ্বনি",
+   "hard": true
+  },
+  {
+   "id": 111,
+   "en": "Aditi",
+   "hi": "अदिति",
+   "gu": "અદિતિ",
+   "bn": "অদিতি",
+   "hard": false
+  },
+  {
+   "id": 112,
+   "en": "Rachna",
+   "hi": "रचना",
+   "gu": "રચના",
+   "bn": "রচনা",
+   "hard": true
+  },
+  {
+   "id": 113,
+   "en": "Payal",
+   "hi": "पायल",
+   "gu": "પાયલ",
+   "bn": "পায়েল",
+   "hard": true
+  },
+  {
+   "id": 114,
+   "en": "Barkha",
+   "hi": "बरखा",
+   "gu": "બરખા",
+   "bn": "বরখা",
+   "hard": true
+  },
+  {
+   "id": 115,
+   "en": "Saurabh",
+   "hi": "सौरभ",
+   "gu": "સૌરભ",
+   "bn": "সৌরভ",
+   "hard": true
+  },
+  {
+   "id": 116,
+   "en": "Fatima",
+   "hi": "फातिमा",
+   "gu": "ફાતિમા",
+   "bn": "ফাতিমা",
+   "hard": false
+  },
+  {
+   "id": 117,
+   "en": "Kabir",
+   "hi": "कबीर",
+   "gu": "કબીર",
+   "bn": "কবীর",
+   "hard": false
+  },
+  {
+   "id": 118,
+   "en": "Bubai",
+   "hi": "बुबाई",
+   "gu": "બુબાઈ",
+   "bn": "বুবাই",
+   "hard": false
+  },
+  {
+   "id": 119,
+   "en": "Sofia",
+   "hi": "सोफिया",
+   "gu": "સોફિયા",
+   "bn": "সোফিয়া",
+   "hard": false
+  },
+  {
+   "id": 120,
+   "en": "Nazia",
+   "hi": "नाज़िया",
+   "gu": "નાઝિયા",
+   "bn": "নাজিয়া",
+   "hard": false
+  },
+  {
+   "id": 121,
+   "en": "Ishaan",
+   "hi": "ईशान",
+   "gu": "ઈશાન",
+   "bn": "ঈশান",
+   "hard": false
+  },
+  {
+   "id": 122,
+   "en": "Jonali",
+   "hi": "जोनाली",
+   "gu": "જોનાલી",
+   "bn": "জোনালি",
+   "hard": false
+  },
+  {
+   "id": 123,
+   "en": "Tejas",
+   "hi": "तेजस",
+   "gu": "તેજસ",
+   "bn": "তেজস",
+   "hard": false
+  },
+  {
+   "id": 124,
+   "en": "Shiuli",
+   "hi": "शिउली",
+   "gu": "શિઉલી",
+   "bn": "শিউলি",
+   "hard": true
+  },
+  {
+   "id": 125,
+   "en": "Will",
+   "hi": "विल",
+   "gu": "વિલ",
+   "bn": "উইল",
+   "hard": true
+  },
+  {
+   "id": 126,
+   "en": "Vidhi",
+   "hi": "विधि",
+   "gu": "વિધિ",
+   "bn": "বিধি",
+   "hard": true
+  },
+  {
+   "id": 127,
+   "en": "Suraj",
+   "hi": "सूरज",
+   "gu": "સૂરજ",
+   "bn": "সুরজ",
+   "hard": true
+  },
+  {
+   "id": 128,
+   "en": "Pooja",
+   "hi": "पूजा",
+   "gu": "પૂજા",
+   "bn": "পূজা",
+   "hard": true
+  },
+  {
+   "id": 129,
+   "en": "Mann",
+   "hi": "मन",
+   "gu": "મન",
+   "bn": "মন",
+   "hard": true
+  },
+  {
+   "id": 130,
+   "en": "Cyrus",
+   "hi": "साइरस",
+   "gu": "સાયરસ",
+   "bn": "সাইরাস",
+   "hard": false
+  },
+  {
+   "id": 131,
+   "en": "Lahari",
+   "hi": "लहरी",
+   "gu": "લહરી",
+   "bn": "লহরী",
+   "hard": false
+  },
+  {
+   "id": 132,
+   "en": "Khushi",
+   "hi": "खुशी",
+   "gu": "ખુશી",
+   "bn": "খুশি",
+   "hard": true
+  },
+  {
+   "id": 133,
+   "en": "Advait",
+   "hi": "अद्वैत",
+   "gu": "અદ્વૈત",
+   "bn": "অদ্বৈত",
+   "hard": false
+  },
+  {
+   "id": 134,
+   "en": "Chiku",
+   "hi": "चीकू",
+   "gu": "ચીકુ",
+   "bn": "চিকু",
+   "hard": true
+  },
+  {
+   "id": 135,
+   "en": "Basava",
+   "hi": "बसव",
+   "gu": "બસવ",
+   "bn": "বাসব",
+   "hard": false
+  },
+  {
+   "id": 136,
+   "en": "Kamal",
+   "hi": "कमल",
+   "gu": "કમલ",
+   "bn": "কমল",
+   "hard": true
+  },
+  {
+   "id": 137,
+   "en": "Yusuf",
+   "hi": "यूसुफ",
+   "gu": "યુસુફ",
+   "bn": "ইউসুফ",
+   "hard": false
+  },
+  {
+   "id": 138,
+   "en": "Sakshi",
+   "hi": "साक्षी",
+   "gu": "સાક્ષી",
+   "bn": "সাক্ষী",
+   "hard": true
+  },
+  {
+   "id": 139,
+   "en": "Bhakti",
+   "hi": "भक्ति",
+   "gu": "ભક્તિ",
+   "bn": "ভক্তি",
+   "hard": true
+  },
+  {
+   "id": 140,
+   "en": "Unni",
+   "hi": "उन्नी",
+   "gu": "ઉન્ની",
+   "bn": "উন্নি",
+   "hard": false
+  },
+  {
+   "id": 141,
+   "en": "Chintu",
+   "hi": "चिंटू",
+   "gu": "ચિન્ટુ",
+   "bn": "চিন্টু",
+   "hard": false
+  },
+  {
+   "id": 142,
+   "en": "Riddhima",
+   "hi": "रिद्धिमा",
+   "gu": "રિદ્ધિમા",
+   "bn": "ঋদ্ধিমা",
+   "hard": false
+  },
+  {
+   "id": 143,
+   "en": "Subrat",
+   "hi": "सुब्रत",
+   "gu": "સુબ્રત",
+   "bn": "সুব্রত",
+   "hard": false
+  },
+  {
+   "id": 144,
+   "en": "Linthoi",
+   "hi": "लिंथोई",
+   "gu": "લિન્થોઇ",
+   "bn": "লিনথোই",
+   "hard": false
+  },
+  {
+   "id": 145,
+   "en": "Lata",
+   "hi": "लता",
+   "gu": "લતા",
+   "bn": "লতা",
+   "hard": true
+  },
+  {
+   "id": 146,
+   "en": "Vishnu",
+   "hi": "विष्णु",
+   "gu": "વિષ્ણુ",
+   "bn": "বিষ্ণু",
+   "hard": false
+  },
+  {
+   "id": 147,
+   "en": "Tauseef",
+   "hi": "तौसीफ",
+   "gu": "તૌસીફ",
+   "bn": "তৌসিফ",
+   "hard": false
+  },
+  {
+   "id": 148,
+   "en": "Krunal",
+   "hi": "कृणाल",
+   "gu": "કૃણાલ",
+   "bn": "ক্রুনাল",
+   "hard": false
+  },
+  {
+   "id": 149,
+   "en": "Jerin",
+   "hi": "जेरिन",
+   "gu": "જેરિન",
+   "bn": "জেরিন",
+   "hard": false
+  },
+  {
+   "id": 150,
+   "en": "Bhavya",
+   "hi": "भव्य",
+   "gu": "ભવ્ય",
+   "bn": "ভব্য",
+   "hard": true
+  },
+  {
+   "id": 151,
+   "en": "Ammu",
+   "hi": "अम्मू",
+   "gu": "અમ્મુ",
+   "bn": "আম্মু",
+   "hard": false
+  },
+  {
+   "id": 152,
+   "en": "Badal",
+   "hi": "बादल",
+   "gu": "બાદલ",
+   "bn": "বাদল",
+   "hard": true
+  },
+  {
+   "id": 153,
+   "en": "Simran",
+   "hi": "सिमरन",
+   "gu": "સિમરન",
+   "bn": "সিমরান",
+   "hard": false
+  },
+  {
+   "id": 154,
+   "en": "Sharon",
+   "hi": "शेरोन",
+   "gu": "શેરોન",
+   "bn": "শ্যারন",
+   "hard": false
+  },
+  {
+   "id": 155,
+   "en": "Jay",
+   "hi": "जय",
+   "gu": "જય",
+   "bn": "জয়",
+   "hard": true
+  },
+  {
+   "id": 156,
+   "en": "Nirav",
+   "hi": "नीरव",
+   "gu": "નીરવ",
+   "bn": "নীরব",
+   "hard": true
+  },
+  {
+   "id": 157,
+   "en": "Tej",
+   "hi": "तेज",
+   "gu": "તેજ",
+   "bn": "তেজ",
+   "hard": true
+  },
+  {
+   "id": 158,
+   "en": "Pinky",
+   "hi": "पिंकी",
+   "gu": "પિંકી",
+   "bn": "পিঙ্কি",
+   "hard": true
+  },
+  {
+   "id": 159,
+   "en": "Nabanita",
+   "hi": "नवनीता",
+   "gu": "નવનીતા",
+   "bn": "নবনীতা",
+   "hard": false
+  },
+  {
+   "id": 160,
+   "en": "Zainab",
+   "hi": "ज़ैनब",
+   "gu": "ઝૈનબ",
+   "bn": "জয়নব",
+   "hard": false
+  },
+  {
+   "id": 161,
+   "en": "Sunny",
+   "hi": "सनी",
+   "gu": "સની",
+   "bn": "সানি",
+   "hard": true
+  },
+  {
+   "id": 162,
+   "en": "Senthil",
+   "hi": "सेंथिल",
+   "gu": "સેંથિલ",
+   "bn": "সেন্থিল",
+   "hard": false
+  },
+  {
+   "id": 163,
+   "en": "Mithu",
+   "hi": "मिठू",
+   "gu": "મીઠુ",
+   "bn": "মিঠু",
+   "hard": true
+  },
+  {
+   "id": 164,
+   "en": "Thoiba",
+   "hi": "थोइबा",
+   "gu": "થોઇબા",
+   "bn": "থৈবা",
+   "hard": false
+  },
+  {
+   "id": 165,
+   "en": "Golu",
+   "hi": "गोलू",
+   "gu": "ગોલુ",
+   "bn": "গোলু",
+   "hard": true
+  },
+  {
+   "id": 166,
+   "en": "Inaya",
+   "hi": "इनाया",
+   "gu": "ઇનાયા",
+   "bn": "ইনায়া",
+   "hard": false
+  },
+  {
+   "id": 167,
+   "en": "Asha",
+   "hi": "आशा",
+   "gu": "આશા",
+   "bn": "আশা",
+   "hard": true
+  },
+  {
+   "id": 168,
+   "en": "Mohit",
+   "hi": "मोहित",
+   "gu": "મોહિત",
+   "bn": "মোহিত",
+   "hard": false
+  },
+  {
+   "id": 169,
+   "en": "Gauri",
+   "hi": "गौरी",
+   "gu": "ગૌરી",
+   "bn": "গৌরী",
+   "hard": false
+  },
+  {
+   "id": 170,
+   "en": "Sai",
+   "hi": "साई",
+   "gu": "સાઈ",
+   "bn": "সাই",
+   "hard": false
+  },
+  {
+   "id": 171,
+   "en": "Sneha",
+   "hi": "स्नेहा",
+   "gu": "સ્નેહા",
+   "bn": "স্নেহা",
+   "hard": false
+  },
+  {
+   "id": 172,
+   "en": "Pawan",
+   "hi": "पवन",
+   "gu": "પવન",
+   "bn": "পবন",
+   "hard": true
+  },
+  {
+   "id": 173,
+   "en": "Usha",
+   "hi": "उषा",
+   "gu": "ઉષા",
+   "bn": "ঊষা",
+   "hard": true
+  },
+  {
+   "id": 174,
+   "en": "Ayesha",
+   "hi": "आयशा",
+   "gu": "આયશા",
+   "bn": "আয়েশা",
+   "hard": false
+  },
+  {
+   "id": 175,
+   "en": "Akshar",
+   "hi": "अक्षर",
+   "gu": "અક્ષર",
+   "bn": "অক্ষর",
+   "hard": true
+  },
+  {
+   "id": 176,
+   "en": "Uday",
+   "hi": "उदय",
+   "gu": "ઉદય",
+   "bn": "উদয়",
+   "hard": true
+  },
+  {
+   "id": 177,
+   "en": "Murugan",
+   "hi": "मुरुगन",
+   "gu": "મુરુગન",
+   "bn": "মুরুগান",
+   "hard": false
+  },
+  {
+   "id": 178,
+   "en": "Lekha",
+   "hi": "लेखा",
+   "gu": "લેખા",
+   "bn": "লেখা",
+   "hard": true
+  },
+  {
+   "id": 179,
+   "en": "Nayan",
+   "hi": "नयन",
+   "gu": "નયન",
+   "bn": "নয়ন",
+   "hard": true
+  },
+  {
+   "id": 180,
+   "en": "Kavana",
+   "hi": "कवना",
+   "gu": "કવના",
+   "bn": "কাবনা",
+   "hard": false
+  },
+  {
+   "id": 181,
+   "en": "Ninad",
+   "hi": "निनाद",
+   "gu": "નિનાદ",
+   "bn": "নিনাদ",
+   "hard": false
+  },
+  {
+   "id": 182,
+   "en": "Dhara",
+   "hi": "धारा",
+   "gu": "ધારા",
+   "bn": "ধারা",
+   "hard": true
+  },
+  {
+   "id": 183,
+   "en": "Lalrina",
+   "hi": "लालरिना",
+   "gu": "લાલરિના",
+   "bn": "লালরিনা",
+   "hard": false
+  },
+  {
+   "id": 184,
+   "en": "Motu",
+   "hi": "मोटू",
+   "gu": "મોટુ",
+   "bn": "মোটু",
+   "hard": true
+  },
+  {
+   "id": 185,
+   "en": "Danish",
+   "hi": "दानिश",
+   "gu": "દાનિશ",
+   "bn": "দানিশ",
+   "hard": true
+  },
+  {
+   "id": 186,
+   "en": "Aarambh",
+   "hi": "आरंभ",
+   "gu": "આરંભ",
+   "bn": "আরম্ভ",
+   "hard": true
+  },
+  {
+   "id": 187,
+   "en": "Karthik",
+   "hi": "कार्तिक",
+   "gu": "કાર્તિક",
+   "bn": "কার্তিক",
+   "hard": false
+  },
+  {
+   "id": 188,
+   "en": "Sana",
+   "hi": "सना",
+   "gu": "સના",
+   "bn": "সানা",
+   "hard": false
+  },
+  {
+   "id": 189,
+   "en": "Sandhya",
+   "hi": "संध्या",
+   "gu": "સંધ્યા",
+   "bn": "সন্ধ্যা",
+   "hard": true
+  },
+  {
+   "id": 190,
+   "en": "Athira",
+   "hi": "आतिरा",
+   "gu": "આતિરા",
+   "bn": "আথিরা",
+   "hard": false
+  },
+  {
+   "id": 191,
+   "en": "Ansh",
+   "hi": "अंश",
+   "gu": "અંશ",
+   "bn": "অংশ",
+   "hard": true
+  },
+  {
+   "id": 192,
+   "en": "Aadi",
+   "hi": "आदि",
+   "gu": "આદિ",
+   "bn": "আদি",
+   "hard": true
+  },
+  {
+   "id": 193,
+   "en": "Delnaz",
+   "hi": "डेलनाज़",
+   "gu": "ડેલનાઝ",
+   "bn": "ডেলনাজ",
+   "hard": false
+  },
+  {
+   "id": 194,
+   "en": "Jignesh",
+   "hi": "जिग्नेश",
+   "gu": "જિજ્ઞેશ",
+   "bn": "জিগ্নেশ",
+   "hard": false
+  },
+  {
+   "id": 195,
+   "en": "Sona",
+   "hi": "सोना",
+   "gu": "સોના",
+   "bn": "সোনা",
+   "hard": true
+  },
+  {
+   "id": 196,
+   "en": "Tenzin",
+   "hi": "तेनज़िन",
+   "gu": "તેનઝિન",
+   "bn": "তেনজিন",
+   "hard": false
+  },
+  {
+   "id": 197,
+   "en": "Urvi",
+   "hi": "उर्वी",
+   "gu": "ઉર્વી",
+   "bn": "উর্বী",
+   "hard": false
+  },
+  {
+   "id": 198,
+   "en": "Unnati",
+   "hi": "उन्नति",
+   "gu": "ઉન્નતિ",
+   "bn": "উন্নতি",
+   "hard": true
+  },
+  {
+   "id": 199,
+   "en": "Vetri",
+   "hi": "वेट्री",
+   "gu": "વેત્રી",
+   "bn": "ভেত্রি",
+   "hard": false
+  },
+  {
+   "id": 200,
+   "en": "Rose",
+   "hi": "रोज़",
+   "gu": "રોઝ",
+   "bn": "রোজ",
+   "hard": true
+  },
+  {
+   "id": 201,
+   "en": "Omar",
+   "hi": "उमर",
+   "gu": "ઉમર",
+   "bn": "ওমর",
+   "hard": false
+  },
+  {
+   "id": 202,
+   "en": "Rohan",
+   "hi": "रोहन",
+   "gu": "રોહન",
+   "bn": "রোহন",
+   "hard": false
+  },
+  {
+   "id": 203,
+   "en": "Akash",
+   "hi": "आकाश",
+   "gu": "આકાશ",
+   "bn": "আকাশ",
+   "hard": true
+  },
+  {
+   "id": 204,
+   "en": "Rekha",
+   "hi": "रेखा",
+   "gu": "રેખા",
+   "bn": "রেখা",
+   "hard": true
+  },
+  {
+   "id": 205,
+   "en": "Aina",
+   "hi": "आयना",
+   "gu": "આયના",
+   "bn": "আয়না",
+   "hard": true
+  },
+  {
+   "id": 206,
+   "en": "Jyoti",
+   "hi": "ज्योति",
+   "gu": "જ્યોતિ",
+   "bn": "জ্যোতি",
+   "hard": true
+  },
+  {
+   "id": 207,
+   "en": "Piya",
+   "hi": "पिया",
+   "gu": "પિયા",
+   "bn": "পিয়া",
+   "hard": true
+  },
+  {
+   "id": 208,
+   "en": "Bhaskar",
+   "hi": "भास्कर",
+   "gu": "ભાસ્કર",
+   "bn": "ভাস্কর",
+   "hard": false
+  },
+  {
+   "id": 209,
+   "en": "Umang",
+   "hi": "उमंग",
+   "gu": "ઉમંગ",
+   "bn": "উমঙ্গ",
+   "hard": true
+  },
+  {
+   "id": 210,
+   "en": "Sharvari",
+   "hi": "शर्वरी",
+   "gu": "શર્વરી",
+   "bn": "শর্বরী",
+   "hard": false
+  },
+  {
+   "id": 211,
+   "en": "Laddu",
+   "hi": "लड्डू",
+   "gu": "લડ્ડુ",
+   "bn": "লাড্ডু",
+   "hard": true
+  },
+  {
+   "id": 212,
+   "en": "Ruzbeh",
+   "hi": "रूज़बेह",
+   "gu": "રૂઝબેહ",
+   "bn": "রুজবেহ",
+   "hard": false
+  },
+  {
+   "id": 213,
+   "en": "Moumita",
+   "hi": "मौमिता",
+   "gu": "મૌમિતા",
+   "bn": "মৌমিতা",
+   "hard": false
+  },
+  {
+   "id": 214,
+   "en": "Abhishek",
+   "hi": "अभिषेक",
+   "gu": "અભિષેક",
+   "bn": "অভিষেক",
+   "hard": false
+  },
+  {
+   "id": 215,
+   "en": "Bilal",
+   "hi": "बिलाल",
+   "gu": "બિલાલ",
+   "bn": "বিলাল",
+   "hard": false
+  },
+  {
+   "id": 216,
+   "en": "Tutul",
+   "hi": "तुतुल",
+   "gu": "તુતુલ",
+   "bn": "তুতুল",
+   "hard": false
+  },
+  {
+   "id": 217,
+   "en": "Jhinuk",
+   "hi": "झिनुक",
+   "gu": "ઝિનુક",
+   "bn": "ঝিনুক",
+   "hard": true
+  },
+  {
+   "id": 218,
+   "en": "Mrunal",
+   "hi": "मृणाल",
+   "gu": "મૃણાલ",
+   "bn": "মৃণাল",
+   "hard": false
+  },
+  {
+   "id": 219,
+   "en": "Tinku",
+   "hi": "टिंकू",
+   "gu": "ટિંકુ",
+   "bn": "টিঙ্কু",
+   "hard": false
+  },
+  {
+   "id": 220,
+   "en": "Varsha",
+   "hi": "वर्षा",
+   "gu": "વર્ષા",
+   "bn": "বর্ষা",
+   "hard": true
+  },
+  {
+   "id": 221,
+   "en": "Vijay",
+   "hi": "विजय",
+   "gu": "વિજય",
+   "bn": "বিজয়",
+   "hard": true
+  },
+  {
+   "id": 222,
+   "en": "Ritika",
+   "hi": "रितिका",
+   "gu": "રિતિકા",
+   "bn": "ঋতিকা",
+   "hard": false
+  },
+  {
+   "id": 223,
+   "en": "Atharva",
+   "hi": "अथर्व",
+   "gu": "અથર્વ",
+   "bn": "অথর্ব",
+   "hard": false
+  },
+  {
+   "id": 224,
+   "en": "Angel",
+   "hi": "एंजल",
+   "gu": "એન્જલ",
+   "bn": "অ্যাঞ্জেল",
+   "hard": true
+  },
+  {
+   "id": 225,
+   "en": "Chhotu",
+   "hi": "छोटू",
+   "gu": "છોટુ",
+   "bn": "ছোটু",
+   "hard": true
+  },
+  {
+   "id": 226,
+   "en": "Zubin",
+   "hi": "ज़ुबिन",
+   "gu": "ઝુબિન",
+   "bn": "জুবিন",
+   "hard": false
+  },
+  {
+   "id": 227,
+   "en": "Yazhini",
+   "hi": "याझिनी",
+   "gu": "યાઝિની",
+   "bn": "ইয়াজিনি",
+   "hard": false
+  },
+  {
+   "id": 228,
+   "en": "Jeet",
+   "hi": "जीत",
+   "gu": "જીત",
+   "bn": "জিৎ",
+   "hard": true
+  },
+  {
+   "id": 229,
+   "en": "Dua",
+   "hi": "दुआ",
+   "gu": "દુઆ",
+   "bn": "দুয়া",
+   "hard": true
+  },
+  {
+   "id": 230,
+   "en": "Rupsha",
+   "hi": "रूपशा",
+   "gu": "રૂપશા",
+   "bn": "রূপসা",
+   "hard": false
+  },
+  {
+   "id": 231,
+   "en": "Aaron",
+   "hi": "आरोन",
+   "gu": "એરોન",
+   "bn": "অ্যারন",
+   "hard": false
+  },
+  {
+   "id": 232,
+   "en": "Farhan",
+   "hi": "फरहान",
+   "gu": "ફરહાન",
+   "bn": "ফারহান",
+   "hard": false
+  },
+  {
+   "id": 233,
+   "en": "Aarav",
+   "hi": "आरव",
+   "gu": "આરવ",
+   "bn": "আরভ",
+   "hard": false
+  },
+  {
+   "id": 234,
+   "en": "Mila",
+   "hi": "मिला",
+   "gu": "મિલા",
+   "bn": "মিলা",
+   "hard": true
+  },
+  {
+   "id": 235,
+   "en": "Shravani",
+   "hi": "श्रावणी",
+   "gu": "શ્રાવણી",
+   "bn": "শ্রাবণী",
+   "hard": false
+  },
+  {
+   "id": 236,
+   "en": "Faizan",
+   "hi": "फैज़ान",
+   "gu": "ફૈઝાન",
+   "bn": "ফয়জান",
+   "hard": false
+  },
+  {
+   "id": 237,
+   "en": "Diya",
+   "hi": "दिया",
+   "gu": "દિયા",
+   "bn": "দিয়া",
+   "hard": true
+  },
+  {
+   "id": 238,
+   "en": "Prosenjit",
+   "hi": "प्रसेनजीत",
+   "gu": "પ્રોસેનજિત",
+   "bn": "প্রসেনজিৎ",
+   "hard": false
+  },
+  {
+   "id": 239,
+   "en": "Nikhil",
+   "hi": "निखिल",
+   "gu": "નિખિલ",
+   "bn": "নিখিল",
+   "hard": false
+  },
+  {
+   "id": 240,
+   "en": "Rinku",
+   "hi": "रिंकू",
+   "gu": "રિંકુ",
+   "bn": "রিঙ্কু",
+   "hard": false
+  },
+  {
+   "id": 241,
+   "en": "Tarun",
+   "hi": "तरुण",
+   "gu": "તરુણ",
+   "bn": "তরুণ",
+   "hard": true
+  },
+  {
+   "id": 242,
+   "en": "Dhairya",
+   "hi": "धैर्य",
+   "gu": "ધૈર્ય",
+   "bn": "ধৈর্য",
+   "hard": true
+  },
+  {
+   "id": 243,
+   "en": "Parth",
+   "hi": "पार्थ",
+   "gu": "પાર્થ",
+   "bn": "পার্থ",
+   "hard": false
+  },
+  {
+   "id": 244,
+   "en": "Oliver",
+   "hi": "ओलिवर",
+   "gu": "ઓલિવર",
+   "bn": "অলিভার",
+   "hard": false
+  },
+  {
+   "id": 245,
+   "en": "Manish",
+   "hi": "मनीष",
+   "gu": "મનીષ",
+   "bn": "মনীশ",
+   "hard": false
+  },
+  {
+   "id": 246,
+   "en": "Chand",
+   "hi": "चांद",
+   "gu": "ચાંદ",
+   "bn": "চাঁদ",
+   "hard": true
+  },
+  {
+   "id": 247,
+   "en": "Sameer",
+   "hi": "समीर",
+   "gu": "સમીર",
+   "bn": "সমীর",
+   "hard": false
+  },
+  {
+   "id": 248,
+   "en": "Prince",
+   "hi": "प्रिंस",
+   "gu": "પ્રિન્સ",
+   "bn": "প্রিন্স",
+   "hard": true
+  },
+  {
+   "id": 249,
+   "en": "Gurpreet",
+   "hi": "गुरप्रीत",
+   "gu": "ગુરપ્રીત",
+   "bn": "গুরপ্রীত",
+   "hard": false
+  },
+  {
+   "id": 250,
+   "en": "Raja",
+   "hi": "राजा",
+   "gu": "રાજા",
+   "bn": "রাজা",
+   "hard": true
+  },
+  {
+   "id": 251,
+   "en": "Jiya",
+   "hi": "जिया",
+   "gu": "જિયા",
+   "bn": "জিয়া",
+   "hard": true
+  },
+  {
+   "id": 252,
+   "en": "Vraj",
+   "hi": "व्रज",
+   "gu": "વ્રજ",
+   "bn": "ব্রজ",
+   "hard": false
+  },
+  {
+   "id": 253,
+   "en": "Samay",
+   "hi": "समय",
+   "gu": "સમય",
+   "bn": "সময়",
+   "hard": true
+  },
+  {
+   "id": 254,
+   "en": "Kajal",
+   "hi": "काजल",
+   "gu": "કાજલ",
+   "bn": "কাজল",
+   "hard": true
+  },
+  {
+   "id": 255,
+   "en": "Rocky",
+   "hi": "रॉकी",
+   "gu": "રોકી",
+   "bn": "রকি",
+   "hard": true
+  },
+  {
+   "id": 256,
+   "en": "Melvin",
+   "hi": "मेल्विन",
+   "gu": "મેલ્વિન",
+   "bn": "মেলভিন",
+   "hard": false
+  },
+  {
+   "id": 257,
+   "en": "Monu",
+   "hi": "मोनू",
+   "gu": "મોનુ",
+   "bn": "মনু",
+   "hard": false
+  },
+  {
+   "id": 258,
+   "en": "Pruthvi",
+   "hi": "पृथ्वी",
+   "gu": "પૃથ્વી",
+   "bn": "পৃথ্বী",
+   "hard": true
+  },
+  {
+   "id": 259,
+   "en": "Sreelakshmi",
+   "hi": "श्रीलक्ष्मी",
+   "gu": "શ્રીલક્ષ્મી",
+   "bn": "শ্রীলক্ষ্মী",
+   "hard": false
+  },
+  {
+   "id": 260,
+   "en": "Omkar",
+   "hi": "ओंकार",
+   "gu": "ઓમકાર",
+   "bn": "ওঙ্কার",
+   "hard": false
+  },
+  {
+   "id": 261,
+   "en": "Arif",
+   "hi": "आरिफ",
+   "gu": "આરિફ",
+   "bn": "আরিফ",
+   "hard": false
+  },
+  {
+   "id": 262,
+   "en": "Shabana",
+   "hi": "शबाना",
+   "gu": "શબાના",
+   "bn": "শাবানা",
+   "hard": false
+  },
+  {
+   "id": 263,
+   "en": "Vishwas",
+   "hi": "विश्वास",
+   "gu": "વિશ્વાસ",
+   "bn": "বিশ্বাস",
+   "hard": true
+  },
+  {
+   "id": 264,
+   "en": "Honey",
+   "hi": "हनी",
+   "gu": "હની",
+   "bn": "হানি",
+   "hard": true
+  },
+  {
+   "id": 265,
+   "en": "Joel",
+   "hi": "जोएल",
+   "gu": "જોએલ",
+   "bn": "জোয়েল",
+   "hard": false
+  },
+  {
+   "id": 266,
+   "en": "Lily",
+   "hi": "लिली",
+   "gu": "લીલી",
+   "bn": "লিলি",
+   "hard": true
+  },
+  {
+   "id": 267,
+   "en": "Vihaan",
+   "hi": "विहान",
+   "gu": "વિહાન",
+   "bn": "বিহান",
+   "hard": false
+  },
+  {
+   "id": 268,
+   "en": "Prathamesh",
+   "hi": "प्रथमेश",
+   "gu": "પ્રથમેશ",
+   "bn": "প্রথমেশ",
+   "hard": false
+  },
+  {
+   "id": 269,
+   "en": "Gokul",
+   "hi": "गोकुल",
+   "gu": "ગોકુલ",
+   "bn": "গোকুল",
+   "hard": false
+  },
+  {
+   "id": 270,
+   "en": "Biswajit",
+   "hi": "बिस्वजीत",
+   "gu": "બિશ્વજીત",
+   "bn": "বিশ্বজিৎ",
+   "hard": false
+  },
+  {
+   "id": 271,
+   "en": "Ankit",
+   "hi": "अंकित",
+   "gu": "અંકિત",
+   "bn": "অঙ্কিত",
+   "hard": false
+  },
+  {
+   "id": 272,
+   "en": "Dinesh",
+   "hi": "दिनेश",
+   "gu": "દિનેશ",
+   "bn": "দীনেশ",
+   "hard": false
+  },
+  {
+   "id": 273,
+   "en": "Manpreet",
+   "hi": "मनप्रीत",
+   "gu": "મનપ્રીત",
+   "bn": "মনপ্রীত",
+   "hard": false
+  },
+  {
+   "id": 274,
+   "en": "Imran",
+   "hi": "इमरान",
+   "gu": "ઇમરાન",
+   "bn": "ইমরান",
+   "hard": false
+  },
+  {
+   "id": 275,
+   "en": "Chirag",
+   "hi": "चिराग",
+   "gu": "ચિરાગ",
+   "bn": "চিরাগ",
+   "hard": true
+  },
+  {
+   "id": 276,
+   "en": "Bittu",
+   "hi": "बिट्टू",
+   "gu": "બિટ્ટુ",
+   "bn": "বিট্টু",
+   "hard": false
+  },
+  {
+   "id": 277,
+   "en": "Ratan",
+   "hi": "रतन",
+   "gu": "રતન",
+   "bn": "রতন",
+   "hard": true
+  },
+  {
+   "id": 278,
+   "en": "Mamta",
+   "hi": "ममता",
+   "gu": "મમતા",
+   "bn": "মমতা",
+   "hard": true
+  },
+  {
+   "id": 279,
+   "en": "Hardik",
+   "hi": "हार्दिक",
+   "gu": "હાર્દિક",
+   "bn": "হার্দিক",
+   "hard": false
+  },
+  {
+   "id": 280,
+   "en": "Shaan",
+   "hi": "शान",
+   "gu": "શાન",
+   "bn": "শান",
+   "hard": true
+  },
+  {
+   "id": 281,
+   "en": "Shakti",
+   "hi": "शक्ति",
+   "gu": "શક્તિ",
+   "bn": "শক্তি",
+   "hard": true
+  },
+  {
+   "id": 282,
+   "en": "Milan",
+   "hi": "मिलन",
+   "gu": "મિલન",
+   "bn": "মিলন",
+   "hard": true
+  },
+  {
+   "id": 283,
+   "en": "Rahul",
+   "hi": "राहुल",
+   "gu": "રાહુલ",
+   "bn": "রাহুল",
+   "hard": false
+  },
+  {
+   "id": 284,
+   "en": "Sargam",
+   "hi": "सरगम",
+   "gu": "સરગમ",
+   "bn": "সরগম",
+   "hard": true
+  },
+  {
+   "id": 285,
+   "en": "Harleen",
+   "hi": "हरलीन",
+   "gu": "હરલીન",
+   "bn": "হরলিন",
+   "hard": false
+  },
+  {
+   "id": 286,
+   "en": "Mishti",
+   "hi": "मिष्टी",
+   "gu": "મિષ્ટી",
+   "bn": "মিষ্টি",
+   "hard": true
+  },
+  {
+   "id": 287,
+   "en": "Lucas",
+   "hi": "लुकास",
+   "gu": "લુકાસ",
+   "bn": "লুকাস",
+   "hard": false
+  },
+  {
+   "id": 288,
+   "en": "Darshan",
+   "hi": "दर्शन",
+   "gu": "દર્શન",
+   "bn": "দর্শন",
+   "hard": true
+  },
+  {
+   "id": 289,
+   "en": "Chutki",
+   "hi": "चुटकी",
+   "gu": "ચુટકી",
+   "bn": "চুটকি",
+   "hard": true
+  },
+  {
+   "id": 290,
+   "en": "Jennifer",
+   "hi": "जेनिफर",
+   "gu": "જેનિફર",
+   "bn": "জেনিফার",
+   "hard": false
+  },
+  {
+   "id": 291,
+   "en": "Kavita",
+   "hi": "कविता",
+   "gu": "કવિતા",
+   "bn": "কবিতা",
+   "hard": true
+  },
+  {
+   "id": 292,
+   "en": "Noor",
+   "hi": "नूर",
+   "gu": "નૂર",
+   "bn": "নূর",
+   "hard": true
+  },
+  {
+   "id": 293,
+   "en": "Sangeeta",
+   "hi": "संगीता",
+   "gu": "સંગીતા",
+   "bn": "সঙ্গীতা",
+   "hard": true
+  },
+  {
+   "id": 294,
+   "en": "Subhojit",
+   "hi": "शुभोजीत",
+   "gu": "શુભોજિત",
+   "bn": "শুভজিৎ",
+   "hard": false
+  },
+  {
+   "id": 295,
+   "en": "Heera",
+   "hi": "हीरा",
+   "gu": "હીરા",
+   "bn": "হীরা",
+   "hard": true
+  },
+  {
+   "id": 296,
+   "en": "Iman",
+   "hi": "ईमान",
+   "gu": "ઈમાન",
+   "bn": "ইমান",
+   "hard": true
+  },
+  {
+   "id": 297,
+   "en": "Kalpana",
+   "hi": "कल्पना",
+   "gu": "કલ્પના",
+   "bn": "কল্পনা",
+   "hard": true
+  },
+  {
+   "id": 298,
+   "en": "Nathan",
+   "hi": "नाथन",
+   "gu": "નાથન",
+   "bn": "নাথান",
+   "hard": false
+  },
+  {
+   "id": 299,
+   "en": "Moti",
+   "hi": "मोती",
+   "gu": "મોતી",
+   "bn": "মোতি",
+   "hard": true
+  },
+  {
+   "id": 300,
+   "en": "Harini",
+   "hi": "हरिणी",
+   "gu": "હરિણી",
+   "bn": "হরিণী",
+   "hard": false
+  },
+  {
+   "id": 301,
+   "en": "Steffi",
+   "hi": "स्टेफी",
+   "gu": "સ્ટેફી",
+   "bn": "স্টেফি",
+   "hard": false
+  },
+  {
+   "id": 302,
+   "en": "Sapna",
+   "hi": "सपना",
+   "gu": "સપના",
+   "bn": "স্বপ্না",
+   "hard": true
+  },
+  {
+   "id": 303,
+   "en": "Lucky",
+   "hi": "लकी",
+   "gu": "લકી",
+   "bn": "লাকি",
+   "hard": true
+  },
+  {
+   "id": 304,
+   "en": "Roshni",
+   "hi": "रोशनी",
+   "gu": "રોશની",
+   "bn": "রোশনি",
+   "hard": true
+  },
+  {
+   "id": 305,
+   "en": "Kavin",
+   "hi": "कविन",
+   "gu": "કવિન",
+   "bn": "কাভিন",
+   "hard": false
+  },
+  {
+   "id": 306,
+   "en": "Venkat",
+   "hi": "वेंकट",
+   "gu": "વેંકટ",
+   "bn": "ভেঙ্কট",
+   "hard": false
+  },
+  {
+   "id": 307,
+   "en": "Dharti",
+   "hi": "धरती",
+   "gu": "ધરતી",
+   "bn": "ধরতি",
+   "hard": true
+  },
+  {
+   "id": 308,
+   "en": "Shanti",
+   "hi": "शांति",
+   "gu": "શાંતિ",
+   "bn": "শান্তি",
+   "hard": true
+  },
+  {
+   "id": 309,
+   "en": "Koyal",
+   "hi": "कोयल",
+   "gu": "કોયલ",
+   "bn": "কোয়েল",
+   "hard": true
+  },
+  {
+   "id": 310,
+   "en": "Rukhsar",
+   "hi": "रुखसार",
+   "gu": "રુખસાર",
+   "bn": "রুখসার",
+   "hard": false
+  },
+  {
+   "id": 311,
+   "en": "Gulab",
+   "hi": "गुलाब",
+   "gu": "ગુલાબ",
+   "bn": "গুলাব",
+   "hard": true
+  },
+  {
+   "id": 312,
+   "en": "Dorjee",
+   "hi": "दोरजी",
+   "gu": "દોરજી",
+   "bn": "দোরজি",
+   "hard": false
+  },
+  {
+   "id": 313,
+   "en": "Hetvi",
+   "hi": "हेतवी",
+   "gu": "હેત્વી",
+   "bn": "হেতভি",
+   "hard": false
+  },
+  {
+   "id": 314,
+   "en": "Prem",
+   "hi": "प्रेम",
+   "gu": "પ્રેમ",
+   "bn": "প্রেম",
+   "hard": true
+  },
+  {
+   "id": 315,
+   "en": "Angad",
+   "hi": "अंगद",
+   "gu": "અંગદ",
+   "bn": "অঙ্গদ",
+   "hard": false
+  },
+  {
+   "id": 316,
+   "en": "Rani",
+   "hi": "रानी",
+   "gu": "રાણી",
+   "bn": "রানি",
+   "hard": true
+  },
+  {
+   "id": 317,
+   "en": "Geet",
+   "hi": "गीत",
+   "gu": "ગીત",
+   "bn": "গীত",
+   "hard": true
+  },
+  {
+   "id": 318,
+   "en": "Arpita",
+   "hi": "अर्पिता",
+   "gu": "અર્પિતા",
+   "bn": "অর্পিতা",
+   "hard": false
+  },
+  {
+   "id": 319,
+   "en": "Shishir",
+   "hi": "शिशिर",
+   "gu": "શિશિર",
+   "bn": "শিশির",
+   "hard": true
+  },
+  {
+   "id": 320,
+   "en": "Dhruv",
+   "hi": "ध्रुव",
+   "gu": "ધ્રુવ",
+   "bn": "ধ্রুব",
+   "hard": false
+  }
+ ],
+ "wrong": {
+  "en": [
+   "{n} finished all the laps before anyone else today.",
+   "Today {n} got the best catch of the day.",
+   "He plays the backhand much better than {n}.",
+   "Please give the blue gloves back to {n}.",
+   "I paired him with {n} for the passing drill.",
+   "She borrowed a pencil from {n} during the maths test.",
+   "After class I spoke to {n} about being late.",
+   "He was talking to {n} the whole time I explained.",
+   "We used {n}'s racket because his string broke.",
+   "In the second half {n} came on as goalkeeper.",
+   "I had to help {n} with the floating exercise.",
+   "The two of them, he and {n}, practised the new steps."
+  ],
+  "hinglish": [
+   "{n} ne aaj sabse pehle warm up khatam kiya",
+   "Aaj {n} ko backstroke mein thodi madad chahiye thi",
+   "Isne partner drill {n} ke saath ki",
+   "Bowling mein ye {n} se zyada accurate hai",
+   "Aaj wala bat {n} ka tha, wapas de dena",
+   "Class ke baad maine {n} se der tak baat ki",
+   "{l} ne do goal kiye aur bahut accha khela",
+   "kal {l} ko naya step dobara dikhana hai",
+   "puri class mein ye {l} ke saath baatein karta raha",
+   "chess mein aaj {l} jeet gaya, ye haar gaya",
+   "cycle stand ke paas {l} ki water bottle reh gayi",
+   "drawing ke rang isne {l} ko de diye"
+  ],
+  "hi": [
+   "{n} ने आज सबसे तेज़ दौड़ लगाई",
+   "आज {n} को चोट लगी तो बर्फ लगाई",
+   "इसने पासिंग का अभ्यास {n} के साथ किया",
+   "गेंद पकड़ने में यह {n} से बेहतर है",
+   "ताल पकड़ने में मैंने {n} की मदद की",
+   "क्लास के बाद {n} से फीस की बात हुई",
+   "आखिरी ओवर में {n} आउट हो गया",
+   "यह जूते {n} के हैं, कल लौटा देना",
+   "मैदान में इसके पास {n} खड़ा था",
+   "नया आसन सबसे पहले {n} को सिखाया",
+   "{n}ने कविता बिना रुके सुना दी",
+   "कल का मैच देखने {n}को भी बुलाया है"
+  ],
+  "gu": [
+   "{n} આજે સૌથી પહેલા મેદાન પર પહોંચી ગયા",
+   "આજે તેણે {n} સાથે શટલની પ્રેક્ટિસ કરી",
+   "દોડવામાં તે {n} કરતાં આગળ રહ્યો",
+   "પાણીની બોટલ {n} પાસે રહી ગઈ",
+   "ક્લાસ પછી મેં {n} ને નવો દાવ બતાવ્યો",
+   "તરવામાં {n} ની થોડી મદદ કરવી પડી",
+   "આ બેટ {n} નું છે, કાલે પાછું આપજો",
+   "છેલ્લી મેચમાં {n} પણ ગોલ કરી ગયા",
+   "{n}એ આજે બધા દાખલા સાચા ગણ્યા",
+   "ચિત્ર દોરવા માટે તેણે {n}ને રંગ આપ્યા",
+   "નવા સ્ટેપ શીખવામાં {n}ની ઝડપ સારી છે",
+   "આજે તેણે ચેસની રમતમાં {n}ને હરાવ્યો"
+  ],
+  "bn": [
+   "{n} আজ সবার আগে মাঠে এসেছে",
+   "আজ {n} দুটো গোল করেছে",
+   "ও আজ {n} এর সাথে জুটি বেঁধে খেলেছে",
+   "সাঁতারে ও এখন {n} এর চেয়ে ভালো",
+   "এই ব্যাটটা {n} এর, কাল ফেরত দিও",
+   "ক্লাসের পরে {n} কে আলাদা করে বুঝিয়েছি",
+   "শেষ দৌড়ে প্রথম হয়েছে {n}",
+   "নাচের সময় ওর পাশে {n} দাঁড়িয়ে ছিল",
+   "{n}কে আজ নতুন আসনটা শিখিয়েছি",
+   "ও আজ দাবায় {n}কে হারিয়ে দিয়েছে",
+   "রং শেষ হয়ে গেলে ও {n}কে নিজের রং দিল",
+   "কাল থেকে {n}ও বড়দের দলে অনুশীলন করবে"
+  ]
+ },
+ "harmless": {
+  "en": [
+   "I told Rehan to look up while dribbling.",
+   "He passed the ball at the right time.",
+   "The knee pads are too loose, please change them.",
+   "He learned how to stop the ball with his chest.",
+   "He forgets to follow through after the shot.",
+   "Needs to work on his backhand clear.",
+   "Her breathing in the butterfly stroke is better now.",
+   "Paper folding was neat, the glue was messy.",
+   "Rehan took three catches in the slip area.",
+   "Rehan breathes too fast during freestyle.",
+   "She plays the first tune well with both hands.",
+   "Rehan came late, so we skipped the stretching.",
+   "The pitch was wet, so we practised catching indoors.",
+   "She missed two classes, so we repeated the basics.",
+   "Rehan must practise scales for ten minutes every day.",
+   "He sat quietly through the full breathing exercise.",
+   "Rehan holds the brush too tightly.",
+   "She needs shorter nails for playing the guitar.",
+   "Fielding was sharp, throws came straight to the stumps.",
+   "His jump shot is flat, bend the wrist more.",
+   "Her spins are getting faster every week.",
+   "He keeps mixing up seven and nine times tables.",
+   "We learned the difference between a noun and a verb.",
+   "Rehan solved all ten fraction sums by himself.",
+   "Rehan bowled a very good line today.",
+   "She read two pages aloud with clear pronunciation.",
+   "He is ready to move to the bigger racket.",
+   "Rehan's left foot passing has improved a lot.",
+   "Rehan's front kick needs more height.",
+   "The cartwheel is much cleaner now, well done Rehan.",
+   "Today Rehan swam two lengths without stopping.",
+   "She remembered the whole routine without any help.",
+   "He sprinted hard and then walked to cool down.",
+   "His bowling run up is now smooth and straight.",
+   "Please remind Rehan to bring his water bottle.",
+   "Rehan's reading is smoother than last month.",
+   "He watched the ball closely right until it hit the bat.",
+   "Rehan can now do five push ups properly.",
+   "Rehan lost focus after the break.",
+   "Rehan's footwork at the net is getting quicker.",
+   "Rehan needs help with spelling long words.",
+   "Very good attitude today, keep it up.",
+   "He wrote a short story about a lost dog.",
+   "The backward roll still needs my support.",
+   "Rehan is still afraid of the deep end.",
+   "Rehan stayed calm even after losing the point.",
+   "Rehan's long jump landing was much better.",
+   "Tempo was fast at the start and then settled.",
+   "Homework is page forty two, first six sums.",
+   "Please pay the monthly fee by the tenth.",
+   "Rehan played the drums with a steady beat.",
+   "Rehan showed good balance on the beam.",
+   "Rehan played his first full game of chess today.",
+   "Kicking power is good, control needs work.",
+   "No class on Friday because of the festival.",
+   "Rehan completed his homework neatly this week.",
+   "Relay baton exchange was clean and quick.",
+   "We worked on the high serve with Rehan.",
+   "Rehan was shy at first and then enjoyed the class.",
+   "She is confident with addition but slow in subtraction.",
+   "He opened with the king's pawn and castled early.",
+   "Rehan is ready for the next belt test.",
+   "Rehan ran the hundred metres in sixteen seconds.",
+   "Shoulder shrug and slow clap, rhythm was perfect.",
+   "Please send a cap and sunscreen from tomorrow.",
+   "Kata was correct, only the last turn was wrong.",
+   "Rehan asked very good questions about verbs.",
+   "He was sleepy and did not want to run.",
+   "She held the plank for a full minute.",
+   "I am happy with how Rehan listened today.",
+   "Rehan held the tree pose for thirty seconds.",
+   "Rehan spoke politely to everyone in the group.",
+   "Good energy from Rehan in the warm up.",
+   "She mixed blue and yellow to make a lovely green.",
+   "He dropped two easy catches but took a hard one.",
+   "He thinks well but moves his queen out too early.",
+   "We did stretching, laps and a short relay.",
+   "She won three games and lost only one.",
+   "He is rushing his shots, needs more patience.",
+   "We talked about losing without getting angry.",
+   "Rehan needs new skating wheels, the old ones are worn.",
+   "Rehan was a little tired but finished every drill.",
+   "Rehan has a small bruise on his right knee.",
+   "Rehan forgot his shin guards again.",
+   "She smiled after finally getting the serve over.",
+   "Rehan used soft colours in his landscape today.",
+   "She clapped on the wrong beat a few times.",
+   "Shading is good, but the outline is too dark.",
+   "Match on Saturday at seven, reach half an hour early.",
+   "She pointed her toes nicely in every leap.",
+   "He should practise the headstand only near a wall.",
+   "Today was the first time she jumped from the board.",
+   "Ear pain after swimming, please show it to a doctor.",
+   "He must drink more water during practice.",
+   "Rehan should sleep early before the match on Sunday.",
+   "Both arms should move together in breaststroke.",
+   "Good session, but the warm up was too short.",
+   "The class was fun and everyone laughed a lot.",
+   "Good splits today, almost down to the floor.",
+   "Footwork drill first, then twenty minutes of singles.",
+   "She found the high notes difficult this morning.",
+   "Start was slow, finish was strong.",
+   "Rehan was absent on Monday because of fever.",
+   "Rehan should bend his knees before the jump.",
+   "He cried a little after the fall but came back.",
+   "Rehan sang the whole song in the right pitch.",
+   "Uniform should be washed before the next class.",
+   "He kept his promise and practised every day.",
+   "Rehan needs to keep his elbow straight while bowling.",
+   "She stood on one leg with eyes closed.",
+   "Rehan learned the first four steps of the dance.",
+   "Try blowing bubbles in the bucket at home.",
+   "He has cold and cough, so only light exercise today.",
+   "His grip is still too tight on the racket.",
+   "Her punches are quick, but the stance is narrow.",
+   "Next week Rehan will try the forward roll alone.",
+   "Rehan fell while skating backwards but got up quickly.",
+   "Her braking on skates is much safer now.",
+   "Great improvement in handwriting this month.",
+   "Rehan kept his head still while batting."
+  ],
+  "hinglish": [
+   "Rehan ne table yaad kar liya, bas nau ka bacha hai",
+   "Dono haath se piano bajana shuru kiya hai",
+   "usne aaj do wicket liye aur ek catch pakda",
+   "Galti hone par hasna nahi, dobara try karna",
+   "Beam par chalte waqt neeche mat dekho",
+   "usne bat seedha rakha aur ball ko dekha",
+   "Kal paani ki bottle zaroor bhejna",
+   "Chest se ball rokna aaj sikhaya",
+   "Rehan ne poora gaana sur mein gaya",
+   "Rehan ne tabla par teen taal bajayi",
+   "Throw seedha stumps par aaya, maza aa gaya",
+   "Rehan ne haar ke baad bhi himmat nahi haari",
+   "Aaj dhyan accha tha, sab dhang se suna",
+   "Pass sahi time par diya, team ko fayda hua",
+   "rehan ne vrikshasana mein accha balance rakha",
+   "usne neela aur peela mila kar hara banaya",
+   "Rehan reading mein ab atakta nahi hai",
+   "Aaj sabne milkar khoob masti ki",
+   "Do class miss hui, isliye basics dohraye",
+   "Topi aur sunscreen kal se bhej dena",
+   "Pahade roz raat ko dohrane hain",
+   "usko sur pakadne mein dikkat ho rahi thi",
+   "usne kahani zor se aur saaf padhi",
+   "Aaj Rehan ka mood bahut accha tha",
+   "Rehan ne aaj bahut acchi batting ki",
+   "usne poora dance bina madad ke kiya",
+   "Naye bacche ki tarah sharmata nahi ab",
+   "Rehan ne homework time par complete kiya",
+   "Kal se Rehan ko naye joote pehenkar bhejna",
+   "rehan ki handwriting pehle se saaf hai",
+   "Aaj Rehan ne bina ruke do length swim kiya",
+   "isne queen bahut jaldi bahar nikaal di",
+   "Aaj kitab nahi laya, copy mein likhwaya",
+   "Dive lagane mein ab jhijhak nahi hai",
+   "Rehan ka forehand kaafi strong ho gaya hai",
+   "Rehan ne painting mein halke rang use kiye",
+   "Aaj ki class bahut acchi rahi",
+   "Rehan ne sabke saath tameez se baat ki",
+   "Rehan class mein late aaya, isliye warm up nahi hua",
+   "rehan ko roz das minute riyaz karna chahiye",
+   "Rehan ko raat ko jaldi sona chahiye",
+   "Homework mein page bees ke sawal karne hain",
+   "usne himmat dikhayi aur board se kood gaya",
+   "Start slow tha par finish bahut tez",
+   "Rehan ko paani se ab dar nahi lagta",
+   "rehan ne aaj ek goal kiya",
+   "Rehan ke skates ke wheel ghis gaye hain",
+   "Aaj plank ek minute tak hold kiya",
+   "Saans rokne ki aadat chhodni hogi",
+   "Stance chauda rakhna hai, punch acche hain",
+   "Rehan ne backhand par bahut mehnat ki",
+   "Rehan ne aaj teen catch pakde",
+   "Rehan ke ghutne mein halka dard hai",
+   "Fees is mahine ki das tareekh tak de dijiye",
+   "Drawing mein shading acchi thi, outline moti thi",
+   "Rehan ki bowling line ab seedhi hai",
+   "Awaaz acchi hai, bas oonche sur par kaam chahiye",
+   "Rehan ko serve karte waqt haath seedha rakhna chahiye",
+   "Rehan thoda sharma raha tha, phir khul gaya",
+   "usko bade racket par shift kar sakte hain",
+   "Uski kick strong hai par control kam hai",
+   "Shabash Rehan, aaj ki practice zabardast thi",
+   "Rehan ne cartwheel pehli baar akele kiya",
+   "Aaj khansi thi isliye halki exercise karayi",
+   "isne pehli baar bina float ke swim kiya",
+   "Surya namaskar ke barah round poore kiye",
+   "rehan spelling mein abhi bhi galti karta hai",
+   "Shuttle ko upar se maarna seekh raha hai",
+   "Haath aur pair ka taalmel behtar ho raha hai",
+   "Rehan aaj thoda thaka hua lag raha tha",
+   "Rehan ne naya dance step jaldi seekh liya",
+   "Rehan ki kata mein sirf aakhri move galat tha",
+   "Rehan ki kick ab zyada unchi jaati hai",
+   "Thoda jaldi thak gaya, stamina badhana hai",
+   "Nakhun kaat kar bhejiye, guitar bajane mein dikkat hoti hai",
+   "Kaan mein dard ho to swimming mat karaiye",
+   "Aaj humne sirf stretching aur relay ki",
+   "Aaj rone lagi thi par phir khelne aa gayi",
+   "Racket ki grip bahut tight pakadta hai",
+   "usne pawn se shuruaat ki aur jaldi castle kiya",
+   "rehan ko freestyle mein saans lena sikhaya",
+   "Rehan ka balance skating mein sudhar raha hai",
+   "Aaj Rehan ko forward roll mein support dena pada",
+   "rehan ne saare sawal sahi kiye",
+   "Sochta accha hai par jaldi mein galti karta hai",
+   "rehan ka dhyan aaj baar baar bhatak raha tha",
+   "Uchhalne se pehle ghutne modna zaroori hai",
+   "Match shaniwar ko subah saat baje hai",
+   "Race mein doosra number aaya, khush tha",
+   "Isko footwork par aur mehnat karni hai",
+   "Girne ke baad bhi khud uth kar khel liya",
+   "Isse zyada paani peena chahiye practice mein",
+   "Taal se bahar ja raha tha, dheere karaya",
+   "Verb aur noun ka farak samajh aa gaya",
+   "Rehan ko agle hafte belt test dena hai",
+   "Uniform saaf thi aur time par aaya",
+   "Aaj baarish thi isliye indoor practice hui",
+   "Serve net mein ja rahi thi, phir sudhar gayi",
+   "Aaj sirf fielding aur throwing ki practice thi",
+   "Ghar par deewar ke saath headstand karaiye",
+   "Kaagaz ka kaam saaf tha, gond zyada laga diya",
+   "Ab brake lagana aa gaya hai skating mein",
+   "Rehan ki running speed badh gayi hai",
+   "Rehan ko passing ke time upar dekhna hai",
+   "Kal chutti hai, parso se class hogi",
+   "Rehan ka long jump kaafi behtar hua",
+   "Practice ke beech mein baatein kam karni hain",
+   "Shot ke baad follow through bhool jaata hai",
+   "Rehan ko cover drive par kaam karna hai",
+   "Aaj spin pehle se tez aur seedhi thi",
+   "Rehan apna helmet ghar bhool gaya",
+   "Turn lete waqt speed kam karni chahiye",
+   "Backward roll mein abhi thoda darr hai",
+   "Knee pads dheele hain, naye le lijiye",
+   "Ghar par roz paanch minute dhyan karaiye",
+   "Rehan ko brush halke haath se pakadna hai",
+   "Rehan ko chess mein sabr rakhna seekhna hoga",
+   "Subtraction mein abhi bhi carry bhool jaati hai",
+   "Aaj gussa kam kiya aur haar ko maan liya",
+   "Rehan aaj bukhar ki wajah se nahi aaya"
+  ],
+  "hi": [
+   "रेहान ने आज एक शानदार गोल किया",
+   "मैच शनिवार सुबह सात बजे है",
+   "नाखून काटकर भेजें, गिटार बजाने में परेशानी होती है",
+   "कान में दर्द हो तो तैराकी न कराएँ",
+   "पहाड़े रोज़ रात को दोहराने हैं",
+   "बारिश की वजह से अंदर अभ्यास कराया",
+   "कल पानी की बोतल ज़रूर भेजें",
+   "उसने खोए हुए कुत्ते पर छोटी कहानी लिखी",
+   "रेहान को नए जूते चाहिए, पुराने घिस गए हैं",
+   "रेहान ने सबसे तमीज़ से बात की",
+   "वर्दी साफ थी और समय पर पहुँचा",
+   "बुखार की वजह से रेहान कल नहीं आया",
+   "आज ध्यान अच्छा था, हर बात सुनी",
+   "नीला और पीला मिलाकर हरा रंग बनाया",
+   "रेहान की किक अब ऊँची जाती है",
+   "मुक्के अच्छे हैं, खड़े होने का ढंग सुधारना है",
+   "रेहान को कूदने से पहले घुटने मोड़ने हैं",
+   "अब बड़े रैकेट से खेल सकती है",
+   "सूर्य नमस्कार के बारह चक्र पूरे किए",
+   "आज घुमाव पहले से तेज़ और सीधा था",
+   "ताल से बाहर जा रहा था, धीरे कराया",
+   "सुर पकड़ने में थोड़ी दिक्कत हो रही थी",
+   "पीछे लुढ़कने में अभी थोड़ा डर है",
+   "रेहान को गहरे पानी से अब भी डर लगता है",
+   "रेहान ने आज बहुत अच्छी गेंदबाज़ी की",
+   "गिरने के बाद भी खुद उठकर खेला",
+   "पीठ सीधी रखकर बैठने की आदत डालें",
+   "तैरते समय रेहान को साँस लेना सिखाया",
+   "रेहान वर्तनी में अभी भी गलती करता है",
+   "आज रेहान देर से आया",
+   "आज रेहान ने बिना रुके दो चक्कर तैरे",
+   "उसने वज़ीर बहुत जल्दी बाहर निकाल दिया",
+   "अगली बार लंबी दौड़ का अभ्यास करेंगे",
+   "संज्ञा और क्रिया का फर्क समझ में आ गया",
+   "रेहान की लिखावट पहले से साफ है",
+   "रेहान का ध्यान आज बार-बार भटक रहा था",
+   "आज की क्लास बहुत अच्छी रही",
+   "रेहान अब पढ़ते समय नहीं अटकता",
+   "रेहान ने वृक्षासन में अच्छा संतुलन रखा",
+   "रेहान को रोज़ दस मिनट रियाज़ करना चाहिए",
+   "रेहान ब्रश बहुत कसकर पकड़ता है",
+   "गृहकार्य में बीसवें पन्ने के सवाल करने हैं",
+   "शीर्षासन घर पर दीवार के सहारे ही करें",
+   "थोड़ा रोई लेकिन फिर खेलने आ गई",
+   "रेहान ने नया नृत्य जल्दी सीख लिया",
+   "रेहान की सर्विस अब नेट के पार जाती है",
+   "रेहान ने पाँच दंड सही ढंग से लगाए",
+   "घटाव में अभी भी उधार लेना भूल जाती है",
+   "कल छुट्टी है, परसों से क्लास लगेगी",
+   "बीम पर चलते हुए नीचे नहीं देखना है",
+   "रेहान आज मैदान पर बहुत खुश था",
+   "रेहान ने पूरा गाना सुर में गाया",
+   "रेहान को शतरंज में धैर्य रखना होगा",
+   "उसने पूरा नाच बिना मदद के किया",
+   "चित्र की छाया सुंदर थी, रेखा मोटी थी",
+   "रेहान को नौ का पहाड़ा याद करना है",
+   "सोचता अच्छा है पर जल्दी में गलती करता है",
+   "रेहान की दौड़ने की गति बढ़ गई है",
+   "रेहान को आगे लुढ़कने में सहारा देना पड़ा",
+   "कागज़ का काम साफ था, गोंद ज़्यादा लगा",
+   "उसकी किक तेज़ है लेकिन नियंत्रण कम है",
+   "रेहान तबले पर तीन ताल बजा लेता है",
+   "रेहान हारने के बाद भी शांत रहा",
+   "सही समय पर पास देकर टीम को बचाया",
+   "उसने पहली बार बिना सहारे के तैराकी की",
+   "कल से टोपी भी साथ भेज दें",
+   "रेहान को पास देते समय ऊपर देखना चाहिए",
+   "इस महीने की फीस दस तारीख तक दे दें",
+   "मुड़ते समय गति कम रखनी चाहिए",
+   "रेहान आज थोड़ा थका हुआ था",
+   "रेहान के घुटने में हल्का दर्द है",
+   "रेहान को अभ्यास के बीच पानी पीना चाहिए",
+   "रेहान अगले हफ्ते बेल्ट की परीक्षा देगा",
+   "जल्दी थक जाती है, दमखम बढ़ाना है",
+   "आज गुस्सा कम किया और हार मान ली",
+   "छलाँग लगाने में अब झिझक नहीं रही",
+   "आज सिर्फ खिंचाव और रिले दौड़ हुई",
+   "स्केटिंग में अब ब्रेक लगाना आ गया है",
+   "उसने कहानी ज़ोर से और साफ पढ़ी",
+   "दो क्लास छूटी थीं, इसलिए शुरू से दोहराया",
+   "रेहान को रात में जल्दी सोना चाहिए",
+   "रेहान का संतुलन स्केटिंग में सुधर रहा है",
+   "रेहान ने बैकहैंड पर बहुत मेहनत की",
+   "रेहान ने गणित के सारे सवाल सही किए",
+   "गर्मी बहुत थी, बीच में दो बार आराम दिया",
+   "शाबाश रेहान, आज का अभ्यास बढ़िया रहा",
+   "छाती से गेंद रोकना आज सिखाया",
+   "शुरुआत धीमी थी पर अंत बहुत तेज़ रहा",
+   "अभ्यास के बीच बातें कम करनी चाहिए",
+   "उसने गेंद को आखिर तक ध्यान से देखा",
+   "साँस रोकने की आदत छोड़नी होगी",
+   "प्यादे से शुरुआत की और राजा को सुरक्षित किया",
+   "आज सब बच्चों ने मिलकर खूब मस्ती की",
+   "शॉट के बाद बल्ला पूरा नहीं घुमाता",
+   "रेहान ने आज तीन कैच पकड़े",
+   "अब दोनों हाथों से पियानो बजाने लगी है",
+   "पैरों की चाल पर और मेहनत करनी है",
+   "आज केवल क्षेत्ररक्षण का अभ्यास हुआ",
+   "दौड़ में दूसरा स्थान मिला, बहुत खुश थी",
+   "आज पहली बार सर्विस सही जगह गिरी",
+   "उसने हिम्मत दिखाई और ऊँचाई से कूद गया",
+   "गलती होने पर रुकना नहीं, फिर कोशिश करना",
+   "रेहान ने पहली बार अकेले कलाबाज़ी लगाई",
+   "रेहान ने गृहकार्य समय पर पूरा किया",
+   "हाथ और पैर का तालमेल बेहतर हो रहा है",
+   "पहले रेहान शरमा रहा था, फिर खुल गया",
+   "आज किताब नहीं लाई थी",
+   "आवाज़ अच्छी है, ऊँचे सुर पर काम चाहिए",
+   "रेहान को बल्ला सीधा रखना सीखना है",
+   "एक पैर पर आँख बंद करके खड़ी रही",
+   "रेहान अपना हेलमेट घर पर भूल गया",
+   "रैकेट की पकड़ बहुत कसी हुई है",
+   "खाँसी थी इसलिए हल्का व्यायाम कराया",
+   "घुटने के पैड ढीले हैं, बदल दीजिए",
+   "थ्रो सीधा विकेट पर आया, मज़ा आ गया",
+   "कल रेहान को पूरी वर्दी में भेजिए",
+   "रेहान ने चित्र में हल्के रंग भरे",
+   "उसने दो विकेट लिए और एक कैच छोड़ा",
+   "घर पर रोज़ पाँच मिनट ध्यान कराइए",
+   "रेहान की लंबी कूद पहले से बेहतर हुई"
+  ],
+  "gu": [
+   "રેહાને આજે એક સરસ ગોલ કર્યો",
+   "મેચ શનિવારે સવારે સાત વાગ્યે છે",
+   "નખ કાપીને મોકલજો, ગિટાર વગાડવામાં તકલીફ થાય છે",
+   "કાન દુખે તો તરવા મોકલતા નહીં",
+   "ઘડિયા રોજ રાત્રે બોલવાના છે",
+   "વરસાદને કારણે અંદર પ્રેક્ટિસ કરાવી",
+   "કાલે પાણીની બોટલ જરૂર મોકલજો",
+   "તેણે ખોવાયેલા કૂતરા વિશે નાની વાર્તા લખી",
+   "રેહાનને નવા બૂટ જોઈએ, જૂના ઘસાઈ ગયા છે",
+   "રેહાને બધા સાથે વિવેકથી વાત કરી",
+   "યુનિફોર્મ ચોખ્ખો હતો અને સમયસર આવ્યો",
+   "તાવને કારણે રેહાન કાલે આવ્યો નહોતો",
+   "આજે ધ્યાન સારું હતું, બધું સાંભળ્યું",
+   "વાદળી અને પીળો ભેળવીને લીલો રંગ બનાવ્યો",
+   "રેહાનની કિક હવે વધારે ઊંચી જાય છે",
+   "મુક્કા સારા છે, ઊભા રહેવાની રીત સુધારવી પડશે",
+   "રેહાને કૂદતા પહેલા ઘૂંટણ વાળવા જોઈએ",
+   "હવે મોટા રેકેટથી રમી શકે છે",
+   "સૂર્ય નમસ્કારના બાર રાઉન્ડ પૂરા કર્યા",
+   "આજે સ્પિન પહેલા કરતાં ઝડપી હતી",
+   "તાલ બહાર જતો હતો, ધીમે ધીમે કરાવ્યું",
+   "સૂર પકડવામાં થોડી તકલીફ પડતી હતી",
+   "પાછળની ગુલાંટમાં હજી થોડી બીક છે",
+   "રેહાનને ઊંડા પાણીથી હજી બીક લાગે છે",
+   "રેહાને આજે ખૂબ સારી બોલિંગ કરી",
+   "પડ્યા પછી પણ જાતે ઊભો થઈને રમ્યો",
+   "પીઠ સીધી રાખીને બેસવાની ટેવ પાડો",
+   "તરતી વખતે રેહાનને શ્વાસ લેતા શીખવ્યું",
+   "રેહાન જોડણીમાં હજી ભૂલ કરે છે",
+   "આજે રેહાન ક્લાસમાં મોડો આવ્યો",
+   "આજે રેહાન અટક્યા વગર બે લંબાઈ તર્યો",
+   "તેણે વજીર બહુ વહેલો બહાર કાઢ્યો",
+   "આવતી વખતે લાંબી દોડની પ્રેક્ટિસ કરીશું",
+   "સંજ્ઞા અને ક્રિયાપદનો ફરક સમજાઈ ગયો",
+   "રેહાનના અક્ષર પહેલા કરતાં ચોખ્ખા છે",
+   "રેહાનનું ધ્યાન આજે વારંવાર ભટકતું હતું",
+   "આજનો ક્લાસ ખૂબ સરસ રહ્યો",
+   "રેહાન હવે વાંચતી વખતે અટકતો નથી",
+   "રેહાને વૃક્ષાસનમાં સારું સંતુલન રાખ્યું",
+   "રેહાને રોજ દસ મિનિટ રિયાઝ કરવો જોઈએ",
+   "રેહાન પીંછી બહુ જોરથી પકડે છે",
+   "ગૃહકાર્યમાં વીસમા પાનાના દાખલા ગણવાના છે",
+   "શીર્ષાસન ઘરે દીવાલના ટેકે જ કરવું",
+   "થોડું રડી પણ પછી રમવા આવી ગઈ",
+   "રેહાન નવું નૃત્ય ઝડપથી શીખી ગયો",
+   "રેહાનની સર્વિસ હવે નેટની પાર જાય છે",
+   "રેહાને પાંચ દંડ બરાબર કર્યા",
+   "બાદબાકીમાં હજી દશક લેવાનું ભૂલી જાય છે",
+   "કાલે રજા છે, પરમ દિવસથી ક્લાસ ચાલુ",
+   "બીમ પર ચાલતી વખતે નીચે જોવું નહીં",
+   "રેહાન આજે મેદાન પર ખૂબ ખુશ હતો",
+   "રેહાને આખું ગીત સૂરમાં ગાયું",
+   "રેહાને ચેસમાં ધીરજ રાખવી પડશે",
+   "તેણે આખો ગરબો મદદ વગર કર્યો",
+   "ચિત્રમાં છાયા સારી હતી, રેખા જાડી હતી",
+   "રેહાનને નવનો ઘડિયો પાકો કરવાનો છે",
+   "વિચારે છે સારું પણ ઉતાવળમાં ભૂલ કરે છે",
+   "રેહાનની દોડવાની ઝડપ વધી છે",
+   "રેહાનને આગળની ગુલાંટમાં ટેકો આપવો પડ્યો",
+   "કાગળકામ ચોખ્ખું હતું, ગુંદર વધારે લાગ્યો",
+   "કિક જોરદાર છે પણ કંટ્રોલ ઓછો છે",
+   "રેહાન તબલા પર તાલ સારી રીતે વગાડે છે",
+   "હાર્યા પછી પણ રેહાન શાંત રહ્યો",
+   "યોગ્ય સમયે પાસ આપીને ટીમને મદદ કરી",
+   "તે પહેલી વાર ટેકા વગર તરી",
+   "કાલથી ટોપી પણ સાથે મોકલજો",
+   "રેહાને પાસ આપતી વખતે ઉપર જોવું જોઈએ",
+   "આ મહિનાની ફી દસ તારીખ સુધી આપી દેજો",
+   "વળતી વખતે ઝડપ ઓછી રાખવી જોઈએ",
+   "રેહાન આજે થોડો થાકેલો લાગતો હતો",
+   "રેહાનના ઘૂંટણમાં થોડો દુખાવો છે",
+   "રેહાને રમતી વખતે વધારે પાણી પીવું જોઈએ",
+   "રેહાન આવતા અઠવાડિયે બેલ્ટની પરીક્ષા આપશે",
+   "જલદી થાકી જાય છે, સ્ટેમિના વધારવાની છે",
+   "આજે ગુસ્સો ઓછો કર્યો અને હાર સ્વીકારી",
+   "ડાઇવ મારવામાં હવે સંકોચ રહ્યો નથી",
+   "આજે ફક્ત સ્ટ્રેચિંગ અને રિલે દોડ કરી",
+   "સ્કેટિંગમાં હવે બ્રેક મારતા આવડી ગયું",
+   "તેણે વાર્તા મોટેથી અને ચોખ્ખી વાંચી",
+   "બે ક્લાસ ચૂકી ગઈ, એટલે પાયાનું ફરી કરાવ્યું",
+   "રેહાને રાત્રે વહેલા સૂઈ જવું જોઈએ",
+   "રેહાનનું સંતુલન સ્કેટિંગમાં સુધરી રહ્યું છે",
+   "રેહાને બેકહેન્ડ પર ઘણી મહેનત કરી",
+   "રેહાને ગણિતના બધા દાખલા સાચા કર્યા",
+   "ગરમી બહુ હતી, વચ્ચે બે વાર આરામ આપ્યો",
+   "શાબાશ રેહાન, આજની પ્રેક્ટિસ સરસ રહી",
+   "છાતીથી બોલ રોકતા આજે શીખવ્યું",
+   "શરૂઆત ધીમી હતી પણ અંત ઝડપી રહ્યો",
+   "પ્રેક્ટિસ વખતે વાતો ઓછી કરવી જોઈએ",
+   "તેણે બોલને છેલ્લે સુધી ધ્યાનથી જોયો",
+   "શ્વાસ રોકવાની ટેવ છોડવી પડશે",
+   "પ્યાદાથી શરૂઆત કરી અને રાજાને સુરક્ષિત કર્યો",
+   "આજે બધા બાળકોએ ખૂબ મસ્તી કરી",
+   "શોટ માર્યા પછી બેટ પૂરું ફેરવતો નથી",
+   "રેહાને આજે ત્રણ કેચ પકડ્યા",
+   "હવે બંને હાથે પિયાનો વગાડે છે",
+   "પગની ચાલ પર હજી મહેનત કરવાની છે",
+   "આજે ફક્ત ફિલ્ડિંગની પ્રેક્ટિસ હતી",
+   "દોડમાં બીજો નંબર આવ્યો, ખૂબ ખુશ હતી",
+   "આજે પહેલી વાર સર્વિસ સાચી જગ્યાએ પડી",
+   "તેણે ઊંચેથી કૂદકો મારવાની તૈયારી બતાવી",
+   "ભૂલ થાય તો અટકવું નહીં, ફરી પ્રયત્ન કરવો",
+   "રેહાને પહેલી વાર એકલા ગુલાંટ મારી",
+   "રેહાને ગૃહકાર્ય સમયસર પૂરું કર્યું",
+   "હાથ અને પગનો મેળ સુધરી રહ્યો છે",
+   "પહેલા રેહાન શરમાતો હતો, પછી ખૂલી ગયો",
+   "આજે ચોપડી લાવવાનું ભૂલી ગઈ હતી",
+   "અવાજ સારો છે, ઊંચા સૂર પર કામ જોઈએ",
+   "રેહાનને બેટ સીધું રાખતા શીખવાનું છે",
+   "એક પગ પર આંખ બંધ કરીને ઊભી રહી",
+   "રેહાન પોતાનું હેલ્મેટ ઘરે ભૂલી ગયો",
+   "રેકેટની પકડ બહુ કડક છે",
+   "ઉધરસ હતી એટલે હળવી કસરત કરાવી",
+   "ઘૂંટણના પેડ ઢીલા છે, બદલી આપજો",
+   "થ્રો સીધો સ્ટમ્પ પર આવ્યો, મજા આવી",
+   "કાલે રેહાનને પૂરા યુનિફોર્મમાં મોકલજો",
+   "રેહાને ચિત્રમાં આછા રંગ પૂર્યા",
+   "તેણે બે વિકેટ લીધી અને એક કેચ છોડ્યો",
+   "ઘરે રોજ પાંચ મિનિટ ધ્યાન કરાવજો",
+   "રેહાનનો લાંબો કૂદકો ઘણો સુધર્યો છે"
+  ],
+  "bn": [
+   "রেহান আজ একটা সুন্দর গোল করেছে",
+   "শনিবার সকাল সাতটায় ম্যাচ আছে",
+   "নখ কেটে পাঠাবেন, গিটার বাজাতে অসুবিধা হয়",
+   "কানে ব্যথা থাকলে সাঁতারে পাঠাবেন না",
+   "রোজ রাতে নামতা বলতে হবে",
+   "বৃষ্টির জন্য ভিতরে অনুশীলন করিয়েছি",
+   "কাল জলের বোতল অবশ্যই পাঠাবেন",
+   "ও হারানো কুকুর নিয়ে ছোট গল্প লিখেছে",
+   "রেহানের নতুন জুতো দরকার, পুরোনোটা ছিঁড়ে গেছে",
+   "রেহান সবার সঙ্গে ভদ্রভাবে কথা বলেছে",
+   "পোশাক পরিষ্কার ছিল, সময়মতো এসেছে",
+   "জ্বরের জন্য রেহান কাল আসেনি",
+   "আজ মনোযোগ ভালো ছিল, সব কথা শুনেছে",
+   "নীল আর হলুদ মিশিয়ে সবুজ রং বানিয়েছে",
+   "রেহানের লাথি এখন আরও উঁচুতে ওঠে",
+   "ঘুষি ভালো, দাঁড়ানোর ভঙ্গি ঠিক করতে হবে",
+   "লাফানোর আগে রেহানকে হাঁটু ভাঁজ করতে হবে",
+   "এখন বড় র‍্যাকেটে খেলতে পারবে",
+   "সূর্য নমস্কার বারো বার শেষ করেছে",
+   "আজ ঘূর্ণি আগের চেয়ে দ্রুত হয়েছে",
+   "তালের বাইরে যাচ্ছিল, ধীরে ধীরে করিয়েছি",
+   "সুর ধরতে একটু অসুবিধা হচ্ছিল",
+   "পিছনের ডিগবাজিতে এখনও একটু ভয় আছে",
+   "গভীর জলে রেহান এখনও ভয় পায়",
+   "রেহান আজ খুব ভালো বল করেছে",
+   "পড়ে গিয়েও নিজে উঠে আবার খেলেছে",
+   "পিঠ সোজা করে বসার অভ্যাস করান",
+   "সাঁতারে রেহানকে শ্বাস নেওয়া শিখিয়েছি",
+   "রেহান বানানে এখনও ভুল করে",
+   "আজ রেহান ক্লাসে দেরি করে এসেছে",
+   "আজ রেহান না থেমে দুই পাক সাঁতার কেটেছে",
+   "ও মন্ত্রীকে খুব তাড়াতাড়ি বের করে ফেলেছে",
+   "পরের দিন লম্বা দৌড়ের অনুশীলন হবে",
+   "বিশেষ্য আর ক্রিয়ার তফাত বুঝে গেছে",
+   "রেহানের হাতের লেখা আগের চেয়ে পরিষ্কার",
+   "আজ রেহানের মন বারবার অন্য দিকে যাচ্ছিল",
+   "আজকের ক্লাস খুব ভালো হয়েছে",
+   "রেহান এখন পড়ার সময় আটকায় না",
+   "রেহান বৃক্ষাসনে ভালো ভারসাম্য রেখেছে",
+   "রেহানের রোজ দশ মিনিট রেওয়াজ করা উচিত",
+   "রেহান তুলিটা খুব শক্ত করে ধরে",
+   "বাড়ির কাজ কুড়ি পাতার প্রথম ছয়টা অঙ্ক",
+   "শীর্ষাসন বাড়িতে দেয়ালের পাশে করবে",
+   "একটু কেঁদেছিল, তারপর আবার খেলতে এল",
+   "রেহান নতুন নাচটা তাড়াতাড়ি শিখে ফেলেছে",
+   "রেহানের সার্ভ এখন নেট পার হয়",
+   "রেহান পাঁচটা বুকডন ঠিকভাবে দিয়েছে",
+   "বিয়োগে এখনও ধার নিতে ভুলে যায়",
+   "কাল ছুটি, পরশু থেকে আবার ক্লাস",
+   "বিমের উপর হাঁটার সময় নিচে তাকাবে না",
+   "রেহান আজ মাঠে খুব আনন্দে ছিল",
+   "রেহান পুরো গানটা সুরে গেয়েছে",
+   "দাবায় রেহানকে আরও ধৈর্য রাখতে হবে",
+   "ও পুরো নাচটা নিজে নিজে করেছে",
+   "ছবির ছায়া ভালো, দাগটা একটু মোটা",
+   "রেহানকে নয়ের নামতা মুখস্থ করতে হবে",
+   "ভাবে ভালো কিন্তু তাড়াহুড়োয় ভুল করে",
+   "রেহানের দৌড়ের গতি বেড়েছে",
+   "সামনের ডিগবাজিতে রেহানকে ধরে রাখতে হয়েছে",
+   "কাগজের কাজ সুন্দর, আঠা বেশি পড়ে গেছে",
+   "লাথিতে জোর আছে কিন্তু নিয়ন্ত্রণ কম",
+   "রেহান তবলায় তিনতাল বাজাতে পারে",
+   "হেরে গিয়েও রেহান শান্ত ছিল",
+   "ঠিক সময়ে পাস দিয়ে দলকে বাঁচিয়েছে",
+   "ও প্রথমবার সাহায্য ছাড়া সাঁতার কেটেছে",
+   "কাল থেকে টুপি সঙ্গে দেবেন",
+   "পাস দেওয়ার সময় রেহানকে মাথা তুলে দেখতে হবে",
+   "এই মাসের ফি দশ তারিখের মধ্যে দেবেন",
+   "ঘোরার সময় গতি কমানো দরকার",
+   "রেহান আজ একটু ক্লান্ত ছিল",
+   "রেহানের হাঁটুতে অল্প ব্যথা আছে",
+   "খেলার সময় রেহানের বেশি জল খাওয়া দরকার",
+   "রেহান সামনের সপ্তাহে বেল্টের পরীক্ষা দেবে",
+   "তাড়াতাড়ি হাঁপিয়ে যায়, দম বাড়াতে হবে",
+   "আজ রাগ কম করেছে, হার মেনে নিয়েছে",
+   "ঝাঁপ দিতে এখন আর ভয় পায় না",
+   "আজ শুধু স্ট্রেচিং আর রিলে দৌড় হয়েছে",
+   "স্কেটিংয়ে এখন ব্রেক করতে শিখে গেছে",
+   "ও গল্পটা জোরে আর স্পষ্ট করে পড়েছে",
+   "দুটো ক্লাস বাদ গেছে, তাই গোড়া থেকে করিয়েছি",
+   "রেহানের রাতে তাড়াতাড়ি ঘুমানো উচিত",
+   "স্কেটিংয়ে রেহানের ভারসাম্য ভালো হচ্ছে",
+   "রেহান ব্যাকহ্যান্ডে অনেক পরিশ্রম করেছে",
+   "রেহান অঙ্কের সব উত্তর ঠিক করেছে",
+   "খুব গরম ছিল, মাঝে দুবার বিশ্রাম দিয়েছি",
+   "শাবাশ রেহান, আজকের অনুশীলন দারুণ হয়েছে",
+   "বুক দিয়ে বল থামানো আজ শেখালাম",
+   "শুরুটা ধীর ছিল, শেষটা খুব দ্রুত",
+   "অনুশীলনের মাঝে কথা কম বলতে হবে",
+   "শেষ পর্যন্ত বলের দিকে চোখ রেখেছিল",
+   "দম আটকে রাখার অভ্যাস ছাড়তে হবে",
+   "বোড়ে দিয়ে শুরু করে রাজাকে নিরাপদে রেখেছে",
+   "আজ সব বাচ্চা মিলে খুব মজা করেছে",
+   "শট মারার পরে ব্যাট পুরো ঘোরায় না",
+   "রেহান আজ তিনটে ক্যাচ ধরেছে",
+   "এখন দুই হাতে পিয়ানো বাজাতে পারে",
+   "পায়ের কাজে আরও পরিশ্রম দরকার",
+   "আজ শুধু ফিল্ডিংয়ের অনুশীলন ছিল",
+   "দৌড়ে দ্বিতীয় হয়েছে, খুব খুশি ছিল",
+   "আজ প্রথমবার সার্ভ ঠিক জায়গায় পড়েছে",
+   "ও সাহস করে উঁচু থেকে লাফ দিয়েছে",
+   "ভুল হলে থামবে না, আবার চেষ্টা করবে",
+   "রেহান প্রথমবার একা ডিগবাজি দিয়েছে",
+   "রেহান বাড়ির কাজ সময়মতো শেষ করেছে",
+   "হাত আর পায়ের তাল মিলছে এখন",
+   "প্রথমে রেহান লজ্জা পাচ্ছিল, পরে সহজ হয়ে গেল",
+   "আজ বই আনতে ভুলে গিয়েছিল",
+   "গলা ভালো, উঁচু সুরে কাজ দরকার",
+   "রেহানকে ব্যাট সোজা রাখতে শিখতে হবে",
+   "চোখ বন্ধ করে এক পায়ে দাঁড়াতে পেরেছে",
+   "রেহান হেলমেট বাড়িতে ভুলে এসেছে",
+   "র‍্যাকেট খুব শক্ত করে ধরে",
+   "কাশি ছিল তাই হালকা ব্যায়াম করিয়েছি",
+   "হাঁটুর প্যাড ঢিলে, বদলে দেবেন",
+   "থ্রো সোজা স্টাম্পে লেগেছে, দারুণ লাগল",
+   "কাল রেহানকে পুরো পোশাকে পাঠাবেন",
+   "রেহান ছবিতে হালকা রং ব্যবহার করেছে",
+   "ও দুটো উইকেট নিয়েছে, একটা ক্যাচ ফেলেছে",
+   "বাড়িতে রোজ পাঁচ মিনিট ধ্যান করাবেন",
+   "রেহানের লম্বা লাফ অনেক ভালো হয়েছে"
+  ]
+ }
+}

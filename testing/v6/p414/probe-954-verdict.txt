@@ -1,0 +1,9 @@
+// node probe-954-verdict.txt (copied to .mjs), in the root of the repository: the real ci-verdict.mjs with every result of every job. Prints each green answer that should be red, or the other way round.
+import { spawnSync } from 'node:child_process'; import { readFileSync } from 'node:fs';
+const yml = readFileSync('.github/workflows/checks.yml', 'utf8'), jobs = /ready-to-merge:\n\s+needs: \[(.*)\]/.exec(yml)[1].split(', '), BROWSER = ['v6-screens', 'earlier-screens', 'app-builds'];
+const ask = n => spawnSync('node', ['.github/workflows/ci-verdict.mjs'], { env: { ...process.env, NEEDS: JSON.stringify(n) } }).status === 0; let n = 0, wrong = 0;
+const say = (green, want, what) => { n++; if (green !== want) { wrong++; console.log('WRONG', what, 'green =', green); } };
+for (const browsers of ['true', 'false', '']) { const all = () => Object.fromEntries(jobs.map(j => [j, { result: browsers !== 'true' && BROWSER.includes(j) ? 'skipped' : 'success', outputs: j === 'plan' ? { browsers, mode: 'full' } : {} }]));
+  say(ask(all()), browsers !== '', `nothing broken, browsers '${browsers}'`);
+  for (const j of jobs) for (const result of ['failure', 'cancelled', 'skipped', '', undefined]) { const x = all(); x[j].result = result; say(ask(x), result === 'skipped' && browsers === 'false' && BROWSER.includes(j), `${j} ${result}, browsers '${browsers}'`); } }
+say(ask({}), false, 'no jobs at all'); console.log(`needs: ${jobs.join(', ')}\n${n} asked, ${wrong} wrong`);

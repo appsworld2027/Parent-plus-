@@ -13,10 +13,12 @@ import { forgetKeptWeek } from '../v6/week/kept';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from './client';
+import { supabase, type SignedOut } from './client';
 import { linkFailureMessage, parseAuthLink } from './rules';
 import { endSessionsWithKey, sessionMark, setPasswordWithKey, signedInByPassword } from './linkKey';
-import { onSessionRejected } from './sessionSignals';
+import { onSessionRejected, onSignInChanged, reportSessionRejected } from './sessionSignals';
+import { showing } from './shown';
+import { RESET_DUE_KEY as RECOVERY_KEY } from './sessionPolicy';
 import { reopen } from './reopen';
 import { clearFeedbackJourney } from '../parent/feedbackJourney';
 import { diagnostics } from '../diagnostics';
@@ -31,15 +33,15 @@ import { deviceStorage } from '../deviceStorage';
 // M18 and M13: exact wording from the approved Login contracts (docs/product/login-session-stability).
 // ONB-R18 (founder, 21 Dec 2026): one plain sentence, whether or not drafts were kept.
 export const SIGNED_OUT_MESSAGE = "You've signed out.";
+const OTHERS_NOT_TOLD = 'You are signed out here, but we could not reach the server, so your other devices may still be signed in. Sign in and choose "Sign out of all devices" again.';
 export const SESSION_ENDED = shipped('reconnect.session-ended');
 // M16: a confirmation link that could not sign this device in. Never claims the email is unverified.
 export const LINK_NOT_SIGNED_IN = AUTH_COPY.LINK_OTHER_DEVICE;
 export const LINK_UNUSABLE = shipped('auth.link-unusable');
-// Which account is in the middle of a password reset. Kept on this device (this tab on web) so a
-// reload or app restart cannot open the workspace before a new password is saved (RC-03).
+// Which account is in the middle of a password reset. Kept where the sign-in is kept, so a
+// reload, a closed page or app restart cannot open the workspace before a new password is saved (RC-03).
 // Holds the account id, or while a link is being checked "pending", with the mark of the sign-in that was here before: a link that
 // was refused, or never answered, must not ask that one for a new password (QA-DEF-14972).
-const RECOVERY_KEY = 'parentplus.recovery.pending.v1';
 // Which academy this person opened last, when it is not their own: "<person>:<academy>". Ids only; the server says each time whether it may still be opened, and as what (QA-DEF-13496).
 const SPACE_KEY = 'parentplus.space.open.v1';
 export type Academy = { id: string; name: string; timezone: string; currency: string; role?: 'owner' | 'admin' | 'coach' };
@@ -89,6 +91,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   const chosenSignOut = useRef(false);
   // Whose unsent work a sign-out removes: by the time the event arrives the session is gone.
   const lastUser = useRef<string | undefined>(undefined);
+  /** Whose page this is from now on: also what its requests may go out as (shown.ts). */
+  const belongsTo = (user: string | undefined) => { lastUser.current = user; showing(user); };
   // Cancel during a password reset ends the session but is not a request to delete drafts.
   const keepDraftsSignOut = useRef(false);
   // Set when the service (not the coach) ended the session, so a failing academy check
@@ -123,7 +127,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       if (event === 'SIGNED_OUT' || (next && lastUser.current && next.user.id !== lastUser.current)) seen.forget(); // what the last coach's screens read is not the next one's
       if (event === 'SIGNED_OUT') {
         tabs.current?.postMessage('left');
-        emptyTab(); setHeld(null);
+        emptyTab(); setHeld(null); showing(undefined);
         // Invalidate observation writers synchronously; queued removal runs once.
         // Explicit logout awaits this same job instead of racing a second clear.
         if (!chosenSignOut.current && !keepDraftsSignOut.current) { sessionEndedByService.current = true; setError(SESSION_ENDED); }
@@ -137,7 +141,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         // Told at once, so that a camera stops; and again when the phone is emptied, so that a tab with its own sign-in has come after that and may keep sounds (store.ts, `came`).
         void Promise.all([names, draftCleanup.current]).then(() => tabs.current?.postMessage('left'));
       }
-      if (next) lastUser.current = next.user.id;
+      if (event === 'SIGNED_IN' && next && next.user.id !== lastUser.current) tabs.current?.postMessage('came'); // the sign-in is one for the browser: a window beside this one must not go on as the coach before
+      if (next) belongsTo(next.user.id);
       setSession(next); setLoading(false);
     });
     void supabase.auth.getSession().then(({ data: value, error: failure }) => {
@@ -146,7 +151,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       else {
         // No sign-in is stored at all. Only this answer says so: without a connection the library's first event says "nobody" for a sign-in that merely could not be renewed, and that coach's work must stay.
         if (!value.session) { void forgetUnansweredLink(); void removeNames({ closed: true }).catch(() => undefined); void forgetKeptWeek(); } // ended while the app was closed
-        setError(''); if (value.session) { lastUser.current = value.session.user.id; void onThisPhone.sweep(); /* what ran out goes, whichever screen comes first */ } setSession(value.session); }
+        setError(''); if (value.session) { belongsTo(value.session.user.id); void onThisPhone.sweep(); /* what ran out goes, whichever screen comes first */ } setSession(value.session); }
       setLoading(false);
     }).catch(() => {
       if (active) { setError(safeAuthFailure('SESSION_FAILURE', shipped('auth.device-not-restored'))); setLoading(false); }
@@ -175,22 +180,22 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   const someone = !!session;
   useEffect(() => {
     if (!supabase || Platform.OS !== 'web') return;
-    let live = true, looking = false; const own = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('coachplus-sign-in'); tabs.current = own;
+    let live = true, looking = false, again = false; const own = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('coachplus-sign-in'); tabs.current = own;
     // A link from an e-mail has a sign-in of its own: its page and what is typed there stay, whoever signs in or out elsewhere (QA-DEF-15034). Saving or leaving it looks at the browser's sign-in by itself.
     const link = () => linkBusy.current || !!heldNow.current;
     const look = async () => {
-      const me = lastUser.current; if (!someone || !me || looking || link()) return; looking = true;
+      const me = lastUser.current; if (!live || !someone || !me || link()) return; if (looking) { again = true; return; } looking = true;
       try {
         const { data, error: failure } = await supabase!.auth.getSession(); if (!live || failure || lastUser.current !== me || link()) return;
         if (data.session?.user.id === me) onThisPhone.arrive(me); // signed in here on its own: what it records may stay on the phone
-        else if (data.session) { setSession(null); setTimeout(reopen, 0); } // somebody else is signed in now, and stays so
+        else if (data.session) { live = false; setSession(null); setTimeout(reopen, 0); } // somebody else is signed in now, and stays so
         else await supabase!.auth.signOut({ scope: 'local' });
-      } catch { /* not known: as without a connection, the session stays */ } finally { looking = false; }
+      } catch { /* not known: as without a connection, the session stays */ } finally { looking = false; if (again) { again = false; void look(); } } // it may have changed since that look began
     };
-    if (own) own.onmessage = () => { void look(); };
+    if (own) own.onmessage = e => { if (e.data === 'ended') reportSessionRejected(); else void look(); };
     const back = () => { if (!document.hidden) void look(); };
-    document.addEventListener('visibilitychange', back);
-    return () => { live = false; document.removeEventListener('visibilitychange', back); own?.close(); if (tabs.current === own) tabs.current = null; };
+    document.addEventListener('visibilitychange', back); const off = onSignInChanged(() => void look());
+    return () => { live = false; off(); document.removeEventListener('visibilitychange', back); own?.close(); if (tabs.current === own) tabs.current = null; };
   }, [someone]);
 
   const [linkFailed, setLinkFailed] = useState<'' | 'recovery' | 'confirm'>('');
@@ -250,7 +255,13 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     setAcademyLoading(true); setAcademy(null); setError('');
     void (async () => {
       try {
+        // The user and their own academy are asked side by side. Nothing of the academy is used, or its failure heard, before the server has confirmed this very user.
+        // R6 C and G: a short first try, then one retry with the full budget (retry.ts). Refusals are never retried.
+        const own = (id: string) => retryAfterShortFirstTry(signal => { const query = supabase!.from('academies').select('id,name,timezone,currency').eq('owner_id', id); return (signal ? query.abortSignal(signal) : query).maybeSingle(); });
+        const early = module === 'parent' ? null : own(session.user.id); early?.catch(() => undefined);
         const user = await supabase.auth.getUser();
+        // The server refuses this very sign-in (ended, or the account is gone): asked once more, then the sign-in page. Closing the page no longer ends it, so "Let's reconnect" would stand there for ever.
+        if (user.error?.status === 401 || user.error?.status === 403) reportSessionRejected();
         if (user.error || !user.data.user) throw new Error('Session validation failed');
         if (!user.data.user.email_confirmed_at) {
           if (active) setError(shipped('auth.verify-email'));
@@ -258,8 +269,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         }
         if (module === 'parent') return;
         const ownerId = user.data.user.id;
-        // R6 C and G: a short first try, then one retry with the full budget (retry.ts). Refusals are never retried.
-        const result = await retryAfterShortFirstTry(signal => { const query = supabase!.from('academies').select('id,name,timezone,currency').eq('owner_id', ownerId); return (signal ? query.abortSignal(signal) : query).maybeSingle(); });
+        const result = await (early && ownerId === session.user.id ? early : own(ownerId));
         if (result.error) throw result.error;
         // Owners load through their own row (scoped to owner_id); anyone else asks the database for the academy they were granted as Admin or Coach.
         const staff = result.data ? null : await loadStaffAcademy(supabase).catch(() => null); // a failed lookup shows the setup screen (creating one's own academy grants nothing); it never grants a staff role
@@ -349,8 +359,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   /** The sign-in this browser holds now. `gone`: there is none, and that is known; not when it only cannot be read (no connection). */
   const stored = () => supabase!.auth.getSession().then(r => ({ here: r.data.session, gone: !r.error && !r.data.session }), () => ({ here: null, gone: false }));
   /** Nobody is signed in here any more: this tab lets go of the person of its link, as after any sign-out (QA-DEF-15035). */
-  const letGo = () => { emptyTab(); void removeNames({ closed: true }).catch(() => undefined); seen.forget(); lastUser.current = undefined; setSession(null); setError(''); };
-  const takeOver = (here: Session) => { if (lastUser.current !== here.user.id) { seen.forget(); void clearPendingLocation(deviceStorage); } lastUser.current = here.user.id; setSession(here); };
+  const letGo = () => { emptyTab(); void removeNames({ closed: true }).catch(() => undefined); seen.forget(); belongsTo(undefined); setSession(null); setError(''); };
+  const takeOver = (here: Session) => { if (lastUser.current !== here.user.id) { seen.forget(); void clearPendingLocation(deviceStorage); } belongsTo(here.user.id); setSession(here); };
 
   const logout = useCallback(async (options?: { keepDrafts?: boolean; everywhere?: boolean }) => {
     if (!supabase) return null;
@@ -370,6 +380,12 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       if (options?.keepDrafts) keepDraftsSignOut.current = true; else chosenSignOut.current = true;
       const result = await supabase.auth.signOut({ scope: options?.everywhere ? 'global' : 'local' });
       if (result.error) throw result.error;
+      // The coach is out here already (client.ts); the server hears of it now, or not at all, and nobody waits for that. When it has ended the sign-in, a tab that still goes on with it asks the server.
+      void Promise.resolve((result as SignedOut).told).then(told => {
+        if (told !== false) tabs.current?.postMessage('ended');
+        else if (options?.everywhere && !lastUser.current) setError(OTHERS_NOT_TOLD);
+      });
+      belongsTo(undefined);
       setSession(null); setAcademy(null); setError(''); setHeld(null); diagnostics.clear();
       const cleanupError = await draftCleanup.current;
       if (cleanupError) { setError(cleanupError); return cleanupError; }

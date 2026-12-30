@@ -1,6 +1,6 @@
 // A picture for a parent (10-V6.6-CHANGES.md 4.6, V6-R-87): the rules, without a screen or a server. The database asks all of it again before anything is sent (share_moment_picture).
 import { CLASS_REVIEW_LIMITS, type MediaAgreementRow } from '../../contracts/classReview';
-import { classNameForFamilies, mayNameAChild, type Names } from '../../shared/childNames';
+import { PLAIN_ENGLISH, SMALL_WORDS, classNameForFamilies, mayNameAChild, type Names } from '../../shared/childNames';
 import { pictureLine } from '../../ui/v6/pictureLine';
 import { namesInNote } from '../../voice/service';
 import { flagsOf } from '../../../supabase/functions/voice-draft/splitByChild';
@@ -8,7 +8,7 @@ import { flagsOf } from '../../../supabase/functions/voice-draft/splitByChild';
 export type Child = { id: string; name: string; left?: boolean };
 /** What the check step knows about the recording. */
 export type MomentForShare = {
-  /** The recording's id, as it goes to save_capture. */ id: string; mode: 'photo' | 'video'; academy: string; session: string | null; className: string; activity: string | null;
+  /** The recording's id, as it goes to save_capture. */ id: string; mode: 'photo' | 'video'; academy: string; session: string | null; /** The class of that date: the server asks about a caption by it. */ batch: string | null; className: string; activity: string | null;
   /** Who can be seen, as the coach said. `nobody`: the coach said that no child can be seen. */ who: Child[]; nobody: boolean;
   words: string; /** The coach tapped "going well" for it and nothing that needs practice. */ good: boolean; points: { body: string; student?: string | null; /** Needs practice. */ work?: boolean; /** An idea, not something seen. */ idea?: boolean; /** Somebody got hurt or cried, and so on. */ safety?: boolean }[];
 };
@@ -30,8 +30,20 @@ export function standing(m: MomentForShare | null, { owner, agreements, connecte
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
 const CAPTION = CLASS_REVIEW_LIMITS.caption, plain = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const cutCaption = (text: string) => [...text].slice(0, CAPTION).join('');
+/** A name with its vowels written long or short is one name: Rehan and Reehan, Neil and Neel. */
+const short = (word: string) => word.toLowerCase().replace(/ee|ei/g, 'e').replace(/([aiou])\1/g, '$1'), wordsOf = (text: string) => text.normalize('NFC').match(/[\p{L}\p{M}]{3,}/gu) ?? [];
+/** Beside a Ben, a Ned or a Meet these are still everyday words. */
+const EVERYDAY = new Set([...PLAIN_ENGLISH, ...SMALL_WORDS, ...'been being book deep feel feet food foot keen keep look meet met need needed root room school see seed seen set soon sun ten their took week'.split(' ')]);
+/** The rule for messages lets such a spelling pass (QA-DEF-15162). Under a picture the coach is asked about it; the child who may be named is not another child. */
+function longOrShort(text: string, everyone: readonly Child[], own?: Child): string[] {
+  const parts = (kids: readonly Child[]) => new Set(kids.flatMap(k => wordsOf(k.name).map(short))), mine = parts(own ? [own] : []), theirs = parts(everyone.filter(k => k.id !== own?.id));
+  return wordsOf(text).filter(w => theirs.has(short(w)) && !mine.has(short(w)) && !EVERYDAY.has(w.toLowerCase()));
+}
 /** Words of a caption that are a child's name, or may be one. The child in the picture may be named; for a whole class nobody may. */
-export const captionNames = (m: MomentForShare, caption: string, everyone: readonly Child[]): Names => { const child = m.who[0]; return namesInNote({ scope: child ? 'student' : 'batch', studentId: child?.id ?? null, text: caption.trim() }, [...everyone]); };
+export function captionNames(m: MomentForShare, caption: string, everyone: readonly Child[]): Names {
+  const child = m.who[0], text = caption.trim(), found = namesInNote({ scope: child ? 'student' : 'batch', studentId: child?.id ?? null, text }, [...everyone]);
+  return found.certain ? found : { ...found, ask: [...new Set([...found.ask, ...longOrShort(text, everyone, child)])] };
+}
 /** A good note about this child or the class, else the coach's own first sentence, when the coach said that it went well. Empty when nothing is known to be good: a sentence about a quarrel or a fee is never put forward. */
 export function suggestCaption(m: MomentForShare, everyone: readonly Child[]): string {
   const child = m.who[0], point = m.points.find(p => !p.idea && !p.work && !p.safety && !flagsOf(p.body).length && (!p.student || p.student === child?.id));

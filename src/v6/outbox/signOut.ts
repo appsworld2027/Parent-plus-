@@ -2,10 +2,11 @@
 // Only the coach's own: what another coach left waiting on a shared phone stays theirs for seven days (S-46), and nobody else is asked about it.
 import { classDrafts } from '../classes/localClassDrafts';
 import { onThisPhone } from '../record/store/here';
+import { pictureWaits } from '../picture/waits';
 import { feedbackForms } from '../students/forms';
 import { outbox } from './live';
 
-export const hasUnsentWork = async (owner?: string) => (await Promise.all([outbox.unsent(owner), classDrafts.any(owner), feedbackForms.any()])).some(Boolean);
+export const hasUnsentWork = async (owner?: string) => (await Promise.all([outbox.unsent(owner), classDrafts.any(owner), feedbackForms.any(), pictureWaits()])).some(Boolean);
 /** A kept sound or an unfinished recording (V6.6). Asked apart: the phone's store takes a moment longer, and a question that is due anyway does not wait for it. */
 export const hasSoundHere = (owner?: string) => onThisPhone.any(owner);
 export const removeUnsentWork = (owner?: string) => Promise.all([outbox.wipe(owner), classDrafts.wipe(owner), feedbackForms.wipe(), onThisPhone.wipe(owner)]);

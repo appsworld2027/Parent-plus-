@@ -1,0 +1,14 @@
+import { test, expect } from 'vitest';
+import { createForms as neu } from '../src/v6/students/formStore';
+import { createForms as old } from '<worktree of 6f96e060c>/src/v6/students/formStore';
+import { emptyForm } from '../src/v6/students/model';
+const store = () => { const m = new Map<string, string>(); return { m, getItem: async (k: string) => m.get(k) ?? null, setItem: async (k: string, v: string) => { m.set(k, v); }, removeItem: async (k: string) => { m.delete(k); } }; };
+const w = (who: string, text: string, review?: string) => ({ form: { ...emptyForm(who), mode: 'type' as const, text }, openedFor: who, ...(review && { from: { review, child: who, text: 'given' } }) });
+test('old app reads what the new one kept', async () => {
+  const s = store(), n = neu(s as any); await n.restore('u', 'a');
+  n.keep('u', 'a', 'b', w('k1', 'one', 'r1')); n.turnTo('u', 'a', 'b', 'k2'); n.keep('u', 'a', 'b', w('k2', 'two', 'r1')); n.turnTo('u', 'a', 'b', 'k3'); n.keep('u', 'a', 'b', w('k3', 'three', 'r1')); n.keep('u', 'a', 'b', { ...w('k3', '', 'r1'), from: { review: 'r1', child: 'k3', text: 'given' } }); n.turnTo('u', 'a', 'b', 'k4');
+  n.keep('u', 'a', 'c', w('k9', 'sent?')); const at = n.approve('u', 'a', 'c', n.written('u', 'a', 'c'), { id: '00000000-0000-4000-8000-0000000000aa', words: 'k9 sent?' }); n.over('u', 'a', at.sendId!.id, { batch: 'zz', w: at }); await n.settled();
+  const o = old(s as any); await o.restore('u', 'a');
+  expect(o.openFor('u', 'a', 'b', 'k1').form.text).toBe('one'); expect(o.openFor('u', 'a', 'b', 'k2').form.text).toBe('two'); expect(o.openFor('u', 'a', 'b', 'k3').form.text).toBe(''); expect(o.openFor('u', 'a', 'b', 'k1').form.text).toBe('one'); expect(o.written('u', 'a', 'c').form.text).toBe('sent?');
+  o.keep('u', 'a', 'b', o.written('u', 'a', 'b')); await o.settled(); const again = neu(s as any); await again.restore('u', 'a'); expect(again.openFor('u', 'a', 'b', 'k2').form.text).toBe('two'); expect(again.openFor('u', 'a', 'b', 'k1').form.text).toBe('one');
+});

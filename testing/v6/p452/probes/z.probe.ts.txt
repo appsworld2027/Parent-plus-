@@ -1,0 +1,18 @@
+import { test } from '@playwright/test';
+import { HEAD, OF_A, button, come, home, out, phoneOf, service, signIn, signOut, site } from './kit';
+const setup = async (info: any, dir = HEAD) => { const s = await site(dir), sv = service(), phone = phoneOf(info.outputPath('phone'), s.url); return { s, sv, phone }; };
+const body = (p: any) => p.evaluate(() => document.body.innerText);
+const gone = async (p: any) => { for (let i = 0; i < 75; i++) { if (!OF_A.test(await body(p).catch(() => 'Mira'))) return `${i * 200}ms`; await p.waitForTimeout(200); } return 'NEVER(15s)'; };
+const FLOW = 'abcdefgh12345678';
+test('ZT confirm link: when is the first tab no longer A', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), a = await come(c, sv, { form: true }); await home(a);
+  await a.evaluate(() => { const w = window as any; w.__m = []; new BroadcastChannel('coachplus-sign-in').onmessage = e => w.__m.push([e.data, /ben@/.test(decodeURIComponent(localStorage.getItem('sb-example-auth-token') ?? ''))]); });
+  await a.evaluate((f: string) => localStorage.setItem(`parentplus.pkce.v1.sb-example-auth-token-flow-${f}-code-verifier`, JSON.stringify({ version: 1, expiresAt: Date.now() + 3.6e6, value: JSON.stringify('verifierverifierverifier') })), FLOW); sv.next = 'B';
+  const l = await come(c, sv, { path: `/auth/callback?module=coach&code=fictional-code-2&sb_flow_id=${FLOW}` }); await home(l); const g = await gone(a); console.log('ZT', process.env.BUILD, g, JSON.stringify(await a.evaluate(() => (window as any).__m ?? 'reloaded')), await a.evaluate(() => /ben@/.test(decodeURIComponent(localStorage.getItem('sb-example-auth-token') ?? '')))); await phone.close();
+});
+test('ZF B signs in by form beside A signed in the other tab', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), one = await come(c, sv), two = await come(c, sv); await out(one); await out(two); await signIn(one); await home(one); sv.next = 'B'; await signIn(two); await home(two); console.log('ZF', process.env.BUILD, await gone(one)); await phone.close();
+});
+test('ZO sign-out in one tab empties the other', async ({}, info) => {
+  const { sv, phone } = await setup(info), c = await phone.open(), one = await come(c, sv, { form: true }), two = await come(c, sv); await home(two); await one.context().setOffline(true); await signOut(one); await out(one); console.log('ZO', process.env.BUILD, await gone(two)); await phone.close();
+});

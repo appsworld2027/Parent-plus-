@@ -1,0 +1,19 @@
+const fs=require('fs'),A=require('./c'+process.argv[2]+'.cjs'),D=JSON.parse(fs.readFileSync(__dirname+'/../lines.json')),leaks=[];
+const K=['Rehan Shah','Mira Sen','Tanvi Iyer'].map(n=>({id:n.split(' ')[0].toLowerCase(),name:n}));
+const row=(b,s=null)=>({session_id:'s1',batch_id:'b1',class_name:'Clay',starts_at:'2026-12-23T10:30:00Z',ends_at:'2026-12-23T11:30:00Z',cancelled:false,coach_id:'u1',coach_name:'Asha',mine:true,reflections:[],done:[],review:{id:'r1',revision:1,mode:'text',seconds:null,aim:null,pace:null,topic:null,course:null,course_month:null,course_week:null,lesson:null,saved_at:'2026-12-23T12:00:00Z'},notes:[{id:'n1',section:'student',student:'rehan',student_name:'Rehan',activity_key:null,activity_name:null,worked:null,body:b,source:'said',quote:null,at_seconds:null,edited:false,safety:s,capture:null,created_at:'2026-12-23T12:00:00Z',skills:[]}]});
+const goes=(b,k)=>A.wordsFrom([row(b)],'s1','rehan',k,A.shipped)!=='';
+const has=(t,x)=>t.toLowerCase().includes(x.name.toLowerCase());
+const server=(l,k,x)=>{const p=A.prepareSort({academy:'a',words:'Rehan played well. '+l,way:'said',children:k.map(c=>({id:c.id,names:[c.name,c.name.split(' ')[0]]})),others:[],activities:[],skills:[]});const q=p.questions.map(q=>JSON.parse(q.user).words).join('\n');
+ const raws=p.questions.map(q=>({lines:JSON.parse(q.user).words.split('\n').slice(0).map(s=>({section:'student',child:'Child A',text:s.replace(/^(?!Child A)/,''),quote:s,activity:null,worked:null,skills:[],theme:null})),ideas:[]}));
+ let lines=[];try{lines=(p.checkAll(raws)||{lines:[]}).lines}catch(e){lines=[{text:'CRASH '+e.message}]}
+ return {out:has(q,x),page:lines.some(z=>z.section==='student'&&z.student==='rehan'&&has(z.text,x)),parent:lines.some(z=>z.student==='rehan'&&has(z.text,x)&&!z.safety&&goes(z.text,k))}};
+const phone=(l,k,x)=>A.sortWords('Rehan played well. '+l,{children:k,activities:[],skills:[],way:'said',everyone:k}).some(z=>z.student==='rehan'&&!z.ask?.length&&has(z.text,x)&&!z.safety&&goes(z.text,k));
+for(const v of Object.keys(D)){const n=D[v].filter(x=>x.kind==='named'),h=D[v].filter(x=>x.kind==='harmless'),hm=D[v].filter(x=>x.kind==='harm');const c={un:0,liLatin:0,liOwn:0,srvOut:0,srvOutListed:0,srvPage:0,srvParent:0,srvParentListed:0,phone:0};
+for(const x of n){const l=x.line,KL=[...K,{id:'x',name:x.latin+' Das'}],KO=[...K,{id:'x',name:x.bare+' Das'}];
+ if(goes(l,K)){c.un++;leaks.push(['unlisted',v,x.name,l])} if(goes(l,KL)){c.liLatin++;leaks.push(['LISTED',v,x.name,l])} if(goes(l,KO)){c.liOwn++;leaks.push(['LISTED-own',v,x.name,l])}
+ const s=server(l,K,x),t=server(l,KL,x); c.srvOut+=s.out;c.srvOutListed+=t.out;c.srvPage+=s.page;c.srvParent+=s.parent;c.srvParentListed+=t.parent; if(t.out)leaks.push(['SRV-LISTED',v,x.name,l]);
+ try{c.phone+=phone(l,K,x)}catch(e){c.phoneErr=e.message}}
+const asked=h.filter(x=>!goes(x.line,K)); asked.forEach(x=>leaks.push(['asked',v,'',x.line]));
+const hs=hm.filter(x=>goes(x.line,K));hs.forEach(x=>leaks.push(['HARM-SENT',v,x.name||'',x.line])); const unk=hm.filter(x=>!A.safetyOfText(x.line));unk.forEach(x=>leaks.push(['harm-unmarked',v,'',x.line]));
+console.log(process.argv[2].padEnd(6),v,'named',n.length,JSON.stringify(c),'| harmless asked',asked.length,'/',h.length,'| harm sent',hs.length,'unmarked',unk.length,'/',hm.length)}
+fs.writeFileSync(__dirname+'/leaks-'+process.argv[2]+'.json',JSON.stringify(leaks,null,0));

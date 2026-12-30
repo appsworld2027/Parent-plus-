@@ -10,10 +10,13 @@ import { supabase } from '../auth/client';
 import { loadRoster } from '../roster/service';
 import { loadCoachName } from '../roster/coachName';
 import { deviceStorage } from '../deviceStorage';
-import { SUBJECT_KEY, checkHomeGate, recallSubject, setOnboardingStep, type GateDeps } from './homeGate';
-import { subjectLabel } from './launchpadModel';
-import { Launchpad } from './Launchpad';
+import { SUBJECT_KEY, recallSubject, setOnboardingStep, type GateDeps } from './homeGate';
+import { askHomeGate } from './homeGateOnce';
+import { later } from '../start/Later';
+import { HOME, SET_UP } from '../start/parts';
+import { appRole } from '../auth/role';
 import { coachV6 } from '../ui/v6/flag';
+import { CoachArriving } from '../start/Arriving';
 import { Opening } from '../v6/more/Opening';
 
 export function liveGateDeps(academyId: string, role?: string): GateDeps {
@@ -25,9 +28,11 @@ export function liveGateDeps(academyId: string, role?: string): GateDeps {
   };
 }
 async function loadSubject(userId: string): Promise<string> {
-  try { const r = await supabase!.from('coach_profile').select('expertise').eq('user_id', userId).maybeSingle(); return subjectLabel(((r.data as { expertise?: string[] } | null)?.expertise) ?? [], ''); } catch { return ''; }
+  try { const r = await supabase!.from('coach_profile').select('expertise').eq('user_id', userId).maybeSingle(); return (await import('./launchpadModel')).subjectLabel(((r.data as { expertise?: string[] } | null)?.expertise) ?? [], ''); } catch { return ''; }
 }
 
+// Only before V6: with V6 the shell opens step 3 itself.
+const Launchpad = later(SET_UP, m => m.Launchpad, ({ retry }) => <CoachArriving academy={null} retry={retry} />);
 export function HomeGateMount({ render }: { render: () => React.ReactNode }) {
   const auth = useAuth();
   const academy = auth.academy, userId = auth.session?.user.id;
@@ -40,8 +45,10 @@ export function HomeGateMount({ render }: { render: () => React.ReactNode }) {
     if (!academy) return;
     if (passed.current === key) { setState({ key, view: 'open' }); return; }
     let live = true;
+    // Home's facts, asked meanwhile: the coach and the academy are known here. Home takes them if it is what opens (v6/today/ahead.ts).
+    if (coachV6() && userId) void HOME.load().then(m => { if (live && passed.current !== key) m.askAhead({ academyId: academy.id, userId, timezone: academy.timezone, asks: appRole(academy) === 'Owner' }); }).catch(() => undefined);
     void (async () => {
-      const g = await checkHomeGate(liveGateDeps(academy.id, academy.role));
+      const g = await askHomeGate(userId ?? '', academy.id, liveGateDeps(academy.id, academy.role));
       if (!live) return;
       if (g.ready) { passed.current = key; forgetSubject(); if (g.source === 'rpc' || g.source === 'roster') void setOnboardingStep((fn, args) => supabase!.rpc(fn, args), 'done'); setState({ key, view: 'open' }); return; }
       const [fromProfile, coach, remembered] = await Promise.all([userId ? loadSubject(userId) : '', loadCoachName().catch(() => ''), recallSubject(deviceStorage)]);

@@ -7,16 +7,16 @@ vi.mock('../src/config', () => ({ appConfig: { configured: true, url: 'https://e
 
 const KEY = 'sb-example-auth-token', part = (v: object) => Buffer.from(JSON.stringify(v)).toString('base64url'), user = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', email: 'coach@example.test' };
 const session = (n: number, seconds: number) => { const at = Math.floor(Date.now() / 1000) + seconds; return { access_token: `${part({ alg: 'HS256' })}.${part({ exp: at, sub: user.id })}.s${n}`, refresh_token: `r${n}`, expires_in: seconds, expires_at: at, token_type: 'bearer', user }; };
-const area = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, removeItem: (k: string) => { m.delete(k); }, size: () => m.size }; };
-let asked: string[], answer: () => void, warn: ReturnType<typeof vi.spyOn>, tab: ReturnType<typeof area>;
+const area = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, removeItem: (k: string) => { m.delete(k); }, size: () => m.size, get length() { return m.size; }, key: (i: number) => [...m.keys()][i] ?? null }; };
+let asked: string[], answer: () => void, warn: ReturnType<typeof vi.spyOn>, kept: ReturnType<typeof area>;
 type Client = NonNullable<(typeof import('../src/auth/client'))['supabase']>; let client: Client | null = null;
 const start = async () => (client = (await import('../src/auth/client')).supabase!);
 beforeEach(async () => {
-  vi.resetModules(); asked = []; tab = area(); vi.stubGlobal('sessionStorage', tab); vi.stubGlobal('localStorage', area()); warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  vi.resetModules(); asked = []; kept = area(); vi.stubGlobal('sessionStorage', area()); vi.stubGlobal('localStorage', kept); /* where production keeps it since 29 Dec 2026 */ warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   const wait = new Promise<void>(r => { answer = r; });
   vi.stubGlobal('fetch', async (url: string) => { asked.push(String(url)); if (String(url).includes('/token')) { await wait; return Response.json(session(2, 3600)); } return new Response(null, { status: 204 }); });
   const { createSessionStorage } = await import('../src/auth/storage');
-  await createSessionStorage({ getItem: async k => tab.getItem(k), setItem: async (k, v) => tab.setItem(k, v), removeItem: async k => tab.removeItem(k) }).setItem(KEY, JSON.stringify(session(1, -60)));
+  await createSessionStorage({ getItem: async k => kept.getItem(k), setItem: async (k, v) => kept.setItem(k, v), removeItem: async k => kept.removeItem(k) }).setItem(KEY, JSON.stringify(session(1, -60)));
 });
 afterEach(async () => { await client?.auth.dispose(); client = null; vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 const refreshes = () => asked.filter(u => u.includes('grant_type=refresh_token')).length;
@@ -28,5 +28,5 @@ it('five who ask at once with a session that is over: one refresh, one answer', 
 });
 it('signing out while the session is being refreshed: signed out, and nothing comes back', async () => {
   const auth = (await start()).auth, asking = auth.getSession(); await vi.waitFor(() => expect(refreshes()).toBe(1)); const out = auth.signOut({ scope: 'local' }); await new Promise(r => setTimeout(r, 20)); answer(); await out; await asking;
-  expect((await auth.getSession()).data.session).toBeNull(); expect(tab.size()).toBe(0);
+  expect((await auth.getSession()).data.session).toBeNull(); expect(kept.size()).toBe(0);
 });
