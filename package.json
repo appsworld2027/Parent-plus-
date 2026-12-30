@@ -50,6 +50,8 @@
     "test:services:run": "node scripts/local-supabase.mjs test",
     "test:services:down": "node scripts/local-supabase.mjs down",
     "test:e2e": "playwright test && npm run test:v6",
+    "build:voice-lab": "node scripts/build-voice-lab.mjs",
+    "test:voice-lab": "playwright test -c playwright.voice-lab.config.ts",
     "test:v6": "playwright test -c playwright.v6.config.ts",
     "check": "npm run typecheck && npm test && npm run test:component && npm run check:docs && npm run check:scenarios && npm run check:qa && npm run check:v4-register && npm run check:v4plus-register && npm run check:v6 && npm run check:library",
     "export:web": "expo export --platform web && node scripts/check-first-load.mjs dist",
