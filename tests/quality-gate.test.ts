@@ -4,7 +4,8 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symli
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { jobs, textTests } from '../.claude/hooks/quality-gate.mjs';
+import { readCode } from '../.github/workflows/affected.mjs';
+import { jobs, jobsFor } from '../.claude/hooks/quality-gate.mjs';
 
 // A small repository with the real gate. Each command writes its name to a list, and fails when the file it looks at holds "bad".
 function repo({ packages = true } = {}) {
@@ -12,7 +13,7 @@ function repo({ packages = true } = {}) {
   const git = (...a: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8' });
   const put = (f: string, text: string) => { mkdirSync(join(dir, f, '..'), { recursive: true }); writeFileSync(join(dir, f), text); };
   git('init', '-q', '-b', 'work');
-  cpSync('.claude/hooks/quality-gate.sh', join(dir, '.claude/hooks/quality-gate.sh')); cpSync('.claude/hooks/quality-gate.mjs', join(dir, '.claude/hooks/quality-gate.mjs')); cpSync('.claude/hooks/token-guard.mjs', join(dir, '.claude/hooks/token-guard.mjs'));
+  cpSync('.claude/hooks/quality-gate.sh', join(dir, '.claude/hooks/quality-gate.sh')); cpSync('.claude/hooks/quality-gate.mjs', join(dir, '.claude/hooks/quality-gate.mjs')); cpSync('.claude/hooks/token-guard.mjs', join(dir, '.claude/hooks/token-guard.mjs')); cpSync('.github/workflows/affected.mjs', join(dir, '.github/workflows/affected.mjs'));
   put('say.mjs', "import{appendFileSync as a,readFileSync as r}from'node:fs';const[n,f,...x]=process.argv.slice(2);a(process.env.RAN,[n,...x].join(' ')+'\\n');if(process.env.SLOW)await new Promise(d=>setTimeout(d,+process.env.SLOW));if(r(f,'utf8').includes('bad')){console.log(n+' says bad');process.exit(1)}");
   put('package.json', JSON.stringify({ scripts: { check: 'npm run typecheck && npm test && npm run test:component && npm run check:docs', typecheck: 'node say.mjs types code.ts', test: 'node say.mjs unit code.ts', 'test:component': 'node say.mjs component code.ts', 'check:docs': 'node say.mjs docs a.md' } }));
   put('.gitignore', 'node_modules\n.env*\n'); put('code.ts', 'one'); put('a.md', 'text'); put('tests/reads.test.ts', "import{readFileSync}from'node:fs';readFileSync('a.md')"); put('tests/plain.test.ts', '1');
@@ -100,11 +101,20 @@ describe('the end gate', () => {
     }
     expect(made.length).toBeGreaterThan(check.split(' && ').length);
   });
-  it('QG-15 the tests chosen for text hold the ones that lock the rules, the documents and this gate', () => {
-    const chosen = textTests(process.cwd());
-    for (const f of ['tests/superpowers-setup.test.ts', 'tests/ci-workflows-protected.test.ts', 'tests/quality-gate.test.ts']) expect(chosen, f).toContain(f);
-    expect(chosen.length).toBeGreaterThan(80); expect(chosen).not.toContain('tests/spotlight.test.ts');
+  it('QG-15 the tests chosen for the rules hold the ones that lock them, and leave out those that read none', () => {
+    const check = JSON.parse(readFileSync('package.json', 'utf8')).scripts.check, { all, list } = jobsFor(check, ['AGENTS.md', 'CLAUDE.md', '.claude/skills/using-superpowers/SKILL.md'], readCode('.')), said = list.join(' ');
+    expect(all).toBe(false); for (const f of ['tests/superpowers-setup.test.ts', 'tests/docs-governance.test.ts']) expect(said, f).toContain(f);
+    expect(said).not.toContain('tests/spotlight.test.ts'); for (const c of check.split(' && ').filter((c: string) => c.includes('check:'))) expect(list).toContain(c);
   });
+  it('QG-21 code changed since content that passed: the types, the checks and the tests that depend on it, not everything; a fault there is refused', () => {
+    const r = repo(); r.put('src/a.ts', '1'); r.put('src/b.ts', '1'); r.put('tests/a.test.ts', "import'../src/a'"); r.put('tests/component/b.test.tsx', "import'../../src/b'"); r.git('add', '-A'); r.git('commit', '-qm', 'x'); r.git('update-ref', 'refs/remotes/origin/pilot/development', 'HEAD');
+    r.put('src/a.ts', '2'); const a = r.end(); expect(a.code, a.err).toBe(0); expect(a.ran).toEqual(['docs', 'types', 'unit tests/a.test.ts']);
+    r.put('src/b.ts', '2'); expect(r.end().ran).toEqual(['component tests/component/b.test.tsx', 'docs', 'types']); // counted from what passed a moment ago
+    r.put('src/a.ts', '3'); r.put('a.md', 'bad'); expect(r.end().code).toBe(2);
+  }, 60_000);
+  it('QG-22 E11 and code that no test reaches: everything', () => {
+    const r = repo(); r.put('src/privacy/a.ts', '1'); expect(kinds(r.end().ran)).toEqual(ALL); const b = repo(); b.put('src/lonely.ts', '1'); expect(kinds(b.end().ran)).toEqual(ALL);
+  }, 60_000);
   it('QG-16 Claude Code waits longer than the gate itself does, so a hook that is cut off never lets content through', () => {
     const hook = JSON.parse(readFileSync('.claude/settings.json', 'utf8')).hooks.Stop.flatMap((e: { hooks: { command: string; timeout: number }[] }) => e.hooks).find((h: { command: string }) => h.command.includes('quality-gate.sh'));
     const minutes = Number(/QUALITY_GATE_MINUTES \|\| (\d+)/.exec(readFileSync('.claude/hooks/quality-gate.mjs', 'utf8'))![1]);

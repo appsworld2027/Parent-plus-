@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { delimiter, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -22,7 +22,8 @@ const fakeNpxSource = [
   "if (!outputArg) { console.error('missing output file'); process.exit(2); }",
   "const outputFile = outputArg.slice('--outputFile='.length);",
   "const shard = (args.find((arg) => arg.startsWith('--shard=')) || '').slice('--shard='.length);",
-  "fs.appendFileSync('calls.txt', suite + ' ' + shard + '\\n');",
+  "const picked = args.filter((arg) => /^t\\/.*\\.test\\.tsx?$/.test(arg));",
+  "fs.appendFileSync('calls.txt', suite + ' ' + (picked.join(',') || shard) + '\\n');",
   "const failing = !process.env.FAKE_COMPONENT_ONLY_SHARD || suite === 'UNIT' || shard === process.env.FAKE_COMPONENT_ONLY_SHARD;",
   // Overlap probe: each suite announces itself, then waits for the other one. Run one after the other, the first waits in vain.
   "if (process.env.FAKE_NEED_OVERLAP === 'true') {",
@@ -41,7 +42,7 @@ const fakeNpxSource = [
   '    numFailedTests: assertionFailed ? 1 : 0,',
   '    numPendingTests: 0,',
   '    numTodoTests: 0,',
-  "    testResults: [{ name: suite.toLowerCase() + '.test.ts', assertionResults: [{ fullName: suite + ' fake assertion', status: assertionFailed ? 'failed' : 'passed', failureMessages: assertionFailed ? ['assertion failed'] : [] }] }],",
+  "    testResults: (picked.length ? picked.filter((name) => name !== process.env.FAKE_LEFT_OUT) : [suite.toLowerCase() + '.test.ts']).map((name) => ({ name, assertionResults: [{ fullName: suite + ' fake assertion', status: assertionFailed ? 'failed' : 'passed', failureMessages: assertionFailed ? ['assertion failed'] : [] }] })),",
   '  };',
   '  fs.mkdirSync(path.dirname(outputFile), { recursive: true });',
   '  fs.writeFileSync(outputFile, JSON.stringify(report));',
@@ -66,7 +67,7 @@ function makeSandbox(overrides: Record<string, string> = {}) {
       ...process.env,
       CI: 'false',
       GITHUB_STEP_SUMMARY: '',
-      TEST_PART: '', // on GitHub this file itself runs in a share
+      TEST_PART: '', TEST_FILES: '', UNIT_FILES: '', COMPONENT_FILES: '', // on GitHub this file itself runs in a share
       PATH: `${bin}${delimiter}${process.env.PATH || ''}`,
       ...overrides,
     },
@@ -115,6 +116,22 @@ describe('test-report runner integrity', () => {
     expect(executeReport({ TEST_PART: '1/3', FAKE_TYPES_EXIT: '2' }).result.status).toBe(1);
   });
 
+  describe('only the files a change affects (TEST_FILES=1)', () => {
+    const some = (unit: string, component: string, more = {}) => { const r = executeReport({ TEST_FILES: '1', UNIT_FILES: unit, COMPONENT_FILES: component, ...more }), calls = join(r.cwd, 'calls.txt'); return { ...r, calls: existsSync(calls) ? readFileSync(calls, 'utf8').trim().split('\n').sort() : [] }; };
+    it('runs exactly these files, each once, also shared over machines', () => {
+      const one = some('t/a.test.ts t/b.test.ts', 't/c.test.tsx'); expect(one.result.status, one.report).toBe(0); expect(one.calls).toEqual(['COMPONENT t/c.test.tsx', 'UNIT t/a.test.ts,t/b.test.ts']);
+      const files = [...'abcdefghij'].map(l => `t/${l}.test.tsx`), ran = [1, 2, 3].flatMap(n => some('t/u.test.ts t/v.test.ts t/w.test.ts', files.join(' '), { TEST_PART: `${n}/3` }).calls);
+      expect(ran.filter(c => c.startsWith('COMPONENT')).flatMap(c => c.split(' ')[1]!.split(',')).sort()).toEqual(files); expect(ran.filter(c => c.startsWith('UNIT'))).toHaveLength(3);
+    });
+    it('an empty list leaves that suite out by name and still checks the types', () => {
+      const none = some('', ''); expect(none.result.status, none.report).toBe(0); expect(none.calls).toEqual([]); expect(none.report).toContain('(none affected)'); expect(none.report).toMatch(/\| TypeScript \|/);
+      expect(some('', '', { FAKE_TYPES_EXIT: '2' }).result.status).toBe(1);
+    });
+    it('a failing file, and a chosen file that did not run, fail the run', () => {
+      expect(some('t/a.test.ts', '', { FAKE_UNIT_EXIT: '1' }).result.status).toBe(1);
+      const lost = some('t/a.test.ts t/b.test.ts', '', { FAKE_LEFT_OUT: 't/b.test.ts' }); expect(lost.result.status).toBe(1); expect(lost.report).toContain('did not run:** t/b.test.ts');
+    });
+  });
   it.each(['4/3', '0/3', 'x', '1/9'])('a share that cannot be right (%s) stops the run instead of leaving tests out', (share) => {
     const sandbox = makeSandbox({ TEST_PART: share });
     expect(spawnSync(process.execPath, [runnerPath], { cwd: sandbox.cwd, env: sandbox.env, encoding: 'utf8', timeout: 30000 }).status).not.toBe(0);
