@@ -2,7 +2,15 @@
 
 Read: `feat/voice-lab` d4045d139 (server diff from ae8da272d, then the whole function). No product file changed, nothing installed, no AI service asked. Invented names, sound and keys. Robot-tested only.
 
-**FUNCTION: INSTALL on d4045d139.** No blocking point. Install with verify_jwt ON. If the line in `_shared/voice-lab/contract.ts` changes (P482), make the bundle again from that commit: its sha256 will differ.
+**FUNCTION: CHANGES (corrected 30 Dec, after P485's finding; my first word was INSTALL, and that was wrong).** One blocking point, below. When it is repaired: install with verify_jwt ON. If the line in `_shared/voice-lab/contract.ts` changes (P482), make the bundle again from that commit: its sha256 will differ.
+
+## Blocking
+| Where | What | Seen |
+|---|---|---|
+| `_shared/voice-lab/check.ts` `readyFor` | A listed name joined to another word goes to the AI unhidden, in the words, subject, class, ages and skills. ORDER section 6: names are hidden before any text goes to an AI. The cuts stand in `prompt.ts` only | List "Mira", "Kabir": `TeamMira`, `MiraShah`, `MIRAShah`, `KABIRcoach`, `coachKabir`, `मीराKabir` all leave as typed. Hidden: `Mira2`, `2Mira`, `team_mira` |
+
+**Why I missed it:** my list held "Mira Shah" as well, so MiraShah was found as that name. "Joined names: none left" was not proven by it.
+**The repair must keep:** each quote still the exact piece of the founder's own words (`words.slice(from, to)`), so no added space may move the places; "admiral" and "from" untouched.
 
 ## Not blocking
 | # | Where | What | Repair |
@@ -22,7 +30,7 @@ Links, joined names, the refusal's sentence, keys written with escapes, one leng
 |---|---|
 | Only an Admin | 8 doors by 7 wrong visitors and 6 broken checks: refused, nothing counted or sent |
 | Keys in error answers | 4 keys and account numbers, 6 ways of writing (plain, `\/`, `\u`, capitals, one letter, JSON in JSON), 7 engines, 3 statuses: none readable, also after undoing the escapes |
-| Names | Latin and Hindi letters, accents, invisible letters, dots between, endings, joined names, names in every input field: none left. Sentences in Urdu letters are held back whole |
+| Names | Latin and Hindi letters, accents, invisible letters, dots between, endings, names in every input field: none left. NOT joined names: see Blocking. Sentences in Urdu letters are held back whole |
 | Nothing kept or logged | No log line in any probe; the count gets person and service only |
 | The count | 60 calls at once by 7 engines: 20 leave, 40 LIMIT. In PostgreSQL 16, 50 at once for the last request: 1 |
 | Faults | 18 odd answers, cut streams, HTML and empty answers, by 7 engines: a plain code, no crash. A silent service: SLOW after 37 s |
@@ -35,4 +43,10 @@ Links, joined names, the refusal's sentence, keys written with escapes, one leng
 - **Bundle**, by the command in `docs/product/coach-v6/LANES.md` line 57 (esbuild 0.25.10): 210,185 bytes, no import left, sha256 `9eb7d613ed2edb28e1f5b71d0546715ec8b81cf9440ecd6a8b2098baa2d655e6`. Started in Deno 2.9.10 with a stand-in for Auth and database: OPTIONS 200, GET 405, no sign-in 401, coach 403, founder 200 with the list. P469's whole probe on the bundle itself: 0 failed.
 
 ## NOT RUN
-The hosted function, a real sign-in through the gateway, real services, phones, the page. P482's repairs (B1, B2, MIC_BUSY) were not there yet: a second look follows when the commit comes.
+The hosted function, a real sign-in through the gateway, real services, phones, the page beyond the part below.
+
+## P482's repairs, d4045d139 to 802acae78 (`admin`, `supabase`): right, no blocking point
+- **B1:** the sentences now say that our server gets the words and the inputs, hides the names before an AI is asked, and keeps nothing. True once the blocking point above is repaired.
+- **B2:** the only two ways by which names reach our server (a feedback run, saving a prompt) both ask `namesFault()` first; a faulty list comes back after a reload with its fault. The fixed rules still run on the phone.
+- **MIC_BUSY:** three browser faults, own sentence, in the phone's list; leaving the tab still wins.
+- Run on 802acae78: browser tests feedback-prompt, feedback, page, record: 96 of 96; `tests/voice-lab`: 694 of 694; the built page files are the same when built again.
