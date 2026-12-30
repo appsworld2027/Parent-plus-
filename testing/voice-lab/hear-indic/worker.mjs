@@ -1,12 +1,9 @@
-// Trial of 30 Dec 2026, not shipped: IndicConformer Hindi in Chromium. Numbers and what is needed: ../hear-MEASURED.md
-import * as ort from './ort.wasm.min.mjs'; import { features, decode, readTokens, readWav } from './asr.mjs';
-ort.env.wasm.numThreads=1; ort.env.wasm.wasmPaths=new URL('./',self.location.href).href;
-self.onmessage=async({data:{base,names}})=>{ try{ const t0=performance.now();
- const buf=await (await fetch(base+'model.int8.onnx')).arrayBuffer(), tok=readTokens(await (await fetch(base+'tokens.txt')).text()), t1=performance.now();
- const sha=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join(''), t2=performance.now();
- const s=await ort.InferenceSession.create(new Uint8Array(buf),{executionProviders:['wasm']}); 
- postMessage({iso:self.crossOriginIsolated,bytes:buf.byteLength,sha,fetchMs:t1-t0|0,hashMs:t2-t1|0,sessionMs:performance.now()-t2|0});
- for(const n of names){ const pcm=readWav(await (await fetch((n.includes('/')?'':'v/')+n+'.wav')).arrayBuffer()),a=performance.now(),x=features(pcm),c=performance.now();
-  const r=(await s.run({audio_signal:new ort.Tensor('float32',x.data,[1,80,x.T]),length:new ort.Tensor('int64',[BigInt(x.T)],[1])})).logprobs,w=decode(r.data,r.dims[1],257,tok);
-  postMessage({n,text:w.map(q=>q.word).join(' '),sec:pcm.length/16000,fe:c-a|0,ms:performance.now()-a|0,words:w}); }
- postMessage({done:1}); }catch(e){postMessage({error:String(e&&e.stack||e),done:1});} };
+// Trial, not shipped: IndicConformer Hindi as our classic worker would run it. All files come as bytes; the program is imported as the worker starts. Numbers: ../hear-MEASURED.md
+import { features, decode, readTokens } from './asr.mjs';
+const lib = import('/admin/voice/onnx/ort.wasm.bundle.min.mjs'); let ses, tok, ort;
+self.onmessage = async ({ data: m }) => { try { const t = performance.now(); ort = await lib;
+  if (m.do === 'load') { const leaks = []; for (const u of ['/leak', 'https://huggingface.co/leak']) try { await fetch(u, { mode: 'no-cors' }); leaks.push(u); } catch {}
+    ort.env.wasm.numThreads = 1; ort.env.wasm.wasmBinary = m.files[2]; tok = readTokens(new TextDecoder().decode(m.files[1])); ses = await ort.InferenceSession.create(m.files[0], { executionProviders: ['wasm'] }); return postMessage({ id: m.id, is: 'done', ms: performance.now() - t, leaks }); }
+  const x = features(m.samples), r = (await ses.run({ audio_signal: new ort.Tensor('float32', x.data, [1, 80, x.T]), length: new ort.Tensor('int64', [BigInt(x.T)], [1]) })).logprobs, words = decode(r.data, r.dims[1], 257, tok);
+  postMessage({ id: m.id, is: 'done', words: words.map(w => ({ text: w.word, from: w.from, to: w.to })), ms: performance.now() - t });
+} catch (e) { postMessage({ id: m.id, is: 'failed', code: String(e?.stack ?? e) }); } };
