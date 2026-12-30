@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-## NOW: P476 (after P470) orchestrates one outcome, the Voice lab in the Admin portal (30 Dec 2026)
-**Read only this block.** Next free session number: P478. Next free defect: 15100. This block is newest on `feat/voice-lab`.
+## NOW: P478 (after P476) orchestrates two outcomes: the Voice lab in the Admin portal, and the founder's efficiency rules (30 Dec 2026)
+**Read only this block.** Next free session number: P480. Next free defect: 15100. This block is newest on `feat/voice-lab`.
 
 **Goal.** `/admin/voice.html`: the founder tests (a) recording, (b) live transcript, (c) review, (d) doubtful words, (e) AI feedback with the exact prompt shown, compares the options and saves a choice.
 **Founder's order, 30 Dec 2026, typed in P457's chat, IN FORCE:** "Build all option to capture voice and transcript as API for me in Admin portal to test and use based on my inputs". It allows P457 and the workers it opens for this outcome only, despite the order of 29 Dec below. V6.7 stays ON HOLD; no coach or parent screen changes; no deletion of branches. `main` only with the founder's /approve for this work.
@@ -13,14 +13,18 @@
 
 | Session | Owns (CONTRACT.md section 2) | Status |
 |---|---|---|
-| **P476 Orchestrator**, opened by P470 `session_01GSzEdewtAGGBZZMphQpmjQ` | everything CONTRACT.md gives to P457: this record, contract, joins, hosted steps, reports | takes over; P470 closes once P476 has read this back |
+| **P478 Orchestrator**, opened by P476 `session_01GSzEdgwoWQgBxb6q69gCfV` | everything CONTRACT.md gives to P457: this record, contract, joins, hosted steps, reports | takes over; P476 closes once P478 has read this back |
+| P479 Builder: efficiency rules | branch `chore/efficiency-rules` from `main`: AGENTS.md, CLAUDE.md, RULES-DETAIL.md, check-docs.mjs, ci-plan.mjs, affected.mjs, ci-verdict.mjs, checks.yml, quality-gate.mjs and their tests | from build to a pull request into `main`; the founder's /approve; then into pilot/development and every active branch, and all running sessions are told |
 | P474 Builder, `session_01GSzEdhToHrHVP6JY1T3P22`, voice-lab/server | the three points "before the installation" below, in inputs.ts, ui.ts, feedback/tab.ts, record/*, contract.ts and their tests | open, about 50,000 tokens left |
 | P477 Independent reviewer, round two (after P473) | testing/voice-lab/p473/REPORT.md, "not read line by line" first; then the final commit | TO OPEN when P474 hands in |
-| P457 to P469, P471, P472 closed; P473, P475 | all pushed and joined, over their line | P473, P475: closed by P470 |
+| P457 to P473, P475 | all pushed and joined | closed |
 
 **Founder, 30 Dec, typed in P457's chat:** "Open up multiple sessions and agents to build this super fast and quick". So five builders at once, six sessions with P457; helpers inside each.
 **Done:** record, parent branch, contract (101 checks), engine facts. **NOT RUN:** everything else. **Risks:** no word engine is proved on a phone yet; Vercel previews are switched off on purpose (DEBT-15), one is needed for this branch; free limits are shared with the live app.
 **Contract review** (P457, 24 confirmed findings, testing/voice-lab/p457/CONTRACT-REVIEW.md): all taken into CONTRACT.md, ACCEPTANCE.md, contract.ts and tab.ts by P464, 30 Dec. Skeletons of B1 (3b9de914a) and C1 (e0621817b) are joined. `Lab.record` and `Lab.use` in main.ts are the joiner's stand-ins until B1 builds them.
+
+**Founder, 30 Dec, typed in P476's chat, IN FORCE (E1 to E12 stand word for word in AGENTS.md on `chore/efficiency-rules`):** no fixed number of sessions; they win over sections 1 to 7. Also: GitHub runs the affected tests on a pull request into pilot/development and everything on a release into `main` (he authorised this workflow change); the end check runs the affected tests; a fresh reviewer confirms both; then ask him for /approve. A usage limit is no reason for fewer sessions: save, then resume all when it resets.
+**Done there (P476):** AGENTS.md, CLAUDE.md, the document check (a deleted rule fails: tried on E1, E2, E5, E11, E12), `affected.mjs` (a small screen change: 95 of 1,279 tests). **NOT done, NOT RUN:** ci-plan, checks.yml, verdict, end check, RULES-DETAIL.md, the tests that lock the old wording, review, pull request.
 
 **Next steps, in order**
 1. **State, 13:20 UTC:** tabs a to e and Results built and joined, with the server and page repairs of P474 and P475 (typecheck clean, 713 unit tests, 189 browser tests: 188 in the whole run, the last after its expected sentence followed the new wording). After each join: `node scripts/build-voice-lab.mjs`, `python3 scripts/qa_traceability.py`, commit.
