@@ -328,7 +328,7 @@
 	const PLAIN_ENGLISH = "all ball bell big bow bright car card child day door face fair fall field fire free game god gold good green hall hand happy hard heart hill home hop ink jump kind king land light long love low man mark men mill moon new nice old one pen pet place play queen rain red ring rock rose run sand sea sing slow small son song star step stone sun sweet tall time ton town tree two wall water way week well win wind wise wood word work worth year young".split(" ");
 	const EVERYDAY_ENGLISH = "said same sample part parts party partner partners balance balanced balances develop develops developed developing development device devices send sent bed monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october november december".split(" ");
 	const ORDINARY = "नहीं नाही मीठा मीठी मीठे रंगीत रंगीन रंगवणे रंगवले रंगवला रंगवली रंगवा रंगकाम रंगमंच रंगोली रंगबीरंगी रंगीबेरंगी राजा राज्य राजधानी रामायण देवता देवनागरी जयंती नीला नीली नीले हरा हरे रवा तारे तारों तारीख परीक्षा परीवार परीणाम परीचय परीसर परे सोने सोनेरी आशीर्वाद नवीन वर्षा फूले फूलं फूलपाखरू तनाव पलकें वेदना हरेक अनूभव अनूसार अनूस्वार अभीभावक अभीव्यक्ती रेखाएं अनूवाद अनूशासन अनूमती अनूमान मनूष्य कवीता अभीनय अभीनंदन अभीमान अभीप्राय करना करनी करने करणे करंयास करंयाचा करंयासाठी सूर्यनमस्कार सूर्यास्त सूर्योदय कलाकार कलाकृती कलाकारी नवरात्र नवरात्री नवा नवी नवे मनापासून मनोरंजन मनपसंद मनसे धंयवाद धनूष शीवाय शीवण शीवणकाम दीनांक दीनचर्या जाना जाने जानकारी जानवर जानता जानते जानती जानेवारी मानना मानते मानसीक गाना गाने गाणे गाणी सूरू सूरूवात सूरक्षा सूरक्षीत सूरेख प्रेमळ आनंदी शूभेच्छा शूभकामना शूभकामनाएं शूभारंभ वीजयी वीजयादशमी गणपती गणीत गणना बालक बालवाडी रीतीने चीत्रे चीत्रों चीत्रकला चीत्रपट गीते गीतों रेखीव रेखाटन रेखांकन रेखाचीत्र छायाचीत्र वर्षे वर्षों वर्षी नीशाण दीशेने आभार आभारी सारे सारी सारांश माहीती माहीत शानदार नमस्कार नमस्ते आयूष्य आयूर्वेद ईश्वर यशस्वी वीद्यार्थी वीद्यार्थ्यां वीद्यार्थीनी वीद्यार्थीयों वीद्यालय साईकील રંગીન રંગબેરંગી રાજા રાજ્ય રામાયણ જયંતી તારીખ તારો તારી તારે પરીક્ષા પરીવાર પરીણામ ધન્યવાદ નવરાત્રી નવૂં નવી નવા નવો આભાર આભારી સૂર્યનમસ્કાર વીદ્યાર્થી વીદ્યાલય કલાકાર કવીતા અનૂભવ અભીનય અભીનંદન દીવસ મનોરંજન મનપસંદ આનંદી ગણીત ચીત્રકામ ચીત્રો রাজা রাজ্য তারীখ তারপর পরীক্ষা পরীবার পরীষ্কার ধন্যবাদ মনে মনোযোগ অনূষ্ঠান অনূশীলন অভীনয অভীনন্দন অনূভব কবীতা রঙীন গণীত নতূন আনন্দে জযন্তী নববর্ষ দীনটী ਰਾਜਾ ਰਾਜ ਧੰਨਵਾਦ ਮਨਪਸੰਦ ਰੰਗੀਨ ਪਰੀਵਾਰ ਤਾਰੀਖ ਤਾਰੇ ਨਵਾਂ ਨਵੀਂ ਨਵੇਂ ਕਵੀਤਾ ਅਨੂਭਵ ਗਣੀਤ ଧନ୍ୟବାଦ ପରୀକ୍ଷା ପରୀବାର ରଙ୍ଗୀନ ରାଜା ତାରୀଖ କବୀତା ଗଣୀତ மணிநேரம் கவிதை இனிமேல் இனிய இனிப்பு இனிமை அன்புடன் அருமை அருமையாக அருமையான அருகில் ராஜா ధన్యవాదాలు ధన్యవాదములు కవిత కవితలు అనుభవం రంగులు మనస్సు మనసు తారీఖు भूमीका भूमीके जीतने जीतना महीने महीना महीने महीना दीशाओं दीशा नीशाना नीशाने மணிக்கு மணி മണിക്ക് ಧನ್ಯವಾದ ಪರೀಕ್ಷೆ ಪರಿವಾರ ರಾಜ್ಯ ರಂಗೋಲಿ ಮನೆ ಮನೆಯ ಕವಿತೆ ಅನುಭವ ಅಭಿನಯ ತಾರೀಖು പരീക്ഷ കവിത രാജ്യം മനസ്സ് മണിക്കൂര് അനുഭവം അഭിനയം".split(" ");
-	const ENDINGS = "ने को का की के से में पर ला चा ची चे च्या नी जी ને ના ની નો નૂં નાં માં થી પર એ কে ের তে ਨੂੰ ਨੇ ਦਾ ਦੇ ਦੀ ਦੀਆਂ ਤੋਂ ਨਾਲ କୂ ର ଙ୍କ ଙ୍କୂ ଙ୍କର ରେ".split(" ");
+	const ENDINGS$1 = "ने को का की के से में पर ला चा ची चे च्या नी जी ને ના ની નો નૂં નાં માં થી પર એ কে ের তে ਨੂੰ ਨੇ ਦਾ ਦੇ ਦੀ ਦੀਆਂ ਤੋਂ ਨਾਲ କୂ ର ଙ୍କ ଙ୍କୂ ଙ୍କର ରେ".split(" ");
 	const TAILS = "ना साठी सोबत सह शी हून त चं ही तील मध्ये वर कडे कडून पासून ं ंनी ंना ंचा ंची ंचे ंच्या ंत ंसाठी ों ओं यों માટે સાથે એ ઓ ઓને ઓની માં રા গূলী গূলো র ে ਾਂ ਵਾਸਤੇ ਲਈ கள் களை க்கு ுக்கு ை யை ில் உடன் ுடன் లు లో కి కు ని ను ಗಳು ಗೆ ಅನ್ನು ಯನ್ನು ಯಲ್ಲಿ ങ്ങള് ക്ക് ില് യില് യുടെ".split(" ");
 	/** The one spelling these lists are kept in; a word of the coach is compared with them only in the same one (B1 of #963: "નું" was never found, the list holds "નૂં"). The same as canon in src/shared/childNames.ts. */
 	const SHORT = "िुিুਿੁિુିୁ";
@@ -494,7 +494,7 @@
 		return [[l, h.normalize("NFC")], [norm(h), l]];
 	})) OTHER_FORM.set(a, [...OTHER_FORM.get(a) ?? [], b]);
 	/** Written onto a name: in Indian scripts the app's own list, longest first; in Latin letters what coaches type. */
-	const JOINED = [...new Set([...ENDINGS, ...TAILS].map((e) => canon(e.normalize("NFC"))))].sort((a, b) => b.length - a.length);
+	const JOINED = [...new Set([...ENDINGS$1, ...TAILS].map((e) => canon(e.normalize("NFC"))))].sort((a, b) => b.length - a.length);
 	/** "રેહાને ... ગીત ગાયું": what is done here is done to a thing and never to a person, and nobody else in the line does it (no other word in "-એ"), so the "-ને" is Rehan's own. "બોલ આપ્યો, મદદ કરી, કહ્યું, બતાવ્યું" can be done to Reha: they stay a question. */
 	const NO_OTHER_DOER = "(?:(?:[\\p{L}\\p{M}]+(?:ી|ઈ)ને|આજે|સાથે|માટે|હવે|વખતે|અંતે|ધીમે|ધીરે|દિવસે|કાલે|વચ્ચે|પાસે|રીતે|(?![\\p{L}\\p{M}]*[ેએ](?![\\p{L}\\p{M}]))(?!(?:મેં|અમે|તેણે|એણે|કે)(?![\\p{L}\\p{M}]))[\\p{L}\\p{M}]+)\\s+){0,7}?";
 	const DONE = "(?:્યો|્યું|્યા|્યાં|ી|યો|યું|યા|યાં|ઈ)(?:\\s+(?:છે|હતો|હતી|હતું|હતા|હતાં))?\\s*(?:[.!?।]|$)";
@@ -538,6 +538,20 @@
 	const AS_WORD = words("joy hope grace will may faith rose star sunny happy can rich mark dawn summer winter spring autumn");
 	/** What a line may begin with. */
 	const DID = words("held kept sang drew read ran made took gave stood sat built found felt put hit let lost threw caught swung hung fell got went came did had was used hold keep try give take make put stand sit run sing draw say said swam rode wrote drank ate spoke heard knew thought brought bought taught led met won began broke chose spun slid");
+
+// admin/voice-lab/hear/same.ts
+	const tidy = (w) => w.normalize("NFD").replace(/\u093C/g, "").replace(/ँ/g, "ं").normalize("NFC").toLowerCase();
+	/** A word in English letters and the only words in Hindi letters it may be: where the sound alone says too much ("ka" is not "कह") or too little ("mein" is "में"). */
+	const ONLY = new Map("a अ ए|aap आप|and एंड ऐंड एण्ड|an एन ऐन अन|are आर|as एज ऐज|at एट ऐट|ab अब|activity एक्टिविटी|all ऑल|balance बैलेंस|ball बॉल|be बी|but बट|by बाय बाई|colour कलर|color कलर|confident कॉन्फिडेंट|do दो डू|focus फोकस|for फॉर फोर|game गेम|go गो|group ग्रुप|hai है|hain हैं|he ही|her हर|hi ही हाय|his हिज|hu हूं|hum हम|in इन|is इस इज|it इट|ka का|kaam काम|kal कल|kam कम काम|kyu क्यों|kyun क्यों|mai मैं|main मैं|me में मे मी|mein में|my माय माई|na ना न|no नो|of ऑफ ऑव|on ऑन|or और ऑर|practice प्रैक्टिस|practise प्रैक्टिस|she शी|so सो|sound साउंड|teacher टीचर|the थे द दी दि|they दे|time टाइम|to तो टू टु|tum तुम|up अप|us उस अस|vah वह|vo वो वह|voh वो वह|was वाज वॉज|warm वार्म|we वी|were वर|with विद विथ|wo वो वह|woh वो वह|ya या|yah यह|ye ये यह|yeh ये यह|you यू".split("|").map((l) => {
+		const [w, ...forms] = l.split(" ");
+		return [w, new Set(forms.map(tidy))];
+	}));
+	/** English words whose u Hindi writes as अ: "jump" is "जंप". */
+	const SHORT_U = new Set("bus club cup drum drums fun hug hugs jump jumped jumping jumps just lunch much must number rug run runner running runs stuck such under".split(" "));
+
+// admin/voice-lab/hear/names.ts
+/** Written onto a name. */
+	const ENDINGS = "ने को से के का की में जी ne ko se ke ji s".split(" ");
 
 // admin/voice-lab/hear/score.ts
 	const FRAME = LAB.rate / 50;

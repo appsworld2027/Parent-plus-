@@ -1,27 +1,24 @@
 // What the words tab counts. Everything here is worked out on the device from texts and samples; nothing is asked anywhere.
-import { disguise, soundsLike } from '../../../supabase/functions/_shared/review/names.ts';
+import { namesRight, type Names } from './names.ts';
+import { sameWord } from './same.ts';
 import { LAB, type Pcm, type Word } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
 
 const WORD = /[\p{L}\p{M}\p{N}]+/gu, bare = (t: string) => t.normalize('NFC').toLowerCase(), wordsOf = (t: string) => bare(t).match(WORD) ?? [];
-// The same rule as testing/v6/ai-measure/count.ts (a test compares the two): another spelling or other letters of the same sound are no mistake.
-const equal = (a: string, b: string) => a === b || (a.length > 2 && b.length > 2 && soundsLike(a) === soundsLike(b));
 /** The cheapest way from one text to the other: pairs of places, null where a word is missing or added. */
 function align(a: string[], b: string[]): [number | null, number | null][] {
   const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_x, j) => (i ? (j ? 0 : i) : j)));
-  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j - 1] + (equal(a[i - 1], b[j - 1]) ? 0 : 1), d[i - 1][j] + 1, d[i][j - 1] + 1);
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j - 1] + (sameWord(a[i - 1], b[j - 1]) ? 0 : 1), d[i - 1][j] + 1, d[i][j - 1] + 1);
   const out: [number | null, number | null][] = []; let i = a.length, j = b.length;
-  while (i || j) { if (i && j && d[i][j] === d[i - 1][j - 1] + (equal(a[i - 1], b[j - 1]) ? 0 : 1)) out.push([--i, --j]); else if (i && d[i][j] === d[i - 1][j] + 1) out.push([--i, null]); else out.push([null, --j]); }
+  while (i || j) { if (i && j && d[i][j] === d[i - 1][j - 1] + (sameWord(a[i - 1], b[j - 1]) ? 0 : 1)) out.push([--i, --j]); else if (i && d[i][j] === d[i - 1][j] + 1) out.push([--i, null]); else out.push([null, --j]); }
   return out.reverse();
 }
 
-export type Measure = { /** Said. */ words: number; /** Changed, missing and added ones. */ wrong: number; percent: number; /** Null: no listed name was said. */ names: { said: number; right: number; lost: string[]; /** Heard in another spelling. */ asked: string[] } | null; /** Words nobody said, as heard. */ invented: string[] };
+export type Measure = { /** Said. */ words: number; /** Changed, missing and added ones. */ wrong: number; percent: number; /** Null: no listed name was said. */ names: Names | null; /** Words nobody said, as heard. */ invented: string[] };
 /** Null when nothing was typed: then no number may be shown. */
 export function measure(truth: string, heard: string, names: readonly string[]): Measure | null {
   const a = wordsOf(truth), b = wordsOf(heard); if (!a.length) return null;
-  const bad = align(a, b).filter(([i, j]) => i === null || j === null || !equal(a[i], b[j]));
-  const found = (n: string, text: string) => { const d = disguise([{ id: 'x', names: [n] }]), who = d.hide(text).labels.map(l => d.who(l)).filter(w => w?.ids.includes('x')); return who.some(w => w!.sure) ? 'right' : who.length ? 'asked' : 'lost'; };
-  const said = names.filter(n => n.trim() && found(n, truth) !== 'lost'), is = (what: string) => said.filter(n => found(n, heard) === what);
-  return { words: a.length, wrong: bad.length, percent: Math.round(bad.length / a.length * 100), names: said.length ? { said: said.length, right: is('right').length, lost: is('lost'), asked: is('asked') } : null, invented: bad.filter(([i]) => i === null).map(([, j]) => b[j!]) };
+  const bad = align(a, b).filter(([i, j]) => i === null || j === null || !sameWord(a[i], b[j]));
+  return { words: a.length, wrong: bad.length, percent: Math.round(bad.length / a.length * 100), names: namesRight(truth, heard, names), invented: bad.filter(([i]) => i === null).map(([, j]) => b[j!]) };
 }
 
 export type Bit = { text: string; same: boolean };
@@ -29,7 +26,7 @@ export type Bit = { text: string; same: boolean };
 export function differences(a: string, b: string): { left: Bit[]; right: Bit[] } {
   const cut = (t: string) => t.normalize('NFC').split(/\s+/).filter(w => wordsOf(w).length), x = cut(a), y = cut(b), plain = (l: string[]) => l.map(w => wordsOf(w).join('')), p = plain(x), q = plain(y);
   const left = x.map(text => ({ text, same: false })), right = y.map(text => ({ text, same: false }));
-  for (const [i, j] of align(p, q)) if (i !== null && j !== null && equal(p[i], q[j])) left[i].same = right[j].same = true;
+  for (const [i, j] of align(p, q)) if (i !== null && j !== null && sameWord(p[i], q[j])) left[i].same = right[j].same = true;
   return { left, right };
 }
 

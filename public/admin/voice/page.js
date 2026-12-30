@@ -252,7 +252,7 @@
 	const PLAIN_ENGLISH = "all ball bell big bow bright car card child day door face fair fall field fire free game god gold good green hall hand happy hard heart hill home hop ink jump kind king land light long love low man mark men mill moon new nice old one pen pet place play queen rain red ring rock rose run sand sea sing slow small son song star step stone sun sweet tall time ton town tree two wall water way week well win wind wise wood word work worth year young".split(" ");
 	const EVERYDAY_ENGLISH = "said same sample part parts party partner partners balance balanced balances develop develops developed developing development device devices send sent bed monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october november december".split(" ");
 	const ORDINARY = "नहीं नाही मीठा मीठी मीठे रंगीत रंगीन रंगवणे रंगवले रंगवला रंगवली रंगवा रंगकाम रंगमंच रंगोली रंगबीरंगी रंगीबेरंगी राजा राज्य राजधानी रामायण देवता देवनागरी जयंती नीला नीली नीले हरा हरे रवा तारे तारों तारीख परीक्षा परीवार परीणाम परीचय परीसर परे सोने सोनेरी आशीर्वाद नवीन वर्षा फूले फूलं फूलपाखरू तनाव पलकें वेदना हरेक अनूभव अनूसार अनूस्वार अभीभावक अभीव्यक्ती रेखाएं अनूवाद अनूशासन अनूमती अनूमान मनूष्य कवीता अभीनय अभीनंदन अभीमान अभीप्राय करना करनी करने करणे करंयास करंयाचा करंयासाठी सूर्यनमस्कार सूर्यास्त सूर्योदय कलाकार कलाकृती कलाकारी नवरात्र नवरात्री नवा नवी नवे मनापासून मनोरंजन मनपसंद मनसे धंयवाद धनूष शीवाय शीवण शीवणकाम दीनांक दीनचर्या जाना जाने जानकारी जानवर जानता जानते जानती जानेवारी मानना मानते मानसीक गाना गाने गाणे गाणी सूरू सूरूवात सूरक्षा सूरक्षीत सूरेख प्रेमळ आनंदी शूभेच्छा शूभकामना शूभकामनाएं शूभारंभ वीजयी वीजयादशमी गणपती गणीत गणना बालक बालवाडी रीतीने चीत्रे चीत्रों चीत्रकला चीत्रपट गीते गीतों रेखीव रेखाटन रेखांकन रेखाचीत्र छायाचीत्र वर्षे वर्षों वर्षी नीशाण दीशेने आभार आभारी सारे सारी सारांश माहीती माहीत शानदार नमस्कार नमस्ते आयूष्य आयूर्वेद ईश्वर यशस्वी वीद्यार्थी वीद्यार्थ्यां वीद्यार्थीनी वीद्यार्थीयों वीद्यालय साईकील રંગીન રંગબેરંગી રાજા રાજ્ય રામાયણ જયંતી તારીખ તારો તારી તારે પરીક્ષા પરીવાર પરીણામ ધન્યવાદ નવરાત્રી નવૂં નવી નવા નવો આભાર આભારી સૂર્યનમસ્કાર વીદ્યાર્થી વીદ્યાલય કલાકાર કવીતા અનૂભવ અભીનય અભીનંદન દીવસ મનોરંજન મનપસંદ આનંદી ગણીત ચીત્રકામ ચીત્રો রাজা রাজ্য তারীখ তারপর পরীক্ষা পরীবার পরীষ্কার ধন্যবাদ মনে মনোযোগ অনূষ্ঠান অনূশীলন অভীনয অভীনন্দন অনূভব কবীতা রঙীন গণীত নতূন আনন্দে জযন্তী নববর্ষ দীনটী ਰਾਜਾ ਰਾਜ ਧੰਨਵਾਦ ਮਨਪਸੰਦ ਰੰਗੀਨ ਪਰੀਵਾਰ ਤਾਰੀਖ ਤਾਰੇ ਨਵਾਂ ਨਵੀਂ ਨਵੇਂ ਕਵੀਤਾ ਅਨੂਭਵ ਗਣੀਤ ଧନ୍ୟବାଦ ପରୀକ୍ଷା ପରୀବାର ରଙ୍ଗୀନ ରାଜା ତାରୀଖ କବୀତା ଗଣୀତ மணிநேரம் கவிதை இனிமேல் இனிய இனிப்பு இனிமை அன்புடன் அருமை அருமையாக அருமையான அருகில் ராஜா ధన్యవాదాలు ధన్యవాదములు కవిత కవితలు అనుభవం రంగులు మనస్సు మనసు తారీఖు भूमीका भूमीके जीतने जीतना महीने महीना महीने महीना दीशाओं दीशा नीशाना नीशाने மணிக்கு மணி മണിക്ക് ಧನ್ಯವಾದ ಪರೀಕ್ಷೆ ಪರಿವಾರ ರಾಜ್ಯ ರಂಗೋಲಿ ಮನೆ ಮನೆಯ ಕವಿತೆ ಅನುಭವ ಅಭಿನಯ ತಾರೀಖು പരീക്ഷ കവിത രാജ്യം മനസ്സ് മണിക്കൂര് അനുഭവം അഭിനയം".split(" ");
-	const ENDINGS$1 = "ने को का की के से में पर ला चा ची चे च्या नी जी ને ના ની નો નૂં નાં માં થી પર એ কে ের তে ਨੂੰ ਨੇ ਦਾ ਦੇ ਦੀ ਦੀਆਂ ਤੋਂ ਨਾਲ କୂ ର ଙ୍କ ଙ୍କୂ ଙ୍କର ରେ".split(" ");
+	const ENDINGS$2 = "ने को का की के से में पर ला चा ची चे च्या नी जी ને ના ની નો નૂં નાં માં થી પર એ কে ের তে ਨੂੰ ਨੇ ਦਾ ਦੇ ਦੀ ਦੀਆਂ ਤੋਂ ਨਾਲ କୂ ର ଙ୍କ ଙ୍କୂ ଙ୍କର ରେ".split(" ");
 	const TAILS = "ना साठी सोबत सह शी हून त चं ही तील मध्ये वर कडे कडून पासून ं ंनी ंना ंचा ंची ंचे ंच्या ंत ंसाठी ों ओं यों માટે સાથે એ ઓ ઓને ઓની માં રા গূলী গূলো র ে ਾਂ ਵਾਸਤੇ ਲਈ கள் களை க்கு ுக்கு ை யை ில் உடன் ுடன் లు లో కి కు ని ను ಗಳು ಗೆ ಅನ್ನು ಯನ್ನು ಯಲ್ಲಿ ങ്ങള് ക്ക് ില് യില് യുടെ".split(" ");
 	/** The one spelling these lists are kept in; a word of the coach is compared with them only in the same one (B1 of #963: "નું" was never found, the list holds "નૂં"). The same as canon in src/shared/childNames.ts. */
 	const SHORT = "िुিুਿੁિુିୁ";
@@ -274,26 +274,26 @@
 	})[c]).replace(DOTS, "").replace(LENGTHS, (c) => [...LONG$1][[...SHORT].indexOf(c)]).replace(/ँ/g, "ं").replace(/[ङञणनम]्(?=[क-ह])/g, "ं").replace(/[ൺൻർൽൾൿ]/g, (c) => CHILLU[c]);
 
 // supabase/functions/_shared/review/names.ts
-	const words$1 = (s) => new Set(s.split(" "));
+	const words$2 = (s) => new Set(s.split(" "));
 	/** Names that are also words, in English, in Hindi written in Latin letters and in Hindi: the child only where they stand like a name. The English ones are those of voice-draft/splitByChild.ts. */
-	const EVERYDAY$1 = words$1("an am as art autumn basil bill bob brook can dawn do drew faith fern frank gene go grace grant guy hazel he heather hi hope iris is it ivy jack jade jay jewel joy june lily mark may me melody mercy miles my no noble on or patience pat pearl penny poppy ray rich river rob robin rose ruby sandy sky so sterling storm summer sunny true to up us violet we will winter april august sunday monday friday star angel lucky happy honey sweety baby prince king queen dance ball run sun moon sea diya kiya liya jaya gaya aya mera meri mere tera asha sona man mann jeet khel khushi shanti raj dil jal nadi hawa chand tara din raat kal aaj ab sab hum tum aap main ye yeh vo woh wo jo ek do teen char suman kiran दिया किया लिया जया गया आया मेरा मेरी मेरे तेरा आशा सोना मन जीत खेल खुशी ख़ुशी शांति राज दिल जल नदी हवा चाँद चांद तारा दिन रात कल आज अब सब हम तुम आप मैं ये यह वो वह जो एक दो तीन चार सुमन किरण");
-	const PEOPLE_DO = words$1("was is did didn cried cries liked likes jumps runs hops hopped plays sang drew does doesn has had hasn needs need needed got seemed seems found loved loves enjoyed enjoys helped helps tried tries struggled struggles ran made makes kept felt looked looks became joined learned learnt worked played jumped landed walked balanced forgot asked told said came went sat stood listened lost stayed showed finished could couldn wasn isn wants wanted ne ko ka ki ke se ने को का की के से");
-	const AND$2 = words$1("and aur bhi with और भी");
-	const BEFORE_PEOPLE = words$1("and with for to by from asked told gave helped help let paired like aur hit kicked pushed bit slapped touched grabbed smacked tripped kissed hurt");
-	const MONTHS = words$1("may june april august sunday monday friday");
-	const BEFORE_TIME = words$1("in on by until till since this next last from of");
+	const EVERYDAY$1 = words$2("an am as art autumn basil bill bob brook can dawn do drew faith fern frank gene go grace grant guy hazel he heather hi hope iris is it ivy jack jade jay jewel joy june lily mark may me melody mercy miles my no noble on or patience pat pearl penny poppy ray rich river rob robin rose ruby sandy sky so sterling storm summer sunny true to up us violet we will winter april august sunday monday friday star angel lucky happy honey sweety baby prince king queen dance ball run sun moon sea diya kiya liya jaya gaya aya mera meri mere tera asha sona man mann jeet khel khushi shanti raj dil jal nadi hawa chand tara din raat kal aaj ab sab hum tum aap main ye yeh vo woh wo jo ek do teen char suman kiran दिया किया लिया जया गया आया मेरा मेरी मेरे तेरा आशा सोना मन जीत खेल खुशी ख़ुशी शांति राज दिल जल नदी हवा चाँद चांद तारा दिन रात कल आज अब सब हम तुम आप मैं ये यह वो वह जो एक दो तीन चार सुमन किरण");
+	const PEOPLE_DO = words$2("was is did didn cried cries liked likes jumps runs hops hopped plays sang drew does doesn has had hasn needs need needed got seemed seems found loved loves enjoyed enjoys helped helps tried tries struggled struggles ran made makes kept felt looked looks became joined learned learnt worked played jumped landed walked balanced forgot asked told said came went sat stood listened lost stayed showed finished could couldn wasn isn wants wanted ne ko ka ki ke se ने को का की के से");
+	const AND$2 = words$2("and aur bhi with और भी");
+	const BEFORE_PEOPLE = words$2("and with for to by from asked told gave helped help let paired like aur hit kicked pushed bit slapped touched grabbed smacked tripped kissed hurt");
+	const MONTHS = words$2("may june april august sunday monday friday");
+	const BEFORE_TIME = words$2("in on by until till since this next last from of");
 	/** Written large at the start of a sentence, or anywhere, and nobody's name. */
-	const NOBODY = words$1("today tomorrow yesterday everyone everybody nobody someone somebody anyone children child kids kid girls boys class classes some most many few both they this that these those the there then here it we he she you i all one two three four five time energy warm parents parent overall pace attendance our my your his her their group team what next last first when while where who how why if but and so because also only just maybe nothing everything something each every another other others more less much half very not no yes okay ok well good great nice practice practise landing balance jumping running drawing colour color colouring painting singing reading reciting listening blending dribbling passing shooting stretching music game games activity activities lesson beam ball mat mats cone cones floor paper room noise phonics football gymnastics dance art skating karate chess yoga english hindi marathi tamil telugu diwali holi christmas eid lego youtube zoom google whatsapp india mumbai pune delhi monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december purple red blue green yellow orange pink black white brown grey reading writing cutting pasting clapping coach teacher sir madam mam maam didi bhaiya mummy papa mother father");
+	const NOBODY = words$2("today tomorrow yesterday everyone everybody nobody someone somebody anyone children child kids kid girls boys class classes some most many few both they this that these those the there then here it we he she you i all one two three four five time energy warm parents parent overall pace attendance our my your his her their group team what next last first when while where who how why if but and so because also only just maybe nothing everything something each every another other others more less much half very not no yes okay ok well good great nice practice practise landing balance jumping running drawing colour color colouring painting singing reading reciting listening blending dribbling passing shooting stretching music game games activity activities lesson beam ball mat mats cone cones floor paper room noise phonics football gymnastics dance art skating karate chess yoga english hindi marathi tamil telugu diwali holi christmas eid lego youtube zoom google whatsapp india mumbai pune delhi monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december purple red blue green yellow orange pink black white brown grey reading writing cutting pasting clapping coach teacher sir madam mam maam didi bhaiya mummy papa mother father");
 	/** Found by reading the app's own lessons and notes with common Indian names as the list. */
 	const MORE_COMMON = "make makes made say says away ready join need rope rise path goal sit sits suit which base deep rava tala late shaam mini sigh raga eight mate hint six dish shine bath sing sings advanced gone rest contact nail speed handwriting calligraphy roman different castling clay bat bunny whoever controlled layers acrylic whose funny sketching role tick explaining notebook flexibility quiet intermediate fee matches tabla wed fri sat tue thu read reads road roll mode main name team done saw seen move moves paint paints painted warm warmup threw throw maine mai humne tumne aapne sabne maara maari maare maaro khel khela khele khelo sang came calm she there drum red rassi maine jaldi chalo chala chali bola boli dekha dekho bachhon bachchon bachon khush naya naye nayi beat aaram karna karne karke samay dhyan sahi tarah kala sawa leta lete baat maza mazaa accha acha achha bahut thoda kaam saath sath baad pani haath hath pair phir fir abhi lekin wala wali agli agle वार्म हैं दस रहे रहा रही बात काला काली कला स्वर माला गीत पुल पल रोशनी मुस्कान दिशा निशान पीली लेता लेते मेंढक साथ बाद हाथ पैर काम पानी".split(" ");
 	/** Marks nobody sees. */
 	const UNSEEN = /[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFE00-\uFE0F\uFEFF]/gu;
 	/** Before "ने" (and "ne") stands whoever did something: mostly a name. These are the others. */
-	const DOERS = words$1("सब सबने बच्चों बच्चे बच्ची बच्चियों दोनों तीनों चारों लड़कों लड़कियों लड़के लड़की किसी हर एक सभी कुछ लोगों ग्रुप टीम क्लास टीचर कोच मैडम सर मम्मी पापा माँ पिता पेरेंट्स दूसरे दूसरों बाकी जिस उस इस उन इन मैं हम आप तुम खुद भी ही sab sabhi bachchon bachon bachche bachhe bache dono teeno kisi har ek kuch logon group team class teacher coach madam sir mummy papa dusre dusron baaki jis us is un in main hum aap tum khud bhi hi ladkon ladkiyon ladke ladki unho inho");
+	const DOERS = words$2("सब सबने बच्चों बच्चे बच्ची बच्चियों दोनों तीनों चारों लड़कों लड़कियों लड़के लड़की किसी हर एक सभी कुछ लोगों ग्रुप टीम क्लास टीचर कोच मैडम सर मम्मी पापा माँ पिता पेरेंट्स दूसरे दूसरों बाकी जिस उस इस उन इन मैं हम आप तुम खुद भी ही sab sabhi bachchon bachon bachche bachhe bache dono teeno kisi har ek kuch logon group team class teacher coach madam sir mummy papa dusre dusron baaki jis us is un in main hum aap tum khud bhi hi ladkon ladkiyon ladke ladki unho inho");
 	const DOER = new Set([...DOERS].map((w) => w.normalize("NFC")));
 	/** Written large in front of a name, and no part of it: "Sirf Rehan", "Finally Rehan". */
-	const IN_FRONT = words$1("sirf haan han finally suddenly usually sometimes often surprisingly luckily thankfully still even later earlier again once twice shayad kabhi aakhir shuru subah shaam instead however although though since unless both neither either unlike dear bravo thanks give gave help helped ask asked tell told show encourage encouraged praise praised watch watched remind reminded keep try even after before let saw see next while with for call move pair push seat spend speak check loved noticed like little really great good well love use make put start bring because aur our वाह सिर्फ हाँ हां शायद");
-	const TITLES = words$1("mr mrs ms miss dr sir madam shri smt");
+	const IN_FRONT = words$2("sirf haan han finally suddenly usually sometimes often surprisingly luckily thankfully still even later earlier again once twice shayad kabhi aakhir shuru subah shaam instead however although though since unless both neither either unlike dear bravo thanks give gave help helped ask asked tell told show encourage encouraged praise praised watch watched remind reminded keep try even after before let saw see next while with for call move pair push seat spend speak check loved noticed like little really great good well love use make put start bring because aur our वाह सिर्फ हाँ हां शायद");
+	const TITLES = words$2("mr mrs ms miss dr sir madam shri smt");
 	const SIGNS$1 = {
 		अ: "a",
 		आ: "a",
@@ -411,9 +411,9 @@
 		[/y$/, "i"],
 		[/(.)\1+/g, "$1"]
 	];
-	const sound = (w) => FOLD.reduce((s, [re, to]) => s.replace(re, to), INDIAN.test(w) ? spelled(w) : norm(w));
+	const sound$1 = (w) => FOLD.reduce((s, [re, to]) => s.replace(re, to), INDIAN.test(w) ? spelled(w) : norm(w));
 	/** How a word sounds, in one way of writing for all scripts: "Meera", "Mira" and "मीरा" are one. */
-	const soundsLike = sound;
+	const soundsLike = sound$1;
 	/** Hindi does not write which short a is spoken ("सलमान" is Salman), and Latin often writes e for it ("वर्मा" is Verma): between the scripts long words are compared without any a. */
 	const bones = (s) => s.replace(/a/g, "");
 	/** Other usual ways to write what is heard: Laxmi and Lakshmi, Myra and मायरा, Aditya and आदित्य, Gyan and ज्ञान, Rose and रोज़. */
@@ -445,7 +445,7 @@
 	const folded = (t) => FOLD.reduce((s, [re, to]) => s.replace(re, to), t);
 	/** "~": another usual spelling. "^": only between the scripts. */
 	const sounds$1 = (w) => {
-		const s = sound(w), indian = INDIAN.test(w), all = [
+		const s = sound$1(w), indian = INDIAN.test(w), all = [
 			s,
 			...BENGALI.test(w) ? [s.replace(/b/g, "v")] : [],
 			...indian ? [folded(spelled(w).replace(/aya(?=[^aeiouy])/g, "ai"))] : []
@@ -457,7 +457,7 @@
 		])].filter((k) => k.length > 2 || /^[^~^]/.test(k));
 	};
 	/** Written onto a name: in Indian scripts the app's own list, longest first; in Latin letters what coaches type. */
-	const JOINED$1 = [...new Set([...ENDINGS$1, ...TAILS].map((e) => canon(e.normalize("NFC"))))].sort((a, b) => b.length - a.length);
+	const JOINED$1 = [...new Set([...ENDINGS$2, ...TAILS].map((e) => canon(e.normalize("NFC"))))].sort((a, b) => b.length - a.length);
 	const JOINED_LATIN = [
 		"bhaiya",
 		"beta",
@@ -508,7 +508,7 @@
 	/** "મેં રાજને બોલ આપ્યો": the one who gives stands right in front, so the "-ને" is "to Raj". */
 	const I_DID = /(?:^|[.!?।]\s*)(?:(?:આજે|કાલે|પછી|અને)\s+)?(?:મેં|અમે)\s+$/u;
 	/** Verbs that are also a name: "कर दिया" is no child. */
-	const GAVE = words$1("diya kiya liya gaya aya दिया किया लिया गया आया दी की ली");
+	const GAVE = words$2("diya kiya liya gaya aya दिया किया लिया गया आया दी की ली");
 	/** Common words that sound like a name, or are one letter away from one. */
 	const COMMON = new Set([
 		...SMALL_WORDS,
@@ -518,19 +518,19 @@
 		...MORE_COMMON
 	].map((w) => w.normalize("NFC")));
 	/** Hindi words that no child is called, though they sound like a name. */
-	const NOT_A_NAME = words$1("में मे खेल खेला खेली खेले रस्सी आकार समय जी हैं दस रहे रहा रही बात काला काली पुल पल पीली लेता लेते साथ बाद हाथ पैर काम पानी वार्म मेरा मेरी करना करने करनी मीठा मीठी नीला नीली नीले नया नयी नई नए मन दिन रात कल आज सब हम तुम आप मैं");
+	const NOT_A_NAME = words$2("में मे खेल खेला खेली खेले रस्सी आकार समय जी हैं दस रहे रहा रही बात काला काली पुल पल पीली लेता लेते साथ बाद हाथ पैर काम पानी वार्म मेरा मेरी करना करने करनी मीठा मीठी नीला नीली नीले नया नयी नई नए मन दिन रात कल आज सब हम तुम आप मैं");
 	/** The most common Hindi and Hinglish words of a class: hidden only when a name on the list is written exactly so (P314, 28 Dec 2026). Those that are also names, such as "khushi", stand in ALSO_WORDS instead. */
-	const OF_A_CLASS = new Set(words$1("शांत शान्त खेल खेला खेली खेले खेलो खेलते खेलना रस्सी समय आकार मेरा मेरी मेरे हमारा हमारी हमारे तुम्हारा उसका उसकी उसके इसका इसकी अपना अपनी अपने हम तुम आप मैं में मे मैंने हमने सबने उसने इसने उनको इनको मुझे हमें यह ये वह वो जो जब तब अब आज कल अभी फिर बाद पहले साथ पास दूर ऊपर नीचे आगे पीछे अंदर बाहर यहाँ यहां वहाँ वहां कहाँ कैसे क्यों क्या कौन कितना कितने बहुत थोड़ा थोड़ी ज़्यादा ज्यादा कम सब सभी कुछ एक दो तीन चार पांच पाँच दस बार है हैं था थी थे हो हुआ हुई हुए रहा रही रहे गए गई गयी जाना जाओ आना आओ आए आई आते करो करना करते करके कर रखना रखो पकड़ो पकड़ा पकड़ना कूदा कूदना कूदो दौड़ा दौड़ना दौड़ो भागा चला चली चले चलो चलना बैठा बैठो बैठना खड़ा खड़े उठा उठो देखा देखो देखना सुना सुनो सुनना बोला बोले बोलो सीखा सीखो सीखना सिखाया गाना गाया गाने नाच नाचे बनाया बनाना बनाए रंग लाल पीला पीली नीला काला काली हरा सफेद गोल गेंद बॉल खिलौना कागज कैंची काम पानी हाथ पैर सिर कमर घुटना मज़ा मजा मज़े मजे अच्छा अच्छी अच्छे सही गलत तेज़ धीरे जल्दी मुश्किल आसान बड़ा बड़ी छोटा छोटी नया नई नए बच्चे बच्चों बच्चा कक्षा क्लास कहानी कविता मिला मिले मिली मिलाया मिलाओ आराम khel khela kheli khele khelo khelte khelna rassi samay aakar akaar akar mera meri mere hamara hamari hamare uska uski uske iska iski apna apni apne hum tum main mein mai maine humne sabne usne isne unko mujhe hame yeh ye woh wo jab tab ab aaj kal abhi phir baad pehle saath sath paas door upar neeche niche aage peeche andar bahar yahan wahan kahan kaise kyun kya kaun kitna kitne bahut thoda thodi zyada jyada kam sab sabhi kuch ek teen paanch panch das baar hai hain tha thi the hua hui hue raha rahi rahe gaye gayi jana jao aana aao aaye aayi karo karna karte karke kar rakhna rakho pakdo pakda pakadna kooda koodna koodo dauda daudna daudo bhaga chala chali chale chalo chalna baitha baitho baithna khada khade utha utho dekha dekho dekhna suna suno sunna bola bole bolo seekha seekho seekhna sikhaya gaana gaya gaane naach naache banaya banana banaye rang laal peela peeli neela kaala kaali hara safed gol gend khilona kagaz kainchi kaam pani haath hath pair sir kamar ghutna maza mazaa maze accha acha acchi acche achha sahi galat tez dheere jaldi mushkil aasan bada badi chhota chota chhoti choti naya nayi naye bachche bachcho bachchon bachcha kaksha kahani mila mile mili milaya milao aaram aram").values().map((w) => w.normalize("NFC")));
+	const OF_A_CLASS = new Set(words$2("शांत शान्त खेल खेला खेली खेले खेलो खेलते खेलना रस्सी समय आकार मेरा मेरी मेरे हमारा हमारी हमारे तुम्हारा उसका उसकी उसके इसका इसकी अपना अपनी अपने हम तुम आप मैं में मे मैंने हमने सबने उसने इसने उनको इनको मुझे हमें यह ये वह वो जो जब तब अब आज कल अभी फिर बाद पहले साथ पास दूर ऊपर नीचे आगे पीछे अंदर बाहर यहाँ यहां वहाँ वहां कहाँ कैसे क्यों क्या कौन कितना कितने बहुत थोड़ा थोड़ी ज़्यादा ज्यादा कम सब सभी कुछ एक दो तीन चार पांच पाँच दस बार है हैं था थी थे हो हुआ हुई हुए रहा रही रहे गए गई गयी जाना जाओ आना आओ आए आई आते करो करना करते करके कर रखना रखो पकड़ो पकड़ा पकड़ना कूदा कूदना कूदो दौड़ा दौड़ना दौड़ो भागा चला चली चले चलो चलना बैठा बैठो बैठना खड़ा खड़े उठा उठो देखा देखो देखना सुना सुनो सुनना बोला बोले बोलो सीखा सीखो सीखना सिखाया गाना गाया गाने नाच नाचे बनाया बनाना बनाए रंग लाल पीला पीली नीला काला काली हरा सफेद गोल गेंद बॉल खिलौना कागज कैंची काम पानी हाथ पैर सिर कमर घुटना मज़ा मजा मज़े मजे अच्छा अच्छी अच्छे सही गलत तेज़ धीरे जल्दी मुश्किल आसान बड़ा बड़ी छोटा छोटी नया नई नए बच्चे बच्चों बच्चा कक्षा क्लास कहानी कविता मिला मिले मिली मिलाया मिलाओ आराम khel khela kheli khele khelo khelte khelna rassi samay aakar akaar akar mera meri mere hamara hamari hamare uska uski uske iska iski apna apni apne hum tum main mein mai maine humne sabne usne isne unko mujhe hame yeh ye woh wo jab tab ab aaj kal abhi phir baad pehle saath sath paas door upar neeche niche aage peeche andar bahar yahan wahan kahan kaise kyun kya kaun kitna kitne bahut thoda thodi zyada jyada kam sab sabhi kuch ek teen paanch panch das baar hai hain tha thi the hua hui hue raha rahi rahe gaye gayi jana jao aana aao aaye aayi karo karna karte karke kar rakhna rakho pakdo pakda pakadna kooda koodna koodo dauda daudna daudo bhaga chala chali chale chalo chalna baitha baitho baithna khada khade utha utho dekha dekho dekhna suna suno sunna bola bole bolo seekha seekho seekhna sikhaya gaana gaya gaane naach naache banaya banana banaye rang laal peela peeli neela kaala kaali hara safed gol gend khilona kagaz kainchi kaam pani haath hath pair sir kamar ghutna maza mazaa maze accha acha acchi acche achha sahi galat tez dheere jaldi mushkil aasan bada badi chhota chota chhoti choti naya nayi naye bachche bachcho bachchon bachcha kaksha kahani mila mile mili milaya milao aaram aram").values().map((w) => w.normalize("NFC")));
 	/** Everyday Gujarati words of a class, above all those that end like a doer's name (-એ, -ને) or sound like a name: "જોઈએ" (needs) is not Joy (P385, 29 Dec 2026). No native speaker has read this list. */
-	for (const w of words$1("જોઈ જોઈએ જોઈને જોયું જોયો જોયા જોવા જોવું સવારે સાંજે બપોરે રાતે દિવસે વખતે સમયે સાથે હાથે પગે ઘરે અંતે છેલ્લે પહેલે પહેલા બીજે ત્રીજે આગળ પાછળ ઉપર નીચે વચ્ચે ધીમે ધીરે મારે તારે અમારે તમારે મને તને એને તેને તેમને અમને તમને બધાને કોઈને કોને જેને પોતાને એણે તેણે મેં તમે અમે આપણે બધાએ બધા સૌએ બંનેએ કોઈએ કોણે એકે બાળકોએ બાળકો બાળકે બાળકને છોકરાએ છોકરીએ છોકરાઓએ છોકરીઓએ છોકરાને છોકરીને શિક્ષકે કોચે ટીમે મમ્મીએ પપ્પાએ આવે જાય રમે કરે બોલે ચાલે દોડે કૂદે પકડે ફેંકે મૂકે રાખે શીખે સાંભળે બેસે ત્યારે જ્યારે અત્યારે ક્યારે અને છે હતો હતી હતા રમીને કરીને લઈને જઈને આવીને ગાઈને કૂદીને દોડીને પકડીને બેસીને હસીને બોલીને રહીને શીખીને સાંભળીને ચાલીને બનાવીને રમવાને બોલને દડાને ગીતને રંગને તાલને દોરડાને રમ્યો રમ્યું રમ્યા રમી આજે કાલે હવે પછી સારું સારી સરસ ખૂબ મદદ")) OF_A_CLASS.add(w.normalize("NFC"));
+	for (const w of words$2("જોઈ જોઈએ જોઈને જોયું જોયો જોયા જોવા જોવું સવારે સાંજે બપોરે રાતે દિવસે વખતે સમયે સાથે હાથે પગે ઘરે અંતે છેલ્લે પહેલે પહેલા બીજે ત્રીજે આગળ પાછળ ઉપર નીચે વચ્ચે ધીમે ધીરે મારે તારે અમારે તમારે મને તને એને તેને તેમને અમને તમને બધાને કોઈને કોને જેને પોતાને એણે તેણે મેં તમે અમે આપણે બધાએ બધા સૌએ બંનેએ કોઈએ કોણે એકે બાળકોએ બાળકો બાળકે બાળકને છોકરાએ છોકરીએ છોકરાઓએ છોકરીઓએ છોકરાને છોકરીને શિક્ષકે કોચે ટીમે મમ્મીએ પપ્પાએ આવે જાય રમે કરે બોલે ચાલે દોડે કૂદે પકડે ફેંકે મૂકે રાખે શીખે સાંભળે બેસે ત્યારે જ્યારે અત્યારે ક્યારે અને છે હતો હતી હતા રમીને કરીને લઈને જઈને આવીને ગાઈને કૂદીને દોડીને પકડીને બેસીને હસીને બોલીને રહીને શીખીને સાંભળીને ચાલીને બનાવીને રમવાને બોલને દડાને ગીતને રંગને તાલને દોરડાને રમ્યો રમ્યું રમ્યા રમી આજે કાલે હવે પછી સારું સારી સરસ ખૂબ મદદ")) OF_A_CLASS.add(w.normalize("NFC"));
 	/** Names that are also words, by their sound, so in both scripts: such a child is always asked. Besides these, every word of the lists above. */
-	const ALSO_WORDS = new Set([...words$1("khushi joy asha aasha taara hope grace faith will may rose star sunny happy lucky honey sweety angel dream sky rain summer autumn winter spring april june august dawn eve holly ivy lily jasmine poppy daisy violet iris olive ruby pearl amber crystal jade gem jewel melody harmony mercy patience charity prudence verity trinity christian frank ernest mark bill bob jack rob nick pat drew art sandy rich rusty gene grant chase hunter miles river brook forest cliff glen heath ray skye king prince princess earl major om dil mann man suraj sooraj chand chanda jyoti roshni pooja puja prem pyar shanti shakti suman kiran kamal aarti arti deepak deep deepa sagar megha badal barsha varsha barkha pushpa phool lata gita geeta kavita kahani kalpana sapna smriti bharat laal lal nil neela nila hari shyam kala kali moti heera ratna mani sona chandi raja rani raj maharaja guru vir jeet jay vijay vijaya ajay khel akash aakash dharti usha sandhya rekha naina madhu amrit jal ganga nadi hawa pavan pawan anand ananda sukh karma dharma satya shraddha bhakti mala maya leela kriti aakriti vandana prarthana sadhana seema himmat bahadur noor nur iman insaan pari gulab chameli mehndi mehendi suhana suhani sundar pyari meethi laddu chotu chhotu motu munna munni guddu guddi babu baby prakash ujjwal aman shaan shan umang utsav tarang lehar sangeeta sangeet sur swara sargam raag taal nritya titli mor koyal mayur hans sher chetan chetna jeevan umeed ummeed dua barkat sahil kinara manzil mehak khushbu khushboo sugandh chandan kesar tulsi neem sneh prerna prerana bhavna bhavana ichha akanksha abhilasha tamanna armaan gaurav garima mahima samarth saksham sahaj saral shubh mangal ravi ekta anant amar kushal anmol param uday vani dhara tej tejas chanchal sheetal shital komal nirmal pavitra nishchay sankalp lakshya laksh kadam dhyan dhyaan vishwas samay gyan vidya shiksha pragati unnati vikas nayan lakshmi durga saraswati ganesh krishna shiva ram ")].filter(Boolean).map(sound));
+	const ALSO_WORDS = new Set([...words$2("khushi joy asha aasha taara hope grace faith will may rose star sunny happy lucky honey sweety angel dream sky rain summer autumn winter spring april june august dawn eve holly ivy lily jasmine poppy daisy violet iris olive ruby pearl amber crystal jade gem jewel melody harmony mercy patience charity prudence verity trinity christian frank ernest mark bill bob jack rob nick pat drew art sandy rich rusty gene grant chase hunter miles river brook forest cliff glen heath ray skye king prince princess earl major om dil mann man suraj sooraj chand chanda jyoti roshni pooja puja prem pyar shanti shakti suman kiran kamal aarti arti deepak deep deepa sagar megha badal barsha varsha barkha pushpa phool lata gita geeta kavita kahani kalpana sapna smriti bharat laal lal nil neela nila hari shyam kala kali moti heera ratna mani sona chandi raja rani raj maharaja guru vir jeet jay vijay vijaya ajay khel akash aakash dharti usha sandhya rekha naina madhu amrit jal ganga nadi hawa pavan pawan anand ananda sukh karma dharma satya shraddha bhakti mala maya leela kriti aakriti vandana prarthana sadhana seema himmat bahadur noor nur iman insaan pari gulab chameli mehndi mehendi suhana suhani sundar pyari meethi laddu chotu chhotu motu munna munni guddu guddi babu baby prakash ujjwal aman shaan shan umang utsav tarang lehar sangeeta sangeet sur swara sargam raag taal nritya titli mor koyal mayur hans sher chetan chetna jeevan umeed ummeed dua barkat sahil kinara manzil mehak khushbu khushboo sugandh chandan kesar tulsi neem sneh prerna prerana bhavna bhavana ichha akanksha abhilasha tamanna armaan gaurav garima mahima samarth saksham sahaj saral shubh mangal ravi ekta anant amar kushal anmol param uday vani dhara tej tejas chanchal sheetal shital komal nirmal pavitra nishchay sankalp lakshya laksh kadam dhyan dhyaan vishwas samay gyan vidya shiksha pragati unnati vikas nayan lakshmi durga saraswati ganesh krishna shiva ram ")].filter(Boolean).map(sound$1));
 	const alsoWord = (raw) => {
 		const k = norm(raw);
-		return EVERYDAY$1.has(k) || COMMON.has(k) || NOBODY.has(k) || OF_A_CLASS.has(k) || NOT_A_NAME.has(raw.normalize("NFC")) || EVERYDAY$1.has(raw.normalize("NFC")) || ALSO_WORDS.has(sound(raw));
+		return EVERYDAY$1.has(k) || COMMON.has(k) || NOBODY.has(k) || OF_A_CLASS.has(k) || NOT_A_NAME.has(raw.normalize("NFC")) || EVERYDAY$1.has(raw.normalize("NFC")) || ALSO_WORDS.has(sound$1(raw));
 	};
 	/** What may stand on a name that is still that name, letter for letter. */
-	const SURE_ENDINGS = words$1("ko ne ka ki ke se को ने का की के से");
+	const SURE_ENDINGS = words$2("ko ne ka ki ke se को ने का की के से");
 	/** An ordinary word and no name in itself: "more", "make"; "will" and "joy" only in small letters. */
 	const isVerb = (raw) => GAVE.has(raw.normalize("NFC"));
 	const isWord = (raw) => {
@@ -544,15 +544,15 @@
 	};
 	/** Behind a name: somebody does something. */
 	const IS_DOING = new Set([...PEOPLE_DO].filter((w) => !/^(?:ka|ki|ke|se|का|की|के|से)$/.test(w)));
-	const TO_PERSON = words$1("give gave help helped ask asked tell told show showed remind praise encourage encouraged watched saw let paired");
+	const TO_PERSON = words$2("give gave help helped ask asked tell told show showed remind praise encourage encouraged watched saw let paired");
 	/** Also names, and nothing one says of a class: typed in small letters they are the child. */
-	const HARDLY_WORDS = words$1("raj ravi akash aakash gaurav vijay vijaya ajay krishna ganesh lakshmi laxmi durga saraswati shiva hari shyam garima mahima vikas tejas anmol vir jeet aman chetan naina kiran suman");
+	const HARDLY_WORDS = words$2("raj ravi akash aakash gaurav vijay vijaya ajay krishna ganesh lakshmi laxmi durga saraswati shiva hari shyam garima mahima vikas tejas anmol vir jeet aman chetan naina kiran suman");
 	/** In no other list, but children are called so. */
-	const CALLED_TOO = new Set([...words$1("दिया jaya roshni रोशनी navin नवीन")].map(sound));
-	const HARDLY_SOUNDS = new Set([...HARDLY_WORDS].map(sound));
+	const CALLED_TOO = new Set([...words$2("दिया jaya roshni रोशनी navin नवीन")].map(sound$1));
+	const HARDLY_SOUNDS = new Set([...HARDLY_WORDS].map(sound$1));
 	const COMMON_WORD = (w) => !HARDLY_WORDS.has(norm(w));
 	/** A word of a class that children are called as well (kiran, दिया, आशा, vikas): where a person stands it is the child. */
-	const calledToo = (raw) => ALSO_WORDS.has(sound(raw)) || HARDLY_WORDS.has(norm(raw)) || HARDLY_SOUNDS.has(sound(raw)) || CALLED_TOO.has(sound(raw));
+	const calledToo = (raw) => ALSO_WORDS.has(sound$1(raw)) || HARDLY_WORDS.has(norm(raw)) || HARDLY_SOUNDS.has(sound$1(raw)) || CALLED_TOO.has(sound$1(raw));
 	const doesIt = (raw) => {
 		const k = norm(raw);
 		return IS_DOING.has(k) || DID.has(k) || /^[a-z]{2,}ed$/.test(k);
@@ -571,17 +571,17 @@
 	/** "uncle Child D": a role and then a name on no list. The role says enough. */
 	const roleBefore = (text, unlisted) => text.replace(/([\p{L}\p{M}]+) (Child [A-Z]{1,2})(?![A-Za-z])/gu, (all, w, l) => ROLE.test(w) && unlisted(l) ? w : all);
 	const isRole = (w) => ROLE.test(w);
-	const WORD$2 = /[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]*/gu;
+	const WORD$3 = /[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]*/gu;
 	/** "R.e.h.a.n": single letters with a stop, a space or a line between them. */
 	const SPACED = /(?<![\p{L}\p{M}\p{N}])\p{L}(?:[.\-_*\u00B7 ]{1,2}\p{L}){2,}(?![\p{L}\p{M}\p{N}])/gu;
 	const large = (w) => w[0] !== w[0].toLocaleLowerCase();
 	/** English words an answer may use though a child is called so; written small they are the word. */
-	const AS_WORD = words$1("joy hope grace will may faith rose star sunny happy can rich mark dawn summer winter spring autumn");
+	const AS_WORD = words$2("joy hope grace will may faith rose star sunny happy can rich mark dawn summer winter spring autumn");
 	/** What a line may begin with. */
-	const DID = words$1("held kept sang drew read ran made took gave stood sat built found felt put hit let lost threw caught swung hung fell got went came did had was used hold keep try give take make put stand sit run sing draw say said swam rode wrote drank ate spoke heard knew thought brought bought taught led met won began broke chose spun slid");
+	const DID = words$2("held kept sang drew read ran made took gave stood sat built found felt put hit let lost threw caught swung hung fell got went came did had was used hold keep try give take make put stand sit run sing draw say said swam rode wrote drank ate spoke heard knew thought brought bought taught led met won began broke chose spun slid");
 	/** Links, with http or without, and mail addresses. */
 	const LINK = /(?:https?:\/\/|www\.)\S+|(?<![\w@.])(?:[\w-]{2,}(?:\.[\w-]+)*\.(?:com|in|org|net|ly|io|co|me|app|link|gl|be|info|xyz|ai|shop|site|online)(?:\/\S*)?|t\.me\/\S*)(?![\w.])/g;
-	const cut = (s) => [...s.matchAll(WORD$2)].filter((m) => !(/^s$/i.test(m[0]) && /['\u2019]/.test(s[m.index - 1] ?? ""))).map((m) => ({
+	const cut = (s) => [...s.matchAll(WORD$3)].filter((m) => !(/^s$/i.test(m[0]) && /['\u2019]/.test(s[m.index - 1] ?? ""))).map((m) => ({
 		raw: m[0],
 		from: m.index,
 		to: m.index + m[0].length
@@ -613,7 +613,7 @@
 			]) {
 				for (const s of sounds$1(w)) add(alike, s, who);
 				if (who < children.length) {
-					const k = sound(w);
+					const k = sound$1(w);
 					if (k.length > 2) near.set(k.length, [...near.get(k.length) ?? [], k]);
 				}
 				for (const s of sounds$1(w)) if (s.length > 1) {
@@ -626,7 +626,7 @@
 		children.forEach((c, i) => c.names.forEach((n) => learn(n, i)));
 		others.forEach((n, i) => learn(n, children.length + i));
 		const almost = (raw) => {
-			const k = sound(raw);
+			const k = sound$1(raw);
 			return k.length > 3 && [
 				-1,
 				0,
@@ -637,12 +637,12 @@
 		/** First names as they sound, for a word that is nearly one. */
 		const firstSounds = children.flatMap((c, i) => c.names.flatMap((n) => cut(n).slice(0, 1).map((w) => ({
 			kid: i,
-			k: sound(w.raw),
+			k: sound$1(w.raw),
 			raw: w.raw
 		}))));
 		/** Misheard in Indian letters ("આર્વ", "तमवी"): the children it is nearly. They are offered, never guessed. */
 		const nearly = (raw) => {
-			const k = sound(raw), b = bones(k);
+			const k = sound$1(raw), b = bones(k);
 			if (!INDIAN.test(raw) || k.length < 3) return [];
 			return [...new Set(firstSounds.filter((f) => f.k.length > 3 && f.k[0] === k[0] && (f.k === k || apartByOne(f.k, k) || b.length > 1 && bones(f.k) === b || b.length > 3 && apartByOne(bones(f.k), b))).map((f) => f.kid))];
 		};
@@ -651,11 +651,11 @@
 			if (!INDIAN.test(raw)) return false;
 			const hits = sounds$1(raw).filter((s) => alike.get(s)?.has(kid)), own = tokens[kid].flat();
 			if (hits.length && hits.every((s) => s[0] === "^" && s.slice(1).replace(/[aeiouy]/g, "").length < 2)) return true;
-			const k = sound(raw), same = own.filter((w) => sound(w) === k);
+			const k = sound$1(raw), same = own.filter((w) => sound$1(w) === k);
 			return /[\u0907\u0908\u0A87\u0A88]$/.test(raw.normalize("NFC")) && same.length > 0 && same.every((w) => /[aeo]y$/i.test(w));
 		};
 		const rivals = (raw) => {
-			const k = sound(raw);
+			const k = sound$1(raw);
 			return firstSounds.filter((f) => f.k.length > 2 && f.k[0] === k[0] && apartByOne(f.k, k)).map((f) => f.kid);
 		};
 		/** Whoever has a name that sounds like this one. */
@@ -740,11 +740,11 @@
 					});
 				}
 				if (TAMIL.test(raw)) {
-					const t = forTamil(sound(raw));
+					const t = forTamil(sound$1(raw));
 					for (let n = t.length; n > 1 && !all.size; n--) if (n === t.length || n > 2) tamil.get(t.slice(0, n))?.forEach((k) => all.add(k));
 				}
-				const edges = (k) => `${k[0] === "a"}${k.endsWith("a")}`, mine = edges(sound(raw));
-				if (thin) thin = ![...all].some((n) => isKid(n) && tokens[n].flat().some((t) => edges(sound(t)) === mine && (bones(sound(t)) === bones(sound(raw)) || sounds$1(t).some((x) => sounds$1(raw).includes(x)))));
+				const edges = (k) => `${k[0] === "a"}${k.endsWith("a")}`, mine = edges(sound$1(raw));
+				if (thin) thin = ![...all].some((n) => isKid(n) && tokens[n].flat().some((t) => edges(sound$1(t)) === mine && (bones(sound$1(t)) === bones(sound$1(raw)) || sounds$1(t).some((x) => sounds$1(raw).includes(x)))));
 				const heard = sounds$1(raw), seam = [...all].some((n) => isKid(n) && !exact.has(n) && tokens[n].some((name) => name.length > 1 && sounds$1(name.join("")).some((x) => heard.includes(x))) && !tokens[n].flat().some((t) => sounds$1(t).some((x) => heard.includes(x))));
 				return all.size ? {
 					exact,
@@ -779,7 +779,7 @@
 					const stem = w.raw.slice(0, -1);
 					found = [...stem].length > 1 ? look(stem) : null;
 					doer = !!found;
-					if (found) soft = sound(stem).length < 4 || alsoWord(stem);
+					if (found) soft = sound$1(stem).length < 4 || alsoWord(stem);
 				}
 				if (!found) return null;
 				if ((doer || to < w.to) && /ને$/u.test(w.raw) && !w.raw.endsWith("નને")) {
@@ -791,7 +791,7 @@
 					const toHim = !doer && I_DID.test(text.slice(0, w.from));
 					if (other && !toHim || !toHim && !(doer ? DOES_IT_GU.test(text.slice(w.to)) || TO_A_THING.test(text.slice(w.to)) : GETS.test(text.slice(w.to))) || doer && I_DID.test(text.slice(0, w.from))) soft = true;
 				}
-				if (to === w.to && !doer && /[\u0A80-\u0AFF]ન[ીા]$/u.test(w.raw) && bones(sound(w.raw.slice(0, -2))).replace(/[aeiou]/g, "").length > 1) soft = true;
+				if (to === w.to && !doer && /[\u0A80-\u0AFF]ન[ીા]$/u.test(w.raw) && bones(sound$1(w.raw.slice(0, -2))).replace(/[aeiou]/g, "").length > 1) soft = true;
 				const hit = {
 					...found,
 					to,
@@ -1516,10 +1516,10 @@
 /** A word that turns the sentence round. */
 	const NOT = /(?<![\p{L}\p{M}])(?:not|never|no|cannot|nahi|nahin|nahee|nai|नहीं|नही|नहि|मत|न|नाही|नको|નથી|નહીં|નહિ|નહી|ના)(?![\p{L}\p{M}])|n['’]t(?!\p{L})/iu;
 	/** The place of each "not" among the words; "can't" is one word, as "cannot" is. */
-	const places$1 = (t) => (t.normalize("NFC").match(/[\p{L}\p{M}\p{N}]+(?:['’]\p{L}+)?/gu) ?? []).flatMap((w, n) => NOT.test(w) ? [n] : []);
+	const places$2 = (t) => (t.normalize("NFC").match(/[\p{L}\p{M}\p{N}]+(?:['’]\p{L}+)?/gu) ?? []).flatMap((w, n) => NOT.test(w) ? [n] : []);
 	/** `unsure`: the words of `text` that the other did not hear; "can't" is "can" and "t" there. One word more or less before it ("can not") is the same "not". */
 	function turned(text, unsure, other) {
-		const mine = places$1(text), theirs = places$1(other);
+		const mine = places$2(text), theirs = places$2(other);
 		if (mine.length !== theirs.length) return true;
 		return unsure.some((w) => /^t$/i.test(w) || NOT.test(w)) && mine.some((n, i) => Math.abs(n - theirs[i]) > 1);
 	}
@@ -1527,11 +1527,11 @@
 // supabase/functions/review-words/ears.ts
 /** Fewer words in common than this, and the two did not hear the same: then no word is sure. Measured 29 Dec 2026: noise 0 to 25 of 100, badly heard speech from 37, clear speech from 88. */
 	const SPOKEN = 1 / 3;
-	const WORD$1 = /[\p{L}\p{M}\p{N}]+/gu;
-	const wordsOf$2 = (t) => t.normalize("NFC").match(WORD$1) ?? [];
+	const WORD$2 = /[\p{L}\p{M}\p{N}]+/gu;
+	const wordsOf$2 = (t) => t.normalize("NFC").match(WORD$2) ?? [];
 	const sounds = (w) => soundsLike(w) || w.toLowerCase();
 	/** For each word of `a` its place in `b`, in the same order; -1: it is not there. */
-	function places(a, b) {
+	function places$1(a, b) {
 		const d = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
 		for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) d[i][j] = a[i] === b[j] ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]);
 		const out = a.map(() => -1);
@@ -1542,7 +1542,7 @@
 	}
 	/** Both heard the same: enough of the longer answer, or, where one stopped early, most of the shorter one. */
 	function agree(a, b) {
-		const x = wordsOf$2(a).map(sounds), y = wordsOf$2(b).map(sounds), both = places(x, y).filter((j) => j >= 0).length;
+		const x = wordsOf$2(a).map(sounds), y = wordsOf$2(b).map(sounds), both = places$1(x, y).filter((j) => j >= 0).length;
 		return both / Math.max(1, x.length, y.length) >= SPOKEN || both >= 3 && both / Math.min(x.length, y.length) >= 1 / 2;
 	}
 	const SMALL = /* @__PURE__ */ new Set([
@@ -1567,7 +1567,7 @@
 	const says = (text, words) => words.some((w) => !SMALL.has(w.toLowerCase())) || NOT.test(text);
 	/** The sentences of a text, by letters and by words; `last` is behind the last word. */
 	function sentencesOf(text) {
-		const words = [...text.matchAll(WORD$1)].map((m) => ({
+		const words = [...text.matchAll(WORD$2)].map((m) => ({
 			text: m[0],
 			from: m.index,
 			end: m.index + m[0].length
@@ -1590,7 +1590,7 @@
 	}
 	/** What both heard is sure, all else is unsure. A sentence the other one heard differently carries its wording (`other`); one that only the other heard becomes words of its own. `others` empty: nobody else listened, so nothing is sure. Of several, one that heard harm is asked, else the one that heard most alike. */
 	function compare(parts, others) {
-		const whole = parts.map((p) => p.text).join(" "), alike = (o) => places(wordsOf$2(whole).map(sounds), wordsOf$2(o).map(sounds)).filter((j) => j >= 0).length, other = [...others].sort((a, b) => Number(!!safetyOf(b)) - Number(!!safetyOf(a)) || alike(b) - alike(a))[0]?.normalize("NFC").trim() ?? "", same = !!other && agree(whole, other);
+		const whole = parts.map((p) => p.text).join(" "), alike = (o) => places$1(wordsOf$2(whole).map(sounds), wordsOf$2(o).map(sounds)).filter((j) => j >= 0).length, other = [...others].sort((a, b) => Number(!!safetyOf(b)) - Number(!!safetyOf(a)) || alike(b) - alike(a))[0]?.normalize("NFC").trim() ?? "", same = !!other && agree(whole, other);
 		const mine = parts.flatMap((p, part) => {
 			const text = p.text.normalize("NFC"), { words, list } = sentencesOf(text);
 			return list.map((s) => ({
@@ -1604,7 +1604,7 @@
 			n
 		}))), theirs = sentencesOf(other);
 		theirs.words.map((_, j) => theirs.list.findIndex((s) => j >= s.first && j < s.last));
-		const at = places(own.map((w) => sounds(w.text)), theirs.words.map((w) => sounds(w.text))), belongs = theirs.words.map(() => -1), alone = /* @__PURE__ */ new Map();
+		const at = places$1(own.map((w) => sounds(w.text)), theirs.words.map((w) => sounds(w.text))), belongs = theirs.words.map(() => -1), alone = /* @__PURE__ */ new Map();
 		at.forEach((j, i) => {
 			if (j >= 0) belongs[j] = own[i].n;
 		});
@@ -1852,7 +1852,7 @@
 	}
 	/** Held against the engine's text, not counted by taps. Between two words that stayed, the longer side counts. */
 	function changedWords(s) {
-		const a = s.first.map((w) => w.text), b = s.now.map((p) => p.word.text), at = places(a, b);
+		const a = s.first.map((w) => w.text), b = s.now.map((p) => p.word.text), at = places$1(a, b);
 		let sum = 0, i0 = 0, j0 = 0;
 		const gap = (i, j) => {
 			sum += Math.max(i - i0, j - j0);
@@ -1887,6 +1887,63 @@
 		while (tail < want.length - head && tail < have.length - head && want[want.length - 1 - tail] === have[have.length - 1 - tail]) tail++;
 		const text = want.slice(head, want.length - tail).join(" "), count = have.length - tail - head, a = s.now[head - 1]?.line, b = s.now[head]?.line;
 		return count ? put(s, head, s.now.slice(head, head + count), split(text), apart(ends(s, head, count, text), split(text), b)) : add$1(s, head - 1, text, a !== void 0 && b !== void 0 ? (a + b) / 2 : void 0);
+	}
+
+// admin/voice-lab/hear/same.ts
+	const tidy = (w) => w.normalize("NFD").replace(/\u093C/g, "").replace(/ँ/g, "ं").normalize("NFC").toLowerCase();
+	/** A word in English letters and the only words in Hindi letters it may be: where the sound alone says too much ("ka" is not "कह") or too little ("mein" is "में"). */
+	const ONLY = new Map("a अ ए|aap आप|and एंड ऐंड एण्ड|an एन ऐन अन|are आर|as एज ऐज|at एट ऐट|ab अब|activity एक्टिविटी|all ऑल|balance बैलेंस|ball बॉल|be बी|but बट|by बाय बाई|colour कलर|color कलर|confident कॉन्फिडेंट|do दो डू|focus फोकस|for फॉर फोर|game गेम|go गो|group ग्रुप|hai है|hain हैं|he ही|her हर|hi ही हाय|his हिज|hu हूं|hum हम|in इन|is इस इज|it इट|ka का|kaam काम|kal कल|kam कम काम|kyu क्यों|kyun क्यों|mai मैं|main मैं|me में मे मी|mein में|my माय माई|na ना न|no नो|of ऑफ ऑव|on ऑन|or और ऑर|practice प्रैक्टिस|practise प्रैक्टिस|she शी|so सो|sound साउंड|teacher टीचर|the थे द दी दि|they दे|time टाइम|to तो टू टु|tum तुम|up अप|us उस अस|vah वह|vo वो वह|voh वो वह|was वाज वॉज|warm वार्म|we वी|were वर|with विद विथ|wo वो वह|woh वो वह|ya या|yah यह|ye ये यह|yeh ये यह|you यू".split("|").map((l) => {
+		const [w, ...forms] = l.split(" ");
+		return [w, new Set(forms.map(tidy))];
+	}));
+	/** English words whose u Hindi writes as अ: "jump" is "जंप". */
+	const SHORT_U = new Set("bus club cup drum drums fun hug hugs jump jumped jumping jumps just lunch much must number rug run runner running runs stuck such under".split(" "));
+	/** Two c are one, and the a that is spoken before a vowel standing alone ("गई" is "gayi"). */
+	const sound = (w) => soundsLike(w.replace(/c+h+/g, "ch").replace(/(?<=[\u0915-\u0939])(?=[इईएउऊओ])/gu, "अ")).replace(/^nahin$/, "nahi");
+	/** Hindi does not write which short a inside a word is silent: "गिरने" is "girne", "चलकर" is "chalkar". Every way to read it; the last letter keeps what stands before it. */
+	function readings(hindi) {
+		let all = [""];
+		const c = [...hindi], letter = (x) => !!x && /[\u0915-\u0939]/.test(x);
+		c.forEach((x, i) => {
+			const may = all.length < 16 && i > 0 && letter(x) && letter(c[i + 1]) && i + 2 < c.length;
+			all = all.flatMap((r) => may ? [r + x, `${r}${x}\u094D`] : [r + x]);
+		});
+		return all.map(sound);
+	}
+	const lettersOf = (w) => /\p{Script=Latin}/u.test(w) ? "latin" : /\p{Script=Devanagari}/u.test(w) ? "hindi" : "other";
+	/** Written in the letters of two languages. */
+	const otherLetters = (a, b) => lettersOf(a) !== lettersOf(b);
+	function across(latin, hindi) {
+		const only = ONLY.get(latin);
+		if (only) return only.has(hindi);
+		if (/aya/.test(latin) !== /(?<=[अआा\u0915-\u0939])या/u.test(hindi) || /ह$/.test(hindi) && !/h$/.test(latin) || hindi.length < 3 && /aa/.test(latin) && !/[आा]/.test(hindi)) return false;
+		const said = readings(hindi).filter(Boolean);
+		return [
+			latin,
+			latin.replace("ea", "ee"),
+			...SHORT_U.has(latin) ? [latin.replace("u", "a")] : []
+		].some((l) => said.includes(sound(l)));
+	}
+	/** Asked for every word against every word, and again with each letter typed. */
+	const known = /* @__PURE__ */ new Map();
+	function sameWord(x, y) {
+		if (x === y) return true;
+		const key = `${x}\n${y}`;
+		let is = known.get(key);
+		if (is === void 0) {
+			if (known.size > 2e5) known.clear();
+			known.set(key, is = compared(x, y));
+		}
+		return is;
+	}
+	function compared(x, y) {
+		const a = tidy(x), b = tidy(y);
+		if (a === b) return true;
+		if (!otherLetters(a, b)) return a.length > 2 && b.length > 2 && sound(a) === sound(b);
+		const [l, h] = lettersOf(a) === "latin" ? [a, b] : [b, a];
+		if (lettersOf(l) === "latin" && lettersOf(h) === "hindi") return across(l, h);
+		const s = sound(a);
+		return !!s && s === sound(b);
 	}
 
 // admin/voice-lab/doubt/doubts.ts
@@ -1931,8 +1988,18 @@
 			everyday: true
 		}
 	};
-	const plain$1 = (w) => w.normalize("NFC").toLowerCase();
+	const plain$2 = (w) => w.normalize("NFC").toLowerCase();
 	const latin = (w) => /\p{Script=Latin}/u.test(w);
+	/** For each word of `a` its place in `b`, in the same order; -1: it is not there. As `places` of the live app, with a rule in place of equal letters. */
+	function places(a, b, same) {
+		const like = a.map((x) => b.map((y) => same(x, y))), d = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+		for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) d[i][j] = like[i][j] ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]);
+		const out = a.map(() => -1);
+		for (let i = 0, j = 0; i < a.length && j < b.length;) if (like[i][j] && d[i][j] === d[i + 1][j + 1] + 1) out[i++] = j++;
+		else if (d[i + 1][j] >= d[i][j + 1]) i++;
+		else j++;
+		return out;
+	}
 	/** The parts of a text that are compared, each with the word it stands in and its place in the whole. */
 	function tokensOf(words) {
 		let whole = "";
@@ -1960,7 +2027,7 @@
 	}
 	/** For each word of `main` the other's wording where it heard something else, null where both heard the same. Taking every wording gives the other's text. */
 	function wordings(main, other, spelling) {
-		const a = tokensOf(main), b = tokensOf(other), at = places(a.tokens.map((t) => sounds(t.text)), b.tokens.map((t) => sounds(t.text)));
+		const a = tokensOf(main), b = tokensOf(other), at = places(a.tokens.map((t) => t.text), b.tokens.map((t) => t.text), sameWord);
 		const differs = main.map(() => false), theirs = main.map(() => /* @__PURE__ */ new Set()), matched = /* @__PURE__ */ new Set();
 		at.forEach((j, i) => {
 			const { word, text } = a.tokens[i];
@@ -1971,7 +2038,7 @@
 			matched.add(j);
 			theirs[word].add(j);
 			const said = b.tokens[j].text;
-			if (spelling && plain$1(said) !== plain$1(text) && latin(said) === latin(text)) differs[word] = true;
+			if (spelling && plain$2(said) !== plain$2(text) && latin(said) === latin(text)) differs[word] = true;
 		});
 		const pairs = at.flatMap((j, i) => j < 0 ? [] : [{
 			i,
@@ -2023,7 +2090,7 @@
 		for (const m of hidden.text.matchAll(/Child [A-Z]{1,2}/g)) {
 			const w = who.who(m[0]);
 			if (!w || w.unknown === null || !w.ids.length || w.word && !everyday) continue;
-			if (parts.some((p) => plain$1(p) === plain$1(w.said) || latin(p) !== latin(w.said) && soundsLike(p) === soundsLike(w.said))) continue;
+			if (parts.some((p) => plain$2(p) === plain$2(w.said) || latin(p) !== latin(w.said) && soundsLike(p) === soundsLike(w.said))) continue;
 			const [from] = hidden.back(m.index, m.index + m[0].length), at = ends.findIndex((e) => e > from);
 			if (at >= 0) out[at] = w.ids.map((id) => list[Number(id)]).join(" or ");
 		}
@@ -2076,12 +2143,12 @@
 		});
 		return out;
 	}
-	/** The marks held against what was really said. Capitals and stops are no mistake. */
+	/** The marks held against what was really said. Capitals, stops and other letters are no mistake; another spelling in the same letters is one the founder put right. */
 	function howWell(marked, truth) {
-		const said = wordsOf$2(truth).map(plain$1), own = marked.flatMap((m, word) => wordsOf$2(m.text).map((t) => ({
-			t: plain$1(t),
+		const said = wordsOf$2(truth).map(plain$2), own = marked.flatMap((m, word) => wordsOf$2(m.text).map((t) => ({
+			t: plain$2(t),
 			word
-		}))), at = places(own.map((o) => o.t), said), doubted = marked.map(isMarked), wrong = marked.map(() => false), used = marked.map(() => false), out = {
+		}))), at = places(own.map((o) => o.t), said, (x, y) => x === y || otherLetters(x, y) && sameWord(x, y)), doubted = marked.map(isMarked), wrong = marked.map(() => false), used = marked.map(() => false), out = {
 			wrongMarked: 0,
 			wrongMissed: 0,
 			rightMarked: 0
@@ -2370,7 +2437,7 @@
 		return e;
 	}
 	const clock$1 = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-	const words = (n) => `${n} word${n === 1 ? "" : "s"}`;
+	const words$1 = (n) => `${n} word${n === 1 ? "" : "s"}`;
 	/** The look of both tabs, in the colours of the page. */
 	const LOOK$2 = `
 .rv{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.rv [hidden]{display:none!important}.rv p,.rv h2,.rv h3{margin:0}.rv-m{color:var(--mut,#a9bccb);font-size:14px}.rv-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -2396,18 +2463,116 @@
 		all[to].focus();
 	}
 
+// admin/voice-lab/hear/names.ts
+	const WORD$1 = /[\p{L}\p{M}\p{N}]+/gu;
+	const plain$1 = (w) => w.toLowerCase();
+	const words = (t) => t.normalize("NFC").match(WORD$1) ?? [];
+	/** Written onto a name. */
+	const ENDINGS$1 = "ने को से के का की में जी ne ko se ke ji s".split(" ");
+	const without = (w) => ENDINGS$1.filter((e) => w.endsWith(e) && w.length - e.length > 2).map((e) => w.slice(0, -e.length));
+	/** Letter by letter, or the same sound in the letters of the other language. "Meera" for "Mira" is not heard right: the app would have to ask. */
+	const right$1 = (a, b) => a === b || otherLetters(a, b) && sameWord(a, b);
+	function saidIn(truth, list) {
+		const raw = words(truth), low = raw.map(plain$1), out = [], who = disguise(list.map((n, i) => ({
+			id: String(i),
+			names: [n.name]
+		})));
+		const found = who.hide(truth.normalize("NFC")).labels.flatMap((l) => who.who(l) ?? []).filter((w) => !w.word), everyday = list.map((n) => {
+			const w = disguise([{
+				id: "x",
+				names: [n.name]
+			}]);
+			return w.hide(plain$1(n.name)).labels.some((l) => w.who(l)?.word);
+		});
+		for (let i = 0; i < raw.length;) {
+			const all = [], take = (name, as, good) => {
+				all.push({
+					name,
+					as,
+					good
+				});
+			};
+			list.forEach(({ name, parts }, n) => {
+				if (everyday[n] && !found.some((w) => words(w.said).includes(raw[i]))) return;
+				for (const count of /* @__PURE__ */ new Set([parts.length, 1])) {
+					const own = low.slice(i, i + count);
+					if (own.length < count) continue;
+					const last = count - 1, ends = without(own[last]).find((w) => right$1(w, parts[last]));
+					if (own.every((w, k) => w === parts[k])) take(name, own, 3);
+					else if (own.every((w, k) => right$1(w, parts[k]))) take(name, own, 2);
+					else if (ends && own.slice(0, last).every((w, k) => right$1(w, parts[k]))) take(name, [...own.slice(0, last), ends], 2);
+					else if (own.every((w, k) => sameWord(w, parts[k]))) take(name, own, 1);
+				}
+				if (found.some((w) => w.ids.length === 1 && w.ids[0] === String(n) && w.said === raw[i])) take(name, [low[i]], 0);
+			});
+			const b = all.sort((x, y) => y.as.length - x.as.length || y.good - x.good)[0];
+			if (b) {
+				out.push({
+					name: b.name,
+					as: b.as
+				});
+				i += b.as.length;
+			} else i++;
+		}
+		return out;
+	}
+	/** Null: no listed name was said. */
+	function namesRight(truth, heard, names) {
+		const list = [...new Map(names.map((n) => ({
+			name: n.trim(),
+			parts: words(n).map(plain$1)
+		})).filter((n) => n.parts.length).map((n) => [n.parts.join(" "), n])).values()];
+		if (!list.length) return null;
+		const said = saidIn(truth, list), b = words(heard).map(plain$1), listed = new Set(list.flatMap((n) => n.parts));
+		if (!said.length) return null;
+		const at = (s, j, is) => s.as.every((w, k) => {
+			const h = b[j + k];
+			return h !== void 0 && (is(w, h) || k === s.as.length - 1 && !listed.has(h) && without(h).some((x) => is(w, x)));
+		});
+		const d = Array.from({ length: said.length + 1 }, () => new Array(b.length + 1).fill(0));
+		for (let i = said.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) d[i][j] = Math.max(d[i + 1][j], d[i][j + 1], at(said[i], j, right$1) ? 1 + d[i + 1][Math.min(b.length, j + said[i].as.length)] : 0);
+		const used = /* @__PURE__ */ new Set(), left = [];
+		const use = (s, j) => s.as.forEach((_, k) => used.add(j + k));
+		for (let i = 0, j = 0; i < said.length;) {
+			const s = said[i];
+			if (j < b.length && at(s, j, right$1) && d[i][j] === 1 + d[i + 1][Math.min(b.length, j + s.as.length)]) {
+				use(s, j);
+				j += s.as.length;
+				i++;
+			} else if (j < b.length && d[i][j] === d[i][j + 1]) j++;
+			else {
+				left.push(s);
+				i++;
+			}
+		}
+		const asked = [], lost = [];
+		for (const s of left) {
+			const j = b.findIndex((_, n) => !s.as.some((_w, k) => used.has(n + k)) && at(s, n, sameWord));
+			if (j < 0) lost.push(s.name);
+			else {
+				use(s, j);
+				asked.push(s.name);
+			}
+		}
+		return {
+			said: said.length,
+			right: said.length - left.length,
+			lost,
+			asked
+		};
+	}
+
 // admin/voice-lab/hear/score.ts
 	const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 	const bare = (t) => t.normalize("NFC").toLowerCase();
 	const wordsOf$1 = (t) => bare(t).match(WORD) ?? [];
-	const equal = (a, b) => a === b || a.length > 2 && b.length > 2 && soundsLike(a) === soundsLike(b);
 	/** The cheapest way from one text to the other: pairs of places, null where a word is missing or added. */
 	function align(a, b) {
 		const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_x, j) => i ? j ? 0 : i : j));
-		for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j - 1] + (equal(a[i - 1], b[j - 1]) ? 0 : 1), d[i - 1][j] + 1, d[i][j - 1] + 1);
+		for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j - 1] + (sameWord(a[i - 1], b[j - 1]) ? 0 : 1), d[i - 1][j] + 1, d[i][j - 1] + 1);
 		const out = [];
 		let i = a.length, j = b.length;
-		while (i || j) if (i && j && d[i][j] === d[i - 1][j - 1] + (equal(a[i - 1], b[j - 1]) ? 0 : 1)) out.push([--i, --j]);
+		while (i || j) if (i && j && d[i][j] === d[i - 1][j - 1] + (sameWord(a[i - 1], b[j - 1]) ? 0 : 1)) out.push([--i, --j]);
 		else if (i && d[i][j] === d[i - 1][j] + 1) out.push([--i, null]);
 		else out.push([null, --j]);
 		return out.reverse();
@@ -2416,25 +2581,12 @@
 	function measure(truth, heard, names) {
 		const a = wordsOf$1(truth), b = wordsOf$1(heard);
 		if (!a.length) return null;
-		const bad = align(a, b).filter(([i, j]) => i === null || j === null || !equal(a[i], b[j]));
-		const found = (n, text) => {
-			const d = disguise([{
-				id: "x",
-				names: [n]
-			}]), who = d.hide(text).labels.map((l) => d.who(l)).filter((w) => w?.ids.includes("x"));
-			return who.some((w) => w.sure) ? "right" : who.length ? "asked" : "lost";
-		};
-		const said = names.filter((n) => n.trim() && found(n, truth) !== "lost"), is = (what) => said.filter((n) => found(n, heard) === what);
+		const bad = align(a, b).filter(([i, j]) => i === null || j === null || !sameWord(a[i], b[j]));
 		return {
 			words: a.length,
 			wrong: bad.length,
 			percent: Math.round(bad.length / a.length * 100),
-			names: said.length ? {
-				said: said.length,
-				right: is("right").length,
-				lost: is("lost"),
-				asked: is("asked")
-			} : null,
+			names: namesRight(truth, heard, names),
 			invented: bad.filter(([i]) => i === null).map(([, j]) => b[j])
 		};
 	}
@@ -2448,7 +2600,7 @@
 			text,
 			same: false
 		}));
-		for (const [i, j] of align(p, q)) if (i !== null && j !== null && equal(p[i], q[j])) left[i].same = right[j].same = true;
+		for (const [i, j] of align(p, q)) if (i !== null && j !== null && sameWord(p[i], q[j])) left[i].same = right[j].same = true;
 		return {
 			left,
 			right
@@ -5867,7 +6019,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 					id: "hear-truth",
 					rows: 3
 				}), none = line("No recording yet. Make one in the Recording tab or talk above."), answers = el("div", { className: "grid" });
-				host.replaceChildren(el("div", { className: "hear" }, el("style", {}, LOOK), el("h2", {}, "Engines"), missing, list, el("h2", {}, "Words while you talk"), field("Engine for live words", liveEngine), field("Second listener", second, el("span", { className: "m" }, "Hears the same recording after Stop, so that doubtful words can be found.")), warn, el("div", { className: "row" }, start, stopTalk), level, liveNote, liveWords, mayChange, pair, saveNote, saveBox, el("h2", {}, "One recording, several engines"), none, field("Recording", which), choices, el("div", { className: "row" }, run, stopAll), note, field("What was really said", truth, el("span", { className: "m" }, "Type it to see wrong words. The same sound in another spelling or other letters counts as right.")), answers));
+				host.replaceChildren(el("div", { className: "hear" }, el("style", {}, LOOK), el("h2", {}, "Engines"), missing, list, el("h2", {}, "Words while you talk"), field("Engine for live words", liveEngine), field("Second listener", second, el("span", { className: "m" }, "Hears the same recording after Stop, so that doubtful words can be found.")), warn, el("div", { className: "row" }, start, stopTalk), level, liveNote, liveWords, mayChange, pair, saveNote, saveBox, el("h2", {}, "One recording, several engines"), none, field("Recording", which), choices, el("div", { className: "row" }, run, stopAll), note, field("What was really said", truth, el("span", { className: "m" }, "Type it to see wrong words. The same sound in another spelling or other letters counts as right. Numbers written as figures, and some English words in Hindi letters, still count as wrong.")), answers));
 				const buttons = () => {
 					const live = optionOf(liveEngine.value), o = live?.transcriber.option, busy = !!running || !!talk;
 					off(run, busy || !recordings.length);
@@ -8183,7 +8335,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 	const asEnglish = (text) => text.replace(/[\u0900-\u0963\u0966-\u096F\u0971-\u097F]+/g, hindiWord);
 	/** What was typed while English letters were shown: each word that still reads as it was shown gets its first letters back. */
 	function keepLetters(first, typed) {
-		const own = first.split(/\s+/).filter(Boolean), now = typed.split(/\s+/).filter(Boolean), at = places(now, own.map(asEnglish));
+		const own = first.split(/\s+/).filter(Boolean), now = typed.split(/\s+/).filter(Boolean), at = places$1(now, own.map(asEnglish));
 		return now.map((w, i) => at[i] >= 0 ? own[at[i]] : w).join(" ");
 	}
 
@@ -8367,7 +8519,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 				audio.load(row.recording);
 				audio.rate(speed);
 				paint(top, h("p", {}, `Written by ${desk.nameOf(row.engine)}. Tap a word to hear it and to correct it.`));
-				const n = changedWords(s), said = n ? `You changed ${words(n)}.` : "You changed nothing yet.", state = desk.saving(), line = state === "failed" ? `${said} Not saved on this phone yet.` : said;
+				const n = changedWords(s), said = n ? `You changed ${words$1(n)}.` : "You changed nothing yet.", state = desk.saving(), line = state === "failed" ? `${said} Not saved on this phone yet.` : said;
 				if (status.textContent !== line) status.textContent = line;
 				paint(tools, h("div", {
 					class: "rv-row",
