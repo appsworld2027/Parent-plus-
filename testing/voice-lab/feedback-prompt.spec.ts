@@ -67,3 +67,24 @@ for (const width of [320, 360, 390, 430, 1280]) test(`VL-I-05 the editor and the
 test('the field says which names our check does not find', async ({ lab, page }) => {
   await start(lab, page); const area = text(page); await expect(area).toHaveAccessibleDescription(/misspelt name/); await expect(area).toHaveAccessibleDescription(/hidden inside a word in small letters/); await expect(area).toHaveAccessibleDescription(/not found/); await expect(area).toHaveAccessibleDescription(/check the text yourself/);
 });
+/* ---------- a fault in the list of names: the list before it is never used in its place ---------- */
+const MANY = [...Array.from({ length: 30 }, (_, i) => `Name${String.fromCharCode(65 + (i % 26))}${i}`), 'zoravar'].join(', '), NO_COMMA = 'mira kabir zoya zoravar ishaan vivaan anaya';
+const names = (page: Page) => page.getByLabel('Children’s names, invented'), inputs = (page: Page) => page.locator('#inputs');
+/** The new list is typed and the box closed again, so nothing of the fault is to be seen. */
+async function typeNames(page: Page, list: string) { if (!await names(page).isVisible()) await inputs(page).locator('summary').click(); await names(page).fill(list); await inputs(page).locator('summary').click(); await expect(names(page)).toBeHidden(); }
+for (const [what, list, why] of [['31 names', MANY, 'At most 30 names. There are 31.'], ['a forgotten comma', NO_COMMA, 'At most 40 letters for one name.']] as const) test(`VL-I-06 ${what}: no service is asked and no prompt is saved with the old list; it says why and opens the box; the rules still run`, async ({ lab, page }) => {
+  await lab.give({ inputs: INPUTS, transcript: keptTranscript({ corrected: 'zoravar was brave today.' }) }); await lab.open('feedback'); await page.getByRole('checkbox', { name: 'Use Text model on Groq' }).check(); await typeNames(page, list); const status = page.locator('#panel-feedback').getByRole('status').filter({ hasText: 'names in My inputs' });
+  await press(page, 'Run').click(); await expect(status).toHaveText(`The names in My inputs cannot be used. ${why} Nothing was run.`); await expect(names(page)).toBeFocused(); await expect(inputs(page).getByText(why)).toBeVisible(); await expect(card(page)).toHaveCount(0);
+  await inputs(page).locator('summary').click(); await page.getByRole('checkbox', { name: 'Use Fixed rules' }).check(); await press(page, 'Run').click(); await expect(status).toHaveText(`Finished: 1 of 1 gave a result. The names in My inputs cannot be used. ${why} No service was asked.`); await expect(card(page)).toHaveCount(1); await expect(names(page)).toBeVisible();
+  await inputs(page).locator('summary').click(); await heading(page).click(); await text(page).fill('Praise zoravar.'); await saveAs(page, 'One'); await expect(status.filter({ hasText: 'Not saved' })).toHaveText(`Not saved. The names in My inputs cannot be used. ${why}`); await expect(names(page)).toBeFocused(); expect(asked(lab)).toHaveLength(0); expect(saves(lab)).toHaveLength(0);
+  await names(page).fill('mira, zoravar'); await text(page).fill('Be kind.'); await saveAs(page, 'One'); await expect(page.getByText('Saved as “One”.')).toBeVisible(); await press(page, 'Run').click(); await expect(card(page)).toHaveCount(3); expect(asked(lab)[0].json.inputs.names).toEqual(['mira', 'zoravar']); expect(saves(lab)[0].json.names).toEqual(['mira', 'zoravar']);
+});
+test('VL-I-06 "Run again" asks no service either while the names have a fault', async ({ lab, page }) => {
+  lab.server.doors.feedback = () => ({ ok: false, code: 'FULL' }); await start(lab, page); await press(page, 'Run').click(); await expect(card(page)).toContainText('full'); expect(asked(lab)).toHaveLength(1);
+  await typeNames(page, MANY); await card(page).getByRole('button', { name: 'Run again' }).click(); await expect(names(page)).toBeFocused(); await expect(page.locator('#panel-feedback').getByText(/names in My inputs cannot be used/)).toBeVisible(); await expect(card(page)).toHaveCount(1); expect(asked(lab)).toHaveLength(1);
+});
+test('VL-I-06 after a reload the names with the fault still stand there, with the reason, and still no service is asked', async ({ lab, page }) => {
+  await start(lab, page); await typeNames(page, MANY); await page.reload(); await expect(names(page)).toBeVisible(); await expect(names(page)).toHaveValue(MANY); await expect(inputs(page).getByText('At most 30 names. There are 31.')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Use Text model on Groq' }).check(); await press(page, 'Run').click(); await expect(names(page)).toBeFocused(); expect(asked(lab)).toHaveLength(0);
+  await names(page).fill('Mira'); await page.reload(); await expect(names(page)).toBeHidden(); await expect(inputs(page).locator('summary')).toContainText('1 name'); await inputs(page).locator('summary').click(); await expect(names(page)).toHaveValue('Mira');
+});

@@ -36,17 +36,17 @@ export function whatWasSent(row: KeptFeedback): HTMLElement {
   // Long texts are made only when somebody wants to read them.
   box.ontoggle = () => {
     if (drawn || !box.open) return; drawn = true; if (!row.sent.length) add(inside, el('p', whySentIsEmpty(row))); else add(inside, ...row.sent.flatMap(request));
-    if (r.ok && row.sent.length && r.labels.length) add(inside, part('Names stay here', r.labels.map(l => el('li', `${l.label} is ${l.name || 'somebody not on your list'} on this phone.`))));
+    if (r.ok && row.sent.length && r.labels.length) add(inside, part('Who the labels are', r.labels.map(l => el('li', `${l.label} is ${l.name || 'somebody not on your list'} on this phone.`))));
     if (r.ok) add(inside, part('What our checks removed', [...droppedLines(r.dropped), ...withheldLines(r.withheld)]));
   }; return box;
 }
 /** What a run gave, or why it gave nothing. */
 export function outcome(row: KeptFeedback): Node[] {
   const { result: r, input } = row; if (!r.ok) {
-    const back = readyFor(input.words, input.inputs).withheld, say = LAB_ERRORS[r.code]?.say ?? 'The service failed.'; return [el('p', r.words?.length ? `${say} ${r.words.join(', ')}` : say), ...(back.length ? [part('Kept back, not sent', withheldLines(back))] : [])];
+    const back = readyFor(input.words, input.inputs).withheld, say = LAB_ERRORS[r.code]?.say ?? 'The service failed.'; return [el('p', r.words?.length ? `${say} ${r.words.join(', ')}` : say), ...(back.length ? [part('Kept back, not sent to an AI', withheldLines(back))] : [])];
   }
   const line = (l: FeedbackLine) => add(el('li'), l.child === null ? null : el('strong', `${input.inputs.names[l.child] ?? 'A child'}: `), l.text, quoted(l.quote));
-  return [...(['coach', 'parent', 'children', 'next', 'unsure'] as const).map(p => part(PARTS[p], r[p].map(line))), ...(r.dropped.length ? [part('Dropped lines', droppedLines(r.dropped))] : []), ...(r.withheld.length ? [part('Kept back, not sent', withheldLines(r.withheld))] : [])];
+  return [...(['coach', 'parent', 'children', 'next', 'unsure'] as const).map(p => part(PARTS[p], r[p].map(line))), ...(r.dropped.length ? [part('Dropped lines', droppedLines(r.dropped))] : []), ...(r.withheld.length ? [part('Kept back, not sent to an AI', withheldLines(r.withheld))] : [])];
 }
 /** Good, OK or Bad, and a note. `keep` gets what changed; `now` hands over a note that is still being typed. */
 export function rating(row: KeptFeedback, keep: (part: Partial<Rating>) => void): { box: HTMLElement; now(): void } {

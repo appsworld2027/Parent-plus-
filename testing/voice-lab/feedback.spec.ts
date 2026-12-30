@@ -36,7 +36,7 @@ test('VL-E-17 no transcript yet: what to do first', async ({ lab, page }) => {
 });
 test('VL-E-01 two services and the rules side by side, on the same words', async ({ lab, page }) => {
   await lab.give({ transcript: said() }); await lab.open('feedback'); await expect(page.getByText(/written by Whisper on Groq/)).toBeVisible();
-  const cloud = page.locator('[data-option="groq-feedback"]'); await expect(cloud).toContainText('✓ Ready'); await expect(cloud).toContainText('Your words leave this phone, names hidden. The sound stays.'); await expect(cloud).toContainText('Free · 20 requests a day in this lab');
+  const cloud = page.locator('[data-option="groq-feedback"]'); await expect(cloud).toContainText('✓ Ready'); await expect(cloud).toContainText('Your words and your inputs go to our server. It hides the names before an AI is asked, and keeps nothing. The sound stays.'); await expect(cloud).toContainText('Free · 20 requests a day in this lab');
   await expect(page.locator('[data-option="fixed-rules"]')).toContainText('Nothing leaves this phone.');
   await tick(page, 'Fixed rules').check(); await tick(page, 'Text model on Cloudflare').check(); await tick(page, 'Text model on Groq').check(); await run(page).click();
   for (const name of ['Fixed rules', 'Text model on Cloudflare', 'Text model on Groq']) await expect(part(result(page, name), 'For the coach')).toBeVisible();
@@ -68,7 +68,7 @@ test('VL-E-02, 03 every part, a line per child with its exact words, and dropped
   await expect(part(card, 'For the coach')).toContainText('The warm up was too long.'); await expect(part(card, 'For parents')).toContainText('The children enjoyed the forward roll.'); await expect(part(card, 'Next step')).toContainText('You will do cartwheels.'); await expect(part(card, 'Not sure about')).toContainText('It is not clear how long the warm up was.');
   const child = part(card, 'Each child').getByRole('listitem'); await expect(child).toHaveCount(1); await expect(child).toContainText('Mira'); await expect(child).toContainText('“Mira was brave on the beam.”');
   const dropped = part(card, 'Dropped lines'); await expect(dropped).toContainText('sang a song'); await expect(dropped).toContainText('Its words are not in the transcript'); await expect(part(card, 'Each child')).not.toContainText('sang');
-  await expect(part(card, 'Kept back, not sent')).toContainText('Kabir hit Zoya on the head.');
+  await expect(part(card, 'Kept back, not sent to an AI')).toContainText('Kabir hit Zoya on the head.');
 });
 test('VL-E-05, 06, 07 what is shown is the caught request, letter by letter, with every part, no name and no key', async ({ lab, page }) => {
   const caught = realServer(lab); await lab.give({ transcript: said() }); await lab.open('feedback'); await tick(page, 'Text model on Groq').check(); await tick(page, 'Text model on Cloudflare').check(); await run(page).click(); await expect(page.getByRole('article', { name: /^Result of/ })).toHaveCount(2);
@@ -77,13 +77,13 @@ test('VL-E-05, 06, 07 what is shown is the caught request, letter by letter, wit
     expect(await part(card, 'Complete request').textContent()).toBe(call.body); await expect(card).toContainText(`${call.method} ${call.url.replace(ENV.CLOUDFLARE_ACCOUNT_ID!, '…')}`);
     const body = JSON.parse(call.body), material = JSON.parse(body.messages[1].content); expect(await part(card, 'Instruction').textContent()).toBe(body.messages[0].content); expect(await part(card, 'Transcript as it was sent').textContent()).toBe(material.words); expect(material.words).toContain('Child A was brave');
     await expect(part(card, 'My inputs as they were sent')).toContainText('Gymnastics'); await expect(part(card, 'Answer form')).toContainText('json_schema'); await expect(card).toContainText(`Model: ${body.model}`); await expect(part(card, 'Settings')).toContainText('temperature');
-    expect(await part(card, 'Raw answer').textContent()).toContain('sang a song'); await expect(part(card, 'What our checks removed')).toContainText('sang a song'); await expect(card).toContainText(`${new TextEncoder().encode(call.body).length} bytes`); await expect(card).toContainText(/Time: \d/); await expect(card).toContainText('Child A is Mira on this phone');
+    expect(await part(card, 'Raw answer').textContent()).toContain('sang a song'); await expect(part(card, 'What our checks removed')).toContainText('sang a song'); await expect(card).toContainText(`${new TextEncoder().encode(call.body).length} bytes`); await expect(card).toContainText(/Time: \d/); await expect(part(card, 'Who the labels are')).toContainText('Child A is Mira on this phone');
     await expect(card).toContainText('The key travels in a header and is never shown.'); const shown = (await card.textContent())!; expect(shown).not.toMatch(/cf-token|groq-key|acc0000/); for (const c of caught) expect(c.body).not.toMatch(/mira|kabir|zoya/i);
   }
 });
 test('VL-E-06, 14 a run that failed: plain words, what was sent stays readable, run again', async ({ lab, page }) => {
   const caught = realServer(lab, () => new Response('{"error":"busy"}', { status: 429 })); await lab.give({ transcript: said() }); await lab.open('feedback'); await tick(page, 'Text model on Groq').check(); await tick(page, 'Fixed rules').check(); await run(page).click();
-  const card = result(page, 'Text model on Groq'); await expect(card).toContainText('The service is full just now.'); await expect(part(result(page, 'Fixed rules'), 'For the coach')).toBeVisible(); await expect(part(card, 'Kept back, not sent')).toContainText('Kabir hit Zoya'); await open(card);
+  const card = result(page, 'Text model on Groq'); await expect(card).toContainText('The service is full just now.'); await expect(part(result(page, 'Fixed rules'), 'For the coach')).toBeVisible(); await expect(part(card, 'Kept back, not sent to an AI')).toContainText('Kabir hit Zoya'); await open(card);
   expect(await part(card, 'Complete request').textContent()).toBe(caught[0].body); expect(await part(card, 'Raw answer').textContent()).toBe('{"error":"busy"}');
   realServer(lab); await card.getByRole('button', { name: 'Run again' }).click(); await expect(page.getByRole('article', { name: /^Result of Text model on Groq/ })).toHaveCount(2); await expect(part(result(page, 'Text model on Groq').first(), 'For the coach')).toBeVisible(); await expect(card.last()).toContainText('The service is full');
 });

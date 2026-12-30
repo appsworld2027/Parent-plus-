@@ -46,7 +46,7 @@ const names = new Map<string, string>();
 function showLeft(l: Left) { left = l; $('left').textContent = `Free requests left today: ${SERVICES.map(s => `${SERVICE_NAMES[s]} ${l[s]}`).join(' · ')}. A new day begins at 5:30 in the morning, India time.`; tell(); }
 const online = () => navigator.onLine !== false, inputs = mountInputs($<HTMLDetailsElement>('inputs'), localStorage, tell);
 const lab: Lab = {
-  inputs: inputs.now, left: () => left, online, transcript: using.transcript, recording: using.recording, say, changed(then) { waiting.push(then); }, choose(part) { using.choose(part); tell(); }, choice: using.choice,
+  inputs: inputs.now, namesFault: inputs.namesFault, left: () => left, online, transcript: using.transcript, recording: using.recording, say, changed(then) { waiting.push(then); }, choose(part) { using.choose(part); tell(); }, choice: using.choice,
   use(what) { using.use(what); drawPick(); tell(); },
   record: (recorder, on) => record(recorder, on),
   ask: createAsk({ session, url: client.supabaseUrl, key: client.supabasePublishableKey, fetch: fetch.bind(window), online, left: showLeft }),

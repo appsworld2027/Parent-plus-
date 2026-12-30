@@ -13,7 +13,7 @@ export function prepare(): Promise<LabError | null> {
   if (!hasMicrophone()) return Promise.resolve('NOT_HERE');
   return loading ??= (async () => { context ??= new AudioContext(); await context.audioWorklet.addModule(TAP); return null; })().catch(e => { console.warn(e); loading = null; return navigator.onLine === false ? 'OFFLINE' as const : 'NOT_HERE' as const; });
 }
-const NONE = ['NotFoundError', 'DevicesNotFoundError', 'OverconstrainedError'];
+const NONE = ['NotFoundError', 'DevicesNotFoundError', 'OverconstrainedError'], /** Allowed, but another app or a call holds it. */ BUSY = ['NotReadableError', 'TrackStartError', 'AbortError'];
 type Lock = { release(): Promise<void> };
 
 /** `want`: what is asked of the phone, exactly as given. */
@@ -21,7 +21,7 @@ export async function openMicrophone(want: MediaTrackConstraints | true, asked: 
   // resume() in the same moment as the tap on the button: a phone does not allow it later.
   const loaded = prepare(), ctx = context; void ctx?.resume().catch(() => undefined); const fault = await loaded; if (fault || !ctx) return { ok: false, code: fault ?? 'NOT_HERE' };
   const rest = () => { void ctx.suspend().catch(() => undefined); }; let stream: MediaStream;
-  try { if (signal.aborted) throw new Error('left'); stream = await navigator.mediaDevices.getUserMedia({ audio: want }); } catch (e) { rest(); return { ok: false, code: signal.aborted ? 'STOPPED' : NONE.includes((e as Error).name) ? 'MIC_NONE' : 'MIC_REFUSED' }; }
+  try { if (signal.aborted) throw new Error('left'); stream = await navigator.mediaDevices.getUserMedia({ audio: want }); } catch (e) { rest(); return { ok: false, code: signal.aborted ? 'STOPPED' : NONE.includes((e as Error).name) ? 'MIC_NONE' : BUSY.includes((e as Error).name) ? 'MIC_BUSY' : 'MIC_REFUSED' }; }
   const track = stream.getAudioTracks()[0], back = () => { stream.getTracks().forEach(t => t.stop()); rest(); }; if (signal.aborted || !track) { back(); return { ok: false, code: signal.aborted ? 'STOPPED' : 'MIC_NONE' }; }
   let source: MediaStreamAudioSourceNode, tap: AudioWorkletNode;
   try { source = ctx.createMediaStreamSource(stream); tap = new AudioWorkletNode(ctx, 'voice-lab-tap', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit', channelInterpretation: 'speakers' }); } catch (e) { console.error(e); back(); return { ok: false, code: 'NOT_HERE' }; }

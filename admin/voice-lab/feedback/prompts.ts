@@ -2,6 +2,8 @@
 import type { PromptVersion } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
 
 export const NOT_SAVED = 'Edited, not saved';
+/** Why nothing goes to our server while the list of names has a fault (Lab.namesFault). */
+export const namesRefused = (why: string): string => `The names in My inputs cannot be used. ${why}`;
 /** A text field writes every line end as one sign. */
 const lines = (t: string) => t.replace(/\r\n?/g, '\n'), same = (a: string, b: string) => lines(a) === lines(b);
 /** Found by comparing texts, letter for letter. */

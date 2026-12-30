@@ -153,6 +153,10 @@
 			status: 0,
 			say: "This device has no microphone."
 		},
+		MIC_BUSY: {
+			status: 0,
+			say: "The microphone could not be opened. Another app or a call may be using it. Close it and try again."
+		},
 		NOT_HERE: {
 			status: 0,
 			say: "This does not work in this browser."
@@ -4144,7 +4148,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 		"may-leave": "Sound may leave this phone"
 	};
 	/** Where the sound and the words go, one text for the tabs a, b and e (CONTRACT.md section 1). */
-	const privacy = (o) => o.kind !== "feedback" ? SOUND[o.sound] : o.service ? "Your words leave this phone, names hidden. The sound stays." : "Nothing leaves this phone.";
+	const privacy = (o) => o.kind !== "feedback" ? SOUND[o.sound] : o.service ? "Your words and your inputs go to our server. It hides the names before an AI is asked, and keeps nothing. The sound stays." : "Nothing leaves this phone.";
 	const statusLabel = (s) => {
 		const t = el$1("span", STATES[s.state], "tag");
 		t.dataset.state = s.state;
@@ -4330,6 +4334,8 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 
 // admin/voice-lab/feedback/prompts.ts
 	const NOT_SAVED = "Edited, not saved";
+	/** Why nothing goes to our server while the list of names has a fault (Lab.namesFault). */
+	const namesRefused = (why) => `The names in My inputs cannot be used. ${why}`;
 	/** A text field writes every line end as one sign. */
 	const lines = (t) => t.replace(/\r\n?/g, "\n");
 	const same = (a, b) => lines(a) === lines(b);
@@ -4515,6 +4521,11 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 		}
 		async function save() {
 			if (busy) return;
+			const wrong = lab.namesFault();
+			if (wrong) {
+				status.textContent = `Not saved. ${namesRefused(wrong)}`;
+				return;
+			}
 			const called = nameInput.value.trim(), instruction = area.value, names = lab.inputs().names;
 			status.textContent = "";
 			name.fault("");
@@ -4723,7 +4734,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 			drawn = true;
 			if (!row.sent.length) add(inside, el$1("p", whySentIsEmpty(row)));
 			else add(inside, ...row.sent.flatMap(request));
-			if (r.ok && row.sent.length && r.labels.length) add(inside, part("Names stay here", r.labels.map((l) => el$1("li", `${l.label} is ${l.name || "somebody not on your list"} on this phone.`))));
+			if (r.ok && row.sent.length && r.labels.length) add(inside, part("Who the labels are", r.labels.map((l) => el$1("li", `${l.label} is ${l.name || "somebody not on your list"} on this phone.`))));
 			if (r.ok) add(inside, part("What our checks removed", [...droppedLines(r.dropped), ...withheldLines(r.withheld)]));
 		};
 		return box;
@@ -4733,7 +4744,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 		const { result: r, input } = row;
 		if (!r.ok) {
 			const back = readyFor(input.words, input.inputs).withheld, say = LAB_ERRORS[r.code]?.say ?? "The service failed.";
-			return [el$1("p", r.words?.length ? `${say} ${r.words.join(", ")}` : say), ...back.length ? [part("Kept back, not sent", withheldLines(back))] : []];
+			return [el$1("p", r.words?.length ? `${say} ${r.words.join(", ")}` : say), ...back.length ? [part("Kept back, not sent to an AI", withheldLines(back))] : []];
 		}
 		const line = (l) => add(el$1("li"), l.child === null ? null : el$1("strong", `${input.inputs.names[l.child] ?? "A child"}: `), l.text, quoted(l.quote));
 		return [
@@ -4745,7 +4756,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 				"unsure"
 			].map((p) => part(PARTS$1[p], r[p].map(line))),
 			...r.dropped.length ? [part("Dropped lines", droppedLines(r.dropped))] : [],
-			...r.withheld.length ? [part("Kept back, not sent", withheldLines(r.withheld))] : []
+			...r.withheld.length ? [part("Kept back, not sent to an AI", withheldLines(r.withheld))] : []
 		];
 	}
 	/** Good, OK or Bad, and a note. `keep` gets what changed; `now` hands over a note that is still being typed. */
@@ -4974,10 +4985,10 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 			async function start(chosen) {
 				const t = lab.transcript();
 				if (busy || !t) return;
-				const inputs = lab.inputs(), refused = chosen.some((c) => c.provider.option.service) && !prompt.may(inputs.names);
+				const inputs = lab.inputs(), cloud = chosen.some((c) => c.provider.option.service), names = cloud ? lab.namesFault() : "", refused = names ? namesRefused(names) : cloud && !prompt.may(inputs.names) ? "The prompt cannot be used as it is." : "";
 				if (refused) chosen = chosen.filter((c) => !c.provider.option.service);
 				if (!chosen.length) {
-					status.textContent = "The prompt cannot be used as it is. Nothing was run.";
+					status.textContent = `${refused} Nothing was run.`;
 					return;
 				}
 				busy = true;
@@ -5028,7 +5039,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 				} finally {
 					busy = false;
 					go.textContent = "Run";
-					status.textContent = `Finished: ${good} of ${chosen.length} gave a result.${refused ? " The prompt cannot be used as it is, so no service was asked." : ""}`;
+					status.textContent = `Finished: ${good} of ${chosen.length} gave a result.${refused && ` ${refused} No service was asked.`}`;
 					await sync();
 					relabel();
 				}
@@ -5209,6 +5220,11 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 		"DevicesNotFoundError",
 		"OverconstrainedError"
 	];
+	const BUSY = [
+		"NotReadableError",
+		"TrackStartError",
+		"AbortError"
+	];
 	/** `want`: what is asked of the phone, exactly as given. */
 	async function openMicrophone(want, asked, input, signal) {
 		const loaded = prepare(), ctx = context;
@@ -5229,7 +5245,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 			rest();
 			return {
 				ok: false,
-				code: signal.aborted ? "STOPPED" : NONE$1.includes(e.name) ? "MIC_NONE" : "MIC_REFUSED"
+				code: signal.aborted ? "STOPPED" : NONE$1.includes(e.name) ? "MIC_NONE" : BUSY.includes(e.name) ? "MIC_BUSY" : "MIC_REFUSED"
 			};
 		}
 		const track = stream.getAudioTracks()[0], back = () => {
@@ -5989,6 +6005,15 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 			return null;
 		}
 	}
+	/** Names with a fault, as they were typed: they come back after a reload, so the list before them is never used without a word. */
+	const faulty = (keep) => {
+		try {
+			const t = JSON.parse(keep.getItem(PLACE$1) ?? "null")?.faulty;
+			return typeof t === "string" ? t : null;
+		} catch {
+			return null;
+		}
+	};
 	const count = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 	const short = (i) => [
 		i.subject,
@@ -5998,7 +6023,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 		count(i.skills.length, "skill"),
 		LANGUAGES.find(([v]) => v === i.language)[1]
 	].filter(Boolean).join(" · ");
-	/** The box at the top. A field with a fault is not taken over; the last good value stays in use. */
+	/** The box at the top. A field with a fault is not taken over; the last good value stays in use. `namesFault`: why the list of names on the screen cannot be used, and then the box opens at it; empty: it can. */
 	function mountInputs(host, keep, changed) {
 		let now = kept(keep) ?? { ...NONE };
 		host.open = !kept(keep);
@@ -6038,13 +6063,16 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 			next.language = language.input.value;
 			now = next;
 			try {
-				keep.setItem(PLACE$1, JSON.stringify(now));
+				keep.setItem(PLACE$1, JSON.stringify(bad.names ? {
+					...now,
+					faulty: t.names
+				} : now));
 			} catch {}
 			line.textContent = short(now);
 			changed();
 			return keys.every((k) => !bad[k]);
 		};
-		const summary = add(el$1("summary"), el$1("b", "My inputs "), line), body = add(el$1("div", null, "fields"), ...keys.map((k) => f[k].box), language.box, el$1("p", "They stay on this device. An AI gets them with the names hidden.", "m"), button("Done", () => {
+		const summary = add(el$1("summary"), el$1("b", "My inputs "), line), body = add(el$1("div", null, "fields"), ...keys.map((k) => f[k].box), language.box, el$1("p", "Kept on this device only. For AI feedback, and when you save a prompt, our server gets them, hides the names before an AI is asked, and keeps nothing.", "m"), button("Done", () => {
 			if (read()) {
 				host.open = false;
 				summary.focus();
@@ -6055,12 +6083,31 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 		fill();
 		for (const k of keys) f[k].input.oninput = read;
 		language.input.onchange = read;
+		const typed = faulty(keep);
+		if (typed !== null) {
+			f.names.input.value = typed;
+			host.open = !read();
+		}
 		return {
 			now: () => ({
 				...now,
 				names: [...now.names],
 				skills: [...now.skills]
 			}),
+			namesFault() {
+				const why = faultsOf({
+					subject: "",
+					className: "",
+					ages: "",
+					skills: "",
+					names: f.names.input.value
+				}).names;
+				if (why) {
+					host.open = true;
+					f.names.input.focus();
+				}
+				return why;
+			},
 			forget() {
 				now = { ...NONE };
 				try {
@@ -7137,7 +7184,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 			add(grid, add(box, place, said, go));
 		}
 		const compare = add(el$1("details", null, "card fold"), el$1("summary", "Compare recorders"), add(el$1("div", null, "stack"), el$1("p", "Say the same sentence with each one, then hear them side by side. For example: “Mira was brave today. Kabir held his balance for ten seconds.”"), grid));
-		add(host, cuts, add(card(null), intro, choose, recordB), add(el$1("div", null, "row"), fileB, el$1("span", "WAV, M4A or MP3, up to 3 minutes. It stays on this device.", "m"), file), compare, title, none, list);
+		add(host, cuts, add(card(null), intro, choose, recordB), add(el$1("div", null, "row"), fileB, el$1("span", "WAV, M4A or MP3, up to 3 minutes. It is kept on this device. It leaves only when you run an engine that says so.", "m"), file), compare, title, none, list);
 		cuts.hidden = true;
 		host.addEventListener("leave", quiet);
 		lab.changed(() => {
@@ -8431,6 +8478,7 @@ Never write: a score, a number of points, a percentage or a rank; that a child h
 	const inputs = mountInputs($("inputs"), localStorage, tell);
 	const lab = {
 		inputs: inputs.now,
+		namesFault: inputs.namesFault,
 		left: () => left,
 		online,
 		transcript: using.transcript,

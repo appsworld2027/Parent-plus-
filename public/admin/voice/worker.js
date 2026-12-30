@@ -126,6 +126,10 @@
 			status: 0,
 			say: "This device has no microphone."
 		},
+		MIC_BUSY: {
+			status: 0,
+			say: "The microphone could not be opened. Another app or a call may be using it. Close it and try again."
+		},
 		NOT_HERE: {
 			status: 0,
 			say: "This does not work in this browser."

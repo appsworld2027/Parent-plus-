@@ -37,6 +37,10 @@ test('VL-I-06 my inputs: open on the first visit, closed and still there after a
   await names.fill('Mira, Kabir\nZoya'); await expect(names).not.toHaveAttribute('aria-invalid', 'true'); await page.getByRole('button', { name: 'Done' }).click(); await expect(page.getByLabel('Subject')).toBeHidden(); await expect(page.locator('#inputs summary')).toContainText('Drawing'); await expect(page.locator('#inputs summary')).toContainText('3 names');
   await page.reload(); await expect(page.locator('#inputs summary')).toContainText('3 names'); await expect(page.getByLabel('Subject')).toBeHidden(); await page.locator('#inputs summary').click(); await expect(page.getByLabel('Subject')).toHaveValue('Drawing'); await expect(names).toHaveValue('Mira, Kabir, Zoya');
 });
+test('the page says truly where my inputs and a chosen sound file go', async ({ lab, page }) => {
+  await lab.give({ inputs: null }); const tab = await lab.open(); await expect(page.locator('#inputs')).toContainText('Kept on this device only. For AI feedback, and when you save a prompt, our server gets them, hides the names before an AI is asked, and keeps nothing.');
+  await expect(tab).toContainText('It is kept on this device. It leaves only when you run an engine that says so.'); await expect(page.getByText(/stays? on this device/)).toHaveCount(0);
+});
 test('VL-H-04 the session ends in the middle: sign in again, everything is still there', async ({ lab, page }) => {
   await lab.give({ transcript: keptTranscript() }); await lab.open('results');
   // The page asks five things as it opens. One that is still on its way would meet the new session first, and close the page before the button is pressed.

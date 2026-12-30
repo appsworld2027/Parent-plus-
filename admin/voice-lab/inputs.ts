@@ -20,11 +20,13 @@ export function kept(keep: Pick<Storage, 'getItem'>): Inputs | null {
     return { subject: s(j.subject), className: s(j.className), ages: s(j.ages), names: l(j.names, LAB.names, LAB.nameLetters), skills: l(j.skills, LAB.skills, LAB.inputLetters), language: LANGUAGES.some(([v]) => v === j.language) ? j.language : 'auto' };
   } catch { return null; }
 }
+/** Names with a fault, as they were typed: they come back after a reload, so the list before them is never used without a word. */
+const faulty = (keep: Pick<Storage, 'getItem'>): string | null => { try { const t = JSON.parse(keep.getItem(PLACE) ?? 'null')?.faulty; return typeof t === 'string' ? t : null; } catch { return null; } };
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const short = (i: Inputs) => [i.subject, i.className, i.ages && `ages ${i.ages}`, count(i.names.length, 'name'), count(i.skills.length, 'skill'), LANGUAGES.find(([v]) => v === i.language)![1]].filter(Boolean).join(' · ');
 
-/** The box at the top. A field with a fault is not taken over; the last good value stays in use. */
-export function mountInputs(host: HTMLDetailsElement, keep: Storage, changed: () => void): { now(): Inputs; forget(): void } {
+/** The box at the top. A field with a fault is not taken over; the last good value stays in use. `namesFault`: why the list of names on the screen cannot be used, and then the box opens at it; empty: it can. */
+export function mountInputs(host: HTMLDetailsElement, keep: Storage, changed: () => void): { now(): Inputs; namesFault(): string; forget(): void } {
   let now = kept(keep) ?? { ...NONE }; host.open = !kept(keep); const line = el('span', '', 'm');
   const text = (tag: 'input' | 'textarea') => { const i = el(tag); if (i instanceof HTMLInputElement) i.type = 'text'; else i.rows = 2; i.autocomplete = 'off'; return i as HTMLInputElement; };
   const f = { subject: field('Subject', text('input'), 'For example: Gymnastics'), className: field('Class', text('input')), ages: field('Age group', text('input'), 'For example: 5 to 7'), names: field('Children’s names, invented', text('textarea'), 'Put a comma between them. Never a real child.'), skills: field('Skills', text('textarea'), 'Put a comma between them.') };
@@ -33,9 +35,12 @@ export function mountInputs(host: HTMLDetailsElement, keep: Storage, changed: ()
   const read = () => {
     const t = Object.fromEntries(keys.map(k => [k, f[k].input.value])) as Texts, bad = faultsOf(t), next = { ...now }; for (const k of keys) f[k].fault(bad[k]);
     if (!bad.subject) next.subject = t.subject.trim(); if (!bad.className) next.className = t.className.trim(); if (!bad.ages) next.ages = t.ages.trim(); if (!bad.names) next.names = listed(t.names); if (!bad.skills) next.skills = listed(t.skills); next.language = language.input.value as Language;
-    now = next; try { keep.setItem(PLACE, JSON.stringify(now)); } catch { /* private window: kept until the page closes */ } line.textContent = short(now); changed(); return keys.every(k => !bad[k]);
+    now = next; try { keep.setItem(PLACE, JSON.stringify(bad.names ? { ...now, faulty: t.names } : now)); } catch { /* private window: kept until the page closes */ } line.textContent = short(now); changed(); return keys.every(k => !bad[k]);
   };
-  const summary = add(el('summary'), el('b', 'My inputs '), line), body = add(el('div', null, 'fields'), ...keys.map(k => f[k].box), language.box, el('p', 'They stay on this device. An AI gets them with the names hidden.', 'm'), button('Done', () => { if (read()) { host.open = false; summary.focus(); } }));
+  const summary = add(el('summary'), el('b', 'My inputs '), line), body = add(el('div', null, 'fields'), ...keys.map(k => f[k].box), language.box, el('p', 'Kept on this device only. For AI feedback, and when you save a prompt, our server gets them, hides the names before an AI is asked, and keeps nothing.', 'm'), button('Done', () => { if (read()) { host.open = false; summary.focus(); } }));
   host.textContent = ''; add(host, summary, body); fill(); for (const k of keys) f[k].input.oninput = read; language.input.onchange = read;
-  return { now: () => ({ ...now, names: [...now.names], skills: [...now.skills] }), forget() { now = { ...NONE }; try { keep.removeItem(PLACE); } catch { /* nothing was kept */ } fill(); for (const k of keys) f[k].fault(''); changed(); } };
+  const typed = faulty(keep); if (typed !== null) { f.names.input.value = typed; host.open = !read(); }
+  return { now: () => ({ ...now, names: [...now.names], skills: [...now.skills] }),
+    namesFault() { const why = faultsOf({ subject: '', className: '', ages: '', skills: '', names: f.names.input.value }).names; if (why) { host.open = true; f.names.input.focus(); } return why; },
+    forget() { now = { ...NONE }; try { keep.removeItem(PLACE); } catch { /* nothing was kept */ } fill(); for (const k of keys) f[k].fault(''); changed(); } };
 }

@@ -3,7 +3,7 @@ import { LAB, LAB_ERRORS, type Failure, type PromptVersion } from '../../../supa
 import { mayUsePrompt, ORIGINAL } from '../../../supabase/functions/voice-lab/prompt.ts';
 import type { Lab } from '../tab.ts';
 import { add, button, choice, el, field, sure } from '../ui.ts';
-import { differences, NOT_SAVED, promptOf, toSend } from './prompts.ts';
+import { differences, namesRefused, NOT_SAVED, promptOf, toSend } from './prompts.ts';
 
 export type Editor = {
   box: HTMLElement; load(): Promise<void>; /** Our server's original instruction. */ original(text: string): void; /** Puts a text in the field and shows it. */ open(text: string): void;
@@ -43,7 +43,7 @@ export function editor(lab: Lab, renamed: () => void): Editor {
     const a = await lab.ask('prompts', {}); unknown.hidden = a.ok; if (!a.ok) { unknownText.textContent = `Your saved versions are not known. ${LAB_ERRORS[a.code].say}`; return; } versions = a.versions; known = true; drawLists(); renamed();
   }
   async function save() {
-    if (busy) return; const called = nameInput.value.trim(), instruction = area.value, names = lab.inputs().names; status.textContent = ''; name.fault(''); if (!may(names)) return;
+    if (busy) return; const wrong = lab.namesFault(); if (wrong) { status.textContent = `Not saved. ${namesRefused(wrong)}`; return; } const called = nameInput.value.trim(), instruction = area.value, names = lab.inputs().names; status.textContent = ''; name.fault(''); if (!may(names)) return;
     const twin = promptOf(instruction, original, versions), bad = !called ? 'Give it a name first.' : called.length > LAB.promptName ? `At most ${LAB.promptName} letters.` : '', listed = bad ? [] : mayUsePrompt(called, names);
     if (twin.name !== NOT_SAVED || twin.id) { status.textContent = `This text is saved already, as “${twin.name}”.`; return; } if (bad || listed.length) { name.fault(bad || `Take this out of the name first: ${listed.join(', ')}`); nameInput.focus(); return; }
     busy = true; try {

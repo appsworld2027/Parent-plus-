@@ -49,6 +49,7 @@ export const LAB_ERRORS = {
   OFFLINE: { status: 0, say: 'No connection. Your recording is safe on this phone.' },
   MIC_REFUSED: { status: 0, say: 'The microphone is not allowed. Allow it in the browser settings.' },
   MIC_NONE: { status: 0, say: 'This device has no microphone.' },
+  MIC_BUSY: { status: 0, say: 'The microphone could not be opened. Another app or a call may be using it. Close it and try again.' },
   NOT_HERE: { status: 0, say: 'This does not work in this browser.' },
   DOWNLOAD: { status: 0, say: 'The download did not finish. Try again.' },
   WRONG_FILE: { status: 0, say: 'The downloaded file is not the one we checked. It was not used.' },
@@ -56,7 +57,7 @@ export const LAB_ERRORS = {
   STOPPED: { status: 0, say: 'You stopped this run.' },
 } as const satisfies Record<string, { status: number; say: string }>;
 export type LabError = keyof typeof LAB_ERRORS;
-export const PHONE_ERRORS: readonly LabError[] = ['OFFLINE', 'MIC_REFUSED', 'MIC_NONE', 'NOT_HERE', 'DOWNLOAD', 'WRONG_FILE', 'NO_ROOM', 'STOPPED'];
+export const PHONE_ERRORS: readonly LabError[] = ['OFFLINE', 'MIC_REFUSED', 'MIC_NONE', 'MIC_BUSY', 'NOT_HERE', 'DOWNLOAD', 'WRONG_FILE', 'NO_ROOM', 'STOPPED'];
 /** After these a request has been used: it left, or was about to. */
 export const FAILED: readonly LabError[] = ['FULL', 'SLOW', 'BAD_ANSWER', 'PROVIDER'];
 
@@ -76,7 +77,7 @@ export type Status = { state: 'ready' | 'needs-download' | 'needs-key' | 'not-on
 export type How = { signal: AbortSignal; /** 0 to 1, for a download or a long run. */ progress?(part: number): void };
 export interface Provider<In, Out> { option: Option; status(): Promise<Status>; run(input: In, how: How): Promise<Result<Out>> }
 
-/** Founder's inputs. They stay on the device; `feedback` sends them, and the server hides the names in all of them. */
+/** Founder's inputs. Kept on the device only; `feedback` sends them to our server, which hides the names in all of them before an AI is asked and keeps nothing. */
 export type Inputs = { subject: string; className: string; ages: string; names: string[]; skills: string[]; language: Language };
 export type Language = 'auto' | 'en' | 'hi' | 'hinglish';
 

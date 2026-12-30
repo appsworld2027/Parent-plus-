@@ -92,7 +92,7 @@ function mount(host: HTMLElement, lab: Lab): void {
   }
   const compare = add(el('details', null, 'card fold'), el('summary', 'Compare recorders'), add(el('div', null, 'stack'), el('p', 'Say the same sentence with each one, then hear them side by side. For example: “Mira was brave today. Kabir held his balance for ten seconds.”'), grid));
 
-  add(host, cuts, add(card(null), intro, choose, recordB), add(el('div', null, 'row'), fileB, el('span', 'WAV, M4A or MP3, up to 3 minutes. It stays on this device.', 'm'), file), compare, title, none, list); cuts.hidden = true;
+  add(host, cuts, add(card(null), intro, choose, recordB), add(el('div', null, 'row'), fileB, el('span', 'WAV, M4A or MP3, up to 3 minutes. It is kept on this device. It leaves only when you run an engine that says so.', 'm'), file), compare, title, none, list); cuts.hidden = true;
   host.addEventListener('leave', quiet); lab.changed(() => { void draw(); }); redraw = () => { void prepare(); void draw(); }; void draw();
 }
 let redraw = () => {};

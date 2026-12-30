@@ -7,7 +7,7 @@ import type { KeptFeedback, Tab } from '../tab.ts';
 import { add, button, card, el, newId, optionCard, style, when } from '../ui.ts';
 import { learn, type Known } from './providers.ts';
 import { editor } from './editor.ts';
-import { NOT_SAVED } from './prompts.ts';
+import { namesRefused, NOT_SAVED } from './prompts.ts';
 import { LOOK, outcome, rating, seconds, whatWasSent } from './result.ts';
 import { fixedRules } from './rules.ts';
 export { feedbackProviders } from './providers.ts';
@@ -63,8 +63,8 @@ export const feedbackTab: Tab = { id: 'feedback', name: 'AI feedback', show: () 
   /** Kept runs take the name of the version that holds their text now, or lose it. */
   async function relabel() { for (const r of [...runs.values()]) { const row = r.row, own = row?.input.instruction; if (!row || own === null || own === undefined) continue; const is = prompt.nameOf(own); if (is && (is.id !== row.prompt.id || is.name !== row.prompt.name)) await change(r, old => ({ ...old, prompt: is })); } }
   async function start(chosen: Choosable[]) {
-    const t = lab.transcript(); if (busy || !t) return; const inputs = lab.inputs(), cloud = chosen.some(c => c.provider.option.service), refused = cloud && !prompt.may(inputs.names); if (refused) chosen = chosen.filter(c => !c.provider.option.service);
-    if (!chosen.length) { status.textContent = 'The prompt cannot be used as it is. Nothing was run.'; return; } busy = true; const using = prompt.now(), at = new Date().toISOString(), input: FeedbackInput = { words: wordsNow(), inputs, instruction: using.instruction }; let good = 0;
+    const t = lab.transcript(); if (busy || !t) return; const inputs = lab.inputs(), cloud = chosen.some(c => c.provider.option.service), names = cloud ? lab.namesFault() : '', refused = names ? namesRefused(names) : cloud && !prompt.may(inputs.names) ? 'The prompt cannot be used as it is.' : ''; if (refused) chosen = chosen.filter(c => !c.provider.option.service);
+    if (!chosen.length) { status.textContent = `${refused} Nothing was run.`; return; } busy = true; const using = prompt.now(), at = new Date().toISOString(), input: FeedbackInput = { words: wordsNow(), inputs, instruction: using.instruction }; let good = 0;
     try {
       go.textContent = 'Running…'; status.textContent = `Running ${chosen.length}.`;
       await Promise.all(chosen.map(async ({ provider }) => {
@@ -72,7 +72,7 @@ export const feedbackTab: Tab = { id: 'feedback', name: 'AI feedback', show: () 
         let result: Result<Feedback>; try { result = await provider.run(own, { signal: stop.signal }); } catch { result = { ok: false, code: 'PROVIDER' }; } if (result.ok) good++;
         fill(r, { id: r.id, at, transcript: t.id, engine, prompt: rules ? { id: null, name: 'None' } : using.prompt, input: own, result, sent: result.sent ?? [], is: null, note: '' }); await keep(r);
       }));
-    } finally { busy = false; go.textContent = 'Run'; status.textContent = `Finished: ${good} of ${chosen.length} gave a result.${refused ? ' The prompt cannot be used as it is, so no service was asked.' : ''}`; await sync(); void relabel(); }
+    } finally { busy = false; go.textContent = 'Run'; status.textContent = `Finished: ${good} of ${chosen.length} gave a result.${refused && ` ${refused} No service was asked.`}`; await sync(); void relabel(); }
   }
 
   /* ---------- what is shown ---------- */
