@@ -41,6 +41,21 @@ describe('the tests a change needs', () => {
       expect(of('docs/a.md', f).all, f).toContain(f); expect(of(f).all, f).toContain('E11');
     }
   });
+  it('AF-17 E11: what saves or decides attendance, marks or fees brings everything (review P484, point 2)', () => {
+    const code = readCode('.');
+    for (const f of ['src/classes/service.ts', 'src/v6/classes/marks.ts', 'src/classes/makeup.ts', 'src/fees/service.ts', 'src/fees/moneyService.ts', 'src/today/spotlightService.ts', 'src/v6/today/load.ts', // the seven of the review
+      'src/v6/today/marked.ts', 'src/v6/growth/feesConfirm.ts', 'src/v6/growth/Fees.tsx', 'src/v6/extra/FeeMoney.tsx', 'src/fees/receipt.ts', 'src/v6/today/useDuring.ts']) { expect(code[f], f).toBeDefined(); expect(affected([f], code).all, f).toContain('E11'); }
+  });
+  it('AF-18 E11: any other file of the app that calls the database or the server, or keeps something on the phone, brings everything, by what it holds and not by its name', () => {
+    const holding = (text: string) => affected(['src/plain.ts'], { ...app, 'src/plain.ts': text }).all;
+    for (const text of ["db.from('students').select()", "db\n  .from('x')", "client?.rpc('save')", "db.rpc<Row>('save')", "db.functions.invoke('x')", "await fetch(url)", 'localStorage.setItem(a, b)', 'deviceStorage.set(a)', "import { keepAttendance } from '../outbox';", "import { executeFee } from '../../fees/service';"]) expect(holding(text), text).toContain('E11');
+    for (const text of ['Array.from(list)', 'Uint8Array.from(list)', "import { a } from './sum';"]) expect(holding(text), text).toBe('');
+  });
+  it('AF-19 E11: a file that stopped saving, or that is gone, is judged by what it held before', () => {
+    const was = (text?: string) => (f: string) => (f === 'src/gone.ts' || f === 'src/sum.ts' ? text : undefined);
+    expect(affected(['src/sum.ts'], app, was("db.from('fees').insert(x)")).all).toContain('E11'); expect(affected(['src/sum.ts'], app, was('1')).all).toBe('');
+    expect(affected(['src/gone.ts'], app, was("db.rpc('mark')")).all).toContain('E11'); expect(affected(['src/gone.ts'], app, was('1')).all).toBe(''); expect(affected(['src/gone.ts'], app, was()).all).toContain('src/gone.ts');
+  });
   it('AF-07 what every test stands on, a kind of file not known, and no list at all bring everything', () => {
     for (const f of ['package.json', 'package-lock.json', 'App.tsx', 'tsconfig.json', 'vitest.config.mts', 'playwright.v6.config.ts', '.github/workflows/checks.yml', '.github/workflows/affected.mjs', '.claude/hooks/quality-gate.mjs', '.claude/settings.json', 'tests/support/freshProcess.ts',
       'e2e/a.spec.ts', 'testing/v4/e2e/a.spec.ts', 'testing/v6/firstBuild.ts', 'assets/a.png', 'src/a.json', 'something.new', 'scripts/test-report.mjs']) expect(of('docs/a.md', f).all, f).toContain(f);
@@ -63,14 +78,14 @@ describe('files a test opens without showing it', () => {
     const { unit } = affected(['src/Screen.tsx'], more); expect(unit).toContain('testing/v4/unit/s.test.ts'); expect(unit).not.toContain('testing/v4/unit/t.test.ts');
   });
   it('AF-14 a test that looks through files with grep, the compiler or a second runner always runs', () => {
-    const code = readCode('.'); for (const f of ['src/fees/receipt.ts', 'docs/README.md', 'testing/v6/welcome.spec.ts']) for (const t of ['tests/stale-codes.test.ts', 'tests/first-load.test.ts', 'tests/v6-shares.test.ts', 'tests/fresh-process.test.ts', 'tests/coach-plus-baseline.test.ts']) expect(affected([f], code).unit, `${f} ${t}`).toContain(t);
+    const code = readCode('.'); for (const f of ['src/today/todayHeader.ts', 'docs/README.md', 'testing/v6/welcome.spec.ts']) for (const t of ['tests/stale-codes.test.ts', 'tests/first-load.test.ts', 'tests/v6-shares.test.ts', 'tests/fresh-process.test.ts', 'tests/coach-plus-baseline.test.ts']) expect(affected([f], code).unit, `${f} ${t}`).toContain(t);
   });
 });
 
 describe('in this repository', () => {
   const code = readCode('.'), here = (...changed: string[]) => affected(changed, code);
   it('AF-09 a small change brings its own tests and a small part of all; the words of the app reach the tests through tests/support/allWords.ts', () => {
-    const every = Object.keys(code).filter(f => /\.test\.tsx?$/.test(f)).length, one = here('src/fees/receipt.ts');
+    const every = Object.keys(code).filter(f => /\.test\.tsx?$/.test(f)).length, one = here('src/today/todayHeader.ts');
     expect(one.all).toBe(''); expect(one.unit.length).toBeGreaterThan(3); expect(one.unit.length + one.component.length).toBeLessThan(every / 4);
     expect(code['tests/support/allWords.ts']).toContain('library/late');
     for (const f of [...one.unit, ...one.component]) expect(existsSync(f), f).toBe(true);

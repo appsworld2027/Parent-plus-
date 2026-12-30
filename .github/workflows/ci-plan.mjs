@@ -6,7 +6,7 @@ import { appendFileSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { affected, readCode, unproven } from './affected.mjs';
+import { affected, readCode, textsAt, unproven } from './affected.mjs';
 
 const SPEC = /^testing\/v6\/.*\.spec\.ts$/, TRACE = 'docs/product/coach-v6/TRACE.csv';
 /** Every screen stands on these, so a change here touches all of them. */
@@ -15,33 +15,51 @@ const SPECS_PER_PART = 8, MOST_PARTS = 13; // as many as the full run (v6-screen
 const FILES_PER_MACHINE = 300, MOST_MACHINES = 3; // unit and component tests: as many machines as the full run (fast-tests in checks.yml)
 
 const imports = (text) => [...text.matchAll(/(?:from|import|require\()\s*\(?\s*['"](\.[^'"]+)['"]/g)].map((m) => m[1]);
-/** file -> the files that import it */
-function importers(files) {
+/** file -> the files that import it; a deleted file is still what they ask for. @param {Record<string, string>} files @param {Set<string>} changed @returns {Map<string, string[]>} */
+function importers(files, changed) {
   const users = new Map();
   for (const [file, text] of Object.entries(files)) for (const wanted of imports(text)) {
     const base = posix.join(posix.dirname(file), wanted);
-    for (const end of ['', '.ts', '.tsx', '.web.ts', '.web.tsx', '.native.ts', '.native.tsx', '/index.ts', '/index.tsx']) if (base + end in files) users.set(base + end, [...(users.get(base + end) ?? []), file]);
+    for (const end of ['', '.ts', '.tsx', '.web.ts', '.web.tsx', '.native.ts', '.native.tsx', '/index.ts', '/index.tsx']) if (base + end in files || changed.has(base + end)) users.set(base + end, [...(users.get(base + end) ?? []), file]);
   }
   return users;
 }
 
 /** @typedef {{ files: Record<string, string>, trace: { code: string[], tests: string[] }[] }} Repo */
-/** The V6 browser tests a change touches. A code file listed in TRACE.csv brings the tests of its rows; any other brings those of the nearest listed files that use it.
- * @param {string[]} changed @param {Repo} [repo] */
-export function touchedSpecs(changed, repo = readRepo()) {
+/** The names (testID) by which a browser test finds what a file draws. A name that begins with a value is not found; TRACE.csv and the tests it does not know stand in for it. */
+const drawn = (text) => [...text.matchAll(/(?:testID[^'"`\n]{0,40}['"`]|['"`](?=v6-))([\w-]{4,})/g)].map((m) => m[1]);
+/** The V6 browser tests a change touches. ready-to-merge rests on it, so a changed file is followed through everything that uses it, up to the app itself, and brings
+ *   the tests of every row in TRACE.csv that lists one of these files or a folder they lie in,
+ *   every test that, itself or through a helper, names something one of these files draws,
+ *   and every test TRACE.csv ties to no code of the app: nobody can say which screens it opens.
+ * @param {string[]} changed @param {Repo} [repo] @param {(file: string) => string | undefined} [before] the files as they were: a name the change took away is still asked for */
+export function touchedSpecs(changed, repo = readRepo(), before) {
   const { files, trace } = repo, specs = new Set(), every = Object.keys(files).filter((f) => SPEC.test(f)).sort();
   if (changed.some((f) => SHARED.test(f))) return every;
-  const users = importers(files), testsOf = new Map();
+  const users = importers(files, new Set(changed)), testsOf = new Map();
   for (const row of trace) for (const code of row.code) testsOf.set(code, [...(testsOf.get(code) ?? []), ...row.tests]);
-  const seen = new Set(changed), queue = [...changed];
+  const seen = new Set(changed), queue = [...changed], names = new Set(); let screen = false;
   while (queue.length) {
-    const file = queue.shift();
+    const file = queue.shift() ?? '';
     if (SPEC.test(file)) { specs.add(file); continue; }
-    if (testsOf.has(file)) { testsOf.get(file).forEach((t) => specs.add(t)); continue; }
-    if (file === 'App.tsx') continue; // it holds every screen; a file only the app itself uses is for the full run
+    for (let path = file; path.includes('/'); path = posix.dirname(path)) if (testsOf.has(path)) { screen = true; testsOf.get(path).forEach((t) => specs.add(t)); }
+    if (file === 'App.tsx') { screen = true; continue; } // it holds every screen
+    if (file.startsWith('src/')) for (const name of drawn(`${files[file] ?? ''}\n${(changed.includes(file) && before?.(file)) || ''}`)) names.add(name);
     for (const user of users.get(file) ?? []) if (!seen.has(user)) { seen.add(user); queue.push(user); }
   }
+  if (names.size) { const named = new RegExp([...names].sort((a, b) => b.length - a.length).join('|')), opens = opened(every, files); for (const f of every) if (opens(f).some((text) => named.test(text))) specs.add(f); }
+  if (screen) { const code = Object.keys(files).filter((f) => !f.startsWith('testing/')), known = new Set(trace.filter((row) => row.code.some((c) => code.some((f) => f === c || f.startsWith(`${c}/`)))).flatMap((row) => row.tests)); for (const f of every) if (!known.has(f)) specs.add(f); }
   return [...specs].filter((f) => SPEC.test(f) && f in files).sort();
+}
+/** What a browser test says itself and through its helpers. A helper under more than half of the tests (the comparison with the prototype) says nothing about one of them. */
+function opened(every, files) {
+  const uses = new Map(), count = new Map();
+  for (const spec of every) {
+    const done = new Set([spec]), todo = [spec];
+    while (todo.length) { const file = todo.pop() ?? ''; for (const wanted of imports(files[file])) for (const end of ['', '.ts', '.tsx', '/index.ts']) { const f = posix.join(posix.dirname(file), wanted) + end; if (f in files && !f.startsWith('src/') && !done.has(f)) { done.add(f); todo.push(f); } } }
+    uses.set(spec, done); for (const f of done) count.set(f, (count.get(f) ?? 0) + 1);
+  }
+  return (spec) => [...uses.get(spec)].filter((f) => f === spec || count.get(f) <= every.length / 2).map((f) => files[f]);
 }
 
 /** The draft mark as it is now. The event may be older: "ready" and a push within seconds left the quick run as the last one (#958). It only ever turns a quick run into a full one.
@@ -54,16 +72,17 @@ export function stillDraft(said, ask) {
 const upTo = (n) => Array.from({ length: n }, (_, i) => i + 1);
 /** `mode`: quick (a draft), affected, full, or done (nothing left to run). `tests`: which unit and component tests: all, some (`unit`, `component`) or none. `browsers`: every browser test and both app builds.
  * @param {{ event: string, draft: boolean, base: string, changed: string[], done?: boolean }} change `base`: the branch it goes into; after a merge the branch itself. `done`: alreadyRan()
- * @param {Repo} [repo] @param {Record<string, string>} [code] */
-export function plan({ event, draft, base, changed, done = false }, repo, code) {
+ * @param {Repo} [repo] @param {Record<string, string>} [code] @param {(file: string) => string | undefined} [before] the files as they were before the change */
+export function plan({ event, draft, base, changed, done = false }, repo, code, before) {
   const full = (why) => ({ mode: 'full', tests: 'all', browsers: true, specs: [], parts: [], unit: [], component: [], machines: [], why });
   if (event === 'push' && done) return { mode: 'done', tests: 'none', browsers: false, specs: [], parts: [], unit: [], component: [], machines: [], why: 'the same content passed in its pull request' };
   if (event !== 'pull_request' && event !== 'push') return full('a run by hand');
   if (base.startsWith('ai/contract-')) return full("the agents' loop merges by check names"); // drafts too
   const quick = event === 'pull_request' && draft;
   if (base === 'main' && !quick) return full('a release into main');
-  const a = affected(changed, code ?? readCode('.')), mine = repo ?? readRepo();
-  const specs = [...new Set([...touchedSpecs(changed, mine), ...a.specs])].sort(), why = a.all || (unproven(changed, [...a.unit, ...a.component, ...specs]) && 'no test reaches a changed file of code');
+  const a = affected(changed, code ?? readCode('.'), before), mine = repo ?? readRepo();
+  const specs = [...new Set([...touchedSpecs(changed, mine, before), ...a.specs])].sort(), why = a.all || (unproven(changed, [...a.unit, ...a.component, ...specs]) && 'no test reaches a changed file of code')
+    || (specs.length > MOST_PARTS * SPECS_PER_PART && !quick ? `it touches ${specs.length} browser tests, more than the parts can hold` : '');
   if (why && !quick) return full(why);
   const parts = upTo(Math.min(MOST_PARTS, Math.ceil(specs.length / SPECS_PER_PART))), machines = upTo(Math.min(MOST_MACHINES, Math.max(1, Math.ceil((a.unit.length + a.component.length) / FILES_PER_MACHINE))));
   return { mode: quick ? 'quick' : 'affected', tests: why ? 'all' : 'some', browsers: false, specs, parts, unit: why ? [] : a.unit, component: why ? [] : a.component, machines: why ? [] : machines, why };
@@ -74,7 +93,10 @@ export function plan({ event, draft, base, changed, done = false }, repo, code) 
 export function alreadyRan(branch, git, api) {
   try {
     const head = git('rev-parse', 'HEAD^2');
-    if (!/^[0-9a-f]{40}$/.test(head) || git('rev-parse', 'HEAD^{tree}') !== git('rev-parse', 'HEAD^2^{tree}')) return false;
+    const parent = git('rev-parse', 'HEAD^1');
+    if (![head, parent].every((c) => /^[0-9a-f]{40}$/.test(c)) || git('rev-parse', 'HEAD^{tree}') !== git('rev-parse', 'HEAD^2^{tree}')) return false;
+    // The run tested the head joined to its parent as that was then. Only when the head already held all of the parent is that the content of the head itself. (Asked of GitHub: the checkout is two commits deep.)
+    if (api(`compare/${parent}...${head}`).behind_by !== 0) return false;
     // The same commit in a pull request into another branch was compared with that other branch.
     const into = api(`commits/${head}/pulls?per_page=100`).filter((p) => p.head.sha === head).map((p) => p.base.ref);
     if (!into.length || into.some((b) => b !== branch)) return false;
@@ -115,7 +137,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const merged = event === 'push' && (() => { try { return git('rev-parse', 'HEAD^1') === BEFORE && git('rev-parse', '-q', '--verify', 'HEAD^2') !== ''; } catch { return false; } })();
   const changed = event === 'pull_request' || merged ? git('diff', '--name-only', '--no-renames', '-z', 'HEAD^1', 'HEAD').split('\0').filter(Boolean) : [];
   const draft = stillDraft(DRAFT === 'true', () => gh(`repos/${repository}/pulls/${number}`, '--jq', '.draft'));
-  const p = plan({ event, draft, base, changed, done: merged && alreadyRan(base, git, (path) => JSON.parse(gh(`repos/${repository}/${path}`))) });
+  const p = plan({ event, draft, base, changed, done: merged && alreadyRan(base, git, (path) => JSON.parse(gh(`repos/${repository}/${path}`))) }, undefined, undefined, changed.length ? textsAt(git, 'HEAD^1') : undefined);
   const tests = p.tests === 'some' ? `${p.unit.length} unit and ${p.component.length} component test files` : p.tests === 'all' ? 'every unit, database and component test' : 'none';
   const said = p.mode === 'done' ? `Nothing to run: ${p.why}.` : p.mode === 'full' ? `Everything runs: ${p.why}.`
     : `**${p.mode === 'quick' ? 'Draft: a shortcut, not a verdict for merging.' : 'Only what the change affects.'}** Tests: ${tests}${p.why ? ` (${p.why})` : ''}. Browser tests: ${p.specs.length ? p.specs.map((s) => s.replace('testing/v6/', '')).join(', ') : 'none'}.${p.mode === 'affected' ? ' The older browser tests and the app builds run on the release into main.' : ''}`;

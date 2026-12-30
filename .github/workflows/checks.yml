@@ -11,7 +11,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: parent-plus-validation-${{ github.event.pull_request.number || github.ref }}
+  # A push has a group of its own per commit: GitHub cancels a run that waits when the next one comes, and each run after a merge tests only what that merge brought.
+  group: parent-plus-validation-${{ github.event.pull_request.number || format('{0}-{1}', github.ref, github.event_name == 'push' && github.sha || 'by-hand') }}
   # Superseded pull-request runs are cancelled; post-merge runs are kept as evidence.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:

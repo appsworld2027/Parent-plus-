@@ -9,8 +9,11 @@ export const SENSITIVE = new RegExp([
   '^(supabase|api|config)/', '^public/admin/.*\\.(html|js)$',
   '^src/(account|analytics|auth|checkins|class-media|classshare|coachpage|contracts|identity|messages|observations|outbound|parent|photos|privacy|provider|reports|roster|safety|settings|sharing|spaces|staff|support|trials|visitors|voice)/',
   '^src/v6/(invited|memory|names|outbox|parent|picture|record|review|students)/',
+  '^src/(classes|fees|v6/classes)/', '^src/(.*/)?[^/]*(mark(s|ed)|make-?up|fees?(?![a-z])|money|spotlight)[^/]*$',
   '^src/(.*/)?[^/]*(sign-?(in|up|out)|log-?in|password|session|guardian|consent|privacy|private|child|student|roster|pupil|famil|parent|names?(?![a-z])|attend|absen|unwell|invite|enrol|academy|photo|picture|record|feedback|erase|delete|remov|withdraw|secret|token|access|storage|store(?![a-z])|supabase|database|persist|yourdata|profile|phone|workspace|linkreq|coachfrom|ownersonly|staff)[^/]*$',
 ].join('|'), 'i');
+/** The same by what a file of the app holds, whatever its name: it calls the database or the server, keeps something on the phone, or saves through the attendance, fees or waiting-list code. */
+const KEEPS = /(?<!Array|Buffer)\s*\??\.\s*(from|rpc)\s*(<[^;()]*>)?\s*\(|functions\s*\??\.\s*invoke|\bfetch\s*\(|(local|session)Storage|AsyncStorage|SecureStore|indexedDB|deviceStorage|expo-(file-system|sqlite|secure-store)|['"][^'"\n]*(\/outbox|classes\/(service|marks)|fees\/(service|moneyService))['"]/;
 /** What can be tied to its tests. Everything else (packages, settings, workflows, hooks, pictures, the app's shell) stands under every test. */
 const TIED = /^(src\/.*\.tsx?|tests\/(?!support\/).*|testing\/(?!v4\/e2e\/|v4\/tools\/|v6\/firstBuild|voice-lab\/.*(?<!\.md)$).*|scripts\/.*|public\/admin\/.*|\.(claude|agents)\/skills\/.*|(docs|qa|founders|governance|ai-workspace)\/.*|\.github\/[^/]+\.md|[^/]+\.md)$/;
 /** Scripts that run or build everything themselves: no test can stand in for them (tests/affected-tests.test.ts compares this with the workflow and package.json). */
@@ -36,13 +39,27 @@ export function readCode(root) {
   return files;
 }
 
-/** @param {string[]} changed also the deleted ones @param {Record<string, string>} files the code of the repository, by path
+/** The files as they were in a commit or tree: the text, or undefined when it was not there. No answer from git is an error, never "not there".
+ * @param {(...args: string[]) => string} git @param {string} tree @returns {(file: string) => string | undefined} */
+export function textsAt(git, tree) {
+  /** @type {Set<string> | undefined} */
+  let known;
+  return (f) => { known ??= new Set(git('ls-tree', '-r', '--name-only', '--full-tree', '-z', tree).split('\0')); return known.has(f) ? git('show', `${tree}:${f}`) : undefined; };
+}
+
+/** @param {string[]} changed also the deleted ones @param {Record<string, string>} files the code of the repository, by path @param {(file: string) => string | undefined} [before] textsAt() of the content it is compared with: a file that stopped saving, or is gone, is judged by what it held
  * @returns {{ all: string, unit: string[], component: string[], specs: string[] }} `all`: why everything has to run, or ''. `specs`: V6 browser tests that import or read a changed file; the screens they show are for touchedSpecs() in ci-plan.mjs */
-export function affected(changed, files) {
+export function affected(changed, files, before) {
   const everything = (why) => ({ all: why, unit: [], component: [], specs: [] });
   if (!changed.length) return everything('the list of changed files is empty');
   for (const f of changed) if (SENSITIVE.test(f)) return everything(`${f} belongs to privacy, sign-in, database or children's data (E11)`);
   for (const f of changed) if (!TIED.test(f) || RUNNER.test(f) || unseen(f)) return everything(`${f} stands under every test, or is of a kind not known here`);
+
+  for (const f of changed) if (/^src\/.*\.tsx?$/.test(f)) {
+    const held = [files[f], before?.(f)].filter((t) => t !== undefined);
+    if (before && !held.length) return everything(`${f} cannot be read, now or before`);
+    if (held.some((t) => KEEPS.test(t))) return everything(`${f} calls the database or the server, or keeps something on the phone: it may save children's data (E11)`);
+  }
 
   const facts = new Map(), touched = new Set(changed);
   const look = (file) => {

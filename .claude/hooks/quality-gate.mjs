@@ -13,7 +13,7 @@ import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, read
 import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { affected, onlyText, readCode, unproven } from '../../.github/workflows/affected.mjs';
+import { affected, onlyText, readCode, textsAt, unproven } from '../../.github/workflows/affected.mjs';
 import { CLOSE, measure } from './token-guard.mjs';
 
 const BASES = ['origin/pilot/development', 'origin/main'], DAY = 24 * 3600_000;
@@ -25,8 +25,8 @@ export const jobs = check => check.split('&&').map(c => c.trim()).filter(Boolean
 
 const deal = (command, files, n) => Array.from({ length: Math.min(n, files.length) }, (_, i) => `${command} -- ${files.filter((_, at) => at % n === i).join(' ')}`);
 /** The commands for the files changed since content that passed: the affected tests, or everything. */
-export function jobsFor(check, changed, code) {
-  const all = jobs(check), a = affected(changed, code), chosen = [...a.unit, ...a.component];
+export function jobsFor(check, changed, code, before) {
+  const all = jobs(check), a = affected(changed, code, before), chosen = [...a.unit, ...a.component];
   // A test that no command of `npm run check` would run is no proof, so a check without the two suites means everything too.
   if (a.all || unproven(changed, chosen) || !Object.keys(PARTS).every(c => all.some(j => j.startsWith(`${c} -- --shard=`)))) return { all: true, list: all, tests: Infinity };
   return { all: false, tests: chosen.length, list: [...all.filter(c => !Object.keys(PARTS).some(p => c.startsWith(`${p} -- `)) && !(c === 'npm run typecheck' && onlyText(changed))),
@@ -100,7 +100,7 @@ function gate(root, tmp) {
       const now = content(); if (known(now)) return null;
       const check = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts.check, code = readCode(root);
       // The nearest content that passed asks for the fewest tests; each of them alone is proof enough.
-      const list = [...new Set([...trusted(), ...passed(now.around)])].map(t => jobsFor(check, changes(t, now.tree), code)).sort((a, b) => a.tests - b.tests)[0]?.list ?? jobs(check);
+      const list = [...new Set([...trusted(), ...passed(now.around)])].map(t => jobsFor(check, changes(t, now.tree), code, textsAt((...args) => git(args), t))).sort((a, b) => a.tests - b.tests)[0]?.list ?? jobs(check);
       const { late: cut, bad } = await runAll(list, until);
       if (bad.length && !cut) return `Quality gate FAILED: ${bad.map(b => b.command).join('; ')}. You may not report done while checks fail (AGENTS.md A9). Fix the cause; never edit, skip or delete a test to get green.\n`
         + bad.slice(0, 3).map(b => `--- ${b.command}, last lines ---\n${b.text.split('\n').slice(-40).join('\n')}`).join('\n');
