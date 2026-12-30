@@ -136,7 +136,7 @@ Read the folder of the feature you touch; the V4 Coach features are mapped in [p
 | `coach-v3-topbar-today-tiles/` | V3 slice | -, SCENARIOS (25) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
 | `coach-w1-families/` | feature | ACCEPTANCE, SCENARIOS (34) | APPROVED | AI-drafted |
 | `coach-w1-voice-feedback/` | feature | ACCEPTANCE, SCENARIOS (65) | APPROVED | AI-drafted |
-| `voice-lab/` | feature | ORDER, ACCEPTANCE, SCENARIOS | APPROVED (ORDER, founder 30 Dec 2026); the rest DRAFT | Admin Voice lab |
+| `voice-lab/` | feature | ORDER, CONTRACT, ACCEPTANCE, SCENARIOS (101) | APPROVED (ORDER, founder 30 Dec 2026); the rest DRAFT | Admin Voice lab |
 | `coach-w3-money/` | feature | ACCEPTANCE, SCENARIOS (43) | APPROVED | AI-drafted |
 | `coach-w4-business/` | feature | ACCEPTANCE, SCENARIOS (46) | APPROVED | AI-drafted |
 | `coach-w5-tutor-extras/` | feature | ACCEPTANCE, SCENARIOS (24) | APPROVED | AI-drafted |
