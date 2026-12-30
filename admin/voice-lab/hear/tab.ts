@@ -24,7 +24,7 @@ export function wordsTab(parts: Parts): Tab {
   let refresh = () => {};
   return { id: 'live', name: 'Live transcript', show: () => refresh(), mount(host, lab) {
     let shown: Shown[] = [], recordings: KeptRecording[] = [], running: AbortController | null = null, talk: { stop(): void } | null = null; const rows = new Map<string, { row: KeptTranscript; paint(): void }>();
-    const keepRow = (recording: string, engine: string, result: Result<Transcript>): KeptTranscript => ({ id: crypto.randomUUID(), at: new Date().toISOString(), recording, engine, result, truth: truth.value.trim() || null, corrected: null, changed: 0, marked: [], is: null, note: '' });
+    const keepRow = (recording: string, engine: string, result: Result<Transcript>, live = false): KeptTranscript => ({ live, id: crypto.randomUUID(), at: new Date().toISOString(), recording, engine, result, truth: truth.value.trim() || null, corrected: null, changed: 0, marked: [], is: null, note: '' });
     const store = async (row: KeptTranscript) => { try { await lab.store.put('transcripts', row); } catch { note.textContent = say('NO_ROOM'); } };
 
     const list = el('ul'), missing = el('p', { aria: { role: 'status' } }), note = el('p', { aria: { role: 'status' } });
@@ -84,7 +84,7 @@ export function wordsTab(parts: Parts): Tab {
       try {
         const { names, language } = lab.inputs(), l = await safely(() => t.live!({ names, language }, w => { liveWords.textContent = w.text; }, { signal: halt.signal })); if (!l.ok) { liveNote.textContent = say(l.code); return; } hearing = l.hearing;
         const recorder = parts.recorders[0], k = recorder ? await safely(() => keep(lab, recorder, { heard: p => hearing?.feed(p), ended: stop }, halt.signal)) : null; if (!k?.ok && t.option.place !== 'browser') { liveNote.textContent = say(k ? k.code : 'NOT_HERE'); hearing.cancel(); return; }
-        liveNote.textContent = k?.ok ? 'Talk now.' : 'Talk now. This talk is not being recorded.'; await pressed; liveNote.textContent = 'Finishing…'; const kept = k?.ok ? await k.stop() : null, live = await hearing.finish(); hearing = null; if (kept) await store(keepRow(kept.id, t.option.id, live)); if (!live.ok) { liveNote.textContent = say(live.code); return; }
+        liveNote.textContent = k?.ok ? 'Talk now.' : 'Talk now. This talk is not being recorded.'; await pressed; liveNote.textContent = 'Finishing…'; const kept = k?.ok ? await k.stop() : null, live = await hearing.finish(); hearing = null; if (kept) await store(keepRow(kept.id, t.option.id, live, true)); if (!live.ok) { liveNote.textContent = say(live.code); return; }
         liveWords.textContent = ''; liveNote.textContent = `${live.firstMs === null ? 'Time to the first word: not known' : `First word after ${seconds(live.firstMs)}`}. ${live.lagMs === null ? 'This engine does not say how far it was behind' : `Usually ${seconds(live.lagMs)} behind`}.`;
         const again = kept && t.option.place !== 'browser' ? await safely(async () => t.run({ sound: await lab.store.sound(kept.id), names, language }, { signal: halt.signal })) : null; if (again && kept) await store(keepRow(kept.id, t.option.id, again));
         const d = differences(live.text, again?.ok ? again.text : live.text), side = (label: string, ...inside: (Node | string)[]) => el('section', { aria: { 'aria-label': label } }, el('h3', {}, label), el('p', {}, ...inside));

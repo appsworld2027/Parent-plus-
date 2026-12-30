@@ -4,11 +4,10 @@ import type { Answers, Choice, Do, Feedback, FeedbackInput, Inputs, LabError, Le
 export type Kept = { id: string; /** ISO time. */ at: string };
 export type KeptRecording = Kept & { recorder: string; /** False until Stop: offered again after a crash. */ whole: boolean; quality: Quality | null };
 export type Rating = { is: 'good' | 'ok' | 'bad' | null; /** Stays on the device. */ note: string };
-/** Written by tab b with `corrected` null, `changed` 0, `marked`, `steps` and `children` empty; afterwards only tabs c and d change these. */
+/** Written by tab b with `corrected` null, `changed` 0, `marked` empty and no `work`; afterwards only tabs c and d change these. */
 export type KeptTranscript = Kept & Rating & { recording: string; /** Words that came while somebody talked; false: the final run over the whole recording. */ live: boolean; result: Result<Transcript>; engine: string; /** What was really said, when typed. */ truth: string | null; /** The whole text after the founder's corrections. */ corrected: string | null; changed: number;
   /** One for each of result.words, same order, or empty. Accepting a word does not change it, so the marking can still be judged. */ marked: Marked[];
-  /** Tabs c and d alone read this: the corrections and accepted words in order, from which words, times and undo come back after a reload. */ steps: unknown[];
-  /** Tab c: the child of each line by its number, null: nobody. Stays on the device and is not sent to an AI. */ children: (string | null)[] };
+  /** Tabs c and d alone read and write this (type Work in review/desk.ts): steps for undo and times, the child of each line, second engine, strictness. The store keeps it whole. It stays on the device. */ work?: unknown };
 export type KeptFeedback = Kept & Rating & { transcript: string; engine: string;
   /** Set when the run starts, by comparing texts: input.instruction null = the original, id null; the text of a saved version = its id; any other text = id null, name "Edited, not saved", and it cannot be saved as a choice. */ prompt: { id: string | null; name: string }; input: FeedbackInput; result: Result<Feedback>; /** Also of a run that failed. */ sent: Sent[] };
 export type Tables = { recordings: KeptRecording; transcripts: KeptTranscript; feedback: KeptFeedback };
@@ -29,4 +28,5 @@ export interface Lab {
   /** One message at the top, read out by a screen reader. */ say(text: string, good?: boolean): void; choose(part: Partial<Choice>): void; /** What was chosen on this device so far. */ choice(): Partial<Choice>;
   /** Told after inputs, transcript, limits or store have changed. */ changed(then: () => void): void;
 }
-export type Tab = { id: 'record' | 'live' | 'review' | 'doubt' | 'feedback' | 'results'; name: string; mount(host: HTMLElement, lab: Lab): void; /** Shown again. */ show?(): void; /** Another tab is shown, sign-out or pagehide: stop live hearing and playing. Runs go on; an open recording is stopped and kept by main.ts. */ hide?(): void };
+/** When another tab is shown, at sign-out and at pagehide the page sends the Event 'leave' to `host`: stop live hearing and playing. Runs go on; an open recording is stopped and kept. */
+export type Tab = { id: 'record' | 'live' | 'review' | 'doubt' | 'feedback' | 'results'; name: string; mount(host: HTMLElement, lab: Lab): void; /** Shown again. */ show?(): void; };

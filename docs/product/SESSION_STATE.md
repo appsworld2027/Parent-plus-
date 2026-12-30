@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P464 (after P457) orchestrates one outcome, the Voice lab in the Admin portal (30 Dec 2026)
-**Read only this block.** Next free session number: P465. Next free defect: 15100. This block is newest on `feat/voice-lab`.
+**Read only this block.** Next free session number: P470. Next free defect: 15100. This block is newest on `feat/voice-lab`.
 
 **Goal.** `/admin/voice.html`: the founder tests (a) recording, (b) live transcript, (c) review, (d) doubtful words, (e) AI feedback with the exact prompt shown, compares the options and saves a choice.
 **Founder's order, 30 Dec 2026, typed in P457's chat, IN FORCE:** "Build all option to capture voice and transcript as API for me in Admin portal to test and use based on my inputs". It allows P457 and the workers it opens for this outcome only, despite the order of 29 Dec below. V6.7 stays ON HOLD; no coach or parent screen changes; no deletion of branches. `main` only with the founder's /approve for this work.
@@ -15,19 +15,19 @@
 |---|---|---|
 | **P464 Orchestrator**, opened by P457 `session_01GSzEdfV78HoVFg6BTz6wGs` | everything CONTRACT.md gives to P457: this record, contract, joins, hosted steps, reports | at work since 11:20 UTC; P457 handed over and closes |
 | P458 Contract | handed in 3bc33577b, joined | closed |
-| P459 Builder B1, `session_01GSzEdfp3ehsFuTLJnJPsuf` | page, recording, store, results, build script, header | open |
-| P460 Builder B2, `session_01GSzEdgh1kc9b2VxSApk1gT` | words: Shruti, browser, cloud on the page, live tab | open |
-| P461 Builder B3, `session_01GSzEdgjmCf9G6We8bLNZ2X` | review and doubtful words | open |
-| P462 Builder C1, `session_01GSzEdgWor38n1oRMBv2Ugh` | server function, database, counting, cloud engines | open |
-| P463 Builder C2, `session_01GSzEdhwNzCCtiHRS18y3z2` | AI feedback, prompt record, tab e | open |
-| Reviewer (lane R) | privacy, access, tests, claims on the page | opens when a builder closes |
+| P459 to P463, first shift (B1, B2, B3, C1, C2) | handed in: page c912d67c5, words 68686f22f, review ad0c851ba, server fa03b6ae8 (with feedback 171bf8e25); all joined 12:00 UTC | over their token line, close |
+| P465 Builder, recording | CONTRACT.md section 2, second shift | open |
+| P466 Builder, words and live tab | the same | open |
+| P467 Builder, page, results, review, doubtful words | the same | open |
+| P468 Builder, AI feedback, tab e | the same | open |
+| P469 Independent reviewer | reads only: server and database first, then each hand-in | open |
 
 **Founder, 30 Dec, typed in P457's chat:** "Open up multiple sessions and agents to build this super fast and quick". So five builders at once, six sessions with P457; helpers inside each.
 **Done:** record, parent branch, contract (101 checks), engine facts. **NOT RUN:** everything else. **Risks:** no word engine is proved on a phone yet; Vercel previews are switched off on purpose (DEBT-15), one is needed for this branch; free limits are shared with the live app.
 **Contract review** (P457, 24 confirmed findings, testing/voice-lab/p457/CONTRACT-REVIEW.md): all taken into CONTRACT.md, ACCEPTANCE.md, contract.ts and tab.ts by P464, 30 Dec. Skeletons of B1 (3b9de914a) and C1 (e0621817b) are joined. `Lab.record` and `Lab.use` in main.ts are the joiner's stand-ins until B1 builds them.
 
 **Next steps, in order**
-1. B1 (voice-lab/page) and C1 (voice-lab/server) report "SKELETON <commit>": join each into `feat/voice-lab` at once, run `tests/voice-lab` and typecheck, tell all five to merge the parent. After each join run `scripts/build-voice-lab.mjs` and commit the built files; `python3 scripts/qa_traceability.py` when documents changed.
+1. Joined 12:00 UTC: everything of the first shift; typecheck, 591 unit and 59 of 60 browser tests pass; RED: hear.spec.ts:72, width at a phone (P466). Not reviewed yet (P469). After each join: `node scripts/build-voice-lab.mjs`, `python3 scripts/qa_traceability.py`, commit. Used today: Groq 10 real feedback calls (P463).
 2. Hand-ins: join one at a time by PR into `feat/voice-lab`, tests of what it touches. Close a builder whose rows are done; then open one independent reviewer (lane R) on the joined head: privacy, access, tests, every claim on the page. At most two rounds.
 3. **First preview:** SQL 202612301000 on a throwaway database, then `parentplus-dev` (`zcgcnycnanqkbdlwojln`); checkpoint here before it; deploy `voice-lab`; Vercel (team_yXoRSptkqdzudrEdDaeROE8F, project prj_tsZh07nxIY6ndn6Enes99YS21dGw): previews are switched off (DEBT-15, free plan, 100 a day), so make ONE deployment of this branch and leave the setting; `curl -I` for the header; one real Cloudflare call of 3 minutes. Then report to the founder with the link and the 10-minute phone script.
 4. The rest, final review, full run on the final commit, PR into `pilot/development` (it also brings the papers of `main`). `main` only with the founder's /approve. Close all sessions, the orchestrator last.

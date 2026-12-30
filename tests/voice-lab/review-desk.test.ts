@@ -4,7 +4,7 @@ import type { KeptRecording, KeptTranscript, Lab, Store } from '../../admin/voic
 import { accept, textOf, undo, write } from '../../admin/voice-lab/review/corrections';
 import { deskOf, type Row } from '../../admin/voice-lab/review/desk';
 
-const row = (id: string, text: string, o: Partial<KeptTranscript> = {}): KeptTranscript => ({ id, at: '2026-12-30T10:00:00Z', recording: 'r1', engine: 'one', is: null, note: '', truth: null, corrected: null, changed: 0, marked: [],
+const row = (id: string, text: string, o: Partial<KeptTranscript> = {}): KeptTranscript => ({ id, at: '2026-12-30T10:00:00Z', recording: 'r1', engine: 'one', is: null, note: '', truth: null, corrected: null, changed: 0, live: false, marked: [],
   result: { ok: true, engine: o.engine ?? 'one', text, pieces: [], words: text.split(' ').map((t, i) => ({ text: t, from: i, to: i + 1, timed: 'engine', score: null })), ms: 1, firstMs: null, lagMs: null }, ...o });
 const copy = <T,>(x: T): T => structuredClone(x);
 function room(rows: KeptTranscript[], chosen: string | null = rows[0]?.id ?? null) {

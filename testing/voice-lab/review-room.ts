@@ -7,7 +7,7 @@ import type { Quality, Word } from '../../supabase/functions/_shared/voice-lab/c
 
 export type Told = { transcripts?: KeptTranscript[]; chosen?: string | null; names?: string[]; quality?: Partial<Quality> | null; seconds?: number };
 /** Half a second a word, unless told otherwise. */
-export const heard = (id: string, engine: string, text: string, more: Partial<KeptTranscript> & { timed?: Word['timed'] } = {}): KeptTranscript => { const { timed = 'engine', ...rest } = more; return { id, engine, recording: 'r1', at: `2026-12-30T10:00:0${id.length}Z`, is: null, note: '', truth: null, corrected: null, changed: 0, marked: [],
+export const heard = (id: string, engine: string, text: string, more: Partial<KeptTranscript> & { timed?: Word['timed'] } = {}): KeptTranscript => { const { timed = 'engine', ...rest } = more; return { id, engine, recording: 'r1', at: `2026-12-30T10:00:0${id.length}Z`, is: null, note: '', truth: null, corrected: null, changed: 0, live: false, marked: [],
   result: { ok: true, engine, text, pieces: [], words: text.split(' ').map((t, i) => ({ text: t, from: i / 2, to: (i + 1) / 2, timed, score: null })), ms: 5, firstMs: null, lagMs: null }, ...rest }; };
 /** Runs in the browser, before the tabs: `Told` becomes a Lab. Every address the page asks for is refused, so nothing can leave. */
 const STAND_IN = `

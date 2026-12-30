@@ -106,5 +106,5 @@ trial-enrolment,yes,31,31,0,0,24,4,0,3,0,0,GAP: no automated test references
 trial-guards,yes,34,34,0,0,32,1,0,1,0,0,GAP: no automated test references
 trial-requests,yes,103,103,2,2,67,17,8,6,3,0,TRACED
 venue-reschedule-history,yes,18,18,0,0,16,1,0,1,0,0,GAP: no automated test references
-voice-lab,yes,101,101,101,6,0,0,0,0,0,0,TRACED
+voice-lab,yes,101,101,101,23,0,0,0,0,0,0,TRACED
 web-push,yes,39,39,0,2,22,6,6,4,1,0,TRACED

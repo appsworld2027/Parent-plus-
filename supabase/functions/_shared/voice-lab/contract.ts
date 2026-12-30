@@ -98,7 +98,7 @@ export type Word = { text: string; from: number; to: number; timed: 'engine' | '
 /** `text` is the words joined with one space, stops and commas with their word. `firstMs`, `lagMs`: only of a live run. */
 export type Transcript = { engine: string; text: string; pieces: { from: number; to: number; text: string }[]; words: Word[]; ms: number; firstMs: number | null; lagMs: number | null };
 export type LiveHearing = { feed(p: Pcm): void; finish(): Promise<Result<Transcript>>; cancel(): void };
-export type Transcriber = Provider<HearInput, Transcript> & { /** Only when option.live. `words` gives all words so far; the first `settled` of them no longer change. */ live?(input: Omit<HearInput, 'sound'>, words: (t: Pick<Transcript, 'text' | 'words'> & { settled: number }) => void, how: How): Promise<Result<{ hearing: LiveHearing }>> };
+export type Transcriber = Provider<HearInput, Transcript> & { /** Only when option.live. `words` gives all words so far; the first `settled` of them no longer change (left out: all may). */ live?(input: Omit<HearInput, 'sound'>, words: (t: Pick<Transcript, 'text' | 'words'> & { settled?: number }) => void, how: How): Promise<Result<{ hearing: LiveHearing }>> };
 
 /* doubtful words, worked out on the device */
 export const REASONS = {
@@ -114,7 +114,7 @@ export type Part = 'coach' | 'parent' | 'children' | 'next' | 'unsure';
 /** `quote` is words.slice(from, to), so it is there by construction. `child`: place in Inputs.names. */
 export type FeedbackLine = { text: string; quote: string; from: number; to: number; child: number | null };
 export const DROPS = {
-  NO_SOURCE: 'Its words are not in the transcript', WRONG_CHILD: 'Its words are not clearly about this child', UNKNOWN_CHILD: 'It names a child who is not on your list', NAME: 'It holds a name nobody said', FORBIDDEN: 'It holds a score, a comparison or a diagnosis', FORM: 'It is empty or too long',
+  NO_SOURCE: 'Its words are not in the transcript', WRONG_CHILD: 'Its words are not clearly about this child', UNKNOWN_CHILD: 'It names a child who is not on your list', NAME: 'It holds a name nobody said', FORBIDDEN: 'It holds a score, a comparison, a diagnosis or something about harm', FORM: 'It is empty, too long or not in plain English', PARENTS: 'It names a child in the message for all parents',
 } as const;
 export type Dropped = { part: Part; text: string; quote: string; why: keyof typeof DROPS };
 /** A sentence our checks did not let out. */

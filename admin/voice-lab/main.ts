@@ -52,7 +52,7 @@ const lab: Lab = {
 
 /* ---------- tabs ---------- */
 /** The tab is no longer seen. Whoever has a microphone open listens for "leave" on its host and gives it back. */
-const leave = () => { if (!shownTab) return; $(`panel-${shownTab}`).dispatchEvent(new Event('leave')); TABS.find(t => t.id === shownTab)?.hide?.(); };
+const leave = () => { if (shownTab) $(`panel-${shownTab}`).dispatchEvent(new Event('leave')); };
 function show(id: Tab['id'], focus = false) {
   if (shownTab !== id) leave(); const again = shownTab === id; shownTab = id;
   for (const t of TABS) { const on = t.id === id, b = $(`tab-${t.id}`); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $(`panel-${t.id}`).hidden = !on; }
