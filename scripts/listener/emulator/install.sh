@@ -13,7 +13,8 @@ unzip -q "$tools/tools.zip" -d "$tools"
 rm -rf "$ANDROID_HOME/cmdline-tools/latest"
 mv "$tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
 manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-(yes || true) | "$manager" --licenses >/dev/null
+(yes 2>/dev/null || true) | "$manager" --licenses >/dev/null
 "$manager" platform-tools emulator "$IMAGE" >/dev/null
+mkdir -p "$ANDROID_AVD_HOME"
 echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name listener --package "$IMAGE" --device pixel_7
-printf 'hw.audioInput=yes\nhw.ramSize=4096\nhw.keyboard=yes\ndisk.dataPartition.size=6G\n' >> "${ANDROID_AVD_HOME:-$HOME/.android/avd}/listener.avd/config.ini"
+printf 'hw.audioInput=yes\nhw.ramSize=4096\nhw.keyboard=yes\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/listener.avd/config.ini"

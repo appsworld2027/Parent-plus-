@@ -189,6 +189,7 @@ jobs:
     env:
       ANDROID_HOME: /tmp/listener-sdk
       ANDROID_SDK_ROOT: /tmp/listener-sdk
+      ANDROID_AVD_HOME: /tmp/listener-avd
       JOURNEYS: ${{ inputs.journeys }}
     steps:
       - uses: actions/checkout@v5
