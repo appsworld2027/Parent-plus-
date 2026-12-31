@@ -13,11 +13,11 @@
 | Session | Owns | Status |
 |---|---|---|
 | **P546 Orchestrator**, level 2, OPEN since 10:55 UTC | `session_01GSzEdhhWoJAyqHsxDK6WmQ`: contract, this record, merges, hosted steps, reports | after P543 `session_01GSzEdhsvNmf3CfC2kmQwfT` (level 7), which only passes on late reports and the founder's words. Independent looks at #999 (8933f8c74) and #1002 (6df52eed9) started afresh: two earlier helpers ended without a report |
-| P528 iPhone | `session_01GSzEdhkAo8atvRL1kt76oV`, #999 | brings the parent in, Mac run, then the independent look. Its accuracy sentence is red ("elbows" for "elbow", 2 of 21 words): stays as it is, the look rules |
+| P528 iPhone | `session_01GSzEdhkAo8atvRL1kt76oV`, #999 | look 1 on 8933f8c74: DO NOT MERGE. Two repairs in Follow.swift: a deleted class comes back with its words; an unreadable piece is silent. Then look 2, the last, on the difference. The red accuracy sentence stays, is told as FAIL and does not block the merge into feat/class-listener |
 | P533 hearing | `session_01GSzEdh7b7pffbXu3GH6xg6`, #998 | merged; closed |
-| **P545 emulator journeys** (after P540, closed) | `session_01GSzEdhuZ71xAzXDYJ2Yn8L`, draft #1002, be12719ad | run 52946207770 (refused, short, offline, killed, call) runs, then hour. **Independent look owed:** sound file (build-android.py, build_checks.py, device.mjs giveSound) and proxy (proxy.mjs, judge.mjs). The trial branch stays untouched |
-| P541 small change | `session_01GSzEdfTNT2KgFcSuJTHzD4`, #1001 | merged; close it (rename, tag, archive) |
-| **P544 phone summary** (after P542, closed) | `session_01GSzEdhw4PGFMkLkjAymEEh`, #994 | 7d68befcd: narrow check MERGE; #995 is in: merges the parent in, checks, reports ready-to-merge; then the AI switch as a change of its own (branch feat/class-listener-ai-on) with an independent look |
+| **P545 emulator journeys** | `session_01GSzEdhuZ71xAzXDYJ2Yn8L`, draft #1002 | look 1 on 6df52eed9: DO NOT MERGE. The sound switch cannot reach the founder's APK (planted, red). Repairs: old screen content read again (cause of the red run 52946207770, no app fault), "killed" passes without a notice, traffic of 7,500 B stays silent (ruling: these journeys allow no request at all). Then a run with PhoneCodecTest, which has NOT run on the joined code |
+| P541, P464 | #1001 | closed and archived |
+| **P544 AI switch** | `session_01GSzEdhw4PGFMkLkjAymEEh`, branch feat/class-listener-ai-on | #994 merged, fe0625e21. Now: AI_OFF, the aisOf line, the words on the screen that text leaves the phone; own pull request, own look |
 | P537 compare, P534 shell | #989, #996 | merged; closed |
 | P464, P499 to P527, P529 to P532, P535, P536, P538 | done or handed over | closed |
 
@@ -29,8 +29,8 @@
 | Exam answers and scorer, #993 | MERGED, b982ad916 | The scorer must count the new kind `look` apart (P523). In the blind examination "No false line" alone is never a pass: show missedSafety and lines still to be read |
 | Screens, #990 | MERGED, b9734a837 | Before the first APK one small change: `hearAgain` waits for the live engine of that class (`finish(id)`) before it reads the file, and asks its `stays` first (contract 21, screens/desk.ts), and the mark "older summary" is written before the words file (after #998); and one line in aisOf (screens/cloud.tsx): every AI but 'rules' greyed out while AI_OFF of listener/summary/switch.ts is not null (after #994) |
 | Compare and gate, #989 | MERGED, 20ac95235. Accepted risk: the store refuses delete AND write | nothing |
-| Server door, #995 | MERGED, b5dd95f7d. Drafts by a closed form (0 of 181 hand-overs; 20 of 52 praises keep a draft) | install on `parentplus-dev`: the founder allowed the AI (one line, new commit; DATABASE_CHANGES.md) |
-| Phone summary, #994, 7d68befcd | contract 22 and Indian spelling of names repaired, last look MERGE. 31 of 40 true praises keep their line; 0 wrong child in 137 of 138 name pairs, डेव (Dave) still becomes Dev: known risk; 11 of 53 common names in Hindi letters get no line (Aditya, Krishna, Aarvi, Rudra, Atharva, Shaurya); harm never silent. Most ordinary sentences are "not understood": tell the founder both | parent in, merge; aisOf line; blind examination with the scorer |
+| Server door, #995 | MERGED, b5dd95f7d; INSTALLED on `parentplus-dev`, version 2, 31 Dec 11:10 UTC (DATABASE_CHANGES.md) | a real signed-in summary: NOT RUN |
+| Phone summary, #994 | MERGED, fe0625e21; 1,721 Class listener tests green joined. 31 of 40 true praises keep their line; 0 wrong child in 137 of 138 name pairs, डेव (Dave) still becomes Dev: known risk; 11 of 53 common names in Hindi letters get no line (Aditya, Krishna, Aarvi, Rudra, Atharva, Shaurya); harm never silent. Most ordinary sentences are "not understood": tell the founder both | blind examination with the scorer |
 | Scorer, #1000 | MERGED, 0cabd93f8. List: one word of the moment as quote still finds it | nothing |
 | Small change before the first APK, #1001 | MERGED, 9342cd337 (joined by git, GitHub saw a conflict that git does not have) | nothing |
 | Hearing with Shruti, #998 | MERGED, 5fe6e4c88. The Android part was only read: the APK build after the join must be green. 442 of 1,671 words wrong, computer voices; noise 89/276 English, 75/216 Hindi, 98/153 mixed: tell the founder with the first APK | NOT RUN: real engine, real exit reasons |
