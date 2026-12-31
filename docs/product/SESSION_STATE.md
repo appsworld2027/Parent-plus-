@@ -12,7 +12,7 @@
 
 | Session | Owns | Status |
 |---|---|---|
-| **P546 Orchestrator**, level 2: opened by P464 (DEPTH LIMIT) | contract, this record, merges, hosted steps, reports | after P543 `session_01GSzEdhsvNmf3CfC2kmQwfT` (level 7), which passed its token line; no helper runs in it |
+| **P546 Orchestrator**, NOT OPENED YET at 10:40 UTC: P464 is archived and waking it needs the founder's allowance; until then P543 only watches | contract, this record, merges, hosted steps, reports | after P543 `session_01GSzEdhsvNmf3CfC2kmQwfT` (level 7), which passed its token line; no helper runs in it |
 | P528 iPhone | `session_01GSzEdhkAo8atvRL1kt76oV`, #999 | brings the parent in, Mac run, then the independent look. Its accuracy sentence is red ("elbows" for "elbow", 2 of 21 words): stays as it is, the look rules |
 | P533 hearing | `session_01GSzEdh7b7pffbXu3GH6xg6`, #998 | merged; closed |
 | **P545 emulator journeys** (after P540, closed) | `session_01GSzEdhuZ71xAzXDYJ2Yn8L`, draft #1002, be12719ad | run 52946207770 (refused, short, offline, killed, call) runs, then hour. **Independent look owed:** sound file (build-android.py, build_checks.py, device.mjs giveSound) and proxy (proxy.mjs, judge.mjs). The trial branch stays untouched |
