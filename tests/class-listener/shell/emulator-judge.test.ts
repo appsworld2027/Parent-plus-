@@ -1,6 +1,6 @@
 // Class listener, track 1: the judge of the emulator journeys. It must refuse a recording with a hole, a silent microphone, a request nobody asked for, and a journey that did not run.
 import { describe, expect, it } from 'vitest';
-import { field, judgeInstrument, find, judgeCall, judgeKilled, judgePieces, judgeTones, judgeTraffic, nodes, packetsPast, packetsTried, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
+import { asked, field, judgeInstrument, find, judgeCall, judgeKilled, judgePieces, judgeTones, judgeTraffic, nodes, packetsPast, packetsTried, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
 
 const five = (n: number, change: (p: { file: string; from: number; to: number; silenced: boolean }, i: number) => object = () => ({})) => Array.from({ length: n }, (_, i) => { const p = { file: `${String(i + 1).padStart(6, '0')}.aac`, from: i * 5, to: i * 5 + 5, silenced: false }; return { ...p, ...change(p, i) }; });
 const RATE = 16000;
@@ -17,6 +17,12 @@ describe('the judge of the emulator journeys', () => {
   it('SHELL-40 writes into the field and not on the word above it: a space typed there would press the button "Back"', () => {
     const list = nodes('<node text="Class" class="android.widget.TextView" bounds="[0,0][100,20]"/><node text="" content-desc="Class" class="android.widget.EditText" bounds="[0,30][100,70]"/>');
     expect(field(list, /^class$/i)?.y).toBe(50); expect(field(list.slice(0, 1), /^class$/i)).toBeUndefined();
+  });
+  it('SHELL-51 a question of Android is answered also after the recording began: the one about notices comes last and would cover "Stop"', () => {
+    const screen = (...ids: string[]) => nodes(ids.map(id => `<node resource-id="${id}" bounds="[0,0][10,10]"/>`).join('')), id = 'com.android.permissioncontroller:id/';
+    expect(asked(screen(`${id}permission_allow_foreground_only_button`, `${id}permission_deny_button`))?.id).toBe(`${id}permission_allow_foreground_only_button`);
+    expect(asked(screen(`${id}permission_allow_button`, `${id}permission_deny_button`))?.id).toBe(`${id}permission_allow_button`);
+    expect(asked(screen('stop-class'))).toBeUndefined();
   });
   it('SHELL-31 one hour of pieces without a hole passes; a hole, an overlap, a silent piece, too little or nothing does not', () => {
     expect(judgePieces(five(720), { seconds: 3600 })).toEqual([]);

@@ -11,6 +11,9 @@ export const nodes = xml => [...xml.matchAll(/<node\s([^>]*?)\/?>/g)].map(([, at
 /** By test name (with or without the package before it) or by its words. @param {ReturnType<typeof nodes>} list @param {string | RegExp} what */
 export const find = (list, what) => list.find(n => typeof what === 'string' ? n.id === what || n.id.endsWith(`:id/${what}`) : what.test(n.text) || what.test(n.desc));
 
+/** The "yes" of a question Android asks, if one is on the screen. @param {ReturnType<typeof nodes>} list */
+export const asked = list => ['permission_allow_foreground_only_button', 'permission_allow_button'].map(id => find(list, id)).find(Boolean);
+
 /** A field to write in, never the word above it that reads the same. @param {ReturnType<typeof nodes>} list @param {RegExp} what */
 export const field = (list, what) => find(list.filter(n => n.kind.endsWith('EditText')), what);
 

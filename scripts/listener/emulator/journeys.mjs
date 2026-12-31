@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as phone from './device.mjs';
-import { find, judgeCall, judgeInstrument, judgeKilled, judgePieces, judgeTones, judgeTraffic, tones } from './judge.mjs';
+import { asked, find, judgeCall, judgeInstrument, judgeKilled, judgePieces, judgeTones, judgeTraffic, tones } from './judge.mjs';
 
 /** Test names (testID) the screens carry for these journeys. */
 export const IDS = { start: 'start-class', record: 'start-recording', stop: 'stop-class', time: 'listening-time', summary: 'summary', shell: 'listener-shell' };
@@ -41,8 +41,9 @@ async function ask() {
 async function record() {
   const before = phone.classes(); await ask();
   return await phone.until('a class is being recorded', 60, async () => {
-    const yes = ['permission_allow_foreground_only_button', 'permission_allow_button'].map(id => find(phone.screen(), id)).find(Boolean);
-    if (yes) phone.shell(`input tap ${yes.x} ${yes.y}`);
+    const list = phone.screen(), yes = asked(list);
+    if (yes) { phone.shell(`input tap ${Math.round(yes.x)} ${Math.round(yes.y)}`); return null; }
+    if (!find(list, IDS.stop)) return null; // Android asks about notices when the recording already runs; until that is answered it covers the button
     const id = phone.classes().find(c => !before.includes(c));
     return id && phone.pieces(id).length ? id : null;
   });
