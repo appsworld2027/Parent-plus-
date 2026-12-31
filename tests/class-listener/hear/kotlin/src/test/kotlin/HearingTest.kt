@@ -57,6 +57,20 @@ class HearingTest {
     val e = ClassPaper.transcript(f, "c1", "shruti", s.sound.size.toLong())!!; assertEquals(0, e.getJSONArray("gaps").length()); assertEquals("phone", e.getString("stays")); assertEquals(300.0, e.getDouble("to"))
     File(f, "words-shruti.jsonl").readLines().forEach { val o = JSONObject(it); listOf("id", "from", "to", "words", "voice").forEach { k -> assertTrue(o.has(k)) } }
   }
+  @Test fun `stopped at any moment - what was not heard is a gap with its reason, and hearing again fills it`() {
+    val s = talk(90.0); val there = s.sound.size.toLong()
+    for ((name, rule) in listOf("Shruti" to Cutter.Rule(), "IndicConformer" to Indic.RULE)) {
+      fun hear(p: ClassPaper, short: () -> Boolean) = unless(StretchHearing(Feed(s, false), ears(s), p, "hi", emptyList(), p.next, rule = rule)) { if (short()) "Short of memory" else null }.run { false }
+      var moments = 0; hear(ClassPaper(dir.newFolder(), "x", "X", "phone")) { moments++; false }; assertTrue(moments > 90, "$name $moments"); val wrong = ArrayList<String>()
+      for (at in 0 until moments) {
+        val f = dir.newFolder(); val p = ClassPaper(f, "x", "X", "phone"); var n = 0; hear(p) { n++ >= at }?.let(p::stopped)
+        val heard = ClassPaper.words(f, "x").said().toSet(); val gaps = ClassPaper.transcript(f, "c", "x", there)!!.getJSONArray("gaps").let { g -> (0 until g.length()).map { Gap.of(g.getJSONObject(it)) } }
+        val lost = s.words.filter { w -> w.first !in heard && gaps.none { w.second >= it.from - .001 && w.third <= it.to + .001 && it.why == "Short of memory" } }; if (lost.isNotEmpty()) wrong += "$at: ${lost.first().second} to ${lost.last().third}"
+        val q = ClassPaper(f, "x", "X", "phone"); assertNull(hear(q) { false }); val after = ClassPaper.words(f, "x").said(); if (after != s.words.map { it.first }) wrong += "$at: not filled"
+      }
+      assertEquals(emptyList(), wrong, "$name, ${wrong.size} of $moments moments")
+    }
+  }
   @Test fun `the words lie on the disk before anybody is told`() {
     val f = dir.newFolder(); val seen = ArrayList<Int>(); val p = ClassPaper(f, "shruti", "S", "phone") { _, _ -> seen += ClassPaper.words(f, "shruti").size }
     p.heard(listOf(Heard("u1", 1.0, 2.0, listOf(HeardWord("good", 1.0, 2.0, 0.5)))), RATE * 2L); assertEquals(listOf(1), seen)

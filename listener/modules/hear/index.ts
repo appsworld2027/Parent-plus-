@@ -34,10 +34,13 @@ function marked(u: Raw, engine: EngineId, names: string[]): Raw {
 const PLAIN = { voiceIsolation: null, noiseSuppression: null, autoGainControl: null, echoCancellation: null };
 const whole = (t: Transcript, names: string[]): Transcript => ({ ...t, utterances: t.utterances.map(u => marked(u, t.engine, names)) });
 
+/** Our own sentence. Expo puts "Call to function … has been rejected. → Caused by: " before it. */
+const plain = (e: unknown): string => (e instanceof Error ? e.message.split('Caused by: ').at(-1)!.trim() : '');
+
 export const hearing: Hearing = {
   abilities: () => phone.abilities(),
   async download(engine, onProgress) { const s = phone.addListener('onDownload', p => { if (p.engine === engine) onProgress(p.part); }); try { return await phone.download(engine); } finally { s.remove(); } },
-  live(id, engine, names, language) { known.set(id, names); return phone.live(id, engine, names, language); },
+  live(id, engine, names, language) { known.set(id, names); return phone.live(id, engine, names, language).catch((e: unknown) => { throw new Error(plain(e)); }); },
   stopLive: () => phone.stopLive(),
   async run(id, engine, from, to, names, language) { return whole(await phone.run(id, engine, from, to, names, language), names); },
   cancel: () => phone.cancel(),

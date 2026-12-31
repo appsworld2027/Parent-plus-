@@ -6,7 +6,7 @@ import type { Ability, AiId, ClassInfo, CoachVoice, Gate, Hearing, PhoneAi, Reco
 import type { Phone } from '../report/index.ts';
 import { clock, day, STOPPED } from '../report/words.ts';
 import { useCloud } from './cloud.tsx';
-import { deskOf, type Listed } from './desk.ts';
+import { deskOf, type Hears, type Listed } from './desk.ts';
 import { Button, Card, H, P, Page, s, Say, Sure } from './kit.tsx';
 import { Listening } from './Listening.tsx';
 import { type CompareProps, OneClass } from './OneClass.tsx';
@@ -15,7 +15,7 @@ import { Start } from './Start.tsx';
 
 export type { CompareProps };
 export type ScreensProps = { recorder: Recorder; hearing: Hearing; gate: Gate; summarise: Summarise; /** Founder's comparison (listener/screens/compare). */ Compare?: ComponentType<CompareProps> | null; /** Later track (CONTRACT.md, decision 12); left out: shown as not built yet. */ phoneAi?: PhoneAi; coachVoice?: CoachVoice; /** The version of this app, for the report. */ app?: string; /** How the report leaves: the phone's share sheet when left out. */ give?: Give };
-type At = { on: 'list' } | { on: 'start' } | { on: 'listening'; info: ClassInfo; hears: Promise<boolean> | null } | { on: 'class'; id: string };
+type At = { on: 'list' } | { on: 'start' } | { on: 'listening'; info: ClassInfo; hears: Promise<Hears> | null } | { on: 'class'; id: string };
 /** A class that runs, but whose details cannot be read. */
 const bare = (id: string): ClassInfo => ({ id, name: 'Class', plan: '', skills: [], children: [], engine: 'shruti', ai: 'rules', language: 'auto', startedAt: '' });
 function thisPhone(app = ''): Phone { const k = Platform.constants as Record<string, unknown>, text = (...v: unknown[]) => v.filter(x => typeof x === 'string' || typeof x === 'number').join(' ').trim(); return Platform.OS === 'android' ? { phone: text(k.Manufacturer, k.Model), system: text('Android', k.Release), app } : Platform.OS === 'ios' ? { phone: 'iPhone', system: text(k.systemName, k.osVersion), app } : { phone: '', system: '', app }; }

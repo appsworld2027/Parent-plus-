@@ -1,10 +1,18 @@
 package expo.modules.listenerhear.core
 
+import java.io.Closeable
+
 /** An engine that hears one stretch at a time. Times of its words count from the first sample of the stretch. */
 fun interface Ears { fun hear(samples: ShortArray, language: String, names: List<String>): List<HeardWord> }
 
 /** One hearing of a class or a piece. `run` works until the sound has ended and all is heard, or `stop` says so. null: all went well, otherwise why the engine gave up. */
 fun interface Hearer { fun run(stop: () -> Boolean): String? }
+
+/** An engine that can hear now. It gives a hearing for every part of a class; close it when none is wanted any more. */
+interface Ready : Closeable {
+  /** `start`: where to go on, `before`: the last words written there. */
+  fun hearer(feed: Feed, paper: Paper, start: Long, until: Long = Long.MAX_VALUE, before: List<HeardWord> = emptyList()): Hearer
+}
 
 /**
  * Hears a class in stretches: Shruti, and the stand-in on the emulator. While the phone is hot it waits; the sound stays in the files and is heard later.
@@ -29,8 +37,9 @@ class StretchHearing(
       if (s == null) { if (feed.ended && next >= feed.until()) break; sleep(200); continue }
       loud.add(s, next)
       val from = next; next += s.size
-      hear(cutter.add(s, from), stop)
-      if (cutter.done - told > 10 * RATE && why == null) { told = cutter.done; paper.heard(emptyList(), told) }
+      // A piece that was cut but not heard, because the reason to stop came just now, stays unheard: it is told as a gap and heard again later.
+      val all = hear(cutter.add(s, from), stop)
+      if (all && cutter.done - told > 10 * RATE && why == null) { told = cutter.done; paper.heard(emptyList(), told) }
     }
     if (stop() || why != null) return why
     hear(cutter.finish(), stop)
@@ -52,10 +61,11 @@ class StretchHearing(
     paper.gap(Gap(secondsOf(next), secondsOf(to), "The recording cannot be read here")); next = to
   }
 
-  private fun hear(all: List<Stretch>, stop: () -> Boolean) {
+  /** false: it was stopped before every piece was given to the engine. */
+  private fun hear(all: List<Stretch>, stop: () -> Boolean): Boolean {
     for (s in all) {
       while (!calm() && !stop()) sleep(1000)
-      if (stop() || why != null) return
+      if (stop() || why != null) return false
       val begin = now(); val at = secondsOf(s.first)
       try {
         val hear = { ears.hear(s.samples, language, names) }
@@ -67,6 +77,7 @@ class StretchHearing(
         if (++failed >= 3) why = "The engine failed three times one after another"
       }
     }
+    return true
   }
   private fun round(x: Double) = Math.round(x * 1000) / 1000.0
 }

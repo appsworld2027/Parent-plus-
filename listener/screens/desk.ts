@@ -7,6 +7,8 @@ import { fresh, stillMissed, unheardOf } from './fill.ts';
 
 export type Parts = { recorder: Recorder; hearing: Hearing; gate: Gate; summarise: Summarise };
 export type Kept = { info: ClassInfo | null; transcript: Transcript | null; summaries: Summary[]; ratings: Rating[]; /** Seconds from the first to the last sound. */ end: number; /** Seconds recorded with sound that no engine finished hearing. */ unheard: number; /** Summaries made before words were added. */ older: AiId[] };
+/** Does the engine hear the class? If not, why, in its own words. */
+export type Hears = true | { why: string | null };
 export type Listed = { id: string; info: ClassInfo | null; end: number; /** It is being recorded now: it can be neither opened nor deleted. */ running: boolean };
 
 function parsed<T>(text: string | null, right: (v: any) => boolean): T | null { if (!text) return null; try { const v: unknown = JSON.parse(text); return v && right(v) ? (v as T) : null; } catch { return null; } }
@@ -33,7 +35,7 @@ export function deskOf({ recorder, hearing, gate, summarise }: Parts, phone: Pho
     const { older: _, ...about } = again; return { ...about, utterances: t?.utterances ?? [] };
   }
   const records = async () => { const now = await recorder.status(); return now.classId && (now.state === 'recording' || now.state === 'silenced') ? now.classId : null; };
-  function hear(info: ClassInfo): Promise<boolean> { hearsNow = info.id; const hears = hearing.live(info.id, info.engine, info.children, info.language).then(() => true, () => false); begun.set(info.id, hears); return hears; } // the recording never waits for an engine
+  function hear(info: ClassInfo): Promise<Hears> { hearsNow = info.id; const hears = hearing.live(info.id, info.engine, info.children, info.language).then(() => true as const, (e: unknown) => ({ why: (e instanceof Error && e.message) || null })); begun.set(info.id, hears); return hears; } // the recording never waits for an engine
   /** The class that is recorded now, or is just being started. */
   async function running(): Promise<string[]> { const id = await records(); return [...starting, ...(id ? [id] : [])]; }
 
@@ -52,13 +54,13 @@ export function deskOf({ recorder, hearing, gate, summarise }: Parts, phone: Pho
     infoOf,
     async open(id: string): Promise<Kept> { const info = await infoOf(id), [transcript, summaries, ratings, pieces, again] = await Promise.all([wordsOf(id, info), summariesOf(id, info), ratingsOf(id), recorder.pieces(id), info ? againOf(id, info.engine) : null]), end = heard(pieces).end; return { info, transcript, summaries, ratings, end, unheard: unheardOf(transcript, pieces, end), older: again?.older ?? [] }; },
     /** The class is on the phone before the first sound, so a kill in the first second leaves no class without a name. It comes back as soon as the recorder runs; whether the engine hears is told later in `hears`. */
-    async begin(info: ClassInfo): Promise<{ hears: Promise<boolean> }> {
+    async begin(info: ClassInfo): Promise<{ hears: Promise<Hears> }> {
       starting.add(info.id);
       try { await write(info.id, 'class.json', JSON.stringify(info)); await recorder.start(info.id).catch(async e => { if ((await records().catch(() => null)) !== info.id) throw e; }); } catch (e) { tried.set(info.id, info); gone.add(info.id); await recorder.remove(info.id).catch(() => undefined); throw e; } finally { starting.delete(info.id); }
       return { hears: hear(info) };
     },
     /** A class whose start gave up, but which the recorder records after all: it is a class again. null: no such class. */
-    async late(id: string): Promise<{ info: ClassInfo; hears: Promise<boolean> } | null> { const info = tried.get(id); if (!info) return null; tried.delete(id); gone.delete(id); await recorder.write(id, 'class.json', JSON.stringify(info)).catch(() => undefined); return { info, hears: hear(info) }; },
+    async late(id: string): Promise<{ info: ClassInfo; hears: Promise<Hears> } | null> { const info = tried.get(id); if (!info) return null; tried.delete(id); gone.delete(id); await recorder.write(id, 'class.json', JSON.stringify(info)).catch(() => undefined); return { info, hears: hear(info) }; },
     /** The recording ended by itself or by a tap: from here on counts the time until the summary is there. */
     ended(id: string) { if (!ended.has(id)) ended.set(id, now()); },
     async stop(id: string): Promise<void> { await recorder.stop(); this.ended(id); },

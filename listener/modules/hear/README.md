@@ -69,7 +69,7 @@ Computer voices, invented names, a server's processor. Notes one by one, wrong w
 NOT RUN for Shruti: a phone, real voices, an hour at once, heat and battery.
 
 ## IndicConformer Hindi (P569, 31 Dec 2026): IN PROGRESS
-**Parts.** `core/Indic.kt` words from signs, one engine for all hearings, the memory rule and the card; `core/IndicFiles.kt` the two files (138 MB, after a tap, by the loader of the coach's voice); `indic/IndicEngine.kt` the only place that touches sherpa-onnx 1.13.8, which `coach-voice` brings into the app. `Guard` keeps a second book for it (`indic-now.json`, `indic-broke.json`): one crash, or one kill for want of memory in its work, and it rests until a new version. It gives times but no scores. English alone is refused.
+**Parts.** `core/Indic.kt` words from signs, one engine for all hearings, the memory rule, and `IndicHere`, which puts the card and a class together with them (`Engines.kt` only gives it what Android says); `core/IndicFiles.kt` the two files (138 MB, after a tap, by the loader of the coach's voice); `indic/IndicEngine.kt` the only place that touches sherpa-onnx 1.13.8, which `coach-voice` brings into the app. `Guard` keeps a second book for it (`indic-now.json`, `indic-broke.json`): one crash, or one kill for want of memory in its work, and it rests until a new version. It gives times but no scores. English alone is refused.
 **Again by hand:** `tests/class-listener/hear/real/indic.sh` after `real.sh` and `silence.py`.
 
 Measured on Linux with the app's own Kotlin, the same library version and model; computer voices, invented names. Wrong words; Shruti on the same sounds:
