@@ -45,3 +45,8 @@ describe('"-નું", the finding', () => {
   test('"Rehan\'s balance is good" is Rehan\'s', () => { expect((sortWords('રેહાનનું બેલેન્સ સારું છે.', ctx) as { student: string | null }[]).map(l => l.student)).toEqual(['Rehan']); });
   test('and on the page a classmate stands there', () => { expect(classmates('મીરાનું કામ જોયું', kids, 'Rehan', ((k: string) => k) as never)).not.toContain('મીરા'); });
 });
+describe('in a word of thousands of letters', () => {
+  const long = 'कमर'.repeat(1500);
+  test.each([['as it is', 'को'], ['with many signs nobody sees', `क${'\u200B'.repeat(400)}ो`], ['with many dots below', `क${'\u093C'.repeat(400)}ो`]])('an ending is found %s', (_, end) => { expect(endingWritten(long + end, 'को')).toBe(long.length); });
+  test('and what is no ending of it is not', () => { for (const e of ENDINGS) expect(endingWritten(`${long}q`, canon(e))).toBe(-1); });
+});

@@ -23,7 +23,7 @@ export type Names = Disguise & { apart(text: string): string };
 export function namesOf(list: readonly string[], plain: readonly string[] = []): Names {
   // "Mira2" on the list is hidden as "Mira" too, since the hiding reads a word without its digits.
   const make = () => disguise(list.map((n, i) => ({ id: String(i), names: [...new Set([n, n.replace(/(?<=[\p{L}\p{M}])\p{N}+|\p{N}+(?=\p{L})/gu, '')])] })), [], plain), inner = make(), /** Only to weigh: it uses up no label. */ scales = make();
-  const listed = new Set(list.flatMap(n => (n.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(letters))), longest = Math.max(0, ...[...listed].map(w => w.length)), done = new Map<string, string>();
+  const listed = new Set(list.flatMap(n => (n.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(letters))), longest = Math.max(0, ...[...listed].map(w => w.length)), done = new Map<string, string>(), parted = new Map<string, boolean>(), /** The parts of a long joined word come again and again. */ onList = (w: string): boolean => { let is = parted.get(w); if (is === undefined) parted.set(w, is = listed.has(letters(w))); return is; };
   /** Of several ways to read a word the one that finds every child the others find; is there none, all of them side by side, so that nobody is guessed. The first: as it stands. */
   const best = (ways: string[]): string => {
     const all = [...new Set(ways)]; if (all.length < 2) return all[0];
@@ -34,8 +34,8 @@ export function namesOf(list: readonly string[], plain: readonly string[] = []):
     const had = done.get(word); if (had !== undefined) return had; const seen = word.replace(/\p{Cf}/gu, '').replace(UNSEEN, '').normalize('NFC'), cut = seen.split(JOIN), parts: string[] = [];
     for (let i = 0; i < cut.length;) {
       // A listed name with such a place inside ("DeVansh") stays whole.
-      let to = i + 1; for (let n = i + 1, run = cut[i]; n < cut.length && (run += cut[n]).length <= longest; n++) if (listed.has(letters(run))) to = n + 1;
-      const part = cut.slice(i, to).join(''); parts.push(to > i + 1 || listed.has(letters(part)) ? part : best([part, ...CAPITALS.map(c => part.replace(c, ' '))])); i = to;
+      let to = i + 1; for (let n = i + 1, run = cut[i]; n < cut.length && (run += cut[n]).length <= longest; n++) if (onList(run)) to = n + 1;
+      const part = cut.slice(i, to).join(''); parts.push(to > i + 1 || onList(part) ? part : best([part, ...CAPITALS.map(c => part.replace(c, ' '))])); i = to;
     }
     const apart = parts.join(' '), out = apart === seen ? word : parts.length > PARTS_OF_A_WORD ? apart : best([seen, apart]), end = out === seen ? word : out; done.set(word, end); return end;
   };
