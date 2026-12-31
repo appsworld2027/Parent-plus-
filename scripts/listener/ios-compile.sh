@@ -15,6 +15,11 @@ grep -E 'MEASURED|Executed [0-9]+ tests' "$out/unit-tests.log" | sed 's/^[[:spac
 LISTENER_PROBE=1 stage apple-on-this-mac perl -e 'alarm 300; exec @ARGV' bash scripts/listener/ios-tests.sh --filter AppleProbe || say_ 'Apple on this Mac: NOT PROVED'
 grep -E 'MEASURED' "$out/apple-on-this-mac.log" | sort -u | tee -a "$facts" || true
 
+# Until the Android tracks have put their half here, a stand-in for the line that names our classes; never committed.
+for m in recorder:ListenerRecorderModule hear:ListenerHearModule; do f="listener/modules/${m%%:*}/expo-module.config.json"
+  if [ ! -f "$f" ]; then say_ "$f is not there yet: a stand-in is used"; echo "{\"platforms\":[\"apple\"],\"apple\":{\"modules\":[\"${m#*:}\"]}}" > "$f"; fi
+done
+
 cd listener
 stage prebuild npx --no-install expo prebuild --platform ios --no-install --clean
 cd ios
