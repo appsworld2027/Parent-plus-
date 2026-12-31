@@ -39,7 +39,7 @@ const SENT = '(?:wait|ruko|stop|sit(?! straight)|baitho|chup|quiet|jao|go|come|a
 const PAST = any('yesterday|last (?:class|time|week|month|year)|pichli|pichle|kal');
 
 export type Verdict = { kind: 'child'; good: boolean; weight: number } | { kind: 'no'; why: string } | null;
-const NO_NAME = 'Praise with no name in it: nobody can say which child was meant.', UNSURE_NAME = 'The name was not clear enough to give this to a child.', STRANGER = 'A word here may be a name that is not on the list, so nobody can say who was meant.', TWO = 'Two children are named and it is not clear whose words these are.', BESIDES = 'The child is named here, but the words may be about somebody else.', OTHER_VOICE = 'This did not sound like the coach.', ASKED = 'This is a question, or only a wish.', HELD = 'This compares children or gives a score.', HARMED = 'These words may speak of harm, so they are no line about the child.';
+const NO_NAME = 'Praise with no name in it: nobody can say which child was meant.', UNSURE_NAME = 'The name was not clear enough to give this to a child.', STRANGER = 'A word here may be a name that is not on the list, so nobody can say who was meant.', TWO = 'Two children are named and it is not clear whose words these are.', TWO_SAID = 'Two children are named together, so this is no line about either of them.', BESIDES = 'The child is named here, but the words may be about somebody else.', OTHER_VOICE = 'This did not sound like the coach.', ASKED = 'This is a question, or only a wish.', HELD = 'This compares children or gives a score.', HARMED = 'These words may speak of harm, so they are no line about the child.';
 
 export const praises = (s: string) => PRAISE.test(s);
 /** Something was hard for the child or the class. */
@@ -51,7 +51,7 @@ export function aboutChild(piece: Piece): { verdict: Verdict; piece: Piece } {
   if (!praise && !effort && !fix && !hard) return { verdict: null, piece: p };
   if (!p.kids.length) return praise || effort ? no(p.tokens.some(t => t.c === '#') ? STRANGER : NO_NAME) : { verdict: null, piece: p };
   if (p.u.voice === 'other') return no(OTHER_VOICE); if (p.tokens.some(t => t.kid !== null && t.doubt)) return no(UNSURE_NAME);
-  if (p.kids.length > 1 && !p.joined) return no(TWO); if (p.mixed) return no(TWO);
+  if (p.kids.length > 1 || p.mixed) return no(p.joined ? TWO_SAID : TWO);
   if (compared(s) || forbidden(sourceOf(p).quote)) return no(HELD); if (p.question || QUESTION.test(s) || PRETEND.test(s)) return no(ASKED);
   // One word that nobody knows, where a person may stand: at either end, beside the child, beside the praise.
   const row = p.tokens.map(t => t.c); if (row.some((c, i) => c === '#' && (i === 0 || i === row.length - 1 || [row[i - 1], row[i + 1]].some(x => x === '@' || x === '#' || /^(?:and|aur|ne|ko|good|well|done|nice|great|job|accha|acchi|acche|shabash|very|bahut|excellent|super|is|was|ka|ki|ke|hai)$/.test(x))))) return no(STRANGER);
@@ -66,6 +66,9 @@ export function aboutChild(piece: Piece): { verdict: Verdict; piece: Piece } {
   if (good && p.tokens.length > 10) { const at = p.tokens.findIndex(t => t.kid !== null), near = p.tokens.slice(Math.max(0, at - 6), at + 9).map(t => t.c).join(' '); if (!PRAISE.test(near) && !EFFORT.test(near)) return no(BESIDES); }
   const more = new RegExp(`(?<![^ ])(?:${NOUN.replace('job|', '').replace('one|', '')}|${BODY})(?![^ ])`).test(s); return { verdict: { kind: 'child', good, weight: (good ? 3 : 2) + (more ? 2 : 0) + (effort && !negated ? 2 : 0) }, piece: p };
 }
+
+/** "Mira and Kabir, very good balance": praise of more than one child, plainly theirs. It may stand in the part of the class, for nobody by name (CONTRACT.md, decision 18). */
+const praisedTogether = (p: Piece): boolean => { const { s } = p; return (PRAISE.test(s) || EFFORT.test(s)) && !p.tokens.some(t => t.c === '#' || (t.kid !== null && t.doubt)) && ![PERSONS, EVERYONE, BESIDE, HIM, HER, NEGATED, WISH, PAST].some(r => r.test(s)) && !(LOOK.test(s) && !LOOK_WAY.test(s)) && !harmIn(s, p.kids.length).kind; };
 
 // ---- Moments ----
 const WARNING = any(`(?:mat|dont|not|never|nahi) .*|if|agar|warna|otherwise|jaoge|giroge|jayega|jayenge|will|may|might|careful|carefully|sambhal|almost|nearly|bach|so that|taaki`), GOODS = any('ball|gend|bottle|bag|shoes?|joote|book|pencil|rope|rassi|hoop|cone|cones|chair|box|bat|racket|cap|phone|toy|kitab|crayons?|paper'), FEIGNED = any('pretend|imagine|act like|acting|dream'), TALE = any('story|kahani|song|kavita|joke');
@@ -88,7 +91,7 @@ export function momentOf(p: Piece): Moment | null {
   const { s } = p, text = sourceOf(p).quote, own = harmIn(s, p.kids.length); if (!p.kids.length && (FEIGNED.test(s) || (TALE.test(s) && own.kind !== 'injury'))) return null;
   const harm = safetyOf(text), hazard = HAZARD.find(([, r]) => r.test(s)), warned = WARNING.test(s);
   // For one child only when nobody else can be meant, or when it plainly happened to the child; else it stays important, and nameless.
-  const single = p.kids.length === 1 && !p.tokens.some(t => t.kid !== null && t.doubt), one = single && !p.tokens.some(t => t.c === '#') && !PERSONS.test(s) && !EVERYONE.test(s) && !BESIDE.test(s.replace(/@ ko$/, '@')) && !HIM.test(s) && !(/@ (?:ka|ki|ke) (\S+)/.exec(s) && !new RegExp(`@ (?:ka|ki|ke) (?:${BODY})(?![^ ])`).test(s)), kids = one ? p.kids : [], hurt = one || (single && happenedTo(s)) ? p.kids : [];
+  const single = p.kids.length === 1 && !p.mixed && !p.tokens.some(t => t.kid !== null && t.doubt), one = single && !p.tokens.some(t => t.c === '#') && !PERSONS.test(s) && !EVERYONE.test(s) && !BESIDE.test(s.replace(/@ ko$/, '@')) && !HIM.test(s) && !(/@ (?:ka|ki|ke) (\S+)/.exec(s) && !new RegExp(`@ (?:ka|ki|ke) (?:${BODY})(?![^ ])`).test(s)), kids = one ? p.kids : [], hurt = one || (single && happenedTo(s)) ? p.kids : [];
   if (own.kind === 'injury') return { important: 'injury', tag: 'injury', kids: hurt };
   if (hazard?.[0] === 'wet' || (hazard && !(own.kind === 'upset' && !warned))) return { important: 'safety', tag: hazard[0], kids: hazard[0] === 'push' ? [] : kids };
   if (own.kind === 'upset') return { important: 'upset', tag: 'upset', kids: hurt }; if (own.kind === 'warning') return { important: 'safety', tag: 'care', kids: [] };
@@ -96,9 +99,9 @@ export function momentOf(p: Piece): Moment | null {
   if (harm === 'distress') return own.cleared ? null : { important: 'upset', tag: 'upset', kids: hurt };
   if (harm) { if (nobodyDid.test(s) || (GOODS.test(s) && !atSomebody.test(s) && p.kids.length + p.tokens.filter(t => t.c === '#').length < 2)) return null; return { important: 'safety', tag: 'push', kids: [] }; }
   if (hazard) return { important: 'safety', tag: hazard[0], kids: [] };
-  if (p.question || QUESTION.test(s) || TO_COME.test(s.replace(/(?<![^ ])(?:managed|able|learned|learnt|got) to do(?![^ ])/, 'did')) || compared(s)) return null;
+  if (p.question || QUESTION.test(s) || TO_COME.test(s.replace(/(?<![^ ])(?:managed|able|learned|learnt|got) to do(?![^ ])/, 'did')) || compared(s) || p.kids.length > 1 || p.mixed) return null;
   const did = HAS_DONE.test(s) || /(?<![^ ])(?:managed|learned|learnt) to(?![^ ])/.test(s);
-  if ((ONCE.test(s) && did) || (ALONE.test(s) && did) || AT_LAST.test(s)) { const sure = p.u.voice !== 'other' && (one || p.joined) && !p.tokens.some(t => t.c === '#' || t.doubt && t.kid !== null); return { important: 'first-success', tag: 'first', kids: sure ? p.kids : [] }; }
+  if ((ONCE.test(s) && did) || (ALONE.test(s) && did) || AT_LAST.test(s)) { const sure = p.u.voice !== 'other' && one; return { important: 'first-success', tag: 'first', kids: sure ? p.kids : [] }; }
   return null;
 }
 
@@ -113,7 +116,8 @@ export const activityIn = (skills: string[]) => { const r = new RegExp(`(?<![^ ]
 /** What a piece without a child says of the class. A plan may name one child: then it is that child's. */
 export function aboutClass(p: Piece, activity: (s: string) => string[]): ClassPart | null {
   const { s } = p; if (p.u.voice === 'other' || p.question || compared(s) || PRETEND.test(s) || forbidden(sourceOf(p).quote)) return null; const asks = QUESTION.test(s);
-  if (NEXT.test(s) && p.tokens.length > 3 && !asks && p.kids.length < 2 && !(p.kids.length && (BESIDE.test(s) || p.tokens.some(t => t.c === '#' || (t.kid !== null && t.doubt))))) return 'next';
+  if (NEXT.test(s) && p.tokens.length > 3 && !asks && p.kids.length < 2 && !(p.kids.length && (p.mixed || BESIDE.test(s) || p.tokens.some(t => t.c === '#' || (t.kid !== null && t.doubt))))) return 'next';
+  if (p.joined && !asks && praisedTogether(p)) return 'worked';
   if (p.kids.length || asks) return null; const what = activity(s), all = EVERYONE.test(s);
   if (/(?<![^ ])(?:except|sivay|chhod|only|sirf|he|she|him|her|usne|usko)(?![^ ])/.test(s) || /^#|# (?:ne|ko|was|is|did)(?![^ ])/.test(s) || PERSONS.test(s) || PAST.test(s)) return null;
   if (HARD.test(s) && !HARD_NOT.test(s) && (all || what.length > 0 || /^(?:this|that|it|yeh|woh)(?![^ ])/.test(s))) return 'hard';

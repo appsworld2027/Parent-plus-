@@ -4,7 +4,7 @@ import { CLASS, CLASS_CUT, tokensOf } from '../../supabase/functions/_shared/voi
 import { labelOf } from '../../supabase/functions/_shared/review/names.ts';
 import type { ClassInfo, ClassSummaryAnswer, ClassSummaryRequest, Gate, Line, Sent, Summarise, Summary, Transcript } from '../core/types';
 import { hiding, mayLeave, type Hidden, type Known, type Names } from './guard';
-import { piecesOf, sourceOf, type Piece } from './pieces';
+import { piecesOf, sourceOf, together, type Piece } from './pieces';
 import { touchy } from './harm';
 import { aboutChild, aboutClass, activityIn, momentOf, onlyCalled, onlyManaged, praises, skillsOf, troubles, WISH, type ClassPart } from './rules';
 import { strangeWord, turned } from './says';
@@ -18,35 +18,39 @@ const ROOM = 2_400, PASSAGES = 90;
 
 /** Lets the screen breathe: an hour of words is a second or more of work on a phone. */
 function breather() { let last = Date.now(); return async () => { if (Date.now() - last < 8) return; await new Promise<void>(done => { setTimeout(done, 0); }); last = Date.now(); }; }
+/** What names two children, or stands beside a second one, never leaves as the words of one child or of nobody (decision 18). */
+const may = (p: Piece) => p.kids.length < 2 && !p.mixed;
 const key = (t: string) => (t.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(plain).join(' ');
 
 async function read(info: ClassInfo, words: Transcript, names: Names, known: Known): Promise<Read> {
-  const breathe = breather(), activity = activityIn(skillsOf(info)), out: Read = { facts: [], lines: [], dropped: [], heard: new Set(), picked: [] }, seen = new Map<ClassPart, { said: string; what: string }[]>(), moments: (Omit<Line, 'id'> & { tag: string })[] = [];
+  const breathe = breather(), activity = activityIn(skillsOf(info)), out: Read = { facts: [], lines: [], dropped: [], heard: new Set(), picked: [] }, seen = new Map<ClassPart, { said: string; what: string }[]>(), moments: { l: Omit<Line, 'id'>; tag: string; said: string; last: number }[] = [];
   const line = (p: Piece, part: Line['part'], child: number | null, important: Line['important'] = null): Omit<Line, 'id'> => { const { quote, from, to } = sourceOf(p); return { part, child: child === null ? null : names.children[child], important, text: quote, quote, utterances: [p.u.id], from, to, by: 'rules' }; };
-  for (const u of words.utterances) {
-    await breathe(); if (!u.words.length) continue; const pieces = piecesOf(u, names, known), found = pieces.map(p => momentOf(p)), harm = found.some(m => m && (m.important === 'injury' || m.important === 'upset'));
+  const all: Piece[][] = []; for (const u of words.utterances) { await breathe(); if (!u.words.length) continue; const own = piecesOf(u, names, known); if (all.length) together(all[all.length - 1], own); all.push(own); }
+  for (const pieces of all) {
+    await breathe(); if (!pieces.length) continue; const { u } = pieces[0], found = pieces.map(p => momentOf(p)), harm = found.some(m => m && (m.important === 'injury' || m.important === 'upset'));
     for (const [i, p] of pieces.entries()) {
       const m = found[i]; if (m || (u.voice !== 'other' && !onlyCalled(p))) for (const t of p.tokens) if (t.kid !== null && !t.doubt) out.heard.add(t.kid);
       if (m) {
         for (const kid of m.kids.length ? m.kids : [null]) {
-          const l = line(p, 'important', kid, m.important), before = moments.filter(x => x.tag === m.tag && l.from - x.to <= SAME_MOMENT && (m.tag !== 'first' ? x.child === l.child || x.child === null || l.child === null : x.child === l.child && x.quote === l.quote)).pop();
-          if (!before) moments.push({ ...l, tag: m.tag }); else { if (!before.utterances.includes(u.id)) before.utterances.push(u.id); if (before.child === null && l.child !== null) Object.assign(before, { child: l.child, text: l.text, quote: l.quote, from: l.from, to: l.to }); }
+          // One moment only when the very same words were said again (decision 19): two falls told as one would hide a child.
+          const l = line(p, 'important', kid, m.important), said = key(l.quote), before = moments.find(x => x.tag === m.tag && x.l.child === l.child && x.said === said && l.from - x.last <= SAME_MOMENT);
+          if (!before) moments.push({ l, tag: m.tag, said, last: l.to }); else { before.last = l.to; if (!before.l.utterances.includes(u.id)) before.l.utterances.push(u.id); }
         }
         if (m.important !== 'first-success') continue;
       }
       if (harm) continue; const part = aboutClass(p, activity);
       if (part) {
-        const l = line(p, part, p.kids[0] ?? null), all = seen.get(part) ?? [], said = key(l.quote), what = part === 'done' ? activity(p.s).sort().join() : said; seen.set(part, all);
-        if (!all.some(x => x.said === said || x.what === what) && all.length < LINES[part]) { all.push({ said, what }); out.lines.push(l); } out.picked.push({ piece: p, kids: p.kids, weight: part === 'done' ? 2 : 4 }); continue;
+        const l = line(p, part, p.kids.length === 1 ? p.kids[0] : null), had = seen.get(part) ?? [], said = key(l.quote), what = part === 'done' ? activity(p.s).sort().join() : said; seen.set(part, had);
+        if (!had.some(x => x.said === said || x.what === what) && had.length < LINES[part]) { had.push({ said, what }); out.lines.push(l); } if (may(p)) out.picked.push({ piece: p, kids: p.kids, weight: part === 'done' ? 2 : 4 }); continue;
       }
       const { verdict, piece } = aboutChild(p);
       if (verdict?.kind === 'no') { if (m) continue; const text = sourceOf(piece).quote; if (!out.dropped.some(d => d.text === text)) out.dropped.push({ text, why: verdict.why }); }
-      else if (verdict) { const first = m?.important === 'first-success'; for (const kid of piece.kids) out.facts.push({ kid, piece, good: verdict.good || first, weight: verdict.weight + (first ? 3 : 0), alone: piece.kids.length === 1 && !touchy(piece.s) }); out.picked.push({ piece, kids: piece.kids, weight: verdict.weight }); }
-      else if (m) { for (const kid of m.kids) out.facts.push({ kid, piece: p, good: true, weight: 8, alone: m.kids.length === 1 }); out.picked.push({ piece: p, kids: p.kids, weight: 8 }); }
-      else if (!p.kids.length && u.voice !== 'other' && !p.question && !praises(p.s) && activity(p.s).length && !onlyManaged(p.s) && p.tokens.length > 3 && p.tokens.length < 40) out.picked.push({ piece: p, kids: [], weight: 1 });
+      else if (verdict) { const first = m?.important === 'first-success'; out.facts.push({ kid: piece.kids[0], piece, good: verdict.good || first, weight: verdict.weight + (first ? 3 : 0), alone: !touchy(piece.s) }); out.picked.push({ piece, kids: piece.kids, weight: verdict.weight }); }
+      else if (m) { if (m.kids.length) out.facts.push({ kid: m.kids[0], piece: p, good: true, weight: 8, alone: true }); if (may(p)) out.picked.push({ piece: p, kids: p.kids, weight: 8 }); }
+      else if (!p.kids.length && may(p) && u.voice !== 'other' && !p.question && !praises(p.s) && activity(p.s).length && !onlyManaged(p.s) && p.tokens.length > 3 && p.tokens.length < 40) out.picked.push({ piece: p, kids: [], weight: 1 });
     }
   }
-  out.lines.push(...moments.map(({ tag: _tag, ...l }) => l)); return out;
+  out.lines.push(...moments.map(m => m.l)); return out;
 }
 
 /** At most four lines a child, the same words once; then a parent draft where two things were said, one of them good. */
