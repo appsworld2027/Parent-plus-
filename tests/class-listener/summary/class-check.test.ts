@@ -5,6 +5,8 @@ import { checkClassLines, CLASS_WHY } from '../../../supabase/functions/_shared/
 const about = { children: ['Child A', 'Child B', 'Child C'], skills: ['Cartwheel', 'Balance Beam', 'Forward Roll'], plan: 'warm up, cartwheel' };
 const check = (say: string, line: object) => checkClassLines([{ part: 'child', child: 'Child A', quote: say, n: 1, ...line }], [{ n: 1, text: say }], about)!;
 type Case = [string, string, object];
+/** Contract 20: a line shows the coach's own words; what the AI wrote is only looked at. */
+const told = (say: string, line: { part?: string; child?: string | null; quote?: string; text?: string }) => { const { part = 'child', child = 'Child A', quote = say } = line; return { ...line, text: part === 'parent' ? `Today in class the coach said about ${child}: “${quote}”.` : quote }; };
 
 it.each<Case>([
   ['praise', 'very good Child A straight legs', { text: 'Child A kept straight legs.' }], ['praise in Hindi', 'Child A ने बहुत अच्छा बैलेंस किया', { text: 'Child A balanced very well.' }],
@@ -14,7 +16,7 @@ it.each<Case>([
   ['a parent draft', 'Child A ne aaj bahut mehnat ki', { part: 'parent', text: 'Child A worked hard today.' }], ['the class', 'everybody did the balance beam very well', { part: 'worked', child: null, text: 'Everybody did well on the balance beam.' }],
   ['the plan', 'next class we will practise the forward roll again', { part: 'next', child: null, text: 'Practise the forward roll again.' }], ['the plan in Hindi', 'अगली क्लास में कार्टव्हील करेंगे', { part: 'next', child: null, text: 'Do the cartwheel in the next class.' }],
   ['what was hard', 'the balance beam was difficult for everybody today', { part: 'hard', child: null, text: 'The balance beam was difficult for everybody.' }],
-])('comes through: %s', (_n, say, line) => { const r = check(say, line); expect(r.dropped).toEqual([]); expect(r.lines).toEqual([expect.objectContaining({ quote: say, n: 1, ...line })]); });
+])('comes through: %s', (_n, say, line) => { const r = check(say, line); expect(r.dropped).toEqual([]); expect(r.lines).toEqual([expect.objectContaining({ quote: say, n: 1, ...told(say, line) })]); });
 
 it.each<[...Case, keyof typeof CLASS_WHY]>([
   ['praise where only a correction was said', 'Child A bend your knees', { text: 'Child A did very well with bent knees.' }, 'PRAISE'], ['an order told as done', 'Child A bend your knees', { text: 'Child A bent the knees.' }, 'ASKED'], ['a question told as done', 'Child A did you do the cartwheel?', { text: 'Child A did the cartwheel.' }, 'ASKED'],
@@ -30,7 +32,7 @@ it.each<[...Case, keyof typeof CLASS_WHY]>([
 
 it('the quote comes back as it stands in the passage; the same line twice counts once; no form is told apart from no line', () => {
   const l = { part: 'child', child: 'Child A', text: 'Child A kept straight legs', quote: 'child a, STRAIGHT legs', n: 1 }, good = { ...l, quote: 'Child A, STRAIGHT legs' }, say = [{ n: 1, text: 'Very good Child A: straight legs!' }];
-  const r = checkClassLines({ lines: [good, good, null] }, say, about)!; expect(r.lines).toEqual([{ ...l, text: 'Child A kept straight legs.', quote: 'Child A: straight legs' }]); expect(r.dropped.map(d => d.why)).toEqual([CLASS_WHY.TWICE, CLASS_WHY.FORM]);
+  const r = checkClassLines({ lines: [good, good, null] }, say, about)!; expect(r.lines).toEqual([{ ...l, text: 'Child A: straight legs', quote: 'Child A: straight legs' }]); expect(r.dropped.map(d => d.why)).toEqual([CLASS_WHY.TWICE, CLASS_WHY.FORM]);
   for (const x of [null, undefined, 'x', 3, {}, { lines: 'x' }]) expect(checkClassLines(x, say, about)).toBeNull(); expect(checkClassLines([], say, about)).toEqual({ lines: [], dropped: [] });
 });
 
@@ -54,7 +56,7 @@ describe('what was not done, or not yet, is never told as done', () => {
     ['told as not done', 'Child A did not do the cartwheel', { text: 'Child A did not do the cartwheel.' }], ['told as hard', 'the balance beam everybody could not do it', { part: 'hard', child: null, text: 'The balance beam was difficult for everybody.' }], ['told as an ability', 'Child A can do the cartwheel', { text: 'Child A can do the cartwheel.' }],
     ['praise, then a plan', 'very good Child A, next we will do the forward roll', { quote: 'very good Child A', text: 'Child A did very well.' }], ['done, then a plan', 'everybody did the balance beam, now we will rest', { part: 'done', child: null, quote: 'everybody did the balance beam', text: 'Everybody did the balance beam.' }],
     ['a mat is no "no"', 'very good Child A cartwheel on the mat', { text: 'Child A did a good cartwheel on the mat.' }], ['done in Hindi', 'Child A ne cartwheel kiya', { text: 'Child A did the cartwheel.' }],
-  ])('comes through: %s', (_n, say, line) => expect(check(say, line)).toEqual({ lines: [expect.objectContaining(line)], dropped: [] }));
+  ])('comes through: %s', (_n, say, line) => expect(check(say, line)).toEqual({ lines: [expect.objectContaining(told(say, line))], dropped: [] }));
 });
 describe('a sentence that names more than one child gives no line about a single child', () => {
   const PRAISED = ['very good', 'great cartwheel', 'shabash', 'bahut achha', 'शाबाश', 'बहुत अच्छा'], TOLD = ['bend your knees', 'is next', 'ghutne seedhe rakho', 'घुटने सीधे रखो', ''], JOIN = [', ', ' and ', ' aur ', ' और ', ' ', '... ', ': '];
@@ -68,18 +70,18 @@ describe('a sentence that names more than one child gives no line about a single
   it.each<Case>([
     ['a sure end stands between', 'Very good Child B. Child A bend your knees.', { child: 'Child B', quote: 'Very good Child B', text: 'Child B did very well.' }], ['the other sentence', 'Very good Child B! Child A bend your knees.', { quote: 'Child A bend your knees', text: 'Child A is learning to bend the knees.' }],
     ['a sure end in Hindi', 'बहुत अच्छा Child B। Child A घुटने सीधे रखो।', { child: 'Child B', quote: 'बहुत अच्छा Child B', text: 'Child B did very well.' }], ['a parent draft', 'Child A come here. Great cartwheel Child B.', { part: 'parent', child: 'Child B', quote: 'Great cartwheel Child B', text: 'Child B did a great cartwheel.' }],
-  ])('kept: %s', (_n, say, line) => expect(check(say, line)).toEqual({ lines: [expect.objectContaining(line)], dropped: [] }));
+  ])('kept: %s', (_n, say, line) => expect(check(say, line)).toEqual({ lines: [expect.objectContaining(told(say, line))], dropped: [] }));
   it.each<[...Case, keyof typeof CLASS_WHY]>([
     ['praise of the sentence before', 'Very good Child B. Child A bend your knees.', { quote: 'Child A bend your knees', text: 'Child A did very well.' }, 'PRAISE'], ['a quote over two sentences', 'Very good. Child A bend your knees. Child B come.', { quote: 'Very good. Child A', text: 'Child A did very well.' }, 'WRONG_CHILD'],
     ['a skill of the other child', 'Child B did a cartwheel. Very good Child A.', { quote: 'Very good Child A', text: 'Child A did a good cartwheel.' }, 'SKILL'], ['a first time of the other child', 'Child B did it for the first time. Very good Child A.', { quote: 'Very good Child A', text: 'Child A did it well for the first time.' }, 'FIRST'],
     ['a trouble of the other child', 'Child B that was difficult. Child A did a cartwheel.', { quote: 'Child A did a cartwheel', text: 'Child A found the cartwheel difficult.' }, 'TROUBLE'], ['not done, in the sentence behind', 'Child A the cartwheel. She did not do it. Very good Child B.', { quote: 'Child A the cartwheel', text: 'Child A did the cartwheel.' }, 'NOT_DONE'],
   ])('dropped: %s', (_n, say, line, why) => expect(check(say, line)).toEqual({ lines: [], dropped: [{ text: expect.any(String), why: CLASS_WHY[why] }] }));
   it('one child alone keeps the praise', () => { for (const p of PRAISED) for (const say of [`${p} Child A`, `Child A ${p}`, `${p} Child A, ghutne seedhe rakho`]) for (const part of ['child', 'parent']) expect(check(say, { part, text: 'Child A did very well.' }).lines, say).toHaveLength(1); });
-  it('the words may stand in the class part, as what was done or is planned, for no child and as no praise', () => {
-    const say = 'Child A and Child B did the balance beam very well', of = (line: object, said = say) => check(said, { child: null, ...line }), done = { part: 'done', text: 'The balance beam was practised.' };
-    expect(of(done)).toEqual({ lines: [{ ...done, child: null, quote: say, n: 1 }], dropped: [] }); expect(of({ part: 'next', text: 'Practise the balance beam.' }, 'next week Child A and Child B will do the balance beam').lines).toHaveLength(1);
-    for (const line of [{ ...done, text: 'The class did the balance beam very well.' }, { part: 'worked', text: 'The balance beam was practised.' }, { part: 'hard', text: 'The balance beam was difficult.' }, { ...done, text: 'Child A did the balance beam.' }]) expect(of(line)).toEqual({ lines: [], dropped: [{ text: line.text, why: CLASS_WHY.ONE_CHILD }] });
-    expect(of(done, 'Child A did the balance beam').dropped[0].why).toBe(CLASS_WHY.ONE_CHILD); expect(of({ ...done, quote: 'did the balance beam' }, 'Child A did the balance beam. Very good Child B.').dropped[0].why).toBe(CLASS_WHY.ONE_CHILD);
+  // Contract 20 (b): such words used to be allowed in the class part. They are the children's, and "everybody" was made of them.
+  it('nor a line about the class, whatever it says', () => {
+    const of = (say: string, line: object) => check(say, { child: null, ...line }), say = 'Child A and Child B did the balance beam very well';
+    for (const line of [{ part: 'done', text: 'The balance beam was practised.' }, { part: 'done', text: 'The class did the balance beam very well.' }, { part: 'worked', text: 'The balance beam was practised.' }, { part: 'hard', text: 'The balance beam was difficult.' }, { part: 'done', text: 'Child A did the balance beam.' }]) expect(of(say, line)).toEqual({ lines: [], dropped: [{ text: line.text, why: CLASS_WHY.ONE_CHILD }] });
+    for (const [words, line] of [['next week Child A and Child B will do the balance beam', { part: 'next', text: 'Practise the balance beam.' }], ['Child A did the balance beam', { part: 'done', text: 'The balance beam was practised.' }], ['Child A did the balance beam. Very good Child B.', { part: 'done', quote: 'did the balance beam', text: 'The balance beam was practised.' }]] as const) expect(of(words, line).dropped[0].why).toBe(CLASS_WHY.ONE_CHILD);
   });
 });
 it.each(['achha', 'acha', 'achhi', 'achhe', 'accha', 'achchha', 'acchi', 'अच्छा', 'अच्छी', 'अच्छे'])('praise in Hindi, however it is spelt: %s', w => { const say = `Child A ne ${w} kiya`; expect(check(say, { text: 'Child A did well.' })).toEqual({ lines: [expect.objectContaining({ quote: say })], dropped: [] }); });

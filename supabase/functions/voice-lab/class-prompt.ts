@@ -17,17 +17,18 @@ Children are written "Child" and letters. Copy such a label exactly. Never write
 Answer with "lines", at most 24, the most useful first. Each line has:
 - "n": the number of the one passage it comes from.
 - "quote": 2 to 12 words that prove the line, copied letter by letter from that passage, in their own language and script.
-- "part", "child" and "text". "text" is one short sentence in plain English, at most 20 words, also when the coach spoke Hindi.
+- "part", "child" and "text". The reader is shown the quote, so choose words that speak for themselves. "text" is one short sentence in plain English that says what the quote says; it is only used to check your choice.
 
 The parts, in this order:
 - "child": what the coach said about one child, with the label in "child" and in the quote. One line for each child first, then more.
-- "done", "worked", "hard": what the class did, what went well, what was difficult. "child" is null; from words that name no child.
+- "done", "worked", "hard": what the class did, what went well, what was difficult. "child" is null; from a passage that names no child.
 - "next": what the coach plans for the next class. If no plan was said: one small step that follows from something that was hard, beginning with "You could".
-- "parent": one warm, calm sentence to the parents of one child, with the label in "child". Only for a child of whom something good or a clear effort was said.
+- "parent": praise of one child that its parents may read, with the label in "child" and in the quote. Only where the praise is clear: "achha" alone is none.
 
 Say only what the passage says:
 - Praise belongs to a child only when the label stands in the same words. Praise for nobody gives no line.
-- A sentence that names two or more children gives no "child" and no "parent" line, also not for "he" or "the second one". It may give a "done" or "next" line without names or praise.
+- A sentence that names two children, or also speaks of "he", "she", "the second one", "doosri", gives no "child" and no "parent" line.
+- A passage that names a child gives no "done", "worked" or "hard" line.
 - "Bend your knees" is a request, not something that was done: write "is learning to" or "practised". A question proves nothing.
 - Write "good", "better" or "first time" only if the coach said so. Add no reason, no feeling, no number and no skill that was not said.
 Never write: a score or a rank; that a child has mastered something; a comparison of a child with others; looks, health or family.`;
