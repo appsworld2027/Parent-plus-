@@ -14,7 +14,7 @@ const [, , sounds = '', only] = process.argv, HOME = `/data/data/${phone.PACKAGE
 const SHA256 = '98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5';
 const LONG = 600, faults = /** @type {string[]} */ ([]);
 const must = (/** @type {unknown} */ ok, /** @type {string} */ what) => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) faults.push(what); };
-const put = (/** @type {string} */ name) => { phone.adb('push', join(sounds, `${name}.wav`), `/data/local/tmp/s.wav`); phone.shell(`cp /data/local/tmp/s.wav /sdcard/Android/data/${phone.PACKAGE}/files/test-sound.wav`); };
+const put = (/** @type {string} */ name) => { phone.adb('push', join(sounds, `${name}.wav`), `/data/local/tmp/s.wav`); phone.shell(`mkdir -p /sdcard/Android/data/${phone.PACKAGE}/files && cp /data/local/tmp/s.wav /sdcard/Android/data/${phone.PACKAGE}/files/test-sound.wav`); };
 /** Scrolls until it is on the screen. @param {RegExp | string} what */
 async function reach(what, seconds = LONG, way = 1) {
   return phone.until(`on the screen: ${what}`, seconds, async () => { const n = find(phone.screen(), what); if (n && n.y > 100 && n.y < 1180) return n; phone.shell(way > 0 ? 'input swipe 360 1000 360 350 700' : 'input swipe 360 350 360 1000 700'); await phone.wait(1); return null; });
