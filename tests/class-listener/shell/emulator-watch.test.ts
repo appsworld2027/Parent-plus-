@@ -23,6 +23,8 @@ const phone = vi.hoisted(() => ({
   root: { refuses: 0, uid: '0', asked: 0 },
   /** What Android's own `uiautomator dump` left in its file: while a class is recorded the clock moves, it never gets its still second, gives up with exit code 0 and leaves the old file. */
   left: '',
+  /** Is the screen on? What Android says of it, and every time it was asked while a class ran, in seconds of the class. */
+  awake: true, service: true, looked: [] as { at: number; awake: boolean }[],
   length: () => phone.app.from ? Math.floor(((phone.app.to || Date.now()) - phone.app.from) / 5000) * 5 : 0,
   chains: {} as Record<string, { rules: { text: string; packets: number }[]; jump: string }>, said: [] as string[], open: true, onOpen: () => {}, onTry: () => {}, network: true, proxy: { port: 8900, proven: false, up: true, alive: () => phone.proxy.up, seen: [] as { at: number; host: string; up: number; down: number }[] },
   table: (t: string) => (phone.chains[t] ??= { rules: [], jump: '' }),
@@ -45,6 +47,10 @@ const phone = vi.hoisted(() => ({
       else if (c.startsWith('pm list')) out = 'package:com.parentplus.coach.listener uid:10213';
       else if (c.startsWith('am start')) { phone.open = true; phone.onOpen(); }
       else if (c.startsWith('pidof')) out = phone.open ? '4711' : '';
+      else if (c === 'input keyevent KEYCODE_SLEEP') phone.awake = false;
+      else if (c === 'input keyevent KEYCODE_WAKEUP') phone.awake = true;
+      else if (c === 'dumpsys power') { out = `  mWakefulness=${phone.awake ? 'Awake' : 'Asleep'}\n  mWakefulnessChanging=false`; phone.looked.push({ at: (Date.now() - phone.app.from) / 1000, awake: phone.awake }); }
+      else if (c.startsWith('dumpsys activity services')) out = `isForeground=${phone.service}`;
       else if (c.startsWith('dumpsys window')) out = `mCurrentFocus=Window{1 u0 ${phone.open ? 'com.parentplus.coach.listener/.MainActivity' : 'launcher'}}`;
       else if (c.startsWith('dumpsys connectivity')) out = `Active default network: ${phone.network ? '101' : 'none'}`;
       else if (c.startsWith('cmd connectivity airplane-mode')) phone.network = c.endsWith('disable');
@@ -57,7 +63,7 @@ const phone = vi.hoisted(() => ({
       else if (c.startsWith('input tap')) phone.things[Math.floor(Number(c.split(' ')[3]) / 100)]?.go();
       else if (c.startsWith('input text')) phone.app.fields[phone.app.into] = /'(.*)'/.exec(c)![1]!.replaceAll('%s', ' ');
       else if (/^ls .*\/classes$/.test(c)) out = phone.app.from ? 'c1' : '';
-      else if (c.endsWith('pieces.jsonl')) out = Array.from({ length: phone.length() / 5 }, (_, i) => JSON.stringify({ file: `${i}.aac`, from: i * 5, to: i * 5 + 5, silenced: false })).join('\n');
+      else if (c.endsWith('pieces.jsonl')) out = Array.from({ length: phone.length() / 5 }, (_, i) => JSON.stringify({ file: `${i}.aac`, from: i * 5, to: i * 5 + 5, silenced: false, missing: 0 })).join('\n');
     }
     return out;
   },
@@ -89,7 +95,7 @@ const HOME = 'own.supabase.example';
 const through = async <T>(work: Promise<T>) => { let over = false; const end = work.then(v => ({ v }), (e: unknown) => ({ e })).finally(() => { over = true; }); while (!over) await vi.advanceTimersByTimeAsync(500); const got = await end; if ('e' in got) throw got.e; return got.v; };
 const ask = (host: string, up: number, after = 0) => { const go = () => { phone.proxy.seen.push({ at: Date.now(), host, up, down: 0 }); }; if (after) setTimeout(go, after * 1000); else go(); };
 const world = () => ({ proxy: phone.proxy, since: Date.now() });
-beforeEach(() => { vi.useFakeTimers(); Object.assign(phone, { chains: {}, said: [], open: true, network: true, onOpen: () => {}, onTry: () => {}, app: { at: 'plain', fields: {}, into: '', from: 0, to: 0, file: '', used: '' } }); phone.proxy.seen.length = 0; Object.assign(phone.proxy, { up: true, proven: false }); phone.notices = []; });
+beforeEach(() => { vi.useFakeTimers(); Object.assign(phone, { awake: true, service: true, looked: [], chains: {}, said: [], open: true, network: true, onOpen: () => {}, onTry: () => {}, app: { at: 'plain', fields: {}, into: '', from: 0, to: 0, file: '', used: '' } }); phone.proxy.seen.length = 0; Object.assign(phone.proxy, { up: true, proven: false }); phone.notices = []; });
 afterEach(() => { vi.useRealTimers(); delete JOURNEYS['planted']; });
 
 it('SHELL-63 root is asked for until the phone gives it: a door still closed after the start is no end, a phone that never gives it is a clear one', async () => {
@@ -176,4 +182,30 @@ it('SHELL-61 "killed": the channel "Recording stopped" is there from the start a
   expect(await killed()).toEqual([expect.stringContaining('neither the app nor a notice')]);
   expect(await killed(7301)).toEqual([expect.stringContaining('neither the app nor a notice')]);
   expect(await killed(7302)).toEqual([]);
+});
+/** A journey with the screen off, on a phone on which something happens at a second of the class. The sound is left out: 3,600 s of it are not what is asked here. */
+const lockedRun = async (name: string, at = 0, then = () => {}) => {
+  Object.assign(phone, { awake: true, service: true, looked: [] }); phone.shell('pm clear x'); phone.app.at = 'list'; const shell = phone.shell; phone.shell = line => { if (line.startsWith('chown')) phone.app.file = ''; return shell(line); };
+  const watch = setInterval(() => { if (at && phone.app.from && Date.now() - phone.app.from >= at * 1000) { then(); at = 0; } }, 1000);
+  try { return (await through(JOURNEYS[name]!(world()))).filter(f => !/tones heard/.test(f)); } finally { clearInterval(watch); phone.shell = shell; }
+};
+it('SHELL-67 "hour" is an hour and "short" three minutes: so long is recorded, and the screen is off from the first seconds to the last', async () => {
+  for (const [name, seconds] of [['short', 180], ['hour', 3600]] as const) {
+    expect(await lockedRun(name), name).toEqual([]); expect(phone.length(), name).toBeGreaterThanOrEqual(seconds - 10);
+    const off = phone.looked.filter(l => !l.awake).map(l => l.at); expect(Math.min(...off), name).toBeLessThan(30); expect(Math.max(...off), name).toBeGreaterThanOrEqual(seconds - 10);
+  }
+}, 60_000);
+it('SHELL-68 a phone that woke up, or a service that went, is a fault: seen after 20 s and again right before the phone is unlocked', async () => {
+  const wake = () => { phone.awake = true; }, gone = () => { phone.service = false; };
+  expect(await lockedRun('short', 15, wake)).toEqual([expect.stringMatching(/not locked.*20 s/), expect.stringMatching(/not locked.*before/)]);
+  expect(await lockedRun('short', 100, wake)).toEqual([expect.stringMatching(/not locked.*before/)]);
+  expect(await lockedRun('short', 100, gone)).toEqual([expect.stringMatching(/no visible service.*before/)]);
+});
+it('SHELL-70 a journey that taps a download names it itself: only then, and only for what came between the tap and its end', async () => {
+  const told = async (tell: boolean, late?: number) => {
+    phone.proxy.seen.length = 0; await through(watchTraffic(phone.proxy, 8899));
+    JOURNEYS['planted'] = async w => { const from = Date.now(); ask('huggingface.co', 2_000); phone.proxy.seen.at(-1)!.down = 30_000_000; if (tell) w.tapped = { from, to: Date.now(), sent: 2_000, bytes: 29_000_000 }; if (late) ask('huggingface.co', 2_000, late); return []; };
+    return through(perform('planted', world()));
+  };
+  expect(await told(true)).toEqual([]); expect(await told(false)).toEqual([expect.stringContaining('nobody asked')]); expect(await told(true, 20)).toEqual([expect.stringContaining('nobody asked')]);
 });

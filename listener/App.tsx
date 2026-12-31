@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { expo } from './app.json';
 import type { CoachVoice, Gate, Hearing, PhoneAi, Recorder, Summarise } from './core/types';
+import { withoutVoices, withVoices } from './modules/coach-voice/voices';
 
 export const PARTS = ['recorder', 'hearing', 'gate', 'summarise', 'Compare', 'Screens', 'coachVoice', 'phoneAi'] as const;
 type Name = (typeof PARTS)[number];
@@ -39,11 +40,14 @@ export function join(load: Record<Name, () => object>): Parts {
       return part;
     } catch (e) { const said = e instanceof Error ? e.message : String(e); why[name] = /no such file|cannot find module|unknown module|unable to resolve/i.test(said) ? 'not in this build' : said; return null; }
   };
+  const recorder = take<Recorder>('recorder') ?? absent<Recorder>('recorder'), hearing = take<Hearing>('hearing') ?? absent<Hearing>('hearing'), summarise = take<Summarise>('summarise') ?? (async () => { throw new Error('summarise is not in this build'); }), coachVoice = take<CoachVoice>('coachVoice') ?? undefined;
+  // CONTRACT.md 25: the marks stand beside the words on the screens; a summary never sees them.
+  const marks = !!coachVoice?.mark;
   return {
-    recorder: take<Recorder>('recorder') ?? absent<Recorder>('recorder'), hearing: take<Hearing>('hearing') ?? absent<Hearing>('hearing'),
+    recorder, hearing: marks ? withVoices(hearing, recorder, coachVoice!) : hearing,
     gate: take<Gate>('gate') ?? absent<Gate>('gate', { ok: false, code: 'not-in-this-build' }),
-    summarise: take<Summarise>('summarise') ?? (async () => { throw new Error('summarise is not in this build'); }),
-    Compare: take('Compare'), Screens: take('Screens'), coachVoice: take<CoachVoice>('coachVoice') ?? undefined, phoneAi: take<PhoneAi>('phoneAi') ?? undefined, why,
+    summarise: marks ? withoutVoices(summarise) : summarise,
+    Compare: take('Compare'), Screens: take('Screens'), coachVoice, phoneAi: take<PhoneAi>('phoneAi') ?? undefined, why,
   };
 }
 

@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "file": "listener/modules/coach-voice/android/src/main/java/expo/modules/listenercoachvoice/core/Model.kt",
+    "address": "https://huggingface.co/csukuangfj/speaker-embedding-models/resolve/7829dca2f727a909e19d85983779c16db91a8f98/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx",
+    "why": "the voice model of the coach's voice, 30 MB, after a tap, checked by hash; it only receives"
+  }
+]

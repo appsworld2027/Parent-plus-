@@ -17,19 +17,21 @@ export const asked = list => ['permission_allow_foreground_only_button', 'permis
 /** A field to write in, never the word above it that reads the same. @param {ReturnType<typeof nodes>} list @param {RegExp} what */
 export const field = (list, what) => find(list.filter(n => n.kind.endsWith('EditText')), what);
 
-/** @typedef {{ file: string, from: number, to: number, silenced: boolean }} Piece */
+/** missing: seconds of it that were not heard; silenced: more than half of it. @typedef {{ file: string, from: number, to: number, silenced: boolean, missing: number }} Piece */
 const EDGE = 0.1;
+/** @param {Piece[]} pieces */
+const missing = pieces => Math.round(pieces.reduce((sum, p) => sum + p.missing, 0) * 10) / 10;
 /** Pieces follow each other without a hole up to at least `seconds`, less 10 s to start and stop. @param {Piece[]} pieces @param {{ seconds: number, silenced?: boolean }} want */
 export function judgePieces(pieces, { seconds, silenced = false }) {
   const first = pieces[0], last = pieces.at(-1), faults = /** @type {string[]} */ ([]);
   if (!first || !last) return ['no piece at all'];
-  pieces.forEach((p, i) => { if (!Number.isFinite(p.from) || !Number.isFinite(p.to) || p.to <= p.from || typeof p.silenced !== 'boolean') faults.push(`piece ${i + 1} does not say from when to when, or whether it was silenced`); });
+  pieces.forEach((p, i) => { if (!Number.isFinite(p.from) || !Number.isFinite(p.to) || p.to <= p.from || typeof p.silenced !== 'boolean') faults.push(`piece ${i + 1} does not say from when to when, or whether it was silenced`); else if (!Number.isFinite(p.missing) || p.missing < 0 || p.missing > p.to - p.from + EDGE) faults.push(`piece ${i + 1} does not say how much of it was not heard`); });
   if (faults.length) return faults; // a comparison with nothing is never true, so it would pass
   if (first.from > EDGE) faults.push(`the first piece starts at ${first.from} s`);
   pieces.forEach((p, i) => { const before = pieces[i - 1]; if (before && Math.abs(p.from - before.to) > EDGE) faults.push(`a hole or overlap: one piece ends at ${before.to} s, the next starts at ${p.from} s`); });
   if (last.to < seconds - 10) faults.push(`only ${last.to} s of ${seconds} s`);
-  const quiet = pieces.filter(p => p.silenced).length;
-  if (quiet && !silenced) faults.push(`${quiet} pieces were silenced`);
+  const quiet = pieces.filter(p => p.silenced).length, lost = missing(pieces);
+  if ((quiet || lost > 0) && !silenced) faults.push(`${lost} s were not heard, ${quiet} pieces were silenced`);
   return faults;
 }
 /** The process was killed at `at` (milliseconds): how much of the class is lost. @param {{ at: number, classFile: string, pieces: Piece[] }} seen classFile: class.json as it stands */
@@ -45,10 +47,15 @@ export function judgeChosen(classFile) {
   let ai; try { ai = JSON.parse(classFile).ai; } catch { return ['class.json is missing or cannot be read: which AI was chosen is not known']; }
   return ai === 'rules' ? [] : [`nobody chose an AI, but the class has ${ai || 'none told'} and not the fixed rules`];
 }
-/** @param {Piece[]} pieces @param {{ from: number, to: number }} call seconds of the class */
+/** Android silences the microphone a moment after the call is taken and gives it back a moment after it ends. */
+const LAG = 5;
+/** @param {Piece[]} pieces @param {{ from: number, to: number, seconds: number }} call from, to: seconds of the class, rather too wide; seconds: how long the call was, by the clock */
 export function judgeCall(pieces, call) {
-  const faults = [];
-  if (!pieces.some(p => p.silenced && p.from < call.to && p.to > call.from)) faults.push('the silence of the call is not written down');
+  if (!(call.seconds > 0)) return ['how long the call was is not known'];
+  const faults = [], meets = (/** @type {Piece} */ p) => p.from < call.to && p.to > call.from, lost = missing(pieces.filter(meets)), other = missing(pieces.filter(p => !meets(p)));
+  if (lost && Math.abs(lost - call.seconds) > LAG) faults.push(`${lost} s are written down as silent, but the call was ${Math.round(call.seconds)} s`);
+  if (other) faults.push(`${other} s were silent outside the call`);
+  if (!pieces.some(p => p.silenced && meets(p))) faults.push('the silence of the call is not written down');
   if (!pieces.some(p => !p.silenced && p.from >= call.to)) faults.push('no sound was recorded after the call');
   return faults;
 }
@@ -118,15 +125,29 @@ export function packetsPast(output, chain) {
 /** Packets the try-out's own rule met. @param {string} chain */
 export const packetsTried = chain => Number(rulesOf(chain).find(l => / owner UID match /.test(l) && new RegExp(` tcp dpt:${TRY_OUT}\\b`).test(l))?.split(' ')[0] ?? 0);
 
-/** No journey signs in, asks for a summary or taps Compare, so not one request may leave, of any size, to our own server neither (P546, 31 Dec 2026). A request a journey really needs is first allowed by name.
+/** What a journey says of the one download it tapped: when it tapped, when the file was there, what the app had sent until then, and how big the file is. @typedef {{ from: number, to: number, sent: number, bytes: number }} Tapped */
+/** Where the model of the coach's voice comes from: its address, and the store of the same house it is sent on to, whose name changes with the region. */
+export const fromHub = (/** @type {string} */ host) => host === 'huggingface.co' || host.endsWith('.hf.co');
+/** Bytes sent in one connection that only asks for a file: the handshake (about 2 kB) and a signed address (about 1.3 kB). Not enough for a second of sound (4 kB). */
+const ASKS = 6000;
+/** Faults of the tapped download itself, and the requests that are not part of it. @template {{ host: string, up: number, plain?: boolean, at?: number, down?: number }} R @param {R[]} requests @param {Tapped} tapped */
+function judgeTapped(requests, tapped) {
+  if (!Number.isFinite(tapped.to)) return { faults: ['the download that was tapped did not end'], rest: requests };
+  const its = requests.filter(r => !r.plain && fromHub(r.host) && r.at !== undefined && r.at >= tapped.from && r.at <= tapped.to && r.up >= 0 && r.up <= ASKS), faults = [];
+  if (its.reduce((sum, r) => sum + (r.down ?? 0), 0) < tapped.bytes) faults.push('the download that was tapped was not seen whole: the traffic was not watched');
+  const later = its.reduce((sum, r) => sum + r.up, 0) - tapped.sent; if (its.length && later > 200) faults.push(`${later} bytes more were sent where the download came from, after it was there`); // the end of a connection takes some bytes
+  return { faults, rest: requests.filter(r => !its.includes(r)) };
+}
+
+/** No journey signs in, asks for a summary or taps Compare, so not one request may leave, of any size, to our own server neither (P546, 31 Dec 2026). The one request a journey needs, the download it taps ("voice"), it names itself (`tapped`).
  * past: packets of the app, by its user number, that did not go through the proxy. proxy: it was seen to work before the journey and still runs; else an empty list says nothing. up: bytes sent in one connection.
- * @param {{ past: number, proxy: boolean, requests: { host: string, up: number, plain?: boolean }[] }} seen */
-export function judgeTraffic({ past, proxy, requests }) {
+ * @param {{ past: number, proxy: boolean, requests: { host: string, up: number, plain?: boolean, at?: number, down?: number }[], tapped?: Tapped }} seen */
+export function judgeTraffic({ past, proxy, requests, tapped }) {
   if (proxy !== true) return ['the proxy did not run: the traffic of the app was not measured'];
   if (!Number.isFinite(past)) return ['the traffic of the app was not measured'];
-  const faults = past ? [`${past} packets went past the proxy`] : [];
+  const own = tapped ? judgeTapped(requests, tapped) : { faults: [], rest: requests }, faults = [...(past ? [`${past} packets went past the proxy`] : []), ...own.faults];
   const sums = /** @type {Map<string, { up: number, connections: number }>} */ (new Map());
-  for (const r of requests) {
+  for (const r of own.rest) {
     if (r.plain) faults.push(`a request without encryption to ${r.host}, ${r.up} bytes`);
     else if (!Number.isFinite(r.up) || r.up < 0) faults.push(`a request to ${r.host} of unknown size`);
     else { const s = sums.get(r.host) ?? { up: 0, connections: 0 }; sums.set(r.host, { up: s.up + r.up, connections: s.connections + 1 }); }

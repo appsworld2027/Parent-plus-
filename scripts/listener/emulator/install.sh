@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 IMAGE='system-images;android-37.0;google_apis_ps16k;x86_64'
 sudo apt-get update -qq
-sudo apt-get install -y -qq ffmpeg espeak-ng libpulse0 >/dev/null
+sudo apt-get install -y -qq ffmpeg espeak-ng flite libpulse0 >/dev/null
 tools="$(mktemp -d)"
 curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 180 https://dl.google.com/android/repository/commandlinetools-linux-14742923_latest.zip -o "$tools/tools.zip"
 echo "48833c34b761c10cb20bcd16582129395d121b27  $tools/tools.zip" | sha1sum -c -

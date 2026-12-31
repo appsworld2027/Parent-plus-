@@ -47,7 +47,10 @@ export type Hearing = {
 
 // ---- Later track: the coach's voice, the phone's own AI (CONTRACT.md, decision 12) ----
 /** The sample stays in coach-voice/ on the phone. Marks Utterance.voice; never removes words. enrol: the coach reads the three sentences once. */
-export type CoachVoice = { state(): Promise<{ ready: boolean; enrolled: boolean; why: string | null }>; enrol(sentence: 0 | 1 | 2): Promise<{ ok: boolean; why: string | null }>; remove(): Promise<void> };
+export type CoachVoice = { state(): Promise<{ ready: boolean; enrolled: boolean; why: string | null; /** A file must first be got: ready is false until `download` is done. */ needs?: 'download'; /** Which sample; marks made with another one count no more. */ sample?: string | null }>; enrol(sentence: 0 | 1 | 2): Promise<{ ok: boolean; why: string | null }>; remove(): Promise<void>;
+  /** Ends the listening and deletes sentences that were not finished; a finished sample stays. */ leave?(): Promise<void>;
+  /** After a tap only; it only receives. part: 0 to 1. */ download?(onProgress: (part: number) => void): Promise<void>;
+  /** One mark for each stretch of a class that is over (CONTRACT.md, decision 25). */ mark?(classId: string, stretches: { id: string; from: number; to: number }[]): Promise<Record<string, Exclude<Voice, null>>> };
 export type PhoneAi = { ability(): Promise<Ability<AiId>>; write(prompt: string): Promise<string> };
 
 // ---- Summary (listener/summary) ----

@@ -8,6 +8,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 object Recordings {
   /** The one place that knows what is being recorded now; also the lock around starting and recovering. */
   @Volatile internal var running: String? = null
+  private val lender = Lender()
   private val cutOff = LinkedHashSet<String>()
   private val delay by lazy { Delay.measure({ AacEncoder() }, { AacDecoder() }) }
 
@@ -34,7 +35,12 @@ object Recordings {
     cutOff.toList()
   }
   /** Marks this class as the running one; false when another is running. */
-  internal fun claim(id: String): Boolean = synchronized(this) { if (running != null) return false; running = id; true }
-  internal fun release() = synchronized(this) { running = null }
+  internal fun claim(id: String): Boolean = synchronized(this) { if (running != null) return false; running = id; lender.take(); true }
+  internal fun release() = synchronized(this) { running = null; lender.back() }
+  /** From before a class opens the microphone until it is closed again. */
+  val recording: Boolean get() = running != null
+  /** The microphone for something that is not a class; null while a class has it. Close the loan after the microphone, and at once when it is recalled. */
+  fun borrow(): Lender.Loan? = lender.lend()
+  internal fun alone() = lender.alone()
   internal fun forget(id: String?) = synchronized(this) { if (id == null) cutOff.clear() else cutOff.remove(id) }
 }
