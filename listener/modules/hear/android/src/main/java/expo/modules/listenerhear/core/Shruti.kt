@@ -39,7 +39,7 @@ class Shruti internal constructor(private val engine: Engine) : Ears, Closeable 
   companion object {
     /** The model's name among the app's assets. */
     const val MODEL = "shruti.cact"
-    private const val BYTES = 29_546_527L
+    const val BYTES = 29_546_527L
     private const val SHA256 = "b189e954aaed4a9fd41acbad3ac05e486381e96325b22a4c695b9ea5153d7065"
     private val ONE = Any()
     private var loaded = false
