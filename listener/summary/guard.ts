@@ -11,15 +11,33 @@ export type Found = { from: number; to: number; kid: number | null; /** The chil
 export type Names = { /** The class list, as typed. */ children: string[]; find(text: string): Found[]; /** Letters that sound like a part of a listed name. */ listed(w: string): boolean };
 export type Known = (w: string, before?: string, behind?: string) => boolean;
 
-/** The same letters, but for spellings of one sound that nobody hears as another name: aa/a, ee/i, iy/i, v/w (CONTRACT.md, decision 22). */
-const letters = (w: string): string => plain(w).replace(/w/g, 'v').replace(/aa+/g, 'a').replace(/ee+|ii+/g, 'i').replace(/iy(?=[aeiou])/g, 'i');
-/** Each Indian letter and how a Latin list may write it. The Indian blocks of Unicode run side by side, so each is moved to its place in Devanagari first. */
-const LATIN: Record<string, string> = { क: 'k', ख: 'kh?', ग: 'g', घ: 'gh?', ङ: 'n', च: 'ch?', छ: 'ch?h?', ज: '(?:j|z)', झ: '(?:jh?|z)', ञ: 'n', ट: 't', ठ: 'th?', ड: 'd', ढ: 'dh?', ण: 'n', त: 'th?', थ: 'th?', द: 'dh?', ध: 'dh?', न: 'n', प: 'p', फ: '(?:ph?|f)', ब: 'b', भ: 'bh?', म: 'm', य: 'y', र: 'r', ल: 'l', ळ: 'l', व: 'v', श: 'sh?', ष: 'sh?', स: 's', ह: 'h', अ: 'a', आ: 'a', इ: 'i', ई: 'i', उ: '(?:u|oo)', ऊ: '(?:u|oo)', ऋ: 'ri', ए: 'e', ऐ: 'ai', ओ: 'o', औ: 'au', 'ा': 'a', 'ि': 'i', 'ी': 'i', 'ु': '(?:u|oo)', 'ू': '(?:u|oo)', 'ृ': 'ri', 'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ं': '[nm]', 'ः': 'h?', '्': '' };
-/** Whether an Indian spelling is this listed name, letter by letter. Only the short a, which Hindi does not write, may be there or not. */
+/** The same letters, but for spellings of one sound that nobody hears as another name: aa/a, ee/i, iy/i, v/w (CONTRACT.md, decision 22). The dot that makes a z of an Indian j stays. */
+const letters = (w: string): string => plain(w.normalize('NFD').replace(/\u091C\u093C/g, 'ॹ')).replace(/w/g, 'v').replace(/aa+/g, 'a').replace(/ee+|ii+/g, 'i').replace(/iy(?=[aeiou])/g, 'i');
+/** Each Indian letter and the one way a Latin list writes it: d is not dh, s is not sh, j is not z, or one child becomes another. Only two letters have two spellings of one sound: F (f, ph) and U (u, oo). The Indian blocks of Unicode run side by side, so each is moved to its place in Devanagari first. */
+const LATIN: Record<string, string> = { क: 'k', ख: 'kh', ग: 'g', घ: 'gh', ङ: 'n', च: 'ch', छ: 'chh', ज: 'j', ॹ: 'z', झ: 'jh', ञ: 'n', ट: 't', ठ: 'th', ड: 'd', ढ: 'dh', ण: 'n', त: 't', थ: 'th', द: 'd', ध: 'dh', न: 'n', प: 'p', फ: 'F', ब: 'b', भ: 'bh', म: 'm', य: 'y', र: 'r', ल: 'l', ळ: 'l', व: 'v', श: 'sh', ष: 'sh', स: 's', ह: 'h', अ: 'a', आ: 'a', इ: 'i', ई: 'i', उ: 'u', ऊ: 'U', ऋ: 'ri', ए: 'e', ऐ: 'ai', ओ: 'o', औ: 'au', 'ा': 'a', 'ि': 'i', 'ी': 'i', 'ु': 'u', 'ू': 'U', 'ृ': 'ri', 'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ं': 'n', '्': '' };
+/** Letters that stand for two sounds in their script: Tamil k/g, ch/s, t/d, p/b; Bengali and Odia b/v and y/j. No line then. */
+const TWO_SOUNDS = /[கசடதபবযବଯ]/;
+const SOUTH = /[\u0B80-\u0D7F]/, C = /[क-हॹ]/, SIGN = /[ा-ौ]/;
+/** The word in Latin letters. The short a, which no Indian script writes, is the difference between Ankit and Ankita, Anya and Anaya: it is never "perhaps" there. In the south it is always spoken. Elsewhere it is silent at the end (अंकित), and in the middle between two spoken vowels (तनवी is Tanvi), but not before y (अनया is Anaya) or a last "vi" behind a long vowel (मानवी is Manavi). */
+function inLatin(as: string): string | null {
+  // The dot below counts for z alone; elsewhere it is left out, and one on r-like d or in another script is not known here.
+  const w = as.normalize('NFD').replace(/\p{Cf}/gu, '').replace(/ज\u093C/g, 'ॹ').replace(/([कखगनफरळ])\u093C/g, '$1'); if (TWO_SOUNDS.test(w)) return null;
+  const south = SOUTH.test(w); if (new Set([...w].map(c => c.charCodeAt(0) >> 7)).size > 1) return null;
+  const row = [...w].map(c => (c >= '\u0980' && c <= '\u0D7F' ? String.fromCharCode(0x0900 + (c.charCodeAt(0) & 0x7f)) : c)); let out = '', spoken = false;
+  // From the end to the front: whether a short a is silent depends on the vowel behind it. `spoken`: the consonant just read has a vowel.
+  for (let i = row.length - 1; i >= 0; i--) {
+    const c = row[i], l = LATIN[c], next = row[i + 1] ?? '', before = row[i - 1] ?? ''; if (l === undefined) return null;
+    if (!C.test(c)) { out = (c === 'ं' && /[पफबभम]/.test(next) ? 'm' : l) + out; continue; } if (SIGN.test(next) || next === 'ृ' || next === '्') { spoken = next !== '्'; out = l + out; continue; }
+    const cluster = row[i + 2] === '्', viEnd = next === 'व' && row[i + 2] === 'ी' && i + 3 === row.length && /[आईऊएऐओऔाीूेैोौ]/.test(before);
+    const silent: boolean = !south && (!next || (C.test(next) && (cluster ? row[i + 3] === 'र' : spoken) && next !== 'य' && !viEnd && (C.test(before) || SIGN.test(before) || /[अ-औ]/.test(before))));
+    spoken = !silent; out = l + (silent ? '' : 'a') + out;
+  }
+  return out;
+}
+/** Whether an Indian spelling is this listed name, letter by letter. */
 function acrossScripts(listed: string, as: string): boolean {
-  if (!/^[a-z]+$/.test(listed)) return false; const row = [...as.normalize('NFD').replace(/[\u093C\p{Cf}]/gu, '').replace(/[\u0980-\u0D7F]/g, c => String.fromCharCode(0x0900 + (c.charCodeAt(0) & 0x7f)))]; let r = '';
-  for (const [i, c] of row.entries()) { const l = LATIN[c]; if (l === undefined) return false; r += c === 'य' && /[िी]/.test(row[i - 1] ?? '') ? 'y?' : l; if (/[क-ह]/.test(c) && !/[ा-्]/.test(row[i + 1] ?? '')) r += 'a?'; }
-  return new RegExp(`^${r}$`).test(listed);
+  if (!/^[a-z]+$/.test(listed) || !/^[\u0900-\u0D7F\p{Cf}]+$/u.test(as)) return false; const w = inLatin(as);
+  return w !== null && ['u', 'oo'].some(u => ['f', 'ph'].some(f => letters(w.replace(/U/g, u).replace(/F/g, f)) === listed));
 }
 export function hiding(info: Pick<ClassInfo, 'children'>): { names: Names; known: Known } {
   const children = info.children, lab = namesOf(children), own = children.map(c => c.match(/[\p{L}\p{M}]+/gu) ?? []), parts = own.map(c => c.map(letters)), all = new Set(own.flat().map(p => soundsLike(p)));

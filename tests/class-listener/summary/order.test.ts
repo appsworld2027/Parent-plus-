@@ -63,6 +63,33 @@ describe('a name is a listed child only with the same letters', () => {
   it.each(INSIDE)('%s is not %s', async (n, children) => { for (const say of cross(FRONT, [n], ['', 'straight legs'])) expect(childless((await run(children, say, `${n} good balance`)).lines)).toEqual([]); });
   it.each([['Meera', 'Mira'], ['Mira', 'Meera'], ['Aarav', 'Arav'], ['Riya', 'Ria'], ['Vivaan', 'Wiwan'], ['नूर', 'Noor'], ['ईशान', 'Ishaan'], ['प्रिया', 'Priya'], ['कबीर', 'Kabir'], ['अनन्या', 'Ananya'], ['तारा', 'Tara']])('%s is %s', async (n, listed) => { expect(childless((await run([listed], `very good ${n}`)).lines)).toEqual([`child ${listed}: very good ${n}`]); });
 });
+/** Two different names each: what is said in the other script, and the child on the list it must never become. */
+const OTHERS: [string, string][] = ([
+  // the last short a: a boy's name and a girl's name
+  'अंकित Ankita', 'अंकिता Ankit', 'हर्षित Harshita', 'हर्षिता Harshit', 'अर्पित Arpita', 'अर्पिता Arpit', 'अनिक Anika', 'अनिका Anik', 'अमित Amita', 'अमिता Amit', 'ऋषिक Rishika', 'ऋषिका Rishik', 'विनीत Vinita', 'विनीता Vineet', 'मीर Mira', 'मीरा Mir', 'नील Neela', 'नीला Neel', 'श्याम Shyama', 'श्यामा Shyam', 'रीम Rima', 'रीमा Reem', 'देव Deva', 'देवा Dev',
+  // one letter with a breath and one without
+  'धारा Dara', 'दारा Dhara', 'धिया Diya', 'दिया Dhiya', 'शाना Sana', 'सना Shana', 'शिया Siya', 'सिया Shiya', 'तारा Thara', 'थारा Tara', 'सखी Saki', 'साकी Sakhi', 'घीता Gita', 'भानी Bani', 'बानी Bhani', 'झिया Jiya', 'जिया Jhiya', 'छवि Chavi', 'चवी Chhavi',
+  // j and z
+  'जोया Zoya', 'ज़ोया Joya', 'जारा Zara', 'झारा Zara', 'ज़िया Jiya',
+  // a short a in the middle that is there, or is not
+  'अनया Anya', 'अन्या Anaya', 'तनया Tanya', 'तान्या Tanaya', 'करण Karn', 'कर्ण Karan', 'मानवी Manvi', 'मान्वी Manavi', 'समरा Samara', 'समारा Samra', 'अनन्या Annya',
+  // n and m, and a y at the end
+  'अंश Amsh', 'प्रिय Pri',
+  // other Indian scripts: the last short a is spoken in the south, Tamil writes t and d alike, Bengali b and v
+  'అంకిత Ankit', 'అంకిత్ Ankita', 'ಅಂಕಿತ Ankit', 'അങ്കിത Ankit', 'தியா Tiya', 'தாரா Tara', 'বাণী Bani', 'ବାଣୀ Bani',
+]).map(x => { const [said, listed] = x.split(' '); return [said, listed]; });
+describe('a different name in the other script is never the listed child', () => {
+  it.each(OTHERS)('%s is not %s', async (n, listed) => {
+    const s = await run([listed, 'Noor'], `शाबाश ${n}`, `${n} ने बहुत अच्छा किया`, `very good ${n}`, `${n} गिर गया`, `${n} fell down`);
+    expect(s.lines.filter(l => l.child !== null).map(l => `${l.part} ${l.child}: ${l.quote}`)).toEqual([]);
+  });
+  it('and the fall itself is still told, for nobody', async () => { expect((await run(['Ankita', 'Sara'], 'अंकित गिर गया')).lines.map(l => [l.part, l.child])).toEqual([['important', null]]); });
+  it('a list in Devanagari keeps j and z apart too', async () => { expect(childless((await run(['ज़ोया', 'Noor'], 'very good जोया')).lines)).toEqual([]); expect(childless((await run(['ज़ोया', 'Noor'], 'very good ज़ोया')).lines)).toHaveLength(1); });
+  it.each(('तनवी Tanvi|ओमकार Omkar|गुरप्रीत Gurpreet|काव्या Kavya|लक्ष्मी Lakshmi|आरव Aarav|कबीर Kabir|अंकित Ankit|अंकिता Ankita|हर्षित Harshit|देव Dev|नील Neel|धारा Dhara|दिया Diya|धिया Dhiya|शिवानी Shivani|सिया Siya|ज़ोया Zoya|जिया Jiya|अनया Anaya|अन्या Anya|तनया Tanaya|करण Karan|मानवी Manavi|मान्वी Manvi|माधवी Madhavi|सिमरन Simran|हरमनप्रीत Harmanpreet|शबनम Shabnam|संजना Sanjana|वंदना Vandana|ऐश्वर्या Aishwarya|राजवीर Rajveer|रणवीर Ranveer|प्रणव Pranav|नंदिनी Nandini|अंबर Ambar|फातिमा Fatima|फ़रहान Farhan|पूजा Pooja|पूजा Puja|छवि Chhavi|भूमि Bhumi|खुशी Khushi|అంకిత Ankita|ਮੀਰਾ Meera|મીરા Meera').split('|').map(x => x.split(' ')))('%s is still %s', async (n, listed) => {
+    expect(childless((await run([listed, 'Noor'], `very good ${n}`)).lines)).toEqual([`child ${listed}: very good ${n}`]);
+  });
+});
+
 describe('small things', () => {
   it.each(['Tara Tara', 'Tara Tara Tara', 'Tara?', 'okay Tara Tara'])('called twice or asked for: listed: %s', async say => { expect((await run(KIDS, say)).dropped.map(d => d.text)).toEqual([say]); });
   it.each(['Tara', 'is Tara here', 'Tara Noor Meera'])('called once: not listed: %s', async say => { expect((await run(KIDS, say)).dropped).toEqual([]); });
