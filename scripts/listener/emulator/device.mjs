@@ -1,5 +1,5 @@
 // The emulator, driven through adb.
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { find, nodes, trafficRules, userOf } from './judge.mjs';
@@ -77,11 +77,12 @@ export async function watchTraffic(own, others) {
   for (const { program, rule } of trafficRules(uid, { own: own.port, others })) shell(`${program} -A listener ${rule}`);
   // Android gives an app that is not open no network, so the app must be open for the try-out. What it sends by itself meanwhile stays on the list.
   open(); await until('the app is open', 60, pid); await wait(3);
-  const send = (/** @type {string} */ words, /** @type {number} */ port) => shell(`su ${uid} sh -c "printf '${words}' | nc -w 2 10.0.2.2 ${port}" 2>&1; echo "ended with $?"`);
-  const first = send('CONNECT control.invalid:443 HTTP/1.1\\r\\n\\r\\n', others);
+  // Not with shell(): that stops this program, and with it the proxy that must answer.
+  const send = (/** @type {string} */ words, /** @type {number} */ port) => new Promise(done => { execFile(ADB, ['shell', `su ${uid} sh -c "printf '${words}' | timeout 5 nc -w 2 10.0.2.2 ${port}" 2>&1; echo "ended with $?"`], { timeout: 20_000 }, (e, out) => done((out || String(e)).trim())); });
+  const first = await send('CONNECT control.invalid:443 HTTP/1.1\\r\\n\\r\\n', others);
   await until(`the proxy sees what the app sends (${first})`, 10, () => own.seen.some(r => r.host === 'control.invalid'));
   if (past() !== 0) throw new Error(`${past()} packets of the app went past the proxy as it opened`);
-  const second = send('x', 9);
+  const second = await send('x', 9);
   await until(`the counter sees what goes past the proxy (${second})`, 10, () => past() > 0);
   shell(`am force-stop ${PACKAGE}`);
   for (const t of ['iptables', 'ip6tables']) shell(`${t} -Z listener`);
