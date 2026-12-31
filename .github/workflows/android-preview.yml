@@ -167,6 +167,7 @@ jobs:
           path: |
             artifacts/CoachPlus-ClassListener.apk
             artifacts/listener-build.json
+            artifacts/CoachPlus-ClassListener-codec-test.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload why it failed

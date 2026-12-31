@@ -1,16 +1,18 @@
 // The journeys of docs/product/class-listener/ORDER.md, "DONE WHEN". Each gives its faults; none is a pass.
 // They touch the app by the test names below and read its folder as CONTRACT.md lays it out. While a part is missing in the build a journey that needs it is NOT RUN, never a pass.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as phone from './device.mjs';
-import { find, judgeCall, judgePieces, judgeTones, judgeTraffic, tones } from './judge.mjs';
+import { find, judgeCall, judgeInstrument, judgePieces, judgeTones, judgeTraffic, tones } from './judge.mjs';
 
 /** Test names (testID) the screens carry for these journeys. */
-export const IDS = { start: 'start-class', stop: 'stop-class', time: 'listening-time', summary: 'summary', shell: 'listener-shell' };
+export const IDS = { start: 'start-class', record: 'start-recording', stop: 'stop-class', time: 'listening-time', summary: 'summary', shell: 'listener-shell' };
 /** Words that say that a recording ended or was cut off. */
-const STOPPED = /stopped|cut off|interrupted|ended early/i, REFUSED = /microphone/i;
+const STOPPED = /stopped|cut off|interrupted|ended early/i, REFUSED = /without the microphone|microphone is not allowed/i;
+/** What the form before a class must have, by the words a screen reader says. Invented. */
+const FORM = /** @type {[RegExp, string][]} */ ([[/^class$/i, 'Test class'], [/^names of the children/i, 'Zorvan']]);
 export class NotRun extends Error {}
 
 const EVERY = 20;
@@ -29,9 +31,15 @@ async function begin() {
   phone.open(); await phone.see(IDS.shell, 60);
   if (!find(phone.screen(), IDS.start)) { await phone.wait(5); if (!find(phone.screen(), IDS.start)) throw new NotRun(`this build has no "${IDS.start}": recorder or screens are missing`); }
 }
+/** From the list of classes through the form to the tap on "Start". */
+async function ask() {
+  await phone.tap(IDS.start);
+  for (const [field, words] of FORM) await phone.write(field, words);
+  await phone.reach(IDS.record); phone.photo('form'); await phone.tap(IDS.record);
+}
 /** Start, and say yes to what Android asks. @returns {Promise<string>} the class */
 async function record() {
-  const before = phone.classes(); await phone.tap(IDS.start);
+  const before = phone.classes(); await ask();
   return await phone.until('a class is being recorded', 60, async () => {
     const yes = ['permission_allow_foreground_only_button', 'permission_allow_button'].map(id => find(phone.screen(), id)).find(Boolean);
     if (yes) phone.shell(`input tap ${yes.x} ${yes.y}`);
@@ -64,9 +72,14 @@ export const JOURNEYS = {
     const first = phone.pid(); await phone.wait(10);
     return [...(!first || phone.pid() !== first ? ['the app did not stay open'] : []), ...(phone.maybe('dumpsys window | grep mCurrentFocus').includes(phone.PACKAGE) ? [] : ['the app is not in front']), ...quiet(world)];
   },
-  /** One hour, locked the whole time but for the first and the last seconds. */
-  hour: world => locked(world, 3600),
-  /** The same for three minutes: quick, while building. */
+  /** The recorder's own test of the phone's sound writer and reader (PhoneCodecTest), built beside the APK. */
+  async codec() {
+    const apk = join(phone.OUT, '../CoachPlus-ClassListener-codec-test.apk'); if (!existsSync(apk)) throw new NotRun('this build has no codec test: the recorder is missing');
+    phone.adb('install', '-r', '-t', apk);
+    const said = phone.shell('am instrument -w expo.modules.listenerrecorder.test/androidx.test.runner.AndroidJUnitRunner'); writeFileSync(join(phone.OUT, 'codec.txt'), said);
+    return judgeInstrument(said);
+  },
+  /** Three minutes, locked the whole time but for the first and the last seconds. */
   short: world => locked(world, 180),
   /** The process dies in the middle: at most a few seconds are lost, and the app says so. */
   async killed(world) {
@@ -98,12 +111,16 @@ export const JOURNEYS = {
   },
   /** The microphone is refused: no recording, plain words, no crash. */
   async refused(world) {
-    await begin(); await phone.tap(IDS.start); await phone.tap('permission_deny_button', 30); await phone.wait(5); phone.photo('refused');
+    await begin(); await ask(); await phone.tap('permission_deny_button', 30); await phone.wait(3);
+    if (find(phone.screen(), 'permission_deny_button')) await phone.tap('permission_deny_button'); // the notice is asked for too
+    await phone.wait(5); phone.photo('refused');
     const list = phone.screen(), faults = phone.pid() ? [] : ['the app is gone'];
     if (!list.some(n => REFUSED.test(n.text + n.desc))) faults.push('the app does not say that it needs the microphone');
     if (phone.classes().some(c => phone.pieces(c).length)) faults.push('something was recorded all the same');
     return [...faults, ...quiet(world)];
   },
+  /** The same as `short`, for one hour. */
+  hour: world => locked(world, 3600),
 };
 
 /** @param {World} world @param {number} seconds */

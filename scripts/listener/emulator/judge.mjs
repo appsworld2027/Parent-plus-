@@ -51,6 +51,9 @@ export function judgeTones(at, { every, count, within = 0.3 }) {
   return faults;
 }
 
+/** What `am instrument` says: only "OK" with at least one test is a pass; a crash or no test at all is none. @param {string} said */
+export const judgeInstrument = said => /^OK \([1-9]\d* tests?\)$/m.test(said) && !/FAILURES|INSTRUMENTATION_FAILED|crashed/i.test(said) ? [] : [`the test on the phone did not pass: ${said.trim().slice(-600) || 'no answer'}`];
+
 /** The app's user number from `pm list packages -U`: of exactly this package, because a wrong number would watch somebody else and pass everything. @param {string} list @param {string} name */
 export function userOf(list, name) {
   const uid = list.split('\n').map(l => /^package:(\S+) uid:(\d+)$/.exec(l.trim())).find(m => m?.[1] === name)?.[2];

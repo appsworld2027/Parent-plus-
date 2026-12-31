@@ -44,14 +44,19 @@ wrapper.write_text(text + '\ndistributionSha256Sum=2ab2958f2a1e51120c326cad6f385
 (android / 'local.properties').write_text(f'sdk.dir={sdk}\n')
 if java17 := env.get('PARENTPLUS_JAVA17', env.get('JAVA_HOME_17_X64')):
     with (android / 'gradle.properties').open('a') as f: f.write(f'\norg.gradle.java.installations.paths={java17}\nkotlin.compiler.execution.strategy=in-process\n')
-command = ['./gradlew', ':app:assembleRelease', '--no-daemon', '--max-workers=4', f'-PreactNativeArchitectures={",".join(architectures)}',
-           '-Pandroid.enableMinifyInReleaseBuilds=false', '-Pandroid.enableShrinkResourcesInReleaseBuilds=false', '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g']
-process = subprocess.Popen(command, cwd=android, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-tail = []
-for line in process.stdout:
-    print(line, end='', flush=True)
-    tail = (tail + [sanitize_build_line(line)])[-120:]
-if process.wait(): fail('gradle', tail, process.returncode)
+options = ['--no-daemon', '--max-workers=4', '-Pandroid.enableMinifyInReleaseBuilds=false', '-Pandroid.enableShrinkResourcesInReleaseBuilds=false', '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g']
+
+
+def gradle(task, only):
+    process = subprocess.Popen(['./gradlew', task, f'-PreactNativeArchitectures={",".join(only)}', *options], cwd=android, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    tail = []
+    for line in process.stdout:
+        print(line, end='', flush=True)
+        tail = (tail + [sanitize_build_line(line)])[-120:]
+    if process.wait(): fail(task, tail, process.returncode)
+
+
+gradle(':app:assembleRelease', architectures)
 
 apk, tools = android / 'app/build/outputs/apk/release/app-release.apk', sdk / 'build-tools/37.0.0'
 try:
@@ -71,4 +76,8 @@ with target.open('rb') as f: digest = hashlib.file_digest(f, 'sha256').hexdigest
 report = {'sourceSha': revision, 'package': PACKAGE, 'architectures': list(architectures), 'nativeLibraries': libraries, 'pagesOf16Kb': aligned, 'permissions': sorted(facts['permissions']),
           'backup': False, 'model': fetch.is_file(), 'signing': 'development', 'bytes': target.stat().st_size, 'sha256': digest}
 (output / 'listener-build.json').write_text(json.dumps(report, indent=2))
+recorder = app / 'modules/recorder/android'
+if (recorder / 'src/androidTest').is_dir():  # the recorder's test of the real codec, for the emulator only (journey "codec")
+    gradle(':recorder:assembleDebugAndroidTest', ('x86_64',))
+    shutil.copy2(recorder / 'build/outputs/apk/androidTest/debug/recorder-debug-androidTest.apk', output / 'CoachPlus-ClassListener-codec-test.apk')
 print(json.dumps(report))

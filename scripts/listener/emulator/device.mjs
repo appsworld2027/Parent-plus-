@@ -24,6 +24,8 @@ export function soundCard() {
   run('pulseaudio', ['--start', '--exit-idle-time=-1']);
   run('pactl', ['load-module', 'module-null-sink', 'sink_name=classroom', 'rate=48000']);
   run('pactl', ['set-default-sink', 'classroom']); run('pactl', ['set-default-source', 'classroom.monitor']);
+  // A room is never perfectly still. Exact zeros mean to the recorder that a call has the microphone.
+  spawn('ffmpeg', ['-v', 'error', '-re', '-f', 'lavfi', '-i', 'anoisesrc=color=pink:amplitude=0.003:sample_rate=48000', '-f', 'pulse', '-device', 'classroom', 'room'], { stdio: 'ignore' }).unref();
 }
 /** @param {string} file @returns {{ stop: () => void }} */
 export function play(file) { const p = spawn('paplay', ['--device=classroom', file], { stdio: 'ignore' }); return { stop: () => { p.kill(); } }; }
@@ -38,6 +40,7 @@ export async function boot() {
   await until('the emulator is ready', 600, () => { if (ended) throw new Error(`the emulator ended: ${readFileSync(join(OUT, 'emulator.log'), 'utf8').slice(-1500)}`); return maybe('getprop sys.boot_completed') === '1'; });
   adb('root'); await wait(3); adb('wait-for-device');
   for (const s of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) shell(`settings put global ${s} 0`);
+  shell('settings put secure show_ime_with_hard_keyboard 0'); shell('settings put secure stylus_handwriting_enabled 0'); // the keyboard on the screen would cover the buttons
   adb('emu', 'avd', 'hostmicon');
   return { stop: () => { try { adb('emu', 'kill'); } catch { emulator.kill(); } } };
 }
@@ -50,6 +53,16 @@ export const pid = () => maybe(`pidof ${PACKAGE}`);
 export const screen = () => { try { shell('uiautomator dump /data/local/tmp/ui.xml'); return nodes(adb('exec-out', 'cat', '/data/local/tmp/ui.xml')); } catch { return []; } };
 export const see = (/** @type {string | RegExp} */ what, seconds = 30) => until(`on the screen: ${what}`, seconds, () => find(screen(), what));
 export const tap = async (/** @type {string | RegExp} */ what, seconds = 30) => { const n = await see(what, seconds); shell(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); };
+/** Scrolls down until it is on the screen. */
+export async function reach(/** @type {string | RegExp} */ what) {
+  for (let i = 0; i < 15; i++) { if (find(screen(), what)) { await wait(1); return; } shell('input swipe 540 1700 540 900 400'); await wait(1); }
+  photo('not-reached'); throw new Error(`not on this page: ${what}`);
+}
+/** Into the field a screen reader calls so. */
+export async function write(/** @type {RegExp} */ field, /** @type {string} */ words) {
+  await reach(field); await tap(field); shell(`input text '${words.replaceAll(' ', '%s')}'`);
+  await until(`"${words}" in ${field}`, 15, () => screen().some(n => n.text === words));
+}
 export function photo(/** @type {string} */ name) {
   writeFileSync(join(OUT, `${name}.png`), execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60_000 }));
   writeFileSync(join(OUT, `${name}.json`), JSON.stringify(screen().filter(n => n.text || n.desc || n.id), null, 1));

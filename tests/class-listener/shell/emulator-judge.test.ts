@@ -1,6 +1,6 @@
 // Class listener, track 1: the judge of the emulator journeys. It must refuse a recording with a hole, a silent microphone, a request nobody asked for, and a journey that did not run.
 import { describe, expect, it } from 'vitest';
-import { find, judgeCall, judgePieces, judgeTones, judgeTraffic, nodes, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
+import { find, judgeCall, judgeInstrument, judgePieces, judgeTones, judgeTraffic, nodes, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
 
 const five = (n: number, change: (p: { file: string; from: number; to: number; silenced: boolean }, i: number) => object = () => ({})) => Array.from({ length: n }, (_, i) => { const p = { file: `${String(i + 1).padStart(6, '0')}.aac`, from: i * 5, to: i * 5 + 5, silenced: false }; return { ...p, ...change(p, i) }; });
 const RATE = 16000;
@@ -74,6 +74,10 @@ describe('the judge of the emulator journeys', () => {
     }
     expect(goes({ uid: '10112', to: '10.0.2.2', port: 8899 })).toBe('not ours');
     expect(rules.map(r => r.rule).join()).not.toMatch(/google|DROP|REJECT/i);
+  });
+  it('SHELL-39 the test on the phone passes only when it says so and there was one', () => {
+    expect(judgeInstrument('expo.modules.listenerrecorder.PhoneCodecTest:.\n\nTime: 21.3\n\nOK (1 test)\n')).toEqual([]);
+    for (const bad of ['', 'OK (0 tests)', 'FAILURES!!!\nTests run: 1,  Failures: 1', 'INSTRUMENTATION_FAILED: x/y', 'OK (1 test)\nProcess crashed.']) expect(judgeInstrument(bad), bad).toHaveLength(1);
   });
   it('SHELL-35 all asked journeys must pass: FAIL, NOT RUN and a missing one are no pass', () => {
     const r = (name: string, status: string) => ({ name, status });
