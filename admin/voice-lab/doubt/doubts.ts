@@ -1,7 +1,7 @@
 // Doubtful words, worked out on the device (docs/product/voice-lab/CONTRACT.md, section 9). Plain functions, no page.
 // The rule is that of the live app (review-words/ears.ts): what two listeners heard alike is sure, all else is not. A listener's own score never makes a word sure.
 import { otherLetters, sameWord } from '../hear/same.ts';
-import { compare, wordsOf } from '../../../supabase/functions/review-words/ears.ts';
+import { compare, wordsOf } from '../../../supabase/functions/review-words/compare.ts';
 import { disguise, soundsLike } from '../../../supabase/functions/_shared/review/names.ts';
 import type { Marked, Quality, Reason, Transcript, Word } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
 
