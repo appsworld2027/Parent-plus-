@@ -1,0 +1,1 @@
+{ "id": "en-chess", "name": "Chess, Monday beginners", "plan": "How the knight moves, then ways out of check, then one friendly game each.", "skills": ["knight move", "check and checkmate", "patience"], "children": ["May", "Kabir", "Mira", "Meher", "Zoya", "Dev"], "engine": "shruti", "ai": "groq-feedback", "language": "en", "startedAt": "2027-01-04T17:30:00+05:30" }
