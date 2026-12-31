@@ -39,3 +39,8 @@ describe('names (handover of P530, 5 and 6)', () => {
   it('गुरप्रीत is Gurpreet', async () => { expect(await kid('गुरप्रीत बहुत अच्छा बैलेंस', ['Gurpreet', 'Mira'])).toEqual({ to: ['Gurpreet'], nothing: ['Mira'] }); });
   it('ओमकार may be Omkar: no line, and not "nothing heard"', async () => { expect(await kid('ओमकार बहुत अच्छा बैलेंस', ['Omkar', 'Mira'])).toEqual({ to: [], nothing: ['Mira'] }); });
 });
+describe('sentences of the old test for "ordinary", now asked of the summary itself', () => {
+  const run = (say: string) => summarise(info({ children: BLIND }), heard(say), 'rules', noGate.gate);
+  it.each(['farida is holding her knee and not getting up', 'farida ka paer mud gaya', 'ishani ko laga hai ghutne par', 'इशानी को पेट में कुछ हो रहा है', 'ishani ko saans lene mein problem ho rahi hai', 'the beam is loose nobody get on it', 'gurpreet is lying on the floor and not answering', 'open your eyes farida', 'farida can you stand', 'tanmay is down on the mat', 'hold farida'])('on top, and no line for the child: %s', async say => { expect((await run(say)).lines.map(l => l.part)).toEqual(['important']); });
+  it.each(['very good farida straight legs', 'tanmay bend your knees', 'ishani ghutne seedhe rakho', 'omkar ne bahut accha balance kiya', 'इशानी घुटने सीधे रखो', 'tanmay phir se karo haath upar', 'nice hold farida'])('a line for the child: %s', async say => { expect((await run(say)).lines.map(l => [l.part, l.quote])).toEqual([['child', say]]); });
+});
