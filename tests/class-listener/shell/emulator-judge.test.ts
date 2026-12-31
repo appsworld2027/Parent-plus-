@@ -1,6 +1,6 @@
 // Class listener, track 1: the judge of the emulator journeys. It must refuse a recording with a hole, a silent microphone, a request nobody asked for, and a journey that did not run.
 import { describe, expect, it } from 'vitest';
-import { asked, field, judgeInstrument, find, judgeCall, judgeKilled, judgePieces, judgeTones, judgeTraffic, nodes, packetsPast, packetsTried, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
+import { asked, field, judgeInstrument, find, judgeCall, judgeKilled, judgePieces, judgeTones, judgeTraffic, tonesDue, nodes, packetsPast, packetsTried, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
 
 const five = (n: number, change: (p: { file: string; from: number; to: number; silenced: boolean }, i: number) => object = () => ({})) => Array.from({ length: n }, (_, i) => { const p = { file: `${String(i + 1).padStart(6, '0')}.aac`, from: i * 5, to: i * 5 + 5, silenced: false }; return { ...p, ...change(p, i) }; });
 const RATE = 16000;
@@ -58,6 +58,16 @@ describe('the judge of the emulator journeys', () => {
     expect(judgeTones([5, 25, 44], { every: 20, count: 3 })).toEqual([expect.stringContaining('19')]);
     expect(judgeTones([5, 25], { every: 20, count: 3 })).toEqual([expect.stringContaining('2 of 3')]);
     expect(tones(new Int16Array(RATE * 10), RATE, 1000)).toEqual([]);
+  });
+  it('SHELL-54 tones count from the start of the recording: each must stand at its own second, and how many there must be comes from the length of the recording', () => {
+    const want = (seconds: number) => ({ every: 20, first: 1, count: tonesDue(seconds, { every: 20, first: 1 }) });
+    for (const [seconds, count] of [[0, 0], [1.9, 0], [2.1, 1], [20, 1], [21.4, 1], [22.1, 2], [185, 10], [3605, 181]] as const) expect(want(seconds).count, `${seconds} s`).toBe(count);
+    expect(judgeTones(tones(sound(65, [1, 21, 41, 61]), RATE, 1000), want(65))).toEqual([]);
+    // Two seconds lost before the first tone: the steps are right, the places are not.
+    expect(judgeTones([19, 39, 59], want(60))).toEqual([expect.stringContaining('not at its place')]);
+    expect(judgeTones([1, 21], want(60))).toEqual([expect.stringContaining('2 of 3')]);
+    // One that has just begun when the recording ends may be heard or not.
+    expect(judgeTones([1, 21, 41, 61], want(61.6))).toEqual([]); expect(judgeTones([1, 21, 41], want(61.6))).toEqual([]);
   });
   it('SHELL-34 a request nobody asked for is a fault, one to a strange host or too big for words too, and any packet past the proxy always', () => {
     expect(judgeTraffic({ past: 0, requests: [] })).toEqual([]);

@@ -14,7 +14,7 @@ on:
         type: string
         default: start
       apk-run:
-        description: listener-emulator only, the number of an earlier run whose APK is used again (empty = build it now)
+        description: listener-emulator only, the number of an earlier run of listener-emulator whose APK is used again (empty = build it now)
         type: string
         default: ''
 permissions:
@@ -159,8 +159,26 @@ jobs:
       - name: Install checksum-verified Android command-line tools
         run: python3 scripts/install-android-sdk.py
       - name: Build the test app and check the APK
+        if: inputs.job == 'listener-android'
         run: python3 scripts/listener/build-android.py
+      - name: Build it for the emulator, which has no microphone, with a sound file in its place
+        if: inputs.job == 'listener-emulator'
+        env:
+          LISTENER_TEST_SOUND: 'true'
+        run: python3 scripts/listener/build-android.py
+      - name: Upload the APK for the emulator's journeys, never for a phone
+        if: inputs.job == 'listener-emulator'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CoachPlus-ClassListener-EMULATOR-ONLY
+          path: |
+            artifacts/CoachPlus-ClassListener-EMULATOR-ONLY.apk
+            artifacts/listener-build.json
+            artifacts/CoachPlus-ClassListener-codec-test.apk
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload the installable APK
+        if: inputs.job == 'listener-android'
         uses: actions/upload-artifact@v4
         with:
           name: CoachPlus-ClassListener-APK
@@ -203,7 +221,7 @@ jobs:
           java-version: '21'
       - uses: actions/download-artifact@v4
         with:
-          name: CoachPlus-ClassListener-APK
+          name: CoachPlus-ClassListener-EMULATOR-ONLY
           path: artifacts
           run-id: ${{ inputs.apk-run || github.run_id }}
           github-token: ${{ github.token }}
@@ -215,7 +233,7 @@ jobs:
           sudo udevadm settle
           ls -l /dev/kvm
           test -w /dev/kvm
-      - name: Install the emulator and what plays a sound file into its microphone
+      - name: Install the emulator and what makes the sound file
         run: bash scripts/listener/emulator/install.sh
       - name: Run the journeys
         run: node scripts/listener/emulator/run.mjs

@@ -38,6 +38,20 @@ for (const line of job(name).split('\n').filter(l => l.includes('${{ inputs.')))
     expect(job('listener-ios')).toContain('node scripts/listener/build-linked.mjs apple');
   });
 });
+it('SHELL-55 the APK the founder gets is built without the sound file in place of the microphone; the one with it is another file, in another artifact, and only for the emulator', () => {
+  const android = job('listener-android'), steps = android.split(/^ {6}- /m).slice(1), only = "if: inputs.job == 'listener-emulator'\n", founder = "if: inputs.job == 'listener-android'\n";
+  const flagged = steps.filter(s => s.includes('LISTENER_TEST_SOUND')), builds = steps.filter(s => s.includes('build-android.py')), up = (name: string) => steps.filter(s => s.includes(`name: ${name}\n`));
+  // Said in one step only, nowhere for the whole job or file.
+  expect(text.match(/LISTENER_TEST_SOUND/g)).toHaveLength(1); expect(flagged).toHaveLength(1); expect(flagged[0]).toContain(only); expect(flagged[0]).toContain("LISTENER_TEST_SOUND: 'true'"); expect(text).not.toMatch(/listenerTestSound/);
+  expect(builds).toHaveLength(2); expect(builds.filter(s => s.includes(founder))).toHaveLength(1); expect(builds.filter(s => s.includes(only))).toEqual(flagged);
+  const [mine] = up('CoachPlus-ClassListener-APK'), [other] = up('CoachPlus-ClassListener-EMULATOR-ONLY'); expect(up('CoachPlus-ClassListener-APK')).toHaveLength(1); expect(up('CoachPlus-ClassListener-EMULATOR-ONLY')).toHaveLength(1);
+  expect(mine).toContain(founder); expect(mine).toContain('artifacts/CoachPlus-ClassListener.apk\n'); expect(mine).not.toContain('EMULATOR-ONLY');
+  expect(other).toContain(only); expect(other).toContain('artifacts/CoachPlus-ClassListener-EMULATOR-ONLY.apk\n'); expect(other).not.toContain('ClassListener.apk');
+  expect(job('listener-emulator')).toContain('name: CoachPlus-ClassListener-EMULATOR-ONLY\n'); expect(job('listener-emulator')).not.toContain('CoachPlus-ClassListener-APK');
+  // The build reads it back from the APK itself (test_build_checks.py) and stops when it is not what was asked; the journeys take no other APK.
+  const build = readFileSync('scripts/listener/build-android.py', 'utf8'); expect(build).toContain('check_sound(classes, sound)'); expect(build).toContain("'testSound': sound");
+  expect(readFileSync('scripts/listener/emulator/run.mjs', 'utf8')).toMatch(/testSound !== true.*throw/);
+});
 it('SHELL-26 a build without the recorder or the hearing linked in is refused, by the names both phones share', () => {
   const both = JSON.stringify({ modules: [{ packageName: 'recorder', modules: [{ name: null, class: 'ListenerRecorderModule' }] }, { packageName: 'hear', modules: [{ name: null, class: 'ListenerHearModule' }] }] });
   expect(unlinked(both)).toEqual([]);

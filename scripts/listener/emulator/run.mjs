@@ -8,11 +8,11 @@ import { startProxy } from './proxy.mjs';
 
 const said = (process.env.JOURNEYS || 'start').split(',').map(s => s.trim()).filter(Boolean), asked = said.includes('all') ? Object.keys(JOURNEYS) : said;
 const unknown = asked.filter(n => !Object.hasOwn(JOURNEYS, n)); if (unknown.length) throw new Error(`Unknown journeys: ${unknown.join(', ')}. There are: ${Object.keys(JOURNEYS).join(', ')}`);
-phone.soundCard();
+const built = JSON.parse(readFileSync('artifacts/listener-build.json', 'utf8')); if (built.testSound !== true) throw new Error('This APK cannot take a sound file: only the one built for the emulator can.');
 const emulator = await phone.boot(), proxy = await startProxy(8900), others = await startProxy(8899), /** @type {{ name: string, status: string, faults: string[], seconds: number, requests: import('./proxy.mjs').Request[], others: string[] }[]} */ results = [];
-const about = { apk: JSON.parse(readFileSync('artifacts/listener-build.json', 'utf8')).sourceSha, android: phone.shell('getprop ro.build.version.release'), page: phone.shell('getconf PAGE_SIZE') };
+const about = { apk: built.sourceSha, android: phone.shell('getprop ro.build.version.release'), page: phone.shell('getconf PAGE_SIZE') };
 try {
-  phone.install('artifacts/CoachPlus-ClassListener.apk');
+  phone.install('artifacts/CoachPlus-ClassListener-EMULATOR-ONLY.apk');
   for (const name of asked) {
     const since = Date.now(); let status = 'PASS', faults = /** @type {string[]} */ ([]);
     try { phone.fresh(); await phone.watchTraffic(proxy, 8899); phone.adb('logcat', '-c'); faults = await perform(name, { proxy, since }); if (faults.length) status = 'FAIL'; }

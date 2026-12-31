@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# The emulator of the class listener's journeys: Android 17 with pages of 16 KB, as root (to read the app's own folder and count its packets), and a sound card whose sound is the emulator's microphone.
+# The emulator of the class listener's journeys: Android 17 with pages of 16 KB, as root (to read the app's own folder and count its packets), and what makes the sound file the app hears in place of a microphone.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 IMAGE='system-images;android-37.0;google_apis_ps16k;x86_64'
 sudo apt-get update -qq
-sudo apt-get install -y -qq pulseaudio pulseaudio-utils ffmpeg espeak-ng libpulse0 >/dev/null
+sudo apt-get install -y -qq ffmpeg espeak-ng libpulse0 >/dev/null
 tools="$(mktemp -d)"
 curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 180 https://dl.google.com/android/repository/commandlinetools-linux-14742923_latest.zip -o "$tools/tools.zip"
 echo "48833c34b761c10cb20bcd16582129395d121b27  $tools/tools.zip" | sha1sum -c -

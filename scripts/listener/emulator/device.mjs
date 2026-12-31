@@ -19,21 +19,10 @@ export async function until(what, seconds, look) {
   for (;;) { const got = await look(); if (got) return got; if (Date.now() > end) throw new Error(`${what}: not within ${seconds} s`); await wait(1); }
 }
 
-/** A sound card that is the emulator's microphone: what is played into it, the app hears. */
-export function soundCard() {
-  run('pulseaudio', ['--start', '--exit-idle-time=-1']);
-  run('pactl', ['load-module', 'module-null-sink', 'sink_name=classroom', 'rate=48000']);
-  run('pactl', ['set-default-sink', 'classroom']); run('pactl', ['set-default-source', 'classroom.monitor']);
-  // A room is never perfectly still. Exact zeros mean to the recorder that a call has the microphone.
-  spawn('ffmpeg', ['-v', 'error', '-re', '-f', 'lavfi', '-i', 'anoisesrc=color=pink:amplitude=0.003:sample_rate=48000', '-f', 'pulse', '-device', 'classroom', 'room'], { stdio: 'ignore' }).unref();
-}
-/** @param {string} file @returns {{ stop: () => void }} */
-export function play(file) { const p = spawn('paplay', ['--device=classroom', file], { stdio: 'ignore' }); return { stop: () => { p.kill(); } }; }
-
 export async function boot() {
   mkdirSync(OUT, { recursive: true });
   const log = createWriteStream(join(OUT, 'emulator.log'));
-  const emulator = spawn(join(SDK, 'emulator/emulator'), ['-avd', 'listener', '-no-window', '-no-snapshot', '-no-boot-anim', '-gpu', 'swiftshader_indirect', '-accel', 'on', '-allow-host-audio', '-camera-back', 'none', '-camera-front', 'none'], { env: { ...process.env, QEMU_AUDIO_DRV: 'pa' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const emulator = spawn(join(SDK, 'emulator/emulator'), ['-avd', 'listener', '-no-window', '-no-snapshot', '-no-boot-anim', '-gpu', 'swiftshader_indirect', '-accel', 'on', '-camera-back', 'none', '-camera-front', 'none'], { stdio: ['ignore', 'pipe', 'pipe'] });
   emulator.stdout.pipe(log); emulator.stderr.pipe(log);
   let ended = false; emulator.on('exit', () => { ended = true; });
   adb('start-server');
@@ -41,11 +30,17 @@ export async function boot() {
   adb('root'); await wait(3); adb('wait-for-device');
   for (const s of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) shell(`settings put global ${s} 0`);
   shell('settings put secure stylus_handwriting_enabled 0'); // its first-time help would cover the form
-  adb('emu', 'avd', 'hostmicon');
+  shell('settings put system screen_off_timeout 1800000'); // only a journey turns the screen off
   return { stop: () => { try { adb('emu', 'kill'); } catch { emulator.kill(); } } };
 }
 
 export const install = (/** @type {string} */ apk) => { adb('install', '-r', apk); };
+/** The class, from a file in place of the microphone (listener/modules/recorder/README.md; only in the APK built for the emulator). After fresh(), which wipes it, and before "Start". The emulator's own microphone gives only zeros. @param {string} file */
+export function giveSound(file) {
+  adb('push', file, `/sdcard/Android/data/${PACKAGE}/files/test-sound.wav`);
+  // What root puts there belongs to root; the app must be able to read it, as if it had made it.
+  shell(`chown -R ${userOf(shell(`pm list packages -U ${PACKAGE}`), PACKAGE)}:ext_data_rw /data/media/0/Android/data/${PACKAGE}`);
+}
 /** As new: no permission, no class, nothing asked before. */
 export const fresh = () => { shell(`pm clear ${PACKAGE}`); };
 export const open = () => { shell(`am start -W -n ${PACKAGE}/.MainActivity`); };

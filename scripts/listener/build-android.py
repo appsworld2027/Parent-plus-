@@ -14,11 +14,13 @@ import sys
 root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root / 'scripts'))
 from build_support import sanitize_build_line, verify_apk_architectures  # noqa: E402
-from build_checks import PACKAGE, check_manifest, check_pages, check_rules, manifest_facts, rules_file  # noqa: E402
+from build_checks import PACKAGE, check_manifest, check_pages, check_rules, check_sound, manifest_facts, rules_file  # noqa: E402
 
 architectures = ('arm64-v8a', 'x86_64')
 app, output = root / 'listener', root / 'artifacts'
 sdk = Path(os.environ['ANDROID_HOME'])
+sound = os.environ.get('LISTENER_TEST_SOUND') == 'true'  # only for the emulator's journeys: a sound file in place of the microphone
+name = 'CoachPlus-ClassListener-EMULATOR-ONLY' if sound else 'CoachPlus-ClassListener'
 revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
 env = {**os.environ, 'NODE_ENV': 'production', 'EXPO_PUBLIC_APP_ENV': 'test', 'EXPO_NO_TELEMETRY': '1', 'EXPO_OFFLINE': '1', 'EXPO_NO_DOTENV': '1',
        'CMAKE_BUILD_PARALLEL_LEVEL': '2', 'EXPO_PUBLIC_BUILD_SHA': revision}
@@ -66,15 +68,17 @@ try:
     check_manifest(facts)
     rules = rules_file(facts, subprocess.check_output([str(tools / 'aapt2'), 'dump', 'resources', str(apk)], text=True))
     check_rules(subprocess.check_output([str(tools / 'aapt2'), 'dump', 'xmltree', '--file', rules, str(apk)], text=True))
+    classes = subprocess.check_output([str(tools / 'dexdump'), str(apk)], text=True, errors='replace')
+    check_sound(classes, sound)
     libraries, aligned = verify_apk_architectures(apk, architectures), check_pages(apk)
 except Exception as error:
     print(error, file=sys.stderr)
     fail('apk-check', [sanitize_build_line(str(error))])
-target = output / 'CoachPlus-ClassListener.apk'
+target = output / f'{name}.apk'
 shutil.copy2(apk, target)
 with target.open('rb') as f: digest = hashlib.file_digest(f, 'sha256').hexdigest()
 report = {'sourceSha': revision, 'package': PACKAGE, 'architectures': list(architectures), 'nativeLibraries': libraries, 'pagesOf16Kb': aligned, 'permissions': sorted(facts['permissions']),
-          'backup': False, 'model': fetch.is_file(), 'signing': 'development', 'bytes': target.stat().st_size, 'sha256': digest}
+          'backup': False, 'model': fetch.is_file(), 'testSound': sound, 'signing': 'development', 'bytes': target.stat().st_size, 'sha256': digest}
 (output / 'listener-build.json').write_text(json.dumps(report, indent=2))
 recorder = app / 'modules/recorder/android'
 if (recorder / 'src/androidTest').is_dir():  # the recorder's test of the real codec, for the emulator only (journey "codec")

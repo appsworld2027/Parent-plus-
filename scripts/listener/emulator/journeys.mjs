@@ -4,8 +4,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { LAB } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
 import * as phone from './device.mjs';
-import { asked, find, judgeCall, judgeInstrument, judgeKilled, judgePieces, judgeTones, judgeTraffic, tones } from './judge.mjs';
+import { asked, find, judgeCall, judgeInstrument, judgeKilled, judgePieces, judgeTones, judgeTraffic, tones, tonesDue } from './judge.mjs';
 
 /** Test names (testID) the screens carry for these journeys. */
 export const IDS = { start: 'start-class', record: 'start-recording', stop: 'stop-class', time: 'listening-time', summary: 'summary', shell: 'listener-shell' };
@@ -15,15 +16,16 @@ const STOPPED = /stopped|cut off|interrupted|ended early/i, REFUSED = /without t
 const FORM = /** @type {[RegExp, string][]} */ ([[/^class$/i, 'Test class'], [/^names of the children/i, 'Zorvan']]);
 export class NotRun extends Error {}
 
-const EVERY = 20;
-/** An invented adult voice made by the computer, a tone of 1000 Hz every 20 s. Made anew each time and never kept. @param {number} seconds */
-function soundFile(seconds) {
+const EVERY = 20, FIRST = 1;
+/** 20 s: a tone of 1000 Hz after one second, then an invented adult voice made by the computer. The recorder plays it again and again, from the start of the recording. Made anew each time and never kept. */
+function soundFile() {
   const dir = mkdtempSync(join(tmpdir(), 'class-')), wav = join(dir, 'class.wav');
   const said = ['Zorvan, keep your knees soft. Good, Zorvan, that jump was higher than last week.', 'Now everybody, two lines, and pass the ball to the left.', 'Mirelka found the serve hard today. We try it again on Thursday.'];
-  const parts = said.map((text, i) => { const f = join(dir, `${i}.wav`); execFileSync('espeak-ng', ['-v', 'en-gb', '-s', '140', '-w', f, text]); return f; });
-  const tone = `sine=f=1000:d=0.5:r=48000,volume=2,apad=whole_dur=${EVERY}[t]`;
-  const inputs = parts.flatMap(p => ['-i', p]);
-  execFileSync('ffmpeg', ['-v', 'error', ...inputs, '-filter_complex', `${tone};[0][1][2]concat=n=3:v=0:a=1,aresample=48000,adelay=1500,apad=whole_dur=${EVERY},atrim=0:${EVERY}[s];[t][s]amix=inputs=2:duration=first:normalize=0,aloop=loop=-1:size=${48000 * EVERY},atrim=0:${seconds}[o]`, '-map', '[o]', '-ac', '1', wav]);
+  const parts = said.map((text, i) => { const f = join(dir, `${i}.wav`); execFileSync('espeak-ng', ['-v', 'en-gb', '-s', '160', '-w', f, text]); return f; });
+  // The still seconds are sound of their own: ffmpeg's adelay only moves the clock, and the seconds are gone in the file.
+  const tone = `aevalsrc='if(between(t,${FIRST},${FIRST}.5),0.25*sin(2*PI*1000*t),0)':s=16000:d=${EVERY}[t]`, still = 'anullsrc=r=16000:cl=mono,atrim=0:3[q]';
+  const voices = parts.map((_, i) => `[${i}]aresample=16000[v${i}]`).join(';');
+  execFileSync('ffmpeg', ['-v', 'error', ...parts.flatMap(p => ['-i', p]), '-filter_complex', `${tone};${still};${voices};[q][v0][v1][v2]concat=n=4:v=0:a=1,apad=whole_dur=${EVERY},atrim=0:${EVERY}[s];[t][s]amix=inputs=2:duration=first:normalize=0[o]`, '-map', '[o]', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', wav]);
   return wav;
 }
 
@@ -63,14 +65,16 @@ async function quiet(world) {
   await phone.wait(AFTER);
   return [...(phone.pid() && phone.inFront() ? [] : [`the app is not open ${AFTER} s after the journey`]), ...traffic(world)];
 }
-/** Records what is played for `seconds`. @param {number} seconds @param {(id: string) => Promise<void>} during */
+/** Seconds the app is watched when the network is back. It never sends a second time by itself (listener/gate/gate.ts), so what comes late is a request that began before: at most 20 s for renewing the sign-in (admin/voice-lab/session.ts), then the longest clock of the gate, 65 s for a piece of sound. The 30 s after every journey come on top. */
+export const LATE = 20 + Math.max(...Object.values(LAB.pageMs)) / 1000;
+/** Records the sound file for `seconds`. @param {number} seconds @param {(id: string) => Promise<void>} during */
 async function hear(seconds, during = async () => {}) {
-  const file = soundFile(seconds + 30); await begin(); const id = await record(), sound = phone.play(file), from = Date.now();
-  try { await during(id); await phone.wait(Math.max(0, seconds - 5 - (Date.now() - from) / 1000)); } finally { sound.stop(); }
+  phone.giveSound(soundFile()); await begin(); const id = await record(), from = Date.now();
+  await during(id); await phone.wait(Math.max(0, seconds - 5 - (Date.now() - from) / 1000));
   return id;
 }
 /** @param {string} id @param {number} seconds */
-const judged = (id, seconds) => [...judgePieces(phone.pieces(id), { seconds }), ...judgeTones(tones(phone.heard(id), 16000, 1000), { every: EVERY, count: Math.ceil(seconds / EVERY) })];
+const judged = (id, seconds) => { const list = phone.pieces(id), file = { every: EVERY, first: FIRST }; return [...judgePieces(list, { seconds }), ...judgeTones(tones(phone.heard(id), 16000, 1000), { ...file, count: tonesDue(list.at(-1)?.to ?? 0, file) })]; };
 const RUNNING = () => /isForeground=true/.test(phone.maybe(`dumpsys activity services ${phone.PACKAGE}`));
 
 /** @type {Record<string, (world: World) => Promise<string[]>>} */
@@ -113,11 +117,11 @@ export const JOURNEYS = {
     phone.open(); await stop(); phone.photo('after-call');
     return [...judgePieces(phone.pieces(id), { seconds: 100, silenced: true }), ...judgeCall(phone.pieces(id), span)];
   },
-  /** No network at all: recording is not touched by it. Then the network comes back with the app open, and what it kept to send later is seen: here, and again after the 30 s that end every journey. */
+  /** No network at all: recording is not touched by it. Then the network comes back with the app open, and what comes late is seen (LATE). */
   async offline(world) {
     let faults = /** @type {string[]} */ ([]);
     try { await phone.network(false); const id = await hear(60); await stop(); phone.photo('offline'); faults = [...judged(id, 60), ...traffic(world).map(f => `without a network: ${f}`)]; } finally { await phone.network(true); }
-    return faults;
+    await phone.wait(LATE); return faults;
   },
   /** The microphone is refused: no recording, plain words, no crash. */
   async refused() {

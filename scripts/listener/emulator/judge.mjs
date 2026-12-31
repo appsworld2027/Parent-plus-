@@ -60,10 +60,15 @@ export function tones(pcm, rate, hz) {
   }
   return found;
 }
-/** @param {number[]} at @param {{ every: number, count: number, within?: number }} want */
-export function judgeTones(at, { every, count, within = 0.3 }) {
+/** How many tones a recording of `seconds` must hold when they stand at `first`, `first + every`, ... One in its last two seconds may be cut off and is not asked for. @param {number} seconds @param {{ every: number, first: number }} file */
+export const tonesDue = (seconds, { every, first }) => Math.max(0, Math.ceil((seconds - first - 1) / every));
+/** first: where the first tone stands in the recording. Then each must also stand at its own place, and one more at the very end is allowed. @param {number[]} heard @param {{ every: number, count: number, within?: number, first?: number }} want */
+export function judgeTones(heard, { every, count, within = 0.3, first }) {
+  const at = first === undefined ? heard : heard.filter(t => t < first + count * every - 1);
   const faults = at.length === count ? [] : [`${at.length} of ${count} tones heard`];
   at.forEach((t, i) => { const step = t - (at[i - 1] ?? NaN), whole = Math.max(1, Math.round(step / every)) * every; if (i && Math.abs(step - whole) > within) faults.push(`${step.toFixed(2)} s between two tones, not ${whole}`); });
+  const off = first === undefined ? [] : at.filter(t => Math.abs(t - first - Math.max(0, Math.round((t - first) / every)) * every) > within);
+  if (off.length) faults.push(`${off.length} tones not at its place, the first at ${off[0]?.toFixed(2)} s`);
   return faults;
 }
 
@@ -103,13 +108,14 @@ export function packetsPast(output, chain) {
 /** Packets the try-out's own rule met. @param {string} chain */
 export const packetsTried = chain => Number(rulesOf(chain).find(l => / owner UID match /.test(l) && new RegExp(` tcp dpt:${TRY_OUT}\\b`).test(l))?.split(' ')[0] ?? 0);
 
-/** past: packets of the app, by its user number, that did not go through the proxy. up: bytes sent in one connection; the limit is for all connections to one host together, because sound can be cut into many. @param {{ past: number, requests: { host: string, up: number }[] }} seen @param {{ hosts: string[], up: number }} [allowed] */
+/** past: packets of the app, by its user number, that did not go through the proxy. up: bytes sent in one connection; the limit is for all connections to one host together, because sound can be cut into many. @param {{ past: number, requests: { host: string, up: number, plain?: boolean }[] }} seen @param {{ hosts: string[], up: number }} [allowed] */
 export function judgeTraffic({ past, requests }, allowed) {
   if (!Number.isFinite(past)) return ['the traffic of the app was not measured'];
   const faults = past ? [`${past} packets went past the proxy`] : [];
   const sums = /** @type {Map<string, { up: number, connections: number }>} */ (new Map());
   for (const r of requests) {
-    if (!allowed) faults.push(`a request to ${r.host} that nobody asked for`);
+    if (r.plain) faults.push(`a request without encryption to ${r.host}, ${r.up} bytes`);
+    else if (!allowed) faults.push(`a request to ${r.host} that nobody asked for`);
     else if (!allowed.hosts.includes(r.host)) faults.push(`a request to ${r.host}`);
     else if (!Number.isFinite(r.up) || r.up < 0) faults.push(`a request to ${r.host} of unknown size`);
     else { const s = sums.get(r.host) ?? { up: 0, connections: 0 }; sums.set(r.host, { up: s.up + r.up, connections: s.connections + 1 }); }

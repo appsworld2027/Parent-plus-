@@ -1,10 +1,22 @@
 // Class listener, track 1: the watch over the app's traffic on the emulator, tried out against a phone made of text. The code under test is the real one; only adb is played.
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { LAB } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
 
 const APP = 'com.parentplus.coach.listener', UID = '10213';
 /** The played phone: its tables, their counters, and what the app sends by itself. */
 const phone = vi.hoisted(() => ({
+  /** The played app: which screen, what is written, when the recording began and ended, and the sound file it was given. */
+  app: { at: 'plain', fields: {} as Record<string, string>, into: '', from: 0, to: 0, file: '', used: '' },
+  things: [] as { id: string; desc: string; go: () => void }[],
+  draw(): string {
+    const a = phone.app, shell = { id: 'listener-shell', desc: '', go: () => {} };
+    phone.things = a.at === 'plain' ? [shell] : a.at === 'list' ? [shell, { id: 'start-class', desc: '', go: () => { a.at = 'form'; } }]
+      : a.at === 'form' ? [shell, ...['Class', 'Names of the children'].map(desc => ({ id: '', desc, go: () => { a.into = desc; } })), { id: 'start-recording', desc: '', go: () => { Object.assign(a, { at: 'live', from: Date.now(), used: a.file }); } }]
+      : a.at === 'live' ? [shell, { id: 'stop-class', desc: '', go: () => { Object.assign(a, { at: 'after', to: Date.now() }); } }] : [shell];
+    return phone.things.map((t, i) => `<node resource-id="${t.id}" class="${t.desc ? 'android.widget.EditText' : 'x'}" text="${a.fields[t.desc] ?? ''}" content-desc="${t.desc}" bounds="[0,${i * 100}][100,${i * 100 + 100}]"/>`).join('');
+  },
+  length: () => phone.app.from ? Math.floor(((phone.app.to || Date.now()) - phone.app.from) / 5000) * 5 : 0,
   chains: {} as Record<string, { rules: { text: string; packets: number }[]; jump: string }>, said: [] as string[], open: true, onOpen: () => {}, onTry: () => {}, network: true, proxy: { port: 8900, seen: [] as { at: number; host: string; up: number; down: number }[] },
   table: (t: string) => (phone.chains[t] ??= { rules: [], jump: '' }),
   /** A packet of the app past the proxy, or of the try-out: it counts in the first rule that meets it. */
@@ -28,13 +40,25 @@ const phone = vi.hoisted(() => ({
       else if (c.startsWith('dumpsys connectivity')) out = `Active default network: ${phone.network ? '101' : 'none'}`;
       else if (c.startsWith('cmd connectivity airplane-mode')) phone.network = c.endsWith('disable');
       else if (c.startsWith('uiautomator')) out = 'ok';
+      else if (c.startsWith('pm clear')) Object.assign(phone.app, { fields: {}, from: 0, to: 0, file: '', used: '' });
+      else if (c.startsWith('input tap')) phone.things[Math.floor(Number(c.split(' ')[3]) / 100)]?.go();
+      else if (c.startsWith('input text')) phone.app.fields[phone.app.into] = /'(.*)'/.exec(c)![1]!.replaceAll('%s', ' ');
+      else if (/^ls .*\/classes$/.test(c)) out = phone.app.from ? 'c1' : '';
+      else if (c.endsWith('pieces.jsonl')) out = Array.from({ length: phone.length() / 5 }, (_, i) => JSON.stringify({ file: `${i}.aac`, from: i * 5, to: i * 5 + 5, silenced: false })).join('\n');
     }
     return out;
   },
 }));
 vi.mock('node:child_process', () => ({
   spawn: () => ({ kill() {}, unref() {} }),
-  execFileSync: (_: string, args: string[]) => args[0] === 'shell' ? phone.shell(args[1]!) : args.includes('/data/local/tmp/ui.xml') ? '<node resource-id="listener-shell" text="" bounds="[0,0][1,1]"/>' : '',
+  execFileSync: (program: string, args: string[]) => {
+    if (args[0] === 'shell') return phone.shell(args[1]!);
+    if (args.includes('/data/local/tmp/ui.xml')) return phone.draw();
+    if (args[0] === 'push') { phone.said.push(args.join(' ')); if (args[2] === '/sdcard/Android/data/com.parentplus.coach.listener/files/test-sound.wav') phone.app.file = args[1]!; }
+    // The recording read back: the tones of the sound file, if the app had one when it began.
+    if (program === 'ffmpeg' && args.includes('pipe:0')) { const a = new Int16Array(phone.length() * 16_000); if (phone.app.used) for (let i = 0; i < a.length; i++) { const t = i / 16_000 % 20; if (t >= 1 && t < 1.5) a[i] = 9000 * Math.sin(t * 2 * Math.PI * 1000); } return Buffer.from(a.buffer); }
+    return '';
+  },
   execFile: (_: string, args: string[], __: object, done: (e: null, out: string) => void) => {
     const port = Number(/10\.0\.2\.2 (\d+)/.exec(args[1]!)?.[1]);
     if (port === 8899) phone.proxy.seen.push({ at: Date.now(), host: 'control.invalid', up: 0, down: 0 }); else { phone.send('iptables', port); phone.onTry(); }
@@ -43,14 +67,14 @@ vi.mock('node:child_process', () => ({
 }));
 vi.mock('node:fs', async real => ({ ...await real<typeof import('node:fs')>(), writeFileSync: () => {}, mkdirSync: () => {} }));
 const { past, watchTraffic } = await import('../../../scripts/listener/emulator/device.mjs');
-const { ALLOWED, JOURNEYS, perform } = await import('../../../scripts/listener/emulator/journeys.mjs');
+const { ALLOWED, JOURNEYS, LATE, perform } = await import('../../../scripts/listener/emulator/journeys.mjs');
 
 const HOME = ALLOWED.hosts[0]!;
 /** Lets the time pass until it is done. */
 const through = async <T>(work: Promise<T>) => { let over = false; const end = work.then(v => ({ v }), (e: unknown) => ({ e })).finally(() => { over = true; }); while (!over) await vi.advanceTimersByTimeAsync(500); const got = await end; if ('e' in got) throw got.e; return got.v; };
 const ask = (host: string, up: number, after = 0) => { const go = () => { phone.proxy.seen.push({ at: Date.now(), host, up, down: 0 }); }; if (after) setTimeout(go, after * 1000); else go(); };
 const world = () => ({ proxy: phone.proxy, since: Date.now() });
-beforeEach(() => { vi.useFakeTimers(); Object.assign(phone, { chains: {}, said: [], open: true, network: true, onOpen: () => {}, onTry: () => {} }); phone.proxy.seen.length = 0; });
+beforeEach(() => { vi.useFakeTimers(); Object.assign(phone, { chains: {}, said: [], open: true, network: true, onOpen: () => {}, onTry: () => {}, app: { at: 'plain', fields: {}, into: '', from: 0, to: 0, file: '', used: '' } }); phone.proxy.seen.length = 0; });
 afterEach(() => { vi.useRealTimers(); delete JOURNEYS['planted']; });
 
 it('SHELL-41 the try-out has a rule and a counter of its own: the counter of the app stays 0 and is never set back', async () => {
@@ -93,4 +117,24 @@ it('SHELL-46 "start" on an app that sends to a strange host, or straight past th
   expect(await start(() => {})).toEqual([]);
   expect(await start(() => ask('b.example', 5))).toEqual([expect.stringContaining('b.example')]);
   expect(await start(() => phone.send('iptables', 443))).toEqual([expect.stringContaining('1 packets')]);
+});
+it('SHELL-56 "offline" watches as long as a request that began without a network can still live: 20,000 bytes at 33 s and at the very end are seen', async () => {
+  // The app sends nothing a second time by itself, so its longest clocks say how late something can come: the sign-in is renewed, then the piece goes.
+  const signIn = Math.max(...[...readFileSync('admin/voice-lab/session.ts', 'utf8').matchAll(/AbortSignal\.timeout\(([\d_]+)\)/g)].map(m => Number(m[1]!.replaceAll('_', '')))); expect(signIn).toBeGreaterThan(0);
+  expect(LATE * 1000).toBeGreaterThanOrEqual(signIn + Math.max(...Object.values(LAB.pageMs)));
+  const offline = async (late?: number) => {
+    phone.proxy.seen.length = 0; Object.assign(phone, { open: true, network: true, onOpen: () => {} }); phone.shell('pm clear x'); await through(watchTraffic(phone.proxy, 8899)); phone.app.at = 'list';
+    let due = 0; const back = setInterval(() => { if (phone.network || due) { if (phone.network && due < 0) { due = Date.now(); if (late) ask(HOME, 20_000, late); clearInterval(back); } } else due = -1; }, 100);
+    try { return await through(perform('offline', world())); } finally { clearInterval(back); }
+  };
+  expect(await offline()).toEqual([]);
+  for (const s of [5, 33, 84]) expect(await offline(s), `${s} s after the network came back`).toEqual([expect.stringContaining('20000 bytes')]);
+});
+it('SHELL-57 the class comes from a sound file that is on the phone after it was wiped and before "Start", and that the app may read; without it the journey is no pass', async () => {
+  const run = async () => { phone.shell('pm clear x'); await through(watchTraffic(phone.proxy, 8899)); phone.app.at = 'list'; phone.said.length = 0; return through(perform('offline', world())); };
+  expect(await run()).toEqual([]);
+  const at = (what: RegExp) => phone.said.findIndex(l => what.test(l)), push = at(/^push .*test-sound\.wav$/), own = at(/^chown -R 10213:/), typed = at(/^input text/);
+  expect(push).toBeGreaterThanOrEqual(0); expect(own).toBeGreaterThan(push); expect(typed).toBeGreaterThan(own); expect(at(/^pm clear/)).toBe(-1);
+  const shell = phone.shell; phone.shell = line => { if (line.startsWith('chown')) phone.app.file = ''; return shell(line); };
+  try { expect(await run()).toEqual([expect.stringMatching(/^0 of \d tones/)]); } finally { phone.shell = shell; }
 });
