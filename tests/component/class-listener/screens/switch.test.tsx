@@ -35,7 +35,7 @@ describe.each(PLACES)('%s', (_name, go) => {
   });
   it('on: names everything that leaves, when it leaves, and the one way that sound does', async () => {
     await show(signedIn()); await go(); const notice = host.querySelector('[aria-label="Before you choose a cloud AI"]')?.textContent ?? '';
-    for (const part of ['picked words of the class', 'the listed names hidden', 'the class name, the plan, the skills and the language', 'our server', 'as soon as the class has ended', 'without asking you again', '“Child A” stands in their place', 'If no words were heard at first, they go after you tap “Write the words from the recording”', 'Sound never leaves, except a piece you send in Compare.', 'With “Fixed rules, no AI” nothing leaves.']) expect(notice).toContain(part);
+    for (const part of ['picked words of the class', 'about one sentence in twelve, at most 90 in a class', 'it can miss one, and then those words may go too', 'the listed names hidden', 'the class name, the plan, the skills and the language', 'our server', 'as soon as the class has ended', 'without asking you again', '“Child A” stands in their place', 'If no words were heard at first, they go after you tap “Write the words from the recording”', 'Sound never leaves, except a piece you send in Compare.', 'With “Fixed rules, no AI” nothing leaves.']) expect(notice).toContain(part);
     expect(notice).not.toMatch(/left out/); for (const c of CLOUD) { const row = all('radio', c)[0].textContent; expect(row).toContain('Class text leaves the phone, with listed names hidden.'); expect(row).not.toMatch(/Sound/); }
   });
   it('off: every AI is grey with the reason, also for somebody who is signed in, and nothing is said to leave', async () => {

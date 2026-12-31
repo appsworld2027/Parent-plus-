@@ -5,7 +5,7 @@ import { labelOf } from '../../supabase/functions/_shared/review/names.ts';
 import type { ClassInfo, ClassSummaryAnswer, ClassSummaryRequest, Gate, Important, Line, Sent, Summarise, Summary, Transcript, Utterance } from '../core/types';
 import { hiding, mayLeave, type Hidden, type Known, type Names } from './guard';
 import { ordersOf, takesBack, type Orders } from './order';
-import { eventsOf, ranked, type Event, type Heard } from './events';
+import { eventsOf, heldBack, ranked, type Event, type Heard } from './events';
 import { chosen, corrects, ofClass, piecesIn, planned, refuses, saidAbout, wholeOf, type OfClass } from './said';
 import { AT_ONCE, piecesOf, sourceOf, together, type Piece, type Stretch } from './pieces';
 import { touchy } from './harm';
@@ -17,7 +17,7 @@ import { isKnown, plain, same } from './words';
 
 type Own = Omit<Line, 'id'>;
 type Fact = { kid: number; piece: Piece; good: boolean; /** It and all that was said with it is praise of this child. */ praise: boolean; weight: number };
-type Read = { /** Every piece of the class, in order. */ pieces: Piece[]; /** Stretches without one word in them. */ wordless: Utterance[]; facts: Fact[]; lines: Own[]; /** The pieces a line stands on: what stands under no line that is shown is listed as not understood. */ stands: Map<Own, Piece[]>; heard: Set<number>; perhaps: Map<Piece, number>; picked: { piece: Piece; kids: number[]; weight: number }[]; /** Moments behind the limit, and what the rules found only as a word of the sport, a song or a story: counted, never silent (decision 23c). */ more: { text: string; from: number; to: number; pieces: Piece[] }[] };
+type Read = { /** Every piece of the class, in order. */ pieces: Piece[]; /** Stretches without one word in them. */ wordless: Utterance[]; facts: Fact[]; lines: Own[]; /** The pieces a line stands on: what stands under no line that is shown is listed as not understood. */ stands: Map<Own, Piece[]>; heard: Set<number>; perhaps: Map<Piece, number>; picked: { piece: Piece; kids: number[]; weight: number; /** Closed praise or a line of the class. */ sure: boolean }[]; /** Every piece with what the rules found in it: what belongs to an event never leaves. */ marks: Heard[]; /** Moments behind the limit, and what the rules found only as a word of the sport, a song or a story: counted, never silent (decision 23c). */ more: { text: string; from: number; to: number; pieces: Piece[] }[] };
 /** Exactly these words: the scorer of the test classes reads them. */
 const UNCLEAR = 'not understood';
 export const MORE = 'more to look at';
@@ -49,7 +49,7 @@ function again20(events: Event[]): Event[] {
   return out;
 }
 async function read(info: ClassInfo, words: Transcript, names: Names, known: Known): Promise<Read> {
-  const breathe = breather(), skills = skillsOf(info), activity = activityIn(skills), orders = ordersOf(skills), out: Read = { pieces: [], wordless: [], facts: [], lines: [], stands: new Map(), heard: new Set(), perhaps: new Map(), picked: [], more: [] }, moments: { l: Own; tag: string; said: string; last: number }[] = [];
+  const breathe = breather(), skills = skillsOf(info), activity = activityIn(skills), orders = ordersOf(skills), out: Read = { pieces: [], wordless: [], facts: [], lines: [], stands: new Map(), heard: new Set(), perhaps: new Map(), picked: [], marks: [], more: [] }, moments: { l: Own; tag: string; said: string; last: number }[] = [];
   const all: Piece[][] = []; for (const u of words.utterances) { await breathe(); if (!u.words.length) continue; const own = piecesOf(u, names, known); if (!own.length) { out.wordless.push(u); continue; } if (all.length) together(all[all.length - 1], own); all.push(own); out.pieces.push(...own); }
   const wholes = [...new Set(out.pieces.map(p => p.whole))], place = new Map(wholes.map((w, i) => [w, i])), classes: OfClass[] = []; takeBack(wholes, orders);
   /** The next breath takes a success back (decision 23c). */
@@ -62,7 +62,7 @@ async function read(info: ClassInfo, words: Transcript, names: Names, known: Kno
     const l = lineOf(p, 'important', kid === null ? null : names.children[kid], 'first-success'), before = moments.find(x => x.tag === tag && x.l.child === l.child && x.said === said(p) && l.from - x.last <= SAME_MOMENT);
     if (before) { before.last = l.to; again(before.l, p); } else { moments.push({ l, tag, said: said(p), last: l.to }); add(l, p); }
   };
-  const looked: Each[][] = [], marks: Heard[] = [];
+  const looked: Each[][] = [], { marks } = out;
   for (const pieces of all) {
     await breathe(); const each = pieces.map((p): Each => { const m = momentOf(p), about = aboutChild(p, orders), runs = onlyRuns(p); return { p, m, about, runs, look: !runs && (!m || m.important === 'first-success') && worry(p, !!m || praises(p.s) || !!about?.good, instructs(p.s)) }; });
     looked.push(each); marks.push(...each.map(({ p, m, look }) => { const alarm = m && m.important !== 'first-success' ? m : null; return { p, m: alarm, look, kids: alarm ? alarm.kids : look && surelyOne(p) ? p.kids : [] }; }));
@@ -84,9 +84,9 @@ async function read(info: ClassInfo, words: Transcript, names: Names, known: Kno
     const others = new Set(each.flatMap(x => x.p.kids)).size;
     for (const w of new Set(each.map(x => x.p.whole))) {
       const own = each.filter(x => x.p.whole === w), i = place.get(w)!, p = wholeOf(w); if (alarmed || own.some(x => told.has(x.p)) || own.every(x => x.runs) || (tainted && !corrects(p))) continue;
-      // The AI, once asked, may see every stretch but those with a sign of harm; names and unknown words are judged where it is packed (decision 23e).
+      // The AI, once asked, may see every stretch but those of an event; events, names and unknown words are judged where it is packed (decision 23e).
       const ours = ofClass(p, activity, w.from / (words.to || 1)), weight = ours?.part === 'next' ? null : saidAbout(p, { all: wholes, i, others }, orders), cls = weight === null ? ours : null, first = own.some(x => x.m?.important === 'first-success');
-      if (first && gone(p)) continue; if (may(p) && !tainted) out.picked.push({ piece: p, kids: p.kids, weight: weight ?? (cls ? 2 + cls.weight : 0) });
+      if (first && gone(p)) continue; if (may(p) && !tainted) out.picked.push({ piece: p, kids: p.kids, weight: weight ?? (cls ? 2 + cls.weight : 0), sure: !!cls || (orders.praises(p.s) && !w.taken) });
       if (weight !== null) { const good = orders.praises(p.s) && !w.taken && each.every(x => x.runs || orders.praises(wholeOf(x.p.whole).s)); out.facts.push({ kid: p.kids[0], piece: p, good, praise: good, weight: weight + (first ? 3 : 0) }); }
       else if (cls && !(cls.part === 'done' && gone(p))) classes.push(cls);
     }
@@ -115,10 +115,12 @@ function evidence(facts: Fact[], kid: number): Fact[] | null {
 
 type Passage = { n: number; text: string; piece: Piece; hidden: Hidden };
 /** The request, and which words each passage stands for. Null: nothing is fit to leave. */
-function pick(info: ClassInfo, engine: ClassSummaryRequest['engine'], r: Read, names: Names, known: Known): { request: ClassSummaryRequest; passages: Passage[] } | null {
+function pick(info: ClassInfo, engine: ClassSummaryRequest['engine'], r: Read, names: Names, known: Known, { held, beside }: Awaited<ReturnType<typeof heldBack>>): { request: ClassSummaryRequest; passages: Passage[] } | null {
   // The plan, the skills and the name of the class have no neighbours that could tell a word from a name.
   const nameless = (t: string): string => { const h = mayLeave(t.trim(), names, w => known(w)); return h && h.sent === t.trim() ? h.sent : ''; }, seen = new Set<string>();
-  const fit = r.picked.flatMap(x => { const { quote } = sourceOf(x.piece), hidden = mayLeave(quote, names, known), k = hidden && key(hidden.sent); if (!hidden || !k || hidden.sent.length > CLASS.passageLetters || seen.has(k) || touchy(x.piece.s) || momentOf(x.piece)?.important === 'safety') return []; seen.add(k); return [{ ...x, hidden }]; }).sort((a, b) => b.weight - a.weight);
+  // What belongs to an event stays here (decision 23e), and so do the very same words said elsewhere: nobody could tell them apart. Right beside an event only closed praise and a line of the class leave: other words may be the same moment in plain words.
+  const stay = (x: Read['picked'][number]) => held.has(x.piece.u) || (beside.has(x.piece.u) && !x.sure), kept = new Set([...r.pieces.filter(p => held.has(p.u)).map(p => wholeOf(p.whole)), ...r.picked.filter(stay).map(x => x.piece)].map(said));
+  const fit = r.picked.flatMap(x => { const { quote } = sourceOf(x.piece), hidden = mayLeave(quote, names, known), k = hidden && key(hidden.sent); if (!hidden || !k || hidden.sent.length > CLASS.passageLetters || seen.has(k) || stay(x) || kept.has(said(x.piece)) || touchy(x.piece.s) || momentOf(x.piece)?.important === 'safety') return []; seen.add(k); return [{ ...x, hidden }]; }).sort((a, b) => b.weight - a.weight);
   // In turns: the best of each child and of the class, then the second best, so that a quiet child has a place beside a loud one.
   const rows = new Map<number, typeof fit>(); for (const f of fit) for (const k of f.kids.length ? f.kids : [-1]) rows.set(k, [...(rows.get(k) ?? []), f]);
   const taken = new Set<(typeof fit)[number]>(); let room = ROOM;
@@ -164,7 +166,7 @@ export const summarise: Summarise = async (info, words, ai, gate: Gate): Promise
   if (ai !== 'rules' && AI_OFF !== null) note = `${AI_OFF} ${RULES}`;
   else if (ai === 'phone-ai') note = `The phone’s own AI is not built in yet. ${RULES}`;
   else if (ai !== 'rules') {
-    const asked = pick(info, ai, r, names, known);
+    const asked = pick(info, ai, r, names, known, await heldBack(r.marks, breather()));
     if (!asked) note = `${WHY.NOTHING_TO_SEND} ${RULES}`;
     else {
       const { request, passages } = asked, left = new Set(passages.map(p => p.piece)); for (const l of rules) if (l.part !== 'important' && l.part !== 'parent' && !r.stands.get(l)!.some(p => left.has(p))) stays.add(l); const body = JSON.stringify(request), at = Date.now(); let answer: ClassSummaryAnswer | null = null; try { const a: unknown = await gate.words(request); if (isForm(a)) answer = a; } catch { /* What went wrong may hold words of the class, so it is not repeated. */ }

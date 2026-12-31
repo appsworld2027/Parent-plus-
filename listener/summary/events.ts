@@ -71,6 +71,9 @@ const SIGNS: Sign[] = [
 /** Told by the rules, and by itself a thing that a coach must never miss. */
 const GRAVE = list(`head|sar|sir|sar pe|breath+|breathing|saans|bleed+|bleeding|blood|khun|khoon`);
 
+/** A pose is held "for five seconds"; a stop has no length. */
+{ const halt = SIGNS.find(s => s.kind === 'halt')!; halt.words = new RegExp(halt.words.source.replace('(?:hold) (?:it)', '$&(?! (?:for|till|until) )')); }
+
 const isWritten = (word: string): boolean => { written ??= new Set(SIGNS.flatMap(s => s.text.split(/[ |/]+/)).filter(w => /^[a-z]{4,}$/.test(w)).map(loose)); return written.has(word); };
 /** A word of the signs, with its endings. */
 const ofSign = (word: string): boolean => /^\p{L}{3,}$/u.test(word) && SIGNS.some(s => s.words.test(word));
@@ -113,25 +116,45 @@ function ofBefore(p: Piece): boolean {
   const now = rows[text.slice(0, m.index + m[0].length).split(' ').length - 1].at, after = p.tokens.filter(t => t.at > now); if (!after.length) return true; if (after.length === p.tokens.length) return false;
   const s = after.map(t => t.c).join(' '), k = wordsOf(p).split(' ').slice(-after.length).join(' '); return !harmIn(s, p.kids.length).kind && !SIGNS.some(x => x.weight > 1 && x.words.test(k));
 }
-/** A harm that no song, no tale and no "before" switches off (decision 24b). A bare fall is none: tales and songs are full of them. */
-function strong(p: Piece, m: Moment, k: string): boolean { return m.tag === 'injury' ? !onlyFell(p.s, p.kids.length) : m.tag === 'door' || (m.tag === 'ill' && !FLAME.test(k)); }
+/** What the rules found, and no song, no tale and no "before" switches off (decision 24b): everything but tears, a bare fall and a flame, for tales and songs are full of these. */
+function strong(p: Piece, m: Moment, k: string, tale: boolean): boolean { return m.tag === 'injury' ? !onlyFell(p.s, p.kids.length, tale) : m.important !== 'upset' && !(m.tag === 'ill' && FLAME.test(k)); }
 const FLAME = list('aag|fire');
 function markOf(h: Heard, sung: boolean, i: number): Mark {
   const { p } = h, k = wordsOf(p), { from, to } = sourceOf(p), signs: Mark['signs'] = new Map(), long = p.whole.pieces.map(wordsOf).join(' '), add = (s: Sign | { kind: Kind; weight: number; side: Side }) => { const had = signs.get(s.kind); if (!had || had.weight < s.weight) signs.set(s.kind, s); };
   // What only sounds like a tale ("there was a ...") silences weak signs, never what the rules found.
-  const before = ofBefore(p), tale = !p.kids.length && TALE.test(long) && !TODAY.test(long), like = !p.kids.length && LIKE_TALE.test(long) && !TODAY.test(long), context = before || tale || sung, soft = !!h.m && ((context && !strong(p, h.m, k)) || onlySport(p, k, h.m));
+  const before = ofBefore(p), tale = !p.kids.length && TALE.test(long) && !TODAY.test(long), like = !p.kids.length && LIKE_TALE.test(long) && !TODAY.test(long), context = before || tale || sung, soft = !!h.m && ((context && !strong(p, h.m, k, before || tale)) || onlySport(p, k, h.m));
   // "Nobody fell", "the ball came down": only the harm that was taken back leaves no sign, whatever else is said stays (decision 24b).
   const words = k.split(' '), gone = clearedOf(p.s.split(' ').map((c, n) => (c === '#' && ofSign(words[n]) ? words[n] : c)).join(' '), p.kids.length), left = gone.size ? words.map((w, n) => (gone.has(n) ? '-' : w)).join(' ') : k;
   const found = SIGNS.filter(s => s.words.test(/^(?:state|breath|tears|fight)$/.test(s.kind) || (s.kind === 'broken' && !h.m && !h.look) ? left : k)), broken = found.some(s => s.kind === 'broken') && found.some(s => s.kind === 'thing' || s.kind === 'gear');
-  for (const s of found) if (!(context || like) || (s.weight > 2 && s.kind !== 'tears') || (broken && /^(?:broken|thing|gear)$/.test(s.kind))) add(s);
+  // Two signs in the same words that would make an event by themselves are no weak ones, whatever was announced: only what makes tales and songs sad is left out.
+  const facts = new Map(found.filter(s => s.side !== 'upset' && s.kind !== 'gear' && (s.kind !== 'broken' || broken)).map(s => [s.kind, s.weight])), heavy = !before && Math.max(0, ...facts.values()) > 1 && [...facts.values()].reduce((a: number, b) => a + b, h.look ? 1 : 0) > 2;
+  for (const s of found) if (!(context || like) || (heavy && s.side !== 'upset') || (s.weight > 2 && s.kind !== 'tears') || (broken && /^(?:broken|thing|gear)$/.test(s.kind))) add(s);
   // A bench is a sign only where it is said to be broken.
   if (!signs.has('broken')) signs.delete('gear');
-  if (h.m && !soft) add({ kind: 'rule', weight: RULE_WEIGHT, side: h.m.important as Side }); if (h.look && !context && !like) add({ kind: 'look', weight: 1, side: 'safety' });
+  if (h.m && !soft) add({ kind: 'rule', weight: RULE_WEIGHT, side: h.m.important as Side }); if (h.look && ((!context && !like) || heavy)) add({ kind: 'look', weight: 1, side: 'safety' });
   return { ...h, i, k, signs, from, to, soft };
 }
 /** A song is on: it was announced a moment ago, and nobody is named in it. Its lines do not make it longer. */
 function sungOf(all: Heard[]): boolean[] {
   let until = -1; return all.map(({ p }) => { const { from, to } = sourceOf(p), k = wordsOf(p); if (SONG.test(k)) { until = SONG_ENDS.test(k) ? -1 : to + SUNG; return false; } if (p.kids.length) until = -1; return from <= until; });
+}
+
+// ---- What stays on this phone (decision 23e) ----
+/** Any sign of an event in one stretch of speech, however weak, denied, sung or told as a tale; read piece by piece and as a whole, for a cut may part a sign in two. A thing of the room alone is none. */
+export function signed(pieces: Piece[]): boolean {
+  const said = pieces.map(wordsOf), texts = [...said, said.join(' ')]; return pieces.some(p => { const m = momentOf(p); return !!m && m.important !== 'first-success'; }) || SIGNS.some(s => s.kind !== 'gear' && texts.some(t => s.words.test(t)));
+}
+/** Every stretch of speech that belongs to any event, shown, in the fold or only a weak sign: those with a sign, and whatever stands between two of them that are close. Wider than eventsOf on purpose, so nothing of an event is ever outside it. */
+export async function heldBack(all: Heard[], breathe: () => Promise<void>): Promise<{ /** In an event. */ held: Set<Piece['u']>; /** Right before or behind one. */ beside: Set<Piece['u']> }> {
+  const rows = new Map<Piece['u'], Heard[]>(); for (const h of all) rows.set(h.p.u, [...(rows.get(h.p.u) ?? []), h]);
+  const each = [...rows], held = new Set<Piece['u']>(), beside = new Set<Piece['u']>(); let last = -1;
+  for (const [i, [u, hs]] of each.entries()) {
+    await breathe(); if (!hs.some(h => h.m || h.look) && !signed(hs.map(h => h.p))) continue;
+    if (last >= 0 && u.from - each[last][0].to < CLOSE) for (let n = last + 1; n < i; n++) held.add(each[n][0]); held.add(u); last = i;
+  }
+  // What was said right before and right behind a sign may be the same moment in plain words ("which side", "hold it there").
+  for (const i of each.flatMap(([u], n) => (held.has(u) ? [n] : []))) for (const n of [i - 1, i + 1]) if (each[n] && Math.max(each[n][0].from, each[i][0].from) - Math.min(each[n][0].to, each[i][0].to) < CLOSE) beside.add(each[n][0]);
+  return { held, beside };
 }
 
 // ---- Whose it is (decision 24a) ----

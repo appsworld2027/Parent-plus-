@@ -37,7 +37,13 @@ const HANDS_ON = any('(?:now|ab|abhi|chalo|then|phir|and|aur|next|but|lekin|okay
 /** The words go on to somebody else, or give somebody a turn. */
 export const handsOver = (s: string): boolean => HANDS_ON.test(s) || TURN_OF.test(s);
 /** "@ ka balance", "@ ki awaaz": a thing of this child. Whoever else belongs to the child is somebody else. */
-const OF = /@ (?:ka|ki|ke) (\S+)/;
+const LITTLE = '(?:(?:ji|beta|beti|please|ab|abhi|bhi|to|hi) )*', OF = new RegExp(`@ ${LITTLE}(?:ka|ki|ke|wala|wali|wale)(?![^ ])`);
+/** What a thing can be like. */
+const QUALITY = 'solid|straight|steady|strong|tight|loose|firm|soft|stiff|weak|bent|open|closed|flat|high|low|higher|lower|wide|narrow|slow|fast|quick|clear|loud|quiet|smooth|heavy|light|long|short|clean|neat|good|better|nice|great|perfect|right|wrong|correct|crisp|sharp|deep|even|seedha|seedhi|seedhe|tedha|tedhi|tedhe|saaf|tez|dheema|dheemi|dheere|kam|zyada|mazboot|kadak|halka|halki|halke|bhaari|dheela|dheeli|dheele|accha|acchi|acche|behtar|badhiya|sundar|sahi|theek|galat|pakka|pakki|kamzor|khula|khuli|khule|band|upar|neeche|uncha|unchi|gol', DEGREE = 'aaj|today|abhi|ab|now|bahut|very|really|so|too|still|bhi|also|ekdum|bilkul|quite|much|more|thoda|thodi|thode|a|bit|little|nahi|not|itna|itni|kitna|aur|and|pehle|se|than|before|always|hamesha|kaafi';
+/** The one shape in which a child who owns a thing has a line: the whole stretch only says what the thing is like. Whatever else follows is told to, or done by, somebody else ("@ ka racket tum pakdo"). */
+const LIKE_THIS = new RegExp(`^(?=.* (?:is|are|was|were|looks|hai|tha|thi)(?![^ ]))(?:(?:ok|okay|accha|haan|yes|arre|aaj|today) )*@ (?:ka|ki|ke) (?!(?:${QUALITY}|jagah|taraf|baari|bari|turn)(?![^ ]))(\\S+) (?:(?:is|are|was|were|looks|hai|tha|thi|the|${DEGREE}) )*(?:${QUALITY})(?: (?:${QUALITY}|${DEGREE}|hai|ho|gaya|gayi|gaye|raha|rahi|rahe|tha|thi|the|lag|laga|lagi))*$`);
+/** Spoken of, not spoken to: a case or a verb behind the name. Whoever is called "you" then, or told what to do ("@ ko racket do"), is somebody else. */
+const SPOKEN_OF = new RegExp(`@ ${LITTLE}(?:ne|ko|se|par|pe|mein|is|was|has|had|does|did|can|will)(?![^ ])(.*)`), ORDERED = new RegExp(`@ ${LITTLE}(?:ne|ko|se|par|pe|mein) (?:\\S+ )*?(?:(?:do|lo)$|(?!(?:too|two|also|into|onto|dono|teeno|hello|judo|taekwondo|zero|solo|photo|video)(?![^ ]))[a-z]{2,}o(?![^ ])|[a-z]{2,}(?:iye|[^aeiou ]na)$)`), YOU = any('you|your|yours|youre|yourself|tum|tumhe|tumko|tumne|tumse|tumhara|tumhari|tumhare|tu|tera|teri|tere|tujhe|aap|aapka|aapki|aapke|aapko|apna|apni|apne');
 const REFUSED = /^(?:(?:oh|arre|ok|okay|accha|haan) )*(?:no|nahi|na|not|sorry|galat|wrong|matlab|never|i (?:mean|meant|said)|almost|nearly|lagbhag)(?![^ ])|(?:count nahi|(?:not|doesnt|didnt|dont) count|not yet|not quite|galti se|by mistake)(?![^ ])/;
 /** Whether these words, said at once behind others, take them back. */
 export const refuses = (b: Stretch): boolean => REFUSED.test(wholeOf(b).s);
@@ -59,7 +65,8 @@ export function saidAbout(p: Piece, { all, i, others }: Around, orders: Orders):
   if (p.tokens.some(t => t.c === '#' || (t.near !== null && t.near !== kid) || (t.perhaps !== null && t.perhaps !== undefined) || (t.kid !== null && t.doubt))) return null;
   if (WISH.test(s)) return null; if (p.tokens.filter(t => t.c === '~').length * 3 > p.tokens.length) return null; if (p.question || QUESTION.test(s.replace(/(?<![^ ])what an? /g, '')) || PRETEND.test(s) || compared(s) || forbidden(sourceOf(p).quote)) return null;
   if (PERSONS.test(s) || EVERYONE.test(s) || OTHER_ONE.test(s) || HIM.test(s) || HER.test(s)) return null; if (BESIDE.test(s) && !orders.praises(s)) return null;
-  const of = OF.exec(s); if (of && (of[1] === '~' || (!isKnown(of[1]) && !WIDE.has(of[1])))) return null;
+  if (OF.test(s) && !orders.praises(s)) { const thing = LIKE_THIS.exec(s)?.[1]; if (!thing || (!isKnown(thing) && !WIDE.has(thing))) return null; }
+  if (YOU.test(SPOKEN_OF.exec(s)?.[1] ?? '') || ORDERED.test(s)) return null;
   // Whatever stands before a turn that leads to the name was said to somebody else; whatever is praised behind a turn may be anybody's.
   const row = p.tokens.map(t => t.c), told = row.findIndex(c => !SMALL.test(c)); if (told < 0) return null; if (told < name && row.slice(told + 1, name).some(c => TURN.test(c))) return null;
   // In the middle of a sentence a name may be a place, a helper or an example. The child is called or spoken of: at the start, at the end, behind a call or praise, or as "you".
