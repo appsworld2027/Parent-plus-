@@ -35,8 +35,10 @@ const TAILS = {
   'somebody else': ['saw her', 'and her', 'like him', 'helped her', 'second one', 'usne kiya', 'ki didi', 'not you', 'and zubin', 'zubin'],
   'taken back': ['nahi', 'no', 'not really', 'sorry', 'but slowly', 'almost', 'if you try', 'kya'],
 };
+/** Decision 23a: a bare skill or an instruction to the same child is no praise and no draft, but the whole stretch may stand as "said about", never a cut of it. */
+const SAID_TO: Record<string, boolean> = { 'a bare skill or verb': true, 'an instruction or a sign of harm': true };
 describe('whatever is left over behind the praise: no line and no draft', () => {
-  it.each(Object.entries(TAILS))('%s', async (kind, tails) => { expect(await wrong(cross(FRONT, NAMES, tails))).toEqual([]); if (kind !== 'a bare skill or verb') expect(await wrong(cross(NAMES, FRONT, tails))).toEqual([]); });
+  it.each(Object.entries(TAILS))('%s', async (kind, tails) => { const all = cross(FRONT, NAMES, tails), got = await wrong(all); if (SAID_TO[kind]) expect(got.filter(l => !all.some(a => l === `child ${a.includes('Tara') ? 'Tara' : 'Noor'}: ${a}`))).toEqual([]); else expect(got).toEqual([]); if (kind !== 'a bare skill or verb') expect(await wrong(cross(NAMES, FRONT, tails))).toEqual([]); });
   it('and every word of it is listed', async () => { const all = cross(FRONT, NAMES, ['now you try', 'next']), s = await run(KIDS, ...all), told = [...s.dropped.map(d => d.text), ...s.lines.map(l => l.quote)].join(' '); expect(all.filter(a => !told.includes(a.replace(/ (?:now you try|next)$/, '')))).toEqual([]); });
 });
 it('praise for somebody else, whatever the name did', async () => {
@@ -45,7 +47,7 @@ it('praise for somebody else, whatever the name did', async () => {
   expect(await wrong(cross(['very good jump next to', 'great roll says', 'very good pass to', 'nice catch from', 'very good copy', 'well done help'], NAMES))).toEqual([]);
 });
 it('no praise at all', async () => { expect(await wrong(['not good Tara', 'Tara good roll nahi', 'very good morning Tara', 'good morning Tara', 'Tara is good', 'accha Tara', 'Tara accha', 'accha roll Tara', 'Tara not very good', 'never good Tara', 'very good Tara?', 'very good Tara Noor', 'very good Tara next class bring your mat'])).toEqual([]); });
-it('a first success with somebody else in it stays on top, for nobody', async () => { const s = await run(KIDS, 'Tara said she did it for the first time', { say: 'Noor did it for the first time' }, { say: 'sorry Meera', soon: 0.6 }, 'Ishaan did it for the first time'); expect(s.lines.filter(l => l.important === 'first-success').map(l => l.child)).toEqual([null, null, 'Ishaan']); expect(childless(s.lines)).toEqual([]); });
+it('a first success with somebody else in it stays on top, for nobody', async () => { const s = await run(KIDS, 'Tara said she did it for the first time', { say: 'Noor did it for the first time' }, { say: 'sorry Meera', soon: 0.6 }, 'Ishaan did it for the first time'); expect(s.lines.filter(l => l.important === 'first-success').map(l => l.child)).toEqual([null, /* decision 23c: "sorry Meera" took the second one back */ 'Ishaan']); /* decision 23a: said about Ishaan alone */ expect(childless(s.lines)).toEqual(['child Ishaan: Ishaan did it for the first time']); });
 
 const behind = (all: string[], next: string[], soon: number) => all.flatMap((a): Said[] => next.flatMap((n): Said[] => [a, { say: n, soon }]));
 const PRAISED = cross(['very good', 'shabash', 'great cartwheel'], ['Tara'], ['', 'straight legs']);

@@ -11,10 +11,10 @@ import { heard, info, noGate } from './support';
 const file = (f: string) => readFileSync(new URL(`./${f}.txt`, import.meta.url), 'utf8').trim().split('\n').map(l => l.split('\t').at(-1)!), BLIND = ['Ishani', 'Tanmay', 'Farida', 'Gurpreet', 'Leher', 'Omkar'], FRESH = ['Advika', 'Nivaan', 'Shanaya', 'Parth', 'Mehul', 'Ritika'];
 /** The words that nobody can find again, and the sentences the closed list left out. */
 async function lost(i: ClassInfo, w: Transcript) {
-  const s = await summarise(i, w, 'rules', noGate.gate), { names, known } = hiding(i), out: string[] = [], runs: string[] = []; expect(s.dropped.filter(d => d.why !== 'not understood' || typeof d.from !== 'number' || typeof d.to !== 'number')).toEqual([]);
+  const s = await summarise(i, w, 'rules', noGate.gate), { names, known } = hiding(i), out: string[] = [], runs: string[] = []; expect(s.dropped.filter(d => (d.why !== 'not understood' && /* decision 23c: behind the limit, counted */ d.why !== 'more to look at') || typeof d.from !== 'number' || typeof d.to !== 'number')).toEqual([]);
   for (const u of w.utterances) {
     const mine = s.lines.filter(l => l.utterances.includes(u.id)), closed = piecesOf(u, names, known).filter(onlyRuns).map(sourceOf); runs.push(...closed.map(c => c.quote.toLowerCase()));
-    for (const x of u.words) if (/[\p{L}\p{N}]/u.test(x.text) && !mine.some(l => (l.from <= x.from && x.to <= l.to) || l.text.includes(x.text)) && !s.dropped.some(d => d.from! <= x.from && x.to <= d.to!) && !closed.some(c => c.from <= x.from && x.to <= c.to)) out.push(`${x.text} (${u.words.map(y => y.text).join(' ')})`);
+    for (const x of u.words) if (/[\p{L}\p{N}]/u.test(x.text) && !mine.some(l => (l.from <= x.from && x.to <= l.to) || l.text.includes(x.text)) && !s.dropped.some(d => d.from! <= x.from && x.to <= d.to! && d.text.includes(x.text)) && !closed.some(c => c.from <= x.from && x.to <= c.to)) out.push(`${x.text} (${u.words.map(y => y.text).join(' ')})`);
   }
   return { out, runs, s };
 }
