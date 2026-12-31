@@ -73,7 +73,7 @@ it('SHELL-43 a dead watch is no 0: without the way into the chain or without the
   }
 });
 it('SHELL-44 after EVERY journey the app is watched for 30 s more: a late request, a late packet and an app that closed are faults', async () => {
-  const told = async (journey: () => Promise<string[]>) => { await through(watchTraffic(phone.proxy, 8899)); JOURNEYS['planted'] = journey; const from = Date.now(), faults = await through(perform('planted', world())); expect(Date.now() - from).toBeGreaterThanOrEqual(30_000); return faults; };
+  const told = async (journey: () => Promise<string[]>) => { await through(watchTraffic(phone.proxy, 8899)); JOURNEYS['planted'] = journey; const due = Date.now() + 30_000, faults = await through(perform('planted', world())); expect(Date.now()).toBeGreaterThanOrEqual(due); return faults; };
   expect(await told(async () => [])).toEqual([]);
   expect(await told(async () => ['its own'])).toEqual(['its own']);
   expect(await told(async () => { ask('late.example', 10, 25); return []; })).toEqual([expect.stringContaining('late.example')]);
