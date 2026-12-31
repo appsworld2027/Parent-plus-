@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LAB } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
 import * as phone from './device.mjs';
-import { asked, find, judgeCall, judgeInstrument, judgeKilled, judgePieces, judgeTones, judgeTraffic, tones, tonesDue } from './judge.mjs';
+import { asked, find, judgeCall, judgeInCall, judgeInstrument, judgeKilled, judgePieces, judgeTones, judgeTraffic, tones, tonesDue } from './judge.mjs';
 
 /** Test names (testID) the screens carry for these journeys. */
 export const IDS = { start: 'start-class', record: 'start-recording', stop: 'stop-class', time: 'listening-time', summary: 'summary', shell: 'listener-shell' };
@@ -107,14 +107,14 @@ export const JOURNEYS = {
   },
   /** A call comes, is taken for 20 s and ends. */
   async call() {
-    const span = { from: 0, to: 0 };
+    const span = { from: 0, to: 0 }; let during = '';
     const id = await hear(100, async c => {
       const now = () => phone.pieces(c).at(-1)?.to ?? 0;
       await phone.wait(30); phone.adb('emu', 'gsm', 'call', '5550100'); await phone.wait(4); phone.adb('emu', 'gsm', 'accept', '5550100'); span.from = now();
-      await phone.wait(20); phone.photo('call'); phone.adb('emu', 'gsm', 'cancel', '5550100'); span.to = now() + 10;
+      await phone.wait(10); during = phone.sound('call'); await phone.wait(10); phone.photo('call'); phone.adb('emu', 'gsm', 'cancel', '5550100'); span.to = now() + 10;
     });
     phone.open(); await stop(); phone.photo('after-call');
-    return [...judgePieces(phone.pieces(id), { seconds: 100, silenced: true }), ...judgeCall(phone.pieces(id), span)];
+    return [...judgeInCall(during), ...judgePieces(phone.pieces(id), { seconds: 100, silenced: true }), ...judgeCall(phone.pieces(id), span)];
   },
   /** No network at all: recording is not touched by it. Then the network comes back with the app open, and what comes late is seen (LATE). */
   async offline(world) {

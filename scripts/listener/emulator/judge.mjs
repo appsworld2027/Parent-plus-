@@ -47,6 +47,11 @@ export function judgeCall(pieces, call) {
   if (!pieces.some(p => !p.silenced && p.from >= call.to)) faults.push('no sound was recorded after the call');
   return faults;
 }
+/** The phone itself says that it is in a call: Android silences the microphones of all other apps in this mode only, so without it the journey proves nothing. @param {string} dump `dumpsys audio` */
+export function judgeInCall(dump) {
+  const mode = /^- Actual mode = (\S*)$/m.exec(dump.replaceAll('\r', ''))?.[1];
+  return mode === 'MODE_IN_CALL' ? [] : [`the phone was not in a call: its sound mode was ${mode || 'not told'}`];
+}
 
 /** When a tone of `hz` begins, in seconds: windows of 50 ms in which that tone carries most of the energy. @param {Int16Array} pcm @param {number} rate @param {number} hz */
 export function tones(pcm, rate, hz) {

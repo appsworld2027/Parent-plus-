@@ -105,6 +105,11 @@ const listed = (/** @type {string} */ program, /** @type {string} */ chain) => m
 export const past = () => ['iptables', 'ip6tables'].reduce((sum, t) => sum + packetsPast(listed(t, 'OUTPUT'), listed(t, 'listener')), 0);
 /** Numbers of the notices the app has posted now. Not from `dumpsys notification`: the channel "Recording stopped" stands there as soon as a recording starts. */
 export const notices = () => maybe('cmd notification list').split('\n').map(l => l.trim().split('|')).filter(k => k[1] === PACKAGE).map(k => Number(k[2]));
+/** What Android says of its sound now: the mode, who records and who is silenced. Kept beside the results. @param {string} name @returns {string} `dumpsys audio` */
+export function sound(name) {
+  const said = maybe('dumpsys audio');
+  writeFileSync(join(OUT, `${name}-sound.txt`), [said, maybe('dumpsys media.audio_policy'), maybe('dumpsys telecom')].join('\n\n=====\n\n')); return said;
+}
 export const inFront = () => maybe('dumpsys window | grep mCurrentFocus').includes(PACKAGE);
 /** @param {boolean} on */
 export const network = async on => { shell(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); await until(`the network is ${on ? 'back' : 'off'}`, 90, () => (on ? /Active default network: \d/ : /Active default network: none/).test(maybe('dumpsys connectivity'))); };
