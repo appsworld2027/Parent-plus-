@@ -4,7 +4,7 @@ Pod::Spec.new do |s|
   s.summary = 'The engines that write down what the recorder hears, on the phone.'
   s.license = 'UNLICENSED'
   s.author = 'Coach Plus'
-  s.homepage = 'https://docs.expo.dev/modules/'
+  s.homepage = 'docs/product/class-listener/CONTRACT.md'
   s.platforms = { :ios => '16.4' }
   s.swift_version = '5.9'
   s.source = { git: '' }
