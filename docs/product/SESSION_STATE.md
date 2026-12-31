@@ -13,11 +13,11 @@
 |---|---|---|
 | **P532 Orchestrator**, level 5 | contract, this record, merges, hosted steps, reports | `session_01GSzEdeAA4y8ZShPJyk7L3q` |
 | P528 iPhone | `session_01GSzEdhkAo8atvRL1kt76oV` | #999 draft; waits for #998. Its accuracy sentence is red ("elbows" for "elbow", 2 of 21 words): stays as it is, the independent look rules |
-| P533 hearing | #998, `-hear` | guard after a crash in Shruti's C++, fresh builder |
+| P533 hearing | `session_01GSzEdh7b7pffbXu3GH6xg6`, #998, `-hear` | guard after a crash in Shruti's C++, fresh builder |
 | P521 compare | `session_01GSzEddakPqdhMQ5V8iFpTY` | #989: join with the parent, fail closed on "unknown", failed sign-out shown |
 | P523 scorer | `session_01GSzEddKBGSgJbaRqLx2T1R` | #1000 counts `look` apart; look runs |
-| P534 shell, journeys | #996, `-shell`, then `-shell-journeys` | four repairs, then the journeys |
-| P535 server door; P536 phone summary | #995 `-door`; #994 `-summary` | P535: decision 20 in class-check.ts; P536: general word list, join in index.ts after #995 |
+| P534 shell, journeys | `session_01GSzEddY79mnSKDKqRkg8XY`, #996, `-shell`, then `-shell-journeys` | four repairs, then the journeys |
+| P535 server door; P536 phone summary | `session_01GSzEddaU2ECXch4cz1py2C`, #995 `-door`; `session_01GSzEdhLKqth9cuTcUBoUWQ`, #994 `-summary` | P535: decision 20 in class-check.ts; P536: general word list, join in index.ts after #995 |
 | P464, P499 to P520, P522, P524 to P527, P529 to P531 | done or handed over | closed |
 
 **Where the parts stand (31 Dec, 07:31 UTC; no screen, emulator or phone result beyond what is said here; "round" = independent look, at most two):**
