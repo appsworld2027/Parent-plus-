@@ -1,7 +1,7 @@
 // One look at what an AI wrote about a class: only a line whose passage holds what it says, about the child it is about, comes through (docs/product/class-listener/CONTRACT.md, decisions 6 to 8).
 // The server uses it on the answer, the phone uses it again. Everything here is read in labels ("Child A"); names are put back afterwards, on the phone. No service and no address stands here.
 import { disguise, soundsLike } from '../review/names.ts';
-import { around, leads, onlyWith, standing } from '../review/doer.ts';
+import { around, onlyWith, standing } from '../review/doer.ts';
 import { cleanLine, forbidden, list, numbersSaid, safetyOf } from '../review/safe.ts';
 import { CLASS, CLASS_PARTS, type ClassDropped, type ClassLine, type ClassPart } from './class.ts';
 
@@ -20,8 +20,10 @@ const word = (src: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(?:${src})(?!
 export const asPerson = (t: string): string => t.replace(labels(), 'him');
 
 const NOT = "not|never|no|cannot|can['’]?t|don['’]?t|didn['’]?t|isn['’]?t|wasn['’]?t|nahi|nahin|nahee|mat|naa?|नहीं|नही|मत|ना|न";
+/** "accha", "achha", "acha", "achcha", and with -i and -e: one word, written down in many ways. */
+export const ACHHA = 'a(?:ch?)?ch{1,2}[aei]';
 /** What a coach says when something was good, in the words of the class. */
-const GOOD_SAID = "good|great|nice|nicely|well|excellent|perfect(?:ly)?|super|superb|lovely|wonderful|fantastic|amazing|awesome|brilliant|beautiful(?:ly)?|brave(?:ly)?|bravo|proud|better|best|improv\\w*|correct(?:ly)?|careful(?:ly)?|focus(?:s?ed)|confident(?:ly)?|strong|steady|happy|love[ds]?|like[ds]|enjoy\\w*|fun|worked hard|hard work|yes|wow|wah|waah|shab+aa?sh|sha+baa?sh|ach?ch?h?[aei]|badh?iya|badhiya|sahi|sundar|kamaa?l|zabardast|mast|behtar\\w*|mehnat|himmat|theek|khush|maza+|mazaa|अच्छ[\\p{L}\\p{M}]*|शाबाश|शाबास|बढ़िया|बढ़िया|सही|सुंदर|सुन्दर|कमाल|वाह|बेहतर[\\p{L}\\p{M}]*|मेहनत|हिम्मत|मस्त|ठीक|मज़ा|मजा|खुश|बहादुर|सुधार[\\p{L}\\p{M}]*|गुड|वेरी गुड|एक्सीलेंट|परफेक्ट|नाइस|वेल डन";
+const GOOD_SAID = `good|great|nice|nicely|well|excellent|perfect(?:ly)?|super|superb|lovely|wonderful|fantastic|amazing|awesome|brilliant|beautiful(?:ly)?|brave(?:ly)?|bravo|proud|better|best|improv\\w*|correct(?:ly)?|careful(?:ly)?|focus(?:s?ed)|confident(?:ly)?|strong|steady|happy|love[ds]?|like[ds]|enjoy\\w*|fun|worked hard|hard work|yes|wow|wah|waah|shab+aa?sh|sha+baa?sh|${ACHHA}|badh?iya|badhiya|sahi|sundar|kamaa?l|zabardast|mast|behtar\\w*|mehnat|himmat|theek|khush|maza+|mazaa|अच्छ[\\p{L}\\p{M}]*|शाबाश|शाबास|बढ़िया|बढ़िया|सही|सुंदर|सुन्दर|कमाल|वाह|बेहतर[\\p{L}\\p{M}]*|मेहनत|हिम्मत|मस्त|ठीक|मज़ा|मजा|खुश|बहादुर|सुधार[\\p{L}\\p{M}]*|गुड|वेरी गुड|एक्सीलेंट|परफेक्ट|नाइस|वेल डन`;
 const GOOD = word(GOOD_SAID), /** "Not good", "accha nahi". */ NOT_GOOD = word(`(?:${NOT}) (?:[\\p{L}\\p{M}]+ ){0,2}(?:${GOOD_SAID})|(?:${GOOD_SAID}) (?:[\\p{L}\\p{M}]+ ){0,1}(?:nahi|nahin|नहीं|नही)`);
 /** Praise in a line, in English. "Worked on", "tried" and "practised" are none. */
 const PRAISES = word("good|great(?:ly)?|nice(?:ly)?|well|excellent(?:ly)?|perfect(?:ly)?|super|superb(?:ly)?|lovely|wonderful(?:ly)?|fantastic|amazing(?:ly)?|awesome|brilliant(?:ly)?|beautiful(?:ly)?|brave(?:ly|ry)?|proud(?:ly)?|better|best|improv\\w*|correct(?:ly)?|careful(?:ly)?|confiden\\w*|strong(?:ly)?|stead(?:y|ily)|happ(?:y|ily)|enjoy\\w*|love[ds]?|fun|successful(?:ly)?|success|impress\\w*|progress\\w*|smooth(?:ly)?|graceful(?:ly)?|praise[ds]?|effort|focus(?:s?ed)|attentive(?:ly)?|worked (?:very |really |so )?hard|managed|achiev\\w*|excel\\w*|shone|with ease|easily");
@@ -46,7 +48,7 @@ const OPEN: readonly (readonly [said: RegExp, told: RegExp])[] = [
 ];
 /** Does the line tell as done what these words leave open? */
 const leftOpen = (said: string, line: string): boolean => { const hit = OPEN.find(([re]) => re.test(said)); return !!hit && !hit[1].test(line); };
-const LEAD = '(?:^|[,;.!]\\s*)(?:(?:okay|ok|so|and|acch?h?a|toh?)[\\s,]+)*', ASKS = 'who|what|where|why|how|when|which|kya|kaun|kahan|kyun|kaise|kab|क्या|कौन|कहाँ|कहां|क्यों|कैसे|कब', HELPS = 'can|could|did|do|does|are|is|was|were|have|has|will|would';
+const LEAD = `(?:^|[,;.!]\\s*)(?:(?:okay|ok|so|and|${ACHHA}|toh?)[\\s,]+)*`, ASKS = 'who|what|where|why|how|when|which|kya|kaun|kahan|kyun|kaise|kab|क्या|कौन|कहाँ|कहां|क्यों|कैसे|कब', HELPS = 'can|could|did|do|does|are|is|was|were|have|has|will|would';
 /** "Did Child A jump", "Child A, did you jump", and never "Child A did the jump". "Do it again" is no question either. */
 const QUESTION = new RegExp(`\\?|${LEAD}(?:${ASKS}|(?:${HELPS}) (?:you|we|they|he|she|it|${LABEL}))\\s|${LABEL}[\\s,]+(?:${ASKS}|(?:${HELPS}) (?:you|we|they|he|she))\\s|\\s(?:kya|क्या)\\s*$`, 'iu');
 const PLAN_SAID = word("next|tomorrow|later|again|will|we['’]ll|going to|homework|practi[sc]e|plan|week|from now|agl[aei]|kal|phir|dobaa?ra|baad|[a-z]+(?:enge|engey|ega|egi|unga|ungi)|अगल[ाेी]|कल|फिर|दोबारा|बाद|हफ़्ते|हफ्ते|[\\p{L}\\p{M}]+(?:ेंगे|ेगा|ेगी|ूंगा|ूँगा|ूंगी|ूँगी)");
@@ -73,6 +75,13 @@ function find(passage: string, quote: string): { from: number; to: number } | nu
   return (quote.match(labels()) ?? []).join() === (passage.slice(from, to).match(labels()) ?? []).join() ? { from, to } : null;
 }
 
+/** Where a sentence surely ends. A comma, a pause written as "..." and a missing stop are no end: whose words those are nobody can say. */
+const SURE_END = /(?<![.!?।…])[.!?।](?=\s)/gu;
+/** The one sentence in which these words stand, or null when they reach over an end. */
+function sentenceOf(text: string, from: number, to: number): string | null {
+  let start = 0; for (const m of text.matchAll(SURE_END)) { const end = m.index + 1; if (end <= from) start = end; else return to <= end ? text.slice(start, end) : null; } return text.slice(start);
+}
+
 function look(l: Record<string, unknown>, passages: ReadonlyMap<number, string>, about: ClassAbout, skills: readonly string[], names: ReturnType<typeof disguise>): ClassLine | Why {
   const raw = typeof l.text === 'string' ? l.text : ''; if (!CLASS_PARTS.includes(l.part as ClassPart)) return raw ? 'PART' : 'FORM'; const part = l.part as ClassPart;
   if (raw.length > CLASS.line || typeof l.quote !== 'string') return 'FORM'; if (forbidden(raw) || COMPARED.test(raw) || safetyOf(raw) || safetyOf(asPerson(raw))) return 'FORBIDDEN';
@@ -83,24 +92,27 @@ function look(l: Record<string, unknown>, passages: ReadonlyMap<number, string>,
   if (quote.trim().split(/\s+/).length > CLASS.quoteWords) return 'LONG';
   const own = tokens(quote.replace(labels(), ' ')), all = tokens(passage.replace(labels(), ' ')); if (own.length < 2 && own.length !== all.length || !own.length) return 'THIN';
   const inText = [...new Set(line.match(labels()) ?? [])], inQuote = [...new Set(quote.match(labels()) ?? [])], inScope = [...new Set(scope.match(labels()) ?? [])], inPassage = [...new Set(passage.match(labels()) ?? [])], child = typeof l.child === 'string' && l.child.trim() ? l.child.trim() : null;
+  // Where several children are named, only the sentence itself can prove a line; the rest of the passage may only speak against it.
+  const several = inPassage.length > 1, sentence = sentenceOf(passage, place.from, place.to), inSentence = [...new Set(sentence?.match(labels()) ?? [])], heard = several ? sentence ?? quote : passage;
   if (child === null && (part === 'child' || part === 'parent')) return 'NO_CHILD';
   if (child !== null) {
     if (!CLASS.label.test(child) || !about.children.includes(child)) return 'UNKNOWN_CHILD'; if (part === 'done' || part === 'worked' || part === 'hard') return 'ONE_CHILD'; if (inText.some(x => x !== child)) return 'WRONG_CHILD';
-    // Its own words: the label in the quote, or the only one in the whole passage. Where two are named, each needs a part of its own, or the two stand together.
-    if (!inPassage.includes(child) || (!inQuote.includes(child) && inPassage.length > 1)) return 'WRONG_CHILD'; const read = inScope.includes(child) ? scope : passage;
+    // A sentence that names more than one child says nothing sure about any of them: not by grammar, not by "he" or "the second one" (ruling of 31 Dec 2026). A missing line is allowed, a wrong child never.
+    if (!inPassage.includes(child) || (several && (!inQuote.includes(child) || inSentence.length !== 1))) return 'WRONG_CHILD'; const read = inScope.includes(child) ? scope : passage;
     if (onlyWith(read, child) || standing(read, child) === 'ask') return 'WRONG_CHILD';
-    if (inPassage.some(x => x !== child && read.includes(x)) && !together(read, child) && (inQuote.some(x => x !== child) || inPassage.some(x => x !== child && leads(read, x)) || standing(read, child) !== 'sure')) return 'WRONG_CHILD';
-  } else if (inText.length || inPassage.length) return 'ONE_CHILD';
+  } else if (inText.length) return 'ONE_CHILD';
+  // Words about several children may stand in the class part, for no child: as what was done or is planned. Their praise and their trouble are theirs and not the whole class's.
+  else if (inPassage.length && !(inSentence.length > 1 && (part === 'done' || part === 'next') && !PRAISES.test(line) && !TROUBLES.test(line) && !FIRSTS.test(line))) return 'ONE_CHILD';
   else if (!own.some(w => !GOOD.test(w) && !FILLER.test(w))) return 'THIN';
-  const him = asPerson(line); if (names.hide(him).labels.length || names.strays(him, `${asPerson(passage)} ${about.skills.join(' ')}`)) return 'NAME';
-  if (!numbersSaid(line.replace(labels(), ''), passage)) return 'NUMBER';
-  const said = tokens(passage), praised = GOOD.test(scope) && !NOT_GOOD.test(scope), asked = QUESTION.test(passage), order = ORDERS.test(scope) && !DONE_SAID.test(scope) && !ABLE.test(scope);
-  if (PRAISES.test(line) && !AS_WISH.test(line) && !praised) return 'PRAISE'; if (FIRSTS.test(line) && !FIRST_SAID.test(passage)) return 'FIRST'; if (REASONS.test(line) && !REASON_SAID.test(passage)) return 'REASON';
-  if ((part === 'hard' || TROUBLES.test(line)) && !HARD.test(passage)) return 'TROUBLE';
+  const him = asPerson(line); if (names.hide(him).labels.length || names.strays(him, `${asPerson(heard)} ${about.skills.join(' ')}`)) return 'NAME';
+  if (!numbersSaid(line.replace(labels(), ''), heard)) return 'NUMBER';
+  const said = tokens(heard), praised = GOOD.test(scope) && !NOT_GOOD.test(scope), asked = QUESTION.test(passage), order = ORDERS.test(scope) && !DONE_SAID.test(scope) && !ABLE.test(scope);
+  if (PRAISES.test(line) && !AS_WISH.test(line) && !praised) return 'PRAISE'; if (FIRSTS.test(line) && !FIRST_SAID.test(heard)) return 'FIRST'; if (REASONS.test(line) && !REASON_SAID.test(heard)) return 'REASON';
+  if ((part === 'hard' || TROUBLES.test(line)) && !HARD.test(heard)) return 'TROUBLE';
   if (tokens(line).some(t => { const w = skills.find(k => holds([t], k)); return !!w && !holds(said, w); })) return 'SKILL';
   // Beside the words themselves the whole passage is asked, unless they stand on their own: praise, or something that was done.
   if (part !== 'next' && (leftOpen(scope, line) || (!praised && !DONE_SAID.test(scope) && leftOpen(passage, line)))) return 'NOT_DONE';
-  if (part === 'next') { if (!PLAN_SAID.test(passage) && !/^(?:You could|Child [A-Z]{1,2} could)\b/.test(line)) return 'PLAN'; }
+  if (part === 'next') { if (!PLAN_SAID.test(heard) && !/^(?:You could|Child [A-Z]{1,2} could)\b/.test(line)) return 'PLAN'; }
   else if (asked || (order && !praised && !AS_ASKED.test(line))) return 'ASKED';
   return { part, child, text: /[!?…]$/.test(line) ? line : `${line}.`, quote, n: l.n as number };
 }
@@ -108,8 +120,6 @@ function look(l: Record<string, unknown>, passages: ReadonlyMap<number, string>,
 const AS_WISH = /^You could\b/;
 /** Words that say nothing about what was done, or by whom. */
 const FILLER = word('very|so|really|too|job|done|much|a|the|that|this|is|was|it|ok|okay|now|yes|today|again|bahut|bohot|hai|tha|kiya|ab|aaj|ek|dum|wow|come|on|बहुत|है|था|थी|किया|अब|आज|वेरी|जॉब|डन');
-/** "Child A and Child B, very good": the words belong to each, unless one of them is named once more. */
-const together = (text: string, child: string): boolean => { const m = new RegExp(`${LABEL}(?:(?:\\s*,\\s*(?:(?:and|aur|और)\\s+)?|\\s+(?:and|aur|और)\\s+)${LABEL})+`, 'u').exec(text), all = new Set(text.match(labels()) ?? []); return !!m && (text.match(labels()) ?? []).length === all.size && m[0].match(labels())!.includes(child) && [...all].every(x => m[0].match(labels())!.includes(x)); };
 
 /** `raw`: a list of lines, or `{ lines }`. Null: this is no answer in the form that was asked for. Passages, lines and `about` hold labels, never names; so do the texts that come back. */
 export function checkClassLines(raw: unknown, passages: readonly { n: number; text: string }[], about: ClassAbout): { lines: ClassLine[]; dropped: ClassDropped[] } | null {

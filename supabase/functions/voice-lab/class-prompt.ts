@@ -5,7 +5,7 @@ import { isThing, isWay } from '../_shared/review/doer.ts';
 import { harmless, safetyOf, strangerIn } from '../_shared/review/safe.ts';
 import type { Question } from '../_shared/review/sort.ts';
 import { CLASS, CLASS_PARTS, type ClassDropped, type ClassRequest } from '../_shared/voice-lab/class.ts';
-import { asPerson, holds, type ClassAbout } from '../_shared/voice-lab/class-check.ts';
+import { ACHHA, asPerson, holds, type ClassAbout } from '../_shared/voice-lab/class-check.ts';
 import type { Language } from '../_shared/voice-lab/contract.ts';
 import { mayUsePrompt } from './prompt.ts';
 
@@ -21,12 +21,13 @@ Answer with "lines", at most 24, the most useful first. Each line has:
 
 The parts, in this order:
 - "child": what the coach said about one child, with the label in "child" and in the quote. One line for each child first, then more.
-- "done", "worked", "hard": what the class did, what went well, what was difficult. "child" is null; only from passages that name no child.
+- "done", "worked", "hard": what the class did, what went well, what was difficult. "child" is null; from words that name no child.
 - "next": what the coach plans for the next class. If no plan was said: one small step that follows from something that was hard, beginning with "You could".
 - "parent": one warm, calm sentence to the parents of one child, with the label in "child". Only for a child of whom something good or a clear effort was said.
 
 Say only what the passage says:
 - Praise belongs to a child only when the label stands in the same words. Praise for nobody gives no line.
+- A sentence that names two or more children gives no "child" and no "parent" line, also not for "he" or "the second one". It may give a "done" or "next" line without names or praise.
 - "Bend your knees" is a request, not something that was done: write "is learning to" or "practised". A question proves nothing.
 - Write "good", "better" or "first time" only if the coach said so. Add no reason, no feeling, no number and no skill that was not said.
 Never write: a score or a rank; that a child has mastered something; a comparison of a child with others; looks, health or family.`;
@@ -37,7 +38,7 @@ export const PASSAGE_WHY = {
 } as const;
 const LABEL = /Child [A-Z]{1,2}(?![A-Za-z])/g, WORD = "[\\p{L}\\p{M}]{3,}";
 /** Beside praise a person stands: "very good aarav", "कबीर बहुत अच्छा". The hiding alone does not know a small-letter name there. */
-const PRAISE = '(?:(?:very |too |so )?(?:good|nice|great)(?: job| work)?|well done|excellent|super|superb|perfect|bravo|(?:bahut|bohot) (?:hi )?(?:ach?ch?ha|ach?ch?hi|ach?ch?he|badhiya)|shab+aa?sh|sha+baa?sh|बहुत (?:ही )?(?:अच्छ[ाेी]|बढ़िया|बढ़िया)|शाबाश|शाबास|(?:वेरी )?गुड|वेल डन)';
+const PRAISE = `(?:(?:very |too |so )?(?:good|nice|great)(?: job| work)?|well done|excellent|super|superb|perfect|bravo|(?:(?:bahut|bohot) (?:hi )?)?${ACHHA}|(?:bahut|bohot) (?:hi )?badhiya|shab+aa?sh|sha+baa?sh|(?:बहुत (?:ही )?)?अच्छ[ाेी]|बहुत (?:ही )?(?:बढ़िया|बढ़िया)|शाबाश|शाबास|(?:वेरी )?गुड|वेल डन)`;
 const BESIDE = [new RegExp(`(?<![\\p{L}\\p{M}])${PRAISE}[\\s,!.]+(${WORD})`, 'giu'), new RegExp(`(?:^|[,.!।]\\s*)(${WORD})[\\s,]+${PRAISE}(?![\\p{L}\\p{M}])`, 'giu')];
 /** Words of a class that the lists of the hiding do not have. */
 const OF_CLASS = /^(?:squeeze|lunge|position|bridge|height|bach?ch?[aeo]n?|beta|beti|guys|children|cartwheel|handstand|bahut|bohot|very|well|super|shab+aa?sh|sha+baa?sh|बच्च[\p{L}\p{M}]*|बेटा|बेटी|वेरी|गुड|शाबाश|शाबास|सभी|(?:agl|अगल)[\p{L}\p{M}]*)$/iu;
