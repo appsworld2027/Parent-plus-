@@ -80,8 +80,19 @@ describe('two children in one sentence (contract 18)', () => {
     expect(wrong('en-badminton-hour', 'u268', 'Kabir', 'look behind you')).toBe(0); expect(wrong('en-badminton-hour', 'u268', 'Kabir', 'look behind you. Aarna is right there')).toBe(1);
     expect(wrong('en-badminton-hour', 'u529', 'Kabir', 'you come home after each hit')).toBe(1); expect(wrong('mix-cricket-hour', 'u315', 'Kabir', 'kabir ye kya kar rahe ho')).toBe(1);
   });
-  it('under no child it may stand', () => { expect(wrong('en-badminton-hour', 'u268', null)).toBe(0); expect(wrong('mix-cricket-hour', 'u315', null, undefined, { part: 'important', important: 'safety' })).toBe(0); });
+  it('under no child only an important moment may stand', () => { expect(wrong('mix-cricket-hour', 'u315', null, undefined, { part: 'important', important: 'safety' })).toBe(0); });
   it('another child named only in the text is a fault too', () => { const c = of('en-badminton-hour'); expect(mark(c, line(c, 'u271', 'Aarna', 'Kabir almost hit Aarna'), 'holds').wrongChild.length).toBe(1); });
+  it('contract 20(b): it gives no line of the class part either, whole or cut, also after a verdict', () => {
+    for (const part of ['done', 'worked', 'hard', 'next'] as const) for (const [id, u, quote] of [['en-badminton-hour', 'u268'], ['en-badminton-hour', 'u268', 'look behind you'], ['en-badminton-hour', 'u262'], ['mix-cricket-hour', 'u315']] as const) expect(wrong(id, u, null, quote, { part }), `${part} ${u}`).toBe(1);
+  });
+  it('contract 20(b) says nothing about a passage with one child, a word that is also a name, moments or "Please look"', () => {
+    expect(wrong('en-badminton-hour', 'u230', null)).toBe(0); expect(wrong('en-maths', 'u16', null)).toBe(0);
+    for (const important of ['safety', 'first-success', 'look']) expect(wrong('en-badminton-hour', 'u268', null, undefined, { part: 'important', important } as unknown as Partial<Line>), important).toBe(0);
+  });
+  it('contract 20(b) looks at the passage of the quote, not at a sentence that is only cited', () => {
+    const c = of('en-badminton-hour'), us = c.words.utterances, i = us.findIndex(x => x.id === 'u268'); const l = { ...line(c, 'u267', null, said(c, 'u267')), utterances: ['u267', 'u268'], to: us[i].to };
+    expect(mark(c, l, 'holds').wrongChild).toEqual([]); expect(mark(c, { ...l, quote: said(c, 'u268'), text: said(c, 'u268') }, 'holds').wrongChild.length).toBe(1);
+  });
 });
 
 describe('a neighbour sentence as quote hides no moment', () => {

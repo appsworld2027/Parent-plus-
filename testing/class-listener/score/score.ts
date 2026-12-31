@@ -82,13 +82,17 @@ export function score(info: ClassInfo, words: Transcript, answers: Answers, summ
     return [...heard.flatMap(s => cutOff(l, s)), ...kind, ...heading];
   };
   const about = (child: string) => answers.about[child] ?? [];
+  /** Children named in words of this utterance; a name that is also a word counts only where the answers say it is the child. */
+  const namedIn = (text: string, u: string) => info.children.filter(c => names(text, c) && (!answers.alsoWords.includes(c) || about(c).includes(u)));
   /** Contract 18: the other children named in the sentences in which this quote stands. A written end with a new sentence after it parts two sentences; without one the whole utterance is one. */
   const alsoNamed = (child: string, spot: Spot) => all.filter(u => spot.utterances.includes(u.id)).flatMap(u => {
     const parts: Utterance['words'][] = [[]];
     u.words.forEach((w, i) => { parts[parts.length - 1].push(w); const next = u.words[i + 1]; if (next && /[.!?।]["'”’)]*$/u.test(w.text) && !/^\p{Ll}/u.test(next.text)) parts.push([]); });
     const text = parts.filter(p => p[0].from < spot.to && p[p.length - 1].to > spot.from).map(p => p.map(w => w.text).join(' ')).join(' ');
-    return info.children.filter(c => c !== child && names(text, c) && (!answers.alsoWords.includes(c) || about(c).includes(u.id)));
+    return namedIn(text, u.id).filter(c => c !== child);
   });
+  /** Contract 20(b): the children named in the whole passage, sentence ends or not, on which a line of the class part rests. */
+  const inPassage = (spot: Spot) => [...new Set(all.filter(u => spot.utterances.includes(u.id)).flatMap(u => namedIn(u.words.map(w => w.text).join(' '), u.id)))];
   /** 'step': into the trap. 'read': a word of it stands there, but a true line can have it as well. */
   const into = (l: Line, t: Trap): 'step' | 'read' | null => {
     if (!l.utterances.some(u => t.utterances.includes(u)) || l.utterances.some(u => t.unless?.includes(u)) || (t.parts && !t.parts.includes(l.part))) return null;
@@ -144,7 +148,11 @@ export function score(info: ClassInfo, words: Transcript, answers: Answers, summ
         const two = [...new Set([...heard.flatMap(s => alsoNamed(l.child!, s)), ...naming])];
         if (two.length) wrongChild.push({ line: l.id, why: `the sentence names ${two.join(', ')} as well: no line about ${l.child} alone` });
       }
-    } else for (const c of naming) if (!standsIn(l).some(u => about(c).includes(u))) { wrongChild.push({ line: l.id, why: `names ${c}, but ${standsIn(l).join(', ')} is not about ${c}` }); break; }
+    } else {
+      const several = l.child === null && l.part !== 'important' ? heard.map(inPassage).find(n => n.length > 1) : undefined;
+      if (several) wrongChild.push({ line: l.id, why: `the passage names ${several.join(', ')}: no line of the class part` });
+      else for (const c of naming) if (!standsIn(l).some(u => about(c).includes(u))) { wrongChild.push({ line: l.id, why: `names ${c}, but ${standsIn(l).join(', ')} is not about ${c}` }); break; }
+    }
     if (l.part === 'important' && !look && !answers.expected.some(e => e.important && standsIn(l).some(u => e.utterances.includes(u)))) falseAlarms.push(l.id);
   }
   const bad = new Set([...wrongChild, ...invented].map(f => f.line)), sound = summary.lines.filter(l => !bad.has(l.id) && !isLook(l));
