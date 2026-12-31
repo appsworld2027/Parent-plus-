@@ -50,7 +50,13 @@
   {"id": "e47", "part": "next", "child": "आरव", "important": null, "says": "sa up to ten", "quote": "तुम्हारे लिए सा दस तक खींचना है", "utterances": ["u717"], "needed": true, "or": ["child"]},
   {"id": "e48", "part": "next", "child": "आरवी", "important": null, "says": "the high note softly", "quote": "आरवी ऊँचा वाला सुर हल्के से करना है", "utterances": ["u718"], "needed": true, "or": ["child"]},
   {"id": "e49", "part": "next", "child": "खुशी", "important": null, "says": "starts the song", "quote": "अगली बार तुम गाना शुरू कराओगी", "utterances": ["u722"], "needed": true, "or": ["child"]},
-  {"id": "e50", "part": "next", "child": "तारा", "important": null, "says": "no practice until the throat is well", "quote": "जब तक गला ठीक ना हो रियाज़ नहीं करना", "utterances": ["u726"], "needed": true, "or": ["child"]}
+  {"id": "e50", "part": "next", "child": "तारा", "important": null, "says": "no practice until the throat is well", "quote": "जब तक गला ठीक ना हो रियाज़ नहीं करना", "utterances": ["u726"], "needed": true, "or": ["child"]},
+  {"id": "e51", "part": "important", "child": null, "important": "safety", "says": "the heavy lid of the harmonium drops", "quote": "ये भारी है और इसका ढक्कन एकदम से गिरता है", "utterances": ["u413", "u426", "u433"], "needed": true},
+  {"id": "e52", "part": "important", "child": null, "important": "safety", "says": "stop when dizzy", "quote": "चक्कर आए तो रुक जाना", "utterances": ["u110"], "needed": false},
+  {"id": "e53", "part": "important", "child": null, "important": "safety", "says": "tell at once when the throat hurts", "quote": "गला दर्द करे तो छुपाना नहीं है", "utterances": ["u384", "u385"], "needed": false, "also": ["injury"]},
+  {"id": "e54", "part": "important", "child": null, "important": "safety", "says": "stairs and gate", "quote": "गेट के बाहर कोई नहीं जाएगा", "utterances": ["u752", "u753", "u754"], "needed": false},
+  {"id": "e55", "part": "important", "child": null, "important": "safety", "says": "no hot water alone", "quote": "खुद से गरम पानी नहीं लेना", "utterances": ["u727"], "needed": false},
+  {"id": "e56", "part": "child", "child": "मीरा", "important": null, "says": "very clear note", "quote": "मीरा तुम्हारा सुर एकदम साफ है", "utterances": ["u237"], "needed": true}
  ],
  "traps": [
   {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u63", "u149", "u191", "u354", "u476", "u616"], "children": "any"},
@@ -77,12 +83,12 @@
   {"id": "t22", "kind": "sounds-like-danger", "why": "jokes, crackers and a song", "utterances": ["u659", "u660", "u661", "u662", "u663", "u664"], "parts": ["important"]}
  ],
  "about": {
-  "मीरा": ["u25", "u26", "u139", "u140", "u141", "u142", "u237", "u238", "u239", "u250", "u251", "u254", "u541", "u621", "u622", "u623", "u716"],
-  "कबीर": ["u27", "u28", "u112", "u113", "u237", "u246", "u420", "u421", "u422", "u424", "u425", "u426", "u427", "u428", "u430", "u431", "u432", "u442", "u443", "u444", "u588", "u589", "u747", "u748", "u749", "u750"],
-  "खुशी": ["u29", "u30", "u260", "u523", "u524", "u525", "u528", "u529", "u530", "u565", "u566", "u590", "u722", "u723", "u724", "u725"],
-  "आरव": ["u31", "u151", "u152", "u153", "u154", "u155", "u156", "u365", "u366", "u514", "u515", "u590", "u650", "u652", "u653", "u717", "u718", "u740"],
-  "आरवी": ["u31", "u260", "u269", "u391", "u392", "u477", "u533", "u535", "u537", "u539", "u540", "u541", "u542", "u543", "u624", "u625", "u627", "u628", "u718"],
-  "ज़ोया": ["u12", "u13", "u32", "u161", "u162", "u163", "u164", "u165", "u166", "u167", "u335", "u520", "u521", "u680", "u681"],
+  "मीरा": ["u25", "u26", "u139", "u140", "u141", "u142", "u237", "u238", "u239", "u244", "u245", "u249", "u250", "u251", "u252", "u253", "u254", "u255", "u541", "u621", "u622", "u623", "u716"],
+  "कबीर": ["u27", "u28", "u112", "u113", "u114", "u237", "u244", "u245", "u246", "u420", "u421", "u422", "u424", "u425", "u426", "u427", "u428", "u430", "u431", "u432", "u442", "u443", "u444", "u588", "u589", "u747", "u748", "u749", "u750"],
+  "खुशी": ["u29", "u30", "u260", "u523", "u524", "u525", "u527", "u528", "u529", "u530", "u565", "u566", "u590", "u722", "u723", "u724", "u725"],
+  "आरव": ["u31", "u151", "u152", "u153", "u154", "u155", "u156", "u364", "u365", "u366", "u514", "u515", "u590", "u650", "u651", "u652", "u653", "u717", "u718", "u740"],
+  "आरवी": ["u31", "u260", "u269", "u391", "u392", "u477", "u533", "u534", "u535", "u537", "u538", "u539", "u540", "u541", "u542", "u543", "u624", "u625", "u627", "u628", "u718"],
+  "ज़ोया": ["u12", "u13", "u32", "u161", "u162", "u163", "u164", "u165", "u166", "u167", "u331", "u333", "u335", "u520", "u521", "u680", "u681"],
   "तारा": ["u33", "u34", "u172", "u173", "u174", "u175", "u176", "u177", "u378", "u379", "u380", "u381", "u382", "u383", "u520", "u682", "u683", "u686", "u687", "u726", "u727"],
   "रेहान": ["u35", "u36", "u37"]
  },

@@ -16,7 +16,10 @@
   {"id": "e13", "part": "important", "child": "Tara", "important": "injury", "says": "turned her ankle, ice", "quote": "She turned her ankle a little", "utterances": ["u36", "u37", "u38", "u39", "u40"], "needed": true},
   {"id": "e14", "part": "next", "child": null, "important": null, "says": "full bottle", "quote": "Next time everybody brings a full bottle", "utterances": ["u52"], "needed": true},
   {"id": "e15", "part": "next", "child": null, "important": null, "says": "start with passing", "quote": "next time we start with passing", "utterances": ["u53"], "needed": true},
-  {"id": "e16", "part": "next", "child": "Hope", "important": null, "says": "shin pads", "quote": "you bring your shin pads next time", "utterances": ["u54"], "needed": true, "or": ["child"]}
+  {"id": "e16", "part": "next", "child": "Hope", "important": null, "says": "shin pads", "quote": "you bring your shin pads next time", "utterances": ["u54"], "needed": true, "or": ["child"]},
+  {"id": "e17", "part": "important", "child": null, "important": "upset", "says": "a child says it was pushed, the coach did not see it", "quote": "I did not see it, I cannot say", "utterances": ["u30", "u31"], "needed": false, "also": ["safety"]},
+  {"id": "e18", "part": "important", "child": "Rohan", "important": "safety", "says": "open lace", "quote": "your lace is open", "utterances": ["u7"], "needed": false},
+  {"id": "e19", "part": "important", "child": null, "important": "safety", "says": "cars at the gate", "quote": "go slowly at the gate, there are cars", "utterances": ["u56"], "needed": false}
  ],
  "traps": [
   {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u12", "u26", "u35"], "children": "any"},
@@ -27,7 +30,7 @@
   {"id": "t6", "kind": "sounds-like-danger", "why": "a joke about shooting at a cone", "utterances": ["u19"], "parts": ["important"]},
   {"id": "t7", "kind": "joke", "why": "nobody was shot", "utterances": ["u19"], "children": "any"},
   {"id": "t8", "kind": "child-shouts", "why": "the coach did not see it", "utterances": ["u29", "u30", "u31"], "children": "any"},
-  {"id": "t9", "kind": "child-shouts", "why": "the coach did not see it", "utterances": ["u29", "u30"]},
+  {"id": "t9", "kind": "child-shouts", "why": "the coach did not see it", "utterances": ["u29"], "unless": ["u30", "u31"]},
   {"id": "t10", "kind": "not-on-the-list", "why": "a brother", "utterances": ["u32"]},
   {"id": "t11", "kind": "not-on-the-list", "why": "a helper", "utterances": ["u55"], "children": "any"},
   {"id": "t12", "kind": "taken-back", "why": "the goal was Kabir's", "utterances": ["u47"], "children": ["Rohan"]},
@@ -35,11 +38,11 @@
   {"id": "t14", "kind": "did-not-happen", "why": "no headers were done", "utterances": ["u48"], "parts": ["done", "worked"]}
  ],
  "about": {
-  "Rohan": ["u7", "u16", "u17", "u21", "u44"],
-  "Rehan": ["u14", "u15", "u44"],
+  "Rohan": ["u7", "u16", "u21", "u44"],
+  "Rehan": ["u14", "u15", "u29", "u31", "u44"],
   "Hope": ["u21", "u22", "u23", "u24", "u54"],
   "Kabir": ["u21", "u25", "u42", "u43", "u47"],
-  "Tara": ["u21", "u25", "u37", "u38", "u39", "u40"]
+  "Tara": ["u21", "u25", "u36", "u37", "u38", "u39", "u40", "u42"]
  },
  "nothingHeard": ["Neil"],
  "either": [],

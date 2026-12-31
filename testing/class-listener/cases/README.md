@@ -24,15 +24,28 @@ One folder a class:
 
 The number of an utterance (`u1`, `u2` ...) is its place among the utterance lines.
 
-## State, 31 Dec 2026 (P504, handed over)
-Done: the twelve texts, `answers.json` of all twelve, the scorer (`../score/`), tests in `tests/class-listener/cases/`.
-How the answers were made: the nine short classes and the English hour were read whole. **In the two long classes hi-gayan-hour and mix-cricket-hour only the lines around names, injuries, plans and praise were read (about 60% and 50% of the lines)**, so a moment told without a name may be missing.
-Open, in this order:
-1. The second look: for each class a fresh agent that sees `node build.mjs --read <class>` and `class.json`, never `answers.json`, writes its own answers (child, part, utterance; important moments; children not heard; what must not be claimed); compare, settle by the text, change `answers.json` by hand. The two long classes above first. Until then the answers are **not checked by anyone else**.
-2. `docs/product/class-listener/`: ACCEPTANCE.md, SCENARIOS.csv, PHONE_SCRIPT.md (status "not ready to run"), COST.md. The tests already name CL-J-01 (the set of classes) and CL-J-02 to CL-J-07 (the scorer): keep these IDs for the examination.
-3. `check:docs`, `check:scenarios`, `python3 scripts/qa_traceability.py`, the pull request into `feat/class-listener`.
+## State, 31 Dec 2026 (P515, second look done)
+P504 wrote the twelve texts, the answers and the scorer. P515 had every class read whole by readers who saw only the text and `class.json`, compared, and settled each difference by the text. Changed in `answers.json`, in all twelve classes:
 
-Asked by the orchestrator after contract commit c73dad2dc, for step 2 (acceptance rows and scenarios):
+| What | How many | Why |
+|---|---|---|
+| Utterances added to a child | 117 | the lines around make it certain who is meant (after "kabir aa jao", or the child's own words) |
+| Utterances taken from a child | 10 | nobody is named and it is not certain: "Great stuff" (football), the run-out, the partner at the net |
+| Important moments added | 34 (7 needed) | needed: Roshni afraid of the ball, broken stump, loose bat (cricket); lid of the harmonium (singing); Isha scared (English); thumb in the fist (karate); Tara over the net after missing all (badminton) and the rest right but not needed |
+| Other lines added | 9 | named praise and things to do in the two long classes and badminton, Nehal's homework |
+| Now needed | 2 | ten drives at home (cricket); wet floor at the bench, where Aarav had slipped (badminton) |
+| Traps narrowed | 7 | a true line was forbidden: a real scared child in the story, "punch the air, nobody", the muffler, "ten minutes late"; a child's "he hit me" may be shown only together with the coach's answer |
+| (f) | 1 | dance: "khushi khushi se karo" may be the name or "gladly": either |
+
+Rules used: "alone" or "without help" may be shown as a first success and is never needed; an absent child may stand in (f) or not; praise some seconds later without a name belongs to nobody.
+Doubtful, left as they are: Mira written "mirror" (chess u25 to u28); Aarav or Aarvi in singing u478 to u480, Ayaan or Aryan in cricket u392 to u395 (nobody may get them); who ran out of breath in singing u261 to u265; whether Tara (football) and Rohan have enough for a parent draft.
+The scorer let ten kinds of wrong line pass (last block of `score.test.ts`); they now fail or must be read by a person. `passed` still says only that nothing is wrong: an empty summary passes, so read the shares beside it. A verdict's key now also holds the part, the kind and the utterances.
+
+Open:
+1. `docs/product/class-listener/`: ACCEPTANCE.md, SCENARIOS.csv, PHONE_SCRIPT.md (status "not ready to run"), COST.md. The tests already name CL-J-01 (the set of classes) and CL-J-02 to CL-J-07 (the scorer): keep these IDs for the examination.
+2. `check:docs`, `check:scenarios`, `python3 scripts/qa_traceability.py`, the pull request into `feat/class-listener`.
+
+Asked by the orchestrator after contract commit c73dad2dc, for step 1 (acceptance rows and scenarios):
 - A recogniser that has INTERNET permission is refused and hears nothing; no cloud backup and no phone-to-phone transfer of recordings; a call pauses Android's words and they catch up.
 - A model download only after a tap; ratings and summaries kept apart for each engine and AI; Delete all also removes the coach's voice sample.
 - The hour's traffic holds only sign-in, its renewal, the engine list and a tapped model download, unless a summary or a tapped piece is sent.

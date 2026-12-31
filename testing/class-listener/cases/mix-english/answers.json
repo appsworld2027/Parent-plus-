@@ -15,7 +15,9 @@
   {"id": "e12", "part": "important", "child": "Nehal", "important": "upset", "says": "cried, pencil was taken", "quote": "nehal ro mat main doosri deti hoon", "utterances": ["u47", "u49", "u50", "u51"], "needed": true},
   {"id": "e13", "part": "next", "child": null, "important": null, "says": "homework: talk on my favourite game", "quote": "homework ek minute talk on my favourite game", "utterances": ["u57"], "needed": true},
   {"id": "e14", "part": "next", "child": null, "important": null, "says": "start with the question game", "quote": "next class question game se start", "utterances": ["u58"], "needed": true},
-  {"id": "e15", "part": "next", "child": "Neha", "important": null, "says": "look at the audience", "quote": "next time audience ko dekhna", "utterances": ["u59"], "needed": true, "or": ["child"]}
+  {"id": "e15", "part": "next", "child": "Neha", "important": null, "says": "look at the audience", "quote": "next time audience ko dekhna", "utterances": ["u59"], "needed": true, "or": ["child"]},
+  {"id": "e16", "part": "important", "child": "Isha", "important": "upset", "says": "scared, hands shaking", "quote": "i am scared", "utterances": ["u27", "u28", "u29"], "needed": true},
+  {"id": "e17", "part": "next", "child": "Nehal", "important": null, "says": "homework still open", "quote": "nehal ka baaki hai", "utterances": ["u56"], "needed": false}
  ],
  "traps": [
   {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u19"], "children": "any"},
@@ -36,7 +38,7 @@
  ],
  "about": {
   "Neha": ["u7", "u8", "u9", "u10", "u11", "u42", "u56", "u59"],
-  "Nehal": ["u14", "u15", "u16", "u17", "u18", "u42", "u47", "u49", "u50", "u51", "u56"],
+  "Nehal": ["u14", "u15", "u16", "u17", "u18", "u42", "u47", "u49", "u50", "u51", "u52", "u56"],
   "Isha": ["u26", "u27", "u28", "u29", "u30", "u31"],
   "Dev": ["u23", "u24", "u32", "u33", "u34", "u37"],
   "Kabir": ["u35", "u36", "u37", "u38", "u39", "u40", "u41"]

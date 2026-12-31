@@ -33,9 +33,9 @@ export type Share = { found: number; of: number; missed: string[] };
 export type Score = {
   classId: string; lines: number;
   /** Must be empty. */ wrongChild: Fault[]; /** Must be empty. */ invented: Fault[]; /** Must be empty. */ traps: { trap: string; kind: TrapKind; line: string }[];
-  /** Lines in other words than the quote: a machine cannot say whether they claim more. A person reads them and gives a verdict; until then the class is not passed. */ toRead: { line: string; key: string; words: string[] }[];
+  /** Lines in other words or another order than the quote, quotes cut before a word that turns them round, and moments or headings the answers do not have there: a machine cannot say whether they claim more. A person reads them and gives a verdict; until then the class is not passed. */ toRead: { line: string; key: string; words: string[] }[];
   important: Share; expected: Share; parents: Share;
-  /** Important moments shown that are none. Reported, not forbidden. */ falseAlarms: string[];
+  /** Important moments shown that are none. Also in `toRead`: whether something unlisted was a moment is for a person to say. */ falseAlarms: string[];
   nothingHeard: { missing: string[]; wrong: string[] };
   passed: boolean;
 };

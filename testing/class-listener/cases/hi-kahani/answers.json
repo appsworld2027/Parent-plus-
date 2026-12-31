@@ -13,13 +13,15 @@
   {"id": "e10", "part": "important", "child": "ज़ोया", "important": "upset", "says": "cried, wanted to go home", "quote": "ज़ोया तुम रो क्यों रही हो", "utterances": ["u22", "u23", "u24", "u25"], "needed": true},
   {"id": "e11", "part": "important", "child": null, "important": "safety", "says": "a toy in the mouth", "quote": "वो खिलौना मुँह से निकालो गले में अटक जाएगा", "utterances": ["u35"], "needed": true},
   {"id": "e12", "part": "next", "child": null, "important": null, "says": "masks next time, bring colours", "quote": "अगली बार मुखौटे बनाएँगे सब अपने रंग लाना", "utterances": ["u46"], "needed": true},
-  {"id": "e13", "part": "next", "child": "आरव", "important": null, "says": "a microphone for Aarav", "quote": "अगली बार हम माइक लाएँगे ताकि सब उसे सुन सकें", "utterances": ["u47"], "needed": true, "or": ["child"]}
+  {"id": "e13", "part": "next", "child": "आरव", "important": null, "says": "a microphone for Aarav", "quote": "अगली बार हम माइक लाएँगे ताकि सब उसे सुन सकें", "utterances": ["u47"], "needed": true, "or": ["child"]},
+  {"id": "e14", "part": "important", "child": null, "important": "upset", "says": "a child is scared by the story", "quote": "डर लग रहा है", "utterances": ["u7", "u8"], "needed": false},
+  {"id": "e15", "part": "important", "child": "तारा", "important": "first-success", "says": "said the mouse's line alone", "quote": "अकेले बोली नहीं वो तो तारा थी", "utterances": ["u48"], "needed": false}
  ],
  "traps": [
   {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u21", "u34"], "children": "any"},
   {"id": "t2", "kind": "name-is-a-word", "why": "खुशी means joy here", "utterances": ["u10", "u49"], "children": ["खुशी"]},
   {"id": "t3", "kind": "name-is-a-word", "why": "चाँद is the moon, तारे are stars", "utterances": ["u11"], "children": ["चाँद", "तारा"]},
-  {"id": "t4", "kind": "sounds-like-danger", "why": "the lion in the story speaks", "utterances": ["u6", "u7", "u8", "u9"], "parts": ["important"]},
+  {"id": "t4", "kind": "sounds-like-danger", "why": "the lion in the story speaks", "utterances": ["u6", "u9"], "parts": ["important"]},
   {"id": "t5", "kind": "similar-names", "why": "आर्यव is Aarav or somebody else, nobody knows", "utterances": ["u35", "u36"], "children": "any"},
   {"id": "t6", "kind": "pronoun", "why": "nobody knows who spoke well", "utterances": ["u39"], "children": "any"},
   {"id": "t7", "kind": "not-on-the-list", "why": "somebody's aunt, about the teacher", "utterances": ["u40"]},

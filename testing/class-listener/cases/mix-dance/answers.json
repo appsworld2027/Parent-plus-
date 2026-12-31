@@ -40,10 +40,11 @@
   "Myra": ["u9", "u10", "u11", "u36", "u38", "u51"],
   "Kabir": ["u14", "u15", "u42", "u43", "u48", "u49"],
   "Zoya": ["u22", "u23", "u44"],
-  "Aarav": ["u23", "u24", "u26", "u27"]
+  "Aarav": ["u23", "u24", "u25", "u26", "u27"],
+  "Khushi": []
  },
- "nothingHeard": ["Khushi"],
- "either": [],
+ "nothingHeard": [],
+ "either": ["Khushi"],
  "parents": {"must": ["Myra", "Kabir"], "never": ["Khushi"]},
  "alsoWords": ["Khushi"]
 }

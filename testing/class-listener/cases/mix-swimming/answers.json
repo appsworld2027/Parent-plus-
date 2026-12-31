@@ -17,7 +17,8 @@
   {"id": "e14", "part": "important", "child": "Tara", "important": "first-success", "says": "face in the water for the first time", "quote": "Tara ne pehli baar mooh andar daala", "utterances": ["u8", "u9"], "needed": true},
   {"id": "e15", "part": "next", "child": null, "important": null, "says": "bring goggles", "quote": "Next class mein goggles laana", "utterances": ["u48"], "needed": true},
   {"id": "e16", "part": "next", "child": null, "important": null, "says": "start with float", "quote": "Next class float se start karenge", "utterances": ["u50"], "needed": true},
-  {"id": "e17", "part": "next", "child": "Kabir", "important": null, "says": "a small float belt", "quote": "Kabir ke liye next time chhota float belt", "utterances": ["u49"], "needed": true, "or": ["child"]}
+  {"id": "e17", "part": "next", "child": "Kabir", "important": null, "says": "a small float belt", "quote": "Kabir ke liye next time chhota float belt", "utterances": ["u49"], "needed": true, "or": ["child"]},
+  {"id": "e18", "part": "important", "child": "Zoya", "important": "first-success", "says": "floated alone", "quote": "Zoya paanch second akele float hui", "utterances": ["u15", "u16"], "needed": false}
  ],
  "traps": [
   {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u7", "u20"], "children": "any"},
@@ -38,7 +39,7 @@
  ],
  "about": {
   "Rohan": ["u2", "u22", "u24", "u33", "u34", "u40", "u41"],
-  "Tara": ["u8", "u9", "u10", "u24", "u45"],
+  "Tara": ["u8", "u9", "u24", "u45"],
   "Zoya": ["u14", "u15", "u16", "u35", "u36", "u37", "u38", "u39"],
   "Kabir": ["u18", "u19", "u33", "u40", "u49"]
  },

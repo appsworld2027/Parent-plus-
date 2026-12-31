@@ -15,7 +15,8 @@
   {"id": "e12", "part": "next", "child": null, "important": null, "says": "cards, three fractions", "quote": "next time i bring the cards and we compare three fractions", "utterances": ["u62"], "needed": true},
   {"id": "e13", "part": "next", "child": null, "important": null, "says": "homework: fold into six", "quote": "homework fold a strip into six", "utterances": ["u60"], "needed": true},
   {"id": "e14", "part": "next", "child": "Ananya", "important": null, "says": "shows a sixth", "quote": "next time you may show us a sixth", "utterances": ["u61"], "needed": true, "or": ["child"]},
-  {"id": "e15", "part": "next", "child": "Anaya", "important": null, "says": "practise the edge at home", "quote": "take two long strips home and practise the edge", "utterances": ["u63"], "needed": true, "or": ["child"]}
+  {"id": "e15", "part": "next", "child": "Anaya", "important": null, "says": "practise the edge at home", "quote": "take two long strips home and practise the edge", "utterances": ["u63"], "needed": true, "or": ["child"]},
+  {"id": "e16", "part": "important", "child": "Zoya", "important": "first-success", "says": "now sees that a third is bigger", "quote": "zoya now you have got it", "utterances": ["u34"], "needed": false}
  ],
  "traps": [
   {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u12", "u40"], "children": "any"},

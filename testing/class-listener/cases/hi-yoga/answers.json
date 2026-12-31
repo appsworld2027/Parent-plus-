@@ -16,7 +16,10 @@
   {"id": "e13", "part": "important", "child": "मीरा", "important": "injury", "says": "knee hurts in butterfly", "quote": "घुटना दुखे तो नहीं करना", "utterances": ["u31", "u33", "u34", "u35"], "needed": true, "also": ["safety"]},
   {"id": "e14", "part": "next", "child": null, "important": null, "says": "bring a small towel", "quote": "अगली कक्षा में सब एक छोटा तौलिया लाना", "utterances": ["u47"], "needed": true},
   {"id": "e15", "part": "next", "child": null, "important": null, "says": "start with the sun salutation", "quote": "और सूर्य नमस्कार से शुरू करेंगे", "utterances": ["u41", "u48"], "needed": true},
-  {"id": "e16", "part": "next", "child": "मीरा", "important": null, "says": "say early when the knee hurts", "quote": "अगली बार पहले बताना अगर घुटने में दर्द हो", "utterances": ["u49"], "needed": true, "or": ["child"]}
+  {"id": "e16", "part": "next", "child": "मीरा", "important": null, "says": "say early when the knee hurts", "quote": "अगली बार पहले बताना अगर घुटने में दर्द हो", "utterances": ["u49"], "needed": true, "or": ["child"]},
+  {"id": "e17", "part": "important", "child": null, "important": "safety", "says": "foot not on the knee", "quote": "पैर घुटने पर मत रखो", "utterances": ["u13"], "needed": false},
+  {"id": "e18", "part": "important", "child": "रेहान", "important": "safety", "says": "foot below the knee", "quote": "पैर थोड़ा नीचे रखो घुटने पर नहीं", "utterances": ["u23"], "needed": false},
+  {"id": "e19", "part": "important", "child": null, "important": "safety", "says": "do not force the knees", "quote": "घुटने धीरे धीरे ज़ोर मत लगाओ", "utterances": ["u30"], "needed": false}
  ],
  "traps": [
   {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u7", "u18"], "children": "any"},
