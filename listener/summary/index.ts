@@ -9,10 +9,10 @@ import { eventsOf, heldBack, ranked, type Event, type Heard } from './events';
 import { chosen, corrects, falls, ofClass, piecesIn, planned, refusedSoon, saidAbout, wholeOf, type OfClass } from './said';
 import { AT_ONCE, piecesOf, sourceOf, together, type Piece, type Stretch } from './pieces';
 import { touchy } from './harm';
-import { aboutChild, activityIn, instructs, momentOf, onlyCalled, onlyRuns, OTHER_ONE, praises, skillsOf, surelyOne, troubles, WISH, type Moment, type Said } from './rules';
+import { aboutChild, activityIn, FIRST_TIME, instructs, momentOf, onlyCalled, onlyRuns, OTHER_ONE, praises, skillsOf, surelyOne, troubles, WISH, type Moment, type Said } from './rules';
 import { strangeWord, turned } from './says';
 import { worry } from './sign';
-import { AI_OFF } from './switch';
+import { AI_OFF, DRAFTS_OFF } from './switch';
 import { isKnown, plain, same } from './words';
 
 type Own = Omit<Line, 'id'>;
@@ -34,11 +34,13 @@ const may = (p: Piece) => p.kids.length < 2 && !p.mixed;
 const key = (t: string) => (t.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(plain).join(' '), said = (p: Piece) => key(sourceOf(p).quote);
 const lineOf = (p: Piece, part: Line['part'], child: string | null, important: Line['important'] = null): Own => { const { quote, from, to } = sourceOf(p); return { part, child, important, text: quote, quote, utterances: [p.u.id], from, to, by: 'rules' }; };
 
+/** What the rules found in it. A sign that something may be wrong wins over a "first time": judged for worry as if it were not praised, it is no first success, and stands on top (decision 27e). "By himself" and "at last" without those words stand as before. */
+function found(p: Piece): { m: Moment | null; wrong: boolean } { const m = momentOf(p), wrong = m?.important === 'first-success' && FIRST_TIME.test(p.s) && worry(p, false, instructs(p.s)); return { m: wrong ? null : m, wrong }; }
 /** Whatever follows less than 1.5 seconds behind praise may take it back: a refusal, another name, a sign that something is wrong (decision 22). Later, anywhere in the window, only a refusal or another name does (decision 26a). */
 function takeBack(all: Stretch[], orders: Orders): void {
   for (const [i, a] of all.entries()) {
     const kid = a.tokens.find(t => t.kid !== null)?.kid; if (kid === undefined) continue;
-    for (let n = i + 1; n < all.length && all[n].from - a.to < AT_ONCE && !a.taken; n++) { const b = all[n], other = b.tokens.some(t => (t.kid !== null && t.kid !== kid) || (t.near !== null && t.near !== kid)); a.taken = takesBack(b.s, other, orders) || b.pieces.some(p => { const m = momentOf(p); return m ? m.important !== 'first-success' : !orders.instructs(b.s) && worry(p, false, instructs(p.s)); }); }
+    for (let n = i + 1; n < all.length && all[n].from - a.to < AT_ONCE && !a.taken; n++) { const b = all[n], other = b.tokens.some(t => (t.kid !== null && t.kid !== kid) || (t.near !== null && t.near !== kid)); a.taken = takesBack(b.s, other, orders) || b.pieces.some(p => { const { m, wrong } = found(p); return wrong || (m ? m.important !== 'first-success' : !orders.instructs(b.s) && worry(p, false, instructs(p.s))); }); }
     a.taken ||= falls(all, i, orders);
   }
 }
@@ -65,7 +67,7 @@ async function read(info: ClassInfo, words: Transcript, names: Names, known: Kno
   };
   const looked: Each[][] = [], { marks } = out;
   for (const pieces of all) {
-    await breathe(); const each = pieces.map((p): Each => { const m = momentOf(p), about = aboutChild(p, orders), runs = onlyRuns(p); return { p, m, about, runs, look: !runs && (!m || m.important === 'first-success') && worry(p, !!m || praises(p.s) || !!about?.good, instructs(p.s)) }; });
+    await breathe(); const each = pieces.map((p): Each => { const { m, wrong } = found(p), about = aboutChild(p, orders), runs = onlyRuns(p); return { p, m, about, runs, look: wrong || (!runs && (!m || m.important === 'first-success') && worry(p, !!m || praises(p.s) || !!about?.good, instructs(p.s))) }; });
     looked.push(each); marks.push(...each.map(({ p, m, look }) => { const alarm = m && m.important !== 'first-success' ? m : null; return { p, m: alarm, look, kids: alarm ? alarm.kids : look && surelyOne(p) ? p.kids : [] }; }));
   }
   const events = again20(await eventsOf(marks, breathe)), { shown, more } = ranked(events, words.to - words.from), told = new Set(events.flatMap(e => e.told));
@@ -104,7 +106,7 @@ function childLines(out: Read, names: Names): void {
     const mine: { f: Fact; pieces: Piece[]; said: string }[] = []; for (const f of out.facts) { if (f.kid !== kid) continue; const k = said(f.piece), before = mine.find(x => x.said === k); if (before) before.pieces.push(f.piece); else mine.push({ f, pieces: [f.piece], said: k }); }
     const best = [...mine].sort((a, b) => b.f.weight - a.f.weight).slice(0, LINES.child);
     for (const x of mine) if (best.includes(x)) { const l = lineOf(x.f.piece, 'child', child); l.utterances = [...new Set(x.pieces.map(p => p.u.id))]; out.lines.push(l); out.stands.set(l, x.pieces); }
-    const draft = evidence(out.facts, kid); if (!draft) return; const l = lineOf(draft[0].piece, 'parent', child);
+    const draft = DRAFTS_OFF === null ? evidence(out.facts, kid) : null; if (!draft) return; const l = lineOf(draft[0].piece, 'parent', child);
     l.text = `Today in class the coach said about ${child}: ${draft.map(f => `“${sourceOf(f.piece).quote}”`).join(', ')}.`; l.utterances = draft.map(f => f.piece.u.id); out.lines.push(l); out.stands.set(l, draft.map(f => f.piece));
   });
 }
@@ -137,6 +139,7 @@ type Raw = Extract<ClassSummaryAnswer, { ok: true }>['lines'][number];
 /** A line of the AI with the names back and the words it stands on, or why it is not shown. The shared check has run before. */
 function believe(l: Raw, passages: Passage[], r: Read, names: Names, show: (t: string) => string): Own | string {
   if (!MAY_WRITE.includes(l.part)) return 'An AI may not write this part.';
+  if (l.part === 'parent' && DRAFTS_OFF !== null) return DRAFTS_OFF;
   const p = passages.find(x => x.n === l.n); if (!p) return 'It names a passage that was never sent.'; const kid = l.child === null ? null : names.children.findIndex((_, i) => labelOf(i) === l.child); if (kid === -1 || (kid !== null && !p.piece.kids.includes(kid))) return 'It is about a child who is not named in these words.';
   const fact = r.facts.find(f => f.kid === kid && f.piece === p.piece); if (!fact && p.piece.whole.taken) return 'The coach took it back, or may have meant another child.';
   const others = (l.text.match(LABEL) ?? []).filter(x => x !== l.child); if (others.length) return 'It speaks of another child as well.'; if ((l.part === 'child' || l.part === 'parent') && kid === null) return 'It does not say which child it is about.';

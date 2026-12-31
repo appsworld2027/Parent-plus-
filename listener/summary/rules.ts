@@ -80,6 +80,42 @@ const HAZARD: [string, RegExp][] = [
 const DONE = 'did|done|kiya|kari|kar liya|kar dikhaya|ho gaya|ho gayi|got|made|managed|completed|balanced|hua|hui|liya|jumped|landed|rolled|held|climbed|finished|caught';
 const ONCE = any('(?:the |her |his |your |very )*first time|pehla baar|pehli baar|first ever|(?:her|his|your) first (?:\\S+ )?(?:cartwheel|handstand|headstand|roll|somersault|jump|split|splits|bridge|catch|goal|shot|dive|backbend|pullup|pushup)'), ALONE = any('(?:khud|khud se|akele|bina help|bina madad)(?: \\S+){0,4}? (?:kar liya|kiya|kar dikhaya|kari|liya)|(?:(?:all )?by (?:yourself|herself|himself)|(?:on|all on) (?:your|her|his) own|without (?:any |my )?help)|(?:khud|akele) (?:se )?(?:kiya|kar liya)'), AT_LAST = any(`(?:finally|aakhirkar|at last) (?:\\S+ ){0,3}?(?:${DONE})|(?:${DONE}) (?:\\S+ ){0,3}?(?:finally|aakhirkar|at last)`), HAS_DONE = any(DONE), TO_COME = any('will|would|lets|let us|karenge|karega|karoge|try|trying|next|agla|we|us|hum|everyone|everybody|sab|do|karo|can|should|when|if|agar|jab|tomorrow|kal|want|going to|gonna|chahiye|not|dont|cant|doesnt|didnt|nahi|yesterday|last');
 
+// "For the first time" says by itself that something was done, without a verb from the closed list (CONTRACT.md, decision 27c). Every group below is a kind of words, never one sentence; in doubt it is no first success.
+const MARK = '(?:first time|pehla baar|pehli baar|first ever)';
+/** "For the first time", whoever says it. */
+export const FIRST_TIME = any(MARK);
+/** A call for applause behind it is for everybody, what was done is not. */
+const APPLAUSE = /(?<![^ ])(?:(?:everyone|everybody|sab|sab log|class|all|lets|chalo|ab|please|big|give|a|ek baar|jor se|zor se) )+(?:clap|claps|clapping|taali|taaliyan)(?: (?:bajao|for (?:@|her|him)))?(?= |$)/g;
+/** The speaker; seen or heard; arrived, new to it or told to begin; noise, trouble and hardship; a second time; at the first go. */
+const NO_FIRST = any(`i|im|ive|my|me|mine|myself|our|ours|maine|mera|meri|mere|mujhe|hoon|humne|hamne|hamara|humara
+|saw|see|seen|seeing|watch|watched|watching|hear|heard|hearing|notice|noticed|dekha|dekhi|dekhe|dekhna|dekhte|dekh|suna|sunna|sunte
+|come|comes|came|coming|arrived?|join|joined|joining|visit|visiting|new|here|welcome|aa|aaya|aayi|aaye|aana|naya|nayi|naye|yahan|idhar|school|ghar|home|(?:in|to|at) (?:the |this |our |a )?(?:class|academy)|class mein
+|noise|noisy|loud|shor|late|absent|chutti|forgot|forget|forgotten|bhool|angry|gussa|naughty|shararat|lost|lose|haar|miss|missed|fail|failed|drop|dropped|bad|worse|wrong|galat|galti|mistake|problem|sorry|bored|tired|thak|thaka|scared|afraid|darr|dar|nervous|lie|lied|jhooth|broke|broken|better|behtar|scary|away|left|walked out|talked|laughed|chhod|chhoda|asking|telling|permission|complain|complained
+|(?:second|third|fourth) (?:time|go|try)|dusra|dusri|teesra|chautha|then|phir|remember|yaad|pichla|tried|koshish|attempt|attempted
+|(?:in|at|on|from|by) (?:the |your |her |his )?first (?:time|go|try)|(?:pehla|pehli) baar mein|never|no|(?<!(?:the|a|on|my|your) )mat|nobody|kabhi|isnt|wasnt|arent|werent|hasnt|havent|hadnt|couldnt|wont|almost|nearly|lagbhag|youll|itll|theyll`);
+/** Hindi says a future at the end of the verb. Read as it was said: the one spelling of the rules hides it. */
+const FUTURE = /^(?!(?:yoga|college|challenge|revenge|lounge)$)(?:\S*(?:[eo]n?g[aei]|oo?n?g[aie]|un?g[ai])|\S*(?:[ेोएओ]ं?|[ूऊुउ]ं)ग[ािेी])$/u, SPEAKER = /^(?:main|मैं)$/u, BIDS = /(?:[^ ]{2}(?:ao|iye|iyega)|^(?:raho|bolo|rakho|ruko|suno|karna|dena|jana))$/;
+const rawOf = (p: Piece): string[] => sourceOf(p).quote.split(/\s+/).map(w => plain(w.replace(/[^\p{L}\p{M}\p{N}'’]+/gu, ''))).filter(Boolean);
+/** Something in the same words says that this first time is no success, or not this child's. */
+const notFirst = (p: Piece, s: string): boolean => NO_FIRST.test(s) || NO_FIRST.test(rawOf(p).join(' ')) || WISH.test(s) || PRETEND.test(s) || PAST.test(s) || troubles(s) || PERSONS.test(s) || rawOf(p).some(w => FUTURE.test(w) || SPEAKER.test(w));
+/** English says at the verb that it is over. */
+const OVER = '(?:(?!need|feed|speed|bleed|indeed|red|bed)[a-z]+ed|did|got|made|kept|held|stood|sat|hit|threw|caught|ran|swam|sang|spoke|said|read|wrote|won|found|put|beat|brought|built|drew|hung|knew|led|rode|shot|spun|swung|stuck|taught|told)', HOW_DONE = '(?:(?:all|really|actually|finally|just|even|[a-z]+ly) )*';
+/** The deed of a child of the list or of "you": said as past, or as done without something that was needed before. */
+const DEED_DONE = any(`(?:@(?: (?:beta|beti|ji))? ne|tumne|aapne)|(?:you|youve|you have|@|@ has) ${HOW_DONE}${OVER}|(?:gaya|gayi|gaye|liya|diya|kiya|kiye|kari|hua|hui|dikhaya|paya|payi)|(?:bina|without) (?!#)\\S+`), GOING_ON = any('(?:are|is|am) \\S+ing|raha|rahi|rahe|but|lekin|magar'), LEFT = any('chalo gaya|chali gayi|chala gaya|so gaya|so gayi'), HERS = any(`(?:@ (?:ka|ki|ke)|your|her|his|tumhara|uska) (?:\\S+ )?${MARK}|${MARK} (?:for|on|at|in|with|to|doing|playing) `.trimEnd());
+/** Something left at home or taken away is no feat. */
+const GEAR = any('(?:bina|without) (?:(?:the|a|any|your|her|his|apna|apne|apni) )?(?:ball|gend|bottle|bag|shoes?|joote|book|pencil|chair|box|cap|phone|toy|kitab|crayons?|paper|mat|socks|uniform)');
+const SKILL = `(?:${ACTIVITY}|${NOUN.split('|').filter(w => !/^(?:one|try|effort|work|job|start|move|attempt|focus|energy|attitude)$/.test(w)).join('|')})`, SKILLED = any(SKILL), WHOLE = any('pura|full|whole|complete|proper|perfect|clean|saaf|sahi'), SKILLS = new RegExp(`(?<![^ ])${SKILL}(?![^ ])`, 'g');
+/** Whose first time it is: a child of the list, "you", or a skill that is named. A name that is most likely a child's is enough here: the line names nobody then. */
+function firstOfSomebody(p: Piece): boolean {
+  // Behind "you" an English word in -ed is a deed, also one the phone does not know.
+  const said = (t: Piece['tokens'][number]) => plain(p.u.words[t.at].text.replace(/[^\p{L}\p{M}]+/gu, '')), s = p.tokens.map((t, i) => (t.near !== null ? '@' : t.c === '#' && p.tokens[i - 1]?.c === 'you' && /^[a-z]{3,}ed$/.test(said(t)) ? said(t) : t.c)).join(' '), kids = new Set(p.tokens.flatMap(t => t.kid ?? t.near ?? [])), row = s.split(' ');
+  if (!FIRST_TIME.test(s) || kids.size > 1 || p.tokens.some(t => t.some) || BESIDE.test(s) || OTHER_ONE.test(s) || HIM.test(s) || /(?<![^ ])# (?:ne|ko|is|was|has|did|and @|aur @)(?![^ ])|@ (?:and|aur) #/.test(s)) return false;
+  if (GOING_ON.test(s) || LEFT.test(s) || HERS.test(s) || GEAR.test(s) || rawOf(p).some(w => BIDS.test(w))) return false;
+  if (row.some(w => /^(?:@|you|youve|tum|tumne|aap|aapne)$/.test(w))) return DEED_DONE.test(s);
+  // A skill alone may be only its turn ("first time balance beam"): it must be called whole or good.
+  return SKILLED.test(s) && WHOLE.test(s) && !TECHNIQUE.test(s.replace(SKILLS, '-'));
+}
+
 /** The child of these words, when nobody else can be meant. */
 export function surelyOne(p: Piece): boolean { const { s } = p; return single(p) && !p.tokens.some(t => t.c === '#') && !PERSONS.test(s) && !EVERYONE.test(s) && !BESIDE.test(s.replace(/@ ko$/, '@')) && !HIM.test(s) && !(/@ (?:ka|ki|ke) (\S+)/.exec(s) && !new RegExp(`@ (?:ka|ki|ke) (?:${BODY})(?![^ ])`).test(s)); }
 const single = (p: Piece) => p.kids.length === 1 && !p.mixed && !p.tokens.some(t => t.kid !== null && t.doubt);
@@ -97,9 +133,9 @@ export function momentOf(p: Piece): Moment | null {
   if (harm === 'distress') return own.cleared ? null : { important: 'upset', tag: 'upset', kids: hurt };
   if (harm) { if (nobodyDid.test(s) || (GOODS.test(s) && !atSomebody.test(s) && p.kids.length + p.tokens.filter(t => t.c === '#').length < 2)) return null; return { important: 'safety', tag: 'push', kids: [] }; }
   if (hazard) return { important: 'safety', tag: hazard[0], kids: [] };
-  if (p.question || QUESTION.test(s) || TO_COME.test(s.replace(/(?<![^ ])(?:managed|able|learned|learnt|got) to do(?![^ ])/, 'did')) || compared(s) || p.kids.length > 1 || p.mixed) return null;
+  if (p.question || QUESTION.test(s) || TO_COME.test(s.replace(APPLAUSE, '-').replace(/(?<![^ ])(?:managed|able|learned|learnt|got) to do(?![^ ])/, 'did')) || compared(s) || p.kids.length > 1 || p.mixed) return null;
   const did = HAS_DONE.test(s) || /(?<![^ ])(?:managed|learned|learnt) to(?![^ ])/.test(s);
-  if ((ONCE.test(s) && did) || (ALONE.test(s) && did) || AT_LAST.test(s)) return { important: 'first-success', tag: 'first', kids: one ? p.kids : [] };
+  if ((ONCE.test(s) && (did || firstOfSomebody(p)) && !notFirst(p, s)) || (ALONE.test(s) && did) || AT_LAST.test(s)) return { important: 'first-success', tag: 'first', kids: one ? p.kids : [] };
   return null;
 }
 

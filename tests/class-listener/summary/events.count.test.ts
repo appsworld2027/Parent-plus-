@@ -2,7 +2,9 @@
 // classes/build-*.txt are for building and may be read; classes/count-*.txt only count: whoever builds never opens them nor runs READ on them.
 // A file: "# children: A, B | plan: ... | skills: a, b", then a line a stretch: <seconds before it>\t<child or ->\t<tags or ->\t<words>. Tags: P praise, M1:injury a moment (all its lines), F first success, done, worked, hard, next, trap.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+// Mocked on: the code stays and stays tested; as it is delivered it is off (left-out.test.ts, CONTRACT.md, decision 27).
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 import { summarise } from '../../../listener/summary';
 import { hiding } from '../../../listener/summary/guard';
 import type { Line } from '../../../listener/core/types';

@@ -1,5 +1,7 @@
 // One "not", however it is written: read before any sign is (docs/product/class-listener/CONTRACT.md, decision 23e). A quote stays word for word. Nobody here exists.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+// Mocked on: the code stays and stays tested; as it is delivered it is off (left-out.test.ts, CONTRACT.md, decision 27).
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 import { summarise } from '../../../listener/summary';
 import { signed } from '../../../listener/summary/events';
 import { hiding } from '../../../listener/summary/guard';

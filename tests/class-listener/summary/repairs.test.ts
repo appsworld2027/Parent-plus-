@@ -1,6 +1,6 @@
 // Praise taken back in the next stretch, who was named, and lines of the AI beside those of the rules (CONTRACT.md, decisions 18, 20, 22, 23c and 24). Invented sentences; none of them stands in a counted class.
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null }));
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 import { PERHAPS, summarise } from '../../../listener/summary';
 import type { ClassSummaryAnswer, ClassSummaryRequest } from '../../../listener/core/types';
 import { gateWith, heard, info, noGate, unsourced } from './support';

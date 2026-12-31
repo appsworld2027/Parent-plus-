@@ -3,6 +3,7 @@ import React, { memo, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import type { Ability, AiId, ClassInfo, Line, Part, Rating, Summary as Made, Transcript, Utterance } from '../core/types.ts';
 import { AIS, clock, count, IMPORTANT, isCloud, PARTS, size } from '../report/words.ts';
+import { AI_OFF, DRAFTS_OFF } from '../summary/switch';
 import { AiChoice, aisOf, type Cloud } from './cloud.tsx';
 import { Button, Card, Choice, Choices, Field, Fold, H, P, s, Say, Text } from './kit.tsx';
 import { type Player, usePlayer } from './player.ts';
@@ -64,7 +65,7 @@ export function Summary({ info, words, summaries, older, shown, onShow, writing,
     <Say tone="bad">{failed ? `${AIS[failed]} could not write the summary. Your recording and its words are safe.` : null}</Say>
     {failed && !writing && <Button label="Try again" onPress={() => onWrite(failed)} />}
     {summaries.length > 1 && <Choices label="Which summary">{summaries.map(x => <Choice key={x.ai} name={AIS[x.ai]} on={shown === x.ai} onPress={() => onShow(x.ai)} />)}</Choices>}
-    {made && older.includes(shown) && !writing && <Card tone="warn"><P>Words were added after this summary was made, so it does not know them. Written again, its lines and your ratings of them are replaced.</P><Button label="Write it again" name="Write it again" off={!ais.find(a => a.id === shown)?.ready} onPress={() => onWrite(shown)} />{!ais.find(a => a.id === shown)?.ready && <P small>{`${AIS[shown]} cannot write now. Below, under “Write it with another AI”, you can sign in or choose another.`}</P>}</Card>}
+    {made && older.includes(shown) && !writing && <Card tone="warn"><P>Words were added after this summary was made, so it does not know them. Written again, its lines and your ratings of them are replaced.</P><Button label="Write it again" name="Write it again" off={!ais.find(a => a.id === shown)?.ready} onPress={() => onWrite(shown)} />{!ais.find(a => a.id === shown)?.ready && <P small>{`${AIS[shown]} cannot write now. Below, under “Write it with another AI”, you can ${AI_OFF === null ? 'sign in or choose another' : 'choose the fixed rules'}.`}</P>}</Card>}
     {made && <View testID="summary" style={{ gap: 14 }}>
       <P small>{made.ai !== 'rules' && !made.lines.some(l => l.by === 'ai') ? `Asked: ${AIS[made.ai]}. Written by: ${AIS.rules}` : `Written by: ${AIS[made.ai]}`}</P>{made.note && <Card tone="warn"><P>{made.note}</P></Card>}
       <H>Class summary</H>{(['done', 'worked', 'hard'] as const).map(p => <View key={p} style={s.stack}><H level={3}>{PARTS[p]}</H>{lines(p).length ? draw(lines(p)) : none}</View>)}
@@ -72,7 +73,7 @@ export function Summary({ info, words, summaries, older, shown, onShow, writing,
       <H>{PARTS.important}</H>{lines('important').length ? draw(lines('important')) : none}
       {more.length > 0 && <Fold label={`More to look at: ${more.length}`}>{() => more.map((d, i) => <Aside key={i} id={`more-${i}`} what={d} player={player} />)}</Fold>}
       <H>{PARTS.next}</H>{lines('next').length ? draw(lines('next')) : none}
-      <H>{PARTS.parent}</H>{lines('parent').length ? byChild(lines('parent'), info.children).map(([n, l]) => <View key={n} style={s.stack}><H level={3}>{`Draft for ${n || 'no name'}`}</H>{draw(l)}</View>) : <P small>Nothing. A child gets a draft only when enough was said.</P>}
+      {lines('parent').length ? <><H>{PARTS.parent}</H>{byChild(lines('parent'), info.children).map(([n, l]) => <View key={n} style={s.stack}><H level={3}>{`Draft for ${n || 'no name'}`}</H>{draw(l)}</View>)}</> : DRAFTS_OFF !== null ? <P small>{DRAFTS_OFF}</P> : <><H>{PARTS.parent}</H><P small>Nothing. A child gets a draft only when enough was said.</P></>}
       <H>Nothing heard about</H><P>{made.nothingHeard.length ? made.nothingHeard.join(', ') : 'Every child was heard about.'}</P>
       <Missing key={made.ai} made={made} ratings={ratings} onRatings={onRatings} />
       <Fold label="See what was sent">{() => <Sent made={made} />}</Fold>
