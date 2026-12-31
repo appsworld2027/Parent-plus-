@@ -119,6 +119,21 @@ Written when the workstream was closed on the founder's word. Nothing here is st
 | The rule files still ask for `/approve` before `main`, against the founder's word of 29 Dec 2026 | AGENTS.md, RULES-DETAIL.md, JOB-3-RULES.md, PROMPTS.md, `scripts/check-docs.mjs`, `.ai-org/manifest.json`. BLOCKED: the permission check refused the edit; the founder allows it or not |
 | The check at the end of a turn (#969) | Failed content can go in silence after a changed limit; it locks in for ever when the folder for temporary files is full; five sentences of the core rules are not guarded. Owed of the founder's order: the NOW block shown at the start, an outdated record refused (p428, p431, REVIEW-969) |
 
+## 2b. Ordered by the founder, waits for the coach-app work to start again
+
+**A child has a name and a surname** (founder, 31 Dec 2026, `governance/DECISIONS.md`). Today `students.name` and `family_children.name` are one text field, and Add students takes one name per line, surname or not. Reason: children with the same first name are told apart, and a message goes to the right child.
+
+| Point | Rule | Status |
+|---|---|---|
+| Storing | Two fields, name and surname, by an addition to the database; the one field of today stays filled, so nothing that reads it breaks | the founder's order |
+| Children already stored | Never split by guessing; the coach is asked to add the surname | PROVISIONAL |
+| Child without a surname | Asked for each new child, with a clear choice "No surname"; never a made-up one | PROVISIONAL |
+| Where it applies | Add students (typed, pasted, photo), correcting a child, and the parent's own child | PROVISIONAL |
+| What is shown | First name in short places, both names in search, on the child's page and wherever two first names are the same | PROVISIONAL |
+| Privacy | The surname is held back wherever the first name is: from an AI, from a push text, from another family. A surname that is also a classmate's first name (Dev) is asked about | PROVISIONAL |
+
+The screens are drawn in the prototype first (V6.7). Database and children's data: full tests and an independent review. Class listener: the names box says "name and surname" in the second test app; first names alone are still found.
+
 ## 3. Open faults in the register, V6
 
 From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026-12-26`): what passed is out, what a later commit repaired waits for its retest. No S1. 14999 is repaired in 09ea4934 and waits for the retest. Next free number: ask P314.
