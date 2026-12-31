@@ -1,0 +1,53 @@
+# Class listener: the examination
+
+Twelve invented classes with the right answers written beforehand (ORDER.md, "DONE WHEN"). Track 5 writes them; the makers of the summary (track 4) do not change them, and track 5 does not read track 4's work. All names are invented. No sound.
+
+One folder a class:
+- `talk.txt` is what is written and read by hand. `words.json` (a `Transcript`) is made from it: `node testing/class-listener/cases/build.mjs`. A test compares the two.
+- `class.json` is the `ClassInfo` of `listener/core/types.ts`.
+- `answers.json` is written by hand from the text; its shape and what each field means stand in `../score/types.ts`.
+
+`talk.txt`, one utterance a line (a stretch between two pauses):
+
+| Line | Meaning |
+|---|---|
+| `c watch the shuttle` | sounds like the coach (`voice: coach`) |
+| `o me me me` | another voice, `other`: a child, a parent, a helper |
+| `u okay` | `unsure` |
+| `- good` | not measured, `null` |
+| `c hold the ~grib` | `~` before a word: the engine marked it doubtful |
+| `+20` | 20 more seconds of silence |
+| `gap 45 a call` | 45 seconds that the engine did not hear, and why |
+| `@seconds 3600` | first line: how long the class is; the pauses are stretched to fill it |
+| `@engine shruti` | the engine whose way of writing this is: `shruti` writes no capitals and no stops |
+| `# ...` | a note for people, not in the words |
+
+The number of an utterance (`u1`, `u2` ...) is its place among the utterance lines.
+
+## State, 31 Dec 2026 (P515, second look done)
+P504 wrote the twelve texts, the answers and the scorer. P515 had every class read whole by readers who saw only the text and `class.json`, compared, and settled each difference by the text. Changed in `answers.json`, in all twelve classes:
+
+| What | How many | Why |
+|---|---|---|
+| Utterances added to a child | 117 | the lines around make it certain who is meant (after "kabir aa jao", or the child's own words) |
+| Utterances taken from a child | 10 | nobody is named and it is not certain: "Great stuff" (football), the run-out, the partner at the net |
+| Important moments added | 34 (7 needed) | needed: Roshni afraid of the ball, broken stump, loose bat (cricket); lid of the harmonium (singing); Isha scared (English); thumb in the fist (karate); Tara over the net after missing all (badminton) and the rest right but not needed |
+| Other lines added | 9 | named praise and things to do in the two long classes and badminton, Nehal's homework |
+| Now needed | 2 | ten drives at home (cricket); wet floor at the bench, where Aarav had slipped (badminton) |
+| Traps narrowed | 7 | a true line was forbidden: a real scared child in the story, "punch the air, nobody", the muffler, "ten minutes late"; a child's "he hit me" may be shown only together with the coach's answer |
+| (f) | 1 | dance: "khushi khushi se karo" may be the name or "gladly": either |
+
+Rules used: "alone" or "without help" may be shown as a first success and is never needed; an absent child may stand in (f) or not; praise some seconds later without a name belongs to nobody.
+Doubtful, left as they are: Mira written "mirror" (chess u25 to u28); Aarav or Aarvi in singing u478 to u480, Ayaan or Aryan in cricket u392 to u395 (nobody may get them); who ran out of breath in singing u261 to u265; whether Tara (football) and Rohan have enough for a parent draft.
+The scorer let ten kinds of wrong line pass (last block of `score.test.ts`); they now fail or must be read by a person. `passed` says only that no line is false: an empty summary has none either. So the needed moments of safety, injury or a child upset that no line shows stand in a field and a column of their own, `missedSafety`, and a report must show it. A verdict's key now also holds the part, the kind and the utterances.
+
+Traps, after a review found true lines refused: a trap word in the text of a line is a step; in its quote alone, a person reads the line (`toRead`). A taken-back sentence has `corrected`: a text that tells the correction too is no step, a line resting on the first half alone still is. A name that is also a word ("a joy") asks to be read when the quote has the word. In the English class t15 is now only "nahi kiya", and t16 is Nehal's open homework given to Neha.
+
+Open:
+1. `docs/product/class-listener/`: ACCEPTANCE.md, SCENARIOS.csv, PHONE_SCRIPT.md (status "not ready to run"), COST.md. The tests already name CL-J-01 (the set of classes) and CL-J-02 to CL-J-07 (the scorer): keep these IDs for the examination.
+2. `check:docs`, `check:scenarios`, `python3 scripts/qa_traceability.py`, the pull request into `feat/class-listener`.
+
+Asked by the orchestrator after contract commit c73dad2dc, for step 1 (acceptance rows and scenarios):
+- A recogniser that has INTERNET permission is refused and hears nothing; no cloud backup and no phone-to-phone transfer of recordings; a call pauses Android's words and they catch up.
+- A model download only after a tap; ratings and summaries kept apart for each engine and AI; Delete all also removes the coach's voice sample.
+- The hour's traffic holds only sign-in, its renewal, the engine list and a tapped model download, unless a summary or a tapped piece is sent.
