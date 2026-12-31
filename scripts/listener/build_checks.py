@@ -11,6 +11,11 @@ HARMLESS = {'android.permission.ACCESS_NETWORK_STATE', 'android.permission.ACCES
             'android.permission.USE_FINGERPRINT', f'{PACKAGE}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'}
 
 
+def architectures_for(sound):
+    """The founder's APK is for phones (arm64) alone; the one with the test sound also runs on the emulator (x86_64)."""
+    return ('arm64-v8a', 'x86_64') if sound else ('arm64-v8a',)
+
+
 def manifest_facts(tree):
     """tree: `aapt2 dump xmltree --file AndroidManifest.xml`."""
     def value(name):

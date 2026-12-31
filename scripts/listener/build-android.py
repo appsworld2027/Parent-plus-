@@ -1,4 +1,4 @@
-"""Builds the class listener (listener/) into one APK for phones (arm64) and the emulator (x86_64), and checks it from the APK itself.
+"""Builds the class listener (listener/) into one APK, for phones (arm64) alone or with LISTENER_TEST_SOUND=true for the emulator too (x86_64), and checks it from the APK itself.
 
 Needs the Android SDK of scripts/install-android-sdk.py. Signed for development only, always with the same key of the template, so a newer build installs over an older one.
 """
@@ -14,12 +14,13 @@ import sys
 root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root / 'scripts'))
 from build_support import sanitize_build_line, verify_apk_architectures  # noqa: E402
-from build_checks import PACKAGE, check_manifest, check_pages, check_rules, check_sound, manifest_facts, rules_file  # noqa: E402
+from build_checks import PACKAGE, architectures_for, check_manifest, check_pages, check_rules, check_sound, manifest_facts, rules_file  # noqa: E402
 
-architectures = ('arm64-v8a', 'x86_64')
 app, output = root / 'listener', root / 'artifacts'
 sdk = Path(os.environ['ANDROID_HOME'])
 sound = os.environ.get('LISTENER_TEST_SOUND') == 'true'  # only for the emulator's journeys: a sound file in place of the microphone
+# What a module lists itself (hear, coach-voice) does not count: verify_apk_architectures reads the APK.
+architectures = architectures_for(sound)
 name = 'CoachPlus-ClassListener-EMULATOR-ONLY' if sound else 'CoachPlus-ClassListener'
 revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
 env = {**os.environ, 'NODE_ENV': 'production', 'EXPO_PUBLIC_APP_ENV': 'test', 'EXPO_NO_TELEMETRY': '1', 'EXPO_OFFLINE': '1', 'EXPO_NO_DOTENV': '1',

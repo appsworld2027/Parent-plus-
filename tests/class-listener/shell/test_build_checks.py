@@ -6,8 +6,10 @@ import unittest
 import zipfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts/listener'))
-from build_checks import PERMISSIONS, check_manifest, check_pages, check_rules, check_sound, manifest_facts, rules_file  # noqa: E402
+root = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(root / 'scripts/listener'), str(root / 'scripts')]
+from build_support import verify_apk_architectures  # noqa: E402
+from build_checks import PERMISSIONS, architectures_for, check_manifest, check_pages, check_rules, check_sound, manifest_facts, rules_file  # noqa: E402
 
 
 def elf(align, machine=183):
@@ -94,6 +96,17 @@ class Checks(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'lib/x86_64/b.so'):
                 check_pages(apk({'lib/arm64-v8a/a.so': elf(16384), 'lib/x86_64/b.so': elf(4096)}, d))
             with self.assertRaisesRegex(RuntimeError, 'no native'): check_pages(apk({'x': b''}, d))
+
+    def test_the_founders_apk_is_for_arm_phones_alone(self):
+        self.assertEqual(architectures_for(sound=False), ('arm64-v8a',))
+        self.assertEqual(architectures_for(sound=True), ('arm64-v8a', 'x86_64'))
+        both = {'lib/arm64-v8a/a.so': elf(16384), 'lib/x86_64/a.so': elf(16384, 62)}
+        with tempfile.TemporaryDirectory() as d:  # what a module puts in by itself is refused, whatever Gradle was told
+            with self.assertRaisesRegex(RuntimeError, 'do not match'): verify_apk_architectures(apk(both, d), architectures_for(sound=False))
+            self.assertEqual(verify_apk_architectures(apk({'lib/arm64-v8a/a.so': elf(16384)}, d), architectures_for(sound=False)), {'arm64-v8a': 1})
+            self.assertEqual(verify_apk_architectures(apk(both, d), architectures_for(sound=True)), {'arm64-v8a': 1, 'x86_64': 1})
+        build = (root / 'scripts/listener/build-android.py').read_text()
+        for part in ('architectures = architectures_for(sound)\n', "gradle(':app:assembleRelease', architectures)", 'verify_apk_architectures(apk, architectures)'): self.assertIn(part, build)
 
 
 if __name__ == '__main__': unittest.main()
