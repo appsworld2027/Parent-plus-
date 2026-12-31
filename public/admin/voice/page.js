@@ -257,6 +257,7 @@
 	/** The one spelling these lists are kept in; a word of the coach is compared with them only in the same one (B1 of #963: "નું" was never found, the list holds "નૂં"). The same as canon in src/shared/childNames.ts. */
 	const SHORT = "िुিুਿੁિુିୁ";
 	const LONG$1 = "ीूীূੀੂીૂୀୂ";
+	/** Dots below a letter: `canon` leaves them out. */
 	const DOTS = /[\u093C\u09BC\u0A3C\u0ABC\u0B3C\u0CBC]/g;
 	const CHILLU = {
 		"ൺ": "ണ്",
@@ -482,15 +483,24 @@
 		if (tailsOf.raw !== raw) {
 			tailsOf.raw = raw;
 			tailsOf.at = /* @__PURE__ */ new Map();
-			for (let i = raw.length - 1; i > 0; i--) tailsOf.at.set(canon(raw.slice(i).replace(UNSEEN, "").normalize("NFC")), i);
+			tailsOf.from = raw.length;
+			tailsOf.seen = 0;
+		}
+		while (tailsOf.from > 1 && tailsOf.seen <= 8 * ending.length) {
+			const i = --tailsOf.from;
+			if (!TAKEN_AWAY.test(raw[i])) tailsOf.seen++;
+			tailsOf.at.set(canon(raw.slice(i).replace(UNSEEN, "").normalize("NFC")), i);
 		}
 		return tailsOf.at.get(ending) ?? -1;
 	};
-	/** The tails of the last word asked about: it is held against every ending in turn. */
+	/** The tails of the last word asked about, as far as they were needed: it is held against every ending in turn. */
 	const tailsOf = {
 		raw: "",
-		at: /* @__PURE__ */ new Map()
+		at: /* @__PURE__ */ new Map(),
+		from: 0,
+		seen: 0
 	};
+	const TAKEN_AWAY = new RegExp(`${UNSEEN.source}|${DOTS.source}`, "u");
 	/** THE rule for what is written onto a name, for every script and every ending (P403, 29 Dec 2026): the letters that are left may be a listed child only when the word as heard, and each step on the way to the name, could not be the name of somebody else. "राशिका" is Rashika as well as "of Rashi", "Manas" is Manas as well as "Mana's": both are asked. No name ends in the vowels e and o in an Indian script, and none in a whole word such as "साठी" or "bhai". */
 	const couldBeNamed = (heard, ending) => [...ending].length < 4 && !/^[a-z]{4,}ko$/i.test(heard) && !(INDIAN.test(heard) && /[ेैोौंँःएओ]$/u.test(devanagari(heard)));
 	/** Gujarati "-ને" has two readings, "to Raj" and "Rajan did it" (રાજને). Only the sentence decides: behind these the word is the one who gets or needs something, behind those the one who does it. No native speaker has read them. */
@@ -710,6 +720,8 @@
 			return label;
 		};
 		const firsts = children.map((c) => norm(cut(c.names[0] ?? "")[0]?.raw ?? "")), callNames = /* @__PURE__ */ new Set([...firsts, ...others.map((n) => norm(cut(n)[0]?.raw ?? ""))]);
+		/** Whom a word may be follows from the word and the list alone: each different word is looked up once, however often it stands in a long text. Kept with this one class, never beyond it. */
+		const lookedUp = /* @__PURE__ */ new Map(), nobodys = /* @__PURE__ */ new Set();
 		function hide(text) {
 			const swaps = [];
 			for (const [re, put] of [
@@ -717,15 +729,22 @@
 				[/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "an address"],
 				[/\+?\d[\d \-()]{6,}\d/g, "a number"],
 				[/\b[Cc]hild(?= [A-Z]{1,2}\b)/g, "kid"]
-			]) for (const m of text.matchAll(re)) if (!swaps.some((s) => m.index < s.to && s.from < m.index + m[0].length)) swaps.push({
-				from: m.index,
-				to: m.index + m[0].length,
-				put
-			});
+			]) if (put !== "an address" || re === LINK || text.includes("@")) {
+				for (const m of text.matchAll(re)) if (!swaps.some((s) => m.index < s.to && s.from < m.index + m[0].length)) swaps.push({
+					from: m.index,
+					to: m.index + m[0].length,
+					put
+				});
+			}
 			let all = cut(text).filter((w) => !swaps.some((s) => w.from < s.to && s.from < w.to)), beside = (i) => i > 0 && i < all.length && /^[\s.'\u2019-]*$/.test(text.slice(all[i - 1].to, all[i].from)) && !/\.\s+$/.test(all[i - 1].raw.length > 1 ? text.slice(all[i - 1].to, all[i].from) : "");
 			const starts = (i) => i === 0 || /[.!?।\n:"“]/.test(text.slice(all[i - 1].to, all[i].from));
 			const follows = (i, set) => i + 1 < all.length && !starts(i + 1) && set.has(norm(all[i + 1].raw)), after = (i, set) => i > 0 && !starts(i) && set.has(norm(all[i - 1].raw));
 			const look = (said) => {
+				let was = lookedUp.get(said);
+				if (was === void 0) lookedUp.set(said, was = lookUp(said));
+				return was;
+			};
+			const lookUp = (said) => {
 				let thin = false;
 				const raw = /\p{L}/u.test(said) ? said.replace(/\p{N}+/gu, "") : said, exact = new Set(spelling.get(norm(raw))), all = /* @__PURE__ */ new Set([...exact, ...forms.get(norm(raw)) ?? []]), indian = INDIAN.test(raw), own = indian ? heardIndian : heardLatin, other = indian ? heardLatin : heardIndian;
 				for (const s of sounds$1(raw)) {
@@ -753,7 +772,9 @@
 				} : null;
 			};
 			const ownersOf = (i, inName = false) => {
-				const w = all[i], key = norm(w.raw), indian = INDIAN.test(w.raw), big = large(w.raw), common = EVERYDAY$1.has(key) || COMMON.has(key) || NOBODY.has(key);
+				const w = all[i];
+				if (nobodys.has(w.raw)) return null;
+				const key = norm(w.raw), indian = INDIAN.test(w.raw), big = large(w.raw), common = EVERYDAY$1.has(key) || COMMON.has(key) || NOBODY.has(key);
 				const free = OF_A_CLASS.has(key) && (indian || !big || starts(i));
 				let found = free ? null : look(w.raw), to = w.to, soft = false, doer = false;
 				if (free) {
@@ -781,7 +802,10 @@
 					doer = !!found;
 					if (found) soft = sound$1(stem).length < 4 || alsoWord(stem);
 				}
-				if (!found) return null;
+				if (!found) {
+					if (!OF_A_CLASS.has(key)) nobodys.add(w.raw);
+					return null;
+				}
 				if ((doer || to < w.to) && /ને$/u.test(w.raw) && !w.raw.endsWith("નને")) {
 					const other = look(w.raw.slice(0, doer ? -2 : -1));
 					if (other) found = {
@@ -823,8 +847,9 @@
 			for (let i = 0; i < all.length; i++) {
 				const w = all[i], found = ownersOf(i);
 				if (!found) {
+					if ([...w.raw].length < 3) continue;
 					const key = norm(w.raw);
-					if ([...w.raw].length < 3 || OF_A_CLASS.has(key) || NOBODY.has(key) || nobody.has(key) || EVERYDAY$1.has(key) || COMMON.has(key)) continue;
+					if (OF_A_CLASS.has(key) || NOBODY.has(key) || nobody.has(key) || EVERYDAY$1.has(key) || COMMON.has(key)) continue;
 					if (/^(?:ने|ne)$/i.test(all[i + 1]?.raw ?? "") && beside(i + 1) && !DOER.has(w.raw.normalize("NFC").toLowerCase())) {
 						swap(w.from, w.to, nearly(w.raw), false);
 						continue;
@@ -1268,10 +1293,12 @@
 	const ONTO = new RegExp(`(?<!\\p{L})${MOVE} (?:\\p{L}+ ){0,2}?on (\\p{L}+)`, "giu");
 	const ONTO_WHO = word$1(`${MOVE} (?:\\w+ ){0,2}?on ${WHO}`);
 	const PAR = new RegExp(`([\\p{L}\\p{M}]+) (?:par|pe|पर|पे) (?:${MOVE}|laat|mukk\\w*|किक|पंच|लात|मुक्क[\\p{L}\\p{M}]*)(?![\\p{L}\\p{M}])`, "giu");
+	/** Without this no PAR can be there, and PAR looks from every letter of a long word to its end. */
+	const HAS_PAR = / (?:par|pe|पर|पे) /iu;
 	const aTarget = (s) => ONTO_WHO.test(s) || [
 		AS_TARGET,
 		ONTO,
-		PAR
+		...HAS_PAR.test(s) ? [PAR] : []
 	].some((re) => [...s.matchAll(re)].some((m) => /^(?:him|her|them|me)$/iu.test(m[1]) || somebody(m[1])));
 	/** What stands behind a hit or a kick and is no person, beside the words of a class: how, where to, and the things of sport (P388). A word on no list there is taken for a child: in doubt the coach is asked. */
 	const AFTER_HIT = /^(?:\w+ly|\w{3,}(?:ing|ings)|\w+(?:self|selves|ward|wards|ness)|hard(?:er|est)?|high(?:er|est)?|low(?:er|est)?|far(?:ther|thest)?|further|furthest|fast(?:er|est)?|slow(?:er)?|quick(?:er)?|long(?:er)?|louder|small(?:er)?|big(?:ger)?|great|deep(?:er)?|wide(?:r)?|straight(?:er)?|smooth(?:er)?|soft(?:er)?|strong(?:er)?|quiet(?:er)?|calm(?:er)?|shy(?:er)?|bold(?:er)?|clean(?:er)?|sharp(?:er)?|tired|nervous|anxious|late|early|better|worse|sad|loose|flat|open|free|alone|aloud|twice|thrice|across|ahead|along|around|aside|away|back|backhand|forehand|behind|below|above|beside|between|beyond|down|during|into|onto|inside|outside|near|off|out|over|past|through|together|towards?|under|until|upon|via|without|within|per|than|like|is|are|were|be|been|being|can|will|would|should|may|might|must|shall|due|about|against|among|yet|almost|nearly|hardly|really|quite|rather|too|times?|ten|six|seven|eight|nine|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundred|double|single|several|few|enough|plenty|lots|half|full|main|low|goals?|balls?|shots?|smash(?:es)?|volleys?|serves?|lobs?|forehands?|backhands?|shuttles?|shuttlecocks?|birdies?|pucks?|targets?|stumps?|wickets?|winners?|singles|doubles|rebounds?|rall(?:y|ies)|limits?|milestones?|flips?|weights?|sideways|topspin|backspin|dropshots?|drives?|cuts?|pulls?|clears?|spares?|strikes?|middle|trains?|boundar(?:y|ies)|fours?|sixes|sixers?|penalt(?:y|ies)|corners?|posts?|nets?|walls?|bars?|cones?|drums?|cymbals?|keys?|notes?|chords?|buttons?|pads?|bags?|mitts?|shields?|boards?|mats?|floors?|ground|grass|water|sand|air|rings?|ropes?|ribbons?|hoops?|beams?|toes?|heels?|feet|foot|legs?|hands?|arms?|knees?|fingers?|shoulders?|elbows?|body|base|bases|lines?|marks?|spots?|points?|sides?|edges?|starts?|stops?|ends?|rate|speed|power|height|force|control|ups?|kicks?|punch(?:es)?|pull|pulls|flutter|practi[cs]e|techniques?|drills?|combos?|combinations?|rout(?:e|es|ines?)|patterns?|rounds?|sets?|games?|rugby|football|tennis|typing|boxing|boxer|boxers|sounds?|steps?|beats?|tempo|rhythm|pose|stance|cars?|carts?|trolley|doors?|chairs?|tables?|blocks?|bricks?|swings?|scooter|pedals?|papers?|paint|clay|dough|things?|toys?|snacks?|food|chalk|crayons?|pencils?|colou?rs?|kar|karna|karne|karke|karta|karti|kiya|kiye|kari|maara|maari|maaro|sikhaya|zor|aur|bhi|because|before|after|while|when|whenever|until|unless|since|though|although|whether|somehow|everywhere|anywhere|nowhere|somewhere|home|as|it|its|itself|on|in|at|to|of|for|from|by|with|up)$/i;
@@ -3906,7 +3933,7 @@
 	const ALL_OF_US = /^(?:we|everybody|everyone|all|sab(?:ne|hi)?|hum(?:ne)?|सब(?:ने|भी)?|हम(?:ने)?)$/iu;
 	const OPENS = /^(?:(?:and|but|then|aur|phir|lekin|और|फिर|लेकिन|मगर)\s+)+/iu;
 	const THEN_FALLS = new RegExp(`^\\s*(?:(?:and|aur|और|phir|फिर|then|and then)\\s+)?(?:cr(?:ied|ying)|fell|fall(?:ing|s)?|hurt(?:ing|s)?|slipp?(?:ed|ing|s)?|tripp?(?:ed|ing|s)?|land(?:ed|ing|s)?|bump(?:ed|ing)?|bled|bleeding|screamed|scared|gir\\p{L}*|ro|rone|rot[aei]|roya|royi|chot|lag[aie]?|phisal\\p{L}*|takra\\p{L}*|dar\\p{L}*|ghutn\\p{L}*|गिर[\\p{L}\\p{M}]*|रो|रोने|रोत[ाीे]|रोया|रोई|चोट|लग[\\p{L}\\p{M}]*|फिसल[\\p{L}\\p{M}]*|टकरा[\\p{L}\\p{M}]*|डर[\\p{L}\\p{M}]*|घुटन[\\p{L}\\p{M}]*)(?![\\p{L}\\p{M}])`, "iu");
-	function cutUp(text, isName) {
+	function cutUp(text, isName, safetyOf) {
 		const out = [];
 		const put = (from, to) => {
 			while (from < to && /\s/.test(text[from])) from++;
@@ -4078,6 +4105,12 @@
 	}
 	function readMaterial(text, names) {
 		let before = { next: null }, last = [];
+		/** The answer follows from the words alone, and a text without stops is asked about whole again and again: each is weighed once, for this one note. */
+		const kinds = /* @__PURE__ */ new Map(), safetyOf$1 = (t) => {
+			let kind = kinds.get(t);
+			if (kind === void 0) kinds.set(t, kind = safetyOf(t));
+			return kind;
+		};
 		/** Without the labels of words that only sound like a name. */
 		const clear = (t) => names.show(t, (l) => {
 			const w = names.who(l);
@@ -4086,7 +4119,7 @@
 		const pieces = cutUp(text, (w) => names.hide(w).labels.some((l) => {
 			const who = names.who(l);
 			return !!who?.ids.length && !who.word;
-		})), sentences = pieces.map(({ from, to, torn, open }) => {
+		}), safetyOf$1), sentences = pieces.map(({ from, to, torn, open }) => {
 			const own = text.slice(from, to), h = names.hide(own), people = h.labels.filter((l) => !names.who(l)?.word), who = people.length === 1 ? names.who(people[0]) : null, guess = !people.length && !!before.next && SOMEBODY.test(own), sent = h.text.replace(/\s+/g, " ");
 			const s = {
 				text: own,
@@ -4096,7 +4129,7 @@
 				labels: h.labels,
 				people,
 				owners: people.length ? people : ANYBODY.test(own) ? last : [],
-				safety: safetyOf(own) ?? safetyOf(names.show(h.text, () => "him")),
+				safety: safetyOf$1(own) ?? safetyOf$1(names.show(h.text, () => "him")),
 				order: ORDER.test(own) || unreadable(own),
 				about: who ? people[0] : guess ? before.next : null,
 				guess,
@@ -4110,7 +4143,7 @@
 		});
 		pieces.forEach((p, i) => {
 			if (!p.torn || !i) return;
-			const [a, b] = [sentences[i - 1], sentences[i]], seam = `${names.show(a.sent, () => "him").slice(-90)} ${names.show(b.sent, () => "him").slice(0, 90)}`, kind = safetyOf(seam);
+			const [a, b] = [sentences[i - 1], sentences[i]], seam = `${names.show(a.sent, () => "him").slice(-90)} ${names.show(b.sent, () => "him").slice(0, 90)}`, kind = safetyOf$1(seam);
 			if (kind) {
 				a.safety ??= kind;
 				b.safety ??= kind;
@@ -4217,7 +4250,11 @@
 			id: String(i),
 			names: [.../* @__PURE__ */ new Set([n, n.replace(/(?<=[\p{L}\p{M}])\p{N}+|\p{N}+(?=\p{L})/gu, "")])]
 		})), [], plain), inner = make(), scales = make();
-		const listed = new Set(list.flatMap((n) => (n.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(letters))), longest = Math.max(0, ...[...listed].map((w) => w.length)), done = /* @__PURE__ */ new Map();
+		const listed = new Set(list.flatMap((n) => (n.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(letters))), longest = Math.max(0, ...[...listed].map((w) => w.length)), done = /* @__PURE__ */ new Map(), parted = /* @__PURE__ */ new Map(), onList = (w) => {
+			let is = parted.get(w);
+			if (is === void 0) parted.set(w, is = listed.has(letters(w)));
+			return is;
+		};
 		/** Of several ways to read a word the one that finds every child the others find; is there none, all of them side by side, so that nobody is guessed. The first: as it stands. */
 		const best = (ways) => {
 			const all = [...new Set(ways)];
@@ -4240,9 +4277,9 @@
 			const seen = word.replace(/\p{Cf}/gu, "").replace(UNSEEN, "").normalize("NFC"), cut = seen.split(JOIN), parts = [];
 			for (let i = 0; i < cut.length;) {
 				let to = i + 1;
-				for (let n = i + 1, run = cut[i]; n < cut.length && (run += cut[n]).length <= longest; n++) if (listed.has(letters(run))) to = n + 1;
+				for (let n = i + 1, run = cut[i]; n < cut.length && (run += cut[n]).length <= longest; n++) if (onList(run)) to = n + 1;
 				const part = cut.slice(i, to).join("");
-				parts.push(to > i + 1 || listed.has(letters(part)) ? part : best([part, ...CAPITALS.map((c) => part.replace(c, " "))]));
+				parts.push(to > i + 1 || onList(part) ? part : best([part, ...CAPITALS.map((c) => part.replace(c, " "))]));
 				i = to;
 			}
 			const apart = parts.join(" "), out = apart === seen ? word : parts.length > PARTS_OF_A_WORD ? apart : best([seen, apart]), end = out === seen ? word : out;

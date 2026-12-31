@@ -1,7 +1,7 @@
 // The coach's words, sentence by sentence: what may be sent, and where in them a quote of the AI stands.
 import { unreadable, type Disguise } from './names.ts';
 import type { SafetyKind } from './contract.ts';
-import { safetyOf, ORDER } from './safe.ts';
+import { safetyOf as weighed, ORDER } from './safe.ts';
 import { around, closed, standing, type Standing } from './doer.ts';
 
 export type Sentence = { text: string; from: number; to: number; /** As it goes out. */ sent: string; labels: string[]; safety: SafetyKind | null; /** An order to an AI, or letters nobody here can read: not sent. */ order: boolean; /** Labels of people: without the words that only sound like a name. */ people: string[]; /** Whom it speaks of: its own people, or those of the last sentence that had any, when it says "he" or "she". */ owners: string[]; /** The one child it is about, by name or by "he" and "she" right after the name. */ about: string | null; guess: boolean; /** Whom "he" or "she" in the next sentence may mean. */ next: string | null; /** Cut from the one before between two words, for want of any pause. */ torn?: boolean; /** Harm between commas, or with no joining word: nobody can say whose it is. All who are named here are asked about, none before the others (P314). */ open?: boolean };
@@ -23,7 +23,7 @@ const ALL_OF_US = /^(?:we|everybody|everyone|all|sab(?:ne|hi)?|hum(?:ne)?|सब
 const FALLS = 'cr(?:ied|ying)|fell|fall(?:ing|s)?|hurt(?:ing|s)?|slipp?(?:ed|ing|s)?|tripp?(?:ed|ing|s)?|land(?:ed|ing|s)?|bump(?:ed|ing)?|bled|bleeding|screamed|scared|gir\\p{L}*|ro|rone|rot[aei]|roya|royi|chot|lag[aie]?|phisal\\p{L}*|takra\\p{L}*|dar\\p{L}*|ghutn\\p{L}*|गिर[\\p{L}\\p{M}]*|रो|रोने|रोत[ाीे]|रोया|रोई|चोट|लग[\\p{L}\\p{M}]*|फिसल[\\p{L}\\p{M}]*|टकरा[\\p{L}\\p{M}]*|डर[\\p{L}\\p{M}]*|घुटन[\\p{L}\\p{M}]*';
 const THEN_FALLS = new RegExp(`^\\s*(?:(?:and|aur|और|phir|फिर|then|and then)\\s+)?(?:${FALLS})(?![\\p{L}\\p{M}])`, 'iu');
 type Piece = { from: number; to: number; /** Cut between two words, for want of a stop. */ torn?: boolean; open?: boolean };
-function cutUp(text: string, isName: (w: string) => boolean): Piece[] {
+function cutUp(text: string, isName: (w: string) => boolean, safetyOf: typeof weighed): Piece[] {
   const out: Piece[] = [];
   const put = (from: number, to: number) => { while (from < to && /\s/.test(text[from])) from++; while (to > from && /\s/.test(text[to - 1])) to--; if (/[\p{L}\p{N}]{2}|[\p{L}]\p{M}/u.test(text.slice(from, to))) out.push({ from, to }); };
   let from = 0;
@@ -67,9 +67,11 @@ function plain(t: string): { s: string; at: number[] } {
 }
 export function readMaterial(text: string, names: Disguise): Material {
   let before: { next: string | null } = { next: null }, last: string[] = [];
+  /** The answer follows from the words alone, and a text without stops is asked about whole again and again: each is weighed once, for this one note. */
+  const kinds = new Map<string, SafetyKind | null>(), safetyOf = (t: string): SafetyKind | null => { let kind = kinds.get(t); if (kind === undefined) kinds.set(t, kind = weighed(t)); return kind; };
   /** Without the labels of words that only sound like a name. */
   const clear = (t: string) => names.show(t, l => { const w = names.who(l); return w?.word ? w.said : l; });
-  const pieces = cutUp(text, w => names.hide(w).labels.some(l => { const who = names.who(l); return !!who?.ids.length && !who.word; })), sentences = pieces.map(({ from, to, torn, open }): Sentence => {
+  const pieces = cutUp(text, w => names.hide(w).labels.some(l => { const who = names.who(l); return !!who?.ids.length && !who.word; }), safetyOf), sentences = pieces.map(({ from, to, torn, open }): Sentence => {
     const own = text.slice(from, to), h = names.hide(own), people = h.labels.filter(l => !names.who(l)?.word), who = people.length === 1 ? names.who(people[0]) : null, guess = !people.length && !!before.next && SOMEBODY.test(own), sent = h.text.replace(/\s+/g, ' ');
     const s: Sentence = { text: own, from, to, sent, labels: h.labels, people, owners: people.length ? people : ANYBODY.test(own) ? last : [], // The app's words know "hit him", not "hit Aarav".
       safety: safetyOf(own) ?? safetyOf(names.show(h.text, () => 'him')), order: ORDER.test(own) || unreadable(own), about: who ? people[0] : guess ? before.next : null, guess, next: who && standing(clear(sent), people[0]) !== 'ask' ? people[0] : guess && standing(clear(sent), null) !== 'ask' ? before.next : null, ...(torn && { torn }), ...(open && { open }) }; before = s; if (people.length) last = people; return s;
