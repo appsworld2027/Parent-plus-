@@ -10,7 +10,7 @@ type Part = { engine: EngineId; part: number | null };
 type Native = {
   abilities(): Promise<Ability[]>; download(engine: EngineId): Promise<Ability>; live(id: string, engine: EngineId, names: string[], language: Language): Promise<void>; stopLive(): Promise<void>;
   run(id: string, engine: EngineId, from: number, to: number, names: string[], language: Language): Promise<Transcript>; cancel(): Promise<void>; transcript(id: string, engine: EngineId): Promise<Transcript | null>;
-  addListener(event: 'onUtterance', f: (h: Heard) => void): { remove(): void }; addListener(event: 'download', f: (p: Part) => void): { remove(): void };
+  addListener(event: 'onUtterance', f: (h: Heard) => void): { remove(): void }; addListener(event: 'onDownload', f: (p: Part) => void): { remove(): void };
 };
 const phone = requireNativeModule<Native>('ListenerHear');
 const files = requireOptionalNativeModule<{ read(id: string, name: string): Promise<string | null> }>('ListenerRecorder');
@@ -36,7 +36,7 @@ const whole = (t: Transcript, names: string[]): Transcript => ({ ...t, utterance
 
 export const hearing: Hearing = {
   abilities: () => phone.abilities(),
-  async download(engine, onProgress) { const s = phone.addListener('download', p => { if (p.engine === engine) onProgress(p.part); }); try { return await phone.download(engine); } finally { s.remove(); } },
+  async download(engine, onProgress) { const s = phone.addListener('onDownload', p => { if (p.engine === engine) onProgress(p.part); }); try { return await phone.download(engine); } finally { s.remove(); } },
   live(id, engine, names, language) { known.set(id, names); return phone.live(id, engine, names, language); },
   stopLive: () => phone.stopLive(),
   async run(id, engine, from, to, names, language) { return whole(await phone.run(id, engine, from, to, names, language), names); },

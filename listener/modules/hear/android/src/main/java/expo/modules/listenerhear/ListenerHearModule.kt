@@ -18,12 +18,12 @@ class ListenerHearModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("ListenerHear")
-    Events("onUtterance", "download")
+    Events("onUtterance", "onDownload")
     OnCreate { Hearings.listeners.add(listener) }
     OnDestroy { Hearings.listeners.remove(listener) }
 
     AsyncFunction("abilities") Coroutine { -> io { Engines.all(it).map { a -> a.map() } } }
-    AsyncFunction("download") Coroutine { engine: String -> io { Hearings.download(it, engine) { part -> sendEvent("download", mapOf("engine" to engine, "part" to part?.toDouble())) } } }
+    AsyncFunction("download") Coroutine { engine: String -> io { Hearings.download(it, engine) { part -> sendEvent("onDownload", mapOf("engine" to engine, "part" to part?.toDouble())) } } }
     AsyncFunction("live") Coroutine { id: String, engine: String, names: List<String>, language: String -> io { Hearings.live(it, id, engine, names, language) } }
     AsyncFunction("stopLive") Coroutine { -> io { Hearings.stopLive() } }
     AsyncFunction("run") Coroutine { id: String, engine: String, from: Double, to: Double, names: List<String>, language: String -> io { Hearings.run(it, id, engine, from, to, names, language) } }

@@ -27,9 +27,9 @@ describe('the face of the hearing', () => {
   });
   it('a download tells how far it is, of this engine only, and listens no longer than it takes', async () => {
     const parts: (number | null)[] = [], after = { id: 'android', ready: true };
-    phone.gives.download = () => { tell('download', { engine: 'android', part: 0.5 }); tell('download', { engine: 'indic', part: 0.9 }); tell('download', { engine: 'android', part: null }); return after; };
-    expect(await hearing.download('android', p => parts.push(p))).toBe(after); expect(parts).toEqual([0.5, null]); expect(phone.ears.get('download')!.size).toBe(0);
-    phone.gives.download = new Error('no'); await expect(hearing.download('android', () => undefined)).rejects.toThrow('no'); expect(phone.ears.get('download')!.size).toBe(0);
+    phone.gives.download = () => { tell('onDownload', { engine: 'android', part: 0.5 }); tell('onDownload', { engine: 'indic', part: 0.9 }); tell('onDownload', { engine: 'android', part: null }); return after; };
+    expect(await hearing.download('android', p => parts.push(p))).toBe(after); expect(parts).toEqual([0.5, null]); expect(phone.ears.get('onDownload')!.size).toBe(0);
+    phone.gives.download = new Error('no'); await expect(hearing.download('android', () => undefined)).rejects.toThrow('no'); expect(phone.ears.get('onDownload')!.size).toBe(0);
   });
 });
 
@@ -60,7 +60,7 @@ describe('the Android part and what it brings along, read as text', () => {
   const main = join(HOME, 'android/src/main'), kotlin = files(main).filter(f => f.endsWith('.kt')).map(f => ({ f: relative(main, f), text: readFileSync(f, 'utf8') })), all = kotlin.map(k => k.text).join('\n');
   it('has every function and event that the face asks for, under the names both phones share', () => {
     const module = kotlin.find(k => k.f.endsWith('ListenerHearModule.kt'))!.text;
-    expect([...module.matchAll(/AsyncFunction\("(\w+)"\)/g)].map(m => m[1]).sort()).toEqual(Object.keys(hearing).filter(k => !k.startsWith('on')).sort()); expect(module).toContain('Name("ListenerHear")'); expect(module).toContain('"onUtterance"');
+    expect([...module.matchAll(/AsyncFunction\("(\w+)"\)/g)].map(m => m[1]).sort()).toEqual(Object.keys(hearing).filter(k => !k.startsWith('on')).sort()); expect(module).toContain('Name("ListenerHear")'); expect(module).toContain('Events("onUtterance", "onDownload")');
     expect(JSON.parse(readFileSync(join(HOME, 'expo-module.config.json'), 'utf8'))).toEqual({ platforms: ['android', 'apple'], android: { modules: ['expo.modules.listenerhear.ListenerHearModule'] }, apple: { modules: ['ListenerHearModule'] } });
   });
   it('opens no microphone, has no way to the network and writes no log', () => {
