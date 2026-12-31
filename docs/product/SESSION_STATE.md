@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P576 (after P575): the founder tests the third Class listener app and the Voice lab on a phone; everything is merged into pilot (31 Dec 2026)
-**Read only this block.** Next free session number: P577. Next free defect: 15102. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
+**Read only this block.** Next free session number: P577. Next free defect: 15103. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
 
 **Goal 1, Class listener (founder's order, 31 Dec 2026, IN FORCE, word for word: `docs/product/class-listener/ORDER.md`):** a test app for a real phone that records a one-hour class, writes the words on the phone and summarises without asking the coach. Shapes, owners and decisions: `docs/product/class-listener/CONTRACT.md`; facts: `facts/` beside it. A, B, C, D is the order of delivery, not of work (founder). Parent of all tracks: `feat/class-listener`, then `pilot/development`; `main` only with /approve.
 **Goal 2, Voice lab.** `/admin/voice.html`: checked 31 Dec 10:05 UTC, READY: the preview (a4e4acade) equals the merged version in every file the lab uses, the server part answers, 14 real transcriptions from an Android phone all worked; AI feedback never called live, Sarvam's key unknown. The founder's 16 boxes are open.
