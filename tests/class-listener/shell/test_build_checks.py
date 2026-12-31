@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts/listener'))
-from build_checks import PERMISSIONS, check_manifest, check_pages, manifest_facts  # noqa: E402
+from build_checks import PERMISSIONS, check_manifest, check_pages, check_rules, manifest_facts, rules_file  # noqa: E402
 
 
 def elf(align, machine=183):
@@ -60,6 +60,20 @@ class Checks(unittest.TestCase):
 
     def test_an_unreadable_manifest_is_no_pass(self):
         with self.assertRaises(RuntimeError): check_manifest(manifest_facts(''))
+
+    def test_the_rules_in_the_apk_leave_out_everything_both_ways(self):
+        def rules(ways=('cloud-backup', 'device-transfer'), places=('root', 'file', 'database', 'sharedpref', 'external'), more=''):
+            return 'E: data-extraction-rules (line=2)\n' + ''.join(f'    E: {w} (line=3)\n' + ''.join(f'        E: exclude (line=4)\n          A: domain="{p}" (Raw: "{p}")\n          A: path="." (Raw: ".")\n' for p in places) for w in ways) + more
+        check_rules(rules())
+        with self.assertRaisesRegex(RuntimeError, 'device-transfer'): check_rules(rules(ways=('cloud-backup',)))
+        with self.assertRaisesRegex(RuntimeError, 'file'): check_rules(rules(places=('root', 'database', 'sharedpref', 'external')))
+        with self.assertRaisesRegex(RuntimeError, 'let something in'): check_rules(rules(more='        E: include (line=9)\n'))
+        with self.assertRaises(RuntimeError): check_rules('')
+
+    def test_finds_the_rules_the_manifest_points_to(self):
+        table = '    resource 0x7f120001 xml/listener_no_backup\n      () (file) res/ke.xml type=XML\n'
+        self.assertEqual(rules_file(manifest_facts(tree()), table), 'res/ke.xml')
+        with self.assertRaisesRegex(RuntimeError, 'not in the APK'): rules_file(manifest_facts(tree()), table.replace('0x7f120001', '0x7f120002'))
 
     def test_pages_of_16_kb(self):
         with tempfile.TemporaryDirectory() as d:

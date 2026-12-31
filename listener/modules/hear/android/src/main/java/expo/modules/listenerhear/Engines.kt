@@ -30,6 +30,7 @@ import expo.modules.listenerhear.core.SessionHearing
 import expo.modules.listenerhear.core.Shruti
 import expo.modules.listenerhear.core.StandIn
 import expo.modules.listenerhear.core.StretchHearing
+import expo.modules.listenerrecorder.Recordings
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
@@ -52,8 +53,11 @@ internal object Engines {
   private val making = Any(); @Volatile private var made: Guard? = null
   /** The one guard of this process. A new version of the app: also the same number installed anew. */
   fun guard(c: Context): Guard = made ?: synchronized(making) {
-    made ?: c.packageManager.getPackageInfo(c.packageName, 0).let { Guard(c.noBackupFilesDir, "${it.versionName} ${it.longVersion()} ${it.lastUpdateTime}", past(c)) }.also { made = it }
+    made ?: c.packageManager.getPackageInfo(c.packageName, 0).let { Guard(c.noBackupFilesDir, "${it.versionName} ${it.longVersion()} ${it.lastUpdateTime}", past(c)) }.also { keep(c, it); made = it }
   }
+  private fun keep(c: Context, g: Guard) = g.keep { id -> runCatching { Recordings.dir(c, id).isDirectory }.getOrDefault(false) }
+  /** Classes were deleted: their date and time stand in the guard's book no more. */
+  fun forgetDeleted(c: Context) = keep(c, guard(c))
   private fun past(c: Context) = object : Past {
     private val tells = Build.VERSION.SDK_INT >= 30
     override val pid = Process.myPid()
@@ -63,7 +67,7 @@ internal object Engines {
   }
   @Suppress("DEPRECATION") private fun PackageInfo.longVersion() = if (Build.VERSION.SDK_INT >= 28) longVersionCode else versionCode.toLong()
 
-  private fun shruti(c: Context) = Able("shruti", Shruti.missing() ?: guard(c).run { why ?: if (stuck) Guard.HANGS else null }, "Shruti on Cactus 4.2.2", "phone", listOf("hi", "en"))
+  private fun shruti(c: Context) = Able("shruti", Shruti.missing() ?: guard(c).run { why ?: if (stuck) Guard.HANGS else null }, "Shruti on Cactus 4.2.2" + (guard(c).note?.let { "; $it" } ?: ""), "phone", listOf("hi", "en"))
   /** The model stays out of every backup and lies outside the classes. */
   @Synchronized private fun openShruti(c: Context): Shruti {
     val file = Model.put(File(c.noBackupFilesDir, Shruti.MODEL), Shruti.BYTES) { c.assets.open(Shruti.MODEL) }

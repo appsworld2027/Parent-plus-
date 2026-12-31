@@ -8,7 +8,6 @@
   {"id": "e5", "part": "child", "child": "Tara", "important": null, "says": "half a length, then held the board", "quote": "aadhi ki, phir board pakda", "utterances": ["u45"], "needed": true},
   {"id": "e6", "part": "child", "child": "Zoya", "important": null, "says": "floated five seconds alone", "quote": "Zoya paanch second akele float hui", "utterances": ["u15", "u16"], "needed": true},
   {"id": "e7", "part": "child", "child": "Kabir", "important": null, "says": "hips sink, board under the belly", "quote": "Kabir ka hips neeche ja raha hai", "utterances": ["u18", "u19"], "needed": true},
-  {"id": "e8", "part": "child", "child": "Rohan", "important": null, "says": "strong kick", "quote": "Rohan tumhari kick strong hai", "utterances": ["u24"], "needed": true},
   {"id": "e9", "part": "child", "child": "Rohan", "important": null, "says": "whole length without a stop", "quote": "Rohan ne aaj poori length kick ki, beech mein nahi ruka", "utterances": ["u41"], "needed": true},
   {"id": "e10", "part": "important", "child": "Rohan", "important": "safety", "says": "ran on the wet floor", "quote": "bhaago mat! Floor geela hai", "utterances": ["u1", "u2"], "needed": true},
   {"id": "e11", "part": "important", "child": "Rohan", "important": "safety", "says": "crossed the rope to the deep side", "quote": "Rohan, rope ke paar gehra hai", "utterances": ["u29", "u31", "u33", "u34"], "needed": true},

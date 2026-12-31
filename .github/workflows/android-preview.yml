@@ -13,6 +13,10 @@ on:
         description: listener-emulator only, the journeys of scripts/listener/emulator/journeys.mjs, with commas
         type: string
         default: start
+      apk-run:
+        description: listener-emulator only, the number of an earlier run whose APK is used again (empty = build it now)
+        type: string
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -108,7 +112,7 @@ jobs:
 
   listener-android:
     # The class listener (docs/product/class-listener/CONTRACT.md), an app of its own in listener/.
-    if: inputs.job == 'listener-android' || inputs.job == 'listener-emulator'
+    if: inputs.job == 'listener-android' || (inputs.job == 'listener-emulator' && !inputs.apk-run)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -175,15 +179,17 @@ jobs:
           retention-days: 14
 
   listener-emulator:
-    if: inputs.job == 'listener-emulator'
+    if: ${{ !cancelled() && inputs.job == 'listener-emulator' && (needs.listener-android.result == 'success' || inputs.apk-run) }}
     needs: listener-android
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     permissions:
       contents: read
+      actions: read
     env:
       ANDROID_HOME: /tmp/listener-sdk
       ANDROID_SDK_ROOT: /tmp/listener-sdk
+      ANDROID_AVD_HOME: /tmp/listener-avd
       JOURNEYS: ${{ inputs.journeys }}
     steps:
       - uses: actions/checkout@v5
@@ -198,11 +204,15 @@ jobs:
         with:
           name: CoachPlus-ClassListener-APK
           path: artifacts
+          run-id: ${{ inputs.apk-run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Let the emulator use the processor's own help (KVM)
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle
+          ls -l /dev/kvm
           test -w /dev/kvm
       - name: Install the emulator and what plays a sound file into its microphone
         run: bash scripts/listener/emulator/install.sh
@@ -233,6 +243,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Recorder and hearing are linked into the iPhone app
+        run: node scripts/listener/build-linked.mjs apple
       - name: Compile for the iPhone, without signing
         run: bash scripts/listener/ios-compile.sh
       - name: Upload what the compiler said

@@ -3,7 +3,7 @@ const { mkdirSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { AndroidConfig, withAndroidManifest, withDangerousMod } = require('expo/config-plugins');
 
-const none = ['root', 'file', 'database', 'sharedpref', 'external'].map(d => `    <exclude domain="${d}" path="."/>`).join('\n');
+const none = ['root', 'file', 'database', 'sharedpref', 'external', 'device_root', 'device_file', 'device_database', 'device_sharedpref'].map(d => `    <exclude domain="${d}" path="."/>`).join('\n');
 const RULES = `<?xml version="1.0" encoding="utf-8"?>\n<data-extraction-rules>\n${['cloud-backup', 'device-transfer'].map(w => `  <${w}>\n${none}\n  </${w}>`).join('\n')}\n</data-extraction-rules>\n`;
 
 module.exports = config => withDangerousMod(withAndroidManifest(config, c => {

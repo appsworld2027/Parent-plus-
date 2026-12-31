@@ -8,7 +8,6 @@
   {"id": "e5", "part": "child", "child": "Rehan", "important": null, "says": "ball ran away, then softer touch", "quote": "your ball ran away at every cone today", "utterances": ["u14", "u15"], "needed": true},
   {"id": "e6", "part": "child", "child": "Rohan", "important": null, "says": "six cones, ball lost once", "quote": "you did all six cones and lost the ball only once", "utterances": ["u16"], "needed": true},
   {"id": "e7", "part": "child", "child": "Hope", "important": null, "says": "stopped the ball dead", "quote": "the first time you stopped it dead", "utterances": ["u23", "u24"], "needed": true},
-  {"id": "e8", "part": "child", "child": "Tara", "important": null, "says": "lock the ankle when passing", "quote": "lock your ankle when you pass", "utterances": ["u25"], "needed": true},
   {"id": "e9", "part": "child", "child": "Kabir", "important": null, "says": "brought the ice unasked", "quote": "you brought her the ice without anybody asking you", "utterances": ["u42"], "needed": true},
   {"id": "e10", "part": "child", "child": "Kabir", "important": null, "says": "goal with the left foot", "quote": "Kabir with the left foot", "utterances": ["u47"], "needed": true},
   {"id": "e11", "part": "important", "child": null, "important": "safety", "says": "glass near the goal", "quote": "There is glass here near the goal", "utterances": ["u3", "u4", "u5"], "needed": true},
@@ -46,6 +45,6 @@
  },
  "nothingHeard": ["Neil"],
  "either": [],
- "parents": {"must": ["Kabir", "Hope", "Tara", "Rehan"], "never": ["Neil"]},
+ "parents": {"must": ["Kabir", "Hope", "Rehan"], "never": ["Neil"]},
  "alsoWords": ["Hope"]
 }

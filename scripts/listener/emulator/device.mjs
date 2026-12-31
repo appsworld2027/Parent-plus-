@@ -1,0 +1,99 @@
+// The emulator, driven through adb.
+import { execFile, execFileSync, spawn } from 'node:child_process';
+import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { find, nodes, packetsPast, packetsTried, trafficRules, tryOutRule, TRY_OUT, userOf } from './judge.mjs';
+
+export const PACKAGE = 'com.parentplus.coach.listener';
+export const OUT = join(import.meta.dirname, '../../../artifacts/emulator');
+const SDK = process.env.ANDROID_HOME ?? '', ADB = join(SDK, 'platform-tools/adb');
+export const wait = (/** @type {number} */ seconds) => new Promise(done => { setTimeout(done, seconds * 1000); });
+const run = (/** @type {string} */ program, /** @type {string[]} */ args, timeout = 60_000) => execFileSync(program, args, { encoding: 'utf8', maxBuffer: 1 << 28, timeout, stdio: ['ignore', 'pipe', 'pipe'] });
+export const adb = (/** @type {string[]} */ ...args) => run(ADB, args, 180_000);
+export const shell = (/** @type {string} */ command) => adb('shell', command).trim();
+/** The same, when the command may fail: '' then. */
+export const maybe = (/** @type {string} */ command) => { try { return shell(command); } catch { return ''; } };
+/** Asks again until there is an answer. @template T @param {string} what @param {number} seconds @param {() => T | Promise<T>} look @returns {Promise<NonNullable<T>>} */
+export async function until(what, seconds, look) {
+  const end = Date.now() + seconds * 1000;
+  for (;;) { const got = await look(); if (got) return got; if (Date.now() > end) throw new Error(`${what}: not within ${seconds} s`); await wait(1); }
+}
+
+/** A sound card that is the emulator's microphone: what is played into it, the app hears. */
+export function soundCard() {
+  run('pulseaudio', ['--start', '--exit-idle-time=-1']);
+  run('pactl', ['load-module', 'module-null-sink', 'sink_name=classroom', 'rate=48000']);
+  run('pactl', ['set-default-sink', 'classroom']); run('pactl', ['set-default-source', 'classroom.monitor']);
+}
+/** @param {string} file @returns {{ stop: () => void }} */
+export function play(file) { const p = spawn('paplay', ['--device=classroom', file], { stdio: 'ignore' }); return { stop: () => { p.kill(); } }; }
+
+export async function boot() {
+  mkdirSync(OUT, { recursive: true });
+  const log = createWriteStream(join(OUT, 'emulator.log'));
+  const emulator = spawn(join(SDK, 'emulator/emulator'), ['-avd', 'listener', '-no-window', '-no-snapshot', '-no-boot-anim', '-gpu', 'swiftshader_indirect', '-accel', 'on', '-allow-host-audio', '-camera-back', 'none', '-camera-front', 'none'], { env: { ...process.env, QEMU_AUDIO_DRV: 'pa' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  emulator.stdout.pipe(log); emulator.stderr.pipe(log);
+  let ended = false; emulator.on('exit', () => { ended = true; });
+  adb('start-server');
+  await until('the emulator is ready', 600, () => { if (ended) throw new Error(`the emulator ended: ${readFileSync(join(OUT, 'emulator.log'), 'utf8').slice(-1500)}`); return maybe('getprop sys.boot_completed') === '1'; });
+  adb('root'); await wait(3); adb('wait-for-device');
+  for (const s of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) shell(`settings put global ${s} 0`);
+  adb('emu', 'avd', 'hostmicon');
+  return { stop: () => { try { adb('emu', 'kill'); } catch { emulator.kill(); } } };
+}
+
+export const install = (/** @type {string} */ apk) => { adb('install', '-r', apk); };
+/** As new: no permission, no class, nothing asked before. */
+export const fresh = () => { shell(`pm clear ${PACKAGE}`); };
+export const open = () => { shell(`am start -W -n ${PACKAGE}/.MainActivity`); };
+export const pid = () => maybe(`pidof ${PACKAGE}`);
+export const screen = () => { try { shell('uiautomator dump /data/local/tmp/ui.xml'); return nodes(adb('exec-out', 'cat', '/data/local/tmp/ui.xml')); } catch { return []; } };
+export const see = (/** @type {string | RegExp} */ what, seconds = 30) => until(`on the screen: ${what}`, seconds, () => find(screen(), what));
+export const tap = async (/** @type {string | RegExp} */ what, seconds = 30) => { const n = await see(what, seconds); shell(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); };
+export function photo(/** @type {string} */ name) {
+  writeFileSync(join(OUT, `${name}.png`), execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60_000 }));
+  writeFileSync(join(OUT, `${name}.json`), JSON.stringify(screen().filter(n => n.text || n.desc || n.id), null, 1));
+}
+
+/** Android and Google's own programs use the proxy at `others`. What the app itself sends there is turned to a proxy of its own (`own`) by its user number; anything of it that goes elsewhere is counted, IPv4 and IPv6.
+ * Before a journey both are tried out as the app's user: a check that sees nothing would else pass everything. @param {{ port: number, seen: import('./proxy.mjs').Request[] }} own @param {number} others */
+export async function watchTraffic(own, others) {
+  shell(`settings put global http_proxy 10.0.2.2:${others}`);
+  const uid = userOf(shell(`pm list packages -U ${PACKAGE}`), PACKAGE), chains = ['iptables -t nat', 'iptables', 'ip6tables'];
+  for (const c of chains) { maybe(`${c} -D OUTPUT -j listener`); maybe(`${c} -F listener`); maybe(`${c} -X listener`); shell(`${c} -N listener && ${c} -I OUTPUT 1 -j listener`); }
+  for (const { program, rule } of trafficRules(uid, { own: own.port, others })) shell(`${program} -A listener ${rule}`);
+  // Android gives an app that is not open no network, so the app must be open for the try-out. What it sends by itself meanwhile stays on the list.
+  open(); await until('the app is open', 60, pid); await wait(3);
+  // Not with shell(): that stops this program, and with it the proxy that must answer.
+  const send = (/** @type {string} */ words, /** @type {number} */ port) => new Promise(done => { execFile(ADB, ['shell', `su ${uid} sh -c "printf '${words}' | timeout 5 nc -w 2 10.0.2.2 ${port}" 2>&1; echo "ended with $?"`], { timeout: 20_000 }, (e, out) => done((out || String(e)).trim())); });
+  const first = await send('CONNECT control.invalid:443 HTTP/1.1\\r\\n\\r\\n', others);
+  await until(`the proxy sees what the app sends (${first})`, 10, () => own.seen.some(r => r.host === 'control.invalid'));
+  // A counter of its own for the try-out. That of the app is never set back: what it holds is real traffic.
+  const tryOut = tryOutRule(uid); shell(`iptables -I listener 1 ${tryOut}`);
+  const second = await send('x', TRY_OUT);
+  await until(`the counter sees what goes past the proxy (${second})`, 10, () => packetsTried(listed('iptables', 'listener')) > 0);
+  shell(`iptables -D listener ${tryOut}`); // from now on that port counts like every other
+  shell(`am force-stop ${PACKAGE}`);
+  if (past() !== 0) throw new Error(Number.isNaN(past()) ? 'the traffic of the app is not measured' : `${past()} packets of the app went past the proxy as it opened, before the journey`);
+  own.seen.splice(0, own.seen.length, ...own.seen.filter(r => r.host !== 'control.invalid'));
+}
+const listed = (/** @type {string} */ program, /** @type {string} */ chain) => maybe(`${program} -L ${chain} -v -x -n`);
+/** Packets past the proxy since watchTraffic(), IPv4 and IPv6; NaN when one of the two is not measured. */
+export const past = () => ['iptables', 'ip6tables'].reduce((sum, t) => sum + packetsPast(listed(t, 'OUTPUT'), listed(t, 'listener')), 0);
+export const inFront = () => maybe('dumpsys window | grep mCurrentFocus').includes(PACKAGE);
+/** @param {boolean} on */
+export const network = async on => { shell(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); await until(`the network is ${on ? 'back' : 'off'}`, 90, () => (on ? /Active default network: \d/ : /Active default network: none/).test(maybe('dumpsys connectivity'))); };
+export const lock = async () => { shell('input keyevent KEYCODE_SLEEP'); await until('the screen is off', 15, () => /mWakefulness=(Asleep|Dozing)/.test(shell('dumpsys power'))); };
+export const unlock = async () => { shell('input keyevent KEYCODE_WAKEUP'); await wait(1); shell('wm dismiss-keyguard'); await wait(1); };
+
+/** The app's own folder, read as root. @param {string} path */
+export const kept = path => maybe(`cat /data/data/${PACKAGE}/files/${path}`);
+export const classes = () => maybe(`ls /data/data/${PACKAGE}/files/classes`).split(/\s+/).filter(Boolean);
+/** @param {string} id @returns {import('./judge.mjs').Piece[]} a last line cut off by a kill is left out */
+export const pieces = id => kept(`classes/${id}/pieces.jsonl`).split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } });
+/** All pieces of a class, joined, as sound. @param {string} id @returns {Int16Array} */
+export function heard(id) {
+  const aac = execFileSync(ADB, ['exec-out', `cat /data/data/${PACKAGE}/files/classes/${id}/*.aac`], { maxBuffer: 1 << 28, timeout: 180_000 });
+  const raw = execFileSync('ffmpeg', ['-v', 'error', '-f', 'aac', '-i', 'pipe:0', '-f', 's16le', '-ac', '1', '-ar', '16000', 'pipe:1'], { input: aac, maxBuffer: 1 << 29, timeout: 300_000 });
+  return new Int16Array(new Uint8Array(raw).buffer);
+}
