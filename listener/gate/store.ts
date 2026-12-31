@@ -17,6 +17,7 @@ export function createStore(safe: Safe): Safe {
       for (let i = 0; i < count; i++) await safe.setItem(place(key, next, i), text.slice(i * SIZE, (i + 1) * SIZE));
       await safe.setItem(key, `${next}:${count}`); await empty(key, next, count); await empty(key, old);
     },
-    async removeItem(key) { await safe.removeItem(key); await empty(key, 'a'); await empty(key, 'b'); },
+    /** When the phone refuses to remove the head it is made empty, so that nothing is read after a restart. It still fails: the pieces are there, and the person must be told. */
+    async removeItem(key) { try { await safe.removeItem(key); } catch (e) { await safe.setItem(key, ''); throw e; } await empty(key, 'a'); await empty(key, 'b'); },
   };
 }

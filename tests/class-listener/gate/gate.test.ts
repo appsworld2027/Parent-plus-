@@ -25,6 +25,12 @@ describe('signing in', () => {
     const w = await signedIn(); w.store.stuck = true; await expect(w.gate.signOut()).rejects.toThrow(/still on this phone/); expect(w.kept.size).toBeGreaterThan(0); expect(await w.gate.cloud()).toEqual({ ok: false, code: 'SIGN_IN' });
     w.store.stuck = false; await expect(w.gate.signOut()).resolves.toBeUndefined(); expect(w.kept.size).toBe(0);
   });
+  it('neither removed nor told to the server: after a restart that sign-in is still over, and a press sends nothing; it is told, and the next try cleans up', async () => {
+    const w = await signedIn({ pieces: true }); w.store.stuck = true; w.answer.with = () => { throw new Error('net'); }; await expect(w.gate.signOut()).rejects.toThrow(/still on this phone/); w.answer.with = null; w.calls.length = 0;
+    const next = w.again(), r = fakeRecorder(); expect(await next.sound(press(r), GROQ, 'en')).toEqual({ ok: false, code: 'SIGN_IN' }); expect(await next.words(REQUEST)).toEqual({ ok: false, code: 'SIGN_IN' }); expect(w.calls).toHaveLength(0);
+    w.store.stuck = false; await expect(next.signOut()).resolves.toBeUndefined(); expect(w.kept.size).toBe(0);
+  });
+  it('a store that refuses to write as well: it is still told', async () => { const w = await signedIn({ pieces: true }); w.store.stuck = w.store.full = true; await expect(w.gate.signOut()).rejects.toThrow(/still on this phone/); });
   it('the same for somebody who is not an admin', async () => { const w = world({ admin: false }); w.store.stuck = true; expect(await w.gate.signIn('coach@example.test', 'right')).toEqual({ ok: false, code: 'NOT_SIGNED_OUT' }); });
   it('signing out empties the store', async () => { const w = await signedIn(); await w.gate.signOut(); expect(w.kept.size).toBe(0); expect(await w.gate.cloud()).toEqual({ ok: false, code: 'SIGN_IN' }); });
   it('a store that cannot be read means: sign in again', async () => { const w = world(), bad = world(); w.kept.set('listener.signin', '{broken'); expect(await w.again().cloud()).toEqual({ ok: false, code: 'SIGN_IN' }); expect(bad.calls).toHaveLength(0); });
@@ -84,6 +90,14 @@ describe('sound: one press, one piece', () => {
   it('a file that cannot be removed at once is tried again, and nobody is troubled', async () => {
     const w = await signedIn(), r = fakeRecorder(), drop = r.recorder.drop, onLeft = vi.fn(); let tries = 0; r.recorder.drop = async (c, n) => { if (++tries < 3) throw new Error('busy'); return drop(c, n); };
     expect(await w.gate.sound(pressed({ recorder: r.recorder, classId: 'k1', from: 60, to: 62, engines: [GROQ], onLeft })!, GROQ, 'en')).toHaveProperty('utterances'); await vi.waitFor(() => expect(r.made.size).toBe(0), 3000); expect(tries).toBe(3); expect(onLeft).not.toHaveBeenCalled();
+  });
+  it('nothing is sent before the file is gone', async () => {
+    const w = await signedIn(), r = fakeRecorder(), drop = r.recorder.drop; let go = () => {}; const wait = new Promise<void>(ok => { go = ok; }), asked = vi.fn(); r.recorder.drop = async (c, n) => { asked(); await wait; return drop(c, n); };
+    const answer = w.gate.sound(press(r), GROQ, 'en'); await vi.waitFor(() => expect(asked).toHaveBeenCalledOnce()); await new Promise(ok => { setTimeout(ok, 30); }); expect(w.calls).toHaveLength(0); go(); expect(await answer).toHaveProperty('utterances'); expect(w.calls).toHaveLength(1); expect(r.made.size).toBe(0);
+  });
+  it('a removal that never answers holds nothing up for ever: each try has its time, then it is told and the piece is sent', async () => {
+    const w = await signedIn(), r = fakeRecorder(), onLeft = vi.fn(), drop = vi.fn(() => new Promise<void>(() => undefined)); r.recorder.drop = drop; vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try { let a: unknown = null; void w.gate.sound(pressed({ recorder: r.recorder, classId: 'k1', from: 60, to: 62, engines: [GROQ], onLeft })!, GROQ, 'en').then(x => { a = x; }); await vi.advanceTimersByTimeAsync(10_000); expect(drop).toHaveBeenCalledTimes(3); expect(onLeft).toHaveBeenCalledOnce(); vi.useRealTimers(); await vi.waitFor(() => expect(a).toHaveProperty('utterances')); } finally { vi.useRealTimers(); }
   });
   it('a file that stays after every try is told, once, also when reading or sending failed', async () => {
     for (const fails of ['nothing', 'reading', 'sending']) {

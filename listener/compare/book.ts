@@ -21,6 +21,8 @@ export function measured(truth: string, t: Transcript | null, names: readonly st
   const m = t && measure(truth, textOf(t), names); return { wrongPercent: m?.percent ?? null, namesRight: m?.names?.right ?? null, namesSaid: m?.names?.said ?? null };
 }
 
+const unheard = (t: Transcript | null) => (t?.gaps ?? []).reduce((n, g) => n + Math.max(0, g.to - g.from), 0);
+
 /** Puts new results on the page of this piece and works out every number of the page again. */
 export function keep(b: Book, info: Pick<ClassInfo, 'id' | 'children'>, s: Span, outcomes: readonly Outcome[], truth: string, about: readonly Ability[]): Book {
   const old = pageOf(b, s), results = [...(old?.results ?? [])];
@@ -28,7 +30,9 @@ export function keep(b: Book, info: Pick<ClassInfo, 'id' | 'children'>, s: Span,
     const at = results.findIndex(r => r.row.engine === o.engine), a = about.find(x => x.id === o.engine), t = o.ok ? o.transcript : null;
     // A try that fails (no connection, the limit of the day) never takes away what an earlier one heard.
     if (!o.ok && at >= 0 && results[at].row.ok) { results[at] = { ...results[at], failed: o.why }; continue; }
-    const row: CompareRow = { classId: info.id, from: s.from, to: s.to, engine: o.engine, ok: o.ok, why: o.ok ? null : o.why, stays: t?.stays ?? a?.stays ?? 'unknown', cost: a?.cost ?? 'free', ms: t?.ms ?? null, doubtful: null, wrongPercent: null, namesRight: null, namesSaid: null, winner: o.ok && at >= 0 && results[at].row.winner };
+    // Nor does one that left more of the piece unheard; half a second is rounding.
+    if (t && at >= 0 && results[at].row.ok && unheard(t) > unheard(results[at].transcript) + 0.5) { results[at] = { ...results[at], failed: `It did not hear ${Math.round(unheard(t))} seconds of the piece. ${t.gaps[0].why}` }; continue; }
+    const row: CompareRow = { classId: info.id, from: s.from, to: s.to, engine: o.engine, ok: o.ok, why: o.ok ? null : o.why, stays: t?.stays ?? a?.stays ?? 'unknown', cost: a?.cost ?? 'free', ms: t?.ms ?? null, doubtful: null, wrongPercent: null, namesRight: null, namesSaid: null, /** Picked for its words, so other words are not the winner. */ winner: !!t && at >= 0 && results[at].row.winner && !!results[at].transcript && textOf(results[at].transcript) === textOf(t) };
     if (at >= 0) results[at] = { row, transcript: t }; else results.push({ row, transcript: t });
   }
   const unsure = doubts(results.flatMap(r => r.transcript ?? []), info.children);

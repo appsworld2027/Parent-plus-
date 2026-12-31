@@ -1,6 +1,7 @@
 // The gate with the lab's real server function behind it, invented people and an invented tone. Nothing leaves this computer.
 import { lab, wav, ENV, FEEDBACK, json, type Answer } from '../../voice-lab/server-support';
 import { createGate } from '../../../listener/gate/gate';
+import { createStore } from '../../../listener/gate/store';
 import type { ClassSummaryRequest, Gate, Piece, Recorder, RecorderStatus } from '../../../listener/core/types';
 
 export const NAMES = ['Mira', 'Kabir', 'Anaya'];
@@ -23,9 +24,9 @@ export function fakeRecorder(make: (from: number, to: number) => Uint8Array = (f
   return { recorder, read, files, played, state, dropped, /** WAV files that still lie in the class folder. */ made, says: (s: Partial<RecorderStatus>) => { Object.assign(state, s); for (const f of onStatus) f({ ...state }); }, at: (s: number, playing = true) => { for (const f of ears) f(s, playing); } };
 }
 
-export type World = { gate: Gate; calls: Call[]; kept: Map<string, string>; /** The safe store cannot remove anything just now. */ store: { stuck: boolean }; server: ReturnType<typeof lab>; answer: { with: ((c: Call) => Response | null | Promise<Response | null>) | null }; again(): Gate };
-export function world(o: Parameters<typeof lab>[0] & { admin?: boolean; now?: () => number } = {}): World {
-  const server = lab({ answer: saysGroq, ...o }), calls: Call[] = [], kept = new Map<string, string>(), answer: World['answer'] = { with: null }, store = { stuck: false };
+export type World = { gate: Gate; calls: Call[]; kept: Map<string, string>; /** The safe store cannot remove anything just now. */ store: { stuck: boolean; /** Nor write. */ full: boolean }; server: ReturnType<typeof lab>; answer: { with: ((c: Call) => Response | null | Promise<Response | null>) | null }; again(): Gate };
+export function world(o: Parameters<typeof lab>[0] & { admin?: boolean; now?: () => number; /** With the gate's own store in pieces between, as in the app. */ pieces?: boolean } = {}): World {
+  const server = lab({ answer: saysGroq, ...o }), calls: Call[] = [], kept = new Map<string, string>(), answer: World['answer'] = { with: null }, store = { stuck: false, full: false };
   const net = async (input: unknown, init?: RequestInit): Promise<Response> => {
     const call = { url: String(input), body: init?.body, headers: init?.headers as Record<string, string>, signal: init?.signal }; calls.push(call);
     const own = await answer.with?.(call); if (own) return own;
@@ -35,7 +36,8 @@ export function world(o: Parameters<typeof lab>[0] & { admin?: boolean; now?: ()
     if (call.url.endsWith('/rpc/library_admin_check')) return json(o.admin !== false);
     return server.handler(new Request(call.url, { method: 'POST', headers: call.headers, body: init!.body }));
   };
-  const make = () => createGate({ url: 'https://x.test', key: 'sb_publishable_test', fetch: net as typeof fetch, now: o.now, store: { getItem: async k => kept.get(k) ?? null, setItem: async (k, v) => { kept.set(k, v); }, removeItem: async k => { if (store.stuck) throw new Error('safe store'); kept.delete(k); } } });
+  const safe = { getItem: async (k: string) => kept.get(k) ?? null, setItem: async (k: string, v: string) => { if (store.full) throw new Error('safe store'); kept.set(k, v); }, removeItem: async (k: string) => { if (store.stuck) throw new Error('safe store'); kept.delete(k); } };
+  const make = () => createGate({ url: 'https://x.test', key: 'sb_publishable_test', fetch: net as typeof fetch, now: o.now, store: o.pieces ? createStore(safe) : safe });
   return { gate: make(), calls, kept, store, server, answer, again: make };
 }
 export const signedIn = async (o: Parameters<typeof world>[0] = {}) => { const w = world(o); await w.gate.signIn('founder@example.test', 'right'); w.calls.length = 0; return w; };

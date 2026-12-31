@@ -51,6 +51,10 @@ describe('the runs', () => {
     const h = fakeHearing({ shruti: new Error('x'), android: 'mira was brave', indic: 'मीरा' }), out: Outcome[] = []; await runPhone({ ...base, hearing: h.hearing, engines: ['shruti', 'android', 'indic'], on: o => out.push(o) });
     expect(out.map(o => [o.engine, o.ok])).toEqual([['shruti', false], ['android', true], ['indic', true]]); expect(h.ran.every(r => r.from === 60 && r.to === 120)).toBe(true); expect(h.ran[0].names).toEqual(INFO.children);
   });
+  it('no words and stretches it did not hear is a failure with the reason; no words of a quiet piece is not', async () => {
+    const h = fakeHearing({ shruti: '', android: '', indic: 'mira' }), real = h.hearing.run, out: Outcome[] = []; h.hearing.run = async (...a) => ({ ...await real(...a), gaps: a[1] === 'android' ? [] : [{ from: 60, to: 120, why: 'The engine stopped.' }] });
+    await runPhone({ ...base, hearing: h.hearing, engines: ['shruti', 'android', 'indic'], on: o => out.push(o) }); expect(out[0]).toEqual({ engine: 'shruti', ok: false, why: 'The engine stopped.' }); expect(out.slice(1).map(o => o.ok)).toEqual([true, true]);
+  });
   it('one that never answers is ended after its time, and the next one runs', async () => {
     vi.useFakeTimers(); try { const h = fakeHearing({ shruti: 'hang', indic: 'ok' }), out: Outcome[] = [], p = runPhone({ ...base, hearing: h.hearing, engines: ['shruti', 'indic'], on: o => out.push(o) }); await vi.advanceTimersByTimeAsync(20 * 60_000); await p; expect(h.cancel).toHaveBeenCalledOnce(); expect(out.map(o => o.ok)).toEqual([false, true]); expect(!out[0].ok && out[0].why).toMatch(/too long/); } finally { vi.useRealTimers(); }
   });
@@ -99,6 +103,15 @@ describe('the table on the phone', () => {
     expect(now.row).toEqual(before.row); expect(now.row.winner).toBe(true); expect(now.transcript).toBe(before.transcript); expect(now.failed).toBe('No connection.');
     const c = keep(b, INFO, at, [{ engine: 'shruti', ok: true, transcript: heard('shruti', 'mira was brave') }], 'Mira was brave', LIST).pieces[0].results[0]; expect(c.failed).toBeUndefined(); expect(c.row.winner).toBe(true);
     const f = keep(good, INFO, at, [{ engine: 'groq-whisper', ok: false, why: 'No connection.' }], '', LIST).pieces[0].results[1]; expect(f.row).toMatchObject({ ok: false, why: 'No connection.' }); expect(f.failed).toBeUndefined();
+  });
+  it('a later run that left more of the piece unheard takes nothing away and says so; one that heard as much or more takes its place', () => {
+    const at = { from: 0, to: 60 }, gap = (from: number, to: number) => [{ from, to, why: 'The engine stopped.' }], run = (b: Book, text: string, gaps: { from: number; to: number; why: string }[]) => keep(b, INFO, at, [{ engine: 'shruti', ok: true, transcript: heard('shruti', text, 0, { gaps }) }], 'Mira was brave', LIST);
+    const good = winner(run(openBook(), 'mira was brave', gap(50, 60)), at, 'shruti'), before = good.pieces[0].results[0], less = run(good, 'mira', gap(20, 60)).pieces[0].results[0];
+    expect(less.row).toEqual(before.row); expect(less.row.winner).toBe(true); expect(less.transcript).toBe(before.transcript); expect(less.failed).toContain('40 seconds'); expect(less.failed).toContain('The engine stopped.');
+    for (const gaps of [gap(0, 10), []]) { const now = run(good, 'mira was grey', gaps).pieces[0].results[0]; expect(now.transcript!.utterances[0].words[2].text).toBe('grey'); expect(now.failed).toBeUndefined(); }
+  });
+  it('the winner is a winner for its words: other words after a later run are none until picked again', () => {
+    const at = { from: 0, to: 60 }, b = winner(fill(), at, 'shruti'), run = (text: string) => keep(b, INFO, at, [{ engine: 'shruti', ok: true, transcript: heard('shruti', text) }], '', LIST).pieces[0].results[0].row.winner; expect(run('mira was grey')).toBe(false); expect(run('mira was brave')).toBe(true);
   });
   it('one winner a piece, never one that failed; pressed again it is none', () => {
     let b = winner(fill(), { from: 0, to: 60 }, 'shruti'); expect(b.pieces[0].results.map(r => r.row.winner)).toEqual([true, false]); expect(winner(b, { from: 0, to: 60 }, 'groq-whisper')).toEqual(b); b = winner(b, { from: 0, to: 60 }, 'shruti'); expect(b.pieces[0].results.some(r => r.row.winner)).toBe(false);
