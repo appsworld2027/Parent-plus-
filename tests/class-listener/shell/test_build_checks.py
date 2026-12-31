@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts/listener'))
-from build_checks import PERMISSIONS, check_manifest, check_pages, check_rules, manifest_facts, rules_file  # noqa: E402
+from build_checks import PERMISSIONS, check_manifest, check_pages, check_rules, check_sound, manifest_facts, rules_file  # noqa: E402
 
 
 def elf(align, machine=183):
@@ -74,6 +74,19 @@ class Checks(unittest.TestCase):
         table = '    resource 0x7f120001 xml/listener_no_backup\n      () (file) res/ke.xml type=XML\n'
         self.assertEqual(rules_file(manifest_facts(tree()), table), 'res/ke.xml')
         with self.assertRaisesRegex(RuntimeError, 'not in the APK'): rules_file(manifest_facts(tree()), table.replace('0x7f120001', '0x7f120002'))
+
+    def test_the_sound_file_is_in_the_apk_only_when_asked_for(self):
+        # As `dexdump` prints the recorder's BuildConfig from the APK.
+        def dex(value, owner='Lexpo/modules/listenerrecorder/BuildConfig;'):
+            def field(n, name, kind, v): return f"    #{n}              : (in {owner})\n      name          : '{name}'\n      type          : '{kind}'\n      access        : 0x0019 (PUBLIC STATIC FINAL)\n" + (f'      value         : {v}\n' if v else '')
+            return field(1, 'DEBUG', 'Z', 'false') + field(3, 'TEST_SOUND', 'Z', value) + "  Instance fields   -\n    #0              : (in Lx/Other;)\n      name          : 'on'\n      type          : 'Z'\n      value         : true\n"
+        check_sound(dex('false'), False)
+        check_sound(dex('true'), True)
+        with self.assertRaisesRegex(RuntimeError, 'sound file'): check_sound(dex('true'), False)
+        with self.assertRaisesRegex(RuntimeError, 'sound file'): check_sound(dex('false'), True)
+        for unread in ('', dex(''), dex('false', 'Lx/BuildConfig;'), dex('false') + dex('true')):
+            for asked in (True, False):
+                with self.assertRaisesRegex(RuntimeError, 'does not say'): check_sound(unread, asked)
 
     def test_pages_of_16_kb(self):
         with tempfile.TemporaryDirectory() as d:
