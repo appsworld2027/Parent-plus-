@@ -32,9 +32,9 @@ class IndicTest {
     val e = Fake("▁एक" to 0f); val i = Indic(e); assertEquals(emptyList(), i.hear(ShortArray(100), "hi", emptyList())); assertEquals(0, e.calls); i.close(); i.close(); assertFailsWith<IOException> { i.hear(ShortArray(RATE), "hi", emptyList()) }
   }
 
-  @Test fun `an hour-like talk reaches it in pieces of ten seconds at most, and silence never does`() {
+  @Test fun `an hour-like talk reaches it in pieces of eight seconds at most, and silence never does`() {
     val s = talk(120.0, gap = .3); val e = Fake("▁एक" to 0f); val p = MemoryPaper { _, _ -> }
-    assertNull(StretchHearing(Feed(s, false), Indic(e), p, "hi", emptyList(), 0, rule = Indic.RULE).run { false }); assertTrue(e.calls >= 12); assertTrue(e.longest <= 10 * RATE + RATE / 50, "${e.longest}")
+    assertNull(StretchHearing(Feed(s, false), Indic(e), p, "hi", emptyList(), 0, rule = Indic.RULE).run { false }); assertTrue(e.calls >= 12); assertTrue(e.longest <= 8 * RATE + RATE / 50, "${e.longest}")
     val none = Fake("▁एक" to 0f); assertNull(StretchHearing(Feed(Script(60.0, emptyList()), false), Indic(none), MemoryPaper { _, _ -> }, "hi", emptyList(), 0, rule = Indic.RULE).run { false }); assertEquals(0, none.calls)
   }
 

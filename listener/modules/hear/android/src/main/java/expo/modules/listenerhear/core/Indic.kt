@@ -34,8 +34,8 @@ class Indic(private val engine: Engine) : Ears, Closeable {
   companion object {
     /** One step of its answer. */ private const val STEP = 0.04
     /** Less than this holds no word. */ private const val LEAST = RATE / 10
-    /** Memory grows with the length heard at once, so shorter than Shruti's. */
-    val RULE = Cutter.Rule(short = 6.0, long = 10.0)
+    /** Shorter than Shruti's: memory grows with the length heard at once, and of four lengths this one had the fewest wrong words (README). */
+    val RULE = Cutter.Rule(short = 4.0, long = 8.0)
   }
 }
 

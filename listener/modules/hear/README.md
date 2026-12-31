@@ -68,6 +68,30 @@ Computer voices, invented names, a server's processor. Notes one by one, wrong w
 
 NOT RUN for Shruti: a phone, real voices, an hour at once, heat and battery.
 
+## IndicConformer Hindi (P569, 31 Dec 2026): IN PROGRESS
+**Parts.** `core/Indic.kt` words from signs, one engine for all hearings, the memory rule and the card; `core/IndicFiles.kt` the two files (138 MB, after a tap, by the loader of the coach's voice); `indic/IndicEngine.kt` the only place that touches sherpa-onnx 1.13.8, which `coach-voice` brings into the app. `Guard` keeps a second book for it (`indic-now.json`, `indic-broke.json`): one crash, or one kill for want of memory in its work, and it rests until a new version. It gives times but no scores. English alone is refused.
+**Again by hand:** `tests/class-listener/hear/real/indic.sh` after `real.sh` and `silence.py`.
+
+Measured on Linux with the app's own Kotlin, the same library version and model; computer voices, invented names. Wrong words; Shruti on the same sounds:
+
+| | IndicConformer, pieces of 4 to 8 s (chosen) | 6 to 10 s | 10 to 20 s | Shruti, cut |
+|---|---|---|---|---|
+| Classes, Hindi quiet | 16 of 240 | 19 | 23 | **7** |
+| Classes, Hindi noisy | **31 of 216** | 39 | 45 | 83 |
+| Classes, mixed quiet | 118 of 264 | 119 | 119 | **105** |
+| Classes, mixed noisy | **76 of 153** | 80 | 78 | 107 |
+| Nobody speaks, hiss, 50 clips | none | none | none | none |
+| Nobody speaks, made-up gym with voices played backwards, 50 clips of 10 s | 67 words in 33 clips | 147 in 35 | 52 in 15 | 855 in 50 |
+| Work for each second of sound, 2 threads | 0.066 s | 0.071 s | 0.074 s | 0.041 s |
+| Most memory of the whole Java process | 612 MB | 690 MB | 752 MB | 354 MB |
+
+- The length was chosen on these same classes, so its lead over the other lengths may be luck; its lead over Shruti in noise is not small.
+- **Skipping silence:** on hiss there were no invented words with or without it. On the gym noise it does not help: heard whole (10 s) 52 words in 15 clips, cut to 4 to 8 s 67 in 33. It saves work and battery, no more.
+- Before the engine the Java process had about 285 MB, so the engine needs about 330 MB at 4 to 8 s. `IndicAble.NEEDS_MB` = 700 free above Android's own line is about twice that: a choice, not measured on a phone.
+- Step 3 marks 74 of its wrong words and misses 163, because it gives no score; Shruti's: 345 and 216.
+
+**Left:** the lock against the coach's voice (asked of P566: one object in `recorder/`, one line in `CoachVoices.kt`); an emulator journey of its own (tap, download, a class in Hindi, words; `tapped` as in the journey "voice", 137,509,939 bytes); the size of the APK; review. NOT RUN: a phone, real voices, heat, battery, an hour.
+
 ## For the other tracks
 - iPhone (P507): `index.ts` calls `download(engine)`, which must give the Ability, and listens to the event `onDownload` `{ engine, part }` (part 0 to 1 or null). Not in the Swift module when last read.
 - Screens (P505): `hearAgain` writes `words-<engine>.jsonl` by itself, after `stopLive` has come back and only when `abilities` says `stays: phone`; but `hear-<engine>.json` keeps the old gaps, so `transcript` may still show them; `live` on a class that is over hears only the rest and keeps both files right.
