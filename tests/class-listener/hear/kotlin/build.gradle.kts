@@ -7,6 +7,8 @@ kotlin { jvmToolchain(21) }
 sourceSets["main"].kotlin.srcDir("../../../../listener/modules/hear/android/src/main/java/expo/modules/listenerhear/core")
 // The loader of files, which IndicFiles.kt uses.
 sourceSets["main"].kotlin.srcDir("../../../../listener/modules/coach-voice/android/src/main/java/expo/modules/listenercoachvoice/core")
+// The turns in the library that both use.
+sourceSets["main"].kotlin.srcDir("../../../../listener/modules/recorder/android/src/main/java/expo/modules/listenerrecorder/core")
 // The real IndicConformer (../real/indic.sh): LISTENER_SHERPA is the classes.jar of the library the app carries.
 System.getenv("LISTENER_SHERPA")?.let { jar ->
   sourceSets["main"].kotlin.srcDirs("src/android/kotlin", "../../../../listener/modules/hear/android/src/main/java/expo/modules/listenerhear/indic")

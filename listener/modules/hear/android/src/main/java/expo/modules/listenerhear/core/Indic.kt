@@ -1,22 +1,25 @@
 package expo.modules.listenerhear.core
 
+import expo.modules.listenerrecorder.Turns
 import java.io.Closeable
 import java.io.IOException
 
 /** IndicConformer Hindi by AI4Bharat. Hindi only: English words come out in Hindi letters. It gives times, but no score, so its doubtful words are marked by the other rules alone. */
-class Indic(private val engine: Engine) : Ears, Closeable {
+class Indic(private val turns: Turns, private val engine: Engine) : Ears, Closeable {
+  constructor(engine: Engine) : this(Turns(), engine)
   /** The program part. signs: ▁ or a space begins a word; at: when each sign begins, in seconds. */
   class Answer(val signs: Array<String>, val at: FloatArray)
   interface Engine : Closeable { fun hear(sound: FloatArray): Answer }
   @Volatile private var open = true
 
-  override fun hear(samples: ShortArray, language: String, names: List<String>): List<HeardWord> = synchronized(this) {
+  override fun hear(samples: ShortArray, language: String, names: List<String>): List<HeardWord> = turns.first { synchronized(this) {
     if (!open) throw IOException("IndicConformer is closed")
-    if (samples.size < LEAST) return emptyList()
+    if (samples.size < LEAST) return@first emptyList()
     val a = engine.hear(FloatArray(samples.size) { samples[it] / 32_768f }); if (a.at.size < a.signs.size) throw IOException("IndicConformer gave no times")
     words(a, samples.size.toDouble() / RATE)
-  }
-  override fun close() { synchronized(this) { if (open) { open = false; engine.close() } } }
+  } }
+  /** Should the library not come free in time, the engine stays in the memory for the next class: nobody hangs, and nothing throws where a class ends. */
+  override fun close() { try { turns.first { synchronized(this) { if (open) { open = false; engine.close() } } } } catch (_: Turns.Busy) {} }
 
   private fun words(a: Answer, seconds: Double): List<HeardWord> {
     val out = ArrayList<HeardWord>(); var fresh = true
@@ -40,12 +43,14 @@ class Indic(private val engine: Engine) : Ears, Closeable {
 }
 
 /** One engine in the memory for everybody who hears with it: the class that runs and a piece in Compare. The last one who goes gives the memory back. */
-class OneEngine(private val make: () -> Indic.Engine) {
+class OneEngine(private val turns: Turns = Turns.SHERPA, private val make: () -> Indic.Engine) {
   private var now: Indic.Engine? = null; private var users = 0
   /** Also while it starts. Never waits for a running call. */ @Volatile var open = false; private set
-  @Synchronized fun use(): Indic {
+  /** The turn in the library comes before every other lock, here and in Guard, or two could wait for each other. */
+  fun use(): Indic = turns.first { begin() }
+  @Synchronized private fun begin(): Indic {
     val e = now ?: try { open = true; make().also { now = it } } finally { open = now != null }; users++
-    return Indic(object : Indic.Engine {
+    return Indic(turns, object : Indic.Engine {
       override fun hear(sound: FloatArray) = synchronized(this@OneEngine) { e.hear(sound) }
       override fun close() = synchronized(this@OneEngine) { if (--users == 0) { now = null; try { e.close() } finally { open = false } } }
     })

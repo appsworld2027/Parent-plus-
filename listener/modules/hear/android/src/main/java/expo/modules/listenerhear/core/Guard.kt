@@ -1,5 +1,6 @@
 package expo.modules.listenerhear.core
 
+import expo.modules.listenerrecorder.Turns
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -47,12 +48,12 @@ internal enum class Blame { HERS, NOT_HERS, NOBODY_KNOWS;
 }
 
 /** An engine that can take the app down. `one`: its lock, one call at a time. `heavy`: its model alone can be too much for the phone, so a kill for want of memory in its work, or one crash, makes it rest. */
-class Guarded(val name: String, val file: String, internal val one: Any, val heavy: Boolean) {
+class Guarded(val name: String, val file: String, internal val one: Any, val heavy: Boolean, /** It shares its library with the coach's voice. */ internal val turns: Turns? = null) {
   val here = "$name broke the app off here"
   val rests = "$name broke the app off, so ${if (heavy) "it" else "she"} rests until there is a new version of the app"
   val memory = "The phone ended the app for want of memory while $name worked, so it rests until there is a new version of the app"
   val hangs = "$name does not answer any more; close the app and open it again"
-  companion object { val SHRUTI = Guarded("Shruti", "shruti", Shruti.ONE, false); val INDIC = Guarded("IndicConformer", "indic", Any(), true) }
+  companion object { val SHRUTI = Guarded("Shruti", "shruti", Shruti.ONE, false); val INDIC = Guarded("IndicConformer", "indic", Any(), true, Turns.SHERPA) }
 }
 
 /**
@@ -116,8 +117,9 @@ class Guard(private val folder: File, private val app: String, private val past:
     if (left.size < places.size) { places = left; if (!writeBook()) saved = false }
   }
 
-  /** The lock of the engine itself: one call, one marker. */
-  private fun <T> marked(what: JSONObject, f: () -> T): T = synchronized(of.one) {
+  /** The lock of the engine itself: one call, one marker; before both the turn in the library, so that a crash of the coach's voice is never laid on this engine. */
+  private fun <T> marked(what: JSONObject, f: () -> T): T = if (of.turns == null) alone(what, f) else of.turns.first { alone(what, f) }
+  private fun <T> alone(what: JSONObject, f: () -> T): T = synchronized(of.one) {
     if (!saved) save()
     if (!saved || !write(marker, what.put("app", app).put("pid", past.pid).put("at", System.currentTimeMillis()).put("boot", past.boot))) throw Refusal("${of.name} cannot start safely on this phone; is it full?")
     since = now(); try { f() } finally { since = null; marker.delete() }

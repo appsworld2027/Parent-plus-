@@ -1,10 +1,14 @@
 import expo.modules.listenerhear.core.*
+import expo.modules.listenerrecorder.Turns
 import org.json.JSONObject
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -62,6 +66,38 @@ class IndicTest {
     b.close(); assertFalse(all[0].open); assertFalse(one.open); one.use().close(); assertEquals(2, made)
   }
   @Test fun `an engine that does not start leaves nothing open`() { val one = OneEngine { throw IOException("no") }; assertFailsWith<IOException> { one.use() }; assertFalse(one.open) }
+
+  /** An engine that says of each of its calls whether it had the turn. */
+  private class Watched(val turns: Turns) : Indic.Engine { val said = ArrayList<Pair<String, Boolean>>(); var fault: Throwable? = null; init { said += "load" to turns.taken }
+    override fun hear(sound: FloatArray): Indic.Answer { said += "hear" to turns.taken; fault?.let { throw it }; return Indic.Answer(arrayOf("▁एक"), floatArrayOf(0f)) }
+    override fun close() { said += "close" to turns.taken } }
+  @Test fun `it loads, hears and closes only in its turn, and gives it back after each, also after a fault`() {
+    val t = Turns(); lateinit var e: Watched; val i = OneEngine(t) { Watched(t).also { e = it } }.use(); assertFalse(t.taken)
+    assertEquals(1, i.hear(ShortArray(RATE), "hi", emptyList()).size); assertFalse(t.taken)
+    for (f in listOf(IOException("no"), OutOfMemoryError())) { e.fault = f; try { i.hear(ShortArray(RATE), "hi", emptyList()) } catch (x: Throwable) { assertEquals(f, x) }; assertFalse(t.taken) }
+    i.close(); assertFalse(t.taken); assertEquals(listOf("load", "hear", "hear", "hear", "close"), e.said.map { it.first }); assertTrue(e.said.all { it.second })
+    assertFailsWith<IOException> { OneEngine(t) { throw IOException("no") }.use() }; assertFalse(t.taken)
+  }
+  @Test fun `at the end of a class nothing of the turn is left, and the marks get theirs`() {
+    val t = Turns(secondWaits = 0); val i = OneEngine(t) { Watched(t) }.use(); assertNull(StretchHearing(Feed(talk(60.0), false), i, MemoryPaper { _, _ -> }, "hi", emptyList(), 0, rule = Indic.RULE).run { false })
+    assertEquals(1, t.second { 1 }); i.close(); assertEquals(2, t.second { 2 })
+  }
+  @Test fun `its marker for a crash stands only in its own turn, so a crash of the coach's voice is not laid on it`() {
+    val f = dir.newFolder(); val g = Guard(f, "1", Ended(null), of = Guarded.INDIC); val m = File(f, "indic-now.json"); val has = CountDownLatch(1); val go = CountDownLatch(1)
+    val voice = thread { Turns.SHERPA.second { has.countDown(); go.await() } }; assertTrue(has.await(5, TimeUnit.SECONDS)); var stood = false; var ran = false
+    val words = thread { g.on("c1").during(0, RATE.toLong()) { ran = true; stood = m.exists() && Turns.SHERPA.taken } }; Thread.sleep(200); assertFalse(ran); assertFalse(m.exists())
+    go.countDown(); voice.join(); words.join(5_000); assertTrue(stood); assertFalse(m.exists()); assertFalse(Turns.SHERPA.taken)
+    // Shruti has a library of her own.
+    val s = Guard(dir.newFolder(), "1", Ended(null)); s.on("c1").during(0, RATE.toLong()) { assertFalse(Turns.SHERPA.taken) }
+  }
+  @Test fun `closing while another thread begins a stretch does not lock both up`() {
+    repeat(200) { val g = Guard(dir.root, "1", Ended(null), of = Guarded.INDIC); val i = OneEngine { Fake("▁एक" to 0f) }.use()
+      val words = thread { runCatching { g.on("c1").during(0, RATE.toLong()) { i.hear(ShortArray(RATE), "hi", emptyList()) } } }; val end = thread { i.close() }; words.join(5_000); end.join(5_000); assertFalse(words.isAlive || end.isAlive) }
+  }
+  @Test fun `when the marks hang, a class loses one piece at a time with its reason, and its end does not hang`() {
+    val t = Turns(firstWaits = 50); lateinit var e: Watched; val i = OneEngine(t) { Watched(t).also { e = it } }.use(); val has = CountDownLatch(1); val go = CountDownLatch(1); val voice = thread { t.second { has.countDown(); go.await() } }; has.await()
+    val p = MemoryPaper { _, _ -> }; assertContains(StretchHearing(Feed(talk(60.0), false), i, p, "hi", emptyList(), 0, rule = Indic.RULE).run { false }!!, "three times"); assertEquals(3, p.gaps.size); i.close(); assertEquals(listOf("load"), e.said.map { it.first }); go.countDown(); voice.join()
+  }
 
   private fun left(f: File, loading: Boolean) = dir.newFolder().also { to -> val g = Guard(f, "1", Ended(null), of = Guarded.INDIC); if (loading) g.load { f.copyRecursively(to, true); 0 } else g.on("c1").during(0, RATE.toLong()) { f.copyRecursively(to, true) } }
   @Test fun `a kill for want of memory in its work makes it rest until a new version, with that reason`() {

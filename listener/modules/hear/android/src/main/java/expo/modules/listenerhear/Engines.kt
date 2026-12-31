@@ -39,6 +39,7 @@ import expo.modules.listenerhear.core.StretchHearing
 import expo.modules.listenerhear.core.unless
 import expo.modules.listenerhear.indic.IndicEngine
 import expo.modules.listenerrecorder.Recordings
+import expo.modules.listenerrecorder.Turns
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
@@ -91,7 +92,7 @@ internal object Engines {
   fun indicDownload(c: Context, part: (Float?) -> Unit) = indicFiles(c).get(part)
   private fun indicReady(c: Context, classId: String, names: List<String>, language: String, heat: Heat): Ready {
     IndicAble.language(language)?.let { throw Refusal(it) }
-    val ears = try { one(c).use() } catch (e: Refusal) { throw e } catch (_: Exception) { throw Refusal("IndicConformer does not start on this phone") }
+    val ears = try { one(c).use() } catch (e: Refusal) { throw e } catch (e: Turns.Busy) { throw Refusal(e.message!!) } catch (_: Exception) { throw Refusal("IndicConformer does not start on this phone") }
     val ready = stretches(c, ears, ears, names, language, heat, indicGuard(c).on(classId), Indic.RULE)
     // Rather its words end than the phone ends the app, and the recording with it.
     return object : Ready by ready { override fun hearer(feed: Feed, paper: Paper, start: Long, until: Long, before: List<HeardWord>) = unless(ready.hearer(feed, paper, start, until, before)) { if (memory(c).lowMemory) IndicAble.SHORT else null } }

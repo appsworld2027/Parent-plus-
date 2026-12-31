@@ -11,6 +11,7 @@ vi.mock('expo-modules-core', () => {
     requireOptionalNativeModule: (name: string) => (name === 'ListenerRecorder' ? { read: async (id: string, file: string) => { phone.reads++; expect(file).toBe('class.json'); if (phone.info === null) throw new Error('gone'); return phone.info; } } : null) };
 });
 import { hearing } from '../../../listener/modules/hear';
+import { INDIC_BYTES } from './emulator.mjs';
 
 const tell = (event: string, v: unknown) => phone.ears.get(event)?.forEach(f => f(v));
 const word = (text: string, from: number, score: number | null = 0.9) => ({ text, from, to: from + 0.3, score, doubtful: false });
@@ -82,6 +83,17 @@ describe('the Android part and what it brings along, read as text', () => {
   });
   it('calls into IndicConformer only with its own guard around it', () => {
     const engines = kotlin.find(k => k.f.endsWith('/Engines.kt'))!.text; expect(all.match(/= IndicEngine\(/g)).toHaveLength(1); expect(engines).toContain('indicGuard(c).load { e = IndicEngine('); expect(engines).toContain('indicGuard(c).on(classId), Indic.RULE)'); expect(engines).toContain('of = Guarded.INDIC');
+  });
+  it('shares its library with the coach\'s voice in turns: each call of both is in one, before the marker for a crash, and the recorder takes none', () => {
+    const at = 'listener/modules', read = (f: string) => readFileSync(join(ROOT, at, f), 'utf8'), voices = read('coach-voice/android/src/main/java/expo/modules/listenercoachvoice/CoachVoices.kt'), prints = voices.slice(voices.indexOf('fun <T> prints('));
+    expect(prints).toContain('Turns.SHERPA.second { broke(c).guarded(work) }'); expect(voices.match(/guarded/g)).toHaveLength(1);
+    expect(prints).toContain('turn(c) { SpeakerEmbeddingExtractor(null,'); expect(prints).toContain('use { s -> turn(c) {'); expect(prints).toContain('finally { turn(c) { engine.release() } }'); expect(voices.match(/= turn\(c\) \{ SpeakerEmbeddingExtractor\(/g)).toHaveLength(1);
+    const guard = kotlin.find(k => k.f.endsWith('/Guard.kt'))!.text; expect(guard).toContain('Guarded("IndicConformer", "indic", Any(), true, Turns.SHERPA)'); expect(guard).toContain('else of.turns.first { alone(what, f) }');
+    const recorder = join(ROOT, at, 'recorder/android/src/main/java/expo/modules/listenerrecorder'), all = readdirSync(recorder, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('.kt') && !f.endsWith('Turns.kt')); expect(all.length).toBeGreaterThan(10); for (const f of all) expect(readFileSync(join(recorder, f), 'utf8'), f).not.toMatch(/\bTurns\b/);
+  });
+  it('the journey on the emulator asks for the very files the app gets', () => {
+    const files = kotlin.find(k => k.f.endsWith('/IndicFiles.kt'))!.text, journey = readFileSync(join(ROOT, 'tests/class-listener/hear/emulator.mjs'), 'utf8');
+    const bytes = [...files.matchAll(/([\d_]+)L, "([0-9a-f]{64})"/g)]; expect(bytes).toHaveLength(2); expect(bytes.reduce((n, m) => n + Number(m[1]!.replaceAll('_', '')), 0)).toBe(INDIC_BYTES); for (const m of bytes) expect(journey).toContain(m[2]);
   });
   it('clears the places of deleted classes at once and at every start, and says when the notes of a crash could not be read', () => {
     const file = (n: string) => kotlin.find(k => k.f.endsWith(`/${n}.kt`))!.text, recorder = (n: string) => readFileSync(join(ROOT, 'listener/modules/recorder/android/src/main/java/expo/modules/listenerrecorder', n), 'utf8'), module = recorder('ListenerRecorderModule.kt');
