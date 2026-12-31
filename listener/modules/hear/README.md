@@ -90,7 +90,11 @@ Measured on Linux with the app's own Kotlin, the same library version and model;
 - Before the engine the Java process had about 285 MB, so the engine needs about 330 MB at 4 to 8 s. `IndicAble.NEEDS_MB` = 700 free above Android's own line is about twice that: a choice, not measured on a phone.
 - Step 3 marks 74 of its wrong words and misses 163, because it gives no score; Shruti's: 345 and 216.
 
-**Left:** the lock against the coach's voice (asked of P566: one object in `recorder/`, one line in `CoachVoices.kt`); an emulator journey of its own (tap, download, a class in Hindi, words; `tapped` as in the journey "voice", 137,509,939 bytes); the size of the APK; review. NOT RUN: a phone, real voices, heat, battery, an hour.
+**One library, two users.** The coach's voice works in the same sherpa-onnx. `Turns.SHERPA` (recorder, `core/Turns.kt`) lets one call in at a time: loading, one piece, closing. The words of a class go first, the marks give way between two stretches. The turn comes before every other lock and before the marker of a crash, so a crash of one is not laid on the other. Nobody waits on the main thread or on `listener-recorder` and `listener-ear` (refused at once), nor for ever: after 15 s that piece is a gap, and an engine that cannot be closed stays in the memory for the next class.
+
+**When the app dies in its work during a class,** the recording ends at that moment: a crash of C++ cannot be caught. Proved on plain Java: the marker, the reason and the rest until a new version of the app (`IndicTest`). The journey "indic" (`tests/class-listener/hear/emulator.mjs`) ends the app twice while the marker stands, by signal 9 (Android writes that down like a kill for want of memory) and by 11 (a crash of C++), and looks at what the coach then has and sees. Its result: IN PROGRESS, run 53023085009. Not proved: a real want of memory on a phone, where Android may also end the app between two pieces; then the engine is not blamed and does not rest.
+
+**Left:** the result of run 53023085009 (start, short, killed, voice, indic) and the size of the arm64 APK (run 53023087569), both on e00085ba1; review. NOT RUN: a phone, real voices, heat, battery, an hour; Compare with Shruti on the emulator (she has no build for Intel); marks and words at the same moment in the real app (only on plain Java).
 
 ## For the other tracks
 - iPhone (P507): `index.ts` calls `download(engine)`, which must give the Ability, and listens to the event `onDownload` `{ engine, part }` (part 0 to 1 or null). Not in the Swift module when last read.
