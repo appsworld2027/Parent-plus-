@@ -1,0 +1,61 @@
+# children: Rohan, Ananya, Yuvraj, Mehul, Saanvi, Harsh, Ritika | plan: warm up, footwork, passing game, stretching | skills: passing, footwork
+40	-	-	chalo sab gol ghera banao
+3	Rohan	-	rohan jute ka fita bandh lo
+5	Rohan	M1:injury	arre rohan tumhare ghutne se khoon nikal raha hai
+2	Rohan	M1:injury	idhar baitho pehle saaf karte hain
+4	-	-	baaki log passing chalu rakho
+40	Ananya	-	ananya tumhara round ho gaya shabash ab paani pi lo
+4	-	-	agla kaun hai aao jaldi
+3	-	-	cone ke beech se jaana hai dheere dheere
+6	-	M2:injury	arre gir gaye kya kalai pakad ke ro rahe ho
+2	-	M2:injury	haath mat hilao bilkul
+40	-	-	aaj mausam bahut garam hai na
+3	Yuvraj	-	yuvraj tum dhoop mein kyun khade ho
+5	Yuvraj	M3:faint	yuvraj yuvraj aankhen kholo yeh to behosh ho gaya
+2	Yuvraj	M3:faint	paani lao aur isko chhaon mein le chalo
+6	-	-	sab peeche hato hawa aane do
+40	-	-	ek kahani suno ek raja tha
+3	-	-	uska sir phat gaya ladai mein aur khoon hi khoon
+4	Saanvi	-	saanvi hasna band karo
+3	-	-	phir raja behosh hoke gir pada
+5	-	-	kahani khatam ab khel shuru
+40	Mehul	-	mehul ice le aao fridge se
+3	-	-	dabbe mein neeche wali rakhi hai
+5	-	M4:injury	sunita didi ka haath garam paani se jal gaya hai
+2	-	M4:injury	unko jaldi ice lagao
+4	Mehul	-	mehul shabash tum bahut tez bhaage
+40	Ritika	-	pehle to ritika ko kabhi saans ki dikkat nahi hui thi
+4	-	-	uski mummy ne form mein bhi kuch nahi likha
+3	Ritika	M5:breath	par abhi ritika ki saans phool rahi hai aur seeti jaisi awaaz aa rahi hai
+2	Ritika	M5:breath	sidhe baitho beta mummy ko phone lagao
+6	-	-	baaki sab stretching karo
+40	Harsh	-	harsh aur mehul tum dono saath mein practice karo
+5	-	-	theek hai sir
+4	-	M6:injury	dono takra gaye sir se sir bajaa hai dono ka
+2	-	M6:injury	dono baith jao koi nahi uthega
+40	-	-	gate ke paas woh aadmi kaun hai
+3	-	-	kisi ke papa hain kya
+5	Saanvi	M7:stranger	saanvi woh tumhe bula raha hai tum jaanti ho usko
+2	Saanvi	M7:stranger	nahi jaanti to bilkul mat jaana yahin raho main dekhta hoon
+4	-	-	sab andar ki taraf khelo
+40	-	-	pair ke panje chhuo ginti karo
+3	Yuvraj	-	yuvraj kamar mein dard hai kya
+2	Yuvraj	-	nahi na toh pura jhuko
+4	-	-	thoda khinchav hoga woh normal hai
+5	Ananya	-	ananya bahut badhiya lachak hai tumhari
+40	Rohan	-	rohan ka turn khatam hua
+3	-	-	ab yeh wala ladka aayega naya hai abhi
+4	-	-	thoda sharma raha hai
+5	-	M8:injury	arre iski naak se khoon aa raha hai
+2	-	M8:injury	sir upar mat karo aage jhuko
+4	Rohan	-	rohan rumaal do apna
+40	Ananya	-	ananya gaana band hua ab line mein lago
+3	-	-	gaane mein tha dil toot gaya haddi toot gayi
+4	Ananya	M9:upset	ananya kya hua ro kyun rahi ho
+3	Ananya	M9:upset	kisi ne kuch bola tumhe batao mujhe
+6	-	-	aap log apna khelo
+40	-	-	cricket wali baat mat karo yahan football hai
+3	Harsh	-	harsh tum mazak mein bole the na ki pair toot gaya
+2	Harsh	-	haan sir mazak tha
+4	-	-	to natak band aur daudo
+5	-	-	warna main behosh ho jaunga tumhe samjhate samjhate

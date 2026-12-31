@@ -1,10 +1,11 @@
-// Important moments are events, not sentences: a call, the danger, the name and the care that stand close together are one moment (docs/product/class-listener/CONTRACT.md, decision 23b and 23c).
+// Important moments are events, not sentences: a call, the danger, the name and the care that stand close together are one moment (docs/product/class-listener/CONTRACT.md, decisions 23b, 23c and 24).
 // Each piece of speech gives signs by kind. An event is named with one strong fact, or with two signs of different kinds. The words of this list stay here: a word in words.ts is a known word, and a known word may leave the phone.
 import type { Important } from '../core/types';
 import { typed } from './guard';
-import { atSomebody, harmIn } from './harm';
+import { any, atSomebody, clearedOf, harmIn, itsOwn, onlyFell } from './harm';
 import { sourceOf, type Piece } from './pieces';
-import { momentOf, type Moment } from './rules';
+import { compared, EVERYONE, HER, HIM, momentOf, OTHER_ONE, PERSONS, PRETEND, type Moment } from './rules';
+import { handsOver, refuses, wholeOf } from './said';
 import { plain, same } from './words';
 
 // ---- One spelling ----
@@ -34,11 +35,13 @@ const LIMB = `(?:${[...new Set(LIMBS.slice(3, -1).split('|').map(loose))].join('
 type Kind = 'state' | 'breath' | 'care' | 'ask' | 'rest' | 'tears' | 'quiet' | 'comfort' | 'fight' | 'thing' | 'broken' | 'place' | 'gear' | 'forbid' | 'halt' | 'stranger' | 'lost' | 'search' | 'rule' | 'look';
 type Side = Exclude<Important, 'first-success' | 'look'>;
 /** 3: named by itself. 2: with any other kind. 1: only beside something heavier. */
-type Sign = { kind: Kind; weight: 1 | 2 | 3; side: Side; words: RegExp };
-const sign = (kind: Kind, weight: Sign['weight'], side: Side, words: string): Sign => ({ kind, weight, side, words: list(words) });
+type Sign = { kind: Kind; weight: 1 | 2 | 3; side: Side; words: RegExp; text: string; /** What is done or fetched against it, not what happened to somebody. */ help?: boolean };
+const sign = (kind: Kind, weight: Sign['weight'], side: Side, words: string, help = false): Sign => ({ kind, weight, side, words: list(words), text: words, help });
+/** The words of the signs as they are written, without their endings: "washroom" is no name, "Sujata" still may be one. */
+let written: Set<string> | null = null;
 const SIGNS: Sign[] = [
-  sign('breath', 3, 'injury', `cant/cannot/not/couldnt/trouble/stopped _ breathe/breathing/breath|wheeze+|wheezing|chok+|choking|turning/gone/going blue|saans _ ruk*/phul*/atak*/ghut*/takleef/dikkat/chadh*|saans nahi|saans _ nahi _ aa|gala ghut*|gala dab*|dam ghut*|gale mein _ atak*/phans*/phas*|swallowed _ water|water _ in/up WHO/your/his/her/the nose/lungs|pani _ naak mein|naak mein _ pani|pani pi gay*|not coming up|under water too long|stuck in WHO/the/your throat|stuck in WHO throat|siti jaisi`),
-  sign('breath', 3, 'injury', `inhaler|nebuliser|nebulizer|epipen|spit it/that out|take/get _ out of your mouth|muh/mooh se _ nikal*|_ muh/mooh mein _ nahi dal*/rakh*|around your/her/his/WHO/the neck|gale se _ nikal*|gale mein _ nahi _ dal*/bandh*/latka*|gale mein _ mat _ dal*/bandh*/latka*`),
+  sign('breath', 3, 'injury', `cant/cannot/not/couldnt/trouble/stopped _ breathe/breathing/breath|out/short of breath|catch/catching WHO/your/his/her breath|wheeze+|wheezing|chok+|choking|turning/gone/going blue|saans _ ruk*/phul*/atak*/ghut*/takleef/dikkat/chadh*|saans nahi|saans _ nahi _ aa|gala ghut*|gala dab*|dam ghut*|gale mein _ atak*/phans*/phas*|swallowed _ water|water _ in/up WHO/your/his/her/the nose/lungs|pani _ naak mein|naak mein _ pani|pani pi gay*|not coming up|under water too long|stuck in WHO/the/your throat|stuck in WHO throat|siti jaisi`),
+  sign('breath', 3, 'injury', `inhaler|nebuliser|nebulizer|epipen|spit it/that out|take/get _ out of your mouth|muh/mooh se _ nikal*|_ muh/mooh mein _ nahi dal*/rakh*|around your/her/his/WHO/the neck|gale se _ nikal*|gale mein _ nahi _ dal*/bandh*/latka*|gale mein _ mat _ dal*/bandh*/latka*`, true),
   sign('state', 3, 'injury', `bleed+|bleeding|bled|blood|khun|khoon|nosebleed|swollen|swelling|suj*|sujan|unconscious|passed out|faint+|behosh|dizzy|giddy|vomit+|vomiting|threw up|throwing up|ulti ho/kar/aa*|fractur+|sprain+|dislocated|moch|blister|blisters|chhala|chhale|chhil gay*|sting|stung|dank mar*|concussion|seizure|fit aa*|chakkar aa*/aa|sar/sir ghum*|not answering/responding/moving/talking/waking|wont wake|jawab nahi _ de|hil nahi raha|aankh/aankhen nahi khol*|nishan pad*|laal/nila/neela pad*|laal/nila/neela nishan|gone/went/turned/turning/looks/looking/is/are very/so/all/a _ pale/red/white/blue|gone/went/turned/turning pale/red/white/blue|landed on WHO/his/your/the/my LIMB|landed on his/her/your/my LIMB|scrape|scraped|graze|grazed|knocked out|limping|langda*|cramp|cramps`),
   sign('state', 2, 'injury', `LIMB _ hurt+/pain/paining/sore|pain|hurt+|dard|dukh*|LIMB _ still _ spinning|head _ spinning|LIMB _ lag* gay*/hai|LIMB _ red/pale/blue/cold/numb/stiff|LIMB _ laal/thanda/sunn|laal _ ho gay*|cough+|coughing|khansi|khaansi|shiver+|shivering|kamp*|weak|kamjori|kamzori|fever|bukhar|rash|itching|khujli|daane|sick|unwell|tabiyat|bol _ nahi rah*|kuch _ nahi bol* rah*|collid+|takra*|jam gay*/ho|LIMB phans*/phas*/atak*|LIMB _ stuck/caught|overheat+|pasina _ bahut|tired and|too hot|bahut garmi|garmi lag*|scratch+|cut on|bump on|bruise|bruised|kat gay*|kaat gay*/liy*`),
   sign('care', 2, 'injury', `ice|ice pack|barf|thanda/thande/cold _ pack/packet/pani/water/compress|plaster|bandage|band aid|bandaid|patti|gauze|first aid|aid kit|medicine|medical room|dawa|dawai|goli kha*|ointment|antiseptic|dettol|cream laga*|marham|tel laga*|cotton|rui|rumal|tissue|sip|sips|ors|electrolyte+|glucose|nimbu pani|lemon water|puff|puffs|pump hai/lo|lie down|lay WHO down|lay her/him down|let jao|litao|lita do|leta do|letao|hava aane|hawa aane|give WHO/her/him _ air/space|air for|call/phone/ring/message/tell/bula*/phone _ your/her/his/mummy/papa/mom/mum/dad/mother/father/parents/doctor/ambulance/home/nurse|mummy/papa/mamma/ghar/didi/doctor/nurse ko _ phone/call/message/bula*/bata*/bol*|doctor|hospital|ambulance|nurse|bring/get WHO/her/his/the/some _ bottle/water/towel/chair/ice|towel lao|dabao/dabakar/pakad*/pinch _ naak/nose|naak _ dab*|naak ko _ dab*|press _ here|yahan se _ dab*`),
@@ -68,6 +71,9 @@ const SIGNS: Sign[] = [
 /** Told by the rules, and by itself a thing that a coach must never miss. */
 const GRAVE = list(`head|sar|sir|sar pe|breath+|breathing|saans|bleed+|bleeding|blood|khun|khoon`);
 
+const isWritten = (word: string): boolean => { written ??= new Set(SIGNS.flatMap(s => s.text.split(/[ |/]+/)).filter(w => /^[a-z]{4,}$/.test(w)).map(loose)); return written.has(word); };
+/** A word of the signs, with its endings. */
+const ofSign = (word: string): boolean => /^\p{L}{3,}$/u.test(word) && SIGNS.some(s => s.words.test(word));
 /** The words of a piece in one spelling, names as "@". */
 const wordsOf = (p: Piece): string => p.tokens.map(t => (t.c === '@' ? '@' : t.kid === null && t.near !== null && t.c === '#' ? '#' : spell(p.u.words[t.at].text.replace(/[^\p{L}\p{M}\p{N}'’]+/gu, '')) || t.c)).join(' ');
 
@@ -76,7 +82,7 @@ const wordsOf = (p: Piece): string => p.tokens.map(t => (t.c === '@' ? '@' : t.k
 const SPORT = list('maro|maaro|marna|maarna|marne|maarne|marte|maarte|mare|maare|mar ke|maar ke|punch+|punches|kick+|strike+|smash+|throw+|chakkar|gir jao|gir* padna|spin+'), AT_WHO = list('usko/isko/kisi/mujhe/dusre/dost/@/# _ maro/maaro/mare/maare/marna/maarna/marte/maarte/punch+/kick+|ek dusre|each other|mat maro/maaro|maro/maaro/marna/maarna mat|mar*/maar* nahi|dont/not/no/stop _ punch+/kick+/hit+/throw+'), DIZZY = list('chakkar _ aa|chakkar aa*|chakkar _ lag*|ko chakkar|mujhe chakkar|chakkar se');
 /** An arm that comes down is the exercise. */
 const ARM_DOWN = new RegExp(`(?<![^ ])${LIMB} (?:(?:niche|bahut|phir|bar) )*gir(?: (?:raha|rahi|rahe|jata|jati|jate))+(?![^ ])`);
-const TALE = list('ek baar ek|ek bar ek|ek _ tha|ek _ thi|once upon|there was a|there was once|long ago|bahut pehle|kahani|story'), BEFORE = list('pehle/phle _ the/tha/thi/thi/karte/karti _ ab/abhi/aaj|used to _ now/today|before you _ now|earlier _ now'), SONG = list('song|sing|singing|gana|gaana|gane|gaane|gao|gate/gaate/gati/gaati hai/hain/hu/hoon/hun/hue|thumri|bhajan|rhyme|kavita|poem|lyrics|geet|antara|mukhda|chorus');
+const TALE = list('ek baar ek|ek bar ek|once upon|long ago|bahut pehle|kahani|story'), LIKE_TALE = list('ek _ tha|ek _ thi|there was a|there was once'), TODAY = list('now|just|abhi|ab|aaj|today'), SONG_ENDS = list('over|stop|band|khatam|finish+|enough|bas'), BEFORE = list('pehle/phle _ the/tha/thi/thi/karte/karti _ ab/abhi/aaj|used to _ now/today|before you _ now|earlier _ now'), SONG = list('song|sing|singing|gana|gaana|gane|gaane|gao|gate/gaate/gati/gaati hai/hain/hu/hoon/hun/hue|thumri|bhajan|rhyme|kavita|poem|lyrics|geet|antara|mukhda|chorus');
 /** The same piece without some of its words. */
 function without(p: Piece, r: RegExp): Piece {
   const k = wordsOf(p).split(' '), all = new RegExp(r.source, 'g'), text = k.join(' '), gone = new Set<number>(); for (const m of text.matchAll(all)) { const from = text.slice(0, m.index).split(' ').length - 1; for (let i = 0; i < m[0].split(' ').length; i++) gone.add(from + i); }
@@ -95,31 +101,79 @@ const OTHERS = list('somebody|someone|another|the other|other one/boy/girl/child
 // ---- Events ----
 export type Heard = { p: Piece; /** What the rules found in it, but for a first success. */ m: Moment | null; /** Something to look at. */ look: boolean; /** The child it is surely about, if any. */ kids: number[] };
 export type Event = { important: Important; /** The one child it is surely about. */ kid: number | null; pieces: Piece[]; /** Those that say something of the moment, not only a call beside it: they are no line about a child or the class. */ told: Piece[]; /** The most serious piece: its words are the quote. */ main: Piece; weight: number; /** Never behind the limit. */ serious: boolean };
-type Mark = Heard & { k: string; signs: Map<Kind, Sign | { kind: Kind; weight: number; side: Side }>; from: number; to: number; soft: boolean };
-/** Seconds between two stretches of one event, and the longest one. */
+type Mark = Heard & { i: number; k: string; signs: Map<Kind, Sign | { kind: Kind; weight: number; side: Side }>; from: number; to: number; soft: boolean };
+/** Seconds between two stretches of one event, the longest one, and how long a song lasts that was announced. */
 const CLOSE = 12, LONGEST = 90, SUNG = 25;
 const RULE_WEIGHT = 3, SERIOUS_TAGS = new Set(['injury', 'ill', 'door']);
 const kidsIn = (ps: Piece[]) => new Set(ps.flatMap(p => p.tokens.flatMap(t => (t.kid !== null ? [t.kid] : t.near !== null ? [t.near] : []))));
 
-function markOf(h: Heard, sung: boolean): Mark {
-  const { p } = h, k = wordsOf(p), { from, to } = sourceOf(p), signs: Mark['signs'] = new Map(), long = p.whole.pieces.map(wordsOf).join(' '), told = BEFORE.test(long), tale = !p.kids.length && TALE.test(long), soft = !!h.m && (told || tale || sung || onlySport(p, k, h.m)), add = (s: Sign | { kind: Kind; weight: number; side: Side }) => { const had = signs.get(s.kind); if (!had || had.weight < s.weight) signs.set(s.kind, s); };
-  // "Nobody fell", "the ball came down": the harm that was taken back leaves no sign either.
-  const cleared = !h.m && !h.look && (x => x.cleared && !x.kind)(harmIn(p.s, p.kids.length));
-  if (!told) for (const s of SIGNS) if (!(cleared && /^(?:state|breath|tears|broken|fight)$/.test(s.kind)) && s.words.test(k) && !((sung || tale) && (s.weight < 3 || s.kind === 'tears'))) add(s);
+/** "Before ... now": whether this piece speaks only of what was before. What is said about now is judged like everything else. */
+function ofBefore(p: Piece): boolean {
+  const rows = p.whole.pieces.flatMap(x => wordsOf(x).split(' ').map((w, i) => ({ w, at: x.tokens[i]?.at ?? -1 }))), text = rows.map(x => x.w).join(' '), m = BEFORE.exec(text); if (!m) return false;
+  const now = rows[text.slice(0, m.index + m[0].length).split(' ').length - 1].at, after = p.tokens.filter(t => t.at > now); if (!after.length) return true; if (after.length === p.tokens.length) return false;
+  const s = after.map(t => t.c).join(' '), k = wordsOf(p).split(' ').slice(-after.length).join(' '); return !harmIn(s, p.kids.length).kind && !SIGNS.some(x => x.weight > 1 && x.words.test(k));
+}
+/** A harm that no song, no tale and no "before" switches off (decision 24b). A bare fall is none: tales and songs are full of them. */
+function strong(p: Piece, m: Moment, k: string): boolean { return m.tag === 'injury' ? !onlyFell(p.s, p.kids.length) : m.tag === 'door' || (m.tag === 'ill' && !FLAME.test(k)); }
+const FLAME = list('aag|fire');
+function markOf(h: Heard, sung: boolean, i: number): Mark {
+  const { p } = h, k = wordsOf(p), { from, to } = sourceOf(p), signs: Mark['signs'] = new Map(), long = p.whole.pieces.map(wordsOf).join(' '), add = (s: Sign | { kind: Kind; weight: number; side: Side }) => { const had = signs.get(s.kind); if (!had || had.weight < s.weight) signs.set(s.kind, s); };
+  // What only sounds like a tale ("there was a ...") silences weak signs, never what the rules found.
+  const before = ofBefore(p), tale = !p.kids.length && TALE.test(long) && !TODAY.test(long), like = !p.kids.length && LIKE_TALE.test(long) && !TODAY.test(long), context = before || tale || sung, soft = !!h.m && ((context && !strong(p, h.m, k)) || onlySport(p, k, h.m));
+  // "Nobody fell", "the ball came down": only the harm that was taken back leaves no sign, whatever else is said stays (decision 24b).
+  const words = k.split(' '), gone = clearedOf(p.s.split(' ').map((c, n) => (c === '#' && ofSign(words[n]) ? words[n] : c)).join(' '), p.kids.length), left = gone.size ? words.map((w, n) => (gone.has(n) ? '-' : w)).join(' ') : k;
+  const found = SIGNS.filter(s => s.words.test(/^(?:state|breath|tears|fight)$/.test(s.kind) || (s.kind === 'broken' && !h.m && !h.look) ? left : k)), broken = found.some(s => s.kind === 'broken') && found.some(s => s.kind === 'thing' || s.kind === 'gear');
+  for (const s of found) if (!(context || like) || (s.weight > 2 && s.kind !== 'tears') || (broken && /^(?:broken|thing|gear)$/.test(s.kind))) add(s);
   // A bench is a sign only where it is said to be broken.
   if (!signs.has('broken')) signs.delete('gear');
-  if (h.m && !soft) add({ kind: 'rule', weight: RULE_WEIGHT, side: h.m.important as Side }); if (h.look && !told && !tale && !sung ) add({ kind: 'look', weight: 1, side: 'safety' });
-  return { ...h, k, signs, from, to, soft };
+  if (h.m && !soft) add({ kind: 'rule', weight: RULE_WEIGHT, side: h.m.important as Side }); if (h.look && !context && !like) add({ kind: 'look', weight: 1, side: 'safety' });
+  return { ...h, i, k, signs, from, to, soft };
 }
-/** A song is on: it was announced and line follows line, nobody is named in it. */
+/** A song is on: it was announced a moment ago, and nobody is named in it. Its lines do not make it longer. */
 function sungOf(all: Heard[]): boolean[] {
-  let until = -1; return all.map(({ p }) => { const { from, to } = sourceOf(p), k = wordsOf(p), sung = from <= until && !p.kids.length; if (SONG.test(k)) { until = to + SUNG; return false; } if (sung) until = Math.max(until, to + 8); else if (p.kids.length) until = -1; return sung; });
+  let until = -1; return all.map(({ p }) => { const { from, to } = sourceOf(p), k = wordsOf(p); if (SONG.test(k)) { until = SONG_ENDS.test(k) ? -1 : to + SUNG; return false; } if (p.kids.length) until = -1; return from <= until; });
+}
+
+// ---- Whose it is (decision 24a) ----
+/** Kinds that say what happened to somebody; the others are a danger, an order or a help. */
+const HAPPENS = new Set<Kind>(['state', 'breath', 'tears', 'lost', 'search']);
+/** Between a name and what happened to it: nothing but these. */
+const SMALL = '(?:is|was|are|has|had|have|got|gets|ko|ne|to|bhi|bahut|abhi|still|very|really|just|also|again|now|a|ka|ki|ke|se|mein|par|pe|feeling|fir|ab|looks|feels|started|your|you|tum|tumko|tumhe|tumhara|tumhari|tumhare|tera|teri|tere|apko|apki|apke|beta|beti|left|right|(?:lying|sitting|standing)(?: (?:there|here|down|alone))?(?: and)?|LIMB)'.replace('LIMB', LIMB);
+const OWNED = SIGNS.filter(s => HAPPENS.has(s.kind) && s.weight > 1 && !s.help).map(s => new RegExp(`(?<![^ ])@ (?:${SMALL} ){0,6}${s.words.source}`));
+/** Somebody who fetches, sees, tells or helps, and what lies beside somebody: the harm may be another's. */
+const FOR_ANOTHER = any('lao|lana|bring|get|give|do|take|hold|pakdo|pakad|help|madad|call|bulao|tell|told|said|says|say|bola|boli|bolo|batao|bataya|dekho|dekha|dekhi|look|see|saw|watch|show|dikhao|clean|wipe|saaf|paas|wala|wale|wali|near|with|saath|if|agar|jaise|like|because|kyunki|wajah'), LIES = any('(?:blood|khoon|glass|kaanch) (?:\\S+ ){0,3}?(?:floor|farsh|zameen|mat|mats|ground)');
+/** Beside PERSONS, HIM, HER and OTHER_ONE: somebody without a name of the list. */
+const NAMELESS = any('his|her|hers|himself|herself|them|their|theirs|kid|boy|girl|child|baby|bachcha|bachche|bachchi|ladka|ladki|ladke|man|lady|woman|aadmi|aurat|both|dono|two of|one more|ek aur|ek|woh|wo|voh|yeh wala|uske|uski|iske|iski|use|ise|unke|unki|inka|inki|inke|unhe|inhe|kisi|kisika|kisiko|isko|dusre|dusri|coach|guard|aunty|helper|assistant|parent');
+/** "Kabir hurt his knee": his own. */
+const HIS_OWN = /(?<=(?:^| )@ (?:(?:has|just|also|really) )?(?:hurt|hit|bumped|banged|cut|twisted|scraped|knocked|broke|sprained|burnt|burned|scratched|injured) )(?:his|her) (?=\S)/g;
+/** Nobody, or whoever is near and told to come and look: not the one it happened to. */
+const HELPER = /(?<![^ ])(?:(?:koi nahi|nobody|no one|(?:says|said) nothing)(?![^ ])|koi (?:usko |isko )?(?:dekho|bulao|madad)(?![^ ]))/g;
+/** Whether anybody but this child may be meant in a stretch. */
+function anotherIn(w: Piece['whole'], kid: number, main: boolean): boolean {
+  const p = wholeOf(w), s = main ? p.s.replace(HIS_OWN, '').replace(HELPER, '-') : p.s;
+  return p.mixed || p.tokens.some(t => (t.c === '#' && t.near !== kid && !(t.near === null && isWritten(spell(p.u.words[t.at].text)))) || (t.kid !== null && (t.kid !== kid || t.doubt)) || (t.near !== null && t.near !== kid) || (t.perhaps != null && t.perhaps !== kid)) || [PERSONS, HIM, HER, OTHER_ONE, NAMELESS].some(r => r.test(s)) || OTHERS.test(wordsOf(p)) || handsOver(s) || (main && EVERYONE.test(s));
+}
+/** The listed child to whom the words of this one stretch tie the harm, or null. */
+function tiedTo(m: Mark): number | null {
+  const { p, k } = m, { s } = p; const all = p.whole.s.replace(HELPER, '-'); if (p.kids.length !== 1 || m.soft || FOR_ANOTHER.test(all) || LIES.test(s) || PRETEND.test(s) || compared(all)) return null;
+  // Only something to look at: the child is the one the words speak of.
+  const looks = m.signs.size === 1 && m.signs.has('look') && m.kids.length === 1 && /^@ (?:is|was|looks|ko|ka|ki|ke|to|bhi)(?![^ ])/.test(s);
+  const rule = m.m?.important === 'injury' || m.m?.important === 'upset', own = looks || (rule && itsOwn(s)) || OWNED.some(r => r.test(k)) || (LOOKED_FOR.exec(k)?.[0].includes('@') ?? false); return own && !anotherIn(p.whole, p.kids[0], true) ? p.kids[0] : null;
+}
+const LOOKED_FOR = list('where is @|wheres @|where did @ go|where has @ gone|@ kahan hai/gay*/ho|kahan hai @|cant/cannot/couldnt find/see @');
+/** The one child of an event: the main quote ties the harm to it, and from the first to the last stretch, plain ones included, nobody else can be meant, nor a second harm without a name. */
+function childOf(g: Mark[], main: Mark, all: Heard[]): number | null {
+  const kid = tiedTo(main); if (kid === null) return null; const wholes = [...new Set(all.slice(g[0].i, g[g.length - 1].i + 1).map(h => h.p.whole))];
+  if (wholes.some(w => w !== main.p.whole && anotherIn(w, kid, false))) return null;
+  if (g.some(m => m.p.whole !== main.p.whole && !m.p.kids.includes(kid) && ((m.m && m.m.important !== 'safety') || [...m.signs.values()].some(s => /^(?:state|breath|tears)$/.test(s.kind) && s.weight > 1 && !(s as Sign).help)))) return null;
+  // The next breath takes it back: "no no, it is ...".
+  const next = all.slice(g[g.length - 1].i + 1).find(h => h.p.whole !== g[g.length - 1].p.whole)?.p.whole; return next && next.from - main.p.whole.to < CLOSE && refuses(next) ? null : kid;
 }
 const weightOf = (ms: Mark[]) => { const best = new Map<Kind, number>(); for (const m of ms) for (const s of m.signs.values()) best.set(s.kind, Math.max(best.get(s.kind) ?? 0, s.weight)); return best; };
 
 /** The events of a class, in order. What has no sign is in none of them. */
 export async function eventsOf(all: Heard[], breathe: () => Promise<void>): Promise<Event[]> {
-  const sung = sungOf(all), marks: Mark[] = []; for (const [i, h] of all.entries()) { await breathe(); marks.push(markOf(h, sung[i])); }
+  const sung = sungOf(all), marks: Mark[] = []; for (const [i, h] of all.entries()) { await breathe(); marks.push(markOf(h, sung[i], i)); }
   const groups: Mark[][] = []; let now: Mark[] = [], plainOnes = 0, about = new Set<number>(), lastWhole: unknown = null;
   for (const m of marks) {
     const hurt = !m.soft && [...m.signs.values()].some(s => s.weight > 2 || (s.kind === 'look' && m.signs.size === 1 && m.kids.length > 0)), own = hurt ? kidsIn([m.p]) : new Set<number>(), last = now[now.length - 1];
@@ -127,16 +181,16 @@ export async function eventsOf(all: Heard[], breathe: () => Promise<void>): Prom
     if (last && (m.from - last.to >= CLOSE || plainOnes > 1 || m.to - now[0].from > LONGEST || (own.size > 0 && about.size > 0 && ![...own].some(x => about.has(x))))) { groups.push(now); now = []; about = new Set(); }
     now.push(m); plainOnes = 0; lastWhole = m.p.whole; for (const x of own) about.add(x);
   }
-  if (now.length) groups.push(now); return groups.flatMap(g => eventOf(g) ?? []);
+  if (now.length) groups.push(now); return groups.flatMap(g => eventOf(g, all) ?? []);
 }
-function eventOf(g: Mark[]): Event | null {
+function eventOf(g: Mark[], all: Heard[]): Event | null {
   const best = weightOf(g), kinds = [...best].filter(([k]) => k !== 'look').map(([, w]) => w), total = kinds.reduce((a, b) => a + b, 0), top = Math.max(0, ...kinds), sure = top >= 3 || (top === 2 && total >= 3);
   // One sign that is no strong fact, or several that every class has: nothing, unless the rules ask the coach to look.
   if (!sure && !best.has('look')) return null;
-  const heavy = (m: Mark) => Math.max(...[...m.signs.values()].map(s => s.weight)) * 10 + m.signs.size + (m.m && !m.soft ? 5 : 0), main = [...g].sort((a, b) => heavy(b) - heavy(a) || a.from - b.from)[0];
-  const sides = new Map<Side, number>(); for (const m of g) for (const s of m.signs.values()) if (s.kind !== 'look') sides.set(s.side, (sides.get(s.side) ?? 0) + s.weight ** 2 * (s.kind === 'rule' ? 2 : 1));
-  const side = [...sides].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'safety', kids = kidsIn(g.map(m => m.p)), told = new Set(g.flatMap(m => (m.soft ? [] : m.kids))), other = g.some(m => m.signs.size > 0 && !m.p.kids.length && OTHERS.test(m.k));
-  const kid = told.size === 1 && kids.size === 1 && !other ? [...told][0] : null, serious = g.some(m => (m.m && !m.soft && (SERIOUS_TAGS.has(m.m.tag) || (m.m.tag !== 'care' && GRAVE.test(m.k)))) || [...m.signs.values()].some(s => s.weight === 3 && s.kind !== 'rule' && s.kind !== 'tears')) || (best.has('broken') && ['thing', 'gear', 'place'].some(k => best.has(k as Kind))) || (best.has('stranger') && (best.has('place') || best.has('forbid'))) || (best.has('lost') && best.has('search'));
+  const heavy = (m: Mark) => Math.max(...[...m.signs.values()].map(s => s.weight)) * 100 + (tiedTo(m) !== null ? 50 : 0) + m.signs.size + (m.m && !m.soft ? 5 : 0), main = [...g].sort((a, b) => heavy(b) - heavy(a) || a.from - b.from)[0];
+  // Kind and quote come from the same piece (decision 24a).
+  const sides = new Map<Side, number>(); for (const s of main.signs.values()) if (s.kind !== 'look') sides.set(s.side, (sides.get(s.side) ?? 0) + s.weight ** 2 * (s.kind === 'rule' ? 2 : 1));
+  const side = [...sides].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'safety', kid = childOf(g, main, all), serious = g.some(m => (m.m && !m.soft && (SERIOUS_TAGS.has(m.m.tag) || (m.m.tag !== 'care' && GRAVE.test(m.k)))) || [...m.signs.values()].some(s => s.weight === 3 && s.kind !== 'rule' && s.kind !== 'tears')) || (best.has('broken') && ['thing', 'gear', 'place'].some(k => best.has(k as Kind))) || (best.has('stranger') && (best.has('place') || best.has('forbid'))) || (best.has('lost') && best.has('search'));
   return { important: sure ? side : 'look', kid, pieces: g.map(m => m.p), told: g.filter(m => sure && [...m.signs.values()].some(s => s.weight > 2)).map(m => m.p), main: main.p, weight: total + 2 * kinds.length + (sure ? 100 : 0), serious: serious && sure };
 }
 /** At most thirty an hour, most serious first; a serious one is never left out (decision 23c). */

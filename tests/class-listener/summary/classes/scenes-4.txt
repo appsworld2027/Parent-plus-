@@ -1,0 +1,61 @@
+# children: Vivaan, Anika, Reyansh, Trisha, Siddharth, Pranav, Khushi | plan: warm up, skating laps, obstacle round, cool down | skills: balance, turning
+40	-	-	everyone helmet check karo pehle
+3	Trisha	-	trisha strap tight karo
+5	Trisha	M1:injury	oh no trisha tumhari elbow chhil gayi hai blood aa raha hai
+2	Trisha	M1:injury	bench pe baitho i will clean it
+4	-	-	others keep doing your laps
+40	Reyansh	-	reyansh tumhara lap done good job
+3	-	-	chalo next wala start line pe aao
+4	-	-	knees bent rakhna
+5	-	M2:injury	arre seedha wrist ke bal gira bahut zor se
+2	-	M2:injury	dont move it haath ko aise hi rakho
+6	Reyansh	-	reyansh tum ice leke aao fast
+40	-	-	obstacle round ready
+3	Vivaan	-	vivaan slow lena turn
+4	-	-	arre yaar kal ka match dekha kya
+6	Vivaan	M3:injury	vivaan sar pe lagi kya helmet crack ho gaya hai
+2	Vivaan	M3:injury	tumhe chakkar aa raha hai na bas ab skating band
+40	-	-	floor pe yeh paani kisne giraya
+3	-	M4:safety	poora corner geela hai koi phisal jayega
+4	Anika	-	anika cone udhar mat rakho
+2	-	M4:safety	jab tak pocha nahi lagta us side koi nahi jayega
+5	-	-	middle mein practice karo
+40	Siddharth	-	siddharth last time you never had any problem with heat
+4	-	-	always first on the rink
+3	Siddharth	M5:heat	par aaj face ekdum laal hai aur sar ghoom raha hai tumhara
+2	Siddharth	M5:heat	helmet utaro paani piyo ac ke paas baitho
+5	-	-	baaki log continue
+40	-	-	cool down song chalao
+2	-	-	gir ke uthna uth ke girna
+3	-	-	heartbreak ho gaya dil toot gaya
+4	-	-	i am dying i am dying woh wala part
+3	Khushi	-	khushi dance achha karti ho
+40	-	-	uncle ji aaj dikh nahi rahe
+3	-	-	haan unka bike se accident ho gaya tha tv pe serial mein jaise
+4	-	-	mazak kar raha hoon woh chai lene gaye hain
+2	Anika	-	anika hasna band skate pe dhyan
+6	-	-	chalo ek aur round
+40	Anika	-	anika tumne dekha kaise hua
+3	-	-	yes sir
+5	-	M6:injury	woh meri friend ki mummy gate pe slip hui
+2	-	M6:injury	unke pair mein bahut pain hai uth nahi pa rahi
+4	Anika	-	thank you anika batane ke liye
+40	Khushi	-	khushi aur pranav ek doosre se door raho
+4	-	-	relay mein jhagda nahi chahiye
+3	Pranav	M7:injury	pranav ke ankle pe skate ka wheel lag gaya sujan aa gayi
+2	Pranav	M7:injury	pranav jootha utaro dikhao
+6	Khushi	-	khushi tum apna lap poora karo
+40	Vivaan	-	vivaan finish ho gaya tumhara
+3	-	-	ab dusra bachcha aayega
+4	-	-	arre iski aankh mein kuch chala gaya
+2	-	M8:injury	rub mat karo aankh laal ho gayi hai paani se dho
+5	Vivaan	-	vivaan uska bag side mein rakh do
+40	-	-	parents aa gaye kya
+3	Reyansh	-	reyansh kahan gaya
+4	-	-	woh toh apni mummy ke saath nikal gaya maine dekha
+5	Trisha	M9:missing	par trisha kahan hai uski skates padi hain aur woh kahin nahi hai
+2	Trisha	M9:missing	washroom parking sab jagah dekho abhi
+40	-	-	window ke paas koi ball mat khelna
+3	-	M10:broken	arre glass toot gaya poore rink pe tukde hain
+2	-	M10:broken	sab ruk jao koi move nahi karega
+5	Siddharth	-	siddharth jhaadu wale bhaiya ko bulao

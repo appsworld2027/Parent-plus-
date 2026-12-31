@@ -34,6 +34,8 @@ export const piecesIn = (p: Piece): Piece[] => p.whole.pieces.filter(x => x === 
 const TURNS = 'next|now|ab|abhi|chalo|then|phir|and|aur|but|lekin|magar|ok|okay', SMALL = /^(?:accha|ok|okay|ji|haan|hey|oye|arre|so|and|aur|now|ab|abhi|chalo|hello|hi|yes|beta|beti|please|phir|se|then|but|lekin|next)$/, TURN = new RegExp(`^(?:${TURNS})$`);
 /** Behind the name: the words go on to somebody else. */
 const HANDS_ON = any('(?:now|ab|abhi|chalo|then|phir|and|aur|next|but|lekin|okay|ok) (?:its |it is )?(?:you|your|yours|tum|tumhara|aap|tu|#)|(?:you|tum|aap) (?:too|also|bhi)|next(?! (?:class|time|week|lesson|to|step))|(?:somebody|someone|anyone|koi) else|koi aur'), TURN_OF = any('(?:your|tumhara|meri|my|her|his|whose|uska) (?:turn|baari|bari|chance)|@ (?:ki |ka )?(?:turn|baari|bari|chance)|(?:is|its) next');
+/** The words go on to somebody else, or give somebody a turn. */
+export const handsOver = (s: string): boolean => HANDS_ON.test(s) || TURN_OF.test(s);
 /** "@ ka balance", "@ ki awaaz": a thing of this child. Whoever else belongs to the child is somebody else. */
 const OF = /@ (?:ka|ki|ke) (\S+)/;
 const REFUSED = /^(?:(?:oh|arre|ok|okay|accha|haan) )*(?:no|nahi|na|not|sorry|galat|wrong|matlab|never|i (?:mean|meant|said)|almost|nearly|lagbhag)(?![^ ])|(?:count nahi|(?:not|doesnt|didnt|dont) count|not yet|not quite|galti se|by mistake)(?![^ ])/;
