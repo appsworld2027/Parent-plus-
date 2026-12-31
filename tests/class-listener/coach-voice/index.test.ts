@@ -15,3 +15,8 @@ it('a refusal of the phone is told in its own words', async () => { phone.gives.
 it('the download tells how far it is and lets go of the listener, also when it fails', async () => { const v = (await load())!, told: number[] = []; await v.download!(p => told.push(p)); expect(told).toEqual([0.5]); phone.gives.download = new Error('x'); await expect(v.download!(() => undefined)).rejects.toThrow('x'); expect(phone.ears.size).toBe(0); });
 it('gives each mark to its own stretch', async () => { phone.gives.mark = ['coach', 'unsure']; expect(await (await load())!.mark!('c-1', [{ id: 'a', from: 1, to: 5 }, { id: 'b', from: 6, to: 7 }])).toEqual({ a: 'coach', b: 'unsure' }); expect(phone.calls).toEqual([['mark', 'c-1', [1, 6], [5, 7]]]); });
 it('fewer answers than stretches are no answer', async () => { phone.gives.mark = ['coach']; await expect((await load())!.mark!('c-1', [{ id: 'a', from: 1, to: 5 }, { id: 'b', from: 6, to: 7 }])).rejects.toThrow(); });
+it('what Expo puts around the reason is not shown to the coach', async () => {
+  const around = (why: string) => new Error(`Call to function 'ListenerCoachVoice.enrol' has been rejected.\n→ Caused by: ${why}`), v = (await load())!;
+  phone.gives.enrol = around('It was too quiet or too short. Hold the phone closer.'); expect((await v.enrol(0)).why).toBe('It was too quiet or too short. Hold the phone closer.');
+  phone.gives.download = around('The connection broke off. Tap again to go on from here.'); await expect(v.download!(() => undefined)).rejects.toThrow(/^The connection broke off\. Tap again to go on from here\.$/);
+});

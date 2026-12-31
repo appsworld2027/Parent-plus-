@@ -9,13 +9,16 @@ type Native = {
 const phone = requireOptionalNativeModule<Native>('ListenerCoachVoice');
 const recorder = requireOptionalNativeModule<{ ask(): Promise<'granted' | 'refused' | 'blocked'> }>('ListenerRecorder');
 
+/** Our own sentence. Expo puts "Call to function … has been rejected. → Caused by: " before it. */
+const plain = (e: unknown): string | null => (e instanceof Error && e.message.split('Caused by: ').at(-1)!.trim()) || null;
+
 export const coachVoice: CoachVoice | undefined = phone ? {
   state: () => phone.state(),
   async enrol(sentence) {
-    try { if ((await recorder?.ask()) !== 'granted') return { ok: false, why: 'The microphone is not allowed for this app.' }; await phone.enrol(sentence); return { ok: true, why: null }; } catch (e) { return { ok: false, why: e instanceof Error && e.message ? e.message : null }; }
+    try { if ((await recorder?.ask()) !== 'granted') return { ok: false, why: 'The microphone is not allowed for this app.' }; await phone.enrol(sentence); return { ok: true, why: null }; } catch (e) { return { ok: false, why: plain(e) }; }
   },
   remove: () => phone.remove(),
-  async download(onProgress) { const s = phone.addListener('onDownload', p => onProgress(p.part)); try { await phone.download(); } finally { s.remove(); } },
+  async download(onProgress) { const s = phone.addListener('onDownload', p => onProgress(p.part)); try { await phone.download(); } catch (e) { throw new Error(plain(e) ?? 'It could not be got.'); } finally { s.remove(); } },
   async mark(id, stretches) {
     const marks = await phone.mark(id, stretches.map(s => s.from), stretches.map(s => s.to)); if (marks.length !== stretches.length) throw new Error('Not every stretch was answered.');
     return Object.fromEntries(stretches.map((s, i) => [s.id, marks[i]]));

@@ -42,8 +42,8 @@ const STEPS = {
   },
   /** One wrong byte: refused before use, thrown away, and the reason said. */
   async damaged() {
-    const kept = phone.shell(`cp -p ${MODEL} /data/local/tmp/model && stat -c %u ${MODEL}`); phone.shell(`printf x | dd of=${MODEL} bs=1 seek=1000 conv=notrunc 2>/dev/null`);
-    await card(); await tap(/^Read the three sentences$/); must(await read('coach0', /damaged/), 'a damaged model is refused with its reason'); phone.photo('voice-damaged'); must(!phone.maybe(`ls ${MODEL}`), 'and thrown away');
+    if (!phone.shell(`sha256sum ${MODEL}`).startsWith(SHA256)) throw new Error('the model is not right to begin with'); const kept = phone.shell(`cp -p ${MODEL} /data/local/tmp/model && stat -c %u ${MODEL}`); phone.shell(`printf x | dd of=${MODEL} bs=1 seek=1000 conv=notrunc 2>/dev/null`);
+    await card(); await tap(/^Read the three sentences$/); must(await read('coach0', /damaged/), 'a damaged model is refused with its reason'); must(!words().some(w => /Call to function/.test(w)), 'in our own words alone'); phone.photo('voice-damaged'); must(!phone.maybe(`ls ${MODEL}`), 'and thrown away');
     phone.shell(`cp /data/local/tmp/model ${MODEL} && chown ${kept}:${kept} ${MODEL} && restorecon ${MODEL}; rm /data/local/tmp/model`);
   },
   async sentences() {
