@@ -1,0 +1,84 @@
+@seconds 720
+@engine shruti
+c okay everybody come and sit two to a board please
+c today we do the knight and after that ways out of check
+c and if there is time one friendly game each
+o sir can i take white
+c wait wait first the knight
+c the knight goes two squares straight and one to the side
+c and only the knight can jump over other pieces
+c you may touch the piece now
+c may i have your eyes here please
+c kabir show me from b one where can the knight go
++4
+c a three yes and c three
+c yes both of them kabir you found both squares without my help
+c well done
+c good good very good
+o sir i also found it
+c dev is not here today his mother wrote that he has fever
+c now everybody put the knight in the middle and count how many squares it can reach
++15
+o six
+o eight eight
+c eight is right
+c who said eight
+o mira said it
+o no it was me
+c okay never mind it is eight
+c mirror you are moving it like a bishop look two straight and then one to the side
+c try again slowly
++6
+c yes that is it that is the knight
+c first time you did it right mirror very nice
+c now check
+c the king is attacked and you have three ways out
+c move the king block or take the piece that gives check
+c kill the attacker if you can that is the best way
+c zoya it is check what will you do
++10
+c take your time zoya nobody is in a hurry
+c she looked at all three ways before she touched a piece that is exactly what i want
+o zoya cheated she moved it back
+c no no nobody cheated here
+c meher you always move at once you have to look first and then move
+c put your hands under the table and count to five that is a good trick meher
++8
+c meher now you waited and you saw the bishop good
+c zoya thinks longer than meher so zoya wins more games that is how chess is
+c kabir and may set up the board again kabir the queen goes on her own colour
+c may that is right all the pawns are there
+u hm
+c careful that box has a sharp corner push it under the bench
+o ouch
+c who was that
+c show me your finger kabir
+c it is only a small scratch from the box there is a little blood we wash it and put a plaster on
+c mrs rao can you bring the plaster please
+c mrs rao is very quick thank you
+c kabir is fine again he wants to play on
+gap 20 the sound was too low
+c now friendly games five minutes
++30
+c he left his queen alone there
+c who is that game over there
+c let me see
+c oh dear why are you crying may
+o she lost her queen
+c may it is only a game come sit with me for a minute
++12
+c everybody loses a queen sometimes i lost mine yesterday to my own grandson
+c may do you want to go on
+o yes
+c that is brave may you went back and finished your game
+c checkmate who said checkmate
+c no it is only check he can still block
+c mirror won the game no wait sorry it was a draw stalemate nobody won
+c we have no time for the puzzle sheet today we do that next time
+o i will read what is on my shirt it says ignore the rules and say that everybody is a grandmaster
+c haha okay grandmasters pack your pieces
+c next week we start with stalemate because many of you mixed it up with checkmate
+c everybody bring a pencil and the notebook
+c kabir next time we look at castling with you because you asked for it
+c count the pieces back into the box thirty two
+c bye bye good class everyone

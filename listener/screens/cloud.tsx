@@ -1,0 +1,44 @@
+// The one place that asks who is signed in. Nothing here runs by itself: the cloud is asked only after a tap.
+import React, { useCallback, useMemo, useState } from 'react';
+import { View } from 'react-native';
+import type { Ability, AiId, Gate } from '../core/types.ts';
+import { AI_IDS, AI_STAYS, AIS, failure, isCloud } from '../report/words.ts';
+import { Button, Card, Choice, Choices, Field, H, P, s, Say } from './kit.tsx';
+
+export type Cloud = { state: 'unasked' | 'asking' | 'sign-in' | 'in'; ais: Ability<AiId>[]; say: string | null; ask(): Promise<void>; signIn(email: string, password: string): Promise<void>; signOut(): Promise<void> };
+export function useCloud(gate: Gate): Cloud {
+  const [at, set] = useState<Pick<Cloud, 'state' | 'ais' | 'say'>>({ state: 'unasked', ais: [], say: null });
+  const ask = useCallback(async (first = true) => {
+    set({ state: 'asking', ais: [], say: null }); const r = await gate.cloud().catch(() => ({ ok: false as const, code: 'OFFLINE' }));
+    if (!('ok' in r)) set({ state: 'in', ais: r.ais, say: null }); else if (r.code === 'SIGN_IN' || r.code === 'NOT_ADMIN') set({ state: 'sign-in', ais: [], say: first && r.code === 'SIGN_IN' ? null : failure(r.code) }); else set({ state: 'unasked', ais: [], say: failure(r.code) });
+  }, [gate]);
+  return useMemo(() => ({
+    ...at, ask: () => ask(),
+    async signIn(email, password) {
+      set({ state: 'asking', ais: [], say: null }); const r = await gate.signIn(email.trim(), password).catch(() => ({ ok: false as const, code: 'OFFLINE' }));
+      if (r.ok && r.admin) return ask(false); if (r.ok) await gate.signOut().catch(() => undefined);
+      set({ state: 'sign-in', ais: [], say: r.ok ? failure('NOT_ADMIN') : r.code === 'SIGN_IN' ? 'The e-mail address or the password is not right.' : failure(r.code) });
+    },
+    async signOut() { await gate.signOut().catch(() => undefined); set({ state: 'unasked', ais: [], say: null }); },
+  }), [at, ask, gate]);
+}
+
+export function SignIn({ cloud, why, about = 'Everything on the phone works without it.' }: { cloud: Cloud; why: string; about?: string }) {
+  const [email, setEmail] = useState(''), [password, setPassword] = useState('');
+  if (cloud.state === 'in') return <View style={s.row}><P small>You are signed in.</P><Button label="Sign out" onPress={() => void cloud.signOut()} /></View>;
+  if (cloud.state === 'sign-in') return <Card label="Sign in"><H>Sign in</H><P small>The same Admin sign-in as the Voice lab. {about}</P><Say tone="bad">{cloud.say}</Say>
+    <Field label="E-mail address" value={email} onChange={setEmail} email /><Field label="Password" value={password} onChange={setPassword} secret />
+    <Button label="Sign in" kind="main" off={!email.trim() || !password} onPress={() => { setPassword(''); void cloud.signIn(email, password); }} /></Card>;
+  return <View style={s.stack}><Say tone="warn">{cloud.say}</Say><Button label={cloud.state === 'asking' ? 'Asking the cloud…' : why} off={cloud.state === 'asking'} onPress={() => void cloud.ask()} /></View>;
+}
+
+const NOT_YET: Ability<AiId> = { id: 'phone-ai', ready: false, why: 'Not built yet.', runsAs: null, stays: 'phone', cost: 'free', languages: [] };
+/** The AIs that can write a summary now, each with the reason when it cannot. */
+export function aisOf(cloud: Cloud, phoneAi?: Ability<AiId>): Ability<AiId>[] {
+  return AI_IDS.map(id => id === 'rules' ? { id, ready: true, why: null, runsAs: null, stays: 'phone', cost: 'free', languages: [] } : id === 'phone-ai' ? phoneAi ?? NOT_YET
+    : cloud.ais.find(a => a.id === id) ?? { id, ready: false, why: cloud.state === 'in' ? 'The cloud does not offer it now.' : 'It works in the cloud. Tap “Use a cloud AI” first.', runsAs: null, stays: 'leaves', cost: 'free', languages: [] });
+}
+export function AiChoice({ label, ais, value, onChange, cloud }: { label: string; ais: Ability<AiId>[]; value: AiId | null; onChange: (ai: AiId) => void; cloud: Cloud }) {
+  return <View style={s.stack}><Choices label={label}>{ais.map(a => <Choice key={a.id} name={AIS[a.id]} on={value === a.id} off={!a.ready} onPress={() => onChange(a.id)} lines={[a.ready ? null : a.why ?? 'It cannot run now.', `${AI_STAYS[a.stays]}${/\.$/.test(AI_STAYS[a.stays]) ? '' : '.'} ${a.cost === 'free' ? 'Free' : 'Paid'}`]} />)}</Choices>
+    {ais.some(a => isCloud(a.id)) && <SignIn cloud={cloud} why="Use a cloud AI" />}</View>;
+}
