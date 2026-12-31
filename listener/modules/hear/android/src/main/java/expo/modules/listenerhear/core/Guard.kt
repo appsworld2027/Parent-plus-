@@ -48,33 +48,38 @@ internal enum class Blame { HERS, NOT_HERS, NOBODY_KNOWS;
  * - a crash of hers: that stretch is left out from then on; after a crash while loading, or a second one, she rests until a new version of the app;
  * - the coach, the phone, an update, our own Java: nothing is blamed, the stretch is heard again;
  * - nobody knows: that stretch is left out, but she does not rest for it; only when loading ends so twice running, or there would be no end to it.
- * The files hold class, place, version, process and time, never a word or a name.
+ * A file that cannot be read, or holds something else, never throws, or no engine at all would hear: a marker counts as a load that ended for no known reason, the book as empty where it cannot be read, and `note` says so.
+ * The files hold class, place, version, process and time, never a word or a name. The places of a deleted class go with it (`keep`); how often she crashed and that she rests stay.
  * Make it once per process, before the first call. `folder`: outside every backup.
  */
 class Guard(private val folder: File, private val app: String, private val past: Past, private val now: () -> Long = System::nanoTime) {
   private data class Place(val id: String, val first: Long, val end: Long)
+  private class Mark(val app: String, val pid: Int, val at: Long, val boot: Int?, val place: Place?)
   private val marker = File(folder, "shruti-now.json"); private val book = File(folder, "shruti-broke.json")
-  @Volatile private var places: List<Place> = emptyList(); private var crashes = 0; /** Loads that ended for no known reason since the last one that came back. */ private var unsure = 0; private var saved = true
+  @Volatile private var places: List<Place> = emptyList(); private var crashes = 0; /** Loads that ended for no known reason since the last one that came back. */ private var unsure = 0; @Volatile private var saved = true
   /** Since when a call runs. */ @Volatile private var since: Long? = null
 
   /** null: she may hear; otherwise why she rests. Never waits for a running call. */
   @Volatile var why: String? = null; private set
+  /** Not null: the files of the last start could not be read. She may hear all the same. */ var note: String? = null; private set
   /** One call has run for two minutes; it hears 30 s of sound at most. */
   val stuck: Boolean get() = since?.let { now() - it > Blame.HANGING_MS * 1_000_000 } ?: false
 
   init {
-    read(book)?.let { o ->
-      val p = o.getJSONArray("places"); places = (0 until p.length()).map { place(p.getJSONObject(it)) }
-      if (o.getString("app") == app) { crashes = o.getInt("crashes"); unsure = o.getInt("unsure"); if (o.getBoolean("rests")) why = RESTS }
+    if (book.exists()) part(null) { JSONObject(book.readText()) }?.let { o ->
+      val p = part(JSONArray()) { o.getJSONArray("places") }; places = (0 until p.length()).mapNotNull { part(null) { place(p.getJSONObject(it)) } }
+      if (part("") { o.getString("app") } == app) { crashes = part(0) { o.getInt("crashes") }; unsure = part(0) { o.getInt("unsure") }; if (part(false) { o.getBoolean("rests") }) why = RESTS }
     }
-    if (marker.exists()) { broke(read(marker)); save() }
+    if (marker.exists()) { broke(part(null) { mark(JSONObject(marker.readText())) }); save() } else if (note != null) save()
   }
-  private fun broke(m: JSONObject?) {
-    val mine = m == null || m.getString("app") == app; val at = m?.takeIf { it.has("class") }?.let(::place)
+  /** What can be read of a file; the rest is `none`, and said. */
+  private fun <T> part(none: T, f: () -> T): T = try { f() } catch (_: Exception) { note = UNREAD; none }
+  private fun broke(m: Mark?) {
+    val mine = m == null || m.app == app; val at = m?.place
     // Written down already, but the marker was not removed any more.
     if (at != null && at in places) return
-    val began = m?.getLong("at") ?: 0; val boot = past.boot
-    val blame = Blame.of(m?.let { past.exit(it.getInt("pid"), began) }, began, at == null, m != null && boot != null && m.has("boot") && m.getInt("boot") != boot)
+    val began = m?.at ?: 0; val boot = past.boot
+    val blame = Blame.of(m?.let { past.exit(it.pid, began) }, began, at == null, boot != null && m?.boot != null && m.boot != boot)
     if (blame == Blame.NOT_HERS) return
     if (at != null) places = places + at
     if (!mine) return
@@ -87,6 +92,13 @@ class Guard(private val folder: File, private val app: String, private val past:
     override fun <T> during(first: Long, end: Long, f: () -> T): T = marked(json(Place(classId, first, end)), f)
   }
 
+  /** Forgets the places of classes that are not on the phone any more; when a class was deleted and at every start. Waits for no call and leaves its marker alone. */
+  fun keep(exists: (String) -> Boolean) = synchronized(book) {
+    val left = places.filter { exists(it.id) }
+    // Not written now: before she hears again, or at the next start.
+    if (left.size < places.size) { places = left; if (!writeBook()) saved = false }
+  }
+
   /** The lock of the engine itself: one call, one marker. */
   private fun <T> marked(what: JSONObject, f: () -> T): T = synchronized(Shruti.ONE) {
     if (!saved) save()
@@ -95,19 +107,18 @@ class Guard(private val folder: File, private val app: String, private val past:
   }
 
   /** The marker goes only when the book is safe. */
-  private fun save() {
-    saved = write(book, JSONObject().put("app", app).put("crashes", crashes).put("unsure", unsure).put("rests", why != null).put("places", JSONArray(places.map(::json))))
-    if (saved) marker.delete()
-  }
+  private fun save() = synchronized(book) { saved = writeBook(); if (saved) marker.delete() }
+  private fun writeBook() = write(book, JSONObject().put("app", app).put("crashes", crashes).put("unsure", unsure).put("rests", why != null).put("places", JSONArray(places.map(::json))))
   /** Whole or not at all. */
-  private fun write(f: File, o: JSONObject): Boolean = try {
-    val part = File(f.path + ".part"); FileOutputStream(part).use { it.write(o.toString().toByteArray()); if (f == book) it.fd.sync() }; part.renameTo(f)
-  } catch (_: java.io.IOException) { false }
-  private fun read(f: File) = try { if (f.isFile) JSONObject(f.readText()) else null } catch (_: Exception) { null }
+  private fun write(f: File, o: JSONObject): Boolean { val part = File(f.path + ".part"); return try {
+    FileOutputStream(part).use { it.write(o.toString().toByteArray()); if (f == book) it.fd.sync() }; part.renameTo(f)
+  } catch (_: java.io.IOException) { part.delete(); false } }
   private fun json(p: Place) = JSONObject().put("class", p.id).put("first", p.first).put("end", p.end)
-  private fun place(o: JSONObject) = Place(o.getString("class"), o.getLong("first"), o.getLong("end"))
+  private fun place(o: JSONObject) = Place(o.getString("class"), o.getLong("first"), o.getLong("end")).also { require(it.first in 0 until it.end) }
+  private fun mark(o: JSONObject) = Mark(o.getString("app"), o.getInt("pid"), o.getLong("at"), if (o.has("boot")) o.getInt("boot") else null, if (o.has("class")) place(o) else null)
 
   companion object {
+    const val UNREAD = "what was noted of an earlier crash could not be read"
     const val HERE = "Shruti broke the app off here"
     const val RESTS = "Shruti broke the app off, so she rests until there is a new version of the app"
     const val HANGS = "Shruti does not answer any more; close the app and open it again"

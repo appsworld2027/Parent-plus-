@@ -2,6 +2,7 @@ package expo.modules.listenerrecorder
 
 import android.content.Context
 import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** The recorded classes, for the module, the service and the engines (listener/modules/hear). */
 object Recordings {
@@ -9,6 +10,10 @@ object Recordings {
   @Volatile internal var running: String? = null
   private val cutOff = LinkedHashSet<String>()
   private val delay by lazy { Delay.measure({ AacEncoder() }, { AacDecoder() }) }
+
+  /** Called after one class or all were deleted, so that an engine forgets what it noted of them outside their folders. */
+  val onDeleted = CopyOnWriteArrayList<(Context) -> Unit>()
+  internal fun deleted(context: Context) = onDeleted.forEach { f -> runCatching { f(context.applicationContext) } }
 
   fun store(context: Context) = ClassStore(context.applicationContext.filesDir)
   fun dir(context: Context, classId: String): File = store(context).dir(classId)
