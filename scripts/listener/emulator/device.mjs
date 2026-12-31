@@ -125,7 +125,9 @@ export const why = name => { writeFileSync(join(OUT, `${name}-log.txt`), [maybe(
 export const inFront = () => maybe('dumpsys window | grep mCurrentFocus').includes(PACKAGE);
 /** @param {boolean} on */
 export const network = async on => { shell(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); await until(`the network is ${on ? 'back' : 'off'}`, 90, () => (on ? /Active default network: \d/ : /Active default network: none/).test(maybe('dumpsys connectivity'))); };
-export const lock = async () => { shell('input keyevent KEYCODE_SLEEP'); await until('the screen is off', 15, () => /mWakefulness=(Asleep|Dozing)/.test(shell('dumpsys power'))); };
+/** Is the screen off now? */
+export const dark = () => /mWakefulness=(Asleep|Dozing)/.test(maybe('dumpsys power'));
+export const lock = async () => { shell('input keyevent KEYCODE_SLEEP'); await until('the screen is off', 15, dark); };
 export const unlock = async () => { shell('input keyevent KEYCODE_WAKEUP'); await wait(1); shell('wm dismiss-keyguard'); await wait(1); };
 
 /** The app's own folder, read as root. @param {string} path */

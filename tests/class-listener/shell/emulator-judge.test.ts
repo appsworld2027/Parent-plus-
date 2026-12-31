@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { appChanged, asked, field, judgeInstrument, find, judgeCall, judgeChosen, judgeInCall, judgeKilled, judgePieces, judgeTones, judgeTraffic, tonesDue, nodes, packetsPast, packetsTried, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
 
-const five = (n: number, change: (p: { file: string; from: number; to: number; silenced: boolean }, i: number) => object = () => ({})) => Array.from({ length: n }, (_, i) => { const p = { file: `${String(i + 1).padStart(6, '0')}.aac`, from: i * 5, to: i * 5 + 5, silenced: false }; return { ...p, ...change(p, i) }; });
+const five = (n: number, change: (p: { file: string; from: number; to: number; silenced: boolean; missing: number }, i: number) => object = () => ({})) => Array.from({ length: n }, (_, i) => { const p = { file: `${String(i + 1).padStart(6, '0')}.aac`, from: i * 5, to: i * 5 + 5, silenced: false, missing: 0 }; const made = { ...p, ...change(p, i) }; return made.silenced && !made.missing ? { ...made, missing: 5 } : made; });
 const RATE = 16000;
 const sound = (seconds: number, beeps: number[], hz = 1000) => { const a = new Int16Array(seconds * RATE); for (let i = 0; i < a.length; i++) { const t = i / RATE; a[i] = 300 * Math.sin(t * 2 * Math.PI * 210) + (beeps.some(b => t >= b && t < b + 0.5) ? 9000 * Math.sin(t * 2 * Math.PI * hz) : 0); } return a; };
 
@@ -38,6 +38,12 @@ describe('the judge of the emulator journeys', () => {
     expect(judgePieces(five(20, (_, n) => n === 7 ? { to: null, from: '35' } : {}), { seconds: 100 }).join()).toMatch(/does not say/);
     expect(judgePieces(five(20, (p, n) => n === 19 ? { to: p.from } : {}), { seconds: 90 }).join()).toMatch(/does not say/);
   });
+  it('SHELL-65 what a piece says was not heard counts, also when it is less than half of the piece and so not called silenced; a piece that does not say it is a fault', () => {
+    expect(judgePieces(five(20, (_, i) => i === 7 ? { missing: 2.4 } : {}), { seconds: 100 })).toEqual([expect.stringContaining('2.4 s')]);
+    expect(judgePieces(five(20, (_, i) => i % 5 === 0 ? { missing: 0.5 } : {}), { seconds: 100 })).toEqual([expect.stringContaining('2 s')]);
+    expect(judgePieces(five(20, (_, i) => i === 7 ? { missing: 2.4 } : {}), { seconds: 100, silenced: true })).toEqual([]);
+    for (const missing of [undefined, null, NaN, '0', -1, 5.5]) for (const silenced of [false, true]) expect(judgePieces(five(20, (_, i) => i === 7 ? { missing } : {}), { seconds: 100, silenced }).join(), String(missing)).toMatch(/does not say/);
+  });
   it('SHELL-48 after a kill at most a few seconds are lost; without class.json, or without its start in it, that cannot be said and is a fault', () => {
     const startedAt = '2026-12-31T07:00:00.000Z', at = Date.parse(startedAt) + 66_000, pieces = five(12), classFile = JSON.stringify({ startedAt });
     expect(judgeKilled({ at, classFile, pieces })).toEqual([]);
@@ -59,10 +65,18 @@ describe('the judge of the emulator journeys', () => {
     expect(judgeInCall('')).toEqual([expect.stringContaining('not in a call')]);
   });
   it('SHELL-32 a call: the silence is written down and the recording goes on after it', () => {
-    const call = { from: 30, to: 50 };
+    const call = { from: 30, to: 50, seconds: 20 };
     expect(judgeCall(five(20, p => ({ silenced: p.from >= 30 && p.from < 50 })), call)).toEqual([]);
     expect(judgeCall(five(20), call)).toEqual([expect.stringContaining('not written down')]);
     expect(judgeCall(five(10, p => ({ silenced: p.from >= 30 })), call)).toEqual([expect.stringContaining('after the call')]);
+  });
+  it('SHELL-66 a call: the silence is as long as the call was, not one piece of it and not half the class, and it stands nowhere else', () => {
+    const silent = (from: number, to: number) => five(24, p => { const missing = Math.max(0, Math.min(p.to, to) - Math.max(p.from, from)); return { missing, silenced: missing > 2.5 }; }), call = { from: 40, to: 70, seconds: 22 };
+    expect(judgeCall(silent(41.6, 64.6), call)).toEqual([]); // as Android 17 wrote it down on 31 Dec 2026: 23.0 s
+    expect(judgeCall(silent(41.6, 47), call)).toEqual([expect.stringContaining('5.4 s')]);
+    expect(judgeCall(silent(41.6, 85), call)).toEqual([expect.stringContaining('28.4 s'), expect.stringContaining('15 s were silent outside the call')]);
+    expect(judgeCall([...silent(41.6, 64.6).slice(0, 20), ...five(24, () => ({ missing: 2 })).slice(20)], call)).toEqual([expect.stringContaining('outside the call')]);
+    for (const seconds of [undefined, NaN, 0]) expect(judgeCall(silent(41.6, 64.6), { ...call, seconds: seconds as number }), String(seconds)).toEqual([expect.stringContaining('how long the call was')]);
   });
   it('SHELL-33 the tones of the sound file are heard at their times; a lost stretch and an empty microphone are found', () => {
     const at = tones(sound(65, [5, 25, 45]), RATE, 1000);
@@ -89,6 +103,20 @@ describe('the judge of the emulator journeys', () => {
     for (const up of [1, 900, 7500, 90_000]) expect(judgeTraffic({ ...watched, requests: [{ host: OURS, up }] })).toEqual([expect.stringMatching(new RegExp(`${up} bytes to ${OURS}.*nobody asked`))]);
     expect(judgeTraffic({ ...watched, requests: [{ host: OURS, up: 1 }, { host: 'b.example', up: 1 }] })).toHaveLength(2);
     expect(judgeTraffic({ ...watched, past: NaN, requests: [] })).toEqual([expect.stringContaining('not measured')]);
+  });
+  it('SHELL-69 the one download a coach taps is let through by its host, its time and its size; everything else stays a fault, and a download nobody saw is one too', () => {
+    const tapped = { from: 1_000, to: 9_000, sent: 5_000, bytes: 29_000_000 }, hub = { at: 1_100, host: 'huggingface.co', up: 2_000, down: 7_000 }, store = { at: 1_900, host: 'us.aws.cdn.hf.co', up: 3_000, down: 29_600_000 };
+    const judge = (requests: object[], t: object | null = tapped) => judgeTraffic({ past: 0, proxy: true, requests: requests as never, ...(t && { tapped: t as never }) });
+    expect(judge([hub, store])).toEqual([]);
+    expect(judge([hub, store], null)).toHaveLength(2);
+    expect(judge([hub, store], { ...tapped, to: NaN }).join()).toMatch(/did not end/);
+    for (const at of [999, 9_001]) expect(judge([hub, store, { ...hub, at }]).join(), `at ${at}`).toMatch(/huggingface\.co.*nobody asked/);
+    for (const host of ['hf.co.example', 'nothuggingface.co', 'evilhf.co', OURS]) expect(judge([hub, store, { ...hub, host }]).join(), host).toMatch(/nobody asked/);
+    expect(judge([hub, { ...store, up: 7_500 }]).join()).toMatch(/7500 bytes to us\.aws\.cdn\.hf\.co/);
+    expect(judge([hub, { ...store, plain: true }]).join()).toMatch(/without encryption/);
+    expect(judge([{ ...hub, up: 2_900 }, store]).join()).toMatch(/900 bytes more/); // sent later over a connection that stayed open
+    expect(judge([]).join()).toMatch(/not seen/); expect(judge([hub, { ...store, down: 1_000 }]).join()).toMatch(/not seen/);
+    expect(judgeTraffic({ past: 3, proxy: true, requests: [hub, store] as never, tapped })).toEqual([expect.stringContaining('3 packets')]);
   });
   it('SHELL-49 a request of unknown size is a fault, not 0', () => {
     for (const up of [undefined, NaN, null, '900', -5000]) expect(judgeTraffic({ past: 0, proxy: true, requests: [{ host: OURS, up: up as number }] }), String(up)).toEqual([expect.stringContaining('unknown size')]);
