@@ -16,13 +16,19 @@ IN PROGRESS, 31 Dec 2026 (P507 hands over). Requirement: `docs/product/class-lis
 
 **Proved, on Linux only:** 33 Swift tests without Apple's tools; 9 source tests (`npx vitest run tests/class-listener/ios`).
 
-**NOT RUN:** no Mac has compiled any of this yet. `Core/Sound.swift`, `Core/Apple.swift`, the Cactus branch of `Core/Shruti.swift`, `Phone/`, both modules, both podspecs, the xcframework, SoundTests and RealTests have never been compiled. Expect errors on the first run.
+**First Mac run, 52911020549 on b499bad87 (Xcode 27.1): FAILED.** PASS: engine and model by hash, xcframework, prebuild, pods with both modules (stand-in config). One compiler error, `Core/Wav.swift:8`, too long a sum; repaired in the commit of this text. It stopped the compiler before the files behind it, so more errors may follow.
+
+**NOT RUN:** the Swift tests on a Mac, Apple's tools, Shruti, the start in the simulator, the compile for a real iPhone.
 
 **Left, in this order**
-1. Start: `gh api -X POST repos/appsworld2027/parent-plus-/actions/workflows/android-preview.yml/dispatches -f ref=feat/class-listener-ios -f 'inputs[job]=listener-ios'`. The first run (52909889155) waited more than 7 minutes for a Mac. Result: artifact `listener-ios-results`, `listener-ios/facts.txt` and one log for each stage.
+0. Merge `feat/class-listener` (contract c73dad2dc, be50134d8), not done yet. For this track, tests first:
+   - `Hearing.download(engine, onProgress)`, only after a tap, and `Ability.needs: 'download'` with `ready` false until then. `Apple.run` in `Core/Apple.swift` now downloads by itself: that must go. `native.test.ts` fails after the merge until `download` is there.
+   - `coach-voice/` in Application Support: also out of the backup, and cleared by `removeAll`. Now only `classes/` is.
+   - ios-compile.sh fails when either module is not linked; its stand-in for expo-module.config.json goes when P501's and P502's files are in the parent.
+1. Read the run on this commit. To start one: `gh api -X POST repos/appsworld2027/parent-plus-/actions/workflows/android-preview.yml/dispatches -f ref=feat/class-listener-ios -f 'inputs[job]=listener-ios'`. Result: artifact `listener-ios-results`, `listener-ios/facts.txt` and a log for each stage.
 2. Repair what the compiler says. Look first at: `Sound.delay` 2112 and `primeMethod` (the tone tests measure them), `import Cactus` through CocoaPods, `AsyncFunction` with async closures, results of the two transcribers.
-3. Merge P501's and P502's halves once they are in the parent; then remove the stand-in for `expo-module.config.json` from ios-compile.sh, and compare the names in P502's index.ts.
-4. Independent look, pull request into `feat/class-listener`, report to P499, with the five lines below checked again.
+3. Merge P501's and P502's halves once they are in the parent, and compare the names in P502's index.ts.
+4. Independent look, pull request into `feat/class-listener`, report to P508 (session_01GSzEdfRVq4k4X9uNodG8UV), with the five lines below checked again.
 
 **For the founder's iPhone 15, and what a compile does not prove**
 1. Free way: a Mac with Xcode 27, the phone on a cable once, and the founder's own free Apple sign-in in Xcode; the app then runs 7 days and is installed again. Whether that free sign-in allows recording behind a locked screen is not verified.
