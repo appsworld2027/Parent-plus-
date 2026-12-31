@@ -17,7 +17,7 @@ class Follow(
   fun onStop() { if (mine) feed.end(); mine = false }
 
   /** Hears what is recorded now to its end; `run` comes back after that. */
-  fun finish() { finishing = true; feed.end() }
+  fun finish() { finishing = true; feed.end(whole = !mine) }
   fun cancel() { cancelled = true; finish() }
 
   fun run() {
@@ -27,7 +27,7 @@ class Follow(
     if (begun == 0) feed.end()
     while (!cancelled) {
       val part = begun
-      val why = try { hearer(feed).run { cancelled } } catch (_: Exception) { BROKE }
+      val why = try { hearer(feed).run { cancelled } } catch (e: Refusal) { e.message } catch (_: Throwable) { BROKE } // Also out of memory: the recorder lives in the same app and goes on.
       if (why != null) { if (!cancelled) gaveUp(why); return }
       while (begun == part && !finishing) sleep(200)
       if (begun == part) return

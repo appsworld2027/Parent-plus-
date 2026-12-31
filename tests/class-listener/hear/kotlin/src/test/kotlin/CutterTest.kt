@@ -12,7 +12,7 @@ class CutterTest {
     val s = talk(600.0); val out = all(s.sound)
     assertTrue(out.all { it.samples.size <= 30 * RATE }); assertTrue(out.zipWithNext().all { (a, b) -> a.end <= b.first })
     assertEquals(s.words.map { it.first }, out.flatMap { s.heard(it.samples).map(RawWord::text) })
-    assertTrue(out.dropLast(1).all { it.samples.size >= 10 * RATE }, "not cut smaller than needed")
+    assertTrue(out.dropLast(1).all { it.samples.size >= 15 * RATE }, "short stretches cost words: hear README, the proof")
   }
   @Test fun `nobody pauses for two minutes - cut at the quietest moment, still at most 30 s, no sample lost`() {
     val loud = ArrayList<ShortArray>(); repeat(24) { loud += syllables(4.7, 9000); loud += syllables(0.3, 2000) }
@@ -45,5 +45,10 @@ class CutterTest {
     val l = LoudSeconds(); val s = hiss(3.0, 30) + hiss(2.0, 6000) + tone(1.0, 9000).also { it.fill(0, 4000, 6000) } + hiss(2.0, 30)
     var i = 0; while (i < s.size) { val n = minOf(777, s.size - i); l.add(s.copyOfRange(i, i + n), i.toLong()); i += n }
     assertEquals(listOf(3, 4), l.within(0.0, 8.0)); assertEquals(emptyList(), l.within(6.5, 7.0))
+  }
+  @Test fun `after any pause the next words have half a second of room before them`() {
+    // At 2 s of silence the stretch ends; who speaks just then lost the room, and with it a name.
+    for (p in 80..130) { val pause = p / 50.0; val a = hiss(1.0, 30) + tone(4.0, 8000); val b = a.size + (pause * RATE).toInt(); val s = a + hiss(pause, 30, p) + tone(2.0, 8000) + hiss(3.0, 30, 7)
+      val at = all(s).single { it.first <= b && it.end >= b + 2 * RATE }; assertTrue(b - at.first >= 0.45 * RATE, "a pause of $pause s leaves ${(b - at.first).toDouble() / RATE} s") }
   }
 }

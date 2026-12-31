@@ -42,10 +42,10 @@ object AndroidEngine {
     if (!there) return off("This phone has no recogniser of its own")
     Allowed.why(program)?.let { return off(it) }
     if (unread) return off(SessionHearing.NOT_READ)
-    if (lists == null) return off("Android's recogniser does not answer")
+    if (lists == null) return off(SILENT)
     val missing = missing(lists)
     if (missing.isNotEmpty()) return off(WANTED.filter { (l, _) -> missing.any { of(l, it) } }.joinToString(" and ") { it.second } + " must first be downloaded", "download")
-    if (speech("auto", lists) == null) return off("Android's recogniser has neither Hindi nor English on this phone")
+    if (speech("auto", lists) == null) return off(NEITHER)
     return Able("android", null, program.name, stays, all)
   }
 
@@ -58,6 +58,13 @@ object AndroidEngine {
     val list = when (language) { "en" -> listOfNotNull(en); "hi" -> listOfNotNull(hi); else -> listOfNotNull(hi, en) }
     return list.firstOrNull()?.let { Speech(it, list) }
   }
+  /** What a hearing starts with; refuses with the real reason before anything runs. */
+  fun need(language: String, l: Lists?): Speech {
+    if (l == null) throw Refusal(SILENT)
+    return speech(language, l) ?: throw Refusal(WANTED.firstOrNull { it.first == language }?.let { "Android's recogniser has no ${it.second} on this phone" } ?: NEITHER)
+  }
+  private const val SILENT = "Android's recogniser does not answer"
+  private const val NEITHER = "Android's recogniser has neither Hindi nor English on this phone"
   private fun of(language: String, tag: String) = tag.split('-', '_')[0].equals(language, true)
   /** India's own first. */
   private fun pick(language: String, tags: List<String>) = tags.filter { of(language, it) }.let { l -> l.firstOrNull { it.endsWith("IN", true) } ?: l.firstOrNull() }

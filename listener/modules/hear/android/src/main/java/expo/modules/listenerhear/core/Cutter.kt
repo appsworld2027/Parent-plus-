@@ -10,10 +10,10 @@ class Stretch(val first: Long, val samples: ShortArray) { val end get() = first 
  */
 class Cutter(private val rule: Rule = Rule()) {
   data class Rule(
-    /** A stretch may end at a pause from here on. */ val short: Double = 10.0,
+    /** A stretch may end at a pause from here on. Measured: 15 gives fewer wrong words than 5, 10 or 20 (README). */ val short: Double = 15.0,
     /** This long a pause ends it. */ val pause: Double = 0.4,
     /** From here on it ends in any case, at the quietest moment since `short`. */ val long: Double = 28.0,
-    /** Nobody spoke for so long: the stretch ends, however short, and the silence is left out. */ val silence: Double = 2.0,
+    /** Nobody spoke for so long: the stretch ends, however short, and the silence is left out. Without it a fifth more words are wrong. */ val silence: Double = 2.0,
     /** Kept on both sides of the speech. */ val edge: Double = 0.5,
     /** Louder than the room by this many dB counts as speech. */ val over: Double = 5.0,
     /** Below this it is silence in any room. */ val still: Double = -62.0,
@@ -63,7 +63,8 @@ class Cutter(private val rule: Rule = Rule()) {
     if (start < 0) { val keep = at(rule.edge); if (n > keep + 50) drop((n - keep) * frame); return null }
     val quiet = n - 1 - spoken.lastIndexOf(true)
     if (start > at(rule.edge) + 50) { drop((start - at(rule.edge)) * frame); return null }
-    if (quiet >= at(rule.silence)) return cut(size, trimmed(n))
+    // Who speaks at this very moment still gets the room before the first word.
+    if (quiet >= at(rule.silence)) return cut((n - at(rule.edge)) * frame, trimmed(n))
     // At the middle of the pause: both sides keep a piece of it.
     if (n >= at(rule.short) && quiet >= at(rule.pause)) { val m = (n - quiet / 2) * frame; return cut(m, m) }
     if (n >= at(rule.long)) { val m = quietest(at(rule.short), n) * frame; return cut(m, m) }

@@ -2,6 +2,7 @@ import expo.modules.listenerhear.core.*
 import org.json.JSONObject
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -38,5 +39,13 @@ class AbilityTest {
   @Test fun `an answer as plain maps and lists, empty stays null`() {
     val h = Heard("u1", 1.0, 2.0, listOf(HeardWord("अच्छा", 1.0, 2.0, null)), listOf(1)); val m = h.json().plain()
     assertNull(m["voice"]); assertTrue(m.containsKey("voice")); assertEquals(listOf(1), m["loud"]); val w = (m["words"] as List<*>)[0] as Map<*, *>; assertEquals("अच्छा", w["text"]); assertNull(w["score"]); assertNotNull(w["from"]); assertEquals(m, JSONObject(h.json().toString()).plain().let { it + ("from" to 1.0) + ("to" to 2.0) + ("words" to m["words"]) })
+  }
+  @Test fun `a language that this phone has not - refused with its name, before anything runs`() {
+    val en = Lists(listOf("en-IN"), emptyList(), emptyList()); val none = Lists(listOf("de-DE"), emptyList(), emptyList())
+    assertEquals("Android's recogniser has no Hindi on this phone", assertFailsWith<Refusal> { AndroidEngine.need("hi", en) }.message)
+    assertEquals("Android's recogniser has no English on this phone", assertFailsWith<Refusal> { AndroidEngine.need("en", Lists(listOf("hi-IN"), emptyList(), emptyList())) }.message)
+    assertEquals("Android's recogniser has neither Hindi nor English on this phone", assertFailsWith<Refusal> { AndroidEngine.need("hinglish", none) }.message)
+    assertEquals("Android's recogniser does not answer", assertFailsWith<Refusal> { AndroidEngine.need("en", null) }.message)
+    assertEquals(Speech("en-IN", listOf("en-IN")), AndroidEngine.need("hinglish", en))
   }
 }

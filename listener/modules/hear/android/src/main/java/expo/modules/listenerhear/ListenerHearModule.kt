@@ -5,6 +5,7 @@ import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import expo.modules.listenerhear.core.Refusal
 import expo.modules.listenerhear.core.plain
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -32,5 +33,5 @@ class ListenerHearModule : Module() {
   }
 
   /** Only our own plain sentences go out: another error's text could carry a path or a word. */
-  private suspend fun <T> io(f: (Context) -> T): T { val c = context; return withContext(Dispatchers.IO) { try { f(c) } catch (e: Refusal) { throw HearException(e.message!!) } catch (_: Exception) { throw HearException("This did not work on this phone") } } }
+  private suspend fun <T> io(f: (Context) -> T): T { val c = context; return withContext(Dispatchers.IO) { try { f(c) } catch (e: Refusal) { throw HearException(e.message!!) } catch (_: Throwable) { throw HearException("This did not work on this phone") } } }
 }

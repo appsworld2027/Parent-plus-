@@ -57,4 +57,14 @@ class FollowTest {
   @Test fun `the engine gives up, or breaks - it says why and ends`() {
     val c = Clock(); for ((h, want) in listOf<Pair<Hearer, String>>(Hearer { "tired" } to "tired", Hearer { throw java.io.IOException("secret word") } to Follow.BROKE)) { var why: String? = null; val f = Follow("c1", talk(10.0), { h }, { why = it }, c.now, c.sleep); f.onStart("c1"); f.run(); assertEquals(want, why) }
   }
+  @Test fun `the engine refuses with a reason of its own - that reason is told, not that it broke`() { var why: String? = null; val c = Clock(); val f = Follow("c1", talk(10.0), { throw Refusal("This phone has no Hindi") }, { why = it }, c.now, c.sleep); f.onStart("c1"); f.run(); assertEquals("This phone has no Hindi", why) }
+  @Test fun `out of memory or a program part that does not load ends this engine only - nothing of it reaches the app, where the recorder runs`() {
+    for (e in listOf(OutOfMemoryError(), UnsatisfiedLinkError("secret"))) { var why: String? = null; val c = Clock(); val f = Follow("c1", talk(10.0), { Hearer { throw e } }, { why = it }, c.now, c.sleep); f.onStart("c1"); f.run(); assertEquals(Follow.BROKE, why) }
+  }
+  @Test fun `the recorder dropped sound for a slow engine - what is missing is heard from the files`() {
+    val p = Play(); p.follow.onStart("c1"); var stopped = false
+    // Between 20 and 40 s nothing comes: firstSample jumps.
+    p.tick = { val to = at / 1000.0; if (to in 20.0..40.0) { given = maxOf(given, samplesOf(to).toInt()); s.there = maxOf(s.there, given - 5L * RATE) } else record(to); if (given == s.sound.size && !stopped) { stopped = true; stop(); follow.finish() } }; p.follow.run()
+    assertEquals(p.all, p.paper.words.said()); assertTrue(p.paper.gaps.isEmpty()); assertNull(p.gaveUp)
+  }
 }
