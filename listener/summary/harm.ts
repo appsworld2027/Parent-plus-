@@ -42,6 +42,8 @@ const WARNS = any('mat|dont|do not|not|never|nahi|if|agar|warna|otherwise|jaoge|
 const FACTS = any(FACT), OPENS = any(OPEN), LOOSES = any(LOOSE), CRIES = any(`${TEARS}|(?:want|wants|wanted) to go home|(?:want|wants|missing|misses) (?:to go to )?(?:his|her) (?:mummy|mom|mother|papa|dad)|mummy chahiye`), FEELS = any(FELT), PERSON = any('@|#|he|she|is|usko|isko|usne|woh|koi|someone|somebody|bachcha|child|baby|girl|boy|they|are|lag|looks|feels|feeling');
 
 export type Harm = { /** What stands there and is not taken back. */ kind: 'injury' | 'upset' | 'warning' | null; /** Something was denied, or happened to a thing only. */ cleared: boolean };
+/** The words without what is denied: "nobody fell", "is not hurt". */
+export const undenied = (s: string): string => s.replace(DENIED, '-');
 const strip = (s: string, owned: boolean) => { const quiet = s.replace(PLAY, '-').replace(DENIED, '-'); return { quiet, left: quiet.replace(THING_MADE, '-').replace(owned ? THING_OWN : THING_FREE, '-') }; };
 /** `kids`: how many children are named in these words. */
 export function harmIn(s: string, kids: number): Harm {

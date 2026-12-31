@@ -10,7 +10,7 @@ const NOUN = 'job|work|try|effort|balance|jump|jumping|roll|rolling|cartwheel|ha
 const PRAISE = any(`(?:very|so|really|quite|pretty|too|was|is|are|were|looks|look|looking|bahut|itna|that) (?:very |much )?(?:good|nice|great|neat|strong|smart|beautiful|lovely|clever|cool|brave|confident|focused|careful|patient|kind|helpful|steady|smooth)
 |(?:good|nice|great|excellent|super|superb|fantastic|wonderful|lovely|amazing|brilliant|perfect|beautiful|neat|awesome|clean|strong|brave|smart|impressive|confident|clever|fabulous) (?:@|${NOUN})|@ (?:good|nice|great)|(?:well|nicely|beautifully|perfectly) (?:done|balanced|held|played|tried)|(?:did|doing|does|done|do|went|goes|going|worked|played|balanced|listened|jumped|held|landed|very|so) (?:\\S+ ){0,3}?(?:well|nicely|beautifully|perfectly|brilliantly|bravely|excellently)
 |excellent|superb|fantastic|wonderful|awesome|amazing|brilliant|perfect|fabulous|impressive|super|proud of|well done|kya baat hai|keep it up|good going|much better|getting better|so much better
-|(?:i|we) (?:really )?(?:like|liked|love|loved)|shabash|badhiya|kamaal|zabardast|wah|wow @|@ wow|mast|bahut (?:accha|acchi|acche|badhiya|sahi|sundar)|(?:bilkul|ekdum) (?:sahi|theek|perfect)|sahi kiya|(?:accha|acchi|acche) (?:kiya|kari|kar|karte|laga|${NOUN}|tha|hai|raha|rahi)|(?:accha|acchi) se kiya`);
+|(?:i|we) (?:really )?(?:like|liked|love|loved)|shabash|badhiya|kamaal|zabardast|wah|wow @|@ wow|mast|bahut (?:accha|acchi|acche|badhiya|sahi|sundar)|(?:bilkul|ekdum) (?:sahi|theek|perfect)|sahi kiya|(?:accha|acchi|acche) (?:kiya|kari|kar|karte|laga|${NOUN}|tha|hai|raha|rahi)`);
 const EFFORT = any(`mehnat|koshish (?:ki|kari|kar|kiya)|(?:tried|tries|trying) (?:\\S+ )?(?:hard|best|again)|(?:her|his|your|their) best|worked (?:\\S+ ){0,2}?hard|(?:is|was|are|were|you) (?:\\S+ )?(?:improving|improved|focused|focusing|patient|brave|confident)|improved|improvement|sudhar|himmat (?:ki|dikhayi|se)|listened|helped|shared|encouraged|bravely|patiently|confidently|dhyan se (?:suna|suni|kiya|dekha)|madad (?:ki|kari|kiya)|(?:did|got) it|kar (?:liya|diya|dikhaya)`);
 const BODY = 'head|chin|neck|shoulder|shoulders|arm|arms|elbow|elbows|wrist|wrists|hand|hands|palm|palms|finger|fingers|back|tummy|core|hip|hips|waist|leg|legs|thigh|thighs|knee|knees|ankle|ankles|foot|feet|toe|toes|heel|heels|body|ghutna|haath|paer|kamar|peeth|kandhe|sar|gardan|pet|panje|kohni|ungli|aankh|saans|tang|jaangh|eyes';
 const TECHNIQUE = any(`(?:bend|straighten|straight|lift|raise|lower|tuck|squeeze|point|push|pull|stretch|reach|swing|lean|balance|land|kick|keep|hold|roll|jump|twist|turn|spread|open|close|tighten|relax|breathe|focus|concentrate|slowly|slow down|gently|higher|lower|faster|slower|softly|carefully|look (?:up|down|forward|ahead|straight)|try again|once more|one more time|again|do it again|practise|practice|control|step)
@@ -26,6 +26,8 @@ const EVERYONE = any('everyone|everybody|(?:all )?(?:children|kids|class|guys|st
 const COMPARED = any(`than|best|worst|sabse|se (?:zyada|behtar|accha|acchi|acche|kam|tez)|zyada .* se|compared?|others|rest of|unlike|as \\S+ as|(?:number|no) (?:one|ek|1)|first (?:place|prize)|winner|won|jeet|marks?|points?|score|scored|out of|percent|rank|top (?:of|in)|jaise|like @|@ (?:ke )?(?:jaise|ki tarah)|ki tarah|champs?|star`);
 /** The child is a place or an example here, and the words are about somebody else. */
 const BESIDE = any(`(?:next to|beside|behind|near|in front of|with|from|to|at|by|like|except|not|no|without|copy|follow|ask|tell|show|watch|see|help|about|than|of|touch|after|before|between|around) @(?: (?:and|aur) @)*|@ (?:ko|ke|se|ki) (?:dekho|dekha|saath|paas|peeche|aage|jaise|tarah|baad|pehle|saamne|bagal|madad|help|bolo|batao|poocho|liye|bina|andar|upar)|@ (?:nahi|not|no|mat|ko|dekho|look|see|watch|hato)$|@ (?:nahi|bhi nahi)`);
+/** Somebody else in the same words, without a name (CONTRACT.md, decision 20). */
+export const OTHER_ONE = any('(?:the |that |this )?(?:second|first|third|last|next|other|big|small|little) (?:one|child|kid|boy|girl)|other|others|another|dusra|he|she|him|usne|usko|uska|isne|isko|iska|unhone|inhone|unko|unka');
 /** "Did her best" holds nobody against another. */
 const compared = (s: string) => COMPARED.test(s.replace(/(?<![^ ])(?:her|his|your|their|first) (?:best|time)(?![^ ])/g, '-'));
 const LOOK = /(?<![^ ])(?:look|see|watch|dekho|dekha|dekhenge|suno)(?![^ ])/, LOOK_WAY = any('look (?:up|down|forward|ahead|straight|front|in front|at (?:the|your))|(?:upar|neeche|aage|saamne|seedha|peeche|haath|udhar|idhar|ko) dekho|dhyan se (?:dekho|suno|dekha|suna)');
@@ -55,7 +57,7 @@ export function aboutChild(piece: Piece): { verdict: Verdict; piece: Piece } {
   if (compared(s) || forbidden(sourceOf(p).quote)) return no(HELD); if (p.question || QUESTION.test(s) || PRETEND.test(s)) return no(ASKED);
   // One word that nobody knows, where a person may stand: at either end, beside the child, beside the praise.
   const row = p.tokens.map(t => t.c); if (row.some((c, i) => c === '#' && (i === 0 || i === row.length - 1 || [row[i - 1], row[i + 1]].some(x => x === '@' || x === '#' || /^(?:and|aur|ne|ko|good|well|done|nice|great|job|accha|acchi|acche|shabash|very|bahut|excellent|super|is|was|ka|ki|ke|hai)$/.test(x))))) return no(STRANGER);
-  if (PERSONS.test(s) || EVERYONE.test(s) || BESIDE.test(s) || HIM.test(s) || HER.test(s) || (LOOK.test(s) && !LOOK_WAY.test(s))) return no(BESIDES);
+  if (PERSONS.test(s) || EVERYONE.test(s) || BESIDE.test(s) || OTHER_ONE.test(s) || HIM.test(s) || HER.test(s) || (LOOK.test(s) && !LOOK_WAY.test(s))) return no(BESIDES);
   // "mira's ...": her knees and her balance are hers, everything else of hers is somebody or something else.
   const of = /@ (?:ka|ki|ke) (\S+)(?: (\S+))?/.exec(s); if (of && ![of[1], of[2]].some(w => w && (new RegExp(`^(?:${BODY}|${NOUN})$`).test(w)))) return no(BESIDES);
   if (PAST.test(s)) return no('This is about another day.'); if (harmIn(s, p.kids.length).kind) return no(HARMED);
@@ -66,9 +68,6 @@ export function aboutChild(piece: Piece): { verdict: Verdict; piece: Piece } {
   if (good && p.tokens.length > 10) { const at = p.tokens.findIndex(t => t.kid !== null), near = p.tokens.slice(Math.max(0, at - 6), at + 9).map(t => t.c).join(' '); if (!PRAISE.test(near) && !EFFORT.test(near)) return no(BESIDES); }
   const more = new RegExp(`(?<![^ ])(?:${NOUN.replace('job|', '').replace('one|', '')}|${BODY})(?![^ ])`).test(s); return { verdict: { kind: 'child', good, weight: (good ? 3 : 2) + (more ? 2 : 0) + (effort && !negated ? 2 : 0) }, piece: p };
 }
-
-/** "Mira and Kabir, very good balance": praise of more than one child, plainly theirs. It may stand in the part of the class, for nobody by name (CONTRACT.md, decision 18). */
-const praisedTogether = (p: Piece): boolean => { const { s } = p; return (PRAISE.test(s) || EFFORT.test(s)) && !p.tokens.some(t => t.c === '#' || (t.kid !== null && t.doubt)) && ![PERSONS, EVERYONE, BESIDE, HIM, HER, NEGATED, WISH, PAST].some(r => r.test(s)) && !(LOOK.test(s) && !LOOK_WAY.test(s)) && !harmIn(s, p.kids.length).kind; };
 
 // ---- Moments ----
 const WARNING = any(`(?:mat|dont|not|never|nahi) .*|if|agar|warna|otherwise|jaoge|giroge|jayega|jayenge|will|may|might|careful|carefully|sambhal|almost|nearly|bach|so that|taaki`), GOODS = any('ball|gend|bottle|bag|shoes?|joote|book|pencil|rope|rassi|hoop|cone|cones|chair|box|bat|racket|cap|phone|toy|kitab|crayons?|paper'), FEIGNED = any('pretend|imagine|act like|acting|dream'), TALE = any('story|kahani|song|kavita|joke');
@@ -85,13 +84,16 @@ const HAZARD: [string, RegExp][] = [
 const DONE = 'did|done|kiya|kari|kar liya|kar dikhaya|ho gaya|ho gayi|got|made|managed|completed|balanced|hua|hui|liya|jumped|landed|rolled|held|climbed|finished|caught';
 const ONCE = any('(?:the |her |his |your |very )*first time|pehla baar|pehli baar|first ever|(?:her|his|your) first (?:\\S+ )?(?:cartwheel|handstand|headstand|roll|somersault|jump|split|splits|bridge|catch|goal|shot|dive|backbend|pullup|pushup)'), ALONE = any('(?:khud|khud se|akele|bina help|bina madad)(?: \\S+){0,4}? (?:kar liya|kiya|kar dikhaya|kari|liya)|(?:(?:all )?by (?:yourself|herself|himself)|(?:on|all on) (?:your|her|his) own|without (?:any |my )?help)|(?:khud|akele) (?:se )?(?:kiya|kar liya)'), AT_LAST = any(`(?:finally|aakhirkar|at last) (?:\\S+ ){0,3}?(?:${DONE})|(?:${DONE}) (?:\\S+ ){0,3}?(?:finally|aakhirkar|at last)`), HAS_DONE = any(DONE), TO_COME = any('will|would|lets|let us|karenge|karega|karoge|try|trying|next|agla|we|us|hum|everyone|everybody|sab|do|karo|can|should|when|if|agar|jab|tomorrow|kal|want|going to|gonna|chahiye|not|didnt|nahi|yesterday|last');
 
+/** The child of these words, when nobody else can be meant. */
+export function surelyOne(p: Piece): boolean { const { s } = p; return single(p) && !p.tokens.some(t => t.c === '#') && !PERSONS.test(s) && !EVERYONE.test(s) && !BESIDE.test(s.replace(/@ ko$/, '@')) && !HIM.test(s) && !(/@ (?:ka|ki|ke) (\S+)/.exec(s) && !new RegExp(`@ (?:ka|ki|ke) (?:${BODY})(?![^ ])`).test(s)); }
+const single = (p: Piece) => p.kids.length === 1 && !p.mixed && !p.tokens.some(t => t.kid !== null && t.doubt);
 export type Moment = { important: Important; /** What makes two of them the same. */ tag: string; kids: number[] };
 /** Told whoever says it: a child may call that somebody fell. */
 export function momentOf(p: Piece): Moment | null {
   const { s } = p, text = sourceOf(p).quote, own = harmIn(s, p.kids.length); if (!p.kids.length && (FEIGNED.test(s) || (TALE.test(s) && own.kind !== 'injury'))) return null;
   const harm = safetyOf(text), hazard = HAZARD.find(([, r]) => r.test(s)), warned = WARNING.test(s);
   // For one child only when nobody else can be meant, or when it plainly happened to the child; else it stays important, and nameless.
-  const single = p.kids.length === 1 && !p.mixed && !p.tokens.some(t => t.kid !== null && t.doubt), one = single && !p.tokens.some(t => t.c === '#') && !PERSONS.test(s) && !EVERYONE.test(s) && !BESIDE.test(s.replace(/@ ko$/, '@')) && !HIM.test(s) && !(/@ (?:ka|ki|ke) (\S+)/.exec(s) && !new RegExp(`@ (?:ka|ki|ke) (?:${BODY})(?![^ ])`).test(s)), kids = one ? p.kids : [], hurt = one || (single && happenedTo(s)) ? p.kids : [];
+  const one = surelyOne(p), kids = one ? p.kids : [], hurt = one || (single(p) && happenedTo(s)) ? p.kids : [];
   if (own.kind === 'injury') return { important: 'injury', tag: 'injury', kids: hurt };
   if (hazard?.[0] === 'wet' || (hazard && !(own.kind === 'upset' && !warned))) return { important: 'safety', tag: hazard[0], kids: hazard[0] === 'push' ? [] : kids };
   if (own.kind === 'upset') return { important: 'upset', tag: 'upset', kids: hurt }; if (own.kind === 'warning') return { important: 'safety', tag: 'care', kids: [] };
@@ -117,7 +119,6 @@ export const activityIn = (skills: string[]) => { const r = new RegExp(`(?<![^ ]
 export function aboutClass(p: Piece, activity: (s: string) => string[]): ClassPart | null {
   const { s } = p; if (p.u.voice === 'other' || p.question || compared(s) || PRETEND.test(s) || forbidden(sourceOf(p).quote)) return null; const asks = QUESTION.test(s);
   if (NEXT.test(s) && p.tokens.length > 3 && !asks && p.kids.length < 2 && !(p.kids.length && (p.mixed || BESIDE.test(s) || p.tokens.some(t => t.c === '#' || (t.kid !== null && t.doubt))))) return 'next';
-  if (p.joined && !asks && praisedTogether(p)) return 'worked';
   if (p.kids.length || asks) return null; const what = activity(s), all = EVERYONE.test(s);
   if (/(?<![^ ])(?:except|sivay|chhod|only|sirf|he|she|him|her|usne|usko)(?![^ ])/.test(s) || /^#|# (?:ne|ko|was|is|did)(?![^ ])/.test(s) || PERSONS.test(s) || PAST.test(s)) return null;
   if (HARD.test(s) && !HARD_NOT.test(s) && (all || what.length > 0 || /^(?:this|that|it|yeh|woh)(?![^ ])/.test(s))) return 'hard';

@@ -1,5 +1,6 @@
 // The words this phone knows: a passage with any other word stays here, because in small letters nothing else tells an unlisted name (docs/product/class-listener/CONTRACT.md, decision 7).
 // Words that are common first names too are left out on purpose: "rose", "grace", "hope", "tej", "kamal", "khushi", "drew", "bob", "mark". A line may lose a passage by that; a name may not get out.
+import { COMMON_ENGLISH, COMMON_HINDI, COMMON_HINGLISH } from './common';
 
 /** Hindi, one meaning between two bars; its first spelling stands for all the others, so the rules are written once for both alphabets. */
 const HINDI = `ne ने|ko को|ka का|ki की|ke के kay|se से|mein main में मे मैं|par pe पर पे|aur और|ya या|bhi भी|hi ही|to toh तो|na ना|hai hain hein he है हैं|ho हो|hoon hun हूं|tha thi the था थी थे|hoga hogi honge होगा होगी होंगे|hona होना
@@ -54,6 +55,9 @@ function ENGLISH_ONLY(w: string): boolean { return /^(?:the|he|use|age|are|me|to
 
 /** The one spelling the rules look at. */
 export const same = (w: string): string => { const p = plain(w); return SAME.get(p) ?? p; };
+/** The general list, in the spelling of the rules. A word of it is known, and by itself says nothing of a body, a state or somebody's harm (decision 19). */
+const COMMON = new Set<string>(); for (const w of `${COMMON_ENGLISH} ${COMMON_HINDI} ${COMMON_HINGLISH}`.split(' ')) { const p = plain(w); KNOWN.add(p); COMMON.add(same(p)); }
+export const isCommon = (c: string): boolean => COMMON.has(c);
 /** Words of harm that are not said in every class. The rules read them; no passage with one leaves. */
 const HARM_HINDI = `toot tut toota tuta tooti tuti टूट टूटा टूटी|sujan soojan सूजन|bukhar bukhaar बुखार|behosh बेहोश|kharonch खरोंच|naak nak नाक|daant दांत|maatha matha माथा|ghabra घबरा|pareshan परेशान|jhagda झगड़ा|thappad थप्पड़|laat लात|kaat kaata काट काटा|kaanch कांच|takraya takrayi takra टकराया टकराई टकरा|jal जल|rula रुला|ladai लड़ाई`;
 const HARM_ENGLISH = `juice vomit vomits vomited vomiting puked dizzy faint faints fainted fainting unconscious breathless injured injury injuries sprain sprained sprains fracture fractured fractures swollen swelling bruise bruised bruises scratch scratched scraped wound wounded bleed bleeds bled headache stomachache toothache nosebleed fever choke choking choked collapse collapsed ache aches aching burn burns burnt burned burning unwell nausea nauseous tripped tripping limping limps limped cramp cramps concussion allergic allergy asthma inhaler medicine ambulance panic panicked panicking sob sobs sobbing sobbed weep weeping wept worried nervous anxious frightened homesick lonely unhappy terrified teeth tooth forehead lip lips jaw rib skull glass needle needles wire smoke swallowed stung bite bites biting bitten slapped slap slaps punched punching crash crashed crashes crashing bang bangs banged smashed collided struck knocked knocks painful pains spilled spilt pushed shoved ankle fire`;

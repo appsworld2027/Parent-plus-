@@ -13,7 +13,7 @@ const ai = (s: { lines: { by: string }[] }) => s.lines.filter(l => l.by === 'ai'
 
 it('a true line: names back, the words as they were said, the second to hear', async () => {
   const { s } = await run({ part: 'child', child: 'Child A', text: 'Child A kept her legs straight.', quote: 'Child A straight legs', n: 1 });
-  expect(ai(s)).toEqual([expect.objectContaining({ part: 'child', child: 'Mira', text: 'Mira kept her legs straight.', quote: 'mira straight legs', utterances: ['u1'], by: 'ai', important: null })]); const [l] = ai(s) as never as { from: number; to: number }[]; expect(l.from).toBeCloseTo(said.utterances[0].words[2].from); expect(l.to).toBeCloseTo(said.utterances[0].to); expect(unsourced(said, s.lines)).toEqual([]);
+  expect(ai(s)).toEqual([expect.objectContaining({ part: 'child', child: 'Mira', text: 'mira straight legs', quote: 'mira straight legs', utterances: ['u1'], by: 'ai', important: null })]); const [l] = ai(s) as never as { from: number; to: number }[]; expect(l.from).toBeCloseTo(said.utterances[0].words[2].from); expect(l.to).toBeCloseTo(said.utterances[0].to); expect(unsourced(said, s.lines)).toEqual([]);
 });
 it.each<[string, Raw]>([
   ['words nobody said', { part: 'child', child: 'Child A', text: 'Child A jumped high.', quote: 'Child A jumped high', n: 1 }],
