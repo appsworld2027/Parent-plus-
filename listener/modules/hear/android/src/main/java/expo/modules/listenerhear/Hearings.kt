@@ -64,7 +64,7 @@ internal object Hearings {
       override fun onPcm(samples: ShortArray, firstSample: Long) = follow.onPcm(samples, firstSample)
       override fun onStop() = follow.onStop()
     }
-    return Live.Part(follow, { PcmTap.add(ear) }, { PcmTap.remove(ear); ready.close() }, { engine == "shruti" && Engines.guard(c).stuck })
+    return Live.Part(follow, { PcmTap.add(ear) }, { PcmTap.remove(ear); ready.close() }, { Engines.stuck(c, engine) })
   }
   /** Comes back when all that was recorded is heard. */
   fun stopLive() = live.stop()
@@ -93,6 +93,7 @@ internal object Hearings {
   /** After a tap only. Several languages, one progress over all of them. */
   fun download(c: Context, engine: String, part: (Float?) -> Unit): Map<String, Any?> {
     val now = Engines.of(c, engine)
+    if (engine == "indic" && now.needs == "download") { Engines.indicDownload(c, part); return Engines.of(c, engine).map() }
     if (engine != "android" || now.needs != "download" || android.os.Build.VERSION.SDK_INT < AndroidEngine.SDK) return now.map()
     val missing = AndroidSpeech.lists(c)?.let(AndroidEngine::missing) ?: emptyList()
     missing.forEachIndexed { n, tag -> if (!AndroidSpeech.download(c, tag) { p -> part(p?.let { (n + it) / missing.size }) }) return Engines.of(c, engine).map() }

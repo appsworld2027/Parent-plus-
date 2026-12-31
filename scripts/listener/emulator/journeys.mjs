@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { LAB } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
 import { MODEL_BYTES, VOICE_STEPS, walk } from '../../../tests/class-listener/coach-voice/emulator.mjs';
 import { makeSounds } from '../../../tests/class-listener/coach-voice/sounds.mjs';
+import { INDIC_BYTES, Lacking, walkIndic } from '../../../tests/class-listener/hear/emulator.mjs';
 import * as phone from './device.mjs';
 import { asked, find, judgeCall, judgeChosen, judgeInCall, judgeInstrument, judgeKilled, judgePieces, judgeTones, judgeTraffic, tones, tonesDue } from './judge.mjs';
 
@@ -135,17 +136,21 @@ export const JOURNEYS = {
     if (phone.classes().some(c => phone.pieces(c).length)) faults.push('something was recorded all the same');
     return faults;
   },
-  /** The coach's voice, from the greyed-out card to "Delete all" (tests/class-listener/coach-voice/emulator.mjs). The one journey in which a request may leave: the model, after the tap. */
-  async voice(world) {
-    const seen = () => world.proxy.seen.filter(r => r.at >= world.since), sounds = makeSounds();
-    return walk(sounds, VOICE_STEPS, {
-      tapping() { world.tapped = { from: Date.now(), to: NaN, sent: 0, bytes: MODEL_BYTES }; },
-      got() { if (world.tapped) Object.assign(world.tapped, { to: Date.now(), sent: seen().reduce((sum, r) => sum + r.up, 0) }); },
-    });
+  /** The coach's voice, from the greyed-out card to "Delete all" (tests/class-listener/coach-voice/emulator.mjs). With `indic` the one journey in which a request may leave: the model, after the tap. */
+  voice: world => walk(makeSounds(), VOICE_STEPS, download(world, MODEL_BYTES)),
+  /** IndicConformer Hindi: the real download, a class in Hindi, and two deaths of the app in the middle of its work (tests/class-listener/hear/emulator.mjs). */
+  async indic(world) {
+    try { return await walkIndic(download(world, INDIC_BYTES)); } catch (e) { if (e instanceof Lacking) throw new NotRun(e.message); throw e; }
   },
   /** The same as `short`, for one hour. */
   hour: () => locked(3600),
 };
+
+/** The one download a journey taps. @param {World} world @param {number} bytes */
+const download = (world, bytes) => ({
+  tapping() { world.tapped = { from: Date.now(), to: NaN, sent: 0, bytes }; },
+  got() { if (world.tapped) Object.assign(world.tapped, { to: Date.now(), sent: world.proxy.seen.filter(r => r.at >= world.since).reduce((sum, r) => sum + r.up, 0) }); },
+});
 
 /** @param {number} seconds */
 async function locked(seconds) {

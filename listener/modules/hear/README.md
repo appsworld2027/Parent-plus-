@@ -68,6 +68,42 @@ Computer voices, invented names, a server's processor. Notes one by one, wrong w
 
 NOT RUN for Shruti: a phone, real voices, an hour at once, heat and battery.
 
+## IndicConformer Hindi (P569, 31 Dec 2026): IN PROGRESS
+**Parts.** `core/Indic.kt` words from signs, one engine for all hearings, the memory rule and the card; `core/IndicFiles.kt` the two files (138 MB, after a tap, by the loader of the coach's voice); `indic/IndicEngine.kt` the only place that touches sherpa-onnx 1.13.8, which `coach-voice` brings into the app. `Guard` keeps a second book for it (`indic-now.json`, `indic-broke.json`): one crash, or one kill for want of memory in its work, and it rests until a new version. It gives times but no scores. English alone is refused.
+**Again by hand:** `tests/class-listener/hear/real/indic.sh` after `real.sh` and `silence.py`.
+
+Measured on Linux with the app's own Kotlin, the same library version and model; computer voices, invented names. Wrong words; Shruti on the same sounds:
+
+| | IndicConformer, pieces of 4 to 8 s (chosen) | 6 to 10 s | 10 to 20 s | Shruti, cut |
+|---|---|---|---|---|
+| Classes, Hindi quiet | 16 of 240 | 19 | 23 | **7** |
+| Classes, Hindi noisy | **31 of 216** | 39 | 45 | 83 |
+| Classes, mixed quiet | 118 of 264 | 119 | 119 | **105** |
+| Classes, mixed noisy | **76 of 153** | 80 | 78 | 107 |
+| Nobody speaks, hiss, 50 clips | none | none | none | none |
+| Nobody speaks, made-up gym with voices played backwards, 50 clips of 10 s | 67 words in 33 clips | 147 in 35 | 52 in 15 | 855 in 50 |
+| Work for each second of sound, 2 threads | 0.066 s | 0.071 s | 0.074 s | 0.041 s |
+| Most memory of the whole Java process | 612 MB | 690 MB | 752 MB | 354 MB |
+
+- The length was chosen on these same classes, so its lead over the other lengths may be luck; its lead over Shruti in noise is not small.
+- **Skipping silence:** on hiss there were no invented words with or without it. On the gym noise it does not help: heard whole (10 s) 52 words in 15 clips, cut to 4 to 8 s 67 in 33. It saves work and battery, no more.
+- Before the engine the Java process had about 285 MB, so the engine needs about 330 MB at 4 to 8 s. `IndicAble.NEEDS_MB` = 700 free above Android's own line is about twice that: a choice, not measured on a phone.
+- Step 3 marks 74 of its wrong words and misses 163, because it gives no score; Shruti's: 345 and 216.
+
+**One library, two users.** The coach's voice works in the same sherpa-onnx. `Turns.SHERPA` (recorder, `core/Turns.kt`) lets one call in at a time: loading, one piece, closing. The words of a class go first, the marks give way between two stretches. The turn comes before every other lock and before the marker of a crash, so a crash of one is not laid on the other. Nobody waits on the main thread or on `listener-recorder` and `listener-ear` (refused at once), nor for ever: after 15 s that piece is a gap, and an engine that cannot be closed stays in the memory for the next class.
+
+**When the app dies in its work during a class,** the recording ends at that moment: a crash of C++ cannot be caught. Proved on plain Java: the marker, the reason and the rest until a new version of the app (`IndicTest`). The journey "indic" (`tests/class-listener/hear/emulator.mjs`) ends the app twice while the marker stands, by signal 9 (Android writes that down like a kill for want of memory) and by 11 (a crash of C++), and looks at what the coach then has and sees. Its result: PASS, run 53034007005, below. Not proved: a real want of memory on a phone, where Android may also end the app between two pieces; then the engine is not blamed and does not rest.
+
+**On the emulator** (Android 17, Intel, 16 KB pages, the real model from its real address; a computer voice reads three invented Hindi sentences again and again):
+- **"indic" PASS, run 53034007005** (journey 00361063e, APK of a5f4c1e2e). Greyed out before the download, nothing fetched before the tap, both files right by their hash (137.7 MB received, 3.6 kB sent, nothing else left the app). More than 75 s of a class heard: Hindi letters only, five of six expected words (लाइन, खड़े, हाथ, मैदान, पानी; not गेंद). Many small words were wrong: this shows that it works, not how well it hears. 364 MB for the whole app while it heard, 2.0 GB free.
+- Signal 9 and signal 11 in the middle of its work: 48 s of sound each time and the words until then are kept, the app says that the class was cut off, and the engine rests with the reason that fits.
+- start, short, killed and voice PASS in run 53023085009 (e00085ba1, the same app code). The robot was changed since, and these four were not run again with it.
+- "indic" was red before (53023085009, 53030747732) by faults of the robot alone: it turned round above the button Start, read a field the app never writes, and typed while the keyboard connected anew. No app code was changed for it.
+
+**APK for phones, arm64 alone:** 84,628,383 bytes (run 53023087569).
+
+NOT RUN: a phone, real voices, heat, battery, an hour; Compare with Shruti on the emulator (she has no build for Intel); marks and words at the same moment in the real app (only on plain Java).
+
 ## For the other tracks
 - iPhone (P507): `index.ts` calls `download(engine)`, which must give the Ability, and listens to the event `onDownload` `{ engine, part }` (part 0 to 1 or null). Not in the Swift module when last read.
 - Screens (P505): `hearAgain` writes `words-<engine>.jsonl` by itself, after `stopLive` has come back and only when `abilities` says `stays: phone`; but `hear-<engine>.json` keeps the old gaps, so `transcript` may still show them; `live` on a class that is over hears only the rest and keeps both files right.

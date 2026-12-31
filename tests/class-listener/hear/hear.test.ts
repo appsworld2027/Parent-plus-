@@ -11,6 +11,7 @@ vi.mock('expo-modules-core', () => {
     requireOptionalNativeModule: (name: string) => (name === 'ListenerRecorder' ? { read: async (id: string, file: string) => { phone.reads++; expect(file).toBe('class.json'); if (phone.info === null) throw new Error('gone'); return phone.info; } } : null) };
 });
 import { hearing } from '../../../listener/modules/hear';
+import { anchorsIn, INDIC_BYTES, saidIn } from './emulator.mjs';
 
 const tell = (event: string, v: unknown) => phone.ears.get(event)?.forEach(f => f(v));
 const word = (text: string, from: number, score: number | null = 0.9) => ({ text, from, to: from + 0.3, score, doubtful: false });
@@ -64,7 +65,10 @@ describe('the Android part and what it brings along, read as text', () => {
     expect(JSON.parse(readFileSync(join(HOME, 'expo-module.config.json'), 'utf8'))).toEqual({ platforms: ['android', 'apple'], android: { modules: ['expo.modules.listenerhear.ListenerHearModule'] }, apple: { modules: ['ListenerHearModule'] } });
   });
   it('opens no microphone, has no way to the network and writes no log', () => {
-    expect(all).not.toMatch(/AudioRecord\b|MediaRecorder|java\.net|okhttp|URLConnection|WebSocket|https?:\/\//); expect(all).not.toMatch(/\bLog\.|println|printStackTrace|Timber/); expect(readFileSync(join(main, 'AndroidManifest.xml'), 'utf8')).not.toContain('permission.INTERNET');
+    // The two files of IndicConformer, got after a tap, are on the one list of downloads; nothing else may name an address.
+    const listed = (JSON.parse(readFileSync(join(ROOT, 'tests/class-listener/gate/downloads.json'), 'utf8')) as { file: string; address: string }[]).filter(d => d.file.startsWith('listener/modules/hear/')); expect(listed).toHaveLength(2);
+    const rest = kotlin.map(k => listed.filter(d => d.file.endsWith(k.f)).reduce((t, d) => t.replace(`"${d.address}"`, '""'), k.text)).join('\n');
+    expect(rest).not.toMatch(/AudioRecord\b|MediaRecorder|java\.net|okhttp|URLConnection|WebSocket|https?:\/\//); expect(all).not.toMatch(/\bLog\.|println|printStackTrace|Timber/); expect(readFileSync(join(main, 'AndroidManifest.xml'), 'utf8')).not.toContain('permission.INTERNET');
   });
   it('makes a recogniser in the on-phone way only, and gives sound to none without asking who it is', () => {
     expect(all).not.toMatch(/createSpeechRecognizer|EXTRA_PREFER_OFFLINE/); const own = kotlin.find(k => k.f.endsWith('/AndroidRecogniser.kt'))!.text;
@@ -77,10 +81,28 @@ describe('the Android part and what it brings along, read as text', () => {
     const run = hearings.slice(hearings.indexOf('fun run(')); expect(run.indexOf('recording.why(engine, classId)')).toBeGreaterThan(0); expect(run.indexOf('recording.why(engine, classId)')).toBeLessThan(run.indexOf('once?.set(true)'));
     const live = hearings.slice(hearings.indexOf('fun live('), hearings.indexOf('fun stopLive(')); expect(live.indexOf('recording.why(engine, classId)')).toBeGreaterThan(0); expect(live.indexOf('recording.why(engine, classId)')).toBeLessThan(live.indexOf('live.start(')); expect(hearings.match(/recording\.watched\(engine, classId, /g)).toHaveLength(2); expect(hearings.match(/\.hearer\(/g)).toHaveLength(2);
   });
+  it('calls into IndicConformer only with its own guard around it', () => {
+    const engines = kotlin.find(k => k.f.endsWith('/Engines.kt'))!.text; expect(all.match(/= IndicEngine\(/g)).toHaveLength(1); expect(engines).toContain('indicGuard(c).load { e = IndicEngine('); expect(engines).toContain('indicGuard(c).on(classId), Indic.RULE)'); expect(engines).toContain('of = Guarded.INDIC');
+  });
+  it('shares its library with the coach\'s voice in turns: each call of both is in one, before the marker for a crash, and the recorder takes none', () => {
+    const at = 'listener/modules', read = (f: string) => readFileSync(join(ROOT, at, f), 'utf8'), voices = read('coach-voice/android/src/main/java/expo/modules/listenercoachvoice/CoachVoices.kt'), prints = voices.slice(voices.indexOf('fun <T> prints('));
+    expect(prints).toContain('Turns.SHERPA.second { broke(c).guarded(work) }'); expect(voices.match(/guarded/g)).toHaveLength(1);
+    expect(prints).toContain('turn(c) { SpeakerEmbeddingExtractor(null,'); expect(prints).toContain('use { s -> turn(c) {'); expect(prints).toContain('finally { turn(c) { engine.release() } }'); expect(voices.match(/= turn\(c\) \{ SpeakerEmbeddingExtractor\(/g)).toHaveLength(1);
+    const guard = kotlin.find(k => k.f.endsWith('/Guard.kt'))!.text; expect(guard).toContain('Guarded("IndicConformer", "indic", Any(), true, Turns.SHERPA)'); expect(guard).toContain('else of.turns.first { alone(what, f) }');
+    const recorder = join(ROOT, at, 'recorder/android/src/main/java/expo/modules/listenerrecorder'), all = readdirSync(recorder, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('.kt') && !f.endsWith('Turns.kt')); expect(all.length).toBeGreaterThan(10); for (const f of all) expect(readFileSync(join(recorder, f), 'utf8'), f).not.toMatch(/\bTurns\b/);
+  });
+  it('the journey on the emulator reads the words as the app keeps them, word by word (a line of run 53030747732)', () => {
+    const u = JSON.parse('{"id":"u9400","from":9.4,"to":11.12,"voice":null,"loud":[],"words":[{"text":"पानी","from":9.4,"to":9.68,"score":null,"doubtful":false},{"text":"मैदान","from":10.68,"to":11,"score":null,"doubtful":false},{"text":"\\u0916\\u0921\\u093c\\u0947","from":11.08,"to":11.12,"score":null,"doubtful":false}]}');
+    expect(saidIn(u)).toBe('पानी मैदान \u0916\u0921\u093c\u0947'); expect(anchorsIn(saidIn(u)).length).toBe(3); expect(anchorsIn('कुछ और')).toEqual([]);
+  });
+  it('the journey on the emulator asks for the very files the app gets', () => {
+    const files = kotlin.find(k => k.f.endsWith('/IndicFiles.kt'))!.text, journey = readFileSync(join(ROOT, 'tests/class-listener/hear/emulator.mjs'), 'utf8');
+    const bytes = [...files.matchAll(/([\d_]+)L, "([0-9a-f]{64})"/g)]; expect(bytes).toHaveLength(2); expect(bytes.reduce((n, m) => n + Number(m[1]!.replaceAll('_', '')), 0)).toBe(INDIC_BYTES); for (const m of bytes) expect(journey).toContain(m[2]);
+  });
   it('clears the places of deleted classes at once and at every start, and says when the notes of a crash could not be read', () => {
     const file = (n: string) => kotlin.find(k => k.f.endsWith(`/${n}.kt`))!.text, recorder = (n: string) => readFileSync(join(ROOT, 'listener/modules/recorder/android/src/main/java/expo/modules/listenerrecorder', n), 'utf8'), module = recorder('ListenerRecorderModule.kt');
     expect(module).toMatch(/AsyncFunction\("removeAll"\)[^\n]*store\.removeAll\(\);[^\n]*Recordings\.deleted\(context\)/); expect(module).toMatch(/AsyncFunction\("remove"\)[^\n]*store\.remove\(id\);[^\n]*Recordings\.deleted\(context\)/); expect(recorder('Recordings.kt')).toContain('onDeleted.forEach');
-    expect(file('Hearings')).toContain('Recordings.onDeleted.add(Engines::forgetDeleted)'); expect(file('Engines')).toMatch(/fun forgetDeleted\(c: Context\) = keep\(c, guard\(c\)\)/); expect(file('Engines')).toMatch(/\.also \{ keep\(c, it\); made = it \}/); expect(file('Engines')).toContain('note');
+    expect(file('Hearings')).toContain('Recordings.onDeleted.add(Engines::forgetDeleted)'); expect(file('Engines')).toContain('fun forgetDeleted(c: Context) = listOf(guard(c), indicGuard(c)).forEach { keep(c, it) }'); expect(file('Engines')).toMatch(/\.also \{ keep\(c, it\); made2 = it \}/); expect(file('Engines')).toMatch(/\.also \{ keep\(c, it\); made = it \}/); expect(file('Engines')).toContain('note');
   });
   it('brings no service and no address into the app (CONTRACT.md, decision 14)', () => {
     const seen = new Set<string>(), walk = (f: string) => { if (seen.has(f)) return; seen.add(f); for (const m of readFileSync(f, 'utf8').matchAll(/^(?:import|export)\s+(?!type\b)[^;]*?from\s+'(\.[^']+)'/gm)) { const at = join(dirname(f), m[1]); walk([at, `${at}.ts`, join(at, 'index.ts')].find(p => existsSync(p) && p.endsWith('.ts'))!); } };

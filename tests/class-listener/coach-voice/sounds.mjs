@@ -8,7 +8,7 @@ import { join } from 'node:path';
 /** What Voice.tsx asks the coach to read. */
 const SENTENCES = ['Good evening everyone, please make a line and listen to me.', 'Aaj hum forward roll karenge, dhyan se dekho aur phir try karo.', 'Slowly bend your knees, keep your back straight and look ahead.'];
 const CLASS = ['Keep your eyes on the wall in front of you, stretch your arms to the side, and take five small steps along the beam.', 'Before we finish today I want to see the cartwheel once again from each side of the room, so please put the mats next to each other.'];
-const RATE = 16_000, still = (/** @type {number} */ seconds) => Buffer.alloc(Math.round(seconds * RATE) * 2);
+export const RATE = 16_000, still = (/** @type {number} */ seconds) => Buffer.alloc(Math.round(seconds * RATE) * 2);
 
 /** PCM16, one channel, 16 kHz. @param {string} dir @param {'coach' | 'other'} voice @param {string} text */
 function say(dir, voice, text) {
@@ -17,7 +17,7 @@ function say(dir, voice, text) {
   return execFileSync('ffmpeg', ['-v', 'error', '-i', raw, '-af', 'volume=0.6', '-f', 's16le', '-ac', '1', '-ar', String(RATE), 'pipe:1'], { maxBuffer: 1 << 26 });
 }
 /** @param {string} file @param {Buffer} pcm */
-function wav(file, pcm) {
+export function wav(file, pcm) {
   const head = Buffer.alloc(44); head.write('RIFF', 0); head.writeUInt32LE(36 + pcm.length, 4); head.write('WAVEfmt ', 8); head.writeUInt32LE(16, 16); head.writeUInt16LE(1, 20); head.writeUInt16LE(1, 22);
   head.writeUInt32LE(RATE, 24); head.writeUInt32LE(RATE * 2, 28); head.writeUInt16LE(2, 32); head.writeUInt16LE(16, 34); head.write('data', 36); head.writeUInt32LE(pcm.length, 40); writeFileSync(file, Buffer.concat([head, pcm]));
 }

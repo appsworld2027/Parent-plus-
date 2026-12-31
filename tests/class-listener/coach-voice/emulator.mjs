@@ -8,32 +8,35 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as phone from '../../../scripts/listener/emulator/device.mjs';
-import { asked, find } from '../../../scripts/listener/emulator/judge.mjs';
+import { asked, find, touchable } from '../../../scripts/listener/emulator/judge.mjs';
 import { makeSounds } from './sounds.mjs';
 
 const HOME = `/data/data/${phone.PACKAGE}`, MODEL = `${HOME}/no_backup/coach-voice-model/voice-model.onnx`, VOICE = `${HOME}/files/coach-voice`;
 const SHA256 = '98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5';
 export const MODEL_BYTES = 29_596_979;
-const LONG = 300;
-let sounds = '', faults = /** @type {string[]} */ ([]), told = /** @type {{ tapping?: () => void, got?: () => void }} */ ({}), size = { x: 0, y: 0 };
+export const LONG = 300;
+let sounds = '', faults = /** @type {string[]} */ ([]), told = /** @type {{ tapping?: () => void, got?: () => void }} */ ({});
+let size = { x: 0, y: 0 };
+/** Before the first `reach`. */
+export function measure() { const [, x = 0, y = 0] = (/(\d+)x(\d+)\s*$/.exec(phone.shell('wm size')) ?? []).map(Number); if (!x || !y) throw new Error('the size of the screen is not known'); size = { x, y }; }
 const must = (/** @type {unknown} */ ok, /** @type {string} */ what) => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) faults.push(what); };
 const put = (/** @type {string} */ name) => phone.giveSound(join(sounds, `${name}.wav`));
-const touch = (/** @type {{ x: number, y: number }} */ n) => phone.shell(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`);
+export const touch = (/** @type {{ x: number, y: number }} */ n) => phone.shell(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`);
 /** Scrolls until it is on the screen, away from the bars of the phone. @param {RegExp | string} what */
-async function reach(what, seconds = LONG, pause = 1) {
+export async function reach(what, seconds = LONG, pause = 1) {
   const x = Math.round(size.x / 2), low = Math.round(size.y * 0.75), high = Math.round(size.y * 0.35); let way = 1, before = '';
   return phone.until(`on the screen: ${what}`, seconds, async () => {
-    const list = phone.screen(), n = find(list, what); if (n && n.y > size.y * 0.06 && n.y < size.y * 0.92) return n;
+    const list = phone.screen(), n = find(list, what); if (n && touchable(n, size.y)) return n;
     const now = JSON.stringify(list.map(i => [i.text, i.desc, i.y])); if (now === before) way = -way; before = now; // the end of the page: back the other way
     phone.shell(`input swipe ${x} ${way > 0 ? low : high} ${x} ${way > 0 ? high : low} 500`); await phone.wait(pause); return null;
   });
 }
-const tap = async (/** @type {RegExp | string} */ what, seconds = LONG) => touch(await reach(what, seconds));
-async function start() { phone.shell(`am force-stop ${phone.PACKAGE}`); phone.open(); await phone.see('listener-shell', LONG); await tap('start-class', LONG); }
+export const tap = async (/** @type {RegExp | string} */ what, seconds = LONG) => touch(await reach(what, seconds));
+export async function start() { phone.shell(`am force-stop ${phone.PACKAGE}`); phone.open(); await phone.see('listener-shell', LONG); await tap('start-class', LONG); }
 const card = async () => { await start(); return reach(/^The coach’s voice$/); };
-const words = () => phone.screen().map(n => n.text || n.desc).filter(Boolean);
+export const words = () => phone.screen().map(n => n.text || n.desc).filter(Boolean);
 /** Yes to what Android asks: the microphone, and once a class runs the notices. */
-const allow = () => { const n = asked(phone.screen()); if (n) touch(n); return !!n; };
+export const allow = () => { const n = asked(phone.screen()); if (n) touch(n); return !!n; };
 /** Files of sound the app keeps, those of its classes too. */
 const kept = () => phone.maybe(`find ${HOME} -name '*.wav' -o -name '*.pcm' -o -name '*.aac'`).split('\n').sort().join('\n');
 /** Reads sentence n with the sound of that name; gives what the app says next. @param {string} name @param {RegExp} then */
@@ -113,7 +116,7 @@ export const VOICE_STEPS = ['missing', 'download', 'unfinished', 'sentences', 'm
 /** @param {string} from the folder of makeSounds() @param {string[]} steps @param {{ tapping?: () => void, got?: () => void }} [tell] tapping: right before the tap that gets the model; got: the model is there. @returns {Promise<string[]>} faults */
 export async function walk(from, steps, tell = {}) {
   sounds = from; faults = []; told = tell; mkdirSync(phone.OUT, { recursive: true });
-  const [, x = 0, y = 0] = (/(\d+)x(\d+)\s*$/.exec(phone.shell('wm size')) ?? []).map(Number); if (!x || !y) throw new Error('the size of the screen is not known'); size = { x, y };
+  measure();
   for (const name of steps) {
     console.log(name); const step = STEPS[name]; if (!step) throw new Error(`no step ${name}`);
     try { await step(); } catch (e) { must(false, `${name}: ${e instanceof Error ? e.message : e}`); try { phone.photo(`voice-${name}-failed`); } catch { /* the emulator is gone */ } if (name === 'download') break; /* nothing after it can be */ }

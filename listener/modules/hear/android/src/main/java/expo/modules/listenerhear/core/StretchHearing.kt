@@ -14,9 +14,9 @@ class StretchHearing(
   private val feed: Feed, private val ears: Ears, private val paper: Paper, private val language: String, private val names: List<String>,
   private var next: Long, private val until: Long = Long.MAX_VALUE, private val calm: () -> Boolean = { true },
   private val now: () -> Long = System::currentTimeMillis, private val sleep: (Long) -> Unit = Thread::sleep,
-  /** For an engine that can take the app down. */ private val care: Care? = null,
+  /** For an engine that can take the app down. */ private val care: Care? = null, rule: Cutter.Rule = Cutter.Rule(),
 ) : Hearer {
-  private val cutter = Cutter(); private val loud = LoudSeconds(); private var failed = 0; private var why: String? = null
+  private val cutter = Cutter(rule); private val loud = LoudSeconds(); private var failed = 0; private var why: String? = null
 
   override fun run(stop: () -> Boolean): String? {
     var told = next
@@ -43,7 +43,7 @@ class StretchHearing(
     var to = minOf(end, until)
     if (feed.until() < to) { if (!feed.ended) { sleep(200); return true }; to = minOf(to, feed.until()); if (to <= next) return false }
     hear(cutter.finish(), stop); if (stop() || why != null) return true
-    paper.gap(Gap(secondsOf(next), secondsOf(to), Guard.HERE)); next = to; paper.heard(emptyList(), to); return true
+    paper.gap(Gap(secondsOf(next), secondsOf(to), care?.here ?: Guard.HERE)); next = to; paper.heard(emptyList(), to); return true
   }
 
   private fun lost(stop: () -> Boolean) {

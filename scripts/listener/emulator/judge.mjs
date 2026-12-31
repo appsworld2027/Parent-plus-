@@ -11,6 +11,9 @@ export const nodes = xml => [...xml.matchAll(/<node\s([^>]*?)\/?>/g)].map(([, at
 /** By test name (with or without the package before it) or by its words. @param {ReturnType<typeof nodes>} list @param {string | RegExp} what */
 export const find = (list, what) => list.find(n => typeof what === 'string' ? n.id === what || n.id.endsWith(`:id/${what}`) : what.test(n.text) || what.test(n.desc));
 
+/** Does its middle stand clear of the clock above and of the line for the gesture below (the last 2.6 % of 2400)? The last button of a page comes to rest at 92.4 %, and never higher. @param {{ y: number }} n @param {number} height of the screen */
+export const touchable = (n, height) => n.y > height * 0.06 && n.y < height * 0.95;
+
 /** The "yes" of a question Android asks, if one is on the screen. @param {ReturnType<typeof nodes>} list */
 export const asked = list => ['permission_allow_foreground_only_button', 'permission_allow_button'].map(id => find(list, id)).find(Boolean);
 

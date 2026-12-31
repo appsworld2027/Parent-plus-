@@ -12,6 +12,8 @@ IN PROGRESS, 31 Dec 2026 (P555, P557). Requirement: `docs/product/class-listener
 | `CoachVoices.kt`, `ListenerCoachVoiceModule.kt` | recorder's microphone, engine, one piece of work at a time, nothing while a class is recorded |
 | `voices.ts` | `voices-<engine>.json`, joined in `App.tsx`; the summary gets the words without marks |
 
+**One library.** IndicConformer uses the same sherpa-onnx, so loading, each stretch and closing are a turn each (`Turns` in the recorder); the words of a class go first between two stretches. The marker of a crash stands only within such a turn. After 20 s without a turn the marks are given up with a reason and made when the class is opened again.
+
 **One microphone.** A sentence borrows it (`Recordings.borrow`), and Start is grey meanwhile. A class wins all the same: it calls the loan back, waits a second at most and records; the sentence is thrown away.
 
 The marks are made when a class is opened and seen the next time it is opened. Marks of a deleted or older sample are not shown.

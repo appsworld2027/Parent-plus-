@@ -18,6 +18,7 @@ import expo.modules.listenerrecorder.ClassStore
 import expo.modules.listenerrecorder.MicSource
 import expo.modules.listenerrecorder.Recordings
 import expo.modules.listenerrecorder.TestSound
+import expo.modules.listenerrecorder.Turns
 import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -97,15 +98,14 @@ internal object CoachVoices {
 
   /** The engine is there only for the length of one piece of work. */
   private fun <T> prints(c: Context, use: ((ShortArray) -> FloatArray) -> T): T {
-    val file = model(c).file()
-    return broke(c).guarded {
-      val engine = SpeakerEmbeddingExtractor(null, SpeakerEmbeddingExtractorConfig(file.path, 2, false, "cpu"))
-      try {
-        use { s ->
-          val stream = engine.createStream()
-          try { stream.acceptWaveform(FloatArray(s.size) { s[it] / 32_768f }, RATE); stream.inputFinished(); check(engine.isReady(stream)); engine.compute(stream) } finally { stream.release() }
-        }
-      } finally { engine.release() }
-    }
+    val file = model(c).file(); val engine = turn(c) { SpeakerEmbeddingExtractor(null, SpeakerEmbeddingExtractorConfig(file.path, 2, false, "cpu")) }
+    try {
+      return use { s -> turn(c) {
+        free(); val stream = engine.createStream()
+        try { stream.acceptWaveform(FloatArray(s.size) { s[it] / 32_768f }, RATE); stream.inputFinished(); check(engine.isReady(stream)); engine.compute(stream) } finally { stream.release() }
+      } }
+    } finally { turn(c) { engine.release() } }
   }
+  /** One call into the library that IndicConformer uses too: the words of a class go first, between two stretches. The marker for a crash stands only while this one works. */
+  private fun <T> turn(c: Context, work: () -> T): T = try { Turns.SHERPA.second { broke(c).guarded(work) } } catch (e: Turns.Busy) { throw Refusal(e.message!!) }
 }

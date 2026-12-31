@@ -6,6 +6,7 @@ Requirement: `docs/product/class-listener/ORDER.md`, sections 1 and 5. Shapes an
 
 **For the engines** (`implementation project(':recorder')`):
 - `Recordings.borrow()`: the microphone for something that is not a class; null while a class has it. Close the loan when it is `recalled`: a starting class waits for it one second at most (`Lender`).
+- `Turns.SHERPA`: one call at a time into sherpa-onnx, which IndicConformer (`first`) and the coach's voice (`second`) share. The recorder itself never takes a turn; on its threads and the main one nobody waits (`Busy` at once).
 - `PcmTap.add(ear)`: an ear added during a class gets `onStart` first and then sound from that moment. Places are counted from the first sample of the class; a call gives zeros. Each ear has a thread and its own copy of the sound, so it may be slow or hang. Half a minute waits for a slow ear; when there is more, all that waits is dropped at once, `firstSample` jumps, and what was left out is in the files.
 - `Recordings.read(context, classId, first, count) { part -> true }` or `Recordings.samples(...)`: sound from the closed files, exact count, silence where nothing was recorded. `Recordings.end(...)`: how far they can be read; during a class the newest five seconds, and what the encoder still holds, are only in the tap. When `onStop` comes, the files hold the whole class. Not on the main thread.
 - `Recordings.onDeleted.add { context -> }`: called after one class or all were deleted, for what an engine noted of classes outside their folders.
