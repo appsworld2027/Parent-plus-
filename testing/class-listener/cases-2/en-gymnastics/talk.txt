@@ -1,0 +1,97 @@
+@seconds 840
+@engine android
+c Shoes off, socks off, sit on the blue line.
+c Let me see who we have. Grace, Tanvi, Tanya.
+c Veer. Arjun. And Nitya, yes.
+o Present, ma'am.
+c Water bottles by the wall, not on the mat.
+c Okay. Shapes first, on the floor. Tuck, straddle, pike.
+c And tuck. Knees to the chest. Hold, two, three.
+c Straddle. Legs wide, sit tall.
+o Mine go wider than hers!
+c We only look at our own legs.
+c Pike. Legs together, point, point, point.
+c Oh look at that, all six pairs of toes pointed.
+c Lovely, lovely.
++10
+c A gymnast moves with grace, even when she walks to the water.
+c Up. Little jumps on the spot, and stick it. Stick! Don't move.
+c Grace, that landing was so quiet, knees bent.
+c I didn't hear you at all.
+c Again, jump, and kill that wobble. Dead stop.
+c Good.
+c Now. Forward rolls down the long mat, one behind the other.
+c Crouch, chin on your chest, push, and round like a ball.
+c Veer, you go first, up on the block.
+c Hold on, Veer, not yet.
+c Look down. See, the two mats have come apart in the middle.
+c That's bare floor there, right where you come down.
+c Imran sir, push that end, please. Closer. Closer.
+c Now the tape across it.
+c Everybody, you look at the mat before you go, every time.
+c Right, Veer. Now go.
+c Veer, your hands are too far away from your feet.
+c Bring them closer, then you won't flop on your back.
+c Yes, rounder.
+o My turn, my turn, me!
+c One at a time. Chin in. Chin, chin, chin.
+c The chin is still the hard part, for nearly everybody.
+c Next. Go. And up.
+c Grace, round as a ball, beautiful roll.
+c Next one.
++8
+c Tanvi, lovely straight legs, Tanya, don't bend your elbows so much.
+c And next.
+o Ma'am. My neck went funny.
+c Who is that? Tanya? Stay there, don't get up.
+c Which side? Show me with your finger. Don't turn it.
+o Here. It's tight.
+c Wiggle your toes. Fingers. Good. Any tingling?
+o No.
+c Okay, you sit with me on the bench now, and no more rolls today.
+c I will speak to your mother at the door, so she keeps an eye on it.
++12
+c Rest of you, water, one minute.
+gap 14 a phone call
+c Sorry about that. Up.
+c Now handstands against the wall. Hands down, kick, and snap the legs together.
+c Long arms. Push the floor away.
+c He is getting there, that one.
+c Veer, ten seconds! No wait, six, I counted too fast.
+c Six is plenty for today.
+c Don't veer off to the side, hands on the two marks.
+c Tanvi, do you want my hand? No? All right, I'm standing here.
++6
+c She's up. She's up! And I'm not touching.
+c First time ever with nobody holding you, Tanvi!
+o Ma'am, did you see, did you see?
+c I saw, and she pushed right up through her shoulders.
++5
+c Wait. What's that noise?
+c Who is on the rings? Nobody is supposed to be over there.
+c Both of you, let go one hand, feet down, let the rings go still.
+c There's nothing under them today, the big mat is here with us.
+c We go to that side only when a grown-up goes with you.
+c Come back in. Sit. Breathe.
+c Last station is the beam.
+c Imran sir, that side, please. I'm on this side.
+c Arms out, eyes on the end, small steps.
+o There's a crocodile under the beam!
+c He only eats people who look down.
+c Arjun, up you go. Step. And step.
+c Arjun? Come on, one more.
+o I can't. I want to come down.
+c His lip is shaking. It's all right, hold both my hands.
+c Sit on it. Now one leg over. There, you're on the floor.
+c You don't have to go up again today.
+c Walk the tape on the floor with me instead.
+c See, three steps on the line, eyes on the end.
++10
+c Nice work, everyone.
+o Are we doing cartwheels now?
+c I had cartwheels on the plan, but look at the clock. Not today.
+c So. On Thursday we start with cartwheels, straight after the shapes.
+c Hair tied back, please, all of you.
+c Arjun, next time we begin on the low beam, the one near the door.
+c Roll up the small mats, two people each.
+c Line up. Bye bye. Shoes!

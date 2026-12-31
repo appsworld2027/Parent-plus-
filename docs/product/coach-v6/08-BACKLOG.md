@@ -119,6 +119,23 @@ Written when the workstream was closed on the founder's word. Nothing here is st
 | The rule files still ask for `/approve` before `main`, against the founder's word of 29 Dec 2026 | AGENTS.md, RULES-DETAIL.md, JOB-3-RULES.md, PROMPTS.md, `scripts/check-docs.mjs`, `.ai-org/manifest.json`. BLOCKED: the permission check refused the edit; the founder allows it or not |
 | The check at the end of a turn (#969) | Failed content can go in silence after a changed limit; it locks in for ever when the folder for temporary files is full; five sentences of the core rules are not guarded. Owed of the founder's order: the NOW block shown at the start, an outdated record refused (p428, p431, REVIEW-969) |
 
+## 2b. Ordered by the founder, waits for the coach-app work to start again
+
+**Every person's name has three parts: name, middle name, surname; standard, not compulsory** (founder, 31 Dec 2026, `governance/DECISIONS.md`). Today a child's name (`students.name`, `family_children.name`), a contact's (`student_contacts.name`) and a coach's (`profiles.display_name`) are one text field each. Reason: people with the same first name are told apart, and a message goes to the right child.
+
+| Point | Rule | Status |
+|---|---|---|
+| Who | Children, coaches, parents and other contacts, staff. Not the names of classes or academies | the founder's order ("all names") |
+| Parts | The three are always offered; a missing middle name or surname never stops saving and is not asked again and again | the founder's order |
+| First part | Something must stand in "Name", as today; the other two may be empty | PROVISIONAL |
+| Storing | Three fields by an addition to the database; the one field of today stays filled, so nothing that reads it breaks | PROVISIONAL |
+| Names already stored | Never split by guessing; the person who owns the entry can fill in the parts | PROVISIONAL |
+| Lists (typed, pasted, photo) | One line stays one person; how a line with several words is divided is shown before saving and can be changed | PROVISIONAL |
+| What is shown | First name in short places; the full name in search, on the person's page and wherever two first names are the same | PROVISIONAL |
+| Privacy | Middle name and surname are held back wherever the first name is: from an AI, from a push text, from another family. One that is also a classmate's first name (Dev) is asked about | PROVISIONAL |
+
+The screens are drawn in the prototype first (V6.7). Database and children's data: full tests and an independent review. Class listener: the hint of the names box says that middle name and surname may be added, in the second test app; first names alone are still found.
+
 ## 3. Open faults in the register, V6
 
 From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026-12-26`): what passed is out, what a later commit repaired waits for its retest. No S1. 14999 is repaired in 09ea4934 and waits for the retest. Next free number: ask P314.

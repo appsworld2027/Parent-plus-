@@ -52,6 +52,14 @@ def check_rules(tree):
         if missing: raise RuntimeError(f'{way} does not leave out {sorted(missing)}')
 
 
+def check_sound(classes, asked):
+    """classes: `dexdump` of the APK. Only the APK for the emulator may take a sound file in place of the microphone; what the build was told is not enough, so it is read from the APK."""
+    fields = [b for b in re.split(r'(?=^ +#\d+ +: \(in )', classes, flags=re.MULTILINE) if '(in Lexpo/modules/listenerrecorder/BuildConfig;)' in b and "'TEST_SOUND'" in b]
+    said = [m[1] for b in fields if (m := re.search(r"name +: 'TEST_SOUND'\n +type +: 'Z'\n +access +: .*\n +value +: (true|false)$", b, re.MULTILINE))]
+    if len(fields) != 1 or len(said) != 1: raise RuntimeError('The APK does not say whether it takes a sound file in place of the microphone')
+    if (said[0] == 'true') != asked: raise RuntimeError(f"The APK {'takes' if said[0] == 'true' else 'does not take'} a sound file in place of the microphone; asked for was the other")
+
+
 def check_pages(apk):
     """Every part of a native library that is loaded must start on a page of 16 KB (Android 15 and newer)."""
     count = 0

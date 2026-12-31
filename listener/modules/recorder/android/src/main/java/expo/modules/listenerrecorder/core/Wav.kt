@@ -25,8 +25,8 @@ object Wav {
   }
 }
 
-/** Test builds only: a sound file (WAV, PCM16, one channel, 16 kHz) in place of the microphone, at real pace, again from its start when it ends. `call`: does the phone say the microphone is silenced? */
-class WavSource(file: File, private val now: () -> Long, private val sleep: (Long) -> Unit, private val call: () -> Boolean) : Source {
+/** Test builds only: a sound file (WAV, PCM16, one channel, 16 kHz) in place of the microphone, at real pace, again from its start when it ends. `alive`: is the real microphone beside it still there? `call`: does the phone say the microphone is silenced? */
+class WavSource(file: File, private val now: () -> Long, private val sleep: (Long) -> Unit, private val alive: () -> Boolean = { true }, private val call: () -> Boolean) : Source {
   private val input = RandomAccessFile(file, "r")
   private val begin: Long; private val length: Long
   private val start = now(); private var given = 0L; private var at = 0L
@@ -51,7 +51,8 @@ class WavSource(file: File, private val now: () -> Long, private val sleep: (Lon
     } catch (e: Exception) { input.close(); throw e }
   }
 
-  override fun read(): ShortArray {
+  override fun read(): ShortArray? {
+    if (!alive()) return null // as a microphone that is lost: the recorder waits, opens again and writes the silence down
     val wait = start + (given + CHUNK) * 1_000 / RATE - now(); waited = wait >= 0; if (wait > 0) sleep(wait)
     val out = ShortArray(CHUNK); var i = 0
     while (i < CHUNK) {

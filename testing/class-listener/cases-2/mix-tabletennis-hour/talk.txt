@@ -1,0 +1,891 @@
+@seconds 3600
+@engine shruti
+# aana aur attendance
+c aao aao andar aa jao good morning good morning sabko
+c joote bahar wale nahi yahan court wale joote pehno
+o sir main to ek hi laya hoon
+c theek hai kapde se pochh lo neeche se mitti nahi aani chahiye hall mein
+c bag sab us bench ke neeche bench ke upar nahi
+c arre bench ke upar baithna hai logon ko bag ko nahi
+u haan sir
+c aaj itni thand hai na haath jame hue hain sabke
+o sir mere to ungliyan hi nahi chal rahi
+c abhi das minute mein ~garam ho jaoge dekhna
+c bhola bhaiya light wali doosri line bhi jala do udhar andhera hai
+o jala raha hoon sir ek tube kharab hai
+c koi baat nahi do number table wahan se hata lenge thoda is taraf
+c chalo attendance laga lete hain phir shuru
+c jeet
+o present sir
+c vihaan vivaan dono aa gaye haan dikh rahe ho
+c ek saath khade mat hua karo mujhe chashma lagana padta hai
+u ha ha ha
+c prachi
+o yes sir
+c anvi lakshya
+o yes sir yes sir
+c fiza sahil
+o sir sahil bathroom gaya hai aa raha hai
+c achha ridhi haan ridhi bhi hai aur om
+o present
+c bahut badhiya dus ke dus poore wah
+c ye pehli baar hua hai is mahine mein ki sab aaye hain
+o sir mere paas naya bat hai papa ne diya
+c dikhao arre wah lal kaala rubber bahut sundar chalo khelne se pehle plastic to utaro iska
+o plastic nahi utarna mummy ne bola ganda ho jayega
+c beta plastic pe ball phislegi jaise saabun pe
+c achha hum shuru karte hain plan suno aaj ka ek baar
+c pehle bat pe ball uchhalna phir forehand phir thoda backhand push
+c phir serve sikhenge aur agar time bacha to robot machine aur doubles
+o robot machine yes yes yes
+c agar time bacha to maine kaha agar pe dhyan do
+c aur ek cheez batao ye bat ke do rang kyun hote hain kisi ko pata hai
+o sundar lagne ke liye
+c ha ha sundar to hai par ek aur wajah hai socho
+o ek taraf tez ek taraf dheere
+c haan kareeb kareeb do alag rubber hoti hain ek zyada chipakti hai ek kam
+c rang alag hai taaki saamne wale ko pata chale kis side se aaya
+o sir ~ruber khaane wali hoti hai kya
+c nahi beta wo chewing gum hoti hai aur wo bhi yahan nahi khaani
+c bat ko pasina lagta hai to kapde se pochho muh se phoonk maar ke nahi
+c aur bat pe baithna mat pichle hafte ek bat do tukde ho gaya tha
+o kiska tha sir
+c naam nahi lunga usko pata hai kiska tha ha ha
+c rubber ke upar ungli ka nakhoon mat maaro nishaan pad jata hai
+c achha ab dhyan se khel ke niyam ek baar
+c ek jab main ruko bolun to jahan ho wahin ruk jao statue
+c do kisi ke table ke beech se nahi jaana ghoom ke jaana
+c teen ball lene jhukna hai to pehle table ka kona dekhna sar na lage
+c chalo try karte hain sab chalo chalo chalo aur ruko
+u statue
+c do log abhi bhi hil rahe hain ha ha ek naak khuja raha hai
+o sir makkhi thi
+c statue ko makkhi nahi lagti phir se chalo ruko
+c haan ab theek pakke statue ho gaye sab
++6
+# table kholna
+c bhola bhaiya zara teesra table kholna hai aap ek minute mein aaiye
+o haan sir net bandh ke aata hoon
+c ruko ruko ruko wo table kaun khol raha hai
+c prachi wahan se haath hatao
+c haan bilkul abhi peeche ho jao do kadam aur ek kadam
+c dekho lock nahi laga hai iska wo jo lal wali khoonti hai wo bahar hai
+o sir main to bas khol rahi thi aapke liye
+c pata hai beta madad kar rahi thi lekin ye upar wala hissa khud se neeche aata hai
+c aur bahut bhaari hai ek dum se aata hai kisi ko time nahi deta
+c bhaiya aap us taraf main is taraf haan pehle khoonti andar
+c ab dheere dheere ab theek hai baith gaya
+c sun lo sab table sirf main aur bhola bhaiya kholenge aur band karenge
+c chahe main bolun ki jaldi karo tab bhi nahi samjhe
+o yes sir
+c thank you prachi ab wahan se bucket le aao ball wali
+c us bucket mein sau ball honi chahiye pata nahi kitni bachi hain
+o sir ye wali pichki hui hai
+c pichki hui ball alag rakho garam paani mein daalenge to phool jaati hai kabhi kabhi
+o sach mein
+c haan sach mein magic nahi hai science hai andar ki hawa phailti hai
+c dabba udhar rakho pichki wali ke liye
++5
+# warm up
+c line mein aao haath bhar ki doori apni jagah pe hi daudna hai
+c ek do ek do ghutne upar thoda aur upar
+c haath gol gol aage se peeche ab ulta
+c kalai ghumao dono kalai isi se saara khel hai table tennis ka
+c gardan dheere dheere daayein baayein koi jhatka nahi
+c haath upar taaron ko chhuo ab neeche zameen ko chhuo ghutne thode mude rahe
+o mera haath zameen tak nahi jaata
+c jahan tak jaata hai wahan tak roz ek ungli aur neeche jayega
+c ek pair pe khade ho das tak ginenge aankhein ek jagah pe
+u ek do teen chaar
+c hil rahe ho sab jaise hawa mein ped koi baat nahi doosra pair
+c haath kamar pe nahi khula rakho haan ab kam hil rahe ho
+c ab side step daayein do baayein do table ke kinare jaise
+c left right left right ek do teen chaar
+o sir garam ho gaya
+c bola tha na jacket utaar sakte ho ab
+c dus baar aur ginti zor se sab milke
+u ek do teen chaar paanch chhe saat aath nau das
+c ab bat uthao apna apna jo le ke aaye hain
+c jinke paas nahi hai bhola bhaiya ke dabbe se le lo
+c vihaan tum ye pair utha ke kyun chal rahe ho
+o sir edi mein dard hai thoda
+c vihaan edi mein kab se hai ye
+o kal school mein seedhi se kooda tha tab se
+c dabaun yahan haan yahan ya yahan
+o wahan aah wahan
+c achha to aaj koi bhaagna nahi tumhare liye theek hai
+c side step wale mein tum khade khade karoge sirf haath chalega
+c bahut lage to turant bolna chhupana nahi aur papa ko dikhana ghar pe
+o papa ko pata hai unhone kaha khel lo dheere dheere
+c theek hai unse main bhi baat kar lunga jab lene aayenge
++7
+# bouncing
+c chalo pehla kaam ball ko bat pe uchhalna
+c lal side upar aankh ki height tak ball us se upar nahi
+c bat plate jaise seedha haath dheela ball ko neend aa jaye itna dheere
+c pancake bana rahe hain samjho palatna nahi hai
+o sir mera pancake gir gaya
+c garam tha isliye gira phir se banao
+c ginti apni apni man mein zor se nahi warna sab bhool jaate hain
+o ek do teen char paanch
+c maine kya kaha man mein
+c haan haan achha very good very good
+c ball bhaag rahi hai matlab bat tedha hai ball sach bolti hai
+c peeche dekho kisi se takrana mat apni jagah pe
+c vivaan bat ko hathaude ki tarah pakda hai tumne
+c dekho aise haath milate hain na kisi se waise pakdo
+c ungli peeche seedhi haan index wali rubber ke niche wale hisse pe
+o aise
+c haan ab dekho bat aur haath ek line mein hai ab uchhalo
+c better hai pehle se bahut better
+c kisi aur ka bhi hathauda hai kya dikhao sab apna grip
+c ye theek ye theek ye thoda upar pakdo haan
+c fiza kitna hua
+o sir tees ho gaye abhi chal raha hai
+c chalne do bolo mat main ginta hoon
+c ikattees battees taintees kalai dekho kitni dheeli hai
+c saintees adtees untaalees chaalees
+c fiza ne chaalees tak ball girne nahi di
+c ye dheele haath se hota hai taaqat se nahi
+c taali bajao zara
+u wah wah
+c ab doosri side kaala wala upar phir se shuru
+c ab ek baar lal ek baar kaala palat palat ke
+o ye to mushkil hai
+c mushkil hai isliye to sikhne aaye ho aasan hota to ghar pe hi kar lete
+c gir gayi to utha lo ball ko exam nahi dena hai aaj
+c ab bat ka kinara try karoge patla wala side dekho main karta hoon
+o woah sir ye kaise
+c das saal lage hain mujhe tum log das minute mein nahi seekhoge par try karo
+o ek ho gaya ek
+c ek bhi bahut hai isme
+c ab ball ko upar maaro aur neeche aate hue bat pe rok do bina awaaz ke
+c jaise anda pakad rahe ho phootna nahi chahiye
+o phoot gaya omelette
+c ha ha phir se chalo anda number do
+c ridhi tumne rok di bina awaaz ke dikhao phir se
+o ye dekho sir
+c haan haath neeche gaya ball ke saath isliye ruki
+c jab ball aati hai to haath bhi thoda peeche jaaye jaise gaddi
+c sab ridhi wala tareeka dekho haath gaddi ban jaye
+c do do minute aur phir chalenge
+u tak tak tak
+c kaan se suno agar awaaz ek jaisi hai to haath bhi ek jaisa hai
++4
+c achha ab chalte chalte hall ke us kone tak aur wapas ball bat pe
+c race nahi hai dheere
+o main jeeta main jeeta
+c race thi hi nahi to jeeta kaun beta
+c jeet ka matlab hai ki ball neeche nahi giri bas
+c peeche ulta bhi chal ke dekho do do log
+c lakshya peeche dekho ruk jao
+c wahin khade raho pair mat rakho neeche
+c edi ke bilkul neeche ball thi tumhari dekho
+c is se pair poora ghoom jata hai aur aadmi seedha peeche
+o maine dekhi hi nahi sir
+c isliye to maine roka
+c ye baat sab suno zameen pe ball dikhe to khel band
+c zor se bolo ball phir uthao phir khelo koi race nahi
+c pichle saal ek bade ladke ka yahi hua tha do hafte plaster mein raha
+o plaster matlab haddi
+c haan isliye zameen saaf rakhni hai har do minute mein bucket
+c arre ye saari ball kisne uthayi itni jaldi
+o sahil ne sir
+c sahil ne bina bole saari ball bucket mein daal di
+c dekha maine kisi ko nahi kaha tha isne khud socha
+c thank you sahil bahut kaam aaya
+c chalo paani jisko peena hai ek ek ghoont phir table pe
++12
+# forehand
+c idhar aao sab mere paas aadha gola banao
+c ab forehand shuru karte hain
+c forehand matlab hatheli saamne ki taraf jaise kisi ko salaam karte ho
+c dekho mera bat yahan se shuru kamar ke paas aur khatam yahan maathe pe
+c kamar se maatha kamar se maatha bolo
+u kamar se maatha kamar se maatha
+c army wala salute hai bas thoda tedha
+c kohni pet ke paas ek mutthi ki jagah bas
+c udne ki koshish mat karo murgi nahi hain hum
+o kukdoo koo
+c bina ball ke das baar sab milke
+c ek salute do salute teen bahut khoob chaar
+c kandha ghoomega kamar bhi ghoomegi thodi si
+c lakshya ghutne modo khambe jaise khade ho
+c haan thoda aur baitho jaise kursi hai peeche par kursi hai nahi
+c ab dekho body kitni halki ho gayi
+c sab ke liye hai ye ghutne halke mude hue
+c ab table pe do do log ek table chaar log dono sire pe
+c pehle table pe jeet aur anvi doosre pe vihaan aur sahil
+c teesre pe prachi aur ridhi chauthe pe fiza vivaan aur lakshya baari baari
+c chauthe table wale teen ka group hai baari baari se badalna
+c ball tez nahi bhejni hai saamne wale ko dena hai dushman nahi hai dost hai
+c uski madad karo ki wo wapas bhej sake
+c chalo shuru
++8
+c ha ek do teen
+c tak tak tak awaaz suno ghadi jaisi
+c zyada zor laga rahe ho chhat pe jayegi ball
+o sir ball light pe chali gayi
+c bola tha na chhat pe jayegi doosri lo
+c vihaan ka bat har baar maathe tak ja raha hai
+c aur kohni dekho hil nahi rahi apni jagah se
+c pair nahi chal raha phir bhi haath ekdum sahi hai kyunki timing hai
+c dekho sab idhar ek minute ye wala forehand yaad karna
+c phir se shuru
+c jeet tum ball ka wait kar rahe ho phir kandha ghoom raha hai
+c yahi chahiye tha jaldi nahi hai tumhe koi
+o sir wo pehle bahut tez bhej rahi thi
+c koi baat nahi tumne aaram se wapas ki
+c ye table net dheela hai bhaiya net kas do zara
+c kas diya theek hai net haath se naapo ek bat ki height bas
+o sir hamare table pe ek taang hil rahi hai
+c kaagaz mod ke laga do neeche haan chaar baar mod ke
+c ab nahi hilega
+c vihaan ka tha ya vivaan ka wo last wala shot main idhar dekh raha tha
+c achha chhodo jiska bhi tha seedha tha
++5
+c prachi har shot ke baad beech mein wapas aa rahi hai
+c dekho maara aur wapas maara aur wapas jaise rubber band baandha ho
+c ye baat sab dekho shot maar ke photo mat khichwao wapas aao
+c sahil bat ulta pakda hai kya nahi theek hai mujhe laga
+c thoda sa jaldi ghuma rahe ho ball abhi raste mein hai aur bat ghar pahunch gaya
+o ha ha ha
+c ek sochna tappa do sochna maaro tappa maaro tappa maaro
+o tappa maaro
+c haan bol bol ke khelo ye wala sahi time pe tha
+c ridhi tum dono haath se bat kyun pakad rahi ho ye cricket nahi hai
+o bhaari hai sir
+c achha ye bat bhaari hai sach mein bhaiya wala halka bat lo dabbe mein neela wala
+c haan ab ek haath se doosra haath hawa mein thoda balance ke liye
+c ab ghoom raha hai aaram se
+c vivaan forehand mein grip phir hathauda ho gaya
+c dekho anguthe ki jagah dekho yahan haan
+o bhool jaata hoon
+c sab bhoolte hain har shot se pehle ek baar nazar daal lo bat pe
+c haan ab gaya seedha
+c ab ek kaam karte hain table ke us taraf main plate rakhta hoon kaagaz ki
+c jis se plate hil jaye wo point
+o sir plate ud gayi hawa se
+c pankha band karo bhaiya ek minute ke liye
+c chalo nishana lagao ek ek ball
+o laga laga laga
+c laga nahi bagal se gaya par bahut kareeb tha
+c next next jaldi line badhao
+c jeet maaro haan plate hili
+c wapas line mein peeche jao
+c jeet ne do baar plate hilayi aaj aankhein ball pe thi isiliye
+c prachi plate ke upar gayi tappa thoda aage
+o phir se karun
+c haan ek aur mauka sabko do do mauke
+c ab hili dekha ye badhiya tha prachi kandha pehle ghooma phir haath
+c plate bhi thak gayi bechari hata deta hoon
+c dono table badlo ek ek jagah aage ghadi ki dish mein
+o kaunsi ghadi
+c clock wise beta jaise sui chalti hai
+c arre ulta chal diye sab ha ha idhar idhar
+c theek hai ab sab ko naya partner mila
+c shuru ball ek baar table pe phir udhar
+c wo wala beech ka shot kiska tha mast tha
+c usko bolo wapas khade ho apni line pe
+o main hoon kya
+c nahi nahi tum nahi uske bagal wala theek hai chhodo
+c anvi thoda door ho table se pet lag raha hai tumhara
+c ek kadam peeche haan ab bat ghoomne ki jagah hai
+o ab theek
+c haan ab theek
+c attack karna baad mein seekhenge abhi sirf baat cheet hai ball ki
+o sir smash kab sikhayenge
+c smash maarne se pehle seedha bhejna to seekho
+o mere bhaiya ball ko phod dete hain smash se
+c phodna nahi hai paanch rupaye ki aati hai ek
+c acha rally ginte hain sabse lambi kiski hai nahi pehle ye dekho apni pichhli se zyada
+c apna apna record todo doosre ka nahi
++6
+c ridhi ne bees ka rally kar liya wah
+o sir nahi last wali table ke side pe lagi thi
+c achha haan dekha barah the baaki to side se lag ke gayi
+c koi baat nahi barah bhi pehle se zyada hai pichli baar kitne the
+o saat
+c saat se barah dekho
+c side pe lage to wo ginti mein nahi aata upar wali line pe lage to aata hai
+c ye rule yaad rakhna match mein ladai hoti hai isi pe
+o sir usne cheating ki
+c kisi ne cheating nahi ki side dikhta nahi hai kabhi kabhi
+c phir se karo bina ladai ke
+c lakshya aur kitna hua chal raha hai chalne do
+o chhe saat aath
+c bolo mat khelo nau
+c das ho gaya lakshya das poore aaj tak kabhi nahi hue the
+o yes yes yes sir das
+c do mahine se chhe pe atak rahe the na
+c ghutne mude the isliye hua dekho
+c taali is baat pe
+u wooo
+c lakshya matlab nishana pata hai na sabko to sabka lakshya aaj das hai
+c chalo ab fiza wali side aa raha hoon main
+c fiza bat thoda band karo ball upar ja rahi hai aasman mein
+c haan ab net ke paas se gayi dekha
+c pichhle hafte se rally lambi hui hai sabki sach mein
+c pichhli baar teen chaar pe ball gir jaati thi
++5
+c ball uthao sab ball ball ball bucket mein
+c do minute break nahi abhi nahi pehle ek aur kaam
+# bat lagna
+c ab ek table pe chaar log ghoom ghoom ke khelenge round robin nahi around the table
+c ek maaro aur daayein se bhaag ke peeche line mein lagna hai
+c matlab chalna hai tez bhaagna nahi
+c vihaan tum idhar mere paas khade raho ball do sabko
+o theek hai sir
+c baaki shuru ek do teen maaro aur niklo
+u ha ha ha jaldi jaldi
+c line banao line paas paas nahi khade hona doori doori
+c arre itna paas nahi peeche hato
+o aah
+o sir sir anvi ko lag gaya jeet ka bat
+c ruko sab ruko bat neeche table pe rakh do
+c anvi ko lagi hai bhaun ke upar
+c idhar aao haath hatao dekhne do mujhe
+c khoon nahi hai lekin gomda nikal raha hai
+o dard ho raha hai
+c haan hoga abhi baraf lagate hain bhola bhaiya baraf neeche canteen se jaldi
+c anvi meri ungli dekho idhar udhar theek dikh raha hai ek dikh rahi hai ya do
+o ek
+c ulti jaisa to nahi lag raha na
+o nahi
+c shabash beta aankh ke paas nahi lagi shukar hai thoda upar lagi
+o sorry anvi maine dekha nahi
+c jeet tumhari galti nahi hai akele bat peeche jata hai to peeche wala nahi dikhta
+c lekin ab se ghumane se pehle peeche dekhna hai theek hai
+o theek hai sir
+c isliye bola tha doori rakho line mein do haath ki jagah
+o sir baraf
+c rumaal mein lapeto seedha nahi lagate aise halka halka dabao
+c anvi yahan bench pe baitho das minute koi khel nahi
+c main tumhari mummy ko abhi phone karta hoon ki unko pata ho
+gap 40 coach on the phone
+c mummy se baat ho gayi wo paune ek tak aa jayengi keh rahi hain baraf lagaye rakho
+c neend aaye ya sar ghoome to mujhe turant bolna beta
+c chalo baaki log ye bhaagne wala khel band aaj ke liye
+c seedha seedha khelte hain apni apni jagah
++10
+# chhote game
+c paanch paanch point ke chhote game
+c serve abhi seekhi nahi hai to bas haath se daal ke shuru karo
+c do do point pe badlega mera matlab ball kaun shuru karega wo badlega
+c score zor se bolna pehle apna phir saamne wale ka
+o do ek
+c haan aise
+c aur jhagda nahi hoga score pe agar pata nahi to wo point phir se
+o teen do teen do
+c haath milao pehle bat se bat halka sa tik
+c maaro mat rakho ball ko udhar jahan wo khada nahi hai
+c dimaag ka khel hai ye pehle dimaag phir haath
+c agar wo daayein khada hai to ball baayein agar wo peeche hai to ball chhoti
+o aur agar beech mein ho to
+c to uski kohni ke paas bhejo wahan sab confuse hote hain
+o ha ha main bhi ho gaya confuse
+c dekho phir se batata hoon table ko teen hisse mein socho left beech right
+c do baar left ek baar right wo sochega left phir aayegi aur gayi right mein
+o ye to dhokha hai
+c dhokha nahi hai chaal hai khel mein chalti hai asli zindagi mein nahi
+c nishana dekho table ke kone mein ek plate rakhi hai samjho
+o sir gol hai ya chaukor plate
+c gol rakh lo beta jo tumhe pasand hai
++6
+o main jeet gaya main jeet gaya
+c achha kaun jeet gaya haath milao pehle
+c har jeet ke baad haath milana hai har haar ke baad bhi
+o fiza jeet gayi sir paanch do se
+c fiza jeeti hai wah
+o nahi sir ulta hai do paanch main haari
+c achha nahi jeeti to score ulta bola gaya tha koi nahi khela to achha
+c score bolne wala apna number pehle bolega isliye gadbad hoti hai
+o kaun better hai sir main ya wo
+c dono alag khelte hain ye race nahi hai
+c next do log aa jao
+c ball ko marne do phir uthao matlab doosra tappa hone do phir pakdo
+c dead ball bolte hain isko band ho gayi
+c vivaan kahan hai abhi to yahin tha
+o sir wo parde ke peeche hai
+c vivaan parde ke peeche kyun baithe ho
+c kya hua bolo mujhe
+o kuch nahi
+c kuch nahi to aankhein laal kyun hain beta
+o paanch zero
+c achha paanch zero ho gaya ek bhi nahi mila
+c mere pehle match mein gyarah zero hua tha aur meri dadi dekh rahi thi
+o sach mein
+c sach mein dadi ne bola samosa kha le chalo
+c baitho thodi der yahin main hoon jab man kare tab aana
+c koi hasega nahi yahan pe
+c ek baat sun lo sab haarne wale ko chidhana nahi hai
+c kisi ne zero wero bola kya usko
+o sir maine bola tha sorry
+c mujhe nahi use bolo jaake
++5
+c chalo agla game uske baad paani
+c wo upar wala ball chhod do nikal gaya bahar out hai
+o in tha sir in tha
+c maine dekha out tha do ungli bahar
+o aapko chashma lagana chahiye
+c ha ha chashma laga hua hai beta
+c vihaan khade khade bhi kitna control hai har ball table pe
+o sir main khada khada hi khel sakta hoon to main hi raja hoon
+c haan raja ji ab doosre ko bhi mauka do
+c edi kaisi hai ab
+o thodi theek hai jab nahi chalta
+c to mat chalo stool le lo
+# paani
+c paani break paanch minute sab apni apni bottle
+c bottle khel wali jagah pe nahi udhar khidki ke paas
+u paani paani paani
+c kuch khaya hai sabne subah
+o sir maine paratha khaya
+o maine do paratha
+c wah do paratha tabhi ball chhat tak gayi
+o sir ye gaana suno sagar kinare sahil pe hum tum
+c sahil matlab kinara samundar ka film mein gaate hain
+o wahan to paani hota hai
+c haan samundar mein paani hi hota hai ha ha
+o sir table tennis kahan se aaya
+c achha sawaal hai ye england mein log khaane ki mez pe khelte the
+c raat ke khaane ke baad kitaab ko net banate the aur dabbe ke dhakkan se maarte the
+o jhooth
+c sach mein isliye table tennis mez wala tennis
+o hum ghar pe khaane ki mez pe khel sakte hain
+c mummy se poochh ke pehle glass wagera hata ke meri taraf se koi permission nahi hai
+o ping pong bhi bolte hain na
+c haan ping bat ki awaaz pong table ki awaaz
+u ping pong ping pong ping pong
+c bas bas bas kaan gaye mere
+o sir aap kis se khelte the bachpan mein
+c apne bade bhai se aur wo itna acha tha ki do saal tak main ek bhi game nahi jeeta
+o phir
+c phir ek din gyarah nau se jeeta aur wo itna khush hua ki mujhse zyada wo naach raha tha
+c isliye kehta hoon saamne wala dushman nahi hota jo tumhe harata hai wahi tumhe sikhata hai
+c us din ka score wali parchi aaj bhi meri almari mein hai peeli pad gayi hai par hai
+c haan aur yahan bhi paani hai arre ye kya
+c ye paani kahan se aa raha hai kiski bottle hai khuli
+o vivaan ne giraya vivaan ne
+c vivaan to wahan baitha hai mere saamne usne nahi
+c kisne giraya baad mein dekhenge pehle sab idhar hato
+c paani us board ki taraf ja raha hai
+c jismein robot machine ka plug laga hai haan wahi extension wala
+c koi aage nahi aayega haath geele hain sabke bhi
+c bhaiya pehle deewar wala switch band karo wahan se pehle switch
+o band kar diya sir
+c ab plug nikalo ab board uthao upar table pe rakh do
+c ab pochha le aao abhi bhi koi nahi aayega jab tak sookh na jaye
+o sir main madad karun
+c nahi beta ye wala kaam nahi peeche raho
+c theek hai thank you bhaiya
+c aaj machine nahi chalegi board sookhne do do din
+o aww robot machine
+c haan pata hai main bhi khelna chahta tha usse
+c chalo uske badle kuch aur karenge
+c vivaan aa gaye wapas aao beta
+o sir main khelunga ab
+c shabash baith ja nahi khade ho jao ha ha bat lo
++8
+# backhand
+c ab backhand push karenge
+c backhand matlab haath ka ulta hissa saamne jaise drawer band karte hain
+c almari ka drawer dheere se push aur band
+c pet ke saamne se shuru haath aage bas itna itna sa
+c bat ka muh thoda khula aasman ki taraf neeche se kaato ball ko
+o kaatna matlab
+c chhoti si slice jaise tamatar ki patli wali slice
+c chop bhi bolte hain isko karate wala nahi bat wala
+u haaa ya
+c bina ball ke das baar ek push do push teen
+c kalai mat modo is mein kohni se khulega haath
+c ek kaagaz lo ye wala isko table pe rakh ke push karo bat se dekho kitna aage jata hai
+o ye to ud gaya
+c halke se itna halka ki kaagaz sarke ude nahi
+o sarak gaya sarak gaya
+c haan wahi feeling hai push ki yaad rakho kaagaz
+c do log ek kaagaz baari baari phir line mein aana
+o sir hamara kaagaz phat gaya
+c phat gaya matlab push zyada tha ye bhi ek jawab hai naya kaagaz lo purane akhbaar ka
+c akhbaar padhna baad mein cartoon baad mein dekhna pehle push
+o ha ha isme cricket ka score hai
+c score bhi baad mein haath neeche se shuru aur table ke upar upar jaise istri kar rahe ho
+c istri garam nahi hai chinta mat karo par kapda jalna nahi chahiye matlab ek jagah rukna nahi hai
+c haan ab lag raha hai push jaisa pehle dhakka lag raha tha
+c haan ab ball ke saath main khud daalta hoon ek ek ball line mein aao
+c pehla
+c sahil aao push haan thoda jaldi tha
+c ball ko aane do table pe tappa phir push
+c haan ye wala theek
+o net pe lag gaya
+c koi nahi bat ka muh khol lo thoda aur
+c dekha paar ho gayi
+c next
+c fiza push achha hai lekin haath seedha ho gaya poora kohni thodi mudi rahe
+c phir se haan
+c beech wali ungli ko dheela chhodo
+c next next line mein aage aao
+c ridhi
+o sir
+c push karo haan aage aao thoda ball tumhare paas nahi aayegi tum jaoge
+c aankhein kahan hain ball pe
++3
+c ridhi kya hua ruk kyun gayi
+o sir mujhe chakkar aa raha hai
+c baitho baitho yahin zameen pe hi baith jao table pakad ke mat khadi raho
+c sar neeche ghutno ke paas lambi saans
+c subah kya khaya tha tumne
+o kuch nahi late ho gaye the
+c achha to ye baat hai bhola bhaiya mere bag mein glucose biscuit hai aur nimbu paani
+c chehra safed ho gaya hai tumhara aaram se koi jaldi nahi
+o thoda theek lag raha hai
+c ek ek biscuit dheere dheere chabao
+c ab aadha ghanta sirf dekhna hai tum meri assistant ho score likho
+o copy mein
+c haan copy mein aur phir se aisa lage to ek second nahi rukna bolna
+c main ghar pe bhi bata dunga ki bina khaye nahi bhejna hai
+c baaki sab ne khaya hai na haath uthao jisne nahi khaya
+c theek hai sab ne khaya hai
+c chalo push jaari
+c prachi wah kya baat hai net se do ungli upar
+c aur pair dekho khud chal ke pahunchi ball tak
+c kohni bhi paas rakhi hai
+c lakshya bat late aa raha hai prachi tumhare pair kitne tez hain wah
+c next kaun hai
+c lakshya jaldi taiyaar raho bat saamne rakho pehle se
+c haath neeche latka hua hai jaise jhola le ke khade ho
+o jhola
+c haan sabzi wala ha ha upar rakho haan ab time pe aaya
+c bahut achhe
+c ab dono milate hain ek forehand ek backhand
+c salute drawer salute drawer bolo saath mein
+u salute drawer salute drawer
+c pair chhote chhote kadam dance jaise nahi phudakna nahi
+c main ball yahan aur yahan daalunga ek idhar ek udhar
+c sahil salute haan drawer der ho gayi koi nahi phir se salute drawer
+c ab dono time pe wah
+c fiza tum pehle se soch leti ho kahan aayegi ball isliye do kadam pehle ho
+o main aapka haath dekhti hoon sir
+c shabash yahi to raaz hai bat dekho saamne wale ka
+c sabne suna saamne wale ka bat dekho wahi batata hai ball kahan jayegi
+c jeet salute drawer salute salute do baar salute kar diya ha ha
+o gadbad ho gayi
+c beech mein ruk ke bat saamne lao phir faisla karo
+c jab bhi samajh na aaye to bat naabhi ke saamne wo sabse surakshit jagah hai wahan se dono taraf ja sakte ho
+c haan ye sahi
+o main thak gaya
+c thoda aur phir badlenge
+c kisi ka lace khula hai dekho neeche apna apna
+o mera hai
+c baandho pehle phir line mein aana chalte hue mat baandho
+c next aao saans chhodo jab maarte ho rok ke mat rakho
+c haan huff aise
+u huff huff
+c ha ha train nahi banna hai
++5
+c vivaan ab grip dekho khud
+o haath milane wala
+c haan bilkul haath milane wala khud yaad aa gaya tumhe
+c push thoda lamba ho gaya aur chhota karo
+c jeet peeth seedhi mat rakho thoda jhuko aage haan
+c ab dekho ball net ke paas gir rahi hai badhiya drawer band
+c anvi baraf hatao dekhun ab kaisa hai
+o theek hai sir main kheloon ab das minute ho gaye
+c sujan kam hai pehle se achha sirf push karogi khade khade theek hai koi bhaag daud nahi
+c mere saath khelo aao main ball dunga haath se
+c dheere dheere dheere haan
+c anvi ka push net ke bilkul upar se ja raha hai
+c itna halka haath kahan se laayi tum
+c ek aur ek aur
+c bas ab baitho phir se paani piyo
+c table badlo ek baar aur
++6
+c ye wala dekho kis ne kiya dono taraf se push push push saat baar
+c mast mast very good
+c aise hi baat cheet chalti rahe ball ki
+c khada raho khada raho ball khud aayegi
+c dheere bola na dheere
+c haath se nahi kandhe se nahi bas kohni se
+o sir mera bat garam ho gaya
+c bat nahi haath garam hua hai beta
+c bhaiya doosre hall se awaaz bahut aa rahi hai darwaza bhida do
+o wahan kunal log football khel rahe hain andar
+c kunal ko bolo bahar maidan mein khelo hall mein nahi
+gap 25 loud noise from the next hall
+c haan ab theek hai awaaz
+# sahil ko lene
+o excuse me sir wo sahil ko lene aaya hoon
+c ji namaste aap kaun
+o main uske papa ke office se hoon unhone bheja hai jaldi jaana hai
+c achha mujhe to kisi ne bataya nahi class to abhi baaki hai
+o haan wo urgent hai aap bhej dijiye main bahar gaadi mein hoon
+c ek minute rukiye aap yahan darwaze pe hi
+c sahil abhi kahin nahi jaoge
+c idhar aao mere paas tum inko jaante ho
+o nahi sir maine nahi dekha kabhi
+c theek hai tum bhola bhaiya ke saath andar baitho
+c bhai sahab bura mat maniye list mein sirf mummy aur dada ji ka naam hai
+c main pehle unki mummy se baat karunga tab tak bachcha yahin rahega
+gap 50 coach on the phone at the door
+c mummy ne kisi ko nahi bheja hai aisa keh rahi hain
+o achha to shayad galat jagah aa gaya hoon main nikalta hoon
+c aap apna naam likh ke jaiye register mein ji bhai sahab suniye
+c chale gaye bhaiya gate wale guard ko bolo gaadi ka number likh le
+c sahil sab theek hai darne ki baat nahi mummy khud aa rahi hain tumhe lene
+o achha sir
+c tumne sach bola ki nahi jaante bilkul sahi kiya
+c ek baat sab yaad rakho koi bhi aaye papa ka naam le mummy ka naam le
+c jab tak main haan na bolun tab tak koi hall se bahar nahi jayega
+o agar wo chocolate de to
+c tab to bilkul bhi nahi
+c academy office mein bhi likh ke dunga main aaj hi
+c chalo khel shuru karte hain sab wapas
++8
+# serve
+c ab serve ki baari
+c idhar aao sab table ke is taraf sahil tum mere bagal mein
+c serve matlab khel shuru karne wala shot apni marzi ka shot
+c hatheli khuli ball hatheli pe ungliyon mein nahi chhupani
+c ball upar solah centimeter matlab ek net jitna upar
+o solah kaise naapenge
+c ek balisht se thoda kam aise
+o mera balisht chhota hai sir
+c to tumhare do balisht chalega
+c refree dekhta hai hatheli khuli hai ya nahi agar nahi to point saamne wale ko
+o sir tv mein to log ajeeb ajeeb serve karte hain
+c haan wo ghumav dete hain ball mein spin bolte hain wo agle mahine
+c dekho main ek dikhata hoon ball udhar jaake wapas aa jayegi
+u woah jaadu
+c jaadu nahi hai kalai hai aur bees saal
+o main bhi main bhi
+c abhi nahi pehle seedhi serve jo seedha chal nahi sakta wo naachega kaise
+c serve se pehle ek aadat daalo ball ko ek baar table pe tapkao saans lo phir serve isse haath shaant hota hai
+o jaise tv wale karte hain
+c haan wo stylish lagne ke liye nahi karte dimaag ko shaant karne ke liye karte hain
+o main stylish lagne ke liye karunga
+c theek hai par karna zaroor ha ha
+c upar jaaye phir neeche aaye tab bat
+c pehle apni side pe tappa phir net ke paar unki side pe tappa
+c do tappe tak tak
+o ek hi tappa hua mera
+c to wo galat hai phir se
+c dekho main karta hoon ek baar tak tak dekha
+c ab tum log line se das das ball
++4
+c upar phenko bhai upar haath se seedha maar rahe ho
+c serve mein ball upar phenkna sabse mushkil lag raha hai sabko
+c bina bat ke sirf phenko aur pakdo pehle
+c dekho haath hilta hai tumhara lift jaise jaana chahiye seedha upar seedha neeche
+o ground floor first floor second floor
+c haan bilkul lift second floor tak aur wapas ground
+c teesri manzil pe mat jaana wahan chhat hai
+o ha ha
+c das baar lift chalao bina bat ke main dekh raha hoon
+c kisi kisi ki lift tedhi ja rahi hai paas wali building mein chali gayi
+c upar neeche upar neeche haath waisa hi rahe
+c haan ab theek hai ab bat ke saath
+c jeet haath khula rakho ball chhup rahi hai
+o aise sir
+c haan poori hatheli dikhni chahiye saamne wale ko
+c ab theek hai chalo
+c prachi ball zyada upar chali gayi hai chhat dekh ke aayi hai wo
+c thoda kam haan aur bat ko intezaar karne do
+o ho gaya do tappe
+c ho gaya do tappe barabar
+c vihaan stool se uthe ho kyun baith ke bhi serve kar sakte ho kya try karo
+o ha ha baith ke
+c arre baith ke bhi gayi kamaal hai
+c dekho sab taaqat nahi chahiye serve mein baith ke bhi ho jaati hai
++5
+c fiza ek baar aur
+o sir nahi ho raha har baar net mein ja rahi hai
+c kitne din se
+o jab se aayi hoon
+c achha bat thoda neeche se aur ball ko girne do poora girne do ab
+c ruko mat jao haan
+o gayi sir gayi do tappe
+c fiza dekha pehli baar sahi serve gayi tumhari
+c phir se karo taaki pakka ho ek aur haan ek aur gayi
+o teen baar lagatar
+c teen baar ab ye tumhari ho gayi
+c mera haath nahi tha isme kuch bhi sab tumhara tha
+c taali fiza ke liye
+u taaliyan
+c sahil tumhari serve seedhi hai bas thodi lambi hai table se bahar
+c pehla tappa apne paas mat rakho net se door apni line ke paas
+c thoda paas se halka
+o haan ab andar gayi
+c lakshya serve pe dhyan do idhar udhar mat dekho
+o sir wo log hans rahe hain
+c koi tum pe nahi hans raha apna kaam karo
+c dekho do cheezein yaad rakhni hai upar aur ruko
+c upar ruko phir maaro upar ruko maaro
+o upar ruko maaro
+c haan ek gayi dekha jab bola tab gayi
+c ball upar haan bahut neeche se maara
+c ab main thoda smash dikhata hoon sirf dekhne ke liye
+o yes sir killer shot
+c killer shot nahi final shot bolte hain
+c ball upar ho tabhi warna net mein
+u woah
+c dekha awaaz bas isi liye maine bola tha abhi nahi pehle control
+o ball phat gayi sir ball phat gayi
+c haan ye to gayi wo pichki wali thi pehle se
+c chalo wapas
++6
+# aakhri games
+c aakhri dus minute ab serve ke saath game paanch point
+c serve do do baar har koi
+c jo bahar baitha hai wo umpire hai ridhi score likh rahi hai
+c ridhi ab kaisa lag raha hai chakkar to nahi
+o nahi sir biscuit khatam kar diye
+c saare ha ha achha hai
+c anvi tum ridhi ke saath baitho aur dekho net ko kis ne chhua
+c pehla match prachi aur lakshya doosra jeet aur sahil teesra vihaan nahi vihaan aaram karega fiza aur vivaan
+o serve kiski
+c ball chhupa ke poochho kis haath mein hai
+c haan khelo
+o ek zero
+c zor se bolo
+o do zero
+c lambi serve dekhi achhi thi
+o teen ek abhi mera point tha
+c haan score likho umpire copy mein pehle serve wale ka
+c net ko chhu ke gayi serve wo dobara hogi let bolte hain usko
+o let matlab late
+c nahi let matlab phir se jaane do ek aur mauka
+o achha phir se
+c haan ab theek serve gayi khelte raho ruko mat
+o maara maara maara
+c maarne ki jaldi mein net mein gayi dekha jaldi ka kaam
+c saamne wala galti karega tum bas wapas bhejte raho
+o do ek
+c is mein jeet kiski hogi pata nahi dekhte hain dono taiyaar
+o teen ek
+o out hai out hai
+c nahi in thi line pe thi line andar hoti hai
+o sir ye to galat hai
+c lakshya line pe thi maine dekha
+o hamesha mera hi galat hota hai
+u aye
+c arre
+c bat neeche rakho nahi idhar aao pehle
+o haath se chhoot gaya sir
+c lakshya wo haath se chhoota nahi tumne phenka
+c dekho kahan ja ke gira hai deewar ke paas
+c aur wo kiske kaan ke bagal se gaya
+c prachi theek ho lagi to nahi
+o nahi sir paas se gaya
+c ek haath aur idhar hota to abhi hum hospital mein hote
+c gussa aana theek hai mujhe bhi aata hai bat phenkna theek nahi hai
+o sorry
+c mujhe nahi use bolo aur ye bat aaj main rakhunga
+c abhi baith jao lambi saans lo paanch minute phir baat karte hain
+c ghar pe papa se bhi main baat karunga daantne ke liye nahi batane ke liye
+o sorry prachi
+o it's okay
+c rule hai bat haath se kabhi nahi chhootega khel mein bhi gusse mein bhi
+c chalo doosra match
++8
+c sahil khade ho peeche se dekho beech mein haan
+c wah kone mein rakha usne dekha nahi hoga
+c jeet ne wait kiya phir push kiya samajhdari
+o sir teen teen
+c teen teen achha match hai
+c haan ab serve badlo
+o chaar teen
+c saans lo jaldi kya hai
+c har point ke baad ek saans aur bat pe haath pochho ye apna time hai
+o sir wo bahut time le raha hai
+c utna nahi jitna tum bolne mein le rahe ho ha ha chalo
+c ball udhar gir gayi bench ke neeche dekh ke uthao sar na lage
+o paanch teen
+c haath milao haan very nice
+c teesra match jaldi jaldi time ho raha hai
+c vivaan muh mein kya hai
+o kuch nahi sir
+c kuch nahi chaba rahe ho kya
+o chewing gum
+c dustbin mein kaagaz mein lapet ke khelte hue ye gale mein chala jata hai
+c saans atak jati hai mazaak nahi hai jao
+c kisi aur ke paas bhi hai to abhi dustbin
+o mere paas toffee hai bag mein khaane ke baad ki
+c bag mein rahe class ke baad khana
+c achha score kya tha
+o ek ek
+c nahi do ek tha umpire se poochho umpire ji bolo
+o do ek sir likha hua hai
+c dekha likha hua kabhi jhooth nahi bolta
+c haan chalo ab
+o do do
+c vivaan do point mil gaye dekho paanch zero wala din khatam
+o yes
+c fiza serve gayi phir se match mein bhi gayi
+c halki si muskurahat dikh rahi hai mujhe
+c aakhri point
+o ho gaya
+c bas bas time
++6
+# band karna
+c bat neeche ball uthao sab ball ball ball
+o sir doubles doubles bola tha aapne
+c doubles nahi ho paya aaj ghadi dekho paune ek hone wala hai
+c doubles ab budhvaar ko pakka likh lo
+o likh liya dimaag mein
+o hello phone hamari class ko sau number do sabko sau number
+c ha ha phone number nahi deta hai beta bag uthao
+c gol baith jao do minute
+c haath jhatko ungliyan kholo band karo dheere
+c kandhe upar kaan tak aur chhod do
+c doosre haath se kalai ko pakad ke halka sa kheecho bas das ginti
+u ek do teen chaar paanch
+c doosri kalai bhi use kyun chhod diya us ne bhi kaam kiya hai
+c saans andar naak se bahar muh se
+o sir bhook lagi hai
+c mujhe bhi lagi hai do minute ruk jao
+c aaj kis ko kaunsa hissa sabse mazedaar laga
+o plate wala
+o around the table wala
+c wo wala ab nahi hoga jab tak doori rakhna nahi seekhte
+o ping pong wala
+c theek hai theek hai
+c aaj kya kya kiya bolo koi
+o uchhalna
+o salute wala forehand
+o drawer wala
+o serve
+c haan push aur serve sab yaad hai tumhe
+c agli class budhvaar ko paanch baje hall number do mein
+c ye wala hall nahi do number jo canteen ke upar hai
+c budhvaar ko sabse pehle serve karenge jab haath fresh hain
+c ghar pe roz pachaas baar uchhalna ball ko bat pe
+o pachaas ek saath
+c gir jaye to wahin se ginti aage badhao zero se nahi
+c papa mummy ke saath bhi khel sakte ho dekhna wo haar jayenge ha ha
+o mere papa bahut achha khelte hain
+c to unse seekh ke mujhe bhi sikhana
+c aur khud ka chhota tauliya laana sab haath pochhne ke liye
+o sir naya bat kaunsa lein
+c abhi mat kharido teen mahine isi se khelo phir main bataunga
+c mehenga bat ball ko khud nahi maarta maarna tumhe hi hai
+c ridhi agli baar kuch kha ke aana chahe ek kela hi sahi
+o yes sir
+c vihaan edi theek na ho to budhvaar ko sirf dekhne aana
+c anvi mummy aa gayi hain bahar main aata hoon unse milne
+c raat tak dhyan rakhenge main unko bata dunga kya dekhna hai
+o sir namaste kya hua isko
+c namaste ji aaiye bhaun ke upar lagi hai bat se baraf lagayi hai
+c ulti ho ya bahut neend aaye to doctor ko dikha dijiye
+o theek hai sir thank you
+c sahil ruko tumhari mummy bhi aa rahi hain mere saath hi raho
+c table band mat karna koi main aur bhaiya karenge
+c bag bottle bat sab gin lo kal koi phone na kare ki bottle reh gayi
+o sir bye
+c bye bye joote badal lo
+o thank you sir
+c dheere seedhi pe ek ek karke
+o sir mera ek joota nahi mil raha
+c wahi hai jo tumhare haath mein hai beta
+o ha ha ha
+c bhola bhaiya do number ki tube bhi likh lena badalni hai
+c chalo ho gaya

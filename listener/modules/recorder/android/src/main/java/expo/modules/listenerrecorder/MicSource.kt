@@ -55,18 +55,30 @@ class MicSource(context: Context) : Source {
     return out
   }
 
+  private var heard = SystemClock.elapsedRealtime()
+  /** For TestSound: takes what the microphone has and throws it away. false when it is lost, by the same signs as in read(): an error, or nothing for five seconds. */
+  fun drain(): Boolean {
+    val out = ShortArray(RATE / 10)
+    while (true) {
+      val got = record.read(out, 0, out.size, AudioRecord.READ_NON_BLOCKING)
+      if (got < 0) return false
+      if (got > 0) heard = SystemClock.elapsedRealtime()
+      if (got < out.size) return SystemClock.elapsedRealtime() - heard <= 5_000
+    }
+  }
+
   override fun close() {
     if (Build.VERSION.SDK_INT >= 29) (watch as? AudioManager.AudioRecordingCallback)?.let { w -> runCatching { record.unregisterAudioRecordingCallback(w) } }
     runCatching { record.stop() }; record.release()
   }
 }
 
-/** Test builds only. The real microphone stays open beside the file, unread, so that a call on the emulator is noticed as on a phone. */
+/** Test builds only. The real microphone stays open beside the file and is read, its sound thrown away: only who reads learns that a call closed it. Then the file ends too, and the recorder goes the way it goes on a phone. */
 object TestSound {
   fun file(context: Context): File? = if (!BuildConfig.TEST_SOUND) null else context.getExternalFilesDir(null)?.let { File(it, "test-sound.wav") }?.takeIf { it.isFile }
   fun open(context: Context, file: File): Source {
     val real = MicSource(context)
-    val sound = try { WavSource(file, SystemClock::elapsedRealtime, SystemClock::sleep) { real.silenced } } catch (e: Exception) { real.close(); throw e }
+    val sound = try { WavSource(file, SystemClock::elapsedRealtime, SystemClock::sleep, real::drain) { real.silenced } } catch (e: Exception) { real.close(); throw e }
     return object : Source by sound { override fun close() { sound.close(); real.close() } }
   }
 }
