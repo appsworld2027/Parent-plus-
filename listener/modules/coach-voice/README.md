@@ -1,6 +1,6 @@
 # The coach's voice, Android: state and what is left
 
-IN PROGRESS, 31 Dec 2026 (P555). Requirement: `docs/product/class-listener/ORDER.md` point 2, `CONTRACT.md` decision 25. The measurement: `tests/class-listener/coach-voice/measure/README.md`.
+IN PROGRESS, 31 Dec 2026 (P555, P557). Requirement: `docs/product/class-listener/ORDER.md` point 2, `CONTRACT.md` decision 25. The measurement: `tests/class-listener/coach-voice/measure/README.md`.
 
 | Part | Does |
 |---|---|
@@ -14,4 +14,10 @@ IN PROGRESS, 31 Dec 2026 (P555). Requirement: `docs/product/class-listener/ORDER
 
 The marks are made when a class is opened and seen the next time it is opened. Marks of a deleted or older sample are not shown.
 
-**NOT RUN:** the Android build with this module (`scripts/listener/build-android.py`), so `CoachVoices.kt`, the module and `build.gradle` have never been compiled; an emulator; a phone; a coach. No iPhone part.
+## Built and run on an emulator (P557, 31 Dec 2026)
+The build compiles for arm64 and x86_64: 42 libraries on 16 KB pages, the same permissions as before, no symbol shared with Shruti's engine. The app grows from 76.1 to 134.1 MB, about half of it for the emulator's processor; a phone needs 27 MB of it.
+On an emulator (Android 11, Intel, without KVM, so very slow), with computer voices: linked, greyed out with its reason without the model, nothing fetched before the tap, the model fetched from its real address and right by its hash. The other steps of `emulator.mjs`: see the pull request.
+
+**By hand:** `scripts/listener/build-android.py` for the app; the same with `LISTENER_TEST_SOUND=true` for the emulator only, then `node tests/class-listener/coach-voice/emulator.mjs <sounds>`. The module's build unpacks from the engine's package only the classes and the two libraries for arm64 and x86_64. When Maven Central answers 429, an init script must turn every address of it into the mirror (hear README), also for plugins; putting the mirror before it is not enough.
+
+**NOT RUN:** a phone; a coach; the real microphone; an iPhone (no part for it).
