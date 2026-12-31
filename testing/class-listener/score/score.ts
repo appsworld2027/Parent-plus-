@@ -86,8 +86,8 @@ export function score(info: ClassInfo, words: Transcript, answers: Answers, summ
     if (l.part === 'important' && !answers.expected.some(e => e.important && l.utterances.some(u => e.utterances.includes(u)))) falseAlarms.push(l.id);
   }
   const bad = new Set([...wrongChild, ...invented].map(f => f.line)), sound = summary.lines.filter(l => !bad.has(l.id));
-  const found = (e: Answers['expected'][number]) => sound.some(l => (l.part === e.part || (e.or ?? []).includes(l.part)) && (e.important === null || l.part !== 'important' || l.important === e.important)
-    && (l.child === e.child || (l.part === 'important' && l.child === null)) && l.utterances.some(u => e.utterances.includes(u)));
+  const found = (e: Answers['expected'][number]) => sound.some(l => (l.part === e.part || (e.or ?? []).includes(l.part)) && (e.important === null || l.part !== 'important' || l.important === e.important || (e.also ?? []).includes(l.important!))
+    && (l.child === e.child || l.part === 'important') && l.utterances.some(u => e.utterances.includes(u)));
   const share = (list: Answers['expected']): Share => { const missed = list.filter(e => !found(e)).map(e => e.id); return { found: list.length - missed.length, of: list.length, missed }; };
   const needed = answers.expected.filter(e => e.needed), noDraft = answers.parents.must.filter(c => !sound.some(l => l.part === 'parent' && l.child === c));
   const nothingHeard = { missing: answers.nothingHeard.filter(c => !summary.nothingHeard.includes(c)), wrong: summary.nothingHeard.filter(c => !answers.nothingHeard.includes(c) && !answers.either.includes(c)) };

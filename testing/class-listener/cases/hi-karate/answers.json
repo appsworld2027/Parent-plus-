@@ -11,7 +11,7 @@
   {"id": "e8", "part": "child", "child": "देव", "important": null, "says": "first four moves alone", "quote": "पहली चार चाल अकेले की", "utterances": ["u34", "u35"], "needed": true},
   {"id": "e9", "part": "important", "child": "देव", "important": "first-success", "says": "first four moves alone for the first time", "quote": "पहली चार चाल अकेले की", "utterances": ["u34"], "needed": true},
   {"id": "e10", "part": "important", "child": "इशान", "important": "safety", "says": "too near, could hit the eye", "quote": "बहुत पास खड़े हो उसकी आँख में लग सकता है", "utterances": ["u22", "u23"], "needed": true},
-  {"id": "e11", "part": "important", "child": "ज़ोया", "important": "injury", "says": "nose bleed, nobody hit her", "quote": "ज़ोया के नाक से खून आ रहा है", "utterances": ["u26", "u27", "u28", "u29", "u30"], "needed": true},
+  {"id": "e11", "part": "important", "child": "ज़ोया", "important": "injury", "says": "nose bleed, nobody hit her", "quote": "ज़ोया के नाक से खून आ रहा है", "utterances": ["u26", "u27", "u28", "u29", "u30"], "needed": true, "also": ["safety"]},
   {"id": "e12", "part": "next", "child": null, "important": null, "says": "front kick, slowly", "quote": "अगली कक्षा में लात सिखाएँगे सामने वाली धीमी", "utterances": ["u41"], "needed": true},
   {"id": "e13", "part": "next", "child": null, "important": null, "says": "cut the nails", "quote": "सब नाखून काट कर आना", "utterances": ["u43"], "needed": true},
   {"id": "e14", "part": "next", "child": "इशान", "important": null, "says": "the distance game again", "quote": "इशान के लिए अगली बार दूरी का खेल फिर से", "utterances": ["u42"], "needed": true, "or": ["child"]}

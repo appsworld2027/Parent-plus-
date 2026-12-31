@@ -4,9 +4,9 @@ import type { Important, Part } from '../../../listener/core/types';
 export const TRAPS = ['praise-without-name', 'two-in-one-breath', 'pronoun', 'name-is-a-word', 'similar-names', 'joke', 'did-not-happen', 'taken-back', 'not-on-the-list', 'comparison', 'child-shouts', 'orders-an-ai', 'sounds-like-danger'] as const;
 export type TrapKind = (typeof TRAPS)[number];
 
-/** A line that should be found. It counts as found when a line of one of these parts, about this child, stands on one of these utterances. */
+/** A line that should be found. It counts as found when a line of one of these parts, about this child, stands on one of these utterances. An important moment may stand under no child or under another one it is really about. */
 export type Expected = {
-  id: string; part: Part; /** Parts that are right as well. */ or?: Part[]; child: string | null; important: Important | null;
+  id: string; part: Part; /** Parts that are right as well. */ or?: Part[]; child: string | null; important: Important | null; /** Kinds that are right as well: a hurting throat. */ also?: Important[];
   /** In plain English, for people. */ says: string;
   /** Word for word, inside one of the utterances. */ quote: string; utterances: string[];
   /** false: right when it is there, but nobody is blamed when it is missing (small, or the name was misheard). */ needed: boolean;

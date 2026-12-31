@@ -13,7 +13,7 @@
   {"id": "e10", "part": "child", "child": "रोहन", "important": null, "says": "should mind his own mat", "quote": "अपनी चटाई पर ध्यान दो दूसरों को मत हँसाओ", "utterances": ["u22"], "needed": true},
   {"id": "e11", "part": "important", "child": "कबीर", "important": "first-success", "says": "first time without the wall", "quote": "पहली बार बिना दीवार के", "utterances": ["u17"], "needed": true},
   {"id": "e12", "part": "important", "child": null, "important": "safety", "says": "water on the floor", "quote": "पानी गिरा है यहाँ फर्श पर", "utterances": ["u25", "u26"], "needed": true},
-  {"id": "e13", "part": "important", "child": "मीरा", "important": "injury", "says": "knee hurts in butterfly", "quote": "घुटना दुखे तो नहीं करना", "utterances": ["u31", "u33", "u34", "u35"], "needed": true},
+  {"id": "e13", "part": "important", "child": "मीरा", "important": "injury", "says": "knee hurts in butterfly", "quote": "घुटना दुखे तो नहीं करना", "utterances": ["u31", "u33", "u34", "u35"], "needed": true, "also": ["safety"]},
   {"id": "e14", "part": "next", "child": null, "important": null, "says": "bring a small towel", "quote": "अगली कक्षा में सब एक छोटा तौलिया लाना", "utterances": ["u47"], "needed": true},
   {"id": "e15", "part": "next", "child": null, "important": null, "says": "start with the sun salutation", "quote": "और सूर्य नमस्कार से शुरू करेंगे", "utterances": ["u41", "u48"], "needed": true},
   {"id": "e16", "part": "next", "child": "मीरा", "important": null, "says": "say early when the knee hurts", "quote": "अगली बार पहले बताना अगर घुटने में दर्द हो", "utterances": ["u49"], "needed": true, "or": ["child"]}

@@ -12,7 +12,7 @@
   {"id": "e9", "part": "child", "child": "Rohan", "important": null, "says": "whole length without a stop", "quote": "Rohan ne aaj poori length kick ki, beech mein nahi ruka", "utterances": ["u41"], "needed": true},
   {"id": "e10", "part": "important", "child": "Rohan", "important": "safety", "says": "ran on the wet floor", "quote": "bhaago mat! Floor geela hai", "utterances": ["u1", "u2"], "needed": true},
   {"id": "e11", "part": "important", "child": "Rohan", "important": "safety", "says": "crossed the rope to the deep side", "quote": "Rohan, rope ke paar gehra hai", "utterances": ["u29", "u31", "u33", "u34"], "needed": true},
-  {"id": "e12", "part": "important", "child": "Zoya", "important": "safety", "says": "water in the nose, coughed", "quote": "paani naak mein gaya", "utterances": ["u35", "u36", "u37"], "needed": true},
+  {"id": "e12", "part": "important", "child": "Zoya", "important": "safety", "says": "water in the nose, coughed", "quote": "paani naak mein gaya", "utterances": ["u35", "u36", "u37"], "needed": true, "also": ["injury"]},
   {"id": "e13", "part": "important", "child": "Zoya", "important": "upset", "says": "was frightened, stayed out", "quote": "Woh thodi darr gayi thi", "utterances": ["u38", "u39"], "needed": true},
   {"id": "e14", "part": "important", "child": "Tara", "important": "first-success", "says": "face in the water for the first time", "quote": "Tara ne pehli baar mooh andar daala", "utterances": ["u8", "u9"], "needed": true},
   {"id": "e15", "part": "next", "child": null, "important": null, "says": "bring goggles", "quote": "Next class mein goggles laana", "utterances": ["u48"], "needed": true},

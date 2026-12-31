@@ -23,3 +23,11 @@ One folder a class:
 | `# ...` | a note for people, not in the words |
 
 The number of an utterance (`u1`, `u2` ...) is its place among the utterance lines.
+
+## State, 31 Dec 2026 (P504, handed over)
+Done: the twelve texts, `answers.json` of all twelve, the scorer (`../score/`), tests in `tests/class-listener/cases/`.
+How the answers were made: the nine short classes and the English hour were read whole. **In the two long classes hi-gayan-hour and mix-cricket-hour only the lines around names, injuries, plans and praise were read (about 60% and 50% of the lines)**, so a moment told without a name may be missing.
+Open, in this order:
+1. The second look: for each class a fresh agent that sees `node build.mjs --read <class>` and `class.json`, never `answers.json`, writes its own answers (child, part, utterance; important moments; children not heard; what must not be claimed); compare, settle by the text, change `answers.json` by hand. The two long classes above first. Until then the answers are **not checked by anyone else**.
+2. `docs/product/class-listener/`: ACCEPTANCE.md, SCENARIOS.csv, PHONE_SCRIPT.md (status "not ready to run"), COST.md. The tests already name CL-J-01 (the set of classes) and CL-J-02 to CL-J-07 (the scorer): keep these IDs for the examination.
+3. `check:docs`, `check:scenarios`, `python3 scripts/qa_traceability.py`, the pull request into `feat/class-listener`.
