@@ -26,6 +26,8 @@ function cutOff(last: Sent | undefined): unknown[] | null {
 }
 
 export async function runClass(r: ClassRequest, d: { env: Env; engine: Thinker; sent: Sent[]; signal: AbortSignal; ms: number; way(service: LabService): Counted }): Promise<Omit<ClassAnswer, 'ok'>> {
+  // The size first: the search for names is slow on a text that is far too long.
+  if (tokensOf((r.instruction ?? '') + r.passages.map(p => p.text).join('\n')) > CLASS.tokensIn) throw new Refused('INVALID');
   const { service } = d.engine.option, words = r.instruction === null ? [] : namesInClassPrompt(r.instruction); if (words.length) throw new Refused('NAME_IN_PROMPT', words);
   const { question: q, passages, about, dropped } = classQuestion(r); if (!q) throw new Refused('NOTHING_TO_SEND'); if (tokensOf(q.system + q.user + JSON.stringify(q.schema)) > CLASS.tokensIn) throw new Refused('INVALID');
   const way = d.way(service), began = Date.now(); let raw: unknown, cut = false;

@@ -10,7 +10,7 @@ export const CLASS_WHY = {
   FORM: 'It is empty, too long or not in plain English', PART: 'It stands in a part that an AI may not write', PASSAGE: 'It names a passage that does not exist', NO_SOURCE: 'Its words are not in the passage it names', LONG: 'Its quote is longer than 12 words', THIN: 'Its source is only a name, one loose word or praise for nobody',
   WRONG_CHILD: 'Its words are not clearly about this child', NO_CHILD: 'It does not say which child it is about', UNKNOWN_CHILD: 'It is about a child who is not in this class', ONE_CHILD: 'It speaks of one child in a line for the whole class', NAME: 'It holds a name nobody said',
   FORBIDDEN: 'It holds a score, a comparison, a diagnosis or something about harm', NUMBER: 'It holds a number nobody said', PRAISE: 'It praises, and its passage does not', TROUBLE: 'It speaks of a difficulty, and its passage does not', FIRST: 'It speaks of a first time, and its passage does not',
-  SKILL: 'It names a skill that its passage does not', REASON: 'It gives a reason nobody gave', ASKED: 'The coach asked for it or asked about it; nobody said that it was done', PLAN: 'Its passage holds no plan for the next class', TWICE: 'The same was said in another line',
+  SKILL: 'It names a skill that its passage does not', REASON: 'It gives a reason nobody gave', ASKED: 'The coach asked for it or asked about it; nobody said that it was done', NOT_DONE: 'It tells as done what was not done, or not yet', PLAN: 'Its passage holds no plan for the next class', TWICE: 'The same was said in another line',
 } as const;
 type Why = keyof typeof CLASS_WHY;
 
@@ -34,7 +34,18 @@ const ORDERS = word("your|yours|please|bend|keep|look|jump|hold|stretch|lift|put
 /** A line that tells of a request, or of practising, says no more than was said. */
 const AS_ASKED = word("practi[sc]\\w*|work(?:s|ed|ing)? on|ask\\w*|remind\\w*|told|encourag\\w*|guid\\w*|help\\w*|needs?|should|could|can|keep|try|tries|trying|learn\\w*|remember|focus on|next|more|correct(?:ed|ion)|was shown|is working|still|with support|support");
 /** Told as done: "did", "kiya", "you did a cartwheel". */
-const DONE_SAID = word("did|done|was|were|has|had|have|got|made|went|came|held|kept|jumped|[a-z]{2,}ed|ho ga(?:ya|yi|ye)|ki(?:ya|ye|yi)|ki|kar (?:liya|li|diya|di)|th[aie]|raha|rahi|rahe|hua|hui|किया|किये|की|कर (?:लिया|ली|दिया|दी)|था|थी|थे|रहा|रही|रहे|हुआ|हुई|हो (?:गया|गई|गयी)");
+const DONE_SAID = word("did|done|was|were|has|had|have|got|made|went|came|held|kept|jumped|[a-z]{2,}ed|ho ga(?:ya|yi|ye)|ki(?:ya|ye|yi)|ki|kar (?:liya|li|diya|di)|th[ai]|(?:rahe|gaye|hue|kiye|[a-z]+rte) the|raha|rahi|rahe|hua|hui|किया|किये|की|कर (?:लिया|ली|दिया|दी)|था|थी|थे|रहा|रही|रहे|हुआ|हुई|हो (?:गया|गई|गयी)");
+/** "Could not do it" is no order; what it leaves open is looked at below. */
+const ABLE = word("can|cannot|could|will|would|(?:ca|could|wo|would)n['’]?t");
+/** What a passage says was not done, not yet, or only can be done; and what a line must then say too. The first that fits decides. "On the mat" is no "mat karo". */
+const OPEN: readonly (readonly [said: RegExp, told: RegExp])[] = [
+  [word("not|never|cannot|(?:ca|do|did|does|is|are|was|were|wo|could|would|should|has|have|had)n['’]?t|nobody|no ?one|none|without|nahi|nahin|nahee|nai|mat (?=kar)|bina|नहीं|नही|मत|बिना"), word("not|never|cannot|\\w+n['’]t|nobody|no one|none|without|struggl\\w*|difficult\\w*|hard|tricky|tough|trouble|unable|learning|needs?|asked|reminded|told|should")],
+  [word("almost|nearly|lagbhag|लगभग"), word("almost|nearly|close to|learning")],
+  [word("will|[\\p{L}]+['’]ll|going to|gonna|[a-z]+(?:enge|engey|ega|egi|unga|ungi|oge|ogi)|[\\p{L}\\p{M}]+(?:ेंगे|ेगा|ेगी|ूंगा|ूँगा|ूंगी|ूँगी|ोगे|ोगी)"), word("will|going to|next|plan(?:s|ned)?|tomorrow|later|asked|told|reminded|needs?|should|learning")],
+  [word("can|could|able to|sak(?:t[aie]|enge|ega|egi|o)|सक(?:त[ाेी]|ेंगे|ेगा|ेगी|ो)"), word("can|could|able|knows how|learning|needs?|asked|should")],
+];
+/** Does the line tell as done what these words leave open? */
+const leftOpen = (said: string, line: string): boolean => { const hit = OPEN.find(([re]) => re.test(said)); return !!hit && !hit[1].test(line); };
 const LEAD = '(?:^|[,;.!]\\s*)(?:(?:okay|ok|so|and|acch?h?a|toh?)[\\s,]+)*', ASKS = 'who|what|where|why|how|when|which|kya|kaun|kahan|kyun|kaise|kab|क्या|कौन|कहाँ|कहां|क्यों|कैसे|कब', HELPS = 'can|could|did|do|does|are|is|was|were|have|has|will|would';
 /** "Did Child A jump", "Child A, did you jump", and never "Child A did the jump". "Do it again" is no question either. */
 const QUESTION = new RegExp(`\\?|${LEAD}(?:${ASKS}|(?:${HELPS}) (?:you|we|they|he|she|it|${LABEL}))\\s|${LABEL}[\\s,]+(?:${ASKS}|(?:${HELPS}) (?:you|we|they|he|she))\\s|\\s(?:kya|क्या)\\s*$`, 'iu');
@@ -83,10 +94,12 @@ function look(l: Record<string, unknown>, passages: ReadonlyMap<number, string>,
   else if (!own.some(w => !GOOD.test(w) && !FILLER.test(w))) return 'THIN';
   const him = asPerson(line); if (names.hide(him).labels.length || names.strays(him, `${asPerson(passage)} ${about.skills.join(' ')}`)) return 'NAME';
   if (!numbersSaid(line.replace(labels(), ''), passage)) return 'NUMBER';
-  const said = tokens(passage), praised = GOOD.test(scope) && !NOT_GOOD.test(scope), asked = QUESTION.test(passage), order = ORDERS.test(scope) && !DONE_SAID.test(scope);
+  const said = tokens(passage), praised = GOOD.test(scope) && !NOT_GOOD.test(scope), asked = QUESTION.test(passage), order = ORDERS.test(scope) && !DONE_SAID.test(scope) && !ABLE.test(scope);
   if (PRAISES.test(line) && !AS_WISH.test(line) && !praised) return 'PRAISE'; if (FIRSTS.test(line) && !FIRST_SAID.test(passage)) return 'FIRST'; if (REASONS.test(line) && !REASON_SAID.test(passage)) return 'REASON';
   if ((part === 'hard' || TROUBLES.test(line)) && !HARD.test(passage)) return 'TROUBLE';
   if (tokens(line).some(t => { const w = skills.find(k => holds([t], k)); return !!w && !holds(said, w); })) return 'SKILL';
+  // Beside the words themselves the whole passage is asked, unless they stand on their own: praise, or something that was done.
+  if (part !== 'next' && (leftOpen(scope, line) || (!praised && !DONE_SAID.test(scope) && leftOpen(passage, line)))) return 'NOT_DONE';
   if (part === 'next') { if (!PLAN_SAID.test(passage) && !/^(?:You could|Child [A-Z]{1,2} could)\b/.test(line)) return 'PLAN'; }
   else if (asked || (order && !praised && !AS_ASKED.test(line))) return 'ASKED';
   return { part, child, text: /[!?…]$/.test(line) ? line : `${line}.`, quote, n: l.n as number };
@@ -95,8 +108,8 @@ function look(l: Record<string, unknown>, passages: ReadonlyMap<number, string>,
 const AS_WISH = /^You could\b/;
 /** Words that say nothing about what was done, or by whom. */
 const FILLER = word('very|so|really|too|job|done|much|a|the|that|this|is|was|it|ok|okay|now|yes|today|again|bahut|bohot|hai|tha|kiya|ab|aaj|ek|dum|wow|come|on|बहुत|है|था|थी|किया|अब|आज|वेरी|जॉब|डन');
-/** "Child A and Child B, very good": the words belong to each. */
-const together = (text: string, child: string): boolean => { const m = new RegExp(`${LABEL}(?:(?:\\s*,\\s*(?:(?:and|aur|और)\\s+)?|\\s+(?:and|aur|और)\\s+)${LABEL})+`, 'u').exec(text), all = new Set(text.match(labels()) ?? []); return !!m && m[0].match(labels())!.includes(child) && [...all].every(x => m[0].match(labels())!.includes(x)); };
+/** "Child A and Child B, very good": the words belong to each, unless one of them is named once more. */
+const together = (text: string, child: string): boolean => { const m = new RegExp(`${LABEL}(?:(?:\\s*,\\s*(?:(?:and|aur|और)\\s+)?|\\s+(?:and|aur|और)\\s+)${LABEL})+`, 'u').exec(text), all = new Set(text.match(labels()) ?? []); return !!m && (text.match(labels()) ?? []).length === all.size && m[0].match(labels())!.includes(child) && [...all].every(x => m[0].match(labels())!.includes(x)); };
 
 /** `raw`: a list of lines, or `{ lines }`. Null: this is no answer in the form that was asked for. Passages, lines and `about` hold labels, never names; so do the texts that come back. */
 export function checkClassLines(raw: unknown, passages: readonly { n: number; text: string }[], about: ClassAbout): { lines: ClassLine[]; dropped: ClassDropped[] } | null {

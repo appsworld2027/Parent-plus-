@@ -53,6 +53,18 @@ describe('hides again', () => {
 it('an hour of passages fits: the instruction and the form leave room for 100 short ones', () => {
   const q = classQuestion(asked({ passages: Array.from({ length: 100 }, (_, i) => ({ n: i + 1, text: `very good Child ${i % 2 ? 'A' : 'B'} keep your legs straight` })) })).question!, all = tokensOf(q.system + q.user + JSON.stringify(q.schema)); expect(q.tokens).toBe(3000); expect(all).toBeLessThanOrEqual(CLASS.tokensIn); expect(CLASS.tokensIn).toBe(4500);
 });
+it.each([
+  // Counted once with the o200k list of words, 31 Dec 2026: the numbers are those of the real count.
+  ['Hinglish', 83, ['chalo sab log line mein khade ho jao aur haath upar rakho', 'Child A ghutne seedhe rakho aur neeche mat dekho beta', 'bahut badhiya Child B ne aaj cartwheel achhe se kiya', 'thoda aur zor lagao phir se koshish karo dheere dheere', 'agli baar hum log balance beam par chalna seekhenge']],
+  ['Hindi', 59, ['चलो सब लोग लाइन में खड़े हो जाओ और हाथ ऊपर रखो', 'Child A घुटने सीधे रखो और नीचे मत देखो', 'बहुत बढ़िया Child B ने आज कार्टव्हील अच्छे से किया', 'थोड़ा और ज़ोर लगाओ फिर से कोशिश करो']],
+] as const)('a long request in %s is never counted too small, and too much of it is refused before a count', async (_n, real, some) => {
+  expect(tokensOf(some.join('\n'))).toBeGreaterThanOrEqual(real);
+  const many = (n: number) => asked({ passages: Array.from({ length: n }, (_, i) => ({ n: i + 1, text: Array.from({ length: 6 }, (_x, k) => some[(i + k) % some.length]).join(' ').slice(0, CLASS.passageLetters) })) }), w = lab();
+  expect((await w.ask(CLASS_DOOR, many(200))).body).toEqual({ ok: false, code: 'INVALID' }); expect(w.db).toEqual([]);
+  // The largest that goes out holds, by the real count of these sentences, less than the limit.
+  let n = 1; while (tokensOf(many(n + 1).passages.map(p => p.text).join('\n')) <= CLASS.tokensIn) n++; expect((n * 6 / some.length) * real).toBeLessThanOrEqual(CLASS.tokensIn);
+});
+it('the size is looked at before the slow search for names', async () => { const w = lab(), began = performance.now(); await w.ask(CLASS_DOOR, asked({ passages: Array.from({ length: 200 }, (_, i) => ({ n: i + 1, text: 'घुटने सीधे रखो और नीचे मत देखो '.repeat(15).trim() })) })); expect(performance.now() - began).toBeLessThan(500); });
 describe('an answer that is cut off', () => {
   const full = JSON.stringify({ lines: [good, { ...good, text: 'Child A did very well.' }] }), at = full.lastIndexOf('"n"'), cut = full.slice(0, at), length = { choices: [{ finish_reason: 'length', message: { content: cut } }] };
   it.each([['groq', 'groq-feedback', () => json(length)], ['cloudflare, wrapped', 'cloudflare-feedback', () => json({ result: length })], ['groq, form not finished', 'groq-feedback', () => json({ error: { code: 'json_validate_failed', failed_generation: cut } }, 400)]] as const)('keeps its complete lines and says so: %s', async (_n, engine, answer) => {
