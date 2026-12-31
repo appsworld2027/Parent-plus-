@@ -27,5 +27,5 @@ it('spoilt or half gone: nothing, so the person signs in again', async () => { c
 
 it('nothing in listener/ takes anything from src/, not even by way of another file', () => {
   const all = filesIn('listener').filter(f => /\.tsx?$/.test(f)), taken = [...all, ...borrowed(all, '-').files]; expect(all).toContain('listener/gate/index.ts');
-  expect(taken.flatMap(f => importsOf(readFileSync(f, 'utf8')).filter(i => i.startsWith('.')).map(i => resolve(f, i) ?? '').filter(p => p.startsWith('src/')).map(p => `${f} takes ${p}`))).toEqual([]);
+  expect(taken.flatMap(f => importsOf(readFileSync(f, 'utf8'), f).filter(i => i.startsWith('.')).map(i => resolve(f, i) ?? '').filter(p => p.startsWith('src/')).map(p => `${f} takes ${p}`))).toEqual([]);
 });

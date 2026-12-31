@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import type { Ability, AiId, Gate } from '../core/types.ts';
 import { say as gateSays } from '../gate/words.ts';
 import { AI_IDS, AI_STAYS, AIS, failure, isCloud } from '../report/words.ts';
+import { AI_OFF } from '../summary/switch';
 import { Button, Card, Choice, Choices, Field, H, P, s, Say } from './kit.tsx';
 
 /** `not-out`: signing out failed, so the sign-in is still on this phone. Nothing of the cloud is open, and signing out can be tried again. */
@@ -38,12 +39,14 @@ export function SignIn({ cloud, why, about = 'Everything on the phone works with
 }
 
 const NOT_YET: Ability<AiId> = { id: 'phone-ai', ready: false, why: 'Not built yet.', runsAs: null, stays: 'phone', cost: 'free', languages: [] };
-/** The AIs that can write a summary now, each with the reason when it cannot. */
+/** The AIs that can write a summary now, each with the reason when it cannot. While the switch of the summary is off, none but the rules. */
 export function aisOf(cloud: Cloud, phoneAi?: Ability<AiId>): Ability<AiId>[] {
-  return AI_IDS.map(id => id === 'rules' ? { id, ready: true, why: null, runsAs: null, stays: 'phone', cost: 'free', languages: [] } : id === 'phone-ai' ? phoneAi ?? NOT_YET
+  return AI_IDS.map(id => id === 'rules' ? { id, ready: true, why: null, runsAs: null, stays: 'phone', cost: 'free', languages: [] } : AI_OFF !== null ? { id, ready: false, why: AI_OFF, runsAs: null, stays: isCloud(id) ? 'leaves' : 'phone', cost: 'free', languages: [] } : id === 'phone-ai' ? phoneAi ?? NOT_YET
     : cloud.ais.find(a => a.id === id) ?? { id, ready: false, why: cloud.state === 'in' ? 'The cloud does not offer it now.' : cloud.state === 'not-out' ? 'Sign out again first.' : 'It works in the cloud. Tap “Use a cloud AI” first.', runsAs: null, stays: 'leaves', cost: 'free', languages: [] });
 }
 export function AiChoice({ label, ais, value, onChange, cloud }: { label: string; ais: Ability<AiId>[]; value: AiId | null; onChange: (ai: AiId) => void; cloud: Cloud }) {
-  return <View style={s.stack}><Choices label={label}>{ais.map(a => <Choice key={a.id} name={AIS[a.id]} on={value === a.id} off={!a.ready} onPress={() => onChange(a.id)} lines={[a.ready ? null : a.why ?? 'It cannot run now.', `${AI_STAYS[a.stays]}${/\.$/.test(AI_STAYS[a.stays]) ? '' : '.'} ${a.cost === 'free' ? 'Free' : 'Paid'}`]} />)}</Choices>
+  return <View style={s.stack}>{AI_OFF === null && <Card tone="warn" label="Before you choose a cloud AI"><P>With a cloud AI, picked words of the class leave this phone as text, with the listed names hidden: “Child A” stands in their place. With them go the class name, the plan, the skills and the language. A class name, a skill or a part of the plan with a listed name or an unknown word in it is not sent.</P>
+    <P>They go through our server to that AI as soon as the class has ended, or when you next open it, without asking you again. If no words were heard at first, they go after you tap “Write the words from the recording”. For a summary you ask for later, they go when you tap.</P><P>Sound never leaves, except a piece you send in Compare.</P><P>For this test only: invented names and adults only. With “Fixed rules, no AI” nothing leaves.</P></Card>}
+    <Choices label={label}>{ais.map(a => <Choice key={a.id} name={AIS[a.id]} on={value === a.id} off={!a.ready} onPress={() => onChange(a.id)} lines={[a.ready ? null : a.why ?? 'It cannot run now.', `${AI_STAYS[a.stays]}${/\.$/.test(AI_STAYS[a.stays]) ? '' : '.'} ${a.cost === 'free' ? 'Free' : 'Paid'}`]} />)}</Choices>
     {ais.some(a => isCloud(a.id)) && <SignIn cloud={cloud} why="Use a cloud AI" />}</View>;
 }

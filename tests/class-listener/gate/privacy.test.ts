@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Summary, Transcript } from '../../../listener/core/types';
 import downloads from './downloads.json';
-import { borrowed, filesIn, look, type Download } from './scan';
+import { borrowed, filesIn, importsOf, look, SPOKEN, type Download } from './scan';
 import { fakeRecorder, json, NAMES, REQUEST, wav, world } from './support';
 
 const GATE = 'listener/gate/', all = filesIn('listener'), outside = all.filter(f => !f.startsWith(GATE)), list = downloads as Download[];
@@ -31,6 +31,14 @@ describe('the search finds what it should', () => {
     ['a.kt', 'val s = java.net.Socket(h, 1)'], ['a.kt', 'URL(u).openStream()'], ['a.kt', 'OkHttpClient()'], ['a.kt', 'val u = "https://a.test"'], ['a.swift', 'URLSession.shared.dataTask(with: u)'], ['a.swift', 'import Network'], ['a.cpp', 'int s = socket(AF_INET, 1, 0);'], ['a.cpp', 'curl_easy_init();'], ['a.xml', '<a href="https://a.test"/>'], ['a.gradle', 'maven { url "https://a.test" }'],
   ])('%s: %s', (file, code) => { expect(look(file, code).length).toBeGreaterThan(0); });
   it('a comment, a namespace and ordinary code are no fault', () => { expect(look('a.kt', '// see https://a.test\n/* a socket */ val x = 1')).toEqual([]); expect(look('a.xml', '<manifest xmlns:android="http://schemas.android.com/apk/res/android"/>')).toEqual([]); expect(look('a.ts', "const a = 'It is 5 // 2'; // fetch")).toEqual([]); });
+  it('finds an import in every form, and none in a text', () => {
+    const forms = ["import a from 'p1';", "import 'p2';", "import { a as b, type C } from \"p3\";", "export * from 'p4';", "const x = require('p5');", "await import('p6');", "await import(`p7`);", "import y = require('p8');", "if (1) { require ( 'p9' ) }", "require.resolve('p10');", "const t = `${require('p11')}`;", "import\n{ a }\nfrom\n'p12';"];
+    expect(forms.flatMap(f => importsOf(f))).toEqual(forms.map((_, i) => `p${i + 1}`)); expect(importsOf('const t = `copied from "words", only from "skills"`; // from \'x\'')).toEqual([]);
+  });
+  it('a spoken word is let through only in its own place', () => {
+    const [s] = SPOKEN; expect(SPOKEN).toHaveLength(1); expect(readFileSync(s.file, 'utf8').split(s.text)).toHaveLength(2);
+    expect(look(s.file, `const w = '${s.text}';`)).toEqual([]); expect(look('a.ts', `const w = '${s.text}';`)).not.toEqual([]); expect(look(s.file, `const w = '${s.text}'; new WebSocket(u)`)).not.toEqual([]); expect(look(s.file, `const w = '${s.text}${s.text}';`)).not.toEqual([]);
+  });
   it('a listed download may receive from its own address and no other, and never send', () => {
     const d = [{ file: 'a.kt', address: 'https://a.test/m', why: 'x' }], ok = 'URL("https://a.test/m").openStream()'; expect(look('a.kt', ok)).not.toEqual([]); expect(look('a.kt', ok, d)).toEqual([]); expect(look('b.kt', ok, d)).not.toEqual([]); expect(look('a.kt', `${ok}; URL("https://b.test")`, d)).not.toEqual([]); expect(look('a.kt', `${ok}; c.doOutput = true`, d)).not.toEqual([]);
   });

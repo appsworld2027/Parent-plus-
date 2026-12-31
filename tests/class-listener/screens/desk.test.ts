@@ -92,6 +92,14 @@ describe('hearing again and the engine of the class', () => {
   it('the mark cannot be written: no word is added either', async () => { const x = paper(heardAs([says('u0', 1, 'one')]), { 'summary-shruti-rules.json': JSON.stringify(summary()) }), write = x.p.recorder.write; x.p.recorder.write = async (id, name, text) => { if (name.startsWith('again')) throw new Error('full'); return write(id, name, text); }; await expect(x.again(heardAs([says('u0', 50, 'two')]))).rejects.toThrow(); expect(x.file()).toEqual(x.lines); });
 });
 
+describe('writing a summary again', () => {
+  const ai = 'groq-feedback' as const, file = `${ID}/summary-shruti-${ai}.json`, left = { ai, body: 'left', bytesOut: 9, bytesIn: 3, ms: 1 };
+  it('what left cannot be read: nothing more is sent, and the old list stays', async () => {
+    const p = phone({ files: { ...kept(), [file]: JSON.stringify(summary({ ai, sent: [left] })) } }), read = p.recorder.read; p.recorder.read = async (id, name) => { if (name.startsWith('summary-')) throw new Error('disk'); return read(id, name); };
+    await expect(deskOf(p, nobody).summary(info(), transcript(), ai)).rejects.toThrow('disk'); expect(p.called('summarise')).toEqual([]); expect(JSON.parse(p.files.get(file)!).sent).toEqual([left]);
+  });
+  it('Delete takes the list of what left as well', async () => { const p = phone({ files: { ...kept(), [file]: JSON.stringify(summary({ ai, sent: [left] })) } }), desk = deskOf(p, nobody); expect((await desk.summary(info(), transcript(), ai)).sent).toEqual([left]); await desk.remove(ID); expect([...p.files.keys()]).toEqual([]); });
+});
 describe('one class after the other', () => {
   it('the late end of one class does not stop the engine of the next', async () => {
     const p = phone(), desk = deskOf(p, nobody), first = info({ id: 'c-1' }), second = info({ id: 'c-2' }); let ready = () => {}; const live = p.hearing.live; p.hearing.live = () => new Promise<void>(done => { ready = done; });
