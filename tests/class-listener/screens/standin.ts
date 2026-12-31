@@ -38,7 +38,7 @@ export function phone(start: { files?: Record<string, string>; status?: Partial<
     status: async () => now, onStatus: f => { onStatus.add(f); return () => onStatus.delete(f); }, recovered: async () => start.recovered ?? [], pieces: async () => start.pieces ?? pieces(), meters: async () => start.meters ?? [meter(0, 90), meter(3600, 80)],
     cut: async () => 'cut.wav', play: async (id, from, to) => { did('play', id, from, to); }, pause: async () => { did('pause'); }, onPlay: f => { onPlay.add(f); return () => onPlay.delete(f); },
     read: async (id, name) => files.get(`${id}/${name}`) ?? null, write: async (id, name, text) => { did('write', id, name); files.set(`${id}/${name}`, text); }, bytes: async () => new Uint8Array(),
-    classes: async () => [...new Set([...files.keys()].map(k => k.split('/')[0]))], remove: async id => { did('remove', id); for (const k of [...files.keys()]) if (k.startsWith(`${id}/`)) files.delete(k); }, removeAll: async () => { did('removeAll'); files.clear(); },
+    drop: async (id, name) => { files.delete(`${id}/${name}`); }, classes: async () => [...new Set([...files.keys()].map(k => k.split('/')[0]))], remove: async id => { did('remove', id); for (const k of [...files.keys()]) if (k.startsWith(`${id}/`)) files.delete(k); }, removeAll: async () => { did('removeAll'); files.clear(); },
   };
   const hearing: Hearing = {
     abilities: async () => start.abilities ?? ABILITIES, download: async (id, on) => { did('download', id); on(0.5); return ability(id, { languages: ['hi'] }); }, live: async (...a) => { did('live', ...a); }, stopLive: async () => { did('stopLive'); }, cancel: async () => { did('cancel'); },
