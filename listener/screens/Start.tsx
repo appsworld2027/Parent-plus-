@@ -12,7 +12,7 @@ const listOf = (t: string) => [...new Set(t.split(/[,\n;]/).map(x => x.trim()).f
 const SPOKEN: Record<string, string> = { en: 'English', hi: 'Hindi', hinglish: 'mixed' };
 const spoken = (codes: string[]) => [...new Set(codes.map(l => SPOKEN[l] ?? SPOKEN[l.split(/[-_]/)[0]] ?? l))].join(', ');
 
-export function Start({ parts, desk, cloud, phoneAi, coachVoice, last, onBack, onStarted }: { parts: Parts; desk: Desk; cloud: Cloud; phoneAi?: Ability<AiId>; coachVoice?: CoachVoice; /** The class before: its answers are filled in. */ last: ClassInfo | null; onBack: () => void; onStarted: (info: ClassInfo, note: string | null) => void }) {
+export function Start({ parts, desk, cloud, phoneAi, coachVoice, last, onBack, onBusy, onStarted }: { parts: Parts; desk: Desk; cloud: Cloud; phoneAi?: Ability<AiId>; coachVoice?: CoachVoice; /** The class before: its answers are filled in. */ last: ClassInfo | null; onBack: () => void; /** Between the tap and the first sound there is no way back. */ onBusy: (busy: boolean) => void; onStarted: (info: ClassInfo, /** Does the engine hear? Told when it is known. */ hears: Promise<boolean>) => void }) {
   const [name, setName] = useState(last?.name ?? ''), [plan, setPlan] = useState(last?.plan ?? ''), [skills, setSkills] = useState((last?.skills ?? []).join(', ')), [children, setChildren] = useState((last?.children ?? []).join(', '));
   const [engine, setEngine] = useState<EngineId | null>(null), [ai, setAi] = useState<AiId>('rules'), [language, setLanguage] = useState<Language>(last?.language ?? 'auto');
   const [engines, setEngines] = useState<Ability[] | null>(null), [lost, setLost] = useState(false), [say, setSay] = useState<string | null>(null), [settings, setSettings] = useState(false), [busy, setBusy] = useState(false), once = useRef(false);
@@ -26,15 +26,15 @@ export function Start({ parts, desk, cloud, phoneAi, coachVoice, last, onBack, o
   async function start() {
     if (once.current) return; const kids = listOf(children);
     if (!name.trim()) return setSay('Give the class a name first.'); if (!kids.length) return setSay('Write at least one invented name. The summary finds children only by these names.'); if (!engine) return setSay('Choose an engine first.');
-    once.current = true; setBusy(true); setSay(null); setSettings(false);
+    once.current = true; setBusy(true); onBusy(true); setSay(null); setSettings(false);
     try {
       let may = await parts.recorder.permission(); if (may !== 'granted') may = await parts.recorder.ask();
       if (may !== 'granted') { setSettings(may === 'blocked'); setSay(may === 'blocked' ? 'The microphone is not allowed, and the phone does not ask again. Allow it in the settings of this app, then come back and tap Start.' : 'Without the microphone nothing can be recorded. Tap Start again and allow it.'); return; }
       const info: ClassInfo = { id: newId(), name: name.trim(), plan: plan.trim(), skills: listOf(skills), children: kids, engine, ai: chosen, language, startedAt: new Date().toISOString() }, { hears } = await desk.begin(info);
-      onStarted(info, hears ? null : 'The engine did not start, so no words come now. The recording goes on.');
-    } catch { setSay('The recording could not start. Nothing was recorded. Another app or a call may have the microphone.'); } finally { once.current = false; setBusy(false); }
+      onStarted(info, hears);
+    } catch { setSay('The recording could not start. Nothing was recorded. Another app or a call may have the microphone.'); } finally { once.current = false; setBusy(false); onBusy(false); }
   }
-  return <Page title="Start class" back={onBack}>
+  return <Page title="Start class" back={busy ? undefined : onBack}>
     <Card tone="warn" label="Before you start"><P>Invented names only.</P><P>Adults only: do not record a class with children in it.</P></Card>
     {last && <P small>Filled in from your last class. Change what is different.</P>}
     <Field label="Class" value={name} onChange={setName} />
