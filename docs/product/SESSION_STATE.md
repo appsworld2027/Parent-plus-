@@ -1,10 +1,11 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P543 (after P539) builds the Class listener in parallel; the founder's phone test of the Voice lab is still open (31 Dec 2026)
-**Read only this block.** Next free session number: P544. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
+**Read only this block.** Next free session number: P546. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
 
 **Goal 1, Class listener (founder's order, 31 Dec 2026, IN FORCE, word for word: `docs/product/class-listener/ORDER.md`):** a test app for a real phone that records a one-hour class, writes the words on the phone and summarises without asking the coach. Shapes, owners and decisions: `docs/product/class-listener/CONTRACT.md`; facts: `facts/` beside it. A, B, C, D is the order of delivery, not of work (founder). Parent of all tracks: `feat/class-listener`, then `pilot/development`; `main` only with /approve.
-**Goal 2, Voice lab.** `/admin/voice.html`: the founder's 16 boxes are open; answers come in P539's or P543's chat (none by 09:25 UTC).
+**Goal 2, Voice lab.** `/admin/voice.html`: checked 31 Dec 10:05 UTC, READY: the preview (a4e4acade) equals the merged version in every file the lab uses, the server part answers, 14 real transcriptions from an Android phone all worked; AI feedback never called live, Sarvam's key unknown. The founder's 16 boxes are open.
+**Founder's five answers (31 Dec, 09:28 UTC, in P412's chat, checked by P543):** "1. Wait. Want to test Voice function first properly to use it in main app 2. Let me know when its fully ready with all options. Any inputs requried to be informed by claude 3. Yes 4. Yes 5. After 1 and voice function test". So: coach-app work stays paused, the name fault 15099 too; the free AI in the test app: yes; SQL 202612253700 then 202612291000: yes (conditions checked 31 Dec, see DATABASE_CHANGES.md for whether it is applied); V6.7 after both. P539 stays open only to relay the Voice lab results and the APK link the founder asked for there.
 **Founder's standing orders:** efficiency rules E1 to E12 (AGENTS.md); more sessions and agents where jobs are separate; V6.7 stays ON HOLD; no coach or parent screen and nothing of the live app changes; no branch deleted; nothing paid.
 
 **DEPTH LIMIT (founder, 31 Dec, checked):** sessions open sessions only 8 levels deep. P457 is level 0, P464 1, P470 2, P476 3, P478 4, P490 5, P496 6, P499 7; P508 2, P518 3, P527 4, P532 5 (its successor is 6, that one's 7: from level 7 use the way below). **An orchestrator at level 7 never opens its own successor:** P499 asked P464 `session_01GSzEdexuBeVJkNvGGeUSu7` (level 1; unarchive, then send_message) to open P508, which is then level 2. P457 `session_01GSzEdfV78HoVFg6BTz6wGs` is above 350,000 tokens: only if P464 cannot. `get_session` without an id shows "lineage". From then on every orchestrator writes its level here.
@@ -12,13 +13,12 @@
 | Session | Owns | Status |
 |---|---|---|
 | **P543 Orchestrator**, level 7: never opens its own successor (DEPTH LIMIT) | contract, this record, merges, hosted steps, reports | after P539 `session_01GSzEdf1EL5vGjcccvy3NnM` (level 6), which is empty: no helper runs in it |
-| P528 iPhone | `session_01GSzEdhkAo8atvRL1kt76oV` | #998 is merged: brings the parent into #999, then the independent look. Its accuracy sentence is red ("elbows" for "elbow", 2 of 21 words): stays as it is, the look rules |
+| P528 iPhone | `session_01GSzEdhkAo8atvRL1kt76oV`, #999 | brings the parent in, Mac run, then the independent look. Its accuracy sentence is red ("elbows" for "elbow", 2 of 21 words): stays as it is, the look rules |
 | P533 hearing | `session_01GSzEdh7b7pffbXu3GH6xg6`, #998 | merged; closed |
-| **P540 emulator journeys** | `session_01GSzEdhyDNUbrvMNRiKWoAU`, `-shell-journeys`, dd33f0d0d | sound from a file (EMULATOR-ONLY artifact) and proxy built, not reviewed; waits for word that #996 and #998 are merged, then parent in, draft, five journeys in one run, then hour. Its push to the trial branch was denied: leave that branch alone |
+| **P545 emulator journeys** (after P540, closed) | `session_01GSzEdhuZ71xAzXDYJ2Yn8L`, `-shell-journeys` | parent in, draft, refused, short, offline, killed, call in one run, then hour; independent look of the sound file and the proxy is owed. The trial branch stays untouched |
 | **P541 small change before the first APK** | `session_01GSzEdfTNT2KgFcSuJTHzD4`, `feat/class-listener-ready`, be72fb383, #1001 | look: MERGE; #998 is in, waits for `ready-to-merge`; over its line: a repair needs a fresh builder |
-| **P542 phone summary** | `session_01GSzEdfuJf3qKNx6DCygqTH`, #994 | contract 22 is built, 0eb3ca64f; last look runs inside P543; over its line: a repair needs a fresh builder |
-| P537 compare | `session_01GSzEdeBTD1yqdEPy8S5uf4`, #989 | repairs the two points of the last look; then a small check of these only |
-| P534 shell | `session_01GSzEddY79mnSKDKqRkg8XY`, #996 | over its line, watches #996 only; close after the merge |
+| **P544 phone summary** (after P542, closed) | `session_01GSzEdhw4PGFMkLkjAymEEh`, #994 | last look on 0eb3ca64f: NOT YET, one fault (Ankit in Hindi letters became Ankita); repaired in 7d68befcd, narrow check runs. Then #995 in, parent in, checks; then the AI switch as a change of its own |
+| P537 compare, P534 shell | #989, #996 | merged; closed |
 | P464, P499 to P527, P529 to P532, P535, P536, P538 | done or handed over | closed |
 
 **Where the parts stand (31 Dec, 09:25 UTC; no screen, emulator or phone result beyond what is said here; "round" = independent look, at most two):**
@@ -28,13 +28,13 @@
 | Recorder, #991 | MERGED, ba8efbfe9; PhoneCodecTest PASS on an emulator (trial run 52921296329) | List: notice of a plain error says "The phone closed the app" (should be "Recording stopped. What was recorded is saved."); time between a kill and "Tap to continue" is counted nowhere |
 | Exam answers and scorer, #993 | MERGED, b982ad916 | The scorer must count the new kind `look` apart (P523). In the blind examination "No false line" alone is never a pass: show missedSafety and lines still to be read |
 | Screens, #990 | MERGED, b9734a837 | Before the first APK one small change: `hearAgain` waits for the live engine of that class (`finish(id)`) before it reads the file, and asks its `stays` first (contract 21, screens/desk.ts), and the mark "older summary" is written before the words file (after #998); and one line in aisOf (screens/cloud.tsx): every AI but 'rules' greyed out while AI_OFF of listener/summary/switch.ts is not null (after #994) |
-| Compare and gate, #989, a52de1785 | repaired, small check: MERGE | `ready-to-merge` (P537 tells), merge. Accepted risk: the store refuses delete AND write |
+| Compare and gate, #989 | MERGED, 20ac95235. Accepted risk: the store refuses delete AND write | nothing |
 | Server door, #995, 82db96d0e | drafts by a closed form, not forbidden words; small check: MERGE (0 of 181 hand-overs; 20 of 52 praises keep a draft); pushed 09:24 UTC | `ready-to-merge`, merge; install on `parentplus-dev` only if the founder allows the AI (one line, new commit; DATABASE_CHANGES.md) |
 | Phone summary, #994, 311993c46 | First look NOT YET: a name within a name, praise for somebody else, handing over and instructions read as praise; root repair is contract 22 (P542). AI off, rules only. Counted once on unseen files: of 120 harm sentences 83 on top, 34 only "not understood", 0 silent, 0 in a draft; 0 wrong child; 14 "Please look" an hour; but 282 of 330 ordinary sentences "not understood": tell the founder both | P542, second and last look; merge #995 first, then the parent into #994 taking #995's side of the door files; aisOf line; blind examination |
-| Scorer, #1000, 6f6a49b69 | neighbour quotes and contract 20(b) repaired; small check: MERGE | `ready-to-merge`, merge. List: one word of the moment as quote still finds it |
+| Scorer, #1000 | MERGED, 0cabd93f8. List: one word of the moment as quote still finds it | nothing |
 | Small change before the first APK, be72fb383 | look: MERGE; Kotlin compiled with stand-ins for Expo | merge AFTER #998, then the APK build |
 | Hearing with Shruti, #998 | MERGED, 5fe6e4c88. The Android part was only read: the APK build after the join must be green. 442 of 1,671 words wrong, computer voices; noise 89/276 English, 75/216 Hindi, 98/153 mixed: tell the founder with the first APK | NOT RUN: real engine, real exit reasons |
-| Shell, #996, da40cba70 | round two: MERGE; `start` PASS on the emulator (run 52931729613) | `ready-to-merge`: part 13 of the V6 tests ran out of time (browser install took 549 s, no test failed); one re-run started 09:29 UTC. Then merge, tell P540 |
+| Shell, #996 | MERGED, e53c225db; `start` PASS on the emulator (run 52931729613). First full Android build of the joined code: run 52945416440 | #1001, then the founder's APK |
 
 **Voice lab: MERGED into `pilot/development`,** #986, d36ccd4a8, 30 Dec 17:08 UTC, head 82d33fa76, full run 52795183046 green, content equal to the head. Reviews: P477 (server), P491, P495: MERGE. NOT in `main`.
 - Hosted: SQL 202612301000 and the function `voice-lab` version 1 (one line that imports commit 5abcc0d0a) on `parentplus-dev`; DATABASE_CHANGES.md. Preview of a4e4acade: https://parent-plus-varcel-git-feat-voice-lab-appsworld2027.vercel.app/admin/voice.html. Vercel stops a robot browser there (403); do not go round it.
