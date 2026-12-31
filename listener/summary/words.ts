@@ -54,6 +54,12 @@ function ENGLISH_ONLY(w: string): boolean { return /^(?:the|he|use|age|are|me|to
 
 /** The one spelling the rules look at. */
 export const same = (w: string): string => { const p = plain(w); return SAME.get(p) ?? p; };
+/** "Do not", "don't", "don’t" and "dont" are one word for the rules, and so are the others: the lists hold one form of each. */
+const NOT_OF: Record<string, string[]> = { do: ['dont'], does: ['doesnt'], did: ['didnt'], can: ['cant'], must: ['must', 'not'], should: ['should', 'not'] }, AS_ONE = new Map<string, string[]>([['mustnt', NOT_OF.must], ['shouldnt', NOT_OF.should]]);
+/** What a word that holds a "not" is read as, or null. */
+export const notOf = (w: string): string[] | null => (plain(w) === 'cannot' ? ['cant'] : AS_ONE.get(plain(w)) ?? null);
+/** The same for two words, "do" and "not". */
+export const notOfTwo = (w: string, behind: string): string[] | null => (plain(behind) === 'not' && Object.prototype.hasOwnProperty.call(NOT_OF, plain(w)) ? NOT_OF[plain(w)] : null);
 /** Words of harm that are not said in every class. The rules read them; no passage with one leaves. */
 const HARM_HINDI = `toot tut toota tuta tooti tuti टूट टूटा टूटी|sujan soojan सूजन|bukhar bukhaar बुखार|behosh बेहोश|kharonch खरोंच|naak nak नाक|daant दांत|maatha matha माथा|ghabra घबरा|pareshan परेशान|jhagda झगड़ा|thappad थप्पड़|laat लात|kaat kaata काट काटा|kaanch कांच|takraya takrayi takra टकराया टकराई टकरा|allergy elergy एलर्जी एलर्जिक ऐलर्जी|jal जल|rula रुला|ladai लड़ाई`;
 const HARM_ENGLISH = `juice vomit vomits vomited vomiting puked dizzy faint faints fainted fainting unconscious breathless injured injury injuries sprain sprained sprains fracture fractured fractures swollen swelling bruise bruised bruises scratch scratched scraped wound wounded bleed bleeds bled headache stomachache toothache nosebleed fever choke choking choked collapse collapsed ache aches aching burn burns burnt burned burning unwell nausea nauseous tripped tripping limping limps limped cramp cramps concussion allergic allergy asthma inhaler medicine ambulance panic panicked panicking sob sobs sobbing sobbed weep weeping wept worried nervous anxious frightened homesick lonely unhappy terrified teeth tooth forehead lip lips jaw rib skull glass needle needles wire smoke swallowed stung bite bites biting bitten slapped slap slaps punched punching crash crashed crashes crashing bang bangs banged smashed collided struck knocked knocks painful pains spilled spilt pushed shoved ankle fire`;

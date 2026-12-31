@@ -53,7 +53,7 @@ describe('class lines from the whole class', () => {
 });
 
 it('the AI may see plain stretches without a line, never harm, and its class line is the exact quote', async () => {
-  const w = gateWith(r => ({ ok: true, engine: 'groq-feedback', lines: [{ part: 'worked', child: null, text: 'The class did the balance beam well.', quote: 'everybody did the balance beam very well', n: r.passages.find(p => /balance beam/.test(p.text))!.n }], dropped: [], sent: 'x', ms: 1, left: 1 }));
+  const w = gateWith(r => ({ ok: true, engine: 'groq-feedback', lines: [{ part: 'worked', child: null, text: 'The class did the balance beam well.', quote: 'did the balance beam very well', n: r.passages.find(p => /balance beam/.test(p.text))!.n }], dropped: [], sent: 'x', ms: 1, left: 1 }));
   const s = await summarise(info({ children: LIST }), heard('please hold it for five seconds', 'everybody did the balance beam very well', 'zoravar jumped over it', 'mira fell on the floor'), 'groq-feedback', w.gate), sent = w.seen[0].passages.map(p => p.text);
-  expect(sent).toContain('please hold it for five seconds'); expect(sent.join()).not.toMatch(/zoravar|fell/); expect(s.lines.find(l => l.by === 'ai')).toMatchObject({ part: 'worked', text: 'everybody did the balance beam very well', quote: 'everybody did the balance beam very well' });
+  expect(sent).toContain('please hold it for five seconds'); expect(sent.join()).not.toMatch(/zoravar|fell/); expect(s.lines.find(l => l.by === 'ai')).toMatchObject({ part: 'worked', text: 'did the balance beam very well', quote: 'did the balance beam very well' });
 });

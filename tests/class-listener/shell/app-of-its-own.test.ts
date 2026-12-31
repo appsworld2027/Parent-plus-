@@ -41,6 +41,10 @@ describe('the test app', () => {
     expect(android.allowBackup).toBe(false);
     expect(ios.infoPlist.NSMicrophoneUsageDescription).toBeTruthy();
   }, 60_000);
+  it('SHELL-08 has a higher number than the test app before it, so that it installs over that one and the recorded classes stay', () => {
+    // Raised by one for every test app the founder gets. The first (run 52948630289) had number 1.
+    const GIVEN = 1, { version, android } = config(app).exp; expect(android.versionCode).toBeGreaterThan(GIVEN); expect(Number.isInteger(android.versionCode)).toBe(true); expect(version).not.toBe('0.1.0');
+  }, 60_000);
   it('SHELL-04 uses the packages of the root: the same versions, none that the root lacks, no second install', () => {
     const own = json(join(app, 'package.json')), live = json(join(root, 'package.json'));
     expect(Object.keys(own.dependencies)).toContain('expo');

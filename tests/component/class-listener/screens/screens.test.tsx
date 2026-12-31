@@ -32,6 +32,10 @@ describe('Start class', () => {
     expect(one('radio', /^Shruti/).getAttribute('aria-checked')).toBe('true'); expect(text()).toContain('Sound stays on the phone');
     expect(p.called('cloud')).toHaveLength(0);
   });
+  it('the box of names says that a first name is enough, and what two children with one name mean', async () => {
+    await show(phone()); await press('button', 'Start class'); const hint = host.querySelector('[aria-label^="Names of the children"]')?.getAttribute('aria-label') ?? '';
+    for (const part of ['With a comma between them.', 'First names are enough.', 'You may add a middle name and a surname.', 'If two children share the name you call, neither gets a line.']) expect(hint).toContain(part);
+  });
   it('keeps the class on the phone before it records, asks for the microphone once, starts the engine with the names', async () => {
     const p = phone({ permission: 'refused', asked: 'granted' }); await show(p); await fill(); await press('button', 'Start the recording');
     const order = p.calls.map(c => c[0]); expect(order).toEqual(['ask', 'write', 'start', 'live']); const id = p.called('start')[0][1] as string;
@@ -169,6 +173,10 @@ describe('Summary', () => {
   });
   it.each([[0, 'Prepared, not sent'], [1200, 'May have been sent: 1.2 KB. No answer came back']])('a request of %s bytes without an answer: "%s"', async (bytesOut, says) => {
     const ai = 'groq-feedback' as const; await open(phone({ files: kept({ 'summary-shruti-groq-feedback.json': JSON.stringify(summary({ ai, sent: [{ ai, body: 'x', bytesOut, bytesIn: 0, ms: 100 }] })) }, info({ ai })) })); await press('button', 'See what was sent'); expect(text()).toContain(says); expect(text()).not.toMatch(/Sent \d/);
+  });
+  it('what the checks took out has its time and can be heard; a line without a moment has no button', async () => {
+    const p = phone({ files: kept({ 'summary-shruti-rules.json': JSON.stringify(summary({ dropped: [{ text: 'kabir ka racket pakdo', why: 'not understood', from: 71, to: 73.5 }, { text: 'Mira is the best.', why: 'It compares children' }] })) }) }); await open(p); await press('button', /^See what our checks removed: 2 lines/);
+    expect(text()).toContain('▶ Hear 1:11'); expect(text()).toContain('not understood'); expect(text()).toContain('It compares children'); expect(find('button', /^Hear the moment at .*Mira is the best/)).toEqual([]); await press('button', /^Hear the moment at 1:11: kabir ka racket pakdo/); expect(p.called('play')[0].slice(1)).toEqual([ID, 71, 73.5]);
   });
   it('shows the note when the rules had to answer, and what the checks removed', async () => { await open(phone({ files: kept({ 'summary-shruti-rules.json': JSON.stringify(summary({ note: 'There was no network, so the rules wrote this.', dropped: [{ text: 'Mira is the best.', why: 'It compares children' }] })) }) })); expect(text()).toContain('no network'); await press('button', /^See what our checks removed: 1 line/); expect(text()).toContain('It compares children'); });
   it('does not say that an AI wrote what the rules wrote in its place', async () => { await open(phone({ files: kept({ 'summary-shruti-groq-feedback.json': JSON.stringify(summary({ ai: 'groq-feedback', note: 'The fixed rules wrote this.' })) }, info({ ai: 'groq-feedback' })) })); expect(text()).toContain('Asked: GPT-OSS 120B on Groq. Written by: Fixed rules, no AI'); });

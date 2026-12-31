@@ -57,7 +57,7 @@ describe('what follows less than 1.5 seconds behind', () => {
   it('the same behind a full stop in one stretch', async () => { expect((await wrong(cross(['Very good Tara.'], BACK))).filter(l => / Tara:/.test(l))).toEqual([]); });
   it('also when a short sound stands between', async () => { expect(await wrong(['very good Tara', { say: 'um', soon: 0.3 }, { say: 'Noor', soon: 0.3 }])).toEqual([]); });
   it.each(['very good Noor', 'Noor good jump', 'Noor bend your knees', 'Noor ghutne modo', 'Noor haath upar', 'now bend your knees', 'very good', 'Noor straight legs', 'Noor come here', 'okay everyone line up', 'let us start'])('praise, an instruction, or the class itself does not: %s', async next => { expect(childless((await run(KIDS, 'very good Tara', { say: next, soon: 0.6 })).lines)).toContain('child Tara: very good Tara'); });
-  it('later than that it is a new thing', async () => { expect(childless((await run(KIDS, 'very good Tara', { say: 'sorry Noor', soon: 1.7 })).lines)).toEqual(['child Tara: very good Tara']); });
+  it('another name takes it back in the next breath too (4 seconds); later than that it is a new thing', async () => { expect(childless((await run(KIDS, 'very good Tara', { say: 'sorry Noor', soon: 1.7 })).lines)).toEqual([]); expect(childless((await run(KIDS, 'very good Tara', { say: 'sorry Noor', soon: 4.2 })).lines)).toEqual(['child Tara: very good Tara']); });
 });
 
 describe('a name is a listed child only with the same letters', () => {
