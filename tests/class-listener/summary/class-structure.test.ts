@@ -62,6 +62,25 @@ describe('calling the next child is no praise of that child', () => {
   it.each(['very good Child A, next week we do the forward roll', 'well done Child A, see you next class', 'very good Child A, now bend your knees', 'Child A very good balance today', 'Child A, very good now', 'shabash Child A, ghutne seedhe rakho'])('praise and then a plan or a request stays praise: %s', say => expect(ask(say, [{ part: 'child', child: 'Child A', quote: say, text: say }]).length).toBe(1));
 });
 
+/** Orders and calls of a class, made up by hand: none of these words stands in the closed form of a parent draft, and none is looked for by name. */
+const ORDERS = ['go', 'now go', 'now', 'get ready', 'stand up', 'on the mat', 'on the beam', 'beam', 'cartwheel', 'jump', 'long jump', 'forward roll', 'show me', 'your cartwheel', 'you do the cartwheel', 'back to the line', 'ready', 'ok', 'okay go', 'so', 'you', 'let us see', 'move', 'quickly', 'line up', 'after that', 'keep going', 'one more', 'are you ready', 'is on the mat', 'bend your knees',
+  'chalo', 'ab chalo', 'ab karo', 'ab tera number', 'ab dikhao', 'khade ho jao', 'jaldi', 'taiyaar ho jao', 'mat pe', 'ghutne seedhe rakho', 'ki taraf dekho', 'ab balance', 'aage', 'tumhara cartwheel', 'phir se',
+  'चलो', 'अब करो', 'अब', 'तैयार हो जाओ', 'खड़े हो जाओ', 'जल्दी', 'अब दिखाओ', 'आगे', 'बैलेंस', 'घुटने सीधे रखो', 'फिर से', 'मैट पर', 'गो', 'नाउ यू', 'रेडी'];
+const CALLS = ['now', 'and now', 'and', 'so', 'ok', 'okay now', 'next', 'then', 'let us see', 'ready', 'you', 'ab', 'aur', 'aur ab', 'chalo', 'phir', 'अब', 'और', 'चलो', 'फिर', 'नाउ'];
+const PRAISED = ['well done', 'very good', 'excellent', 'good job', 'super', 'great cartwheel', 'proud of you', 'shabash', 'bahut badhiya', 'bahut achha', 'arre wah', 'शाबाश', 'बहुत अच्छा', 'वेरी गुड', 'बहुत बढ़िया'];
+/** Each run of whole comma parts is a quote; no other can be a draft (wholeParts). */
+const draftsOf = (say: string) => { const p = say.split(', '), runs = p.flatMap((_, i) => p.slice(i).map((_, n) => p.slice(i, i + n + 1).join(', '))); return ask(say, runs.map(quote => ({ part: 'parent', child: 'Child A', quote, text: 'Child A did very well.' }))).map(l => l.quote); };
+describe('a parent draft has a closed form: nothing is left over', () => {
+  it.each(PRAISED)('no draft when a call or an order stands beside: %s', p => {
+    const says = [...ORDERS.flatMap(o => [`${p} Child A, ${o}`, `${p} Child A ${o}`, `${p}, Child A ${o}`, `${p}, Child A, ${o}`, `${o}, Child A ${p}`, `${o}, ${p} Child A`, `Child A, ${p}, ${o}`]), ...CALLS.flatMap(c => [`${p}, ${c} Child A`, `${p} ${c} Child A`, `${p}, ${c}, Child A`, ...(c === 'ok' ? [] : [`${c} Child A, ${p}`, `${c} Child A ${p}`])])]
+      // "ok, Child A very good" only opens the praise that follows.
+      .filter(say => !/^ok, /.test(say));
+    expect(says.filter(say => draftsOf(say).length)).toEqual([]);
+  });
+  it.each(['well done Child A, now go', 'well done Child A, get ready', 'now Child A, very good', 'shabash Child A, ab tera number', 'shabash Child A, chalo', 'शाबाश Child A, अब करो', 'well done Child A get ready', 'Child A shabash cartwheel', 'shabash cartwheel Child A', 'very good Child A - go', 'very good Child A... go', 'very good Child A; go', 'very good Child A straight back', 'very good Child A and go', 'very good Child A, great, go'])('no draft: %s', say => expect(ask(say, all(say, ['parent']))).toEqual([]));
+  it.each(['wow, Child A, amazing', 'ok Child A, very good', 'very good Child A, excellent balance', 'very good Child A straight legs today', 'Child A very good on the beam', 'aaj Child A ne bahut achha kiya', 'shabash Child A, bahut achha balance'])('clear praise stays a draft: %s', say => expect(draftsOf(say)).toContain(say));
+});
+
 describe('a parent draft takes whole parts of the sentence', () => {
   it.each([['very good Child A straight legs', 'very good Child A'], ['wow very good Child A', 'very good Child A'], ['Child A did a very good cartwheel today', 'Child A did a very good cartwheel']])('%s, cut to: %s', (say, cut) => { const kept = (quote: string) => ask(say, [{ part: 'parent', child: 'Child A', quote, text: 'Child A did very well.' }]).map(l => l.quote); expect(kept(say)).toEqual([say]); expect(kept(cut)).toEqual([]); });
   it('from one comma to another is whole', () => { const say = 'shabash Child A, ghutne seedhe rakho'; expect(wholeParts(say, 'shabash Child A')).toBe(true); expect(wholeParts(say, 'ghutne seedhe rakho')).toBe(true); expect(wholeParts(say, 'Child A')).toBe(false); expect(wholeParts(say, 'ghutne seedhe')).toBe(false); expect(wholeParts(say, 'Child B')).toBe(false); });
@@ -83,6 +102,7 @@ describe('praise of one child alone stays', () => {
   it('counted on a list of its own', () => {
     const lost = (part: string) => ONE_CHILD_PRAISE.filter(say => !ask(say, [{ part, child: 'Child A', quote: say, text: 'Child A did very well.' }]).length);
     // Told in the pull request. A change here is a change for the parents: look at it, do not only change the list.
+    // 31 Dec: "shabash Child A, ghutne seedhe rakho" holds an order, and an order is not told from a call to the next child ("shabash Child A, ab karo"). So it is no draft any more; the child line stays.
     expect({ of: ONE_CHILD_PRAISE.length, parent: lost('parent'), child: lost('child') }).toMatchInlineSnapshot(`
       {
         "child": [
@@ -91,6 +111,7 @@ describe('praise of one child alone stays', () => {
         "of": 42,
         "parent": [
           "beautiful handstand, Child A",
+          "shabash Child A, ghutne seedhe rakho",
         ],
       }
     `);

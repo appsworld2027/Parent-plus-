@@ -77,14 +77,23 @@ const HAND_OVER = new RegExp(`(?<![\\p{L}\\p{M}])(?:${[
 ].join('|')})(?![\\p{L}\\p{M}])`, 'iu');
 const LATER = word("will|\\w+['’]ll|can|could|going|gonna|let['’]?s|[a-z]+(?:enge|engey|ega|egi|unga|ungi|oge|ogi)|sak(?:t[aie]|o)|[\\p{L}\\p{M}]+(?:ेंगे|ेगा|ेगी|ूंगा|ूँगा|ूंगी|ूँगी|ोगे)|सकत[ाीे]");
 export type Praise = { /** A word of praise stands here. */ any: boolean; /** One of them is this child's, by the words themselves. */ own: boolean; /** Each of them is. */ all: boolean; /** And nothing in the sentence takes it back or turns it into something else: fit for the parents. */ clear: boolean };
-/** What may stand beside clear praise in the same part of the sentence. "Perfect mess", "very good now stop", "perfect karo" hold a word that is not here. */
-const BESIDE = word('in|on|with|and|aur|और|mein|में|again|already|indeed|beta|pointed|long|both|time|first'), BACK = /(?<![\p{L}\p{M}])(?:but|however|until|till|except|though|although|yet|only|bad|worse|worst|wrong|poor|lekin|magar|galat|kharaa?b|bura|buri|लेकिन|मगर|गलत|ग़लत|खराब|ख़राब|बुरा|बुरी)(?![\p{L}\p{M}])/iu;
+/**
+ * The closed form of praise for the parents. Each word gets one letter, and every part between commas must fit as a whole; a word that has no letter fits nowhere. So "well done Child A, get ready" is no draft, and nobody has to know "get ready".
+ * S the child, P praise that can describe ("very good"), E praise that is a call of its own ("shabash", "well done": a thing behind it is an order), o an opening, y today, a an article, d done, b a part of the body, j how it is held, n a thing or skill, i a place, k a link.
+ */
+const FORM: readonly (readonly [string, RegExp])[] = [
+  ['o', word('wow|ok|okay|oh|yes|yeah|haan|haa|arre|arey|अरे|हाँ|हां')], ['y', word('today|aaj|आज')], ['a', word('an?|the')], ['d', word('done|kiya|kiye|tha|thi|hai|raha|rahi|किया|किये|था|थी|है|रहा|रही')],
+  ['b', word('legs?|knees?|toes?|arms?|feet|hands?')], ['j', word('straight|pointed')], ['i', word('in|on|with|mein|में')],
+], CALLED_OUT = word(`(?:good|great|nice|super|lovely|excellent) (?:job|work)|well done|(?:${VERY}\\s+)?proud of you|much better|bravo|shab+aa?sh|sha+baa?sh|waa?h|शाबाश|शाबास|वाह|वेल डन|गुड जॉब`);
+const SAID = '(?:P[jnb]*d*(?:ia?[jnb]+)?d*|Ed*)', OPENING = /^[oy]*S?y?$/, PRAISING = new RegExp(`^[oy]*(?:[kady]*${SAID}y?)?(?:Sy?(?:jb+|(?:[kadyjnb]*${SAID})+)?y?)?$`);
+/** Does the whole sentence fit? The first part may be a mere opening; a later one without praise only the child's label: "well done, ok Child A" calls the next one. */
+const fits = (letters: string): boolean => letters.split(',').every((part, i) => /[PE]/.test(part) ? PRAISING.test(part) : i === 0 ? OPENING.test(part) : part === 'S');
 /**
  * Praise belongs to a child only in one of two forms: PRAISE (thing) "Child A", or "Child A" (link, thing) PRAISE. Any word between that is not known breaks the tie, and so does any word in front that is no mere opening.
  * "Child A sit the red shirt was great": "sit" breaks it. "Good, Child A bend your knees": the comma does.
  */
 export function praiseIn(sentence: string, child: string, skills: readonly string[]): Praise {
-  const text = seen(sentence).trim().replace(/[.!।]+$/u, ''), w = split(text.replace(LABEL, l => (l === child ? ' § ' : ' ¤ ')).replace(new RegExp(`(?<=§)\\s+${DEAR}(?![\\p{L}\\p{M}])|(?<![\\p{L}\\p{M}])${DEAR}\\s+(?=§)`, 'giu'), ' ').replace(PRAISE, ' ★ '));
+  const text = seen(sentence).trim().replace(/[.!।]+$/u, ''), called: boolean[] = [], w = split(text.replace(LABEL, l => (l === child ? ' § ' : ' ¤ ')).replace(new RegExp(`(?<=§)\\s+${DEAR}(?![\\p{L}\\p{M}])|(?<![\\p{L}\\p{M}])${DEAR}\\s+(?=§)`, 'giu'), ' ').replace(PRAISE, x => { called.push(CALLED_OUT.test(x)); return ' ★ '; }));
   const doubt = DOUBT.test(sentence) || HAND_OVER.test(text), at = w.flatMap((x, i) => x === '★' || MAYBE.test(x) || (HOW.test(x) && DID.test(w[/^(?:very|so|really|bahut|बहुत)$/iu.test(w[i - 1] ?? '') ? i - 2 : i - 1] ?? '')) || /^improved$/i.test(x) ? [i] : []).filter(i => !(IS_ACHHA.test(w[i]) && /^(?:se|से)$/iu.test(w[i + 1] ?? '') && !DID.test(w[i + 2] ?? '')));
   const opens = (i: number): boolean => { for (let k = i - 1; k >= 0 && !/^[,;:]$/.test(w[k]); k--) if (!LEAD.test(w[k]) && w[k] !== '★') return false; return true; };
   const real = (p: number): boolean => { const x = w[p], next = w[p + 1]; if (x === '★' || HOW.test(x)) return true; if (IS_ACHHA.test(x)) return DID.test(next ?? '') || (/^(?:achhi|अच्छी)$/iu.test(x) && /^(?:ki|की)$/iu.test(next ?? '')); return next === undefined || next === ',' || own(next, skills) || (next === '§' && p + 2 === w.length) || (p > 0 && DID.test(w[p - 1])); };
@@ -97,8 +106,9 @@ export function praiseIn(sentence: string, child: string, skills: readonly strin
     let k = p - 1; while (k >= 0 && (LINK.test(w[k]) || DID.test(w[k]) || own(w[k], skills) || (w[k] === ',' && w[k - 1] === '§')) && !LATER.test(w[k])) k--;
     if (k < 0 || w[k] !== '§' || !opens(k)) return false; for (let n = p + 1; n < w.length && w[n] !== ','; n++) if (/^(?:by|from|of|for|to|than|like|laga|lagi|लगा|लगी)$/iu.test(w[n])) return false; return true;
   };
-  const ties = at.map(tied), plain = (p: number): boolean => { for (const step of [-1, 1]) for (let i = p; i >= 0 && i < w.length && !/^[,;:]$/.test(w[i]); i += step) if (![LEAD, LINK, DID, BESIDE, MAYBE, HOW].some(re => re.test(w[i])) && !own(w[i], skills) && w[i] !== '★' && w[i] !== '§') return false; return true; };
-  const mine = ties.includes(true), all = !ties.includes(false); return { any: at.length > 0, own: mine, all, clear: mine && all && !BACK.test(text) && at.every(plain) };
+  const ties = at.map(tied), mine = ties.includes(true), all = !ties.includes(false); let star = 0;
+  const letters = w.map((x, i) => x === '★' ? (called[star++] ? 'E' : 'P') : x === '§' ? 'S' : /^[,;:]$/.test(x) ? ',' : at.includes(i) ? 'P' : FORM.find(([, re]) => re.test(x))?.[0] ?? (own(x, skills) ? 'n' : LINK.test(x) || DID.test(x) || /^(?:what|were)$/i.test(x) ? 'k' : '?')).join('');
+  return { any: at.length > 0, own: mine, all, clear: mine && all && fits(letters) };
 }
 const GROUP = word("we|us|our|all|every(?:one|body)|class|children|kids|guys|team|they|them|hum|ham|humne|sab\\w*|log|logon|bach?ch(?:on|o)|हम|हमने|सब\\S*|सभी|लोग\\S*|बच्चों|बच्चो"), YOU = word("you|your|yours|you['’]\\w+|tu|tum\\w*|tune|aap\\w*|तू|तुम\\S*|तूने|आप\\S*");
 /** "You did very well", "very good straight legs": one child may be meant, and nobody says which. It goes to nobody, so not to the class. */
