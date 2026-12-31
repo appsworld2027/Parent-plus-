@@ -1,0 +1,26 @@
+// Runs the asked journeys (JOURNEYS=start,short,...; "all" is every one) on the emulator and writes artifacts/emulator/results.json. Ends well only when every one of them passed.
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import * as phone from './device.mjs';
+import { JOURNEYS, NotRun } from './journeys.mjs';
+import { verdict } from './judge.mjs';
+import { startProxy } from './proxy.mjs';
+
+const said = (process.env.JOURNEYS || 'start').split(',').map(s => s.trim()).filter(Boolean), asked = said.includes('all') ? Object.keys(JOURNEYS) : said;
+const unknown = asked.filter(n => !Object.hasOwn(JOURNEYS, n)); if (unknown.length) throw new Error(`Unknown journeys: ${unknown.join(', ')}. There are: ${Object.keys(JOURNEYS).join(', ')}`);
+phone.soundCard();
+const emulator = await phone.boot(), proxy = await startProxy(), /** @type {{ name: string, status: string, faults: string[], seconds: number, requests: import('./proxy.mjs').Request[] }[]} */ results = [];
+const about = { android: phone.shell('getprop ro.build.version.release'), page: phone.shell('getconf PAGE_SIZE') };
+try {
+  phone.install('artifacts/CoachPlus-ClassListener.apk');
+  for (const name of asked) {
+    const since = Date.now(); let status = 'PASS', faults = /** @type {string[]} */ ([]);
+    try { phone.fresh(); phone.watchTraffic(proxy.port); phone.adb('logcat', '-c'); faults = await /** @type {Function} */ (JOURNEYS[name])({ proxy, since }); if (faults.length) status = 'FAIL'; }
+    catch (e) { status = e instanceof NotRun ? 'NOT RUN' : 'FAIL'; faults = [String(e instanceof Error ? e.message : e)]; }
+    if (status !== 'PASS') { try { phone.photo(`${name}-at-the-end`); writeFileSync(join(phone.OUT, `${name}-crash.txt`), phone.adb('logcat', '-d', '-b', 'crash')); } catch { /* the emulator is gone; the result says so */ } }
+    const seen = proxy.seen.filter(r => r.at >= since); results.push({ name, status, faults, seconds: Math.round((Date.now() - since) / 1000), requests: seen });
+    console.log(`${status}  ${name}  ${faults.join('; ')}`);
+    writeFileSync(join(phone.OUT, 'results.json'), JSON.stringify({ ...about, results }, null, 2));
+  }
+} finally { proxy.close(); emulator.stop(); }
+process.exit(verdict(asked, results));
