@@ -41,6 +41,11 @@ final class SoundTests: XCTestCase {
     XCTAssertGreaterThan(try XCTUnwrap(Journal.read(try folder.make("c1")).last).to, 11.7)
     XCTAssertEqual(try XCTUnwrap(first(try Sound.samples(folder, "c1", from: 10.7, to: 11.3))), 4800, accuracy: 80)
   }
+  func testAClassThatGoesOnAfterAKillKeepsItsClock() throws {
+    _ = try record(sound(7, tones: [2])); try folder.mark("c1"); _ = try folder.recover(except: nil); let before = try XCTUnwrap(Journal.read(try folder.make("c1")).last).to
+    let r = try record(sound(4, tones: [3])); XCTAssertEqual(r.seconds, before + 4, accuracy: 0.001); try r.finish()
+    for t in [2, before + 3] { XCTAssertEqual(try XCTUnwrap(first(try Sound.samples(folder, "c1", from: t - 0.3, to: t + 0.3))), 4800, accuracy: 80) }
+  }
   func testBeyondTheEndIsQuietAndNotAnError() throws {
     let r = try record(sound(2, tones: [1])); try r.finish(); XCTAssertEqual(try Sound.samples(folder, "c1", from: 1.5, to: 4).count, 40_000)
     XCTAssertThrowsError(try Sound.samples(folder, "c1", from: 5, to: 5)); XCTAssertThrowsError(try Sound.samples(folder, "c1", from: -1, to: 5))

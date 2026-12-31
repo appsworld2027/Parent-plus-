@@ -4,7 +4,8 @@ import UIKit
 
 /// The iPhone half of `Hearing` (listener/core/types.ts): each name here is a name there. Every engine reads the recorder's files; none opens the microphone.
 public class ListenerHearModule: Module {
-  private var live: (task: Task<Void, Never>, classId: String)?, once: Task<Transcript, Never>?
+  private final class Going { var on = true }
+  private var live: (task: Task<Void, Never>, going: Going)?, once: Task<Transcript, Never>?
   private var awake = true, seen: [NSObjectProtocol] = []
   private static let others: [(String, String)] = [("android", "Only on an Android phone."), ("indic", "Not built for the iPhone."), ("stand-in", "Only for tests on a computer.")]
 
@@ -18,17 +19,18 @@ public class ListenerHearModule: Module {
     OnDestroy { live?.task.cancel(); once?.cancel(); seen.forEach(NotificationCenter.default.removeObserver) }
     AsyncFunction("abilities") { () async -> [[String: Any]] in await Self.abilities() }
     AsyncFunction("live") { (id: String, engine: String, names: [String], language: String) async throws in
-      let f = try self.follow(id, engine, names, language); self.live?.task.cancel(); _ = await self.live?.task.value
-      self.live = (Task.detached(priority: .utility) { await f.live() }, id)
+      let going = Going(), f = try self.follow(id, engine, names, language, going); self.live?.task.cancel(); await self.live?.task.value
+      self.live = (Task.detached(priority: .utility) { await f.live() }, going)
     }
-    AsyncFunction("stopLive") { () async in self.live?.task.cancel(); _ = await self.live?.task.value; self.live = nil }
+    // Hears what is recorded to its end first; cancel() ends at once.
+    AsyncFunction("stopLive") { () async in self.live?.going.on = false; await self.live?.task.value; self.live = nil }
     AsyncFunction("run") { (id: String, engine: String, from: Double, to: Double, names: [String], language: String) async throws -> [String: Any] in
       guard from >= 0, to > from else { throw SoundError("BAD_STRETCH", "This stretch cannot be heard.") }
       let f = try self.follow(id, engine, names, language); self.once?.cancel(); let t = Task.detached(priority: .userInitiated) { await f.stretch(from, to) }; self.once = t; let r = await t.value
       if t.isCancelled { throw SoundError("STOPPED", "Stopped.") }
       return r.json
     }
-    AsyncFunction("cancel") { self.once?.cancel() }
+    AsyncFunction("cancel") { self.once?.cancel(); self.live?.task.cancel() }
     AsyncFunction("transcript") { (id: String, engine: String) throws -> [String: Any]? in try Store(.phone, id, engine).transcript()?.json }
   }
 
@@ -41,12 +43,12 @@ public class ListenerHearModule: Module {
     default: throw SoundError("NOT_HERE", others.first { $0.0 == id }?.1 ?? "This engine does not run on the phone.")
     }
   }
-  private func follow(_ id: String, _ engine: String, _ names: [String], _ language: String) throws -> Follow {
+  private func follow(_ id: String, _ engine: String, _ names: [String], _ language: String, _ going: Going = Going()) throws -> Follow {
     let folder = Folder.phone, dir = try folder.at(id)
     return Follow(folder: folder, classId: id, id: engine, engine: try Self.engine(engine), language: language, names: names,
       samples: { try Sound.samples(folder, id, from: $0, to: $1) },
       // The last 0.14 s of a file belong to sound whose other half is in the next one.
-      there: { max(0, (Journal.read(dir).last?.to ?? 0) - 0.14) }, running: { Microphone.shared.running == id }, awake: { [weak self] in self?.awake ?? false },
+      there: { max(0, (Journal.read(dir).last?.to ?? 0) - 0.14) }, running: { going.on && Microphone.shared.running == id }, awake: { [weak self] in self?.awake ?? false },
       found: { [weak self] u, final in self?.sendEvent("onUtterance", ["classId": id, "engine": engine, "utterance": u.json, "final": final]) })
   }
 

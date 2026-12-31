@@ -20,9 +20,9 @@ describe('class listener, iPhone half', () => {
   it('keeps files out of the backup and writable behind a locked screen', () => {
     const s = read('listener/modules/recorder/ios/Core/Folder.swift'); expect(s).toContain('isExcludedFromBackup = true'); expect(s).toContain('completeUntilFirstUserAuthentication'); expect(s).not.toMatch(/FileProtectionType\.complete\b/);
   });
-  it.each([['Recorder', 'listener/modules/recorder/ios/ListenerRecorderModule.swift', 16], ['Hearing', 'listener/modules/hear/ios/ListenerHearModule.swift', 6]])('answers every call of %s', (type, file, least) => {
+  it.each([['Recorder', 'listener/modules/recorder/ios/ListenerRecorderModule.swift', 16, 'Events("status", "play")'], ['Hearing', 'listener/modules/hear/ios/ListenerHearModule.swift', 6, 'Events("onUtterance")']])('answers every call of %s', (type, file, least, events) => {
     const all = members(type), calls = all.filter(m => !/^on[A-Z]/.test(m)); expect(calls.length).toBeGreaterThanOrEqual(least);
-    for (const m of calls) expect(read(file)).toContain(`AsyncFunction("${m}")`); for (const m of all.filter(x => /^on[A-Z]/.test(x))) expect(read(file)).toMatch(new RegExp(`Events\\([^)]*"${m}"`));
+    for (const m of calls) expect(read(file)).toContain(`AsyncFunction("${m}")`); expect(read(file)).toContain(events);
   });
   it('reads the languages from the phone, never from the matching call alone', () => {
     const s = read('listener/modules/hear/ios/Core/Apple.swift'); expect(s).toContain('supportedLocales'); expect(s).toContain('installedLocales'); expect(s).not.toContain('supportedLocale(equivalentTo');

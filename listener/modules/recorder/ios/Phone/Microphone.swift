@@ -29,7 +29,7 @@ public final class Microphone {
     guard recording == nil else { throw SoundError("BUSY", "A class is being recorded already.") }
     guard Self.permission() == "granted" else { reason = "refused"; state = "stopped"; tell(); throw SoundError("REFUSED", "The microphone is not allowed.") }
     if roomLeft() < 100_000_000 { reason = "phone-full"; state = "stopped"; tell(); throw SoundError("PHONE_FULL", "The phone is full. A class needs about 15 MB; free some space first.") }
-    let dir = try folder.make(id), r = try Recording(dir); try folder.mark(id)
+    let dir = try folder.make(id), _ = try folder.recover(except: nil), r = try Recording(dir); try folder.mark(id)
     do { try open() } catch { close(); folder.unmark(id); reason = "error"; state = "stopped"; tell(); throw SoundError("NO_MICROPHONE", "The microphone did not start. Is a call going on?") }
     recording = r; classId = id; state = "recording"; reason = nil; seconds = 0; missing = 0; level = 0; heard = clock.now; measured = nil
     let t = DispatchSource.makeTimerSource(queue: queue); t.schedule(deadline: .now() + 1, repeating: 2); t.setEventHandler { [weak self] in self?.watch() }; t.resume(); timer = t
@@ -121,18 +121,18 @@ public final class Microphone {
   private func failure(_ e: Error) -> String { roomLeft() < 20_000_000 || (e as NSError).code == NSFileWriteOutOfSpaceError ? "phone-full" : "error" }
   private func roomLeft() -> Int64 { (try? URL(fileURLWithPath: NSHomeDirectory()).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage ?? .max }
 
-  /// Battery, heat and memory, once a minute.
+  /// Battery in percent (-1: unknown), heat and memory, once a minute.
   private func measure(_ id: String? = nil, always: Bool = false) {
     guard let id = id ?? classId, let u = try? folder.at(id).appendingPathComponent("meters.jsonl") else { return }
     measured = clock.now; let at = recording?.seconds ?? seconds
     DispatchQueue.main.async { [weak self] in
-      let d = UIDevice.current; d.isBatteryMonitoringEnabled = true; let battery = Double(d.batteryLevel), charging = d.batteryState == .charging || d.batteryState == .full
+      let d = UIDevice.current; d.isBatteryMonitoringEnabled = true; let battery = d.batteryLevel < 0 ? -1 : Double((d.batteryLevel * 100).rounded()), charging = d.batteryState == .charging || d.batteryState == .full
       let heat: String; switch ProcessInfo.processInfo.thermalState { case .nominal: heat = "none"; case .fair: heat = "light"; case .serious: heat = "severe"; case .critical: heat = "critical"; @unknown default: heat = "unknown" }
       self?.queue.async {
         guard let self, always || self.classId == id, FileManager.default.fileExists(atPath: u.deletingLastPathComponent().path) else { return }
         try? Journal.append(Meter(at: at, battery: battery, charging: charging, heat: heat, memoryMb: Self.memory()), to: u)
         // iOS switches off without a word at the very end: close the class properly before that.
-        if self.recording != nil, !charging, battery >= 0, battery <= 0.02 { self.end("battery") }
+        if self.recording != nil, !charging, battery >= 0, battery <= 2 { self.end("battery") }
       }
     }
   }

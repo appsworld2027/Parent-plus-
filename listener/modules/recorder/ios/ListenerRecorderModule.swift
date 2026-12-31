@@ -8,11 +8,11 @@ public class ListenerRecorderModule: Module {
 
   public func definition() -> ModuleDefinition {
     Name("ListenerRecorder")
-    Events("onStatus", "onPlay")
+    Events("status", "play")
     OnCreate {
       closed = (try? folder.recover(except: Microphone.shared.running)) ?? []
-      Microphone.shared.onStatus = { [weak self] s in self?.sendEvent("onStatus", s) }
-      Player.shared.onPlay = { [weak self] at, playing in self?.sendEvent("onPlay", ["at": at, "playing": playing]) }
+      Microphone.shared.onStatus = { [weak self] s in self?.sendEvent("status", s) }
+      Player.shared.onPlay = { [weak self] at, playing in self?.sendEvent("play", ["at": at, "playing": playing]) }
     }
     AsyncFunction("permission") { Microphone.permission() }
     AsyncFunction("ask") { () async -> String in await Microphone.ask() }

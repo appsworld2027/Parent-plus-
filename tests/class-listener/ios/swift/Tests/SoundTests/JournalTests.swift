@@ -63,6 +63,11 @@ final class JournalTests: XCTestCase {
     try folder.mark("c1"); let w = try PieceWriter(dir); try write(10, to: w)
     XCTAssertEqual(try folder.recover(except: "c1"), []); XCTAssertEqual(Journal.read(dir), []); try w.finish(); XCTAssertEqual(Journal.read(dir).count, 1)
   }
+  func testAClassThatWasCutOffGoesOnBehindItsLastSecond() throws {
+    try folder.mark("c1"); try write(100, to: PieceWriter(dir)); _ = try folder.recover(except: nil)
+    let w = try PieceWriter(dir); XCTAssertEqual(w.start, 100 * 1024); try write(10, to: w); try w.finish()
+    let p = Journal.read(dir); XCTAssertEqual(p.map(\.file), ["000001.aac", "000002.aac", "000003.aac"]); XCTAssertEqual(p[2].from, p[1].to); XCTAssertEqual(p[2].to, 7.04, accuracy: 0.0001)
+  }
   func testNamesCannotLeaveTheFolder() throws {
     for id in ["", "..", ".", "a/b", "../x", ".c", "a b", String(repeating: "a", count: 65)] { XCTAssertThrowsError(try folder.make(id), id) }
     for name in ["", "../c2/class.json", "/etc/passwd", ".recording", "a/b.json", "pieces.jsonl", "000001.aac"] { XCTAssertThrowsError(try folder.write("c1", name, "x"), name) }

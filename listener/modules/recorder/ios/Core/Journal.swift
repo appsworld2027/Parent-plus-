@@ -36,9 +36,12 @@ final class PieceWriter {
   static let full = 78
   private let dir: URL
   private var file: FileHandle?, name = "", count = 0, silenced = false, number = 0, frames = 0
+  /// The sample of the class at which this writer begins.
+  let start: Int
+  /// A class that has sound already goes on directly behind it.
   init(_ dir: URL) throws {
-    guard Journal.read(dir).isEmpty else { throw SoundError("HAS_SOUND", "This class is recorded already. Start a new one.") }
-    self.dir = dir
+    self.dir = dir; let last = Journal.read(dir).last
+    number = last.flatMap { Int($0.file.prefix(6)) } ?? 0; frames = Int(((last?.to ?? 0) * Double(RATE) / Double(Adts.samples)).rounded()); start = frames * Adts.samples
   }
   func add(_ aac: Data, silenced now: Bool) throws {
     if file != nil, now != silenced { try finish() }

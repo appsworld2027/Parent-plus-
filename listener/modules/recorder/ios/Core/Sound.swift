@@ -43,7 +43,7 @@ final class Recording {
   private(set) var samples = 0
   var seconds: Double { Double(samples) / Double(RATE) }
   var missing: Double { Double(lost) / Double(RATE) }
-  init(_ dir: URL) throws { writer = try PieceWriter(dir); if encoder == nil { throw SoundError("NO_ENCODER", "This phone cannot compress the sound.") } }
+  init(_ dir: URL) throws { writer = try PieceWriter(dir); samples = writer.start; if encoder == nil { throw SoundError("NO_ENCODER", "This phone cannot compress the sound.") } }
   private func put(_ s: [Int16]?, silenced: Bool) throws {
     for f in try encoder!.add(s) { try writer.add(f, silenced: silenced) }; samples += s?.count ?? 0
   }
