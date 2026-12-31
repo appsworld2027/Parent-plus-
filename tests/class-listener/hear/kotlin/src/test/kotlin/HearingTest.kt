@@ -58,8 +58,8 @@ class HearingTest {
     File(f, "words-shruti.jsonl").readLines().forEach { val o = JSONObject(it); listOf("id", "from", "to", "words", "voice").forEach { k -> assertTrue(o.has(k)) } }
   }
   @Test fun `the words lie on the disk before anybody is told`() {
-    val f = dir.newFolder(); var seen = -1; val p = ClassPaper(f, "shruti", "S", "phone") { _, _ -> seen = ClassPaper.words(f, "shruti").size }
-    p.heard(listOf(Heard("u1", 1.0, 2.0, listOf(HeardWord("good", 1.0, 2.0, 0.5)))), RATE * 2L); assertEquals(1, seen)
+    val f = dir.newFolder(); val seen = ArrayList<Int>(); val p = ClassPaper(f, "shruti", "S", "phone") { _, _ -> seen += ClassPaper.words(f, "shruti").size }
+    p.heard(listOf(Heard("u1", 1.0, 2.0, listOf(HeardWord("good", 1.0, 2.0, 0.5)))), RATE * 2L); assertEquals(listOf(1), seen)
   }
   @Test fun `an engine that never heard this class has no transcript`() = assertNull(ClassPaper.transcript(dir.newFolder(), "c", "android", 100))
   @Test fun `memory over its edge and a hole`() {

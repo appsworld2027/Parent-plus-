@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <!-- Without this the phone hides the recogniser from us, and we could not read whether it may use the internet. -->
+  <queries>
+    <intent><action android:name="android.speech.RecognitionService" /></intent>
+    <package android:name="com.google.android.as" />
+  </queries>
+</manifest>

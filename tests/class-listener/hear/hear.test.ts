@@ -1,0 +1,78 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const phone = vi.hoisted(() => ({ calls: [] as unknown[][], ears: new Map<string, Set<(v: any) => void>>(), gives: {} as Record<string, unknown>, info: null as string | null, reads: 0 }));
+vi.mock('expo-modules-core', () => {
+  const hear = new Proxy({}, { get: (_t, key: string) => key === 'addListener'
+    ? (event: string, f: (v: any) => void) => { const all = phone.ears.get(event) ?? new Set(); phone.ears.set(event, all); all.add(f); return { remove: () => all.delete(f) }; }
+    : async (...args: unknown[]) => { phone.calls.push([key, ...args]); const g = phone.gives[key]; if (g instanceof Error) throw g; return typeof g === 'function' ? (g as () => unknown)() : g; } });
+  return { requireNativeModule: (name: string) => { expect(name).toBe('ListenerHear'); return hear; },
+    requireOptionalNativeModule: (name: string) => (name === 'ListenerRecorder' ? { read: async (id: string, file: string) => { phone.reads++; expect(file).toBe('class.json'); if (phone.info === null) throw new Error('gone'); return phone.info; } } : null) };
+});
+import { hearing } from '../../../listener/modules/hear';
+
+const tell = (event: string, v: unknown) => phone.ears.get(event)?.forEach(f => f(v));
+const word = (text: string, from: number, score: number | null = 0.9) => ({ text, from, to: from + 0.3, score, doubtful: false });
+const speech = (id: string, words: ReturnType<typeof word>[], loud?: number[]) => ({ id, from: words[0].from, to: words[words.length - 1].to, words, voice: null, ...(loud && { loud }) });
+const transcript = (utterances: unknown[], engine = 'shruti', classId = 'c1') => ({ classId, engine, runsAs: 'x', stays: 'phone', from: 0, to: 60, utterances, ms: 5, gaps: [] });
+const doubted = (t: { utterances: { words: { text: string; doubtful: boolean }[] }[] } | null) => t!.utterances.flatMap(u => u.words).filter(w => w.doubtful).map(w => w.text);
+beforeEach(() => { phone.calls.length = 0; phone.ears.clear(); phone.gives = {}; phone.info = null; phone.reads = 0; });
+
+describe('the face of the hearing', () => {
+  it('gives each call to the phone with the same words', async () => {
+    phone.gives = { run: transcript([]), transcript: null };
+    await hearing.live('c1', 'android', ['Asha'], 'hinglish'); await hearing.stopLive(); await hearing.run('c1', 'shruti', 1, 2.5, ['Asha'], 'en'); await hearing.cancel(); expect(await hearing.transcript('c1', 'shruti')).toBeNull();
+    expect(phone.calls).toEqual([['live', 'c1', 'android', ['Asha'], 'hinglish'], ['stopLive'], ['run', 'c1', 'shruti', 1, 2.5, ['Asha'], 'en'], ['cancel'], ['transcript', 'c1', 'shruti']]);
+  });
+  it('a download tells how far it is, of this engine only, and listens no longer than it takes', async () => {
+    const parts: (number | null)[] = [], after = { id: 'android', ready: true };
+    phone.gives.download = () => { tell('download', { engine: 'android', part: 0.5 }); tell('download', { engine: 'indic', part: 0.9 }); tell('download', { engine: 'android', part: null }); return after; };
+    expect(await hearing.download('android', p => parts.push(p))).toBe(after); expect(parts).toEqual([0.5, null]); expect(phone.ears.get('download')!.size).toBe(0);
+    phone.gives.download = new Error('no'); await expect(hearing.download('android', () => undefined)).rejects.toThrow('no'); expect(phone.ears.get('download')!.size).toBe(0);
+  });
+});
+
+describe('doubtful words', () => {
+  const said = [speech('u1000', [word('good', 1), word('serve', 1.4, 0.5), word('Kabeer', 1.8)]), speech('u9000', [word('loud', 9), word('later', 14)], [9])];
+  it('a low score, a word near a listed name and a loud second mark; the rest stays plain', async () => {
+    phone.gives.run = transcript(said); const t = await hearing.run('c1', 'shruti', 0, 60, ['Kabir'], 'en');
+    expect(doubted(t)).toEqual(['serve', 'Kabeer', 'loud']); expect(t.utterances.map(u => u.id)).toEqual(['u1000', 'u9000']);
+  });
+  it('the name itself is no doubt, and no score is no doubt', async () => { phone.gives.run = transcript([speech('u1', [word('Kabir', 1), word('jumped', 2, null)])], 'android'); expect(doubted(await hearing.run('c1', 'android', 0, 9, ['Kabir'], 'en'))).toEqual([]); });
+  it('an utterance is marked alike while it is heard and when it is read again after a new start of the app', async () => {
+    phone.info = JSON.stringify({ children: ['Kabir'] }); phone.gives.transcript = transcript(said, 'shruti', 'c2'); const seen: any[] = [];
+    const off = hearing.onUtterance((id, engine, u, final) => seen.push([id, engine, u, final])); for (const u of said) tell('onUtterance', { classId: 'c2', engine: 'shruti', utterance: u, final: true });
+    await vi.waitFor(() => expect(seen).toHaveLength(2)); const t = await hearing.transcript('c2', 'shruti');
+    expect(seen.map(s => s[2])).toEqual(t!.utterances); expect(seen[0].slice(0, 2)).toEqual(['c2', 'shruti']); expect(seen[0][3]).toBe(true); expect(doubted(t)).toEqual(['serve', 'Kabeer', 'loud']); expect(phone.reads).toBe(1);
+    off(); tell('onUtterance', { classId: 'c2', engine: 'shruti', utterance: said[0], final: true }); await Promise.resolve(); expect(seen).toHaveLength(2);
+  });
+  it('the names given at the start are used at once, without a look into the files', async () => {
+    await hearing.live('c3', 'shruti', ['Kabir'], 'en'); const seen: any[] = []; hearing.onUtterance((_c, _e, u, final) => seen.push([u, final])); tell('onUtterance', { classId: 'c3', engine: 'shruti', utterance: said[0], final: false });
+    expect(doubted({ utterances: [seen[0][0]] })).toEqual(['serve', 'Kabeer']); expect(seen[0][1]).toBe(false); expect(phone.reads).toBe(0);
+  });
+  it('a class without readable names still has its words', async () => { phone.gives.transcript = transcript(said, 'shruti', 'c4'); expect(doubted(await hearing.transcript('c4', 'shruti'))).toEqual(['serve', 'loud']); });
+});
+
+const ROOT = join(__dirname, '../../..'), HOME = join(ROOT, 'listener/modules/hear');
+const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? (['build', '.cxx', 'ios'].includes(f.name) ? [] : files(join(dir, f.name))) : [join(dir, f.name)]));
+describe('the Android part and what it brings along, read as text', () => {
+  const main = join(HOME, 'android/src/main'), kotlin = files(main).filter(f => f.endsWith('.kt')).map(f => ({ f: relative(main, f), text: readFileSync(f, 'utf8') })), all = kotlin.map(k => k.text).join('\n');
+  it('has every function and event that the face asks for, under the names both phones share', () => {
+    const module = kotlin.find(k => k.f.endsWith('ListenerHearModule.kt'))!.text;
+    expect([...module.matchAll(/AsyncFunction\("(\w+)"\)/g)].map(m => m[1]).sort()).toEqual(Object.keys(hearing).filter(k => !k.startsWith('on')).sort()); expect(module).toContain('Name("ListenerHear")'); expect(module).toContain('"onUtterance"');
+    expect(JSON.parse(readFileSync(join(HOME, 'expo-module.config.json'), 'utf8'))).toEqual({ platforms: ['android', 'apple'], android: { modules: ['expo.modules.listenerhear.ListenerHearModule'] }, apple: { modules: ['ListenerHearModule'] } });
+  });
+  it('opens no microphone, has no way to the network and writes no log', () => {
+    expect(all).not.toMatch(/AudioRecord\b|MediaRecorder|java\.net|okhttp|URLConnection|WebSocket|https?:\/\//); expect(all).not.toMatch(/\bLog\.|println|printStackTrace|Timber/); expect(readFileSync(join(main, 'AndroidManifest.xml'), 'utf8')).not.toContain('permission.INTERNET');
+  });
+  it('makes a recogniser in the on-phone way only, and gives sound to none without asking who it is', () => {
+    expect(all).not.toMatch(/createSpeechRecognizer|EXTRA_PREFER_OFFLINE/); const own = kotlin.find(k => k.f.endsWith('/AndroidRecogniser.kt'))!.text;
+    expect(kotlin.filter(k => /startListening/.test(k.text))).toHaveLength(1); expect(own.match(/startListening\(/g)).toHaveLength(1); const open = own.slice(own.indexOf('override fun open(')); expect(open.indexOf('Allowed.why(program())')).toBeGreaterThan(0); expect(open.indexOf('Allowed.why(program())')).toBeLessThan(open.indexOf('createPipe'));
+  });
+  it('brings no service and no address into the app (CONTRACT.md, decision 14)', () => {
+    const seen = new Set<string>(), walk = (f: string) => { if (seen.has(f)) return; seen.add(f); for (const m of readFileSync(f, 'utf8').matchAll(/^(?:import|export)\s+(?!type\b)[^;]*?from\s+'(\.[^']+)'/gm)) { const at = join(dirname(f), m[1]); walk([at, `${at}.ts`, join(at, 'index.ts')].find(p => existsSync(p) && p.endsWith('.ts'))!); } };
+    walk(join(HOME, 'index.ts')); const names = [...seen].map(f => relative(ROOT, f)); expect(names).toContain('admin/voice-lab/doubt/doubts.ts'); expect(names.filter(n => n.startsWith('src/'))).toEqual([]);
+    for (const f of seen) expect(readFileSync(f, 'utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''), relative(ROOT, f)).not.toMatch(/\bfetch\(|XMLHttpRequest|WebSocket|https?:|Deno\./);
+  });
+});

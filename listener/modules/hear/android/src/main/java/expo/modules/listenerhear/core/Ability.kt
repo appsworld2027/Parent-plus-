@@ -65,4 +65,4 @@ object AndroidEngine {
 
 /** For the way to JavaScript: maps, lists, text, numbers, null. */
 fun JSONObject.plain(): Map<String, Any?> = keys().asSequence().associateWith { plain(get(it)) }
-private fun plain(x: Any?): Any? = when (x) { null, JSONObject.NULL -> null; is JSONObject -> x.plain(); is JSONArray -> (0 until x.length()).map { plain(x.get(it)) }; else -> x }
+private fun plain(x: Any?): Any? = when (x) { null, JSONObject.NULL -> null; is JSONObject -> x.plain(); is JSONArray -> (0 until x.length()).map { plain(x.get(it)) }; is Long -> x.toDouble(); else -> x }
