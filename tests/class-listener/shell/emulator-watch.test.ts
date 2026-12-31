@@ -61,7 +61,8 @@ const phone = vi.hoisted(() => ({
       else if (c.endsWith('class.json')) out = JSON.stringify({ startedAt: new Date(phone.app.from).toISOString(), ai: 'rules' });
       else if (c.startsWith('pm clear')) Object.assign(phone.app, { fields: {}, from: 0, to: 0, file: '', used: '' });
       else if (c.startsWith('input tap')) phone.things[Math.floor(Number(c.split(' ')[3]) / 100)]?.go();
-      else if (c.startsWith('input text')) phone.app.fields[phone.app.into] = /'(.*)'/.exec(c)![1]!.replaceAll('%s', ' ');
+      else if (c.startsWith('input text')) phone.app.fields[phone.app.into] = (phone.app.fields[phone.app.into] ?? '') + /'(.*)'/.exec(c)![1]!.replaceAll('%s', ' '); // as Android: behind what stands there
+      else if (/^input keyevent KEYCODE_MOVE_END; input keyevent (KEYCODE_DEL ?)+$/.test(c)) phone.app.fields[phone.app.into] = (phone.app.fields[phone.app.into] ?? '').slice(0, -c.match(/KEYCODE_DEL/g)!.length);
       else if (/^ls .*\/classes$/.test(c)) out = phone.app.from ? 'c1' : '';
       else if (c.endsWith('pieces.jsonl')) out = Array.from({ length: phone.length() / 5 }, (_, i) => JSON.stringify({ file: `${i}.aac`, from: i * 5, to: i * 5 + 5, silenced: false, missing: 0 })).join('\n');
     }
@@ -87,7 +88,7 @@ vi.mock('node:child_process', () => ({
   },
 }));
 vi.mock('node:fs', async real => ({ ...await real<typeof import('node:fs')>(), writeFileSync: () => {}, mkdirSync: () => {} }));
-const { asRoot, past, screen, watchTraffic } = await import('../../../scripts/listener/emulator/device.mjs');
+const { asRoot, past, screen, watchTraffic, write } = await import('../../../scripts/listener/emulator/device.mjs');
 const { JOURNEYS, LATE, perform } = await import('../../../scripts/listener/emulator/journeys.mjs');
 
 const HOME = 'own.supabase.example';
@@ -104,6 +105,11 @@ it('SHELL-63 root is asked for until the phone gives it: a door still closed aft
   expect(await ask(3)).toEqual({ asked: 4, said: '' });
   expect((await ask(1e9)).said).toMatch(/root.*unable to connect for root: closed/s);
   expect((await ask(0, '2000')).said).toMatch(/root.*2000/s); // "adb root" ended well, but it is not root
+});
+it('SHELL-72 writes in place of what stands in the field: from the second class on the form is filled in from the last one', async () => {
+  Object.assign(phone.app, { at: 'form', fields: { Class: 'Zorvans' } });
+  await through(write(/^class$/i, 'Mirelka')); expect(phone.app.fields['Class']).toBe('Mirelka');
+  await through(write(/^names of the children/i, 'Zorvan')); expect(phone.app.fields['Names of the children']).toBe('Zorvan');
 });
 it('SHELL-41 the try-out has a rule and a counter of its own: the counter of the app stays 0 and is never set back', async () => {
   await through(watchTraffic(phone.proxy, 8899));

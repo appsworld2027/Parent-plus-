@@ -1,6 +1,6 @@
 // Class listener, track 1: the judge of the emulator journeys. It must refuse a recording with a hole, a silent microphone, a request nobody asked for, and a journey that did not run.
 import { describe, expect, it } from 'vitest';
-import { appChanged, asked, field, judgeInstrument, find, judgeCall, judgeChosen, judgeInCall, judgeKilled, judgePieces, judgeTones, judgeTraffic, tonesDue, nodes, packetsPast, packetsTried, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
+import { appChanged, asked, field, judgeInstrument, find, judgeCall, judgeChosen, judgeInCall, judgeKilled, judgePieces, judgeTones, judgeTraffic, tonesDue, nodes, packetsPast, packetsTried, tones, touchable, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
 
 const five = (n: number, change: (p: { file: string; from: number; to: number; silenced: boolean; missing: number }, i: number) => object = () => ({})) => Array.from({ length: n }, (_, i) => { const p = { file: `${String(i + 1).padStart(6, '0')}.aac`, from: i * 5, to: i * 5 + 5, silenced: false, missing: 0 }; const made = { ...p, ...change(p, i) }; return made.silenced && !made.missing ? { ...made, missing: 5 } : made; });
 const RATE = 16000;
@@ -14,6 +14,11 @@ describe('the judge of the emulator journeys', () => {
     expect(find(list, /^start class$/i)?.id).toBe('start-class');
     expect(find(list, 'permission_allow_foreground_only_button')).toMatchObject({ desc: 'While & using', enabled: false });
     expect(find(list, 'stop-class')).toBeUndefined(); expect(nodes('')).toEqual([]);
+  });
+  it('SHELL-71 the last button of a page can be touched where it comes to rest, right above the line for the gesture; under that line and under the clock nothing can', () => {
+    // "Start" at the very end of the form, 1080 x 2400 (run 53023085009): it never comes higher, so a limit of 92 % never found it.
+    expect(touchable({ y: 2216.5 }, 2400)).toBe(true); expect(touchable({ y: 236 }, 2400)).toBe(true);
+    for (const y of [2301, 2368, 2400, 100, 0]) expect(touchable({ y }, 2400), String(y)).toBe(false);
   });
   it('SHELL-40 writes into the field and not on the word above it: a space typed there would press the button "Back"', () => {
     const list = nodes('<node text="Class" class="android.widget.TextView" bounds="[0,0][100,20]"/><node text="" content-desc="Class" class="android.widget.EditText" bounds="[0,30][100,70]"/>');
