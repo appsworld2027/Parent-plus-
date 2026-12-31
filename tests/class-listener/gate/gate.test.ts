@@ -140,7 +140,7 @@ describe('words for the summary', () => {
     w.answer.with = () => json({ ok: true, lines: 3, sent: 'the prompt' }); expect(await w.gate.words(REQUEST)).toEqual({ ok: false, code: 'BAD_ANSWER', sent: 'the prompt' });
   });
   it('a failure of sound carries no prompt', async () => { const w = await signedIn(); w.answer.with = () => json({ ok: false, code: 'FULL', sent: 'x' }, 502); expect(await w.gate.sound(press(), GROQ, 'en')).toEqual({ ok: false, code: 'FULL' }); });
-  it('a sign-in the server refuses is over', async () => { const w = await signedIn(); w.answer.with = () => json({ ok: false, code: 'SIGN_IN' }, 401); expect(await w.gate.words(REQUEST)).toEqual({ ok: false, code: 'SIGN_IN' }); await Promise.resolve(); w.answer.with = null; expect(await w.again().cloud()).toEqual({ ok: false, code: 'SIGN_IN' }); });
+  it('a sign-in the server refuses is over', async () => { const w = await signedIn(); w.answer.with = () => json({ ok: false, code: 'SIGN_IN' }, 401); /* It had left by then, unlike a request without a sign-in (above): so it says what left. */ expect(await w.gate.words(REQUEST)).toEqual({ ok: false, code: 'SIGN_IN', sent: String(w.calls[0].body) }); await Promise.resolve(); w.answer.with = null; expect(await w.again().cloud()).toEqual({ ok: false, code: 'SIGN_IN' }); });
 });
 
 it('every code has plain words, an unknown one too', () => { for (const c of [...Object.keys(LAB_ERRORS), ...Object.keys(WORDS), 'SOMETHING']) expect(say(c)).toMatch(/^[A-Z].{8,}[.]$/s); });

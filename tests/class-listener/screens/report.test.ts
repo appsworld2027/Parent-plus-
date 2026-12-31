@@ -41,6 +41,11 @@ describe('figures', () => {
     expect(shown({ summaries: [summary(), summary({ ai: 'groq-feedback', sent: [sent, sent] })] })).toMatchObject({ 'AI requests': '2', 'Size of the AI requests': '20.0 KB' });
     expect(shown()).toMatchObject({ 'AI requests': '0' }); expect(shown()).not.toHaveProperty('Size of the AI requests');
   });
+  it('does not count a request that was prepared but never left', () => {
+    const left = { ai: 'groq-feedback' as const, body: 'x', bytesOut: 9000, bytesIn: 1000, ms: 5 }, stayed = { ...left, bytesOut: 0, bytesIn: 0 };
+    expect(shown({ summaries: [summary({ ai: 'groq-feedback', sent: [stayed, left] })] })).toMatchObject({ 'AI requests': '1', 'Size of the AI requests': '10.0 KB' });
+    const none = shown({ summaries: [summary({ ai: 'groq-feedback', sent: [stayed] })] }); expect(none).toMatchObject({ 'AI requests': '0' }); expect(none).not.toHaveProperty('Size of the AI requests');
+  });
   it('counts my ratings for each AI', () => {
     expect(shown({ ratings: [{ ...by, line: '1', verdict: 'right' }, { ...by, line: '2', verdict: 'wrong-child' }, { ...by, ai: 'groq-feedback', line: '1', verdict: 'wrong' }, { ...by, line: null, verdict: 'missing', part: 'child', text: 'Zoya jumped' }] })).toMatchObject({
       'My rating of Fixed rules, no AI': '1 right, 0 wrong, 1 wrong child, 1 missing', 'My rating of GPT-OSS 120B on Groq': '0 right, 1 wrong, 0 wrong child, 0 missing' });

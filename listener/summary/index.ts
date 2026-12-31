@@ -141,7 +141,9 @@ export const summarise: Summarise = async (info, words, ai, gate: Gate): Promise
     if (!asked) note = `${WHY.NOTHING_TO_SEND} ${RULES}`;
     else {
       const { request, passages } = asked, left = new Set(passages.map(p => p.piece)); for (const l of rules) if (l.part !== 'important' && l.part !== 'parent' && !r.stands.get(l)!.some(p => left.has(p))) stays.add(l); const body = JSON.stringify(request), at = Date.now(); let answer: ClassSummaryAnswer | null = null; try { const a: unknown = await gate.words(request); if (isForm(a)) answer = a; } catch { /* What went wrong may hold words of the class, so it is not repeated. */ }
-      sent.push({ ai, body: (answer && typeof answer.sent === 'string' && answer.sent) || body, bytesOut: bytes(body), bytesIn: answer ? bytes(JSON.stringify(answer)) : 0, ms: Date.now() - at });
+      // bytesOut 0: prepared, but it never left. bytesIn 0: no answer came, so nobody knows whether it arrived.
+      const went = (answer && typeof answer.sent === 'string' && answer.sent) || null, why = answer && !answer.ok ? answer.code : null, stayed = why === 'SIGN_IN' && !went;
+      sent.push({ ai, body: went ?? body, bytesOut: stayed ? 0 : bytes(body), bytesIn: answer && !stayed && why !== 'OFFLINE' ? bytes(JSON.stringify(answer)) : 0, ms: Date.now() - at });
       if (!answer) note = `The AI could not be asked. ${RULES}`; else if (!answer.ok) note = `${WHY[answer.code] ?? 'The AI could not be used.'} ${RULES}`;
       else {
         const checked = checkClassLines(answer.lines, request.passages, { children: request.children, skills: request.skills, plan: request.plan });
