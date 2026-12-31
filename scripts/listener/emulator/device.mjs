@@ -1,5 +1,5 @@
 // The emulator, driven through adb.
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { find, nodes, trafficRules, userOf } from './judge.mjs';
@@ -75,13 +75,18 @@ export async function watchTraffic(own, others) {
   const uid = userOf(shell(`pm list packages -U ${PACKAGE}`), PACKAGE), chains = ['iptables -t nat', 'iptables', 'ip6tables'];
   for (const c of chains) { maybe(`${c} -D OUTPUT -j listener`); maybe(`${c} -F listener`); maybe(`${c} -X listener`); shell(`${c} -N listener && ${c} -I OUTPUT 1 -j listener`); }
   for (const { program, rule } of trafficRules(uid, { own: own.port, others })) shell(`${program} -A listener ${rule}`);
-  if (past() !== 0) throw new Error('the counter of the app does not start at 0');
-  maybe(`su ${uid} sh -c "printf 'CONNECT control.invalid:443 HTTP/1.1\\r\\n\\r\\n' | nc -w 2 10.0.2.2 ${others}"`);
-  await until('the proxy sees what the app sends', 10, () => own.seen.some(r => r.host === 'control.invalid'));
-  maybe(`su ${uid} sh -c "echo x | nc -w 2 10.0.2.2 9"`);
-  await until('the counter sees what goes past the proxy', 10, () => past() > 0);
+  // Android gives an app that is not open no network, so the app must be open for the try-out. What it sends by itself meanwhile stays on the list.
+  open(); await until('the app is open', 60, pid); await wait(3);
+  // Not with shell(): that stops this program, and with it the proxy that must answer.
+  const send = (/** @type {string} */ words, /** @type {number} */ port) => new Promise(done => { execFile(ADB, ['shell', `su ${uid} sh -c "printf '${words}' | timeout 5 nc -w 2 10.0.2.2 ${port}" 2>&1; echo "ended with $?"`], { timeout: 20_000 }, (e, out) => done((out || String(e)).trim())); });
+  const first = await send('CONNECT control.invalid:443 HTTP/1.1\\r\\n\\r\\n', others);
+  await until(`the proxy sees what the app sends (${first})`, 10, () => own.seen.some(r => r.host === 'control.invalid'));
+  if (past() !== 0) throw new Error(`${past()} packets of the app went past the proxy as it opened`);
+  const second = await send('x', 9);
+  await until(`the counter sees what goes past the proxy (${second})`, 10, () => past() > 0);
+  shell(`am force-stop ${PACKAGE}`);
   for (const t of ['iptables', 'ip6tables']) shell(`${t} -Z listener`);
-  own.seen.length = 0;
+  own.seen.splice(0, own.seen.length, ...own.seen.filter(r => r.host !== 'control.invalid'));
 }
 /** Packets past the proxy since watchTraffic(); NaN when they cannot be read. */
 export function past() {
