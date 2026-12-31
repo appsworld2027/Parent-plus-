@@ -49,7 +49,7 @@ internal object Engines {
   }
 
   /** Where no real engine runs (the emulator has no arm64) and in a debug build; never in the app on a real phone. */
-  private fun standIn(c: Context) = "arm64-v8a" !in Build.SUPPORTED_ABIS || c.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+  private fun standIn(c: Context) = Build.SUPPORTED_ABIS.firstOrNull() != "arm64-v8a" || c.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
 
   fun android(c: Context): Able {
     val there = AndroidSpeech.there(c); val program = if (there) AndroidSpeech.program(c) else Program(null, null); val unread = AndroidSpeech.unread(c)
