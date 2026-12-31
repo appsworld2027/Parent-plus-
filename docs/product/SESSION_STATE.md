@@ -1,18 +1,25 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-## NOW: P499 builds the Class listener in parallel; the founder's phone test of the Voice lab is still open (31 Dec 2026)
-**Read only this block.** Next free session number: P508. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
+## NOW: P508 (after P499) builds the Class listener in parallel; the founder's phone test of the Voice lab is still open (31 Dec 2026)
+**Read only this block.** Next free session number: P509. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
 
 **Goal 1, Class listener (founder's order, 31 Dec 2026, IN FORCE, word for word: `docs/product/class-listener/ORDER.md`):** a test app for a real phone that records a one-hour class, writes the words on the phone and summarises without asking the coach. Shapes, owners and decisions: `docs/product/class-listener/CONTRACT.md`; facts: `facts/` beside it. A, B, C, D is the order of delivery, not of work (founder). Parent of all tracks: `feat/class-listener`, then `pilot/development`; `main` only with /approve.
 **Goal 2, Voice lab.** `/admin/voice.html`: the founder's 16 boxes are open; answers come in P499's chat.
 **Founder's standing orders:** efficiency rules E1 to E12 (AGENTS.md); more sessions and agents where jobs are separate; V6.7 stays ON HOLD; no coach or parent screen and nothing of the live app changes; no branch deleted; nothing paid.
 
-**DEPTH LIMIT (founder, 31 Dec, checked):** sessions open sessions only 8 levels deep. P457 is level 0, P464 1, P470 2, P476 3, P478 4, P490 5, P496 6, P499 7; its workers are level 8 and can open none. **P499 never opens its own successor: P457 `session_01GSzEdfV78HoVFg6BTz6wGs` is asked to** (unarchive, send_message); the successor is then level 1. `get_session` without an id shows "lineage". From then on every orchestrator writes its level here.
+**DEPTH LIMIT (founder, 31 Dec, checked):** sessions open sessions only 8 levels deep. P457 is level 0, P464 1, P470 2, P476 3, P478 4, P490 5, P496 6, P499 7; its workers are level 8 and can open none. **An orchestrator at level 7 never opens its own successor:** P499 asked P464 `session_01GSzEdexuBeVJkNvGGeUSu7` (level 1; unarchive, then send_message) to open P508, which is then level 2. P457 `session_01GSzEdfV78HoVFg6BTz6wGs` is above 350,000 tokens: only if P464 cannot. `get_session` without an id shows "lineage". From then on every orchestrator writes its level here.
 
 | Session | Owns | Status |
 |---|---|---|
-| **P499 Orchestrator** `session_01GSzEdfz5ehbhPzZJhM3V5V`, level 7 | contract, this record, merges, hosted steps, reports | open |
-| P500 to P507 | tracks 1 to 8 of CONTRACT.md, "Who owns which file" | opened 31 Dec; branches `feat/class-listener-<track>` |
+| **P508 Orchestrator**, level 2 | contract, this record, merges, hosted steps, reports | takes over from P499 `session_01GSzEdfz5ehbhPzZJhM3V5V`, level 7, which closes after the read-back |
+| P500 shell, APK, emulator | `session_01GSzEddaQ4C8uGLncCfLpDU` | open, `feat/class-listener-shell` |
+| P501 recorder, Android | `session_01GSzEdfZBgfLUbcsmGLPxHx` | open, `-recorder` |
+| P502 words on the phone | `session_01GSzEdeS3o2T4xtcUp79FDW` | open, `-hear` |
+| P503 summary and server door | `session_01GSzEdhA1Dndh29rASmqeyj` | open, `-summary` |
+| P504 test classes, acceptance, cost | `session_01GSzEdhNQ7SFj4nxZDZ2ApA` | open, `-cases` |
+| P505 screens and report | `session_01GSzEddxKRr8TYFwy5E7DJZ` | open, `-screens` |
+| P506 comparison and gate | `session_01GSzEdedCmG5kMkPmt6HaAC` | open, `-compare` |
+| P507 iPhone | `session_01GSzEdh9s3fn9fyJNuDeH8H` | open, `-ios` |
 | P457 to P498 | all done | closed |
 
 **Voice lab: MERGED into `pilot/development`,** #986, d36ccd4a8, 30 Dec 17:08 UTC, head 82d33fa76, full run 52795183046 green, content equal to the head. Reviews: P477 (server), P491, P495: MERGE. NOT in `main`.
@@ -24,7 +31,8 @@
 **Efficiency rules: RELEASED into `main`,** #987, d320bf0ef, 30 Dec 18:47 UTC, on the founder's yes in P496's chat; head 311ab3afd, full run 52803578620 green (19,493 unit and component, 2,860 V6 browser, 692 older browser, both builds). P497: both points PROVED, MERGE (review/p497, 6f1d64b25, report only, not joined). The run on `main` after the merge repeated nothing and said ready-to-merge success: that works. A change that reaches a V6 screen brings all V6 browser tests; a file with privacy, sign-in, database or children's data, or one that imports a value from it, brings everything (854 of 1,087 app files); unsure means everything. The older browser tests and app builds run for a small change only on the release.
 **Brought to:** `feat/voice-lab` (merged), `pilot/development` (#988, a5fbfa62a, full run 52817125890 green). **Not brought:** `MM/development` (founder, 29 Dec: do not touch), `v6.7/docs` (on hold), `perf/first-open-3`, `claude/trusting-hawking-2kmh8f`: whoever takes one of these up again merges `main` or pilot first.
 
-**Next steps, Class listener:** 1. Each track: independent look on the exact commit, pull request into `feat/class-listener`. 2. Join, build the APK, emulator journeys. 3. The first APK to the founder (delivery A), then B, C, D.
+**Next steps, Class listener:** 0. P508 writes to P500 to P507 that it is the orchestrator: their "@parent" is P499. 1. Each track: independent look on the exact commit, pull request into `feat/class-listener`. 2. Join, build the APK, emulator journeys. 3. The first APK to the founder (delivery A), then B, C, D. 4. The server door `class-summary`: independent look, then installed on `parentplus-dev` by the orchestrator (one line, new commit; DATABASE_CHANGES.md). 5. After P501 and P502: a track for IndicConformer, silence and the coach's voice (measured with and without), and the phone's own AI (M36 is not on Google's list, iPhone 15 not on Apple's: greyed out with the reason).
+**Waits, and why:** live words and emulator journeys for the recorder (P501); the APK for shell, recorder and words; an AI summary in the app for the server door; a phone for everything called phone-tested. The contract had no independent look yet: the first reviewer of a track checks it against ORDER.md.
 **Next steps, Voice lab:** 1. The founder's 16 boxes. All PASS: write them in PHONE_SCRIPT.md's status line and ACCEPTANCE.md as phone-tested, then ask the founder whether the Voice lab goes into `main` (their /approve, its own pull request). A FAIL: cause first, one fresh builder, one fresh look, a new preview. "This account is not an admin" at step 1: the founder's account is not in `coach_private.provider_admins`; ask them for the go-ahead to add it. A real name in step 15 is privacy: repair first. 2. Close all sessions, the orchestrator last.
 **List, not blocking:** narrow the 854 files without breaking E11; the text for a program that did not load says "needs a connection" also while online; of "Meera Meera" only the first is marked; the page's figures wait for a new count; tab d's result depends on which engine ends last (P485); VL-G-10 (a new company needs more than one file) on the founder's list; defect 15100 (live app, joined names) in 08-BACKLOG.md.
 **Traps:** a server change of `voice-lab` needs a new review and the one line with the new commit number, never typing the bundle. Builders commit the built page files (`node scripts/build-voice-lab.mjs`). A new test file that measures time goes on the CALCULATING list in vitest.config.mts. Vercel previews are switched off (DEBT-15): one deployment by hand per need. `review-words` on the server is older than `main`; its switch stays off. Groq's free day (100 per listener) is shared with the live app. A session starts at about 125,000 tokens: at most three points each. Never start from `claude/trusting-hawking-2kmh8f`.
