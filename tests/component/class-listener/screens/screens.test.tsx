@@ -32,6 +32,10 @@ describe('Start class', () => {
     expect(one('radio', /^Shruti/).getAttribute('aria-checked')).toBe('true'); expect(text()).toContain('Sound stays on the phone');
     expect(p.called('cloud')).toHaveLength(0);
   });
+  it('the box of names says that a first name is enough, and what two children with one name mean', async () => {
+    await show(phone()); await press('button', 'Start class'); const hint = host.querySelector('[aria-label^="Names of the children"]')?.getAttribute('aria-label') ?? '';
+    for (const part of ['With a comma between them.', 'First names are enough.', 'You may add a middle name and a surname.', 'If two children share the name you call, neither gets a line.']) expect(hint).toContain(part);
+  });
   it('keeps the class on the phone before it records, asks for the microphone once, starts the engine with the names', async () => {
     const p = phone({ permission: 'refused', asked: 'granted' }); await show(p); await fill(); await press('button', 'Start the recording');
     const order = p.calls.map(c => c[0]); expect(order).toEqual(['ask', 'write', 'start', 'live']); const id = p.called('start')[0][1] as string;

@@ -45,7 +45,7 @@ export function ordersOf(skills: string[]): Orders {
   const first = (s: string): boolean => { let left = s.replace(OWN, '='); if ((left.match(/@/g) ?? []).length !== 1) return false; while (left) { const m = FIRSTS.exec(left); if (!m) return false; left = left.slice(m[0].length); } return true; };
   return { praises: s => praises.test(s), cheers: s => cheers.test(s), instructs: s => instructs.test(s), first };
 }
-const PARTS = new RegExp(`(?<![^ ])(?:${BODY}|face|nose|eye|ear|ears|mouth|teeth|tooth|chest|stomach|muh|naak|kaan|daant)(?![^ ])`), REFUSES = /^(?:no|nahi|na|not|sorry|oh|arre|galat|wrong|matlab|never|i (?:mean|meant|said))(?![^ ])|(?<![^ ])(?:no|nahi|not|sorry|galat|wrong|galti|mistake|mean|meant)(?![^ ])/;
+const PARTS = new RegExp(`(?<![^ ])(?:${BODY}|face|nose|eye|ear|ears|mouth|teeth|tooth|chest|stomach|muh|naak|kaan|daant)(?![^ ])`), REFUSES = /^(?:no|nahi|na|not|sorry|oh|arre|galat|wrong|matlab|never|i (?:mean|meant|said))(?![^ ])|(?<![^ ])(?:no|nahi|not|dont|doesnt|didnt|cant|sorry|galat|wrong|galti|mistake|mean|meant)(?![^ ])/;
 /** Whether words that follow at once take the praise back: a refusal, another name, or a part of the body in words that are no plain instruction. `other`: they name another child. */
 export function takesBack(s: string, other: boolean, o: Orders): boolean {
   if (o.praises(s) || o.cheers(s) || o.instructs(s)) return false; return other || REFUSES.test(s) || /^#|(?:^| )#$/.test(s) || PARTS.test(s);

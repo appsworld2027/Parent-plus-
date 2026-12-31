@@ -77,7 +77,7 @@ async function read(info: ClassInfo, words: Transcript, names: Names, known: Kno
     const tainted = each.some(x => x.look || (x.m && x.m.important !== 'first-success'));
     const alarmed = each.some(x => x.m && x.m.important !== 'first-success');
     for (const { p, m } of each) {
-      if (m || (u.voice !== 'other' && !onlyCalled(p))) for (const t of p.tokens) { const kid = t.doubt ? null : t.kid ?? t.near; if (kid !== null) out.heard.add(kid); }
+      if (m || !onlyCalled(p)) for (const t of p.tokens) { const kid = t.doubt ? null : t.kid ?? t.near; if (kid !== null) out.heard.add(kid); }
       if (!onlyCalled(p) && p.tokens.length > 1) for (const t of p.tokens) if (t.perhaps != null) out.perhaps.set(p, t.perhaps);
       if (m?.important !== 'first-success' || gone(p)) continue; const sure = !p.whole.taken && orders.first(p.s); for (const kid of m.kids.length && sure ? m.kids : [null]) moment(p, kid, m.tag);
     }

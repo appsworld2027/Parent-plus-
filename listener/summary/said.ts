@@ -49,7 +49,7 @@ const REFUSED = /^(?:(?:oh|arre|ok|okay|accha|haan) )*(?:no|nahi|na|not|sorry|ga
 export const refuses = (b: Stretch): boolean => REFUSED.test(wholeOf(b).s);
 const TIED = /^(?:(?:aaj|today|beta|abhi|ab) )*(?:(?:you|your|youre|tum|tumne|tumhara|aap)(?![^ ])|(?:ka|ki|ke) |ne (?:\S+ )*?(?:kiya|kiye|kari|ki|rakha|kar)(?![^ ]))/, SEEN = any('saw|see|seen|watch|watched|heard|hear|said|says|say|told|tell|show|showed|liked|like|copied|copy|clapped|helped|got|had|found|dekho|dekha|dekhi|suna|bola|boli|batao');
 /** Behind praise: no longer, not really, or somebody's turn. */
-const TAKEN = any(`no|nahi|not|sorry|almost|nearly|lagbhag|kya|but|lekin|magar|if|agar|careful|next|(?:you|tum) (?:are )?(?:go|try)|${COME}|aage aao`);
+const TAKEN = any(`no|nahi|not|dont|doesnt|didnt|cant|sorry|almost|nearly|lagbhag|kya|but|lekin|magar|if|agar|careful|next|(?:you|tum) (?:are )?(?:go|try)|${COME}|aage aao`);
 /** Another name, or a word that may be one, alone or in words of its own that are no instruction or praise for that child. */
 function renames(kid: number, b: Stretch, orders: Orders): boolean { const s = wholeOf(b); if (b.tokens.every(t => t.c === '#' || SMALL.test(t.c)) && b.tokens.some(t => t.c === '#')) return true; return b.tokens.some(t => (t.kid !== null && t.kid !== kid) || (t.near !== null && t.near !== kid)) && !orders.praises(s.s) && !orders.instructs(s.s); }
 const PLACES = new RegExp(`^(?:${COME})$`), CARE = any('eyes|aankh|breathe|breathing|breath|saans|relax|still|awake|wake|calm|okay|ok|dont move|cry|water|paani|ice');
@@ -61,7 +61,7 @@ const TALE = any('ek baar ek|once upon|there (?:was|lived) (?:a|once)|kahani|sto
 export type Around = { /** The stretches of the class, in order. */ all: Stretch[]; i: number; /** Children named in the same breath. */ others: number };
 /** How much this whole stretch says of its one child, or null: nobody, somebody else as well, or nothing. */
 export function saidAbout(p: Piece, { all, i, others }: Around, orders: Orders): number | null {
-  const { s, whole: w } = p, name = p.tokens.findIndex(t => t.kid !== null); if (p.kids.length !== 1 || p.u.voice === 'other' || (p.mixed && others > 1)) return null; const kid = p.kids[0];
+  const { s, whole: w } = p, name = p.tokens.findIndex(t => t.kid !== null); if (p.kids.length !== 1 || (p.mixed && others > 1)) return null; const kid = p.kids[0];
   if (p.tokens.some(t => t.c === '#' || (t.near !== null && t.near !== kid) || (t.perhaps !== null && t.perhaps !== undefined) || (t.kid !== null && t.doubt))) return null;
   if (WISH.test(s)) return null; if (p.tokens.filter(t => t.c === '~').length * 3 > p.tokens.length) return null; if (p.question || QUESTION.test(s.replace(/(?<![^ ])what an? /g, '')) || PRETEND.test(s) || compared(s) || forbidden(sourceOf(p).quote)) return null;
   if (PERSONS.test(s) || EVERYONE.test(s) || OTHER_ONE.test(s) || HIM.test(s) || HER.test(s)) return null; if (BESIDE.test(s) && !orders.praises(s)) return null;
@@ -74,7 +74,7 @@ export function saidAbout(p: Piece, { all, i, others }: Around, orders: Orders):
   if (told < name && name < row.length - 1 && !orders.praises(`${front} @`) && !orders.cheers(front) && !orders.instructs(front) && !/^(?:you|your|youre|tum|tumne|tumhara|ne)(?![^ ])/.test(row.slice(name + 1).join(' ')) && !orders.praises(s)) return null;
   const behind = row.slice(name + 1), text = behind.join(' '), after = Math.max(behind.findIndex(c => !SMALL.test(c)), 0); if (/^(?:and|aur|or|ya)$/.test(behind[0] ?? '')) return null;
   // Praise in front of the name must be praise from its first word to the name: a word between them may be the one who is praised.
-  if (praises(s) && (w.taken || /(?<![^ ])(?:not|no|never|nahi|mat)(?![^ ])/.test(row.slice(0, name).join(' ')))) return null; if (harmIn(s, 1).cleared || /^(?:now|ab|abhi|chalo|then|phir) (?:you|tum|aap)(?![^ ])/.test(text)) return null;
+  if (praises(s) && (w.taken || /(?<![^ ])(?:not|dont|doesnt|didnt|cant|no|never|nahi|mat)(?![^ ])/.test(row.slice(0, name).join(' ')))) return null; if (harmIn(s, 1).cleared || /^(?:now|ab|abhi|chalo|then|phir) (?:you|tum|aap)(?![^ ])/.test(text)) return null;
   if (praises(s) && !orders.praises(s)) {
     // Praise behind the name is the child's only where the words tie it there: "you ...", "@ ka balance ...", "@ ne ... kiya". "@ saw a great jump" praises somebody else.
     if (TAKEN.test(text) || behind.some((c, i) => TURN.test(c) && i === behind.length - 1)) return null;

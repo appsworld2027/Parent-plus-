@@ -1,7 +1,7 @@
 // From one stretch of speech to pieces that speak of one thing. Stretches are never joined, so nobody's praise reaches the next child (docs/product/class-listener/CONTRACT.md; ORDER.md, 3).
 import type { Utterance } from '../core/types';
 import { calledAt, personAt, type Known, type Names } from './guard';
-import { alarm, calls, isKnown, plain, same } from './words';
+import { alarm, calls, isKnown, notOf, notOfTwo, plain, same } from './words';
 
 /** c: the word in the one spelling of the rules; "@" a child of the list, "#" a word nobody knows, perhaps a name. at: its word in the stretch, to: its last word ("priya sharma"). */
 export type Token = { c: string; at: number; to: number; kid: number | null; /** A name that is most likely this child's, but not surely: no line, and not "nothing heard" either. */ near: number | null; /** A listed child whose name is a word too, where nobody surely called or spoke of a person (decision 23a). */ perhaps?: number | null; doubt: boolean; end: '' | '.' | '?' | ','; /** One full stop, and a space or nothing behind it: the speech surely ends here. */ stop: boolean; gap: number };
@@ -40,6 +40,17 @@ function read(u: Utterance, names: Names, known: Known): Token[] {
     // "Abhi" begins a new part of the speech; whoever is called so has no praise from it. "Bina" is "without", but where somebody is called or praised it is the girl.
     const word_ = same(r.w), read = sure || word_ === 'abhi' || (word_ === 'bina' && !calls(raw[k - 1]?.w ?? ''));
     out.push({ ...base, kid: null, near: f?.word ? null : f?.near ?? null, perhaps: f?.word ? f.near : null, c: strange ? '#' : read ? word_ : alarm(r.w) ?? '#' });
+  }
+  return oneNot(out, u);
+}
+/** Every "not" in one spelling before a sign is read. Only the words of the rules change: a quote is cut from the stretch, by the places `at` and `to`. A silence or a comma between the two keeps them apart. */
+function oneNot(tokens: Token[], u: Utterance): Token[] {
+  const out: Token[] = [], said = (t?: Token) => (t && t.kid === null && t.near === null && t.at === t.to ? u.words[t.at].text.replace(/[^\p{L}\p{M}\p{N}'’]+/gu, '') : '');
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i], next = tokens[i + 1], two = !t.end && !!next && next.gap < SILENCE ? notOfTwo(said(t), said(next)) : null, form = two ?? notOf(said(t)); if (!form) { out.push(t); continue; }
+    const last = two ? next : t, all = { ...t, near: null, doubt: t.doubt || last.doubt };
+    if (form.length === 1) out.push({ ...all, c: form[0], to: last.to, end: last.end, stop: last.stop }); else out.push({ ...all, c: form[0], end: '', stop: false }, { ...last, c: form[1], gap: two ? last.gap : 0 });
+    if (two) i++;
   }
   return out;
 }
