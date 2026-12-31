@@ -8,7 +8,7 @@ export type Language = 'auto' | 'en' | 'hi' | 'hinglish';
 export type ClassInfo = { id: string; name: string; plan: string; skills: string[]; /** Invented names only. */ children: string[]; engine: EngineId; ai: AiId; language: Language; startedAt: string };
 
 /** What an engine or an AI can do on this phone. `why`: shown when it is greyed out. `runsAs`: the program that really runs, e.g. a package name. */
-export type Ability<Id extends string = EngineId> = { id: Id; ready: boolean; why: string | null; runsAs: string | null; stays: 'phone' | 'leaves' | 'unknown'; cost: 'free' | 'paid'; languages: string[]; /** A model must first be downloaded: ready is false until Hearing.download is done. */ needs?: 'download' };
+export type Ability<Id extends string = EngineId> = { id: Id; ready: boolean; why: string | null; runsAs: string | null; stays: 'phone' | 'leaves' | 'unknown'; cost: 'free' | 'paid'; /** What this phone itself lists, e.g. hi-IN; whether Hindi is there is read here, never in runsAs. */ languages: string[]; /** A model must first be downloaded: ready is false until Hearing.download is done. */ needs?: 'download' };
 
 /** score 0 to 1; null: the engine gives none. voice: does it sound like the coach; null: not measured. It marks, it never removes. */
 export type Word = { text: string; from: number; to: number; score: number | null; doubtful: boolean };
@@ -23,7 +23,7 @@ export type StopReason = 'asked' | 'killed' | 'microphone-lost' | 'phone-full' |
 export type RecorderStatus = { state: RecorderState; classId: string | null; seconds: number; /** Seconds in which another app or a call had the microphone. */ missing: number; /** 0 to 1 */ level: number; reason: StopReason | null };
 /** One AAC ADTS file of about 5 s; one encoder over the whole class, so files join without a gap. */
 export type Piece = { file: string; from: number; to: number; silenced: boolean };
-export type Meter = { at: number; battery: number; charging: boolean; heat: 'none' | 'light' | 'moderate' | 'severe' | 'critical' | 'unknown'; memoryMb: number };
+export type Meter = { /** seconds of the class */ at: number; /** 0 to 100; -1: unknown */ battery: number; charging: boolean; heat: 'none' | 'light' | 'moderate' | 'severe' | 'critical' | 'unknown'; memoryMb: number };
 export type Recorder = {
   permission(): Promise<'granted' | 'refused' | 'blocked'>; /** Asks once. */ ask(): Promise<'granted' | 'refused' | 'blocked'>;
   start(classId: string): Promise<void>; stop(): Promise<void>; status(): Promise<RecorderStatus>; onStatus(f: (s: RecorderStatus) => void): () => void;
@@ -71,10 +71,11 @@ export type Tap = { readonly classId: string; readonly from: number; readonly to
 export type Gate = {
   signIn(email: string, password: string): Promise<{ ok: true; admin: boolean } | Failure>; signOut(): Promise<void>; cloud(): Promise<{ engines: Ability[]; ais: Ability<AiId>[] } | Failure>;
   words(r: ClassSummaryRequest): Promise<ClassSummaryAnswer>; sound(tap: Tap, engine: EngineId, language: Language): Promise<Transcript | Failure>;
+  /** Requests left today for each service, as the server last said; null: not asked yet. */ left(): Partial<Record<'cloudflare' | 'groq' | 'sarvam', number>> | null;
 };
 
 // ---- Ratings, comparison, report ----
 /** Every rating belongs to one summary: the words of one engine, written by one AI. */
 export type Rating = { engine: EngineId; ai: AiId } & ({ line: string; verdict: 'right' | 'wrong' | 'wrong-child' } | { line: null; verdict: 'missing'; part: Part; text: string });
 export type CompareRow = { classId: string; from: number; to: number; engine: EngineId; ok: boolean; why: string | null; stays: Ability['stays']; cost: Ability['cost']; ms: number | null; doubtful: number | null; wrongPercent: number | null; namesRight: number | null; namesSaid: number | null; winner: boolean };
-export type Report = { classId: string; phone: string; system: string; app: string; minutes: number; missing: number; batteryUsed: number | null; heat: Meter['heat']; memoryMb: number; summaryReadyAfter: number | null; engine: string; ai: AiId | null; stays: Ability['stays']; words: number; doubtful: number; requests: number; bytes: number; ratings: Rating[] };
+export type Report = { classId: string; phone: string; system: string; app: string; minutes: number; missing: number; batteryUsed: number | null; heat: Meter['heat']; /** null: not measured; never 0 in its place. */ memoryMb: number | null; summaryReadyAfter: number | null; engine: string; ai: AiId | null; stays: Ability['stays']; words: number; /** null: the engine gives no scores. */ doubtful: number | null; requests: number; bytes: number; ratings: Rating[] };
