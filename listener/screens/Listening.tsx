@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AppState, View } from 'react-native';
 import type { Ability, ClassInfo, RecorderStatus, Utterance } from '../core/types.ts';
 import { clock, ENGINES, span, STAYS, STOPPED } from '../report/words.ts';
-import type { Desk, Parts } from './desk.ts';
+import type { Desk, Hears, Parts } from './desk.ts';
 import { Button, c, Card, H, P, Page, s, Say, Text, w } from './kit.tsx';
 
 const SHOWN = 3, /** Milliseconds until the way out is offered: an engine may need a while for the last words. */ LONG = 20_000;
@@ -12,10 +12,10 @@ export function Level({ value }: { value: number }) {
   const part = Math.round(Math.min(1, Math.max(0, value)) * 100);
   return <View role="progressbar" aria-label="Loudness" aria-valuemin={0} aria-valuemax={100} aria-valuenow={part} style={{ height: 18, borderRadius: 9, backgroundColor: c.raised, borderWidth: 1, borderColor: c.muted, overflow: 'hidden' }}><View style={{ width: `${part}%`, height: '100%', backgroundColor: c.mint }} /></View>;
 }
-export function Listening({ parts, desk, info, hears, onDone }: { parts: Parts; desk: Desk; info: ClassInfo; /** null: the class was running already. */ hears: Promise<boolean> | null; onDone: () => void }) {
+export function Listening({ parts, desk, info, hears, onDone }: { parts: Parts; desk: Desk; info: ClassInfo; /** null: the class was running already. */ hears: Promise<Hears> | null; onDone: () => void }) {
   const [now, setNow] = useState<RecorderStatus | null>(null), [last, setLast] = useState<Utterance[]>([]), [does, setDoes] = useState<{ runsAs: string | null; stays: Ability['stays'] } | null>(null), [stopping, setStopping] = useState(false), [failed, setFailed] = useState(false), asked = useRef(false);
-  const [deaf, setDeaf] = useState(false), [finishing, setFinishing] = useState(false), [long, setLong] = useState(false), left = useRef(false);
-  useEffect(() => { let live = true; void hears?.then(yes => { if (live) setDeaf(!yes); }); return () => { live = false; }; }, [hears]);
+  const [deaf, setDeaf] = useState<Exclude<Hears, true> | null>(null), [finishing, setFinishing] = useState(false), [long, setLong] = useState(false), left = useRef(false);
+  useEffect(() => { let live = true; void hears?.then(h => { if (live) setDeaf(h === true ? null : h); }); return () => { live = false; }; }, [hears]);
   useEffect(() => { if (!finishing) return; const t = setTimeout(() => setLong(true), LONG); return () => clearTimeout(t); }, [finishing]);
   useEffect(() => {
     let live = true; const { recorder, hearing } = parts, id = info.id;
@@ -44,7 +44,7 @@ export function Listening({ parts, desk, info, hears, onDone }: { parts: Parts; 
     <Say tone="bad">{failed ? 'The recording could not be stopped. Tap Stop again.' : null}</Say>
     <Say tone="warn">{!over && now?.state === 'silenced' ? 'A call or another app has the microphone. The recording goes on by itself when it is free again.' : null}</Say>
     {missing >= 1 && <P>{`Missing so far: ${span(missing)}. A call or another app had the microphone.`}</P>}
-    <Say tone="warn">{deaf ? 'The engine did not start, so no words come now. The recording goes on.' : null}</Say>
+    <Say tone="warn">{deaf ? `The engine did not start, so no words come now. The recording goes on.${deaf.why ? ` ${deaf.why.replace(/\.$/, '')}.` : ''}` : null}</Say>
     <Card label="Last words"><H>Last words</H>{last.length ? last.map(u => <View key={u.id}><Text style={s.small}>{clock(u.from)}</Text><P>{textOf(u)}</P></View>) : <P small>No words yet.</P>}</Card>
     <Card label="Engine"><P>{`${ENGINES[info.engine]}${does?.runsAs ? ` (${does.runsAs})` : ''}`}</P>{does && <P small>{`${STAYS[does.stays]}.`}</P>}</Card>
     {!over && !stopping && <P small>You can lock the phone or use other apps. The recording goes on.</P>}

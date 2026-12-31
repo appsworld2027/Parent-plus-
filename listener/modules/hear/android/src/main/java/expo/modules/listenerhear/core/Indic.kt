@@ -57,6 +57,21 @@ class OneEngine(private val turns: Turns = Turns.SHERPA, private val make: () ->
   }
 }
 
+/** What Android says of the memory at one moment, in bytes; `line`: where it begins to end apps. */
+class Memory(val free: Long, val line: Long, val low: Boolean, val small: Boolean)
+
+/** IndicConformer on this phone, put together: its card, and a class that ends before its next piece when memory is low. `memory` is asked anew each time. */
+class IndicHere(private val processor: Boolean, private val rests: () -> String?, private val memory: () -> Memory, private val here: () -> Boolean, private val one: () -> OneEngine) {
+  fun able(): Able = IndicAble.able(processor, rests(), memory().run { IndicAble.memory(free, line, low, small) }, here(), one().open)
+  /** `hears`: the hearing in stretches with this engine, which it closes. */
+  fun ready(language: String, hears: (Indic) -> Ready): Ready {
+    IndicAble.language(language)?.let { throw Refusal(it) }
+    val ready = hears(try { one().use() } catch (e: Refusal) { throw e } catch (e: Turns.Busy) { throw Refusal(e.message!!) } catch (_: Exception) { throw Refusal("IndicConformer does not start on this phone") })
+    // Rather its words end than the phone ends the app, and the recording with it.
+    return object : Ready by ready { override fun hearer(feed: Feed, paper: Paper, start: Long, until: Long, before: List<HeardWord>) = unless(ready.hearer(feed, paper, start, until, before)) { if (memory().low) IndicAble.SHORT else null } }
+  }
+}
+
 /** What the phone needs for it, and what its card says. */
 object IndicAble {
   /** Free above the line where the phone begins to end apps. Measured on Linux: see README; the rest is room for the phone. */ const val NEEDS_MB = 700L
@@ -64,7 +79,8 @@ object IndicAble {
   /** null: enough. In bytes, as ActivityManager.MemoryInfo gives them; `small`: a phone made for little memory. */
   fun memory(free: Long, line: Long, low: Boolean, small: Boolean): String? { val mb = maxOf(0, free - line) / 1_000_000; return when {
     small -> "This phone has too little memory for it"
-    low || mb < NEEDS_MB -> "It needs $NEEDS_MB MB of free memory and this phone has $mb MB now. Close other apps and try again"
+    low && mb >= NEEDS_MB -> "Android says that this phone is short of memory now. Close other apps and try again"
+    mb < NEEDS_MB -> "It needs $NEEDS_MB MB of free memory and this phone has $mb MB now. Close other apps and try again"
     else -> null
   } }
   /** `open`: it hears at this moment, so what is missing is its own. */

@@ -26,6 +26,9 @@ describe('the face of the hearing', () => {
     await hearing.live('c1', 'android', ['Asha'], 'hinglish'); await hearing.stopLive(); await hearing.run('c1', 'shruti', 1, 2.5, ['Asha'], 'en'); await hearing.cancel(); expect(await hearing.transcript('c1', 'shruti')).toBeNull();
     expect(phone.calls).toEqual([['live', 'c1', 'android', ['Asha'], 'hinglish'], ['stopLive'], ['run', 'c1', 'shruti', 1, 2.5, ['Asha'], 'en'], ['cancel'], ['transcript', 'c1', 'shruti']]);
   });
+  it('a refusal at the start of a class is the plain sentence, without what Expo puts before it', async () => {
+    phone.gives.live = new Error("Call to function 'ListenerHear.live' has been rejected.\n→ Caused by: IndicConformer hears Hindi only"); await expect(hearing.live('c1', 'indic', [], 'en')).rejects.toThrow(/^IndicConformer hears Hindi only$/);
+  });
   it('a download tells how far it is, of this engine only, and listens no longer than it takes', async () => {
     const parts: (number | null)[] = [], after = { id: 'android', ready: true };
     phone.gives.download = () => { tell('onDownload', { engine: 'android', part: 0.5 }); tell('onDownload', { engine: 'indic', part: 0.9 }); tell('onDownload', { engine: 'android', part: null }); return after; };
@@ -84,6 +87,11 @@ describe('the Android part and what it brings along, read as text', () => {
   it('calls into IndicConformer only with its own guard around it', () => {
     const engines = kotlin.find(k => k.f.endsWith('/Engines.kt'))!.text; expect(all.match(/= IndicEngine\(/g)).toHaveLength(1); expect(engines).toContain('indicGuard(c).load { e = IndicEngine('); expect(engines).toContain('indicGuard(c).on(classId), Indic.RULE)'); expect(engines).toContain('of = Guarded.INDIC');
   });
+  it('puts IndicConformer together in one place only, with what Android says of the memory', () => {
+    const engines = kotlin.find(k => k.f.endsWith('/Engines.kt'))!.text; expect(engines.match(/IndicHere\(/g)).toHaveLength(1); expect(engines).toContain('{ memory(c) }, { indicFiles(c).here }, { one(c) })');
+    expect(engines).toContain('Memory(it.availMem, it.threshold, it.lowMemory, a.isLowRamDevice)'); expect(engines).toContain('fun indic(c: Context): Able = indicHere(c).able()'); expect(engines).toContain('= indicHere(c).ready(language) {'); expect(engines).not.toContain('one(c).use()');
+  });
+  it('the screen Start gives the same reason for English as the engine itself', () => { const why = /l == "en"\) "([^"]+)"/.exec(kotlin.find(k => k.f.endsWith('/core/Indic.kt'))!.text)![1]!; expect(readFileSync(join(ROOT, 'listener/screens/Start.tsx'), 'utf8')).toContain(`'${why}.'`); });
   it('shares its library with the coach\'s voice in turns: each call of both is in one, before the marker for a crash, and the recorder takes none', () => {
     const at = 'listener/modules', read = (f: string) => readFileSync(join(ROOT, at, f), 'utf8'), voices = read('coach-voice/android/src/main/java/expo/modules/listenercoachvoice/CoachVoices.kt'), prints = voices.slice(voices.indexOf('fun <T> prints('));
     expect(prints).toContain('Turns.SHERPA.second { broke(c).guarded(work) }'); expect(voices.match(/guarded/g)).toHaveLength(1);

@@ -33,7 +33,7 @@ Status: DRAFT, 31 Dec 2026 (P514), until the independent look. Requirement: [ORD
 | CL-B-04 | A recogniser that has INTERNET permission and is not Google's on-phone program is refused with that reason and hears nothing | Unit: Google's, another without and another with the permission | ability read, no sound given | 6 | NOT RUN |
 | CL-B-05 | A recogniser that does not read the recorded sound is stopped and turned grey; it never gets the microphone | Unit: pipe that nobody reads | - | - | NOT RUN |
 | CL-B-06 | A call pauses Android's words; afterwards they catch up from the files, and the class goes on | Unit: second microphone user appears and goes | incoming call | 40 | NOT RUN |
-| CL-B-07 | IndicConformer (Hindi) is offered only when the phone has the memory; else grey with the reason | Unit: enough and too little memory | - | 6 | NOT RUN |
+| CL-B-07 | IndicConformer (Hindi) is offered only when the phone has 700 MB of free memory above the line where Android begins to end apps, and Android does not call its memory low; else grey with the reason | Unit: enough and too little memory | - | 6 | NOT RUN |
 | CL-B-08 | A model is downloaded only after a tap, with its progress; a broken or changed file is refused; no sound and no word is part of the request | Unit: broken file, stopped and gone on; Source: request has no body | traffic during a download | 6 | NOT RUN |
 | CL-B-09 | Silence is skipped by the engine, never by the recording; times stay counted from the start of the class | Unit: long pauses, times compared | words after a pause stand at the right second | 14 | NOT RUN |
 | CL-B-10 | Transcript with sound: tapping a word or line plays that moment | Component: right second asked for | played place compared | 14, 35 | NOT RUN |

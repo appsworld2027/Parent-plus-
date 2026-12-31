@@ -48,6 +48,29 @@ class IndicTest {
     val why = assertNotNull(IndicAble.memory(free = (IndicAble.NEEDS_MB + 199) * mb, line = 200 * mb, low = false, small = false)); assertContains(why, "${IndicAble.NEEDS_MB}"); assertContains(why, "${IndicAble.NEEDS_MB - 1}")
     assertNotNull(IndicAble.memory(9_000 * mb, 200 * mb, low = true, small = false)); assertNotNull(IndicAble.memory(9_000 * mb, 200 * mb, low = false, small = true))
   }
+  @Test fun `Android says low although much is free - the reason does not name a number that would be enough`() {
+    val mb = 1_000_000L; val why = assertNotNull(IndicAble.memory(1_100 * mb, 200 * mb, low = true, small = false)); assertFalse("900" in why, why); assertFalse("${IndicAble.NEEDS_MB}" in why, why); assertContains(why, "short of memory")
+    assertContains(IndicAble.memory(300 * mb, 200 * mb, low = true, small = false)!!, "100 MB")
+  }
+  /** As Engines.kt puts it together; only the phone's own answers are made up. */
+  private class Phone(val s: Script = talk(120.0)) { val mb = 1_000_000L; var now = Memory(2_000 * mb, 200 * mb, low = false, small = false); var here = true; var pieces = 0; var short = Int.MAX_VALUE
+    val one = OneEngine(Turns()) { object : Indic.Engine { override fun hear(sound: FloatArray): Indic.Answer { if (++pieces >= short) now = Memory(2_000 * mb, 200 * mb, low = true, small = false); return Indic.Answer(arrayOf("▁एक"), floatArrayOf(0f)) }; override fun close() {} } }
+    val indic = IndicHere(true, { null }, { now }, { here }, { one })
+    fun ready(language: String = "hi") = indic.ready(language) { ears -> object : Ready { override fun hearer(feed: Feed, paper: Paper, start: Long, until: Long, before: List<HeardWord>) = StretchHearing(feed, ears, paper, language, emptyList(), start, until, rule = Indic.RULE); override fun close() = ears.close() } }
+  }
+  @Test fun `the card of this phone looks at its memory each time, and not while it hears`() {
+    val p = Phone(); assertTrue(p.indic.able().ready); p.now = Memory(800 * p.mb, 200 * p.mb, low = false, small = false); assertContains(p.indic.able().why!!, "600 MB")
+    p.now = Memory(2_000 * p.mb, 200 * p.mb, low = false, small = true); assertContains(p.indic.able().why!!, "too little memory"); val r = p.ready(); assertTrue(p.indic.able().ready); r.close(); assertFalse(p.indic.able().ready)
+    p.now = Memory(2_000 * p.mb, 200 * p.mb, low = false, small = false); p.here = false; assertEquals("download", p.indic.able().needs)
+  }
+  @Test fun `a class ends before its next piece when Android says that memory is low, with the reason, and the engine goes`() {
+    val p = Phone(); val well = MemoryPaper(); p.ready().use { assertNull(it.hearer(Feed(p.s, false), well, 0).run { false }) }; assertTrue(p.pieces > 5)
+    p.pieces = 0; p.short = 2; val paper = MemoryPaper(); p.ready().use { assertEquals(IndicAble.SHORT, it.hearer(Feed(p.s, false), paper, 0).run { false }) }; assertEquals(2, p.pieces); assertTrue(paper.to < well.to); assertFalse(p.one.open)
+  }
+  @Test fun `English is refused before anything is loaded, and an engine that does not start says so`() {
+    val p = Phone(); assertEquals(IndicAble.language("en"), assertFailsWith<Refusal> { p.ready("en") }.message); assertFalse(p.one.open)
+    val broken = IndicHere(true, { null }, { p.now }, { true }, { OneEngine(Turns()) { throw IOException("a path") } }); assertEquals("IndicConformer does not start on this phone", assertFailsWith<Refusal> { broken.ready("hi") { error("not reached") } }.message)
+  }
   @Test fun `its card - Hindi only, stays on the phone, and Download only when nothing else is in the way`() {
     fun able(rests: String? = null, memory: String? = null, here: Boolean = true, open: Boolean = false, processor: Boolean = true) = IndicAble.able(processor, rests, memory, here, open)
     assertTrue(able().ready); assertEquals(listOf("hi"), able().languages); assertEquals("phone", able().stays); assertContains(able().runsAs!!, "Hindi only")

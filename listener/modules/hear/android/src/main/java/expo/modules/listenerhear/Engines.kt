@@ -22,33 +22,27 @@ import expo.modules.listenerhear.core.HeardWord
 import expo.modules.listenerhear.core.Hearer
 import expo.modules.listenerhear.core.Heat
 import expo.modules.listenerhear.core.Indic
-import expo.modules.listenerhear.core.IndicAble
 import expo.modules.listenerhear.core.IndicFiles
+import expo.modules.listenerhear.core.IndicHere
 import expo.modules.listenerhear.core.Lists
+import expo.modules.listenerhear.core.Memory
 import expo.modules.listenerhear.core.Model
 import expo.modules.listenerhear.core.OneEngine
 import expo.modules.listenerhear.core.Paper
 import expo.modules.listenerhear.core.Past
 import expo.modules.listenerhear.core.Program
 import expo.modules.listenerhear.core.RATE
+import expo.modules.listenerhear.core.Ready
 import expo.modules.listenerhear.core.Refusal
 import expo.modules.listenerhear.core.SessionHearing
 import expo.modules.listenerhear.core.Shruti
 import expo.modules.listenerhear.core.StandIn
 import expo.modules.listenerhear.core.StretchHearing
-import expo.modules.listenerhear.core.unless
 import expo.modules.listenerhear.indic.IndicEngine
 import expo.modules.listenerrecorder.Recordings
-import expo.modules.listenerrecorder.Turns
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
-
-/** An engine that can hear now. It gives a hearing for every part of a class; close it when none is wanted any more. */
-internal interface Ready : Closeable {
-  /** `start`: where to go on, `before`: the last words written there. */
-  fun hearer(feed: Feed, paper: Paper, start: Long, until: Long = Long.MAX_VALUE, before: List<HeardWord> = emptyList()): Hearer
-}
 
 /** The engines of this phone: what each can do, and how one is started. */
 internal object Engines {
@@ -82,21 +76,15 @@ internal object Engines {
   private fun indicGuard(c: Context): Guard = made2 ?: synchronized(making2) { made2 ?: Guard(c.noBackupFilesDir, version(c), past(c), of = Guarded.INDIC).also { keep(c, it); made2 = it } }
   @Volatile private var files: IndicFiles? = null
   private fun indicFiles(c: Context) = files ?: synchronized(making2) { files ?: IndicFiles(File(c.noBackupFilesDir, "indic")).also { files = it } }
-  private fun memory(c: Context) = ActivityManager.MemoryInfo().also { c.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
+  private fun memory(c: Context) = c.getSystemService(ActivityManager::class.java).let { a -> ActivityManager.MemoryInfo().also(a::getMemoryInfo).let { Memory(it.availMem, it.threshold, it.lowMemory, a.isLowRamDevice) } }
   @Volatile private var one: OneEngine? = null
   private fun one(c: Context) = one ?: synchronized(making2) { one ?: OneEngine { val (model, signs) = indicFiles(c).checked(); var e: Indic.Engine? = null; indicGuard(c).load { e = IndicEngine(model, signs); 0 }; e!! }.also { one = it } }
 
-  fun indic(c: Context): Able = IndicAble.able(Build.SUPPORTED_64_BIT_ABIS.any { it == "arm64-v8a" || it == "x86_64" }, indicGuard(c).run { why ?: if (stuck) Guarded.INDIC.hangs else null },
-    memory(c).let { IndicAble.memory(it.availMem, it.threshold, it.lowMemory, c.getSystemService(ActivityManager::class.java).isLowRamDevice) }, indicFiles(c).here, one(c).open)
+  private fun indicHere(c: Context) = IndicHere(Build.SUPPORTED_64_BIT_ABIS.any { it == "arm64-v8a" || it == "x86_64" }, { indicGuard(c).run { why ?: if (stuck) Guarded.INDIC.hangs else null } }, { memory(c) }, { indicFiles(c).here }, { one(c) })
+  fun indic(c: Context): Able = indicHere(c).able()
   /** After a tap only. */
   fun indicDownload(c: Context, part: (Float?) -> Unit) = indicFiles(c).get(part)
-  private fun indicReady(c: Context, classId: String, names: List<String>, language: String, heat: Heat): Ready {
-    IndicAble.language(language)?.let { throw Refusal(it) }
-    val ears = try { one(c).use() } catch (e: Refusal) { throw e } catch (e: Turns.Busy) { throw Refusal(e.message!!) } catch (_: Exception) { throw Refusal("IndicConformer does not start on this phone") }
-    val ready = stretches(c, ears, ears, names, language, heat, indicGuard(c).on(classId), Indic.RULE)
-    // Rather its words end than the phone ends the app, and the recording with it.
-    return object : Ready by ready { override fun hearer(feed: Feed, paper: Paper, start: Long, until: Long, before: List<HeardWord>) = unless(ready.hearer(feed, paper, start, until, before)) { if (memory(c).lowMemory) IndicAble.SHORT else null } }
-  }
+  private fun indicReady(c: Context, classId: String, names: List<String>, language: String, heat: Heat): Ready = indicHere(c).ready(language) { ears -> stretches(c, ears, ears, names, language, heat, indicGuard(c).on(classId), Indic.RULE) }
   fun stuck(c: Context, engine: String) = when (engine) { "shruti" -> guard(c).stuck; "indic" -> indicGuard(c).stuck; else -> false }
 
   /** The model stays out of every backup and lies outside the classes. */

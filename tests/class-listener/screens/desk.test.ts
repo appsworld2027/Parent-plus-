@@ -114,6 +114,9 @@ describe('a class that is being recorded', () => {
     const { hears } = await desk.begin(info()); expect((await p.recorder.status()).state).toBe('recording');
     await desk.stop(ID); const end = desk.finish(ID); await Promise.resolve(); expect(p.called('stopLive')).toHaveLength(0); ready(); await end; expect(p.called('stopLive')).toHaveLength(1); expect(await hears).toBe(true);
   });
+  it('an engine that refuses keeps its reason, and the class is recorded', async () => {
+    const p = phone(), desk = deskOf(p, nobody); p.hearing.live = async () => { throw new Error('It is busy'); }; const { hears } = await desk.begin(info()); expect(await hears).toEqual({ why: 'It is busy' }); expect((await p.recorder.status()).state).toBe('recording');
+  });
   it.each(['recording', 'silenced'] as const)('cannot be deleted, alone or with all: %s', async state => {
     const p = phone({ files: kept(), status: { state, classId: ID } }), desk = deskOf(p, nobody);
     await expect(desk.remove(ID)).rejects.toThrow(); await expect(desk.removeAll()).rejects.toThrow(); expect(p.called('remove')).toHaveLength(0); expect(p.called('removeAll')).toHaveLength(0); expect((await desk.list())[0]).toMatchObject({ id: ID, running: true });
