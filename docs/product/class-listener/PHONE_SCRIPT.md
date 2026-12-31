@@ -1,6 +1,6 @@
 # Class listener: phone test for the founder
 
-Status, 31 Dec 2026 (P570): this script is for the **third test app** (number 3, version 0.3.0). New since the second: the app can learn the coach's voice, a second Hindi engine (IndicConformer), and more first successes found. **Left out for now: the cloud AIs and the drafts for parents.** In our invented classes they added almost nothing, and more words left the phone. On a real phone: **NOT RUN**.
+Status, 31 Dec 2026 (P575): this script is for the **third test app** (number 3, version 0.3.0). New since the second: the app can learn the coach's voice, a second Hindi engine (IndicConformer), and more first successes found. **Left out for now: the cloud AIs and the drafts for parents.** In our invented classes they added almost nothing, and more words left the phone. On a real phone: **NOT RUN**.
 
 **What is tested by whom.** *Robot-tested*: a computer checks the app's rules and screens with invented classes; no person and no real phone. *Phone-tested*: you, with this script, on the M36 and the OnePlus. Only you can find out whether it goes on recording in a pocket, hears a real voice and keeps the battery. A robot PASS is never a phone PASS.
 
@@ -14,7 +14,7 @@ Status, 31 Dec 2026 (P570): this script is for the **third test app** (number 3,
 
 | # | Do this | You should see | M36 | OnePlus |
 |---|---|---|---|---|
-| 1 | On the phone, signed in to GitHub, open the link of the third app: LINK-THIRD-APP. A zip file is downloaded. Open My Files (OnePlus: File Manager), Downloads, tap the zip, then Extract. | A file `CoachPlus-ClassListener.apk`. | ☐ | ☐ |
+| 1 | On the phone, signed in to GitHub, open the link of the third app: https://github.com/appsworld2027/Parent-plus-/actions/runs/53038369456/artifacts/18361325365 (until 14 January 2027). A zip file is downloaded. Open My Files (OnePlus: File Manager), Downloads, tap the zip, then Extract. | A file `CoachPlus-ClassListener.apk`. | ☐ | ☐ |
 | 2 | Tap that file. If the phone says it may not install unknown apps, allow it for the app you opened the file with. Samsung only: if "Auto Blocker" stops it, turn that off in Settings, Security and privacy, and **turn it on again after step 3**. | The question whether to update (or install) "Coach Plus Preview". | ☐ | ☐ |
 | 3 | Tap Update (or Install). If Google Play Protect warns about an unknown app, tap More details, Install anyway: it is our own test app; install it only from our link. **If the phone says "App not installed", stop: do not remove the old app, send us a screenshot.** | "App installed". | ☐ | ☐ |
 | 4 | Open Coach Plus Preview. If you recorded a class with an older test app, open it, tap Transcript and play a word. An old summary may still name a cloud AI and show drafts; that is no FAIL. If you also have the normal Coach Plus app, open that too. | There is one "Coach Plus Preview", not two. The old class is still there and plays. The normal app still opens. | ☐ | ☐ |
@@ -42,15 +42,15 @@ Sentences to read aloud, as a coach would say them. **Dev is never mentioned**, 
 
 | # | Do this | You should see | M36 | OnePlus |
 |---|---|---|---|---|
-| 6 | Start class. Class `Badminton`, plan `Underarm serve`, names `Mira, Kabir, Zoya, Aarav, Dev` (first names are enough), language "Work it out", engine Shruti, "Fixed rules, no AI". Take a photo of the engines and AIs. | Engines and AIs that cannot run are grey and say why; each says whether it stays on the phone. A download starts only after your tap. | ☐ | ☐ |
+| 6 | First, in the phone's Settings, Apps, Coach Plus Preview, Permissions, Microphone, choose "Ask every time": you have allowed it already while the app learned your voice. Open the app again. Start class. Class `Badminton`, plan `Underarm serve`, names `Mira, Kabir, Zoya, Aarav, Dev` (first names are enough), language "Work it out", engine Shruti, "Fixed rules, no AI". Take a photo of the engines and AIs. | Engines and AIs that cannot run are grey and say why; each says whether it stays on the phone. A download starts only after your tap. | ☐ | ☐ |
 | 7 | Tap start. When the phone asks for the microphone, **refuse**. | Plain words that nothing is recorded, and how to allow it. | ☐ | ☐ |
-| 8 | Allow the microphone the way the app tells you, then go back. | It does not keep asking. | ☐ | ☐ |
+| 8 | Allow the microphone the way the app tells you ("only while using the app"), then go back. | It does not keep asking. | ☐ | ☐ |
 | 9 | Tap start. Say S1, S2 and S3. | A running clock, a moving level, and after some seconds the last words. | ☐ | ☐ |
 | 10 | Lock the phone. Say S4 and S5 with the screen dark, wait until a minute has passed. Look at the lock screen, then unlock. | A notice that the app is recording. The clock did not stop. | ☐ | ☐ |
 | 11 | Turn on flight mode. Say S6 and S7. | It goes on recording. | ☐ | ☐ |
 | 12 | Wait half a minute, look at the last words, then turn flight mode off. | Words from the locked minute and from flight mode are there. | ☐ | ☐ |
 | 13 | Tap stop, and touch nothing. | The summary begins by itself; you are asked nothing. | ☐ | ☐ |
-| 14 | Open the transcript. Tap a word near the start, one in the middle and one near the end. | You hear that moment each time. Doubtful words are marked. The engine that ran is named, with "stayed on the phone". | ☐ | ☐ |
+| 14 | Open the transcript. Tap a word near the start, one in the middle and one near the end. | You hear that moment each time. Doubtful words are marked. The engine that ran is named, with "Sound stays on the phone". | ☐ | ☐ |
 | 15 | Open the summary and compare it with the table below. Tap "Hear" on two lines. Rate each line with one tap under it. If something is missing, tap "Add something that is missing". | As in the table below. A rating stays when you leave the summary and come back. | ☐ | ☐ |
 | 16 | Start a second class, engine Shruti. Count aloud to 40. Then open the phone's Settings, Apps, Coach Plus Preview, and tap Force stop. Note the number you had reached: ____ | The app is gone. | ☐ | ☐ |
 | 17 | Open the app again and play the end of that class. | The class is there, and the app says that it was cut off. At most about 5 seconds are missing. | ☐ | ☐ |
@@ -65,7 +65,7 @@ What step 15 should show:
 | Class summary | the underarm serve, or "Nothing.": the app writes less rather than guess | anything you did not say |
 | Each child | Mira: elbow high. The others may have no line here. | "Good, well done!" given to a child; a line about the wrong child; a score or a comparison |
 | Important moments | Aarav's knee; Zoya's first success. Kabir's racket may stand here as "Please look": "dheela" (loose) can also mean a danger | the knee is missing |
-| Next class | the overhead clear, a water bottle | |
+| For the next class | the overhead clear, a water bottle | |
 | Parent drafts | no heading, only one line that messages to parents are left out for now | a draft for any child |
 | Nothing heard about | Dev | Dev is missing, or one of the other four stands there |
 
@@ -75,7 +75,7 @@ What step 15 should show:
 |---|---|---|---|---|
 | V4 | Start a class: language "Work it out", engine Shruti. Say S1, S4 and S6 yourself. Then let **another adult** read S2, S5 and S7, or play an adult voice from the speaker. Wait 5 seconds between sentences. Stop. | The summary comes as before. | ☐ | ☐ |
 | V5 | Wait a minute, go back, open the class again, then Transcript. | Your sentences are marked "Coach", the other person's "Not the coach". Some may say "Not sure who", mostly short ones. **No word is missing because of a mark.** Count the wrong marks: yours ____ of 3, the other person's ____ of 3. | ☐ | ☐ |
-| V6 | After all other steps: Start class, "Delete the voice sample", confirm. | The box offers the three sentences again. The classes are still there. | ☐ | ☐ |
+| V6 | After all other steps, but **before step 42**: Start class, "Delete the voice sample", confirm. | The box offers the three sentences again. The classes are still there. | ☐ | ☐ |
 
 **The second Hindi engine (5 minutes):**
 
@@ -83,7 +83,7 @@ What step 15 should show:
 |---|---|---|---|---|
 | H1 | Start class, language Hindi. At IndicConformer Hindi tap "Download" if it is there (138 MB, on Wi-Fi). If it says that memory is short, close other apps, go back and open Start class again. If it stays grey, write the reason and leave out H2 and H3: ____ | "Only the model comes to the phone." Then the progress, then the engine can be chosen. | ☐ | ☐ |
 | H2 | Choose IndicConformer Hindi and start the class. Speak Hindi like a coach for 2 minutes, with playground noise from the speaker. Stop, open the transcript. | Hindi words in Hindi letters. English words may be wrong or stand in Hindi letters: this engine knows only Hindi. | ☐ | ☐ |
-| H3 | Open this Hindi class, then Compare. If it asks, sign in with your Admin sign-in. Choose 1 minute, tick Shruti and IndicConformer, tap "Compare on the phone". Send nothing. | Two texts side by side. Which was better? ____ | ☐ | ☐ |
+| H3 | Open this Hindi class, then Compare. If it asks, sign in with your Admin sign-in. Choose 1 minute. All engines that can run are ticked already: leave Shruti and IndicConformer ticked, tap the others to untick them. Tap "Compare on the phone". Send nothing. | Two texts side by side. Which was better? ____ | ☐ | ☐ |
 
 ## The 1-hour test
 About an hour and a half with the steps after it. Compare (step 36) can also be tried right after the short test, with the class of step 6.
@@ -105,10 +105,10 @@ About an hour and a half with the steps after it. Compare (step 36) can also be 
 | 33 | Minute 60: tap stop and note the time until the summary is ready: ____ Battery now: M36 ____ %, OnePlus ____ %. | The summary comes by itself. | ☐ | ☐ |
 | 34 | Compare the length with your watch. In the transcript play the start, minute 30, and the last sentence. | About 60 minutes. Missing are only the voice note and the call, listed with their time and the reason. The last sentence is there. | ☐ | ☐ |
 | 35 | Read the summary, tap five lines to hear them, rate every line, and add what is missing. Open "More to look at" if it is there. | As in the table of step 15. At most about 30 important moments; the rest is under "More to look at". | ☐ | ☐ |
-| 36 | Open Compare. If it asks, sign in with your Admin sign-in: Compare is only for the Admin. Choose a piece of 1 minute with S5 and S6, tick all engines that are not grey. Tap "Compare on the phone". Then read the words above the send button, and send. Type what was really said, tap "Work out the numbers" and pick a winner. | "This piece leaves your phone" **before** you send. Then side by side: the texts following the sound, differences, doubtful words, seconds, free or paid, stays or leaves, wrong words %, names right. Grey ones say why. | ☐ | ☐ |
+| 36 | Open Compare. If it asks, sign in with your Admin sign-in: Compare is only for the Admin. Choose a piece of 1 minute with S5 and S6, and leave the ticks as they are: all engines that are not grey are ticked already. Tap "Compare on the phone". Then read the words above the send button, and send. Type what was really said, tap "Work out the numbers", then "Pick as winner" at the best one. | "This piece leaves your phone" **before** you send. Then side by side: the texts following the sound, differences, doubtful words, seconds, free or paid, stays or leaves, wrong words %, names right. Grey ones say why. | ☐ | ☐ |
 | 37 | In the summary open "Write it with another AI" and do not write. | The cloud AIs are grey, with the words "Left out for now". There is no sign-in here. | ☐ | ☐ |
 | 38 | Open the report and compare it with your notes of steps 27 and 33. | It agrees with your notes: minutes, missing, battery, engine. | ☐ | ☐ |
-| 39 | Export the report and the table of comparisons, and send us both files. | No sound in them. | ☐ | ☐ |
+| 39 | Export the report. In Compare, under "All results", tap "Export the table". Send us both files. | No sound in them. | ☐ | ☐ |
 | 40 | On another day, only if step 26 was a PASS: steps 27 to 34 again, language "Work it out", with Android's own recogniser. | The words pause during the call, are filled in afterwards, and go on to the end. | ☐ | ☐ |
 | 41 | On another day, with the battery nearly empty and no charger: start a class, count aloud now and then, and let the phone turn itself off. Charge it, then open the app. | The class is there up to the last seconds, and the app says that it stopped and why. | ☐ | ☐ |
 | 42 | When we have confirmed your files: Delete all. | No class is left. | ☐ | ☐ |
