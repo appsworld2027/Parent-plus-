@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Transcript, Utterance } from '../../../listener/core/types.ts';
 import { deskOf, newId } from '../../../listener/screens/desk.ts';
-import { ID, info, kept, phone, pieces, summary, transcript } from './standin.ts';
+import { ability, ID, info, kept, phone, pieces, summary, transcript } from './standin.ts';
 
 const WORDS = `${ID}/words-shruti.jsonl`, nobody = { phone: '', system: '', app: '' }, gap = (from: number, to: number) => ({ from, to, why: 'The engine broke off.' });
 /** One stretch of speech: a word a second. */
@@ -60,6 +60,36 @@ describe('hearing a class again only fills, it never replaces', () => {
     const x = paper(heardAs([says('u0', 1, 'one')])); let ready = () => {}; x.p.summarise = () => new Promise(done => { ready = () => done(summary()); }); const slow = deskOf(x.p, nobody), work = slow.summary(info(), (await slow.open(ID)).transcript!, 'rules');
     x.p.hearing.run = async () => heardAs([says('u0', 50, 'two')]); await slow.hearAgain(info(), 3600); ready(); await work; expect((await slow.open(ID)).older).toEqual(['rules']);
   });
+});
+
+describe('hearing again and the engine of the class', () => {
+  it('waits for the engine that still hears the class, then reads the words: what it wrote last is neither lost nor added twice', async () => {
+    const x = paper(heardAs([says('u0', 1, 'one')])); await x.desk.begin(info()); await x.desk.stop(ID); let done = () => {}; const order: string[] = [], run = x.p.hearing.run;
+    x.p.hearing.stopLive = () => { order.push('stopLive'); return new Promise<void>(ok => { done = () => { x.p.files.set(WORDS, `${x.p.files.get(WORDS)!}${JSON.stringify(says('u1', 50, 'last'))}\n`); ok(); }; }); }; x.p.hearing.run = async (...a) => { order.push('run'); return run(...a); };
+    const work = x.again(heardAs([says('u0', 1, 'one'), says('u1', 50, 'last'), says('u2', 90, 'new')])); await new Promise(r => setTimeout(r, 5)); expect(order).toEqual(['stopLive']); done();
+    expect(await work).toEqual({ added: 1, why: null }); expect(order).toEqual(['stopLive', 'run']); expect(await x.words()).toEqual(['one', 'last', 'new']);
+  });
+  it.each([['unknown', 'This phone’s recogniser may use the internet.'], ['unknown', null], ['leaves', null]] as const)('an engine whose sound does not surely stay on the phone hears nothing and says why: %s, %s', async (stays, why) => {
+    const x = paper(heardAs([says('u0', 1, 'one')])); let ran = 0; x.p.hearing.run = async () => { ran++; return heardAs([says('u0', 50, 'two')]); }; x.p.hearing.abilities = async () => [ability('shruti', { stays, why })];
+    const said = await x.desk.hearAgain(info(), 3600); expect(said.added).toBe(0); expect(said.why).toBe(why ?? said.why); expect(said.why).toMatch(/\S{3}/); expect(ran).toBe(0); expect(x.file()).toEqual(x.lines); expect(x.p.called('stopLive')).toHaveLength(0); expect(x.p.called('write')).toHaveLength(0);
+  });
+  it('hears nothing when the phone does not say what the engine does, or does not know it', async () => {
+    for (const abilities of [async () => { throw new Error('no'); }, async () => [ability('android')]]) { const x = paper(heardAs([says('u0', 1, 'one')])); let ran = 0; x.p.hearing.run = async () => { ran++; return heardAs([]); }; x.p.hearing.abilities = abilities; expect((await x.desk.hearAgain(info(), 3600)).why).toBeTruthy(); expect(ran).toBe(0); }
+  });
+  it('does not begin when the coach has left while it waited', async () => {
+    const x = paper(heardAs([says('u0', 1, 'one')])); let ran = 0, here = true; x.p.hearing.run = async () => { ran++; return heardAs([]); }; x.p.hearing.stopLive = async () => { here = false; }; expect(await x.desk.hearAgain(info(), 3600, () => here)).toEqual({ added: 0, why: null }); expect(ran).toBe(0); expect(x.file()).toEqual(x.lines);
+  });
+  it('leaves the engine of a class that is recorded now alone, also after a new start of the app', async () => { const x = paper(heardAs([says('u0', 1, 'one')])); x.p.say({ state: 'recording', classId: 'c-other' }); await x.again(heardAs([])); expect(x.p.called('stopLive')).toHaveLength(0); });
+  it('a stop between the mark and the words never leaves an old summary looking new', async () => {
+    const next = heardAs([says('u0', 50, 'two')]);
+    // Stopped after 0, 1, 2 writes: whenever the new words are there, the summary is known as older; until then what is unheard stays so.
+    for (const n of [0, 1, 2]) {
+      const x = paper(heardAs([says('u0', 1, 'one')], { gaps: [gap(40, 60)] }), { 'summary-shruti-rules.json': JSON.stringify(summary()) }), write = x.p.recorder.write; let left = n; x.p.recorder.write = async (...a) => { if (left-- <= 0) throw new Error('stopped'); return write(...a); };
+      await expect(x.again(next)).rejects.toThrow(); const now = await deskOf(x.p, nobody).open(ID); expect(await x.words(), `${n} writes`).toEqual(n === 2 ? ['one', 'two'] : ['one']); expect(now.older, `${n} writes`).toEqual(n ? ['rules'] : []); expect(now.transcript!.gaps).toEqual([gap(40, 60)]); expect(now.transcript!.runsAs).toBe('cactus 4.2.2');
+      x.p.recorder.write = write; await x.again(next); const then = await x.desk.open(ID); expect(await x.words()).toEqual(['one', 'two']); expect(then.older).toEqual(['rules']); expect(then.transcript!.gaps).toEqual([]);
+    }
+  });
+  it('the mark cannot be written: no word is added either', async () => { const x = paper(heardAs([says('u0', 1, 'one')]), { 'summary-shruti-rules.json': JSON.stringify(summary()) }), write = x.p.recorder.write; x.p.recorder.write = async (id, name, text) => { if (name.startsWith('again')) throw new Error('full'); return write(id, name, text); }; await expect(x.again(heardAs([says('u0', 50, 'two')]))).rejects.toThrow(); expect(x.file()).toEqual(x.lines); });
 });
 
 describe('one class after the other', () => {

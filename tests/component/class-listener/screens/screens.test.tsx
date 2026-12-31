@@ -67,6 +67,11 @@ describe('Start class', () => {
     expect(cloud().getAttribute('aria-disabled')).toBe('true'); expect(cloud().getAttribute('aria-checked')).toBe('false'); expect(cloud().textContent).toContain('Sound would leave the phone'); await press('radio', /^Whisper on Groq/); expect(cloud().getAttribute('aria-checked')).toBe('false');
     await press('button', 'Start the recording'); expect(p.called('live')[0][2]).toBe('shruti');
   });
+  it('an engine that does not know if the sound stays cannot be chosen for a class, also when the last class had it', async () => {
+    const p = phone({ files: kept({}, info({ engine: 'android' })), abilities: [ability('android', { stays: 'unknown' }), ability('shruti')] }); await show(p); await fill(); const own = () => one('radio', /^Android/);
+    expect(own().getAttribute('aria-disabled')).toBe('true'); expect(own().getAttribute('aria-checked')).toBe('false'); expect(own().textContent).toMatch(/not known if its sound stays/i); await press('radio', /^Android/); await press('button', 'Start the recording'); expect(p.called('live')[0][2]).toBe('shruti');
+  });
+  it('starts nothing when the only engine does not know if the sound stays', async () => { const p = phone({ abilities: [ability('android', { stays: 'unknown' })] }); await show(p); await fill(); await press('radio', /^Android/); expect(text()).toContain('No engine can run'); await press('button', 'Start the recording'); expect(p.called('start')).toHaveLength(0); });
   it('starts nothing when the only engine would send the sound away', async () => { const p = phone({ abilities: [ability('groq-whisper', { stays: 'leaves' })] }); await show(p); await fill(); await press('radio', /^Whisper on Groq/); await press('button', 'Start the recording'); expect(text()).toContain('Choose an engine first'); expect(p.called('start')).toHaveLength(0); });
   it('asks for the sign-in only when a cloud AI is wanted, and then offers it', async () => {
     const p = phone(); await show(p); await press('button', 'Start class'); expect(one('radio', /^Gemma 4 on Cloudflare/).getAttribute('aria-disabled')).toBe('true');
@@ -190,6 +195,9 @@ describe('Transcript', () => {
     await again(p); await press('button', /^Open Tuesday/); await press('button', 'Write it again'); expect(p.called('summarise')).toHaveLength(1); expect(text()).not.toContain('Words were added after this summary was made');
   });
   it('says so when nothing new was heard', async () => { const p = phone({ files: withSummary(), pieces: pieces(3600) }); p.hearing.run = async () => transcript(0, { to: 3600, gaps: [{ from: 0, to: 3600, why: 'It broke off.' }] }); await open(p); await press('tab', 'Transcript'); await press('button', 'Write the words from the recording'); expect(text()).toContain('Nothing new was heard'); expect(text()).toContain('48 words'); one('button', 'Write the words from the recording'); });
+  it('says why an engine whose sound may leave the phone does not hear it again', async () => {
+    const p = phone({ files: withSummary({}, info({ engine: 'android' })), pieces: pieces(3600) }); await open(p); await press('tab', 'Transcript'); await press('button', 'Write the words from the recording'); expect(text()).toContain('This phone’s recogniser may use the internet.'); expect(text()).toContain('The recording is safe'); expect(text()).not.toContain('Nothing new was heard'); expect(p.called('run')).toHaveLength(0); one('button', 'Write the words from the recording');
+  });
   it('does not offer it when all was heard', async () => { await open(phone({ files: withSummary(), transcript: transcript(48, { to: 60 }) })); await press('tab', 'Transcript'); expect(find('button', 'Write the words from the recording')).toHaveLength(0); });
   it('can hear a class without words from its recording', async () => { const p = phone({ files: kept(), transcript: null }); await open(p); await press('tab', 'Transcript'); await press('button', 'Write the words from the recording'); expect(p.called('run')[0].slice(1, 5)).toEqual([ID, 'shruti', 0, 60]); expect(p.files.get(`${ID}/words-shruti.jsonl`)!.trim().split('\n')).toHaveLength(2); expect(p.called('summarise')).toHaveLength(1); });
 });
@@ -204,6 +212,15 @@ describe('Report, compare, delete', () => {
     await press('button', 'Sign in to compare'); expect(Compare).not.toHaveBeenCalled(); await type(/^E-mail/, 'founder@example.test'); await type(/^Password/, 'invented-word'); await press('button', 'Sign in'); expect(text()).toContain(`compare ${ID}`);
     await press('button', 'Sign out'); expect(text()).not.toContain(`compare ${ID}`);
     await again(phone({ files: withSummary() })); await press('button', /^Open Tuesday/); await press('tab', 'Compare'); expect(text()).toContain('not in this version');
+  });
+  it('a sign-in that could not be removed is said and never called signed out: Compare is shut, and Sign out can be tried again', async () => {
+    const Compare = vi.fn(() => <>{'compare is open'}</>), p = phone({ files: withSummary(), signedIn: true }), good = p.gate.signOut; p.gate.signOut = async () => { throw new Error('stuck'); }; await open(p, { Compare }); await press('tab', 'Compare'); await press('button', 'Sign in to compare'); expect(text()).toContain('compare is open');
+    for (let i = 0; i < 2; i++) { await press('button', /^Sign out/); expect(text()).toContain('it is still on this phone'); expect(text()).not.toMatch(/signed (in|out)\b/i); expect(text()).not.toContain('compare is open'); expect(find('button', 'Sign in to compare')).toHaveLength(0); }
+    p.gate.signOut = good; await press('button', /^Sign out/); expect(text()).not.toContain('still on this phone'); one('button', 'Sign in to compare');
+  });
+  it.each([['the gate says so', 'gate'], ['the screen signs them out', 'screen']])('the same for an account that is not an Admin: %s', async (_n, who) => {
+    const p = phone({ admin: false }); if (who === 'gate') p.gate.signIn = async () => ({ ok: false, code: 'NOT_SIGNED_OUT' }); p.gate.signOut = async () => { throw new Error('stuck'); }; await show(p); await press('button', 'Start class'); await press('button', 'Use a cloud AI'); await type(/^E-mail/, 'a@example.test'); await type(/^Password/, 'x'); await press('button', 'Sign in');
+    expect(text()).toContain('it is still on this phone'); one('button', /^Sign out/); expect(one('radio', /^Gemma 4 on Cloudflare/).getAttribute('aria-disabled')).toBe('true');
   });
   it('keeps Compare shut for an account that is not an Admin', async () => { const Compare = vi.fn(() => null); await open(phone({ files: withSummary(), admin: false }), { Compare }); await press('tab', 'Compare'); await press('button', 'Sign in to compare'); await type(/^E-mail/, 'a@example.test'); await type(/^Password/, 'x'); await press('button', 'Sign in'); expect(text()).toContain('not an Admin'); expect(Compare).not.toHaveBeenCalled(); });
   it('deletes one class only after a second tap', async () => { const p = phone({ files: withSummary() }); await show(p); await press('button', /^Delete Tuesday/); expect(p.called('remove')).toHaveLength(0); expect(text()).toContain('cannot be undone'); await press('button', 'Delete'); expect(p.called('remove')).toHaveLength(1); expect(text()).toContain('No class yet'); });

@@ -28,5 +28,5 @@ export const CLASS_CUT = 'The answer was cut off; its complete lines were kept';
 /** About how many tokens a service counts, rather too many than too few: measured against the o200k list of words, 31 Dec 2026 (tests/class-listener/summary/server.test.ts). */
 export function tokensOf(text: string): number {
   const other = (text.match(/[^\x00-\x7F]/g) ?? []).length, marks = (text.match(/[^A-Za-z\s\x80-\uFFFF]/g) ?? []).length;
-  return Math.ceil((text.length - other - marks) / 4 + marks / 1.6 + other / 1.8);
+  return Math.ceil((text.length - other - marks) / 3 + marks / 1.6 + other / 1.8);
 }

@@ -37,8 +37,8 @@ it('every stretch is somewhere: a line, a moment, the list, or everyday talk', a
   const all = ['mira uske saath kahin chali gayi', 'very good kabir straight legs', 'mira glorbed the frimple', 'the beam is loose nobody get on it', 'put your bottles there'], s = await run(...all), found = (t: string) => s.lines.some(l => l.quote === t) || s.dropped.some(d => d.text === t); expect(all.filter(t => !found(t))).toEqual([]);
 });
 it('a line of the rules whose words were not sent stays beside the lines of the AI', async () => {
-  const say = (r: ClassSummaryRequest): ClassSummaryAnswer => ({ ok: true, engine: 'groq-feedback', lines: [{ part: 'done', child: null, text: 'The class started with the warm up.', quote: 'start with the warm up', n: r.passages.find(p => /warm up/.test(p.text))!.n }], dropped: [], sent: 'x', ms: 1, left: 1 });
-  const s = await summarise(info(), heard("let's start with the warm up", 'now we will do the cartwheel with zibble'), 'groq-feedback', gateWith(say).gate); expect(of(s, 'done').map(l => [l.by, l.utterances[0]])).toEqual([['ai', 'u1'], ['rules', 'u2']]);
+  const say = (r: ClassSummaryRequest): ClassSummaryAnswer => ({ ok: true, engine: 'groq-feedback', lines: [{ part: 'done', child: null, text: 'The class did the warm up.', quote: 'did the warm up', n: r.passages.find(p => /warm up/.test(p.text))!.n }], dropped: [], sent: 'x', ms: 1, left: 1 });
+  const s = await summarise(info(), heard('we did the warm up today', 'now we will do the cartwheel with zibble'), 'groq-feedback', gateWith(say).gate); expect(of(s, 'done').map(l => [l.by, l.utterances[0]])).toEqual([['ai', 'u1'], ['rules', 'u2']]);
 });
 describe('structure (decision 20)', () => {
   it.each(['mira and kabir very good balance', 'mira aur kabir bahut accha kiya'])('several children: no class line, listed: %s', async say => { const { s, texts } = await sentFor(say, 'zoya good balance'); expect(s.lines.filter(l => l.utterances.includes('u1'))).toEqual([]); expect(s.dropped.map(d => d.text)).toContain(say); expect(texts).toEqual(['Child E good balance']); });
