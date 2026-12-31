@@ -9,9 +9,9 @@ say_ "commit $(git rev-parse HEAD), $(xcodebuild -version | tr '\n' ' '), macOS 
 
 stage fetch bash scripts/listener/ios-fetch.sh
 bad=0
-began=$(mktemp)
+began=$(mktemp); reports() { sleep 15; find ~/Library/Logs/DiagnosticReports -name '*.ips' -newer "$began" -exec cp {} "$out/" \; || true; }
 if ! stage unit-tests bash scripts/listener/ios-tests.sh; then bad=1 # a crash says nothing in the log: Apple's own report, and once more with the memory watched
-  sleep 15; find ~/Library/Logs/DiagnosticReports -name '*.ips' -newer "$began" -exec cp {} "$out/" \; || true
+  reports
   stage unit-tests-memory perl -e 'alarm 400; exec @ARGV' bash scripts/listener/ios-tests.sh --sanitize=address --filter SoundTests || true
 fi
 grep -E 'MEASURED|Executed [0-9]+ tests' "$out/unit-tests.log" | sed 's/^[[:space:]]*//' | sort -u | tee -a "$facts" || true
@@ -44,10 +44,10 @@ for sdk in iphonesimulator iphoneos; do
   bash "$root/scripts/listener/ios-linked.sh" < "$RUNNER_TEMP/$sdk-symbols.txt" | sed "s/^/$sdk: /" | tee -a "$facts" || bad=1
   [ -f "$app/shruti.cact" ] || { say_ "$sdk: Shruti's file is not in the app: FAIL"; bad=1; }
 done
-if [ $bad = 0 ]; then # does it start at all
+if ls -d "$RUNNER_TEMP/derived-iphonesimulator/Build/Products/Release-iphonesimulator/"*.app >/dev/null 2>&1; then # does it start at all; tried also when a test failed, the job stays red then
   phone=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}') || phone=''
   app=$(ls -d "$RUNNER_TEMP/derived-iphonesimulator/Build/Products/Release-iphonesimulator/"*.app)
   start() { xcrun simctl bootstatus "$phone" -b && xcrun simctl install "$phone" "$app" && xcrun simctl launch "$phone" com.parentplus.coach.listener && sleep 20 && xcrun simctl io "$phone" screenshot "$out/started.png" && xcrun simctl spawn "$phone" launchctl list | grep com.parentplus.coach.listener; }
-  if [ -n "$phone" ]; then stage starts-in-the-simulator start || bad=1; else say_ 'no simulator here: start NOT RUN'; fi
+  if [ -n "$phone" ]; then stage starts-in-the-simulator start || { bad=1; reports; }; else say_ 'no simulator here: start NOT RUN'; fi
 fi
 exit $bad
