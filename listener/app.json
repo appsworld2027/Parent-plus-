@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "Coach Plus Preview",
+    "slug": "coach-plus-listener",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "../assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "scheme": "coach-plus-listener",
+    "ios": {
+      "bundleIdentifier": "com.parentplus.coach.listener",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Records the class you start, so that the words can be written down on this phone.",
+        "NSSpeechRecognitionUsageDescription": "Writes down the words of your class on this phone.",
+        "UIBackgroundModes": ["audio"]
+      }
+    },
+    "android": {
+      "package": "com.parentplus.coach.listener",
+      "versionCode": 1,
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "../assets/android-icon-foreground.png",
+        "backgroundImage": "../assets/android-icon-background.png",
+        "monochromeImage": "../assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.WAKE_LOCK"
+      ],
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "plugins": [
+      ["expo-secure-store", { "configureAndroidBackup": false, "faceIDPermission": false }],
+      "./plugins/no-backup.js"
+    ]
+  }
+}

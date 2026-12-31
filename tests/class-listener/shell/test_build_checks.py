@@ -1,0 +1,72 @@
+"""Class listener, track 1: what the built APK must and must not be. No APK passes unless all of it is read from the APK itself."""
+import struct
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts/listener'))
+from build_checks import PERMISSIONS, check_manifest, check_pages, manifest_facts  # noqa: E402
+
+
+def elf(align, machine=183):
+    header = struct.pack('<16sHHIQQQIHHHHHH', b'\x7fELF\x02\x01\x01' + b'\0' * 9, 3, machine, 1, 0, 64, 0, 0, 64, 56, 2, 0, 0, 0)
+    load = struct.pack('<IIQQQQQQ', 1, 5, 0, 0, 0, 1, 1, align)
+    note = struct.pack('<IIQQQQQQ', 4, 4, 0, 0, 0, 1, 1, 4)
+    return header + load + note
+
+
+def apk(files, folder):
+    path = Path(folder) / 'app.apk'
+    with zipfile.ZipFile(path, 'w') as z:
+        for name, data in files.items(): z.writestr(name, data)
+    return path
+
+
+TREE = '''
+E: manifest (line=2)
+  A: package="com.parentplus.coach.listener" (Raw: "com.parentplus.coach.listener")
+{uses}
+    E: application (line=40)
+      A: http://schemas.android.com/apk/res/android:allowBackup(0x01010280)={backup}
+      A: http://schemas.android.com/apk/res/android:dataExtractionRules(0x0101063e)=@0x7f120001
+{more}
+'''
+USE = '    E: uses-permission (line=11)\n      A: http://schemas.android.com/apk/res/android:name(0x01010003)="{0}" (Raw: "{0}")'
+
+
+def tree(names=None, backup='false', more=''):
+    return TREE.format(uses='\n'.join(USE.format(n) for n in (names or sorted(PERMISSIONS))), backup=backup, more=more)
+
+
+class Checks(unittest.TestCase):
+    def test_accepts_what_the_order_asks(self):
+        check_manifest(manifest_facts(tree()))
+
+    def test_refuses_a_missing_and_an_extra_permission(self):
+        with self.assertRaisesRegex(RuntimeError, 'missing.*RECORD_AUDIO'):
+            check_manifest(manifest_facts(tree(PERMISSIONS - {'android.permission.RECORD_AUDIO'})))
+        with self.assertRaisesRegex(RuntimeError, 'not asked for.*CAMERA'):
+            check_manifest(manifest_facts(tree(PERMISSIONS | {'android.permission.CAMERA'})))
+
+    def test_refuses_backup_and_debuggable_and_another_package(self):
+        with self.assertRaisesRegex(RuntimeError, 'allowBackup'):
+            check_manifest(manifest_facts(tree(backup='true')))
+        with self.assertRaisesRegex(RuntimeError, 'debuggable'):
+            check_manifest(manifest_facts(tree(more='      A: http://schemas.android.com/apk/res/android:debuggable(0x0101000f)=true')))
+        with self.assertRaisesRegex(RuntimeError, 'package'):
+            check_manifest(manifest_facts(tree().replace('coach.listener', 'coach')))
+
+    def test_an_unreadable_manifest_is_no_pass(self):
+        with self.assertRaises(RuntimeError): check_manifest(manifest_facts(''))
+
+    def test_pages_of_16_kb(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(check_pages(apk({'lib/arm64-v8a/a.so': elf(16384), 'lib/x86_64/a.so': elf(65536)}, d)), 2)
+            with self.assertRaisesRegex(RuntimeError, 'lib/x86_64/b.so'):
+                check_pages(apk({'lib/arm64-v8a/a.so': elf(16384), 'lib/x86_64/b.so': elf(4096)}, d))
+            with self.assertRaisesRegex(RuntimeError, 'no native'): check_pages(apk({'x': b''}, d))
+
+
+if __name__ == '__main__': unittest.main()

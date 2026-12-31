@@ -1,0 +1,50 @@
+"""Reads from the built APK what the class listener promises (docs/product/class-listener/CONTRACT.md 1, 9)."""
+import re
+import struct
+import zipfile
+
+PACKAGE = 'com.parentplus.coach.listener'
+PERMISSIONS = {f'android.permission.{p}' for p in (
+    'INTERNET', 'RECORD_AUDIO', 'POST_NOTIFICATIONS', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MICROPHONE', 'WAKE_LOCK')}
+# Added by the Android libraries themselves; none of them opens anything of the owner of the phone.
+HARMLESS = {'android.permission.ACCESS_NETWORK_STATE', 'android.permission.ACCESS_WIFI_STATE', 'android.permission.USE_BIOMETRIC',
+            'android.permission.USE_FINGERPRINT', f'{PACKAGE}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'}
+
+
+def manifest_facts(tree):
+    """tree: `aapt2 dump xmltree --file AndroidManifest.xml`."""
+    def value(name):
+        found = re.search(rf'android:{name}\([^)]*\)=(\S+)', tree)
+        return found and found[1]
+    package = re.search(r'A: package="([^"]+)"', tree)
+    # Each element's own block: from its line to the next element.
+    blocks = [b for b in re.split(r'(?=^\s*E: )', tree, flags=re.MULTILINE) if re.match(r'\s*E: uses-permission', b)]
+    names = [re.search(r'android:name\([^)]*\)="([^"]+)"', b) for b in blocks]
+    if not all(names): raise RuntimeError('A permission in the APK has no readable name')
+    return {'package': package and package[1], 'allowBackup': value('allowBackup'), 'debuggable': value('debuggable'), 'rules': value('dataExtractionRules'),
+            'permissions': {n[1] for n in names}}
+
+
+def check_manifest(facts):
+    if facts['package'] != PACKAGE: raise RuntimeError(f"The package is {facts['package']}, not {PACKAGE}")
+    missing, extra = PERMISSIONS - facts['permissions'], facts['permissions'] - PERMISSIONS - HARMLESS
+    if missing: raise RuntimeError(f'Permissions missing in the APK: {sorted(missing)}')
+    if extra: raise RuntimeError(f'Permissions in the APK that were not asked for: {sorted(extra)}')
+    if facts['allowBackup'] != 'false' or not facts['rules']: raise RuntimeError('allowBackup is not off, or the rules against copies are missing')
+    if facts['debuggable'] not in (None, 'false'): raise RuntimeError('The APK is debuggable')
+
+
+def check_pages(apk):
+    """Every part of a native library that is loaded must start on a page of 16 KB (Android 15 and newer)."""
+    count = 0
+    with zipfile.ZipFile(apk) as z:
+        for name in z.namelist():
+            if not re.fullmatch(r'lib/[^/]+/[^/]+\.so', name): continue
+            data = z.read(name)
+            count += 1
+            start, (size, number) = struct.unpack_from('<Q', data, 32)[0], struct.unpack_from('<HH', data, 54)
+            for i in range(number):
+                kind, align = struct.unpack_from('<I', data, start + i * size)[0], struct.unpack_from('<Q', data, start + i * size + 48)[0]
+                if kind == 1 and align < 16384: raise RuntimeError(f'{name} is made for pages of {align} bytes, not 16 KB')
+    if not count: raise RuntimeError('The APK has no native library')
+    return count
