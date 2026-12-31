@@ -82,4 +82,29 @@ class HearingTest {
     s.broken = 75L * RATE until 76L * RATE; assertEquals(1600, a.samples(74L * RATE, 1600).size); assertTrue(runCatching { a.samples(75L * RATE, 1600) }.isFailure); assertEquals(1600, a.samples(76L * RATE, 1600).size)
     assertEquals(50, a.samples(100L * RATE - 50, 1600).size)
   }
+  @Test fun `stopped while it is hot and the recording cannot be read - it ends at once`() {
+    val s = talk(60.0); s.broken = 5L * RATE..50L * RATE; val c = Clock(); var hot = false; val paper = MemoryPaper(); val began = c.t
+    val h = StretchHearing(Feed(object : Recorded { override fun until() = s.until(); override fun samples(first: Long, count: Int) = try { s.samples(first, count) } catch (e: Exception) { hot = true; throw e } }, false), { _, _, _ -> emptyList() }, paper, "en", emptyList(), 0, calm = { !hot }, now = c.now, sleep = { c.t += it; check(c.t - began < 60_000) { "does not end" } })
+    h.run { hot && c.t - began > 3000 }; assertTrue(c.t - began < 6000)
+  }
+  @Test fun `sound was dropped and is not in a closed file yet - it is waited for, never taken as silence`() {
+    val s = talk(40.0); s.there = 479_232; val f = Feed(s, true); f.add(s.sound.copyOfRange(0, 160_000), 0); f.add(s.sound.copyOfRange(481_600, 500_000), 481_600)
+    assertNull(f.read(479_232, 16_000)); f.end(whole = false); assertNull(f.read(479_232, 16_000), "asked to stop, the recorder still writes")
+    s.there = 560_000; assertEquals(s.sound.copyOfRange(479_232, 481_600).toList(), f.read(479_232, 16_000)!!.toList())
+  }
+  @Test fun `dropped sound that no file ever got is a gap, and what lies behind it is heard`() {
+    val s = talk(40.0); s.there = 20L * RATE; val f = Feed(s, true); f.add(s.sound.copyOfRange(22 * RATE, s.sound.size), 22L * RATE); f.end(); val paper = MemoryPaper()
+    StretchHearing(f, { x, _, _ -> s.heard(x).map { HeardWord(it.text, it.at!! / 1000.0, it.at!! / 1000.0 + 0.3, 0.9) } }, paper, "en", emptyList(), 0, sleep = { error("waits for nothing") }).run { false }
+    assertEquals(listOf(20.0 to 22.0), paper.gaps.map { it.from to it.to }); assertTrue(paper.words.said().containsAll(s.words.filter { it.third < 19.9 || it.second > 22.1 }.map { it.first }))
+  }
+  @Test fun `a stopped class goes on - the end of the files steps back a little, and nothing is asked for backwards`() {
+    val s = talk(20.0); val asked = ArrayList<Int>(); var there = 162_816L
+    val files = Ahead(object : Recorded { override fun until() = there; override fun samples(first: Long, count: Int): ShortArray { asked += count; return s.sound.copyOfRange(first.toInt(), first.toInt() + count) } })
+    val f = Feed(files, true); assertEquals(s.sound.copyOfRange(162_000, 162_816).toList(), f.read(162_000, 1600)!!.toList()); f.end(); there = 160_768; f.resume(); assertNull(f.read(162_816, 1600)); f.add(s.sound.copyOfRange(170_000, 171_600), 170_000); assertNull(f.read(162_816, 1600))
+    there = 200_000; assertEquals(s.sound.copyOfRange(162_816, 164_416).toList(), f.read(162_816, 1600)!!.toList()); assertTrue(asked.all { it > 0 }, "$asked")
+  }
+  @Test fun `how far the files reach is read anew when the list grows, and when the class is closed without a new line`() {
+    val d = dir.newFolder(); val list = java.io.File(d, "pieces.jsonl"); val state = java.io.File(d, "recorder.json"); var reads = 0; val w = Watched(listOf(list, state)) { reads++; reads.toLong() }
+    assertEquals(1, w.get()); assertEquals(1, w.get()); list.writeText("a\n"); assertEquals(2, w.get()); state.writeText("recording"); assertEquals(3, w.get()); state.writeText("stopped"); assertEquals(4, w.get()); assertEquals(4, w.get())
+  }
 }

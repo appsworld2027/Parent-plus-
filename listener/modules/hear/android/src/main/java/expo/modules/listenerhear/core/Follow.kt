@@ -17,7 +17,7 @@ class Follow(
   fun onStop() { if (mine) feed.end(); mine = false }
 
   /** Hears what is recorded now to its end; `run` comes back after that. */
-  fun finish() { finishing = true; feed.end() }
+  fun finish() { finishing = true; feed.end(whole = !mine) }
   fun cancel() { cancelled = true; finish() }
 
   fun run() {

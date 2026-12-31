@@ -44,10 +44,9 @@ class Shruti internal constructor(private val engine: Engine) : Ears, Closeable 
     private val ONE = Any()
     private var loaded = false
 
-    /** null: Shruti can run here; otherwise why not, in plain words. Never throws. */
-    fun missing(): String? = synchronized(ONE) {
+    /** null: Shruti can run here; otherwise why not, in plain words. Never throws, never waits for a running call. */
+    fun missing(): String? =
       try { ShrutiNative.library; if (ShrutiNative.built()) null else "Shruti's maker has no build for this kind of processor" } catch (e: Throwable) { "Shruti's program part is not in this app" }
-    }
 
     /** `model`: the file on the disk, copied out of the app's assets once. Its length and hash are checked before every use. */
     fun open(model: File): Shruti = synchronized(ONE) {

@@ -21,9 +21,11 @@ Beside it: `AndroidRecogniser` (recogniser, pipe, languages, download), `Engines
 
 **Compiled** in a scratch merge with the shell (ee0c43f1) and the recorder (ad70ecec7): `:app:assembleRelease` made the whole app for arm64 and x86_64 (75 MB) with recorder, hearing, engine, model and its licence in it; the shell's checks of the APK (permissions, no backup, 16 KB pages) pass. NDK 27.1.12297006, the one of `scripts/install-android-sdk.py`; P510 used 27.2. The arm64 engine linked with 27.1 gave words for a computer voice under an emulated ARM processor (qemu), so 27.1 stays.
 
-Tests, 31 Dec: `gradle -p tests/class-listener/hear/kotlin test` 85 pass, 5 need the real engine and are skipped; `npx vitest run tests/class-listener/hear` 23 pass. An hour of words (9,900) is marked in 0.7 s on a computer.
+Tests, 31 Dec: `gradle -p tests/class-listener/hear/kotlin test` 92 pass, 5 need the real engine and are skipped; `npx vitest run tests/class-listener/hear` 24 pass. An hour of words (9,900) is marked in 0.7 s on a computer.
 
 To compile by hand: first `node scripts/listener/fetch-native.mjs`; Java 17 for Gradle beside 21. When Maven Central answers 429: Google's mirror `https://maven-central.storage-download.googleapis.com/maven2` in an init script outside the repository, before all others.
+
+**Sound the recorder dropped** for a slow engine is waited for until a closed file holds it; if none ever does, it is a gap with its reason, never silence (`Feed`). A stretch that ends in silence leaves its last half second to the next one, so whoever speaks just then keeps the first word (`Cutter`; the classes measured below were heard before this, the reviewer counted 443 against 442 wrong words on theirs).
 
 **Risk that stays:** Shruti's C++ runs in the same process as the recorder. A crash inside it (not an error, which is caught) ends the app; the recorder's files keep all but the last seconds.
 

@@ -12,6 +12,7 @@ import expo.modules.listenerhear.core.Live
 import expo.modules.listenerhear.core.MemoryPaper
 import expo.modules.listenerhear.core.Recorded
 import expo.modules.listenerhear.core.Refusal
+import expo.modules.listenerhear.core.Watched
 import expo.modules.listenerhear.core.plain
 import expo.modules.listenerhear.core.samplesOf
 import expo.modules.listenerhear.core.secondsOf
@@ -21,10 +22,10 @@ import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** The recorder's closed files. How far they reach is read again only when its list has changed. */
+/** The recorder's closed files. How far they reach is read again only when its list or its state has changed. */
 private class PhoneFiles(private val c: Context, private val id: String) : Recorded {
-  private val list = File(Recordings.dir(c, id), "pieces.jsonl"); private var seen = -1L; private var end = 0L
-  @Synchronized override fun until(): Long { val n = list.length(); if (n != seen) { end = Recordings.end(c, id); seen = n }; return end }
+  private val end = Watched(listOf("pieces.jsonl", "recorder.json").map { File(Recordings.dir(c, id), it) }) { Recordings.end(c, id) }
+  override fun until() = end.get()
   override fun samples(first: Long, count: Int): ShortArray = Recordings.samples(c, id, first, count)
 }
 

@@ -46,4 +46,9 @@ class CutterTest {
     var i = 0; while (i < s.size) { val n = minOf(777, s.size - i); l.add(s.copyOfRange(i, i + n), i.toLong()); i += n }
     assertEquals(listOf(3, 4), l.within(0.0, 8.0)); assertEquals(emptyList(), l.within(6.5, 7.0))
   }
+  @Test fun `after any pause the next words have half a second of room before them`() {
+    // At 2 s of silence the stretch ends; who speaks just then lost the room, and with it a name.
+    for (p in 80..130) { val pause = p / 50.0; val a = hiss(1.0, 30) + tone(4.0, 8000); val b = a.size + (pause * RATE).toInt(); val s = a + hiss(pause, 30, p) + tone(2.0, 8000) + hiss(3.0, 30, 7)
+      val at = all(s).single { it.first <= b && it.end >= b + 2 * RATE }; assertTrue(b - at.first >= 0.45 * RATE, "a pause of $pause s leaves ${(b - at.first).toDouble() / RATE} s") }
+  }
 }

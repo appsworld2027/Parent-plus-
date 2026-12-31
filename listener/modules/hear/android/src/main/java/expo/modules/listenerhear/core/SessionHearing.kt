@@ -62,7 +62,7 @@ class SessionHearing(
     if (written - base > (t - openedAt) * 2 * RATE / 1000 + RATE) return 50
     if (restAt >= rest.size) {
       val s = try { if (written >= until) null else feed.read(written, minOf(RATE / 10L, until - written).toInt()) } catch (_: Exception) {
-        val to = minOf(written + 5 * RATE, maxOf(written + 1, minOf(feed.until(), until)))
+        val to = minOf(feed.past(written), maxOf(written + 1, minOf(feed.until(), until)))
         paper.gap(Gap(secondsOf(written), secondsOf(to), "The recording cannot be read here")); end(); openAfter = to; return 50
       }
       if (s == null) { if (written >= until || (feed.ended && written >= feed.until())) end(); return 50 }

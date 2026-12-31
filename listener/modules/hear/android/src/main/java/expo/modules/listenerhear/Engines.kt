@@ -41,9 +41,7 @@ internal object Engines {
   private fun off(id: String, why: String) = Able(id, why, null, "phone", emptyList())
   fun of(c: Context, id: String): Able = when (id) { "shruti" -> shruti(); "android" -> android(c); else -> all(c).firstOrNull { it.id == id } ?: throw Refusal("This engine does not run on this phone") }
 
-  /** Asked once: later the answer would wait for the stretch she hears at that moment. */
-  private val shrutiMissing by lazy { Shruti.missing() }
-  private fun shruti() = Able("shruti", shrutiMissing, "Shruti on Cactus 4.2.2", "phone", listOf("hi", "en"))
+  private fun shruti() = Able("shruti", Shruti.missing(), "Shruti on Cactus 4.2.2", "phone", listOf("hi", "en"))
   /** The model stays out of every backup and lies outside the classes. */
   @Synchronized private fun openShruti(c: Context): Shruti {
     val file = Model.put(File(c.noBackupFilesDir, Shruti.MODEL), Shruti.BYTES) { c.assets.open(Shruti.MODEL) }

@@ -63,7 +63,8 @@ class Cutter(private val rule: Rule = Rule()) {
     if (start < 0) { val keep = at(rule.edge); if (n > keep + 50) drop((n - keep) * frame); return null }
     val quiet = n - 1 - spoken.lastIndexOf(true)
     if (start > at(rule.edge) + 50) { drop((start - at(rule.edge)) * frame); return null }
-    if (quiet >= at(rule.silence)) return cut(size, trimmed(n))
+    // Who speaks at this very moment still gets the room before the first word.
+    if (quiet >= at(rule.silence)) return cut((n - at(rule.edge)) * frame, trimmed(n))
     // At the middle of the pause: both sides keep a piece of it.
     if (n >= at(rule.short) && quiet >= at(rule.pause)) { val m = (n - quiet / 2) * frame; return cut(m, m) }
     if (n >= at(rule.long)) { val m = quietest(at(rule.short), n) * frame; return cut(m, m) }

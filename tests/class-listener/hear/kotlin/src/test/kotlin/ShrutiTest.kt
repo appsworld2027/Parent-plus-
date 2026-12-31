@@ -57,4 +57,8 @@ class ShrutiTest {
   }
   @Test fun `where the program part is missing it says so and does not throw`() { org.junit.Assume.assumeTrue(System.getenv("LISTENER_REAL") == null); assertTrue(Shruti.missing()!!.isNotBlank()) }
   @Test fun `the samples are given on unchanged`() { var got = ShortArray(0); val s = hiss(0.5, 9000); Shruti(Pretend { got = it; """{"words":[]}""" }).hear(s, "en", emptyList()); assertContentEquals(s, got) }
+  @Test fun `asking whether she can run does not wait for the stretch she hears`() {
+    val inside = java.util.concurrent.CountDownLatch(1); val go = java.util.concurrent.CountDownLatch(1); val t = thread { Shruti(Pretend { inside.countDown(); go.await(); """{"words":[]}""" }).hear(second, "en", emptyList()) }
+    try { inside.await(); val asked = thread { Shruti.missing() }; asked.join(2000); assertFalse(asked.isAlive) } finally { go.countDown(); t.join() }
+  }
 }

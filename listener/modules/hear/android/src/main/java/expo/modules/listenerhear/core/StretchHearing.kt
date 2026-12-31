@@ -22,7 +22,7 @@ class StretchHearing(
     while (!stop() && why == null) {
       if (!calm()) { sleep(1000); continue }
       if (next >= until) break
-      val s = try { feed.read(next, minOf(RATE.toLong(), until - next).toInt()) } catch (e: Exception) { lost(); continue }
+      val s = try { feed.read(next, minOf(RATE.toLong(), until - next).toInt()) } catch (e: Exception) { lost(stop); continue }
       if (s == null) { if (feed.ended && next >= feed.until()) break; sleep(200); continue }
       loud.add(s, next)
       val from = next; next += s.size
@@ -35,9 +35,9 @@ class StretchHearing(
     return why
   }
 
-  private fun lost() {
-    val to = minOf(next + 5 * RATE, maxOf(next + 1, minOf(feed.until(), until)))
-    hear(cutter.finish()) { false }
+  private fun lost(stop: () -> Boolean) {
+    val to = minOf(feed.past(next), maxOf(next + 1, minOf(feed.until(), until)))
+    hear(cutter.finish(), stop); if (stop()) return
     paper.gap(Gap(secondsOf(next), secondsOf(to), "The recording cannot be read here")); next = to
   }
 

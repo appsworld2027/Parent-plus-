@@ -23,22 +23,22 @@ export const FILES = [
 
 const right = (f, body) => body.length === f.bytes && createHash('sha256').update(body).digest('hex') === f.sha256;
 
-async function bodyOf(f, get, wait) {
+async function bodyOf(f, get, wait, patience) {
   for (let turn = 1; ; turn++) {
     let answer, why;
-    try { answer = await get(f.url); if (answer.ok) return Buffer.from(await answer.arrayBuffer()); why = `answer ${answer.status}`; } catch (e) { why = String(e?.cause?.message ?? e?.message ?? e); }
+    try { answer = await get(f.url, { signal: AbortSignal.timeout(patience) }); if (answer.ok) return Buffer.from(await answer.arrayBuffer()); why = `answer ${answer.status}`; } catch (e) { why = String(e?.cause?.message ?? e?.message ?? e); }
     const later = !answer || answer.ok || answer.status === 429 || answer.status >= 500;
     if (!later || turn === 6) throw new Error(`${f.path}: the maker's host did not give it (${why})`);
     await wait(turn * 10_000);
   }
 }
 
-export async function fetchAll({ files = FILES, to = FOLDER, linux = false, get = url => fetch(url), wait = ms => new Promise(r => setTimeout(r, ms)), say = () => {} } = {}) {
+export async function fetchAll({ files = FILES, to = FOLDER, linux = false, get = (url, how) => fetch(url, how), /** Milliseconds for one try. */ patience = 180_000, wait = ms => new Promise(r => setTimeout(r, ms)), say = () => {} } = {}) {
   for (const f of files) {
     if (f.only === 'linux' && !linux) continue;
     const place = join(to, f.path);
     if (existsSync(place)) { if (right(f, readFileSync(place))) { say(`there     ${f.path}`); continue; } rmSync(place); }
-    const body = await bodyOf(f, get, wait);
+    const body = await bodyOf(f, get, wait, patience);
     if (!right(f, body)) throw new Error(`${f.path}: this is not the file we know (length or sha256 differs), so it is refused`);
     mkdirSync(dirname(place), { recursive: true });
     // Under its own name only when it is whole.

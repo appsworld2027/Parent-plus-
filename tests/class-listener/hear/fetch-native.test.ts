@@ -64,4 +64,8 @@ describe('what is fetched', () => {
     for (const f of FILES) execFileSync('git', ['check-ignore', '-q', join(FOLDER, f.path)]);
     expect(execFileSync('git', ['ls-files', 'listener', 'scripts/listener', 'tests/class-listener'], { encoding: 'utf8' }).split('\n').filter(f => /\.(cact|a|so|onnx|wasm)$/.test(f))).toEqual([]); expect(existsSync('listener/modules/hear/native/.gitignore')).toBe(true);
   });
+  it('gives up on a host that never answers, and says so', async () => {
+    const never = (_: string, o?: { signal?: AbortSignal }) => new Promise<Response>((_yes, no) => o?.signal?.addEventListener('abort', () => no(o.signal!.reason)));
+    await expect(fetchAll({ files: [file('lib/a.a', 'engine')], to, get: never, wait, patience: 5 })).rejects.toThrow(/lib\/a\.a.*did not give it/);
+  });
 });
