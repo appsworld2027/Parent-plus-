@@ -20,7 +20,7 @@ noises = [f for i, f in enumerate(files(f'{data}/rirs/*/pointsource_noises/*.wav
 libri = f"{data}/libri/LibriSpeech/{'dev-clean' if split == 'tune' else 'test-clean'}"
 sexes = {l.split('|')[0].strip(): l.split('|')[1].strip() for l in open(f'{data}/libri/LibriSpeech/SPEAKERS.TXT') if not l.startswith(';')}
 # Kokoro's own list: the second letter of a voice's name.
-KOKORO = 'F' * 11 + 'M' * 9 + 'F' * 4 + 'M' * 4 + 'FMFFFMMFMFFFFMFMMFFFFMMMM'
+KOKORO = 'F' * 11 + 'M' * 9 + 'F' * 4 + 'M' * 4 + 'FMMFFFMMFMFFFFMFMMFFFFMMMM'
 speakers = [os.path.basename(p) for p in files(f'{libri}/*')]
 
 def room(x, r, scene):
@@ -66,6 +66,6 @@ def one(job):
     return dict(kind=kind, who=who, sex=sex, sample=np.array(prints[:3]), prints=np.array(prints[3:]), what=[(l, g, sc) for l, g, _ in clips for sc in SCENES])
 
 if __name__ == '__main__':
-    jobs = [('real', s) for s in speakers] + [('computer', str(v)) for v in range(53) if (v % 2 == 1) == (split == 'tune')]
+    jobs = [('real', s) for s in speakers] + [('computer', str(v)) for v in range(54) if (v % 2 == 1) == (split == 'tune')]
     with Pool(4) as p: rows = p.map(one, jobs, chunksize=1)
     np.save(out, np.array(rows, dtype=object), allow_pickle=True); print(len(rows), 'voices,', sum(len(x['what']) for x in rows), 'stretches')
