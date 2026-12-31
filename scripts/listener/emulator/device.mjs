@@ -19,6 +19,16 @@ export async function until(what, seconds, look) {
   for (;;) { const got = await look(); if (got) return got; if (Date.now() > end) throw new Error(`${what}: not within ${seconds} s`); await wait(1); }
 }
 
+/** Root, asked for until the phone really gives it: right after the start its door can still be closed, and `adb root` starts that door anew. */
+export async function asRoot(seconds = 120) {
+  const end = Date.now() + seconds * 1000; let said = '';
+  for (;;) {
+    try { said = run(ADB, ['root'], 20_000).trim(); await wait(3); run(ADB, ['wait-for-device'], 20_000); const uid = shell('id -u'); if (uid === '0') return; said += ` (the shell is user ${uid || 'unknown'})`; } catch (e) { said = String(e instanceof Error ? e.message : e); }
+    if (Date.now() > end) throw new Error(`the emulator did not give root within ${seconds} s: ${said.trim()}`);
+    await wait(2);
+  }
+}
+
 export async function boot() {
   mkdirSync(OUT, { recursive: true });
   const log = createWriteStream(join(OUT, 'emulator.log'));
@@ -27,7 +37,7 @@ export async function boot() {
   let ended = false; emulator.on('exit', () => { ended = true; });
   adb('start-server');
   await until('the emulator is ready', 600, () => { if (ended) throw new Error(`the emulator ended: ${readFileSync(join(OUT, 'emulator.log'), 'utf8').slice(-1500)}`); return maybe('getprop sys.boot_completed') === '1'; });
-  adb('root'); await wait(3); adb('wait-for-device');
+  await asRoot();
   for (const s of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) shell(`settings put global ${s} 0`);
   shell('settings put secure stylus_handwriting_enabled 0'); // its first-time help would cover the form
   shell('settings put system screen_off_timeout 1800000'); // only a journey turns the screen off

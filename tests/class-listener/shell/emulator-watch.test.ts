@@ -19,6 +19,8 @@ const phone = vi.hoisted(() => ({
   },
   /** Numbers of the notices the app has posted. The channel "Recording stopped" stands in `dumpsys notification` as soon as a recording starts. */
   notices: [] as number[],
+  /** `adb root`: how often it still refuses (right after the start the phone closes the door), and who the shell is. */
+  root: { refuses: 0, uid: '0', asked: 0 },
   /** What Android's own `uiautomator dump` left in its file: while a class is recorded the clock moves, it never gets its still second, gives up with exit code 0 and leaves the old file. */
   left: '',
   length: () => phone.app.from ? Math.floor(((phone.app.to || Date.now()) - phone.app.from) / 5000) * 5 : 0,
@@ -39,7 +41,8 @@ const phone = vi.hoisted(() => ({
         else if (verb === 'I') t.rules.unshift({ text: rest.replace(/^1 /, ''), packets: 0 });
         else if (verb === 'D') { if (chain === 'OUTPUT') t.jump = ''; else t.rules = t.rules.filter(r => r.text !== rest); }
         else if (verb === 'L') out += ['Chain X', '    pkts      bytes target     prot opt in     out     source               destination', ...(chain === 'OUTPUT' ? [t.jump, `      99     9900 fw_OUTPUT  all  --  *      *       ${any}            ${any}`] : t.rules.map(r => `    ${r.packets}   60 RETURN     ${r.text.includes('tcp') ? 'tcp' : 'all'}  --  *      ${r.text.includes('-o lo') ? 'lo' : '*'}       ${any}            ${/-d (\S+)/.exec(r.text)?.[1] ?? any}            ${(p => p ? `tcp dpt:${p} ` : '')(/--dport (\d+)/.exec(r.text)?.[1])}${(u => u ? `owner UID match ${u}` : '')(/--uid-owner (\d+)/.exec(r.text)?.[1])}`))].join('\n');
-      } else if (c.startsWith('pm list')) out = 'package:com.parentplus.coach.listener uid:10213';
+      } else if (c === 'id -u') out = phone.root.asked > phone.root.refuses ? phone.root.uid : '2000';
+      else if (c.startsWith('pm list')) out = 'package:com.parentplus.coach.listener uid:10213';
       else if (c.startsWith('am start')) { phone.open = true; phone.onOpen(); }
       else if (c.startsWith('pidof')) out = phone.open ? '4711' : '';
       else if (c.startsWith('dumpsys window')) out = `mCurrentFocus=Window{1 u0 ${phone.open ? 'com.parentplus.coach.listener/.MainActivity' : 'launcher'}}`;
@@ -63,6 +66,7 @@ vi.mock('node:child_process', () => ({
   spawn: () => ({ kill() {}, unref() {} }),
   execFileSync: (program: string, args: string[]) => {
     if (args[0] === 'shell') return phone.shell(args[1]!);
+    if (args[0] === 'root' && ++phone.root.asked <= phone.root.refuses) throw new Error('adb: unable to connect for root: closed');
     if (args.includes('/data/local/tmp/ui.xml')) return phone.left;
     if (args[0] === 'exec-out' && args[1]!.includes('app_process')) return phone.reader();
     if (args[0] === 'push') { phone.said.push(args.join(' ')); if (args[2] === '/sdcard/Android/data/com.parentplus.coach.listener/files/test-sound.wav') phone.app.file = args[1]!; }
@@ -77,7 +81,7 @@ vi.mock('node:child_process', () => ({
   },
 }));
 vi.mock('node:fs', async real => ({ ...await real<typeof import('node:fs')>(), writeFileSync: () => {}, mkdirSync: () => {} }));
-const { past, screen, watchTraffic } = await import('../../../scripts/listener/emulator/device.mjs');
+const { asRoot, past, screen, watchTraffic } = await import('../../../scripts/listener/emulator/device.mjs');
 const { JOURNEYS, LATE, perform } = await import('../../../scripts/listener/emulator/journeys.mjs');
 
 const HOME = 'own.supabase.example';
@@ -88,6 +92,13 @@ const world = () => ({ proxy: phone.proxy, since: Date.now() });
 beforeEach(() => { vi.useFakeTimers(); Object.assign(phone, { chains: {}, said: [], open: true, network: true, onOpen: () => {}, onTry: () => {}, app: { at: 'plain', fields: {}, into: '', from: 0, to: 0, file: '', used: '' } }); phone.proxy.seen.length = 0; Object.assign(phone.proxy, { up: true, proven: false }); phone.notices = []; });
 afterEach(() => { vi.useRealTimers(); delete JOURNEYS['planted']; });
 
+it('SHELL-63 root is asked for until the phone gives it: a door still closed after the start is no end, a phone that never gives it is a clear one', async () => {
+  const ask = async (refuses: number, uid = '0') => { phone.root = { refuses, uid, asked: 0 }; const from = Date.now(); try { await through(asRoot()); return { asked: phone.root.asked, said: '' }; } catch (e) { expect(Date.now() - from).toBeLessThan(150_000); return { asked: phone.root.asked, said: String(e) }; } };
+  expect(await ask(0)).toEqual({ asked: 1, said: '' });
+  expect(await ask(3)).toEqual({ asked: 4, said: '' });
+  expect((await ask(1e9)).said).toMatch(/root.*unable to connect for root: closed/s);
+  expect((await ask(0, '2000')).said).toMatch(/root.*2000/s); // "adb root" ended well, but it is not root
+});
 it('SHELL-41 the try-out has a rule and a counter of its own: the counter of the app stays 0 and is never set back', async () => {
   await through(watchTraffic(phone.proxy, 8899));
   expect(past()).toBe(0); expect(phone.said.filter(l => / -Z/.test(l))).toEqual([]); expect(phone.proxy.seen).toEqual([]);
