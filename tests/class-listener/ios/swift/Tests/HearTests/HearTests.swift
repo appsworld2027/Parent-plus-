@@ -5,6 +5,23 @@ import XCTest
 private func tone(_ seconds: Double, _ size: Double = 6000) -> [Int16] { (0..<Int(seconds * 16000)).map { Int16(size * sin(Double($0) / 5)) } }
 private func quiet(_ seconds: Double) -> [Int16] { (0..<Int(seconds * 16000)).map { Int16($0 % 7) } }
 
+/// The words of a text, small letters, without points and commas.
+func spoken(_ text: String) -> [String] { text.lowercased().split { !($0.isLetter || $0.isNumber || $0 == "'") }.map(String.init) }
+/// Words put in, left out or changed: the fewest that make one text of the other.
+func wrongWords(_ a: [String], _ b: [String]) -> Int {
+  var row = Array(0...b.count)
+  for (i, x) in a.enumerated() { var next = [i + 1]; for (j, y) in b.enumerated() { next.append(min(row[j] + (x == y ? 0 : 1), row[j + 1] + 1, next[j] + 1)) }; row = next }
+  return row[b.count]
+}
+final class CountTests: XCTestCase {
+  func testWrongWordsAreCountedOneByOne() {
+    let said = spoken("Good morning everyone. Today we practise the forward roll. Kabir, keep your chin down. Very good jumping, now drink some water."); XCTAssertEqual(said.count, 21)
+    XCTAssertEqual(wrongWords(said, said), 0); XCTAssertEqual(wrongWords([], said), 21); XCTAssertEqual(wrongWords(said, []), 21)
+    let heard = "good morning everyone to day we practised the forward role kabir keep your chin down very good jumping now drink some water" // Mac run 52917810277
+    XCTAssertEqual(wrongWords(spoken(heard), said), 4)
+  }
+}
+
 /// Where the sound is cut for an engine that hears one stretch at a time.
 final class StretchTests: XCTestCase {
   private func all(_ s: [Int16], step: Int = 80_000) -> [(from: Double, to: Double)] {
