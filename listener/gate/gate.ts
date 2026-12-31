@@ -9,8 +9,6 @@ import { CLOUD_EARS, mostSeconds } from './ears';
 import { use } from './tap';
 import { say, WORDS } from './words';
 
-/** The gate, and how many requests each service has left today; null: not asked yet. */
-export type OpenGate = Gate & { left(): Left | null };
 export type Store = { getItem(key: string): Promise<string | null>; setItem(key: string, value: string): Promise<void>; removeItem(key: string): Promise<void> };
 export type Outside = { url: string; key: string; fetch: typeof fetch; /** The safe store of the phone. */ store: Store; now?: () => number };
 
@@ -18,6 +16,8 @@ const KEY = 'listener.signin', JSON_LETTERS = 100_000, LANGUAGES = ['en', 'hi', 
 const SERVICE = { 'cloudflare-whisper': 'cloudflare', 'groq-whisper': 'groq', 'sarvam-saaras': 'sarvam', 'cloudflare-feedback': 'cloudflare', 'groq-feedback': 'groq' } as const satisfies Record<string, LabService>;
 const AIS = ['cloudflare-feedback', 'groq-feedback'] as const;
 const no = (code: string, left?: number): Failure => ({ ok: false, code, ...(left !== undefined && { left }) });
+/** What had left before it failed: the text itself, or the lab's list of calls. */
+const promptOf = (v: unknown): { sent?: string } => { const all = typeof v === 'string' ? v : Array.isArray(v) ? v.map(x => (x as { body?: unknown } | null)?.body).filter(b => typeof b === 'string').join('\n\n') : ''; return all ? { sent: all } : {}; };
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v), str = (v: unknown): v is string => typeof v === 'string';
 const isLeft = (v: unknown): v is Left => !!v && typeof v === 'object' && SERVICES.every(s => num((v as Left)[s]));
 const known = (code: unknown): code is string => str(code) && (Object.hasOwn(LAB_ERRORS, code) || Object.hasOwn(WORDS, code));
@@ -33,7 +33,7 @@ function transcriptOf(t: Partial<LabTranscript>, engine: EngineId, tap: Tap, ms:
   return utterances.length ? { classId: tap.classId, engine, runsAs: str(t.engine) ? t.engine : engine, stays: 'leaves', from: tap.from, to: tap.to, utterances, ms, gaps: [] } : null;
 }
 
-export function createGate(d: Outside): OpenGate {
+export function createGate(d: Outside): Gate {
   let left: Left | null = null, saving: Promise<unknown> = Promise.resolve(), opened: Promise<Session> | null = null;
   // The session of the Admin pages wants a store that answers at once; the safe store does not. So it is read once and written behind.
   function session(): Promise<Session> {
@@ -56,7 +56,7 @@ export function createGate(d: Outside): OpenGate {
       if (r.ok && j?.ok === true) return j as { ok: true };
       const code = j?.ok === false && known(j.code) ? j.code : r.ok ? 'BAD_ANSWER' : r.status === 401 ? 'SIGN_IN' : r.status === 504 || r.status === 546 ? 'SLOW' : 'PROVIDER';
       if (code === 'SIGN_IN') { s.refused(t.token); await saving; }
-      return no(code, service && isLeft(j?.left) ? j.left[service] : num(j?.left) ? j.left : undefined);
+      return { ...no(code, service && isLeft(j?.left) ? j.left[service] : num(j?.left) ? j.left : undefined), ...(door === 'class-summary' && promptOf(j?.sent)) };
     } catch { return no(stop.signal.aborted ? 'SLOW' : 'OFFLINE'); } finally { clearTimeout(late); }
   }
 
@@ -89,7 +89,7 @@ export function createGate(d: Outside): OpenGate {
       // The function that is live before the new door answers so.
       if (!a.ok) return a.code === 'INVALID' ? { ...a, code: 'NOT_THERE_YET' } : a;
       const rest = isLeft(a.left) ? a.left[SERVICE[engine]] : a.left, s = a as unknown as Extract<ClassSummaryAnswer, { ok: true }>;
-      if (!Array.isArray(s.lines) || !s.lines.every(l => l && str(l.part) && str(l.text) && str(l.quote) && num(l.n) && (l.child === null || str(l.child))) || !Array.isArray(s.dropped) || !str(s.sent)) return no('BAD_ANSWER');
+      if (!Array.isArray(s.lines) || !s.lines.every(l => l && str(l.part) && str(l.text) && str(l.quote) && num(l.n) && (l.child === null || str(l.child))) || !Array.isArray(s.dropped) || !str(s.sent)) return { ...no('BAD_ANSWER'), ...promptOf(a.sent) };
       return { ok: true, engine: str(s.engine) ? s.engine : engine, lines: s.lines, dropped: s.dropped, sent: s.sent, ms: num(s.ms) ? s.ms : 0, left: num(rest) ? rest : left?.[SERVICE[engine]] ?? 0 };
     },
 

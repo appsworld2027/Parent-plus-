@@ -98,6 +98,13 @@ describe('words for the summary', () => {
   it('the function that is live today does not know this door: said plainly', async () => { const w = await signedIn(); expect(await w.gate.words(REQUEST)).toEqual({ ok: false, code: 'NOT_THERE_YET' }); expect(say('NOT_THERE_YET')).toMatch(/not there yet/i); });
   it('a child who is not hidden stays on the phone, and so does the whole request', async () => { const w = await signedIn(); for (const children of [['Mira'], ['Child A', 'Kabir']]) expect(await w.gate.words({ ...REQUEST, children })).toEqual({ ok: false, code: 'NAMES_NOT_HIDDEN' }); expect(w.calls).toHaveLength(0); });
   it('bad form and too much', async () => { const w = await signedIn(); w.answer.with = () => json({ ok: true, lines: 3 }); expect(await w.gate.words(REQUEST)).toEqual({ ok: false, code: 'BAD_ANSWER' }); w.calls.length = 0; expect(await w.gate.words({ ...REQUEST, passages: [{ n: 1, text: 'x'.repeat(100_001) }] })).toEqual({ ok: false, code: 'TOO_LARGE' }); expect(w.calls).toHaveLength(0); });
+  it('a failure after the prompt had left says what had left, whichever way the server writes it', async () => {
+    const w = await signedIn(), ask = async (sent: unknown) => { w.answer.with = () => json({ ok: false, code: 'BAD_ANSWER', left: 6, sent }, 502); return w.gate.words(REQUEST); };
+    expect(await ask('the prompt')).toEqual({ ok: false, code: 'BAD_ANSWER', left: 6, sent: 'the prompt' }); expect(await ask([{ url: 'u', body: 'one' }, { url: 'u', body: 'two' }])).toMatchObject({ sent: 'one\n\ntwo' });
+    for (const none of [undefined, '', [], 5, [{ body: 5 }]]) expect(await ask(none)).toEqual({ ok: false, code: 'BAD_ANSWER', left: 6 });
+    w.answer.with = () => json({ ok: true, lines: 3, sent: 'the prompt' }); expect(await w.gate.words(REQUEST)).toEqual({ ok: false, code: 'BAD_ANSWER', sent: 'the prompt' });
+  });
+  it('a failure of sound carries no prompt', async () => { const w = await signedIn(); w.answer.with = () => json({ ok: false, code: 'FULL', sent: 'x' }, 502); expect(await w.gate.sound(press(), GROQ, 'en')).toEqual({ ok: false, code: 'FULL' }); });
   it('a sign-in the server refuses is over', async () => { const w = await signedIn(); w.answer.with = () => json({ ok: false, code: 'SIGN_IN' }, 401); expect(await w.gate.words(REQUEST)).toEqual({ ok: false, code: 'SIGN_IN' }); await Promise.resolve(); w.answer.with = null; expect(await w.again().cloud()).toEqual({ ok: false, code: 'SIGN_IN' }); });
 });
 

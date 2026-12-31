@@ -1,7 +1,7 @@
 // The gate with the lab's real server function behind it, invented people and an invented tone. Nothing leaves this computer.
 import { lab, wav, ENV, FEEDBACK, json, type Answer } from '../../voice-lab/server-support';
-import { createGate, type OpenGate } from '../../../listener/gate/gate';
-import type { ClassSummaryRequest, Piece, Recorder } from '../../../listener/core/types';
+import { createGate } from '../../../listener/gate/gate';
+import type { ClassSummaryRequest, Gate, Piece, Recorder } from '../../../listener/core/types';
 
 export const NAMES = ['Mira', 'Kabir', 'Anaya'];
 export type Call = { url: string; body: unknown; headers: Record<string, string>; signal?: AbortSignal | null };
@@ -23,7 +23,7 @@ export function fakeRecorder(make: (from: number, to: number) => Uint8Array = (f
   return { recorder, read, files, played, state, at: (s: number, playing = true) => { for (const f of ears) f(s, playing); } };
 }
 
-export type World = { gate: OpenGate; calls: Call[]; kept: Map<string, string>; server: ReturnType<typeof lab>; answer: { with: ((c: Call) => Response | Promise<Response> | null) | null }; again(): OpenGate };
+export type World = { gate: Gate; calls: Call[]; kept: Map<string, string>; server: ReturnType<typeof lab>; answer: { with: ((c: Call) => Response | Promise<Response> | null) | null }; again(): Gate };
 export function world(o: Parameters<typeof lab>[0] & { admin?: boolean; now?: () => number } = {}): World {
   const server = lab({ answer: saysGroq, ...o }), calls: Call[] = [], kept = new Map<string, string>(), answer: World['answer'] = { with: null };
   const net = async (input: unknown, init?: RequestInit): Promise<Response> => {

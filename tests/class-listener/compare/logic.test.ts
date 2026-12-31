@@ -2,9 +2,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { clock, pieceOf, secondsOf, secondsIn } from '../../../listener/compare/piece';
 import { enginesOf } from '../../../listener/compare/engines';
+import type { Recorder } from '../../../listener/core/types';
 import { runCloud, runPhone, type Outcome } from '../../../listener/compare/run';
-import { currentWord, doubts, shown } from '../../../listener/compare/marks';
-import { csv, keep, load, measured, openBook, winner, rowsOfAll, type Book } from '../../../listener/compare/book';
+import { currentWord, doubts, shown, warm } from '../../../listener/compare/marks';
+import { change, csv, keep, load, measured, open, openBook, winner, rowsOfAll, type Book } from '../../../listener/compare/book';
 import { SOUND_OF_GATE } from './gate-stand-in';
 import { can, fakeHearing, heard, INFO } from './support';
 import { fakeRecorder, signedIn } from '../gate/support';
@@ -52,6 +53,9 @@ describe('the marks', () => {
     const a = heard('shruti', 'mira was brave today', 0, {}, [3]), b = heard('android', 'mira was grey today'), c = heard('groq-whisper', 'mira was brave today');
     const d = doubts([a, b, c]); expect(d.get('shruti')).toEqual([false, false, false, true]); expect(d.get('android')).toEqual([false, false, true, false]); expect(d.get('groq-whisper')).toEqual([false, false, false, false]);
   });
+  it('a word close to a listed name, but not that name, is doubtful; the name itself is not', () => { const t = heard('shruti', 'mira kabeer was mera friend'), near = doubts([t], ['Mira', 'Kabir']).get('shruti')!; expect(near[0]).toBe(false); expect(near[2]).toBe(false); expect(near.some(Boolean)).toBe(true); });
+  it('two engines that heard something else altogether: no word is sure', () => { const d = doubts([heard('shruti', 'one two three four'), heard('android', 'red green blue white')]); expect(d.get('shruti')).toEqual([true, true, true, true]); });
+  it('worked out in small steps beforehand, it comes out the same', async () => { const all = [heard('shruti', 'mira was brave'), heard('android', 'mira was grey'), heard('groq-whisper', 'mira is brave')]; await warm(all, INFO.children); expect(doubts(all, INFO.children)).toEqual(doubts(structuredClone(all), INFO.children)); });
   it('one engine alone: its own doubts, nothing invented', () => { expect(doubts([heard('groq-whisper', 'a b')]).get('groq-whisper')).toEqual([false, false]); });
   it('differences stand on the right words, also with stops, two words in one and other letters', () => {
     const t = heard('shruti', 'Mira, – was brave'); t.utterances[0].words.push({ text: 'to day', from: 9, to: 10, score: null, doubtful: false }); const s = shown(t, [false, false, true, false, false], 'मीरा was grey to day');
@@ -81,6 +85,17 @@ describe('the table on the phone', () => {
   });
   it('is kept in the folder of the class and read again; rows of all classes stand together; a spoilt file stops nothing', async () => {
     const r = fakeRecorder(), b = fill(); await r.recorder.write('k1', 'compare.json', JSON.stringify(b)); expect(await load(r.recorder, 'k1')).toEqual(b); r.recorder.classes = async () => ['k1', 'k2', 'k3']; r.files.set('k2/compare.json', '{no'); expect(await rowsOfAll(r.recorder)).toHaveLength(2); expect(await load(r.recorder, 'k3')).toEqual(openBook());
+  });
+  it('changes come one after the other, none is lost, and all are in the file', async () => {
+    const r = fakeRecorder(); r.files.set('k1/class.json', '{}'); const one = (engine: 'shruti' | 'android') => change(r.recorder, 'k1', async b => { await Promise.resolve(); return keep(b, INFO, { from: 0, to: 60 }, [{ engine, ok: true, transcript: heard(engine, 'mira') }], '', LIST); });
+    const [, last] = await Promise.all([one('shruti'), one('android')]); expect(last.kept).toBe(true); expect(last.book.pieces[0].results.map(x => x.row.engine)).toEqual(['shruti', 'android']); expect(await load(r.recorder, 'k1')).toEqual(last.book); expect(await open(r.recorder, 'k1')).toBe(last.book);
+  });
+  it('a file that cannot be read just now is not written over', async () => { const r = fakeRecorder(); r.files.set('k1/class.json', '{}'); r.files.set('k1/compare.json', JSON.stringify(fill())); const read = r.recorder.read; r.recorder.read = async () => { throw new Error('busy'); }; await expect(change(r.recorder, 'k1', b => b)).rejects.toThrow(); r.recorder.read = read; expect((await load(r.recorder, 'k1')).pieces).toHaveLength(1); });
+  it('a phone without room: the result stays on the screen and it is said that it is not kept', async () => { const r = fakeRecorder(); r.files.set('k1/class.json', '{}'); r.recorder.write = async () => { throw new Error('full'); }; const a = await change(r.recorder, 'k1', () => fill()); expect(a.kept).toBe(false); expect(a.book.pieces).toHaveLength(1); });
+  it('a class that was deleted meanwhile does not come back', async () => {
+    const r = fakeRecorder(), gone: string[] = []; (r.recorder as Recorder).remove = async id => { gone.push(id); for (const k of [...r.files.keys()]) if (k.startsWith(`${id}/`)) r.files.delete(k); };
+    expect((await change(r.recorder, 'k1', () => fill())).kept).toBe(false); expect(r.files.size).toBe(0);
+    r.files.set('k1/class.json', '{}'); const write = r.recorder.write; r.recorder.write = async (...a) => { r.files.delete('k1/class.json'); await write(...a); }; await change(r.recorder, 'k1', () => fill()); expect(r.files.size).toBe(0); expect(gone).toEqual(['k1']);
   });
   it('the export: numbers without sound, words or names; what is not known is empty and not 0', () => {
     const b = keep(fill(), INFO, { from: 0, to: 60 }, [{ engine: 'shruti', ok: true, transcript: heard('shruti', 'mira was grey') }], 'Mira was brave', LIST), text = csv(b.pieces.flatMap(p => p.results.map(r => r.row))), lines = text.trim().split('\r\n'); expect(lines).toHaveLength(3); expect(lines[1]).toContain('"33"'); expect(lines[2]).toMatch(/"The service is full just now\.".*"",""/);

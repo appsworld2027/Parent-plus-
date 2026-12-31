@@ -7,7 +7,8 @@ import { doubts, textOf } from './marks';
 import { clock, same, type Span } from './piece';
 import type { Outcome } from './run';
 
-export type Result = { row: CompareRow; transcript: Transcript | null };
+/** `doubtful`: one for each word, so that opening the page again works nothing out. */
+export type Result = { row: CompareRow; transcript: Transcript | null; doubtful?: boolean[] };
 export type KeptPiece = Span & { /** What was really said, as typed; empty: not typed. */ truth: string; results: Result[] };
 export type Book = { v: 1; pieces: KeptPiece[] };
 export const FILE = 'compare.json';
@@ -28,8 +29,8 @@ export function keep(b: Book, info: Pick<ClassInfo, 'id' | 'children'>, s: Span,
     const row: CompareRow = { classId: info.id, from: s.from, to: s.to, engine: o.engine, ok: o.ok, why: o.ok ? null : o.why, stays: t?.stays ?? a?.stays ?? 'unknown', cost: a?.cost ?? 'free', ms: t?.ms ?? null, doubtful: null, wrongPercent: null, namesRight: null, namesSaid: null, winner: o.ok && at >= 0 && results[at].row.winner };
     if (at >= 0) results[at] = { row, transcript: t }; else results.push({ row, transcript: t });
   }
-  const unsure = doubts(results.flatMap(r => r.transcript ?? []));
-  const page: KeptPiece = { from: s.from, to: s.to, truth, results: results.map(r => ({ ...r, row: { ...r.row, doubtful: r.transcript ? unsure.get(r.row.engine)!.filter(Boolean).length : null, ...measured(truth, r.transcript, info.children) } })) };
+  const unsure = doubts(results.flatMap(r => r.transcript ?? []), info.children);
+  const page: KeptPiece = { from: s.from, to: s.to, truth, results: results.map(r => ({ ...r, ...(r.transcript && { doubtful: unsure.get(r.row.engine)! }), row: { ...r.row, doubtful: r.transcript ? unsure.get(r.row.engine)!.filter(Boolean).length : null, ...measured(truth, r.transcript, info.children) } })) };
   return { v: 1, pieces: old ? b.pieces.map(p => (p === old ? page : p)) : [...b.pieces, page] };
 }
 export function winner(b: Book, s: Span, engine: EngineId): Book {
@@ -37,8 +38,23 @@ export function winner(b: Book, s: Span, engine: EngineId): Book {
   return { v: 1, pieces: b.pieces.map(p => (p === page ? { ...p, results: p.results.map(r => ({ ...r, row: { ...r.row, winner: on && r === one } })) } : p)) };
 }
 
-export async function load(recorder: Recorder, classId: string): Promise<Book> {
-  try { const b = JSON.parse(await recorder.read(classId, FILE) ?? 'null') as Book | null; return b?.v === 1 && Array.isArray(b.pieces) && b.pieces.every(p => Array.isArray(p?.results) && p.results.every(r => r?.row)) ? b : openBook(); } catch { return openBook(); }
+function bookIn(text: string | null): Book { try { const b = JSON.parse(text ?? 'null') as Book | null; return b?.v === 1 && Array.isArray(b.pieces) && b.pieces.every(p => Array.isArray(p?.results) && p.results.every(r => r?.row)) ? b : openBook(); } catch { return openBook(); } }
+export const load = (recorder: Recorder, classId: string): Promise<Book> => recorder.read(classId, FILE).then(bookIn, openBook);
+
+/** The books that are open now. A run goes on when its screen is closed, so the newest book lives here and not in the screen. */
+const shelves = new WeakMap<Recorder, Map<string, { book: Book | null; turn: Promise<unknown> }>>();
+function shelf(recorder: Recorder, classId: string) { let all = shelves.get(recorder); if (!all) shelves.set(recorder, (all = new Map())); let one = all.get(classId); if (!one) all.set(classId, (one = { book: null, turn: Promise.resolve() })); return one; }
+/** Fails when the file cannot be read just now: an empty book in its place would be written over the full one. */
+export async function open(recorder: Recorder, classId: string): Promise<Book> { const s = shelf(recorder, classId); return s.book ?? (s.book = bookIn(await recorder.read(classId, FILE))); }
+/** One change after the other. `kept` false: only in memory, because the phone could not write it or the class was deleted; a deleted class does not come back. */
+export function change(recorder: Recorder, classId: string, f: (b: Book) => Book | Promise<Book>): Promise<{ book: Book; kept: boolean }> {
+  const s = shelf(recorder, classId), there = async () => await recorder.read(classId, 'class.json') !== null;
+  const work = async () => {
+    const book = await f(await open(recorder, classId)); s.book = book;
+    try { if (!await there()) return { book, kept: false }; await recorder.write(classId, FILE, JSON.stringify(book)); if (await there()) return { book, kept: true }; await recorder.remove(classId); } catch { /* said on the screen */ }
+    return { book, kept: false };
+  };
+  const next = s.turn.then(work, work); s.turn = next.catch(() => undefined); return next;
 }
 export const rowsOf = (b: Book): CompareRow[] => b.pieces.flatMap(p => p.results.map(r => r.row));
 export async function rowsOfAll(recorder: Recorder): Promise<CompareRow[]> { const ids = await recorder.classes().catch((): string[] => []); return (await Promise.all(ids.map(async id => rowsOf(await load(recorder, id))))).flat(); }
