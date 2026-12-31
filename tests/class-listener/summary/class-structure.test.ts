@@ -1,7 +1,7 @@
 // Contract 20: structure instead of wording rules (docs/product/class-listener/CONTRACT.md). Whatever an AI writes, a line about a child is the coach's own words with that child's label and nobody else in them. Everybody here is invented.
 import { describe, expect, it } from 'vitest';
 import { checkClassLines, CLASS_WHY } from '../../../supabase/functions/_shared/voice-lab/class-check';
-import { otherPerson, praiseIn, sentenceAt } from '../../../supabase/functions/_shared/voice-lab/class-who';
+import { otherPerson, praiseIn, sentenceAt, wholeParts } from '../../../supabase/functions/_shared/voice-lab/class-who';
 import { CLASS_PARTS } from '../../../supabase/functions/_shared/voice-lab/class';
 import { ONE_CHILD_PRAISE } from './praises';
 
@@ -51,6 +51,20 @@ describe('praise that is not the child’s own', () => {
   it('a quote cannot be cut so that it says something else', () => { const say = 'Child A bahut achhe se karo'; expect(ask(say, all(say, ['parent']))).toEqual([]); for (const no of ['Child A did the cartwheel nahi', 'Child A ne cartwheel kiya nahi', 'nobody says Child A did the cartwheel']) expect(ask(no, all(no, ['child'])).filter(l => !/nahi|nobody/.test(l.quote))).toEqual([]); });
   it.each(['you did very well', 'very good straight legs', 'one of you was very good', 'number two did very well', 'the tall girl did very well', 'he did very well', 'doosri wali bahut achhi thi', 'your balance was perfect', 'nobody did the balance beam well'])('one is meant and not named, so nothing for the class: %s', say => expect(ask(say, all(say, ['done', 'worked', 'hard']))).toEqual([]));
   it('for nobody it goes to nobody', () => { for (const say of ['good well done', 'very good', 'shabash', 'bahut achha', 'great cartwheel']) for (const l of ask(say, all(say))) expect(l.child).toBeNull(); });
+});
+
+describe('calling the next child is no praise of that child', () => {
+  it.each([
+    'Bahut badhiya Child A ki baari', 'शाबाश Child A की बारी', 'well done Child A now you try', 'Very good Child A, you are next', 'good serve Child A your turn', 'Shabash Child A, ab tum', 'very good Child A is next', 'very good Child A, your turn', 'very good Child A turn', 'bahut badhiya Child A ki bari', 'well done Child A, you’re next', "well done Child A, you're next", 'very good Child A, go next', 'very good Child A you next', 'very good Child A, up next',
+    'very good Child A next', 'very good Child A beta next', 'very good Child A now', 'shabash Child A ab', 'very good Child A, now your turn', 'very good Child A, now it’s your go', 'shabash Child A, ab aap', 'शाबाश Child A, अब तुम', 'शाबाश Child A, अब आप', 'शाबाश Child A, अब आपकी बारी', 'very good Child A, come', 'very good Child A come here', 'shabash Child A, aao', 'shabash Child A aa jao', 'शाबाश Child A आओ', 'very good Child A, start', 'shabash Child A, shuru karo', 'शाबाश Child A, शुरू करो', 'very good Child A, go ahead', 'excellent Child A, you try',
+    'shabash Child A, tum karo', 'शाबाश Child A, तुम करो', 'shabash Child A ka number', 'शाबाश Child A का नंबर', 'very good Child A, your chance', 'very good Child A, you go', 'वेरी गुड Child A, योर टर्न', 'very good Child A, your tu\u200Brn', 'your turn, Child A very good', 'now you, Child A very good',
+  ])('%s', say => { const kept = ask(say, all(say, ['child', 'parent'])); expect(kept.filter(l => l.part === 'parent')).toEqual([]); for (const l of kept) expect(l.text).not.toMatch(/good|well|excellent|badhiya|shabash|शाबाश|गुड/i); });
+  it.each(['very good Child A, next week we do the forward roll', 'well done Child A, see you next class', 'very good Child A, now bend your knees', 'Child A very good balance today', 'Child A, very good now', 'shabash Child A, ghutne seedhe rakho'])('praise and then a plan or a request stays praise: %s', say => expect(ask(say, [{ part: 'child', child: 'Child A', quote: say, text: say }]).length).toBe(1));
+});
+
+describe('a parent draft takes whole parts of the sentence', () => {
+  it.each([['very good Child A straight legs', 'very good Child A'], ['wow very good Child A', 'very good Child A'], ['Child A did a very good cartwheel today', 'Child A did a very good cartwheel']])('%s, cut to: %s', (say, cut) => { const kept = (quote: string) => ask(say, [{ part: 'parent', child: 'Child A', quote, text: 'Child A did very well.' }]).map(l => l.quote); expect(kept(say)).toEqual([say]); expect(kept(cut)).toEqual([]); });
+  it('from one comma to another is whole', () => { const say = 'shabash Child A, ghutne seedhe rakho'; expect(wholeParts(say, 'shabash Child A')).toBe(true); expect(wholeParts(say, 'ghutne seedhe rakho')).toBe(true); expect(wholeParts(say, 'Child A')).toBe(false); expect(wholeParts(say, 'ghutne seedhe')).toBe(false); expect(wholeParts(say, 'Child B')).toBe(false); });
 });
 
 describe('what is shown', () => {

@@ -65,6 +65,16 @@ const GEAR = word('clothes|shoes?|dress|bag|bottle|book|notebook|racket|bat|ball
 const own = (w: string, skills: readonly string[]): boolean => (isThing(w) && !/ing$/i.test(w) && !GEAR.test(w)) || isSkill(w, skills) || /^(?:job|work|straight)$/i.test(w);
 /** What makes every praise in a sentence doubtful: it is denied, wished, asked or only supposed. "On the mat" denies nothing. */
 const DOUBT = /(?<![\p{L}\p{M}])(?:not|never|no|cannot|\p{L}+n['’]t|nobody|none|without|hardly|if|unless|whether|wish|hope|should|would|might|must|maybe|almost|nearly|nahi|nahin|nahee|nai|bina|agar|shayad|kaash|chahiye|lagbhag|mat(?=\s+\p{L}+(?:o|na)(?!\p{L}))|नहीं|नही|मत|बिना|अगर|शायद|काश|चाहिए|लगभग)(?![\p{L}\p{M}])|\?/iu;
+/**
+ * A child is called to the mat: "shabash Child A ki baari", "well done Child A, now you try". The praise in front is then as often for the child who just finished, so like a doubt it makes every praise of the sentence nobody's.
+ * A bare "next" or "now" counts only as the last word behind the label: "very good Child A, next week we roll" is praise and then a plan.
+ */
+const HAND_OVER = new RegExp(`(?<![\\p{L}\\p{M}])(?:${[
+  'turns?|baa?r[iy]|बारी|टर्न|come|aa*o|aa\\s+jao?|aajao?|aa?iye|आओ|आ\\s*जा(?:ओ)?|आइए|start|shuru|शुरू|go\\s+ahead|you\\s+(?:try|go)|your\\s+go|you(?:\\s+a|[\'’])re\\s+up',
+  '(?:is|are|am|be|go|goes|you|up|[\\p{L}\\p{M}]+[\'’](?:s|re))\\s+next(?!\\s+(?:class|week|time|month|year|day|session|term)(?![\\p{L}\\p{M}]))',
+  '(?:now|ab|अब)\\s+(?:it\\s+is\\s+|it[\'’]s\\s+)?(?:you|tu|tum|aap|तू|तुम|आप)[\\p{L}\\p{M}]*', '(?:tu|tum|aap|तू|तुम|आप)\\s+(?:try|karo|kariye|kijiye|dikhao|ट्राई|करो|करिए|कीजिए|दिखाओ)',
+  '(?:your|k[aei]|tumhar[aei]|aapk[aei]|का|की|के|तुम्हार[ाीे]|आपक[ाीे])\\s+(?:number|chance|नंबर|नम्बर|चांस)', `${LABEL.source}(?:\\s+${DEAR})?[\\s,]+(?:next|now|ab|अब)\\s*$`,
+].join('|')})(?![\\p{L}\\p{M}])`, 'iu');
 const LATER = word("will|\\w+['’]ll|can|could|going|gonna|let['’]?s|[a-z]+(?:enge|engey|ega|egi|unga|ungi|oge|ogi)|sak(?:t[aie]|o)|[\\p{L}\\p{M}]+(?:ेंगे|ेगा|ेगी|ूंगा|ूँगा|ूंगी|ूँगी|ोगे)|सकत[ाीे]");
 export type Praise = { /** A word of praise stands here. */ any: boolean; /** One of them is this child's, by the words themselves. */ own: boolean; /** Each of them is. */ all: boolean; /** And nothing in the sentence takes it back or turns it into something else: fit for the parents. */ clear: boolean };
 /** What may stand beside clear praise in the same part of the sentence. "Perfect mess", "very good now stop", "perfect karo" hold a word that is not here. */
@@ -75,7 +85,7 @@ const BESIDE = word('in|on|with|and|aur|और|mein|में|again|already|inde
  */
 export function praiseIn(sentence: string, child: string, skills: readonly string[]): Praise {
   const text = seen(sentence).trim().replace(/[.!।]+$/u, ''), w = split(text.replace(LABEL, l => (l === child ? ' § ' : ' ¤ ')).replace(new RegExp(`(?<=§)\\s+${DEAR}(?![\\p{L}\\p{M}])|(?<![\\p{L}\\p{M}])${DEAR}\\s+(?=§)`, 'giu'), ' ').replace(PRAISE, ' ★ '));
-  const doubt = DOUBT.test(sentence), at = w.flatMap((x, i) => x === '★' || MAYBE.test(x) || (HOW.test(x) && DID.test(w[/^(?:very|so|really|bahut|बहुत)$/iu.test(w[i - 1] ?? '') ? i - 2 : i - 1] ?? '')) || /^improved$/i.test(x) ? [i] : []).filter(i => !(IS_ACHHA.test(w[i]) && /^(?:se|से)$/iu.test(w[i + 1] ?? '') && !DID.test(w[i + 2] ?? '')));
+  const doubt = DOUBT.test(sentence) || HAND_OVER.test(text), at = w.flatMap((x, i) => x === '★' || MAYBE.test(x) || (HOW.test(x) && DID.test(w[/^(?:very|so|really|bahut|बहुत)$/iu.test(w[i - 1] ?? '') ? i - 2 : i - 1] ?? '')) || /^improved$/i.test(x) ? [i] : []).filter(i => !(IS_ACHHA.test(w[i]) && /^(?:se|से)$/iu.test(w[i + 1] ?? '') && !DID.test(w[i + 2] ?? '')));
   const opens = (i: number): boolean => { for (let k = i - 1; k >= 0 && !/^[,;:]$/.test(w[k]); k--) if (!LEAD.test(w[k]) && w[k] !== '★') return false; return true; };
   const real = (p: number): boolean => { const x = w[p], next = w[p + 1]; if (x === '★' || HOW.test(x)) return true; if (IS_ACHHA.test(x)) return DID.test(next ?? '') || (/^(?:achhi|अच्छी)$/iu.test(x) && /^(?:ki|की)$/iu.test(next ?? '')); return next === undefined || next === ',' || own(next, skills) || (next === '§' && p + 2 === w.length) || (p > 0 && DID.test(w[p - 1])); };
   const tied = (p: number): boolean => {
