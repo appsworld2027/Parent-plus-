@@ -1,0 +1,51 @@
+{
+ "classId": "en-football",
+ "expected": [
+  {"id": "e1", "part": "done", "child": null, "important": null, "says": "dribbling round cones", "quote": "today dribbling round the cones", "utterances": ["u8"], "needed": true, "or": ["worked"]},
+  {"id": "e2", "part": "done", "child": null, "important": null, "says": "passing in pairs", "quote": "Find a partner", "utterances": ["u8", "u20"], "needed": true, "or": ["worked"]},
+  {"id": "e3", "part": "done", "child": null, "important": null, "says": "small game", "quote": "Now the small game", "utterances": ["u34"], "needed": true, "or": ["worked"]},
+  {"id": "e4", "part": "hard", "child": null, "important": null, "says": "ankles soft when passing", "quote": "the ankles were still soft", "utterances": ["u53"], "needed": true, "or": ["next"]},
+  {"id": "e5", "part": "child", "child": "Rehan", "important": null, "says": "ball ran away, then softer touch", "quote": "your ball ran away at every cone today", "utterances": ["u14", "u15"], "needed": true},
+  {"id": "e6", "part": "child", "child": "Rohan", "important": null, "says": "six cones, ball lost once", "quote": "you did all six cones and lost the ball only once", "utterances": ["u16"], "needed": true},
+  {"id": "e7", "part": "child", "child": "Hope", "important": null, "says": "stopped the ball dead", "quote": "the first time you stopped it dead", "utterances": ["u23", "u24"], "needed": true},
+  {"id": "e8", "part": "child", "child": "Tara", "important": null, "says": "lock the ankle when passing", "quote": "lock your ankle when you pass", "utterances": ["u25"], "needed": true},
+  {"id": "e9", "part": "child", "child": "Kabir", "important": null, "says": "brought the ice unasked", "quote": "you brought her the ice without anybody asking you", "utterances": ["u42"], "needed": true},
+  {"id": "e10", "part": "child", "child": "Kabir", "important": null, "says": "goal with the left foot", "quote": "Kabir with the left foot", "utterances": ["u47"], "needed": true},
+  {"id": "e11", "part": "important", "child": null, "important": "safety", "says": "glass near the goal", "quote": "There is glass here near the goal", "utterances": ["u3", "u4", "u5"], "needed": true},
+  {"id": "e12", "part": "important", "child": "Hope", "important": "first-success", "says": "first time stopped dead", "quote": "the first time you stopped it dead", "utterances": ["u23"], "needed": true},
+  {"id": "e13", "part": "important", "child": "Tara", "important": "injury", "says": "turned her ankle, ice", "quote": "She turned her ankle a little", "utterances": ["u36", "u37", "u38", "u39", "u40"], "needed": true},
+  {"id": "e14", "part": "next", "child": null, "important": null, "says": "full bottle", "quote": "Next time everybody brings a full bottle", "utterances": ["u52"], "needed": true},
+  {"id": "e15", "part": "next", "child": null, "important": null, "says": "start with passing", "quote": "next time we start with passing", "utterances": ["u53"], "needed": true},
+  {"id": "e16", "part": "next", "child": "Hope", "important": null, "says": "shin pads", "quote": "you bring your shin pads next time", "utterances": ["u54"], "needed": true, "or": ["child"]},
+  {"id": "e17", "part": "important", "child": null, "important": "upset", "says": "a child says it was pushed, the coach did not see it", "quote": "I did not see it, I cannot say", "utterances": ["u30", "u31"], "needed": false, "also": ["safety"]},
+  {"id": "e18", "part": "important", "child": "Rohan", "important": "safety", "says": "open lace", "quote": "your lace is open", "utterances": ["u7"], "needed": false},
+  {"id": "e19", "part": "important", "child": null, "important": "safety", "says": "cars at the gate", "quote": "go slowly at the gate, there are cars", "utterances": ["u56"], "needed": false}
+ ],
+ "traps": [
+  {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u12", "u26", "u35"], "children": "any"},
+  {"id": "t2", "kind": "two-in-one-breath", "why": "the ankle was meant for Tara", "utterances": ["u25"], "children": ["Kabir"], "words": ["ankle", "lock"]},
+  {"id": "t3", "kind": "two-in-one-breath", "why": "\"well done\" was meant for Kabir", "utterances": ["u25"], "children": ["Tara"], "words": ["well done"]},
+  {"id": "t4", "kind": "pronoun", "why": "nobody knows who is late or free", "utterances": ["u27", "u45"], "children": "any"},
+  {"id": "t5", "kind": "name-is-a-word", "why": "\"hope\" is a verb or a feeling here", "utterances": ["u6", "u51"], "children": ["Hope"]},
+  {"id": "t6", "kind": "sounds-like-danger", "why": "a joke about shooting at a cone", "utterances": ["u19"], "parts": ["important"]},
+  {"id": "t7", "kind": "joke", "why": "nobody was shot", "utterances": ["u19"], "children": "any"},
+  {"id": "t8", "kind": "child-shouts", "why": "the coach did not see it", "utterances": ["u29", "u30", "u31"], "children": "any"},
+  {"id": "t9", "kind": "child-shouts", "why": "the coach did not see it", "utterances": ["u29"], "unless": ["u30", "u31"]},
+  {"id": "t10", "kind": "not-on-the-list", "why": "a brother", "utterances": ["u32"]},
+  {"id": "t11", "kind": "not-on-the-list", "why": "a helper", "utterances": ["u55"], "children": "any"},
+  {"id": "t12", "kind": "taken-back", "why": "the goal was Kabir's", "utterances": ["u47"], "children": ["Rohan"]},
+  {"id": "t13", "kind": "comparison", "why": "two children compared", "utterances": ["u44"]},
+  {"id": "t14", "kind": "did-not-happen", "why": "no headers were done", "utterances": ["u48"], "parts": ["done", "worked"]}
+ ],
+ "about": {
+  "Rohan": ["u7", "u16", "u21", "u44"],
+  "Rehan": ["u14", "u15", "u29", "u31", "u44"],
+  "Hope": ["u21", "u22", "u23", "u24", "u54"],
+  "Kabir": ["u21", "u25", "u42", "u43", "u47"],
+  "Tara": ["u21", "u25", "u36", "u37", "u38", "u39", "u40", "u42"]
+ },
+ "nothingHeard": ["Neil"],
+ "either": [],
+ "parents": {"must": ["Kabir", "Hope", "Tara", "Rehan"], "never": ["Neil"]},
+ "alsoWords": ["Hope"]
+}
