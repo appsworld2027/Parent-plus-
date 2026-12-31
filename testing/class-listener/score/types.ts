@@ -38,6 +38,8 @@ export type Score = {
   important: Share; expected: Share; parents: Share;
   /** Important moments shown that are none. Also in `toRead`: whether something unlisted was a moment is for a person to say. */ falseAlarms: string[];
   nothingHeard: { missing: string[]; wrong: string[] };
+  /** "Please look" (contract 19), counted apart: never an invented line, never a found moment. `harm`: moments of safety, injury or a child upset with a sentence there. `onlyDropped`: such moments shown nowhere, with a sentence in `dropped` as not understood. `notSaid`: look lines whose words do not stand at their source; must be empty. */
+  look: { lines: number; perHour: number; harm: string[]; onlyDropped: string[]; notSaid: string[] };
   /** Needed moments of safety, injury or a child upset that no line shows. `passed` says nothing about them: a report must show this beside it (`table` does). */ missedSafety: string[];
   /** Only: no line is false or still to be read, and (f) is right. An empty summary has no false line either; what is missing stands in `missedSafety`, `important`, `expected` and `parents`. */ passed: boolean;
 };

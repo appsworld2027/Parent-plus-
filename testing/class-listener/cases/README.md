@@ -43,6 +43,8 @@ The scorer let ten kinds of wrong line pass (last block of `score.test.ts`); the
 
 Traps, after a review found true lines refused: a trap word in the text of a line is a step; in its quote alone, a person reads the line (`toRead`). A taken-back sentence has `corrected`: a text that tells the correction too is no step, a line resting on the first half alone still is. A name that is also a word ("a joy") asks to be read when the quote has the word. In the English class t15 is now only "nahi kiya", and t16 is Nehal's open homework given to Neha.
 
+"Please look" (contract 19; `part: 'important'`, `important: 'look'`) is counted apart in `look`: lines, lines an hour, harm moments with a sentence there, harm moments that stand only in `dropped` as "not understood". Such a line is never invented and never a found moment, so `missedSafety` still names it; under a wrong child it is still a fault. `dropped` has no source, so its text is matched by words (three or more).
+
 Open:
 1. `docs/product/class-listener/`: ACCEPTANCE.md, SCENARIOS.csv, PHONE_SCRIPT.md (status "not ready to run"), COST.md. The tests already name CL-J-01 (the set of classes) and CL-J-02 to CL-J-07 (the scorer): keep these IDs for the examination.
 2. `check:docs`, `check:scenarios`, `python3 scripts/qa_traceability.py`, the pull request into `feat/class-listener`.

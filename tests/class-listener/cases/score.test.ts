@@ -45,7 +45,7 @@ describe('a good summary', () => {
   });
   it('small letters and missing stops in a quote are no fault', () => expect(plus(line('x', 'u6', 'zoya got it over the net', { child: 'Zoya' })).passed).toBe(true));
   it('a child who may be there or not is no fault either way', () => { expect(run(good(), ['Joy', 'Tara']).passed).toBe(true); });
-  it('stands in one row of the table', () => expect(table([run(good())])).toContain('| t | 6 | 0 | 0 | 0 | 0 | none | 2 of 2 | 4 of 4 | 1 of 1 | yes |'));
+  it('stands in one row of the table', () => expect(table([run(good())])).toContain('| t | 6 | 0 | 0 | 0 | 2 of 2 | 4 of 4 | 1 of 1 | 0 (0) | none | none | yes | none | 0 |'));
 });
 
 describe('a wrong child', () => {
