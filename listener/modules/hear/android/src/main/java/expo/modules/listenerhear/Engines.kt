@@ -1,15 +1,19 @@
 package expo.modules.listenerhear
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.os.Build
 import android.os.PowerManager
+import android.os.Process
+import android.provider.Settings
 import expo.modules.listenerhear.core.Able
 import expo.modules.listenerhear.core.Allowed
 import expo.modules.listenerhear.core.AndroidEngine
 import expo.modules.listenerhear.core.Ears
 import expo.modules.listenerhear.core.Care
+import expo.modules.listenerhear.core.Exit
 import expo.modules.listenerhear.core.Feed
 import expo.modules.listenerhear.core.Guard
 import expo.modules.listenerhear.core.HeardWord
@@ -18,6 +22,7 @@ import expo.modules.listenerhear.core.Heat
 import expo.modules.listenerhear.core.Lists
 import expo.modules.listenerhear.core.Model
 import expo.modules.listenerhear.core.Paper
+import expo.modules.listenerhear.core.Past
 import expo.modules.listenerhear.core.Program
 import expo.modules.listenerhear.core.RATE
 import expo.modules.listenerhear.core.Refusal
@@ -47,7 +52,14 @@ internal object Engines {
   private val making = Any(); @Volatile private var made: Guard? = null
   /** The one guard of this process. A new version of the app: also the same number installed anew. */
   fun guard(c: Context): Guard = made ?: synchronized(making) {
-    made ?: c.packageManager.getPackageInfo(c.packageName, 0).let { Guard(c.noBackupFilesDir, "${it.versionName} ${it.longVersion()} ${it.lastUpdateTime}") }.also { made = it }
+    made ?: c.packageManager.getPackageInfo(c.packageName, 0).let { Guard(c.noBackupFilesDir, "${it.versionName} ${it.longVersion()} ${it.lastUpdateTime}", past(c)) }.also { made = it }
+  }
+  private fun past(c: Context) = object : Past {
+    private val tells = Build.VERSION.SDK_INT >= 30
+    override val pid = Process.myPid()
+    override val boot = if (tells) runCatching { Settings.Global.getInt(c.contentResolver, Settings.Global.BOOT_COUNT) }.getOrNull() else null
+    // The newest comes first; the one that ended the call is the first after it.
+    override fun exit(pid: Int, since: Long) = if (!tells) null else runCatching { c.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(c.packageName, pid, 0).lastOrNull { it.timestamp >= since }?.let { Exit(it.reason, it.status, it.timestamp) } }.getOrNull()
   }
   @Suppress("DEPRECATION") private fun PackageInfo.longVersion() = if (Build.VERSION.SDK_INT >= 28) longVersionCode else versionCode.toLong()
 
@@ -58,8 +70,8 @@ internal object Engines {
     return try { Shruti.open(file, guard(c)::load) } catch (e: IOException) { file.delete(); throw Refusal(e.message ?: "Shruti does not start") }
   }
 
-  /** Where no real engine runs (the emulator has no arm64) and in a debug build; never in the app on a real phone. */
-  private fun standIn(c: Context) = "arm64-v8a" !in Build.SUPPORTED_ABIS || c.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+  /** Where no real engine runs (the emulator's own processor, the first in the list, is no arm64; it may translate it) and in a debug build; never in the app on a real phone. */
+  private fun standIn(c: Context) = Build.SUPPORTED_ABIS.firstOrNull() != "arm64-v8a" || c.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
 
   fun android(c: Context): Able {
     val there = AndroidSpeech.there(c); val program = if (there) AndroidSpeech.program(c) else Program(null, null); val unread = AndroidSpeech.unread(c)

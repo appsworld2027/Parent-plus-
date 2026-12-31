@@ -11,27 +11,61 @@ interface Care {
   /** Works on one stretch; if the app dies in it, the next start knows where. */ fun <T> during(first: Long, end: Long, f: () -> T): T
 }
 
+/** How a process of ours ended, as the phone wrote it down: android.app.ApplicationExitInfo, its reason, status and time. */
+class Exit(val reason: Int, val status: Int, val at: Long)
+/** What this phone knows of itself and of the app's earlier processes. */
+interface Past {
+  /** This process. */ val pid: Int
+  /** How often the phone was started; null where it does not keep exits either (before Android 11). */ val boot: Int?
+  /** null: it does not know. */ fun exit(pid: Int, since: Long): Exit?
+}
+/** Whose doing it was that a call into Shruti never came back. */
+internal enum class Blame { HERS, NOT_HERS, NOBODY_KNOWS;
+  companion object {
+    private const val SIGNALED = 2; private const val LOW_MEMORY = 3; private const val CRASH_NATIVE = 5
+    /** 4 a Java crash, 6 not answering, 7 and 8 start and permission, 9 power, 10 and 11 the coach, 12 another program, 13 and 14 the system, 15 and 16 a change or an update of the app. */ private val OTHERS = setOf(4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)
+    /** SIGILL, SIGTRAP, SIGABRT, SIGBUS, SIGFPE, SIGSEGV, SIGSYS: a program that breaks by itself. */ private val BREAKS = setOf(4, 5, 6, 7, 8, 11, 31)
+
+    /** `began`: when the call did; `started`: the phone was started since. */
+    fun of(e: Exit?, began: Long, loading: Boolean, started: Boolean): Blame = when {
+      // No reason, but the phone went off too: an empty battery.
+      e == null -> if (started) NOT_HERS else NOBODY_KNOWS
+      e.reason == CRASH_NATIVE || (e.reason == SIGNALED && e.status in BREAKS) -> HERS
+      // She hung before somebody closed the app, and would hang there again.
+      e.at - began > HANGING_MS -> NOBODY_KNOWS
+      // Want of memory may come from her model or from the whole phone.
+      e.reason == LOW_MEMORY || e.reason == SIGNALED -> if (loading) NOBODY_KNOWS else NOT_HERS
+      e.reason in OTHERS -> NOT_HERS
+      else -> NOBODY_KNOWS // also 1, the app ended itself: nothing of ours asks for that
+    }
+    const val HANGING_MS = 120_000L
+  }
+}
+
 /**
  * A crash inside Shruti's C++ cannot be caught: it ends the app and the recording with it. So before every call into it a marker is written, and removed when the call comes back, also with an error.
- * A marker that is still there at the next start tells what broke the app off: that stretch is left out from then on; after a crash while loading, or a second one, she rests until a new version of the app.
- * Whatever else ends the app during a call (the phone, the coach) looks the same and counts the same. The files hold class, place and version, never a word or a name.
+ * A marker that is still there at the next start tells where the app was broken off, and the phone tells why (Blame):
+ * - a crash of hers: that stretch is left out from then on; after a crash while loading, or a second one, she rests until a new version of the app;
+ * - the coach, the phone, an update, our own Java: nothing is blamed, the stretch is heard again;
+ * - nobody knows: that stretch is left out, but she does not rest for it; only when loading ends so twice running, or there would be no end to it.
+ * The files hold class, place, version, process and time, never a word or a name.
  * Make it once per process, before the first call. `folder`: outside every backup.
  */
-class Guard(private val folder: File, private val app: String, private val now: () -> Long = System::nanoTime) {
+class Guard(private val folder: File, private val app: String, private val past: Past, private val now: () -> Long = System::nanoTime) {
   private data class Place(val id: String, val first: Long, val end: Long)
   private val marker = File(folder, "shruti-now.json"); private val book = File(folder, "shruti-broke.json")
-  @Volatile private var places: List<Place> = emptyList(); private var crashes = 0; private var saved = true
+  @Volatile private var places: List<Place> = emptyList(); private var crashes = 0; /** Loads that ended for no known reason since the last one that came back. */ private var unsure = 0; private var saved = true
   /** Since when a call runs. */ @Volatile private var since: Long? = null
 
   /** null: she may hear; otherwise why she rests. Never waits for a running call. */
   @Volatile var why: String? = null; private set
   /** One call has run for two minutes; it hears 30 s of sound at most. */
-  val stuck: Boolean get() = since?.let { now() - it > 120_000_000_000 } ?: false
+  val stuck: Boolean get() = since?.let { now() - it > Blame.HANGING_MS * 1_000_000 } ?: false
 
   init {
     read(book)?.let { o ->
       val p = o.getJSONArray("places"); places = (0 until p.length()).map { place(p.getJSONObject(it)) }
-      if (o.getString("app") == app) { crashes = o.getInt("crashes"); if (o.getBoolean("rests")) why = RESTS }
+      if (o.getString("app") == app) { crashes = o.getInt("crashes"); unsure = o.getInt("unsure"); if (o.getBoolean("rests")) why = RESTS }
     }
     if (marker.exists()) { broke(read(marker)); save() }
   }
@@ -39,11 +73,15 @@ class Guard(private val folder: File, private val app: String, private val now: 
     val mine = m == null || m.getString("app") == app; val at = m?.takeIf { it.has("class") }?.let(::place)
     // Written down already, but the marker was not removed any more.
     if (at != null && at in places) return
+    val began = m?.getLong("at") ?: 0; val boot = past.boot
+    val blame = Blame.of(m?.let { past.exit(it.getInt("pid"), began) }, began, at == null, m != null && boot != null && m.has("boot") && m.getInt("boot") != boot)
+    if (blame == Blame.NOT_HERS) return
     if (at != null) places = places + at
-    if (mine && (++crashes >= 2 || (m != null && at == null))) why = RESTS
+    if (!mine) return
+    if (blame == Blame.HERS) { if (++crashes >= 2 || at == null) why = RESTS } else if (at == null && ++unsure >= 2) why = RESTS
   }
 
-  fun load(f: () -> Int): Int { why?.let { throw Refusal(it) }; return marked(JSONObject(), f) }
+  fun load(f: () -> Int): Int { why?.let { throw Refusal(it) }; return marked(JSONObject(), f).also { if (unsure > 0) { unsure = 0; save() } } }
   fun on(classId: String): Care = object : Care {
     override val broken get() = places.filter { it.id == classId }.map { it.first until it.end }.sortedBy { it.first }
     override fun <T> during(first: Long, end: Long, f: () -> T): T = marked(json(Place(classId, first, end)), f)
@@ -52,13 +90,13 @@ class Guard(private val folder: File, private val app: String, private val now: 
   /** The lock of the engine itself: one call, one marker. */
   private fun <T> marked(what: JSONObject, f: () -> T): T = synchronized(Shruti.ONE) {
     if (!saved) save()
-    if (!saved || !write(marker, what.put("app", app))) throw Refusal("Shruti cannot start safely on this phone; is it full?")
+    if (!saved || !write(marker, what.put("app", app).put("pid", past.pid).put("at", System.currentTimeMillis()).put("boot", past.boot))) throw Refusal("Shruti cannot start safely on this phone; is it full?")
     since = now(); try { f() } finally { since = null; marker.delete() }
   }
 
   /** The marker goes only when the book is safe. */
   private fun save() {
-    saved = write(book, JSONObject().put("app", app).put("crashes", crashes).put("rests", why != null).put("places", JSONArray(places.map(::json))))
+    saved = write(book, JSONObject().put("app", app).put("crashes", crashes).put("unsure", unsure).put("rests", why != null).put("places", JSONArray(places.map(::json))))
     if (saved) marker.delete()
   }
   /** Whole or not at all. */
@@ -83,4 +121,6 @@ class Recording {
   fun onStop() { id = null }
   /** null: this engine may hear this class now. */
   fun why(engine: String, classId: String): String? { val now = id; return if (engine == "shruti" && now != null && now != classId) "Another class is being recorded. Shruti can hear this one when the recording is stopped" else null }
+  /** The same hearing, but it ends before its next stretch, with the reason, when the recording of another class begins. */
+  fun watched(engine: String, classId: String, h: Hearer) = Hearer { stop -> var other: String? = null; h.run { if (other == null) other = why(engine, classId); other != null || stop() } ?: other }
 }
