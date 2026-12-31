@@ -17,16 +17,17 @@ describe('the shell', () => {
     expect(html).toContain('not in this build');
   });
   it('SHELL-11 hands every part to the screens as soon as they are there', () => {
-    const recorder = {}, hearing = {}, gate = {}, summarise = () => {}, Compare = () => null; let got: Record<string, unknown> = {};
+    const recorder = {}, hearing = {}, gate = {}, summarise = () => {}, Compare = () => null, coachVoice = {}, phoneAi = {}; let got: Record<string, unknown> = {};
     const Screens = (p: Record<string, unknown>) => { got = p; return createElement('p', null, 'the screens'); };
-    const all = { recorder: () => ({ recorder }), hearing: () => ({ hearing }), gate: () => ({ gate }), summarise: () => ({ summarise }), Compare: () => ({ Compare }), Screens: () => ({ Screens }) };
+    const all = { recorder: () => ({ recorder }), hearing: () => ({ hearing }), gate: () => ({ gate }), summarise: () => ({ summarise }), Compare: () => ({ Compare }), Screens: () => ({ Screens }), coachVoice: () => ({ coachVoice }), phoneAi: () => ({ phoneAi }) };
     expect(renderToStaticMarkup(createElement(App, { parts: join(all) }))).toContain('the screens');
-    for (const [k, v] of Object.entries({ recorder, hearing, gate, summarise, Compare })) expect(got[k], k).toBe(v);
+    for (const [k, v] of Object.entries({ recorder, hearing, gate, summarise, Compare, coachVoice, phoneAi })) expect(got[k], k).toBe(v);
   });
   it('SHELL-12 a missing part answers in plain words and never as if it had worked', async () => {
     const parts = join(nothing);
     await expect(parts.recorder.start('c1')).rejects.toThrow('recorder is not in this build');
     await expect(parts.hearing.live('c1', 'shruti', [], 'auto')).rejects.toThrow('hearing is not in this build');
+    expect([parts.coachVoice, parts.phoneAi]).toEqual([undefined, undefined]); // the screens say "not built yet"
     expect(await parts.hearing.abilities()).toEqual([]); expect(await parts.recorder.classes()).toEqual([]); expect(await parts.recorder.recovered()).toEqual([]);
     expect(parts.recorder.onStatus(() => {})()).toBeUndefined();
     expect(await parts.gate.cloud()).toEqual({ ok: false, code: 'not-in-this-build' });

@@ -34,6 +34,24 @@ def check_manifest(facts):
     if facts['debuggable'] not in (None, 'false'): raise RuntimeError('The APK is debuggable')
 
 
+def rules_file(facts, resources):
+    """The file the manifest really points to; the build shortens names. resources: `aapt2 dump resources`."""
+    found = re.search(rf"resource {re.escape((facts['rules'] or '').lstrip('@'))} xml/\S+\n\s+\(\) \(file\) (\S+)", resources)
+    if not found: raise RuntimeError('The backup rules named in the manifest are not in the APK')
+    return found[1]
+
+
+def check_rules(tree):
+    """tree: `aapt2 dump xmltree` of the rules file in the APK. Both ways leave out every place of the app, and nothing is let in."""
+    if re.search(r'E: include', tree): raise RuntimeError('The backup rules let something in')
+    for way in ('cloud-backup', 'device-transfer'):
+        part = re.split(rf'E: {way}\b', tree)[1:]
+        part = re.split(r'E: (?:cloud-backup|device-transfer)\b', part[0])[0] if part else ''
+        left_out = {d[1] for b in re.split(r'(?=E: )', part) if b.startswith('E: exclude') and re.search(r'path="\."', b) and (d := re.search(r'domain="(\w+)"', b))}
+        missing = {'root', 'file', 'database', 'sharedpref', 'external'} - left_out
+        if missing: raise RuntimeError(f'{way} does not leave out {sorted(missing)}')
+
+
 def check_pages(apk):
     """Every part of a native library that is loaded must start on a page of 16 KB (Android 15 and newer)."""
     count = 0

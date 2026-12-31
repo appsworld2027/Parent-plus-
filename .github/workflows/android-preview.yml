@@ -233,6 +233,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Recorder and hearing are linked into the iPhone app
+        run: node scripts/listener/build-linked.mjs apple
       - name: Compile for the iPhone, without signing
         run: bash scripts/listener/ios-compile.sh
       - name: Upload what the compiler said

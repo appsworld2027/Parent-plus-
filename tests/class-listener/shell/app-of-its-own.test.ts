@@ -57,7 +57,7 @@ describe('the test app', () => {
     const { RULES } = createRequire(import.meta.url)(join(app, 'plugins/no-backup.js')) as { RULES: string };
     for (const way of ['cloud-backup', 'device-transfer']) {
       const part = RULES.split(`<${way}>`)[1]!.split(`</${way}>`)[0]!;
-      for (const domain of ['root', 'file', 'database', 'sharedpref', 'external']) expect(part, `${way} ${domain}`).toContain(`<exclude domain="${domain}" path="."/>`);
+      for (const domain of ['root', 'file', 'database', 'sharedpref', 'external', 'device_root', 'device_file', 'device_database', 'device_sharedpref']) expect(part, `${way} ${domain}`).toContain(`<exclude domain="${domain}" path="."/>`);
       expect(part).not.toContain('<include');
     }
   });

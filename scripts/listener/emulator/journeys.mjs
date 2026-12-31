@@ -1,7 +1,7 @@
 // The journeys of docs/product/class-listener/ORDER.md, "DONE WHEN". Each gives its faults; none is a pass.
 // They touch the app by the test names below and read its folder as CONTRACT.md lays it out. While a part is missing in the build a journey that needs it is NOT RUN, never a pass.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as phone from './device.mjs';
@@ -42,8 +42,10 @@ async function record() {
 const stop = async () => { await phone.tap(IDS.stop); await phone.wait(5); };
 
 /** @typedef {{ proxy: { seen: import('./proxy.mjs').Request[] }, since: number }} World */
-/** Nobody signed in and nobody tapped: not one request. @param {World} world */
-const quiet = world => judgeTraffic({ past: phone.past(), requests: world.proxy.seen.filter(r => r.at >= world.since) });
+/** Nobody tapped and there is no summary: only sign-in, its renewal and the list of engines may go out (CONTRACT.md, "Privacy, as a test"), to our own server. One piece of sound of 5 s is 20,000 bytes: 8,000 let none through. */
+const ALLOWED = { hosts: [new URL(JSON.parse(readFileSync(join(import.meta.dirname, '../../../config/public-client.json'), 'utf8')).supabaseUrl).hostname], up: 8000 };
+/** @param {World} world */
+const quiet = world => judgeTraffic({ past: phone.past(), requests: world.proxy.seen.filter(r => r.at >= world.since) }, ALLOWED);
 /** Records what is played for `seconds`. @param {number} seconds @param {(id: string) => Promise<void>} during */
 async function hear(seconds, during = async () => {}) {
   const file = soundFile(seconds + 30); await begin(); const id = await record(), sound = phone.play(file), from = Date.now();

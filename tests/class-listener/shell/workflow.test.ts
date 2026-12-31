@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { unlinked } from '../../../scripts/listener/build-linked.mjs';
 
 const text = readFileSync('.github/workflows/android-preview.yml', 'utf8');
 const job = (name: string) => { const part = text.split(new RegExp(`^  ${name}:$`, 'm'))[1]; expect(part, name).toBeDefined(); return part!.split(/^  [a-z][\w-]*:$/m)[0]!; };
@@ -34,7 +35,14 @@ for (const line of job(name).split('\n').filter(l => l.includes('${{ inputs.')))
     const emulator = job('listener-emulator');
     for (const s of ['/dev/kvm', 'needs: listener-android', 'scripts/listener/emulator/run.mjs', 'if: always()']) expect(emulator, s).toContain(s);
     expect(job('listener-ios')).toContain('runs-on: xcode-27'); expect(job('listener-ios')).toContain('bash scripts/listener/ios-compile.sh');
+    expect(job('listener-ios')).toContain('node scripts/listener/build-linked.mjs apple');
   });
+});
+it('SHELL-26 a build without the recorder or the hearing linked in is refused, by the names both phones share', () => {
+  const both = JSON.stringify({ modules: [{ packageName: 'recorder', modules: [{ name: null, class: 'ListenerRecorderModule' }] }, { packageName: 'hear', modules: [{ name: null, class: 'ListenerHearModule' }] }] });
+  expect(unlinked(both)).toEqual([]);
+  expect(unlinked(both.replace('ListenerHearModule', 'Other'))).toEqual(['ListenerHearModule']);
+  expect(unlinked('{"modules":[]}')).toEqual(['ListenerRecorderModule', 'ListenerHearModule']);
 });
 it('SHELL-25 the checks of the APK refuse what they must', () => {
   execFileSync('python3', ['tests/class-listener/shell/test_build_checks.py'], { stdio: 'pipe' });

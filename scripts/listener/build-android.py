@@ -14,7 +14,7 @@ import sys
 root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root / 'scripts'))
 from build_support import sanitize_build_line, verify_apk_architectures  # noqa: E402
-from build_checks import PACKAGE, check_manifest, check_pages, manifest_facts  # noqa: E402
+from build_checks import PACKAGE, check_manifest, check_pages, check_rules, manifest_facts, rules_file  # noqa: E402
 
 architectures = ('arm64-v8a', 'x86_64')
 app, output = root / 'listener', root / 'artifacts'
@@ -59,6 +59,8 @@ try:
     subprocess.run([str(tools / 'zipalign'), '-c', '-P', '16', '4', str(apk)], check=True)
     facts = manifest_facts(subprocess.check_output([str(tools / 'aapt2'), 'dump', 'xmltree', '--file', 'AndroidManifest.xml', str(apk)], text=True))
     check_manifest(facts)
+    rules = rules_file(facts, subprocess.check_output([str(tools / 'aapt2'), 'dump', 'resources', str(apk)], text=True))
+    check_rules(subprocess.check_output([str(tools / 'aapt2'), 'dump', 'xmltree', '--file', rules, str(apk)], text=True))
     libraries, aligned = verify_apk_architectures(apk, architectures), check_pages(apk)
 except Exception as error:
     print(error, file=sys.stderr)
