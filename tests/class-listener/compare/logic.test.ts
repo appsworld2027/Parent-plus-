@@ -90,6 +90,12 @@ describe('the table on the phone', () => {
     b = keep(b, INFO, { from: 0, to: 60 }, [{ engine: 'shruti', ok: true, transcript: heard('shruti', 'mira was grey') }], 'Mira was brave', LIST); expect(b.pieces[0].results).toHaveLength(2); expect(b.pieces[0].results[0].row).toMatchObject({ wrongPercent: 33, namesRight: 1, namesSaid: 1 }); expect(b.pieces[0].results[1].row.wrongPercent).toBeNull();
     expect(keep(b, INFO, { from: 60, to: 120 }, [], '', LIST).pieces).toHaveLength(2);
   });
+  it('a later run that fails leaves the earlier words, numbers and winner, and only says that it failed; a good one clears that', () => {
+    const at = { from: 0, to: 60 }, good = winner(keep(fill(), INFO, at, [], 'Mira was brave', LIST), at, 'shruti'), before = good.pieces[0].results[0], b = keep(good, INFO, at, [{ engine: 'shruti', ok: false, why: 'No connection.' }], 'Mira was brave', LIST), now = b.pieces[0].results[0];
+    expect(now.row).toEqual(before.row); expect(now.row.winner).toBe(true); expect(now.transcript).toBe(before.transcript); expect(now.failed).toBe('No connection.');
+    const c = keep(b, INFO, at, [{ engine: 'shruti', ok: true, transcript: heard('shruti', 'mira was brave') }], 'Mira was brave', LIST).pieces[0].results[0]; expect(c.failed).toBeUndefined(); expect(c.row.winner).toBe(true);
+    const f = keep(good, INFO, at, [{ engine: 'groq-whisper', ok: false, why: 'No connection.' }], '', LIST).pieces[0].results[1]; expect(f.row).toMatchObject({ ok: false, why: 'No connection.' }); expect(f.failed).toBeUndefined();
+  });
   it('one winner a piece, never one that failed; pressed again it is none', () => {
     let b = winner(fill(), { from: 0, to: 60 }, 'shruti'); expect(b.pieces[0].results.map(r => r.row.winner)).toEqual([true, false]); expect(winner(b, { from: 0, to: 60 }, 'groq-whisper')).toEqual(b); b = winner(b, { from: 0, to: 60 }, 'shruti'); expect(b.pieces[0].results.some(r => r.row.winner)).toBe(false);
   });

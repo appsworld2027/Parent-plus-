@@ -19,13 +19,14 @@ export function Tick({ ability: a, why, left, on, onPress }: { ability: Ability;
 }
 
 const NONE: boolean[] = [];
-export function ResultCard({ result: { row, transcript, doubtful }, width, against, isMeasure, player, onPlay, onWinner }: { result: Result; width: number; against: string | null; /** The others are held against this one. */ isMeasure: boolean; player: Player; onPlay: (from: number) => void; onWinner: () => void }) {
+export function ResultCard({ result: { row, transcript, doubtful, failed }, width, against, isMeasure, player, onPlay, onWinner }: { result: Result; width: number; against: string | null; /** The others are held against this one. */ isMeasure: boolean; player: Player; onPlay: (from: number) => void; onWinner: () => void }) {
   const name = NAME[row.engine], took = row.ms === null ? '' : ` · ${(row.ms / 1000).toFixed(1)} s`;
   return <View role="region" aria-label={`${name}${row.winner ? ', winner' : ''}`} style={[s.card, { width }, row.winner && { borderColor: c.mint, borderWidth: 2 }, !row.ok && s.bad]}>
     <H level={3}>{name}</H><P small>{`${STAYS[row.stays]} · ${COST[row.cost]}${took}`}</P>
     {!row.ok || !transcript ? <P>{row.why ?? 'It gave no words.'}</P> : <>
       <P small>{[row.doubtful === null ? null : count(row.doubtful, 'doubtful word'), row.wrongPercent === null ? null : `${row.wrongPercent} % wrong words`, row.namesSaid === null ? null : `${row.namesRight} of ${row.namesSaid} names right`].filter(Boolean).join(' · ')}</P>
       <Button label={row.winner ? '★ Winner' : 'Pick as winner'} name={row.winner ? `Winner: ${name}. Tap to take it back` : `Pick as winner: ${name}`} onPress={onWinner} />
+      {failed && <P small>{`The last try failed: ${failed} These are the words of the run before.`}</P>}
       {isMeasure && <P small>The others are held against this one.</P>}
       <Words transcript={transcript} doubtful={doubtful ?? NONE} against={against} player={player} onPlay={onPlay} /></>}
   </View>;

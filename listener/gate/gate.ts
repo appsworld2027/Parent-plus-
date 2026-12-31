@@ -34,16 +34,17 @@ function transcriptOf(t: Partial<LabTranscript>, engine: EngineId, tap: Tap, ms:
 }
 
 export function createGate(d: Outside): Gate {
-  let left: Left | null = null, saving: Promise<unknown> = Promise.resolve(), opened: Promise<Session> | null = null;
+  let left: Left | null = null, saving: Promise<unknown> = Promise.resolve(), opened: Promise<Session> | null = null, stuck = false;
   // The session of the Admin pages wants a store that answers at once; the safe store does not. So it is read once and written behind.
   function session(): Promise<Session> {
     return (opened ??= (async () => {
       let value = await d.store.getItem(KEY).catch(() => null); const later = (job: () => Promise<void>) => { saving = saving.then(job).catch(() => undefined); };
-      const keep: Keep = { getItem: () => value, setItem: (_k, v) => { value = v; later(() => d.store.setItem(KEY, v)); }, removeItem: () => { value = null; later(() => d.store.removeItem(KEY)); } };
+      const keep: Keep = { getItem: () => value, setItem: (_k, v) => { value = v; later(() => d.store.setItem(KEY, v)); }, removeItem: () => { value = null; later(async () => { stuck = true; await d.store.removeItem(KEY); stuck = false; }); } };
       return createSession({ url: d.url, key: d.key, fetch: d.fetch, keep, now: d.now });
     })());
   }
-  const end = async () => { (await session()).signOut(); await saving; };
+  /** False: the sign-in is still in the safe store and would be there again when the app is opened. */
+  const end = async () => { (await session()).signOut(); await saving; return !stuck; };
 
   /** One request, one clock for the whole answer. Nothing is sent a second time by itself. */
   async function post(door: string, service: LabService | null, body: string | Bytes, ms: number): Promise<({ ok: true } & Record<string, unknown>) | Failure> {
@@ -66,9 +67,9 @@ export function createGate(d: Outside): Gate {
       const s = await session();
       try { await s.signIn(email.trim(), password); } catch (e) { const m = e instanceof Error ? e.message : ''; return no(m === WORDS.WRONG_PASSWORD ? 'WRONG_PASSWORD' : m === WORDS.TOO_MANY_TRIES ? 'TOO_MANY_TRIES' : m.startsWith('No connection') ? 'OFFLINE' : 'SIGN_IN_DOWN'); }
       const admin = await s.admin(); await saving; if (admin === 'yes') return { ok: true, admin: true };
-      await end(); return admin === 'no' ? { ok: true, admin: false } : no('UNAVAILABLE');
+      if (!await end()) return no('NOT_SIGNED_OUT'); return admin === 'no' ? { ok: true, admin: false } : no('UNAVAILABLE');
     },
-    async signOut() { await end(); left = null; },
+    async signOut() { const gone = await end(); left = null; if (!gone) throw new Error(WORDS.NOT_SIGNED_OUT); },
 
     async cloud() {
       const r = await post('options', null, '{}', LAB.pageMs.other); if (!r.ok) return r; const list = (r as Partial<OptionsAnswer>).options;

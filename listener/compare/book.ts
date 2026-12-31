@@ -8,7 +8,7 @@ import { clock, same, type Span } from './piece';
 import type { Outcome } from './run';
 
 /** `doubtful`: one for each word, so that opening the page again works nothing out. */
-export type Result = { row: CompareRow; transcript: Transcript | null; doubtful?: boolean[] };
+export type Result = { row: CompareRow; transcript: Transcript | null; doubtful?: boolean[]; /** Why the last try failed, when an earlier one is still shown. */ failed?: string };
 export type KeptPiece = Span & { /** What was really said, as typed; empty: not typed. */ truth: string; results: Result[] };
 export type Book = { v: 1; pieces: KeptPiece[] };
 export const FILE = 'compare.json';
@@ -26,6 +26,8 @@ export function keep(b: Book, info: Pick<ClassInfo, 'id' | 'children'>, s: Span,
   const old = pageOf(b, s), results = [...(old?.results ?? [])];
   for (const o of outcomes) {
     const at = results.findIndex(r => r.row.engine === o.engine), a = about.find(x => x.id === o.engine), t = o.ok ? o.transcript : null;
+    // A try that fails (no connection, the limit of the day) never takes away what an earlier one heard.
+    if (!o.ok && at >= 0 && results[at].row.ok) { results[at] = { ...results[at], failed: o.why }; continue; }
     const row: CompareRow = { classId: info.id, from: s.from, to: s.to, engine: o.engine, ok: o.ok, why: o.ok ? null : o.why, stays: t?.stays ?? a?.stays ?? 'unknown', cost: a?.cost ?? 'free', ms: t?.ms ?? null, doubtful: null, wrongPercent: null, namesRight: null, namesSaid: null, winner: o.ok && at >= 0 && results[at].row.winner };
     if (at >= 0) results[at] = { row, transcript: t }; else results.push({ row, transcript: t });
   }

@@ -5,6 +5,7 @@ export const WORDS = {
   WRONG_PASSWORD: 'That e-mail and password do not match.',
   TOO_MANY_TRIES: 'Too many tries. Wait a minute.',
   SIGN_IN_DOWN: 'Signing in does not work just now. Try again.',
+  NOT_SIGNED_OUT: 'The sign-in could not be removed: it is still on this phone. Sign out again.',
   NO_TAP: 'Nothing was sent. Press “Send this piece” for each sending.',
   NO_PIECE: 'This piece could not be read from the recording. Nothing was sent.',
   NOT_THERE_YET: 'Our server cannot write class summaries: this part is not there yet.',

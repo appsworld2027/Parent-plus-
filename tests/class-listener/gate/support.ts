@@ -23,9 +23,9 @@ export function fakeRecorder(make: (from: number, to: number) => Uint8Array = (f
   return { recorder, read, files, played, state, dropped, /** WAV files that still lie in the class folder. */ made, says: (s: Partial<RecorderStatus>) => { Object.assign(state, s); for (const f of onStatus) f({ ...state }); }, at: (s: number, playing = true) => { for (const f of ears) f(s, playing); } };
 }
 
-export type World = { gate: Gate; calls: Call[]; kept: Map<string, string>; server: ReturnType<typeof lab>; answer: { with: ((c: Call) => Response | null | Promise<Response | null>) | null }; again(): Gate };
+export type World = { gate: Gate; calls: Call[]; kept: Map<string, string>; /** The safe store cannot remove anything just now. */ store: { stuck: boolean }; server: ReturnType<typeof lab>; answer: { with: ((c: Call) => Response | null | Promise<Response | null>) | null }; again(): Gate };
 export function world(o: Parameters<typeof lab>[0] & { admin?: boolean; now?: () => number } = {}): World {
-  const server = lab({ answer: saysGroq, ...o }), calls: Call[] = [], kept = new Map<string, string>(), answer: World['answer'] = { with: null };
+  const server = lab({ answer: saysGroq, ...o }), calls: Call[] = [], kept = new Map<string, string>(), answer: World['answer'] = { with: null }, store = { stuck: false };
   const net = async (input: unknown, init?: RequestInit): Promise<Response> => {
     const call = { url: String(input), body: init?.body, headers: init?.headers as Record<string, string>, signal: init?.signal }; calls.push(call);
     const own = await answer.with?.(call); if (own) return own;
@@ -35,8 +35,8 @@ export function world(o: Parameters<typeof lab>[0] & { admin?: boolean; now?: ()
     if (call.url.endsWith('/rpc/library_admin_check')) return json(o.admin !== false);
     return server.handler(new Request(call.url, { method: 'POST', headers: call.headers, body: init!.body }));
   };
-  const make = () => createGate({ url: 'https://x.test', key: 'sb_publishable_test', fetch: net as typeof fetch, now: o.now, store: { getItem: async k => kept.get(k) ?? null, setItem: async (k, v) => { kept.set(k, v); }, removeItem: async k => { kept.delete(k); } } });
-  return { gate: make(), calls, kept, server, answer, again: make };
+  const make = () => createGate({ url: 'https://x.test', key: 'sb_publishable_test', fetch: net as typeof fetch, now: o.now, store: { getItem: async k => kept.get(k) ?? null, setItem: async (k, v) => { kept.set(k, v); }, removeItem: async k => { if (store.stuck) throw new Error('safe store'); kept.delete(k); } } });
+  return { gate: make(), calls, kept, store, server, answer, again: make };
 }
 export const signedIn = async (o: Parameters<typeof world>[0] = {}) => { const w = world(o); await w.gate.signIn('founder@example.test', 'right'); w.calls.length = 0; return w; };
 export const REQUEST: ClassSummaryRequest = { engine: 'groq-feedback', language: 'hinglish', subject: 'Gymnastics', plan: 'Rolls and balance', skills: ['forward roll'], children: ['Child A', 'Child B'], passages: [{ n: 1, text: 'Child A did a forward roll' }], instruction: null };

@@ -21,6 +21,11 @@ describe('signing in', () => {
   });
   it.each([[400, 'WRONG_PASSWORD'], [429, 'TOO_MANY_TRIES'], [500, 'SIGN_IN_DOWN']])('status %s: %s', async (status, code) => { const w = world(); w.answer.with = () => json({}, status); expect(await w.gate.signIn('a@example.test', 'x')).toEqual({ ok: false, code }); });
   it('no connection', async () => { const w = world(); w.answer.with = () => { throw new Error('net'); }; expect(await w.gate.signIn('a@example.test', 'x')).toEqual({ ok: false, code: 'OFFLINE' }); });
+  it('a sign-in that cannot be removed from the phone is said, never passed over; the next try can still do it', async () => {
+    const w = await signedIn(); w.store.stuck = true; await expect(w.gate.signOut()).rejects.toThrow(/still on this phone/); expect(w.kept.size).toBeGreaterThan(0); expect(await w.gate.cloud()).toEqual({ ok: false, code: 'SIGN_IN' });
+    w.store.stuck = false; await expect(w.gate.signOut()).resolves.toBeUndefined(); expect(w.kept.size).toBe(0);
+  });
+  it('the same for somebody who is not an admin', async () => { const w = world({ admin: false }); w.store.stuck = true; expect(await w.gate.signIn('coach@example.test', 'right')).toEqual({ ok: false, code: 'NOT_SIGNED_OUT' }); });
   it('signing out empties the store', async () => { const w = await signedIn(); await w.gate.signOut(); expect(w.kept.size).toBe(0); expect(await w.gate.cloud()).toEqual({ ok: false, code: 'SIGN_IN' }); });
   it('a store that cannot be read means: sign in again', async () => { const w = world(), bad = world(); w.kept.set('listener.signin', '{broken'); expect(await w.again().cloud()).toEqual({ ok: false, code: 'SIGN_IN' }); expect(bad.calls).toHaveLength(0); });
 });
