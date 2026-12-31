@@ -65,7 +65,7 @@ class ClassRecorder(
     while (now() < until) {
       if (call()) until = now() + AWAY_MS
       asked?.let { throw Stop(it) }
-      sleep(500)
+      tell(Progress(seconds, missing(), 0.0, true)); sleep(500)
       try { return openSource() } catch (_: Exception) {}
     }
     throw Stop(StopReason.MICROPHONE_LOST)

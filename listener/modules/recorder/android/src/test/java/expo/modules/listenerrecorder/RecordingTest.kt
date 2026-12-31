@@ -52,6 +52,7 @@ class RecordingTest {
   @Test fun `a long call that takes the microphone away altogether does not end the class`() {
     val clock = FakeClock(); val r = Run(clock = clock, chunks = 1_000, call = { clock.ms < 91_000 }, source = { n -> if (n > 0 && clock.ms < 91_000) throw IOException("in a call") else FakeMic(clock, { c, s -> if (c == 10 && n == 0) null else s }) })
     assertEquals(StopReason.ASKED, r.reason); assertEquals(89.0, r.told.last().missing, 1.5); assertFalse(r.told.last().silenced)
+    assertTrue("the screen hears of it while it lasts", r.told.count { it.silenced && it.seconds < 1.5 } > 50)
   }
   @Test fun `a microphone that cannot be opened at the start is named`() { val r = Run(source = { throw IOException("busy") }); assertEquals(StopReason.MICROPHONE_LOST, r.reason) }
   @Test fun `no microphone at the start is refused, not lost`() { val r = Run(source = { throw SecurityException("no") }); assertEquals(StopReason.REFUSED, r.reason); assertEquals(0, r.pieces.size) }
