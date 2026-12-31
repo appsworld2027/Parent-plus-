@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as phone from './device.mjs';
-import { find, judgeCall, judgePieces, judgeTones, judgeTraffic, tones } from './judge.mjs';
+import { find, judgeCall, judgeKilled, judgePieces, judgeTones, judgeTraffic, tones } from './judge.mjs';
 
 /** Test names (testID) the screens carry for these journeys. */
 export const IDS = { start: 'start-class', stop: 'stop-class', time: 'listening-time', summary: 'summary', shell: 'listener-shell' };
@@ -42,10 +42,18 @@ async function record() {
 const stop = async () => { await phone.tap(IDS.stop); await phone.wait(5); };
 
 /** @typedef {{ proxy: { seen: import('./proxy.mjs').Request[] }, since: number }} World */
-/** Nobody tapped and there is no summary: only sign-in, its renewal and the list of engines may go out (CONTRACT.md, "Privacy, as a test"), to our own server. One piece of sound of 5 s is 20,000 bytes: 8,000 let none through. */
-const ALLOWED = { hosts: [new URL(JSON.parse(readFileSync(join(import.meta.dirname, '../../../config/public-client.json'), 'utf8')).supabaseUrl).hostname], up: 8000 };
+/** Nobody tapped and there is no summary: only sign-in, its renewal and the list of engines may go out (CONTRACT.md, "Privacy, as a test"), to our own server. `up` is for the whole journey, all connections to a host together: one piece of sound of 5 s is 20,000 bytes, so 8,000 let no piece through, in one part or in many.
+ * The limit that stays: a connection is encrypted, so this watch sees host and size and not what is inside. Up to 8,000 bytes to our own server pass, whether they are a sign-in, a short text with a name in it, or 2 s of sound. So a quiet journey alone does not prove CL-E-02 (nor CL-E-01 below that size); that needs the tests of the gate, which name each request. */
+export const ALLOWED = { hosts: [new URL(JSON.parse(readFileSync(join(import.meta.dirname, '../../../config/public-client.json'), 'utf8')).supabaseUrl).hostname], up: 8000 };
 /** @param {World} world */
-const quiet = world => judgeTraffic({ past: phone.past(), requests: world.proxy.seen.filter(r => r.at >= world.since) }, ALLOWED);
+const traffic = world => judgeTraffic({ past: phone.past(), requests: world.proxy.seen.filter(r => r.at >= world.since) }, ALLOWED);
+/** Seconds the app is watched after a journey. */
+const AFTER = 30;
+/** While adb or ffmpeg is waited for, this program stands still, and with it the proxy: what the app sent then is only written down afterwards. So first a wait in which the proxy works, the app still open, then the judgement. @param {World} world */
+async function quiet(world) {
+  await phone.wait(AFTER);
+  return [...(phone.pid() && phone.inFront() ? [] : [`the app is not open ${AFTER} s after the journey`]), ...traffic(world)];
+}
 /** Records what is played for `seconds`. @param {number} seconds @param {(id: string) => Promise<void>} during */
 async function hear(seconds, during = async () => {}) {
   const file = soundFile(seconds + 30); await begin(); const id = await record(), sound = phone.play(file), from = Date.now();
@@ -59,29 +67,28 @@ const RUNNING = () => /isForeground=true/.test(phone.maybe(`dumpsys activity ser
 /** @type {Record<string, (world: World) => Promise<string[]>>} */
 export const JOURNEYS = {
   /** The shell starts and stays. */
-  async start(world) {
+  async start() {
     phone.open(); await phone.see(IDS.shell, 60); await phone.wait(5); phone.photo('start');
     const first = phone.pid(); await phone.wait(10);
-    return [...(!first || phone.pid() !== first ? ['the app did not stay open'] : []), ...(phone.maybe('dumpsys window | grep mCurrentFocus').includes(phone.PACKAGE) ? [] : ['the app is not in front']), ...quiet(world)];
+    return [...(!first || phone.pid() !== first ? ['the app did not stay open'] : []), ...(phone.inFront() ? [] : ['the app is not in front'])];
   },
   /** One hour, locked the whole time but for the first and the last seconds. */
-  hour: world => locked(world, 3600),
+  hour: () => locked(3600),
   /** The same for three minutes: quick, while building. */
-  short: world => locked(world, 180),
+  short: () => locked(180),
   /** The process dies in the middle: at most a few seconds are lost, and the app says so. */
-  async killed(world) {
+  async killed() {
     let last = 0;
     const id = await hear(75, async () => { await phone.wait(60); last = Date.now(); phone.shell(`kill -9 ${phone.pid()}`); });
-    const kept = phone.pieces(id), first = Date.parse(JSON.parse(phone.kept(`classes/${id}/class.json`) || '{}').startedAt ?? ''), faults = judgePieces(kept, { seconds: 60 });
-    if (Number.isFinite(first) && (last - first) / 1000 - (kept.at(-1)?.to ?? 0) > 12) faults.push('more than a few seconds were lost');
+    const kept = phone.pieces(id), faults = [...judgePieces(kept, { seconds: 60 }), ...judgeKilled({ at: last, classFile: phone.kept(`classes/${id}/class.json`), pieces: kept })];
     const notice = phone.maybe(`dumpsys notification --noredact | grep -A40 ${phone.PACKAGE}`);
     phone.open(); await phone.wait(8); phone.photo('killed');
     if (!phone.screen().some(n => STOPPED.test(n.text + n.desc)) && !STOPPED.test(notice)) faults.push('neither the app nor a notice says that the recording stopped');
     if (phone.pieces(id).length < kept.length) faults.push('pieces are gone after opening again');
-    return [...faults, ...quiet(world)];
+    return faults;
   },
   /** A call comes, is taken for 20 s and ends. */
-  async call(world) {
+  async call() {
     const span = { from: 0, to: 0 };
     const id = await hear(100, async c => {
       const now = () => phone.pieces(c).at(-1)?.to ?? 0;
@@ -89,28 +96,31 @@ export const JOURNEYS = {
       await phone.wait(20); phone.photo('call'); phone.adb('emu', 'gsm', 'cancel', '5550100'); span.to = now() + 10;
     });
     phone.open(); await stop(); phone.photo('after-call');
-    return [...judgePieces(phone.pieces(id), { seconds: 100, silenced: true }), ...judgeCall(phone.pieces(id), span), ...quiet(world)];
+    return [...judgePieces(phone.pieces(id), { seconds: 100, silenced: true }), ...judgeCall(phone.pieces(id), span)];
   },
-  /** No network at all: recording is not touched by it. */
+  /** No network at all: recording is not touched by it. Then the network comes back with the app open, and what it kept to send later is seen: here, and again after the 30 s that end every journey. */
   async offline(world) {
-    phone.shell('cmd connectivity airplane-mode enable');
-    try { const id = await hear(60); await stop(); phone.photo('offline'); return [...judged(id, 60), ...quiet(world)]; } finally { phone.shell('cmd connectivity airplane-mode disable'); }
+    let faults = /** @type {string[]} */ ([]);
+    try { await phone.network(false); const id = await hear(60); await stop(); phone.photo('offline'); faults = [...judged(id, 60), ...traffic(world).map(f => `without a network: ${f}`)]; } finally { await phone.network(true); }
+    return faults;
   },
   /** The microphone is refused: no recording, plain words, no crash. */
-  async refused(world) {
+  async refused() {
     await begin(); await phone.tap(IDS.start); await phone.tap('permission_deny_button', 30); await phone.wait(5); phone.photo('refused');
     const list = phone.screen(), faults = phone.pid() ? [] : ['the app is gone'];
     if (!list.some(n => REFUSED.test(n.text + n.desc))) faults.push('the app does not say that it needs the microphone');
     if (phone.classes().some(c => phone.pieces(c).length)) faults.push('something was recorded all the same');
-    return [...faults, ...quiet(world)];
+    return faults;
   },
 };
 
-/** @param {World} world @param {number} seconds */
-async function locked(world, seconds) {
+/** @param {number} seconds */
+async function locked(seconds) {
   const notes = /** @type {string[]} */ ([]);
   const id = await hear(seconds, async () => { await phone.lock(); await phone.wait(20); if (!RUNNING()) notes.push('no visible service while the screen is locked'); });
   await phone.unlock(); phone.photo('unlocked'); await stop(); phone.photo('after');
   writeFileSync(join(phone.OUT, 'meters.jsonl'), phone.kept(`classes/${id}/meters.jsonl`));
-  return [...notes, ...judged(id, seconds), ...quiet(world)];
+  return [...notes, ...judged(id, seconds)];
 }
+/** A journey and the judgement of the traffic, which none can leave out. @param {string} name @param {World} world @returns {Promise<string[]>} */
+export async function perform(name, world) { const faults = await /** @type {(world: World) => Promise<string[]>} */ (JOURNEYS[name])(world); return [...faults, ...await quiet(world)]; }

@@ -1,6 +1,6 @@
 // Class listener, track 1: the judge of the emulator journeys. It must refuse a recording with a hole, a silent microphone, a request nobody asked for, and a journey that did not run.
 import { describe, expect, it } from 'vitest';
-import { find, judgeCall, judgePieces, judgeTones, judgeTraffic, nodes, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
+import { find, judgeCall, judgeKilled, judgePieces, judgeTones, judgeTraffic, nodes, packetsPast, packetsTried, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
 
 const five = (n: number, change: (p: { file: string; from: number; to: number; silenced: boolean }, i: number) => object = () => ({})) => Array.from({ length: n }, (_, i) => { const p = { file: `${String(i + 1).padStart(6, '0')}.aac`, from: i * 5, to: i * 5 + 5, silenced: false }; return { ...p, ...change(p, i) }; });
 const RATE = 16000;
@@ -21,6 +21,19 @@ describe('the judge of the emulator journeys', () => {
     expect(judgePieces(five(720, (_, i) => i === 5 ? { silenced: true } : {}), { seconds: 3600 })).toEqual([expect.stringContaining('silenced')]);
     expect(judgePieces(five(700), { seconds: 3600 })).toEqual([expect.stringContaining('3500')]);
     expect(judgePieces([], { seconds: 10 })).toEqual(['no piece at all']);
+  });
+  it('SHELL-47 a piece that does not say from when to when, or whether it was silenced, is a fault: a comparison with nothing would pass', () => {
+    for (const gone of ['from', 'to', 'silenced']) for (const i of [0, 7, 19]) expect(judgePieces(five(20, (_, n) => n === i ? { [gone]: undefined } : {}), { seconds: 100 }).join(), `${gone} of piece ${i}`).toMatch(/does not say/);
+    expect(judgePieces(five(20, (_, n) => n === 7 ? { to: null, from: '35' } : {}), { seconds: 100 }).join()).toMatch(/does not say/);
+    expect(judgePieces(five(20, (p, n) => n === 19 ? { to: p.from } : {}), { seconds: 90 }).join()).toMatch(/does not say/);
+  });
+  it('SHELL-48 after a kill at most a few seconds are lost; without class.json, or without its start in it, that cannot be said and is a fault', () => {
+    const startedAt = '2026-12-31T07:00:00.000Z', at = Date.parse(startedAt) + 66_000, pieces = five(12), classFile = JSON.stringify({ startedAt });
+    expect(judgeKilled({ at, classFile, pieces })).toEqual([]);
+    expect(judgeKilled({ at: at + 20_000, classFile, pieces })).toEqual([expect.stringContaining('26 s')]);
+    expect(judgeKilled({ at: at - 40_000, classFile, pieces })).toHaveLength(1);
+    for (const bad of ['', '{}', '{"startedAt":', 'null', '{"startedAt":""}', '{"startedAt":null}', '{"startedAt":"soon"}']) expect(judgeKilled({ at, classFile: bad, pieces }), bad).toEqual([expect.stringContaining('class.json')]);
+    expect(judgeKilled({ at, classFile, pieces: [] })).toHaveLength(1); expect(judgeKilled({ at, classFile, pieces: five(12, () => ({ to: undefined })) })).toHaveLength(1);
   });
   it('SHELL-32 a call: the silence is written down and the recording goes on after it', () => {
     const call = { from: 30, to: 50 };
@@ -46,6 +59,21 @@ describe('the judge of the emulator journeys', () => {
     expect(judgeTraffic({ past: 0, requests: [{ host: 'b.example', up: 900 }] }, allowed)).toEqual([expect.stringContaining('b.example')]);
     expect(judgeTraffic({ past: 0, requests: [{ host: 'a.example', up: 90_000 }] }, allowed)).toEqual([expect.stringContaining('90000')]);
     expect(judgeTraffic({ past: NaN, requests: [] })).toEqual([expect.stringContaining('not measured')]);
+  });
+  it('SHELL-49 the bytes to one host are added up over all connections, and one of unknown size is a fault, not 0', () => {
+    const allowed = { hosts: ['a.example', 'c.example'], up: 8000 }, to = (host: string, n: number, up: number) => Array.from({ length: n }, () => ({ host, up }));
+    expect(judgeTraffic({ past: 0, requests: to('a.example', 100, 1000) }, allowed)).toEqual([expect.stringContaining('100000 bytes to a.example in 100 connections')]);
+    expect(judgeTraffic({ past: 0, requests: [...to('a.example', 5, 1000), ...to('c.example', 5, 1000)] }, allowed)).toEqual([]);
+    for (const up of [undefined, NaN, null, '900', -5000]) expect(judgeTraffic({ past: 0, requests: [{ host: 'a.example', up: up as number }] }, allowed), String(up)).toEqual([expect.stringContaining('unknown size')]);
+  });
+  it('SHELL-50 the counter is read only where every packet comes by: the chain first in OUTPUT, one rule for all the app sends; as the phone and as a newer iptables print it', () => {
+    const head = 'Chain X\n pkts bytes target prot opt in out source destination\n', jump = (any: string, all = 'all  --') => `${head}  12  900 listener   ${all}  *      *       ${any}            ${any}           \n  5 5 fw_OUTPUT  all  --  *      *       ${any}            ${any}\n`;
+    const rule = (n: number, any: string, all = 'all  --') => `${head}   3  90 RETURN     ${all}  *      lo      ${any}            ${any}\n   ${n}  90 RETURN     ${all}  *      *       ${any}            ${any}            owner UID match 10213\n`;
+    for (const any of ['0.0.0.0/0', '::/0']) for (const all of ['all  --', '0    --', 'all    ']) { expect(packetsPast(jump(any, all), rule(0, any, all)), all).toBe(0); expect(packetsPast(jump(any, all), rule(41, any, all))).toBe(41); }
+    const v4 = '0.0.0.0/0', good = rule(0, v4), lines = jump(v4).trimEnd().split('\n');
+    for (const [why, output] of Object.entries({ none: '', 'no jump': head, 'another before it': [...lines.slice(0, 2), lines[3], lines[2]].join('\n'), 'only one card': jump(v4).replace('*      *', '*      wlan0'), 'only tcp': jump(v4, 'tcp  --'), 'only one port': jump(v4).replace(/ +\n/, ' tcp dpt:443\n') })) expect(packetsPast(output, good), why).toBeNaN();
+    for (const [why, chain] of Object.entries({ none: '', 'no rule': head, 'only a port': good.replace('owner UID', 'tcp dpt:9 owner UID'), 'only tcp': good.replace(/all  --  \*      \*/, 'tcp  --  *      *') })) expect(packetsPast(jump(v4), chain), why).toBeNaN();
+    expect(packetsTried(`${head}   2 90 RETURN     tcp  --  *      *       ${v4}            10.0.2.2             tcp dpt:9 owner UID match 10213\n${good}`)).toBe(2); expect(packetsTried(good)).toBe(0);
   });
   it('SHELL-37 the user number is that of our own package, not of one with a name like it, and never one of the system', () => {
     const name = 'com.parentplus.coach.listener', list = `package:${name}.other uid:10111\npackage:com.google.android.gms uid:10112\npackage:${name} uid:10213`;

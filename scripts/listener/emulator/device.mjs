@@ -2,7 +2,7 @@
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { find, nodes, trafficRules, userOf } from './judge.mjs';
+import { find, nodes, packetsPast, packetsTried, trafficRules, tryOutRule, TRY_OUT, userOf } from './judge.mjs';
 
 export const PACKAGE = 'com.parentplus.coach.listener';
 export const OUT = join(import.meta.dirname, '../../../artifacts/emulator');
@@ -68,19 +68,21 @@ export async function watchTraffic(own, others) {
   const send = (/** @type {string} */ words, /** @type {number} */ port) => new Promise(done => { execFile(ADB, ['shell', `su ${uid} sh -c "printf '${words}' | timeout 5 nc -w 2 10.0.2.2 ${port}" 2>&1; echo "ended with $?"`], { timeout: 20_000 }, (e, out) => done((out || String(e)).trim())); });
   const first = await send('CONNECT control.invalid:443 HTTP/1.1\\r\\n\\r\\n', others);
   await until(`the proxy sees what the app sends (${first})`, 10, () => own.seen.some(r => r.host === 'control.invalid'));
-  if (past() !== 0) throw new Error(`${past()} packets of the app went past the proxy as it opened`);
-  const second = await send('x', 9);
-  await until(`the counter sees what goes past the proxy (${second})`, 10, () => past() > 0);
+  // A counter of its own for the try-out. That of the app is never set back: what it holds is real traffic.
+  const tryOut = tryOutRule(uid); shell(`iptables -I listener 1 ${tryOut}`);
+  const second = await send('x', TRY_OUT);
+  await until(`the counter sees what goes past the proxy (${second})`, 10, () => packetsTried(listed('iptables', 'listener')) > 0);
+  shell(`iptables -D listener ${tryOut}`); // from now on that port counts like every other
   shell(`am force-stop ${PACKAGE}`);
-  for (const t of ['iptables', 'ip6tables']) shell(`${t} -Z listener`);
+  if (past() !== 0) throw new Error(Number.isNaN(past()) ? 'the traffic of the app is not measured' : `${past()} packets of the app went past the proxy as it opened, before the journey`);
   own.seen.splice(0, own.seen.length, ...own.seen.filter(r => r.host !== 'control.invalid'));
 }
-/** Packets past the proxy since watchTraffic(); NaN when they cannot be read. */
-export function past() {
-  let sum = 0;
-  for (const t of ['iptables', 'ip6tables']) { const line = maybe(`${t} -L listener -v -x -n`).split('\n').find(l => /owner UID match/.test(l)); sum += line ? Number(line.trim().split(/\s+/)[0]) : NaN; }
-  return sum;
-}
+const listed = (/** @type {string} */ program, /** @type {string} */ chain) => maybe(`${program} -L ${chain} -v -x -n`);
+/** Packets past the proxy since watchTraffic(), IPv4 and IPv6; NaN when one of the two is not measured. */
+export const past = () => ['iptables', 'ip6tables'].reduce((sum, t) => sum + packetsPast(listed(t, 'OUTPUT'), listed(t, 'listener')), 0);
+export const inFront = () => maybe('dumpsys window | grep mCurrentFocus').includes(PACKAGE);
+/** @param {boolean} on */
+export const network = async on => { shell(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); await until(`the network is ${on ? 'back' : 'off'}`, 90, () => (on ? /Active default network: \d/ : /Active default network: none/).test(maybe('dumpsys connectivity'))); };
 export const lock = async () => { shell('input keyevent KEYCODE_SLEEP'); await until('the screen is off', 15, () => /mWakefulness=(Asleep|Dozing)/.test(shell('dumpsys power'))); };
 export const unlock = async () => { shell('input keyevent KEYCODE_WAKEUP'); await wait(1); shell('wm dismiss-keyguard'); await wait(1); };
 
