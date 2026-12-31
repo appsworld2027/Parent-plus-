@@ -21,7 +21,7 @@ Status, 31 Dec 2026 (P558): this script is for the **second test app** (number 2
 | 5 | In Coach Plus Preview read the first screen. Tap Start class, scroll to "Who writes the summary", tap "Use a cloud AI" and sign in with your Admin e-mail address and password. | The first screen says: invented names and adults only. After the sign-in: "You are signed in." | ☐ | ☐ |
 
 ## The 10-minute test
-Sentences to read aloud, as a coach would say them. **Dev is never mentioned**, on purpose.
+Sentences to read aloud, as a coach would say them. **Dev is never mentioned**, on purpose. **Wait about 5 seconds after each sentence.** If the next one comes within 4 seconds, the app may leave out praise or a first success on purpose, because the coach might have corrected the name.
 
 | | Say this |
 |---|---|
@@ -77,7 +77,7 @@ About an hour and a half with the steps after it. Compare (step 36) can also be 
 | 28 | Minute 5: lock the phone and leave it for 10 minutes. Say S4 in this time. | The notice is there on the lock screen. | ☐ | ☐ |
 | 29 | Minute 15: record a 20-second voice note in another app, for example WhatsApp to yourself. | The class goes on afterwards. The app may say that the microphone was taken. | ☐ | ☐ |
 | 30 | Minute 25: call this phone from the second one, answer, talk for 1 minute, hang up. Open the app. | It records again, or says clearly that it stopped. Tell us which: ____ | ☐ | ☐ |
-| 31 | Minute 40: flight mode on. Say S5 and S6, one right after the other. Minute 45: flight mode off. | It goes on. | ☐ | ☐ |
+| 31 | Minute 40: flight mode on. Say S5, wait about 5 seconds, then say S6. Minute 45: flight mode off. | It goes on. | ☐ | ☐ |
 | 32 | Minute 55: say S7. Feel the phone: is it hot? ____ | | ☐ | ☐ |
 | 33 | Minute 60: tap stop and note the time until the summary is ready: ____ Battery now: M36 ____ %, OnePlus ____ %. | The summary comes by itself. | ☐ | ☐ |
 | 34 | Compare the length with your watch. In the transcript play the start, minute 30, and the last sentence. | About 60 minutes. Missing are only the voice note and the call, listed with their time and the reason. The last sentence is there. | ☐ | ☐ |
