@@ -1,7 +1,7 @@
 // From one stretch of speech to pieces that speak of one thing. Stretches are never joined, so nobody's praise reaches the next child (docs/product/class-listener/CONTRACT.md; ORDER.md, 3).
 import type { Utterance } from '../core/types';
 import { personAt, type Known, type Names } from './guard';
-import { plain, same } from './words';
+import { alarm, plain, same } from './words';
 
 /** c: the word in the one spelling of the rules; "@" a child of the list, "#" a word nobody knows, perhaps a name. at: its word in the stretch, to: its last word ("priya sharma"). */
 export type Token = { c: string; at: number; to: number; kid: number | null; doubt: boolean; end: '' | '.' | '?' | ','; gap: number };
@@ -27,7 +27,9 @@ function read(u: Utterance, names: Names, known: Known): Token[] {
       done.add(f); const kid = rest === '' || rest === 's' ? f.kid : null; out.push({ ...base, c: kid === null ? '#' : '@', kid }); if (rest === 's') out.push({ ...base, c: 'ka', kid: null, gap: 0 }); continue;
     }
     const pair = (a?: { w: string }, b?: { w: string }) => !!a && !!b && names.listed(plain(a.w) + plain(b.w)) && !names.listed(plain(a.w)) && !names.listed(plain(b.w));
-    out.push({ ...base, kid: null, c: (f && !f.word) || !known(r.w, raw[k - 1]?.w, raw[k + 1]?.w) || pair(raw[k - 1], r) || pair(r, raw[k + 1]) ? '#' : same(r.w) });
+    const strange = (f && !f.word) || pair(raw[k - 1], r) || pair(r, raw[k + 1]), sure = known(r.w, raw[k - 1]?.w, raw[k + 1]?.w);
+    // "Abhi" begins a new part of the speech; whoever is called so has no praise from it.
+    out.push({ ...base, kid: null, c: strange ? '#' : sure || same(r.w) === 'abhi' ? same(r.w) : alarm(r.w) ?? '#' });
   }
   return out;
 }
