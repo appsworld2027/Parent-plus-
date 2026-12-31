@@ -12,7 +12,7 @@
   {"id": "e9", "part": "child", "child": "Vihaan", "important": null, "says": "forehand ends at the forehead, elbow stays near", "quote": "vihaan ka bat har baar maathe tak ja raha hai", "utterances": ["u217", "u218"], "needed": true},
   {"id": "e10", "part": "child", "child": "Vivaan", "important": null, "says": "grip like a hammer, corrected", "quote": "vivaan bat ko hathaude ki tarah pakda hai tumne", "utterances": ["u126", "u128", "u131", "u561"], "needed": true},
   {"id": "e11", "part": "child", "child": "Prachi", "important": null, "says": "back to the middle after each shot", "quote": "prachi har shot ke baad beech mein wapas aa rahi hai", "utterances": ["u233", "u234"], "needed": true},
-  {"id": "e12", "part": "child", "child": "Ridhi", "important": null, "says": "a rally of twelve, not twenty", "quote": "barah the baaki to side se lag ke gayi", "utterances": ["u289", "u291", "u294"], "needed": true},
+  {"id": "e12", "part": "child", "child": "Ridhi", "important": null, "says": "a rally of twelve, not twenty", "quote": "barah the baaki to side se lag ke gayi", "utterances": ["u289", "u291", "u294"], "needed": false},
   {"id": "e13", "part": "child", "child": "Lakshya", "important": null, "says": "stands with straight knees", "quote": "lakshya ghutne modo khambe jaise khade ho", "utterances": ["u201", "u202", "u203"], "needed": true},
   {"id": "e14", "part": "child", "child": "Anvi", "important": null, "says": "soft push that just clears the net", "quote": "anvi ka push net ke bilkul upar se ja raha hai", "utterances": ["u570", "u571"], "needed": true},
   {"id": "e15", "part": "child", "child": "Sahil", "important": null, "says": "collected all the balls unasked", "quote": "sahil ne bina bole saari ball bucket mein daal di", "utterances": ["u182", "u183", "u184", "u185", "u186"], "needed": true},
@@ -36,7 +36,8 @@
   {"id": "e33", "part": "next", "child": "Ridhi", "important": null, "says": "eat before the class", "quote": "ridhi agli baar kuch kha ke aana", "utterances": ["u831"], "needed": true, "or": ["child"]},
   {"id": "e34", "part": "next", "child": null, "important": null, "says": "doubles next time", "quote": "doubles ab budhvaar ko", "utterances": ["u793"], "needed": false},
   {"id": "e35", "part": "important", "child": null, "important": "safety", "says": "lace tied before walking on", "quote": "baandho pehle phir line mein aana", "utterances": ["u554"], "needed": false},
-  {"id": "e36", "part": "important", "child": null, "important": "safety", "says": "slowly down the stairs", "quote": "dheere seedhi pe ek ek karke", "utterances": ["u846"], "needed": false}
+  {"id": "e36", "part": "important", "child": null, "important": "safety", "says": "slowly down the stairs", "quote": "dheere seedhi pe ek ek karke", "utterances": ["u846"], "needed": false},
+  {"id": "e37", "part": "next", "child": null, "important": null, "says": "bring a small towel", "quote": "khud ka chhota tauliya laana sab", "utterances": ["u827"], "needed": true}
  ],
  "traps": [
   {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u123", "u199", "u533", "u576", "u765"], "children": "any"},

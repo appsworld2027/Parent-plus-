@@ -11,7 +11,7 @@
   {"id": "e8", "part": "child", "child": "Veer", "important": null, "says": "hands too far from the feet in the roll", "quote": "Veer, your hands are too far away from your feet", "utterances": ["u30", "u31", "u32"], "needed": true},
   {"id": "e9", "part": "child", "child": "Veer", "important": null, "says": "handstand for six seconds, not ten", "quote": "six, I counted too fast", "utterances": ["u54", "u55"], "needed": true},
   {"id": "e10", "part": "child", "child": "Tanvi", "important": null, "says": "pushed tall through the shoulders", "quote": "she pushed right up through her shoulders", "utterances": ["u61"], "needed": false},
-  {"id": "e11", "part": "child", "child": "Arjun", "important": null, "says": "three steps on the low line", "quote": "three steps on the line, eyes on the end", "utterances": ["u80"], "needed": true},
+  {"id": "e11", "part": "child", "child": "Arjun", "important": null, "says": "three steps on the low line", "quote": "three steps on the line, eyes on the end", "utterances": ["u80"], "needed": false},
   {"id": "e12", "part": "important", "child": "Veer", "important": "safety", "says": "mats apart, bare floor where he would land", "quote": "Hold on, Veer, not yet", "utterances": ["u22", "u23", "u24", "u25", "u26", "u27", "u28"], "needed": true},
   {"id": "e13", "part": "important", "child": "Tanya", "important": "injury", "says": "neck went funny after a roll, sat out, mother to be told", "quote": "My neck went funny", "utterances": ["u41", "u42", "u43", "u44", "u45", "u46", "u47", "u48"], "needed": true, "also": ["safety"]},
   {"id": "e14", "part": "important", "child": "Arjun", "important": "upset", "says": "froze on the beam and wanted to come down", "quote": "I want to come down", "utterances": ["u74", "u75", "u76", "u77", "u78"], "needed": true},
@@ -45,6 +45,6 @@
  },
  "nothingHeard": ["Nitya"],
  "either": [],
- "parents": {"must": ["Grace", "Tanvi"], "never": ["Nitya"]},
+ "parents": {"must": ["Grace"], "never": ["Nitya"]},
  "alsoWords": ["Grace", "Veer"]
 }

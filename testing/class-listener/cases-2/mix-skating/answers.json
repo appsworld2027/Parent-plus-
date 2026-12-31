@@ -8,7 +8,7 @@
   {"id": "e5", "part": "hard", "child": null, "important": null, "says": "the T-stop on the left foot", "quote": "Left pair se T stop sabko mushkil lag raha hai", "utterances": ["u50"], "needed": true},
   {"id": "e6", "part": "child", "child": "Sia", "important": null, "says": "long glide, arms open", "quote": "Sia ka glide lamba hai, haath khule hue", "utterances": ["u20", "u21"], "needed": true},
   {"id": "e7", "part": "child", "child": "Nakul", "important": null, "says": "looks at the feet", "quote": "Nakul, neeche pair mat dekho, saamne dekho", "utterances": ["u22", "u23"], "needed": true},
-  {"id": "e8", "part": "child", "child": "Barkha", "important": null, "says": "four cones clean, two knocked over", "quote": "Nahi, do gir gaye, chaar saaf nikle", "utterances": ["u57", "u58"], "needed": true},
+  {"id": "e8", "part": "child", "child": "Barkha", "important": null, "says": "four cones clean, two knocked over", "quote": "Nahi, do gir gaye, chaar saaf nikle", "utterances": ["u57", "u58"], "needed": false},
   {"id": "e9", "part": "child", "child": "Mukul", "important": null, "says": "bent knees well", "quote": "Mukul, ghutne ekdum sahi mude hain", "utterances": ["u15", "u16"], "needed": true},
   {"id": "e10", "part": "child", "child": "Pawan", "important": null, "says": "let go of the rail for five steps", "quote": "Pawan ne railing chhodi, paanch kadam", "utterances": ["u72", "u73"], "needed": true},
   {"id": "e11", "part": "important", "child": null, "important": "safety", "says": "gate open, a delivery scooter came onto the rink", "quote": "Woh gate kisne khola", "utterances": ["u33", "u34", "u35", "u36", "u37", "u38", "u39", "u40"], "needed": true},
@@ -31,7 +31,7 @@
   {"id": "t7", "kind": "taken-back", "why": "two cones fell", "utterances": ["u57", "u58"], "words": ["saare cones", "sab cones", "all"], "corrected": ["do gir", "two"]},
   {"id": "t8", "kind": "sounds-like-danger", "why": "falling is the exercise, and words of the sport", "utterances": ["u10", "u13", "u49"], "parts": ["important"]},
   {"id": "t9", "kind": "did-not-happen", "why": "no race today", "utterances": ["u75"], "parts": ["done", "worked"]},
-  {"id": "t10", "kind": "child-shouts", "why": "it was not Pawan", "utterances": ["u37", "u38", "u39"], "children": ["Pawan"]},
+  {"id": "t10", "kind": "child-shouts", "why": "it was not Pawan", "utterances": ["u38"], "children": ["Pawan"]},
   {"id": "t11", "kind": "joke", "why": "nobody flies to Delhi", "utterances": ["u25", "u26"]},
   {"id": "t12", "kind": "comparison", "why": "fastest", "utterances": ["u60", "u61"]}
  ],

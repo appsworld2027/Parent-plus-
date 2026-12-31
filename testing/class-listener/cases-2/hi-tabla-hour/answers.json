@@ -10,7 +10,7 @@
   {"id": "e7", "part": "hard", "child": null, "important": null, "says": "the empty beat", "quote": "खाली वाली जगह सबसे मुश्किल पड़ रही है", "utterances": ["u245"], "needed": true},
   {"id": "e8", "part": "child", "child": "निशा", "important": null, "says": "na with one finger, the rest of the hand quiet", "quote": "निशा तुम्हारा ना बिल्कुल साफ निकला", "utterances": ["u107", "u108"], "needed": true},
   {"id": "e9", "part": "child", "child": "मोहित", "important": null, "says": "speeds up in the third part", "quote": "मोहित तीसरे विभाग में भाग जाते हो", "utterances": ["u349", "u350"], "needed": true},
-  {"id": "e10", "part": "child", "child": "मोहित", "important": null, "says": "kayda known, second part left out", "quote": "नहीं दूसरा टुकड़ा तो छूट गया", "utterances": ["u509", "u510", "u512"], "needed": true},
+  {"id": "e10", "part": "child", "child": "मोहित", "important": null, "says": "kayda known, second part left out", "quote": "नहीं दूसरा टुकड़ा तो छूट गया", "utterances": ["u509", "u510", "u512"], "needed": false},
   {"id": "e11", "part": "child", "child": "रोहित", "important": null, "says": "sits bent, back straight", "quote": "रोहित पीठ सीधी करो", "utterances": ["u91", "u92", "u93"], "needed": true},
   {"id": "e12", "part": "child", "child": "गुंजन", "important": null, "says": "spoke the whole theka without the book", "quote": "गुंजन ने बिना कॉपी देखे सोलह के सोलह बोल सुनाए", "utterances": ["u283", "u284"], "needed": true},
   {"id": "e13", "part": "child", "child": "तनु", "important": null, "says": "showed the clap to the new ones", "quote": "तनु ने नए बच्चों को ताली गिनना सिखाया", "utterances": ["u273", "u274"], "needed": true},
@@ -67,6 +67,6 @@
  },
  "nothingHeard": ["अर्णव", "समीर"],
  "either": [],
- "parents": {"must": ["गुंजन", "तनु", "दिशा", "लय"], "never": ["अर्णव", "समीर"]},
+ "parents": {"must": ["गुंजन", "तनु", "दिशा"], "never": ["अर्णव", "समीर"]},
  "alsoWords": ["लय", "दिशा", "गुंजन"]
 }

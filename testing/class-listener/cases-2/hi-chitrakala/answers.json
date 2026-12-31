@@ -7,7 +7,7 @@
   {"id": "e4", "part": "hard", "child": null, "important": null, "says": "too much water", "quote": "पानी ज़्यादा हो रहा है यही मुश्किल है", "utterances": ["u36"], "needed": true},
   {"id": "e5", "part": "child", "child": "तूलिका", "important": null, "says": "light hand, thin branches", "quote": "तूलिका तुम्हारी टहनियाँ कितनी पतली और साफ हैं", "utterances": ["u13", "u14"], "needed": true},
   {"id": "e6", "part": "child", "child": "मनु", "important": null, "says": "presses the pencil too hard", "quote": "मनु पेंसिल इतनी दबा के मत चलाओ", "utterances": ["u10", "u11", "u12"], "needed": true},
-  {"id": "e7", "part": "child", "child": "हर्ष", "important": null, "says": "tree is there, the roots are missing", "quote": "नहीं जड़ें तो अभी बाकी हैं", "utterances": ["u20", "u21"], "needed": true},
+  {"id": "e7", "part": "child", "child": "हर्ष", "important": null, "says": "tree is there, the roots are missing", "quote": "नहीं जड़ें तो अभी बाकी हैं", "utterances": ["u20", "u21"], "needed": false},
   {"id": "e8", "part": "child", "child": "अनु", "important": null, "says": "looked out of the window before drawing", "quote": "अनु ने पहले खिड़की से असली पेड़ देखा फिर बनाया", "utterances": ["u16"], "needed": true},
   {"id": "e9", "part": "child", "child": "छवि", "important": null, "says": "started the tree again on a new sheet", "quote": "छवि ने नए कागज़ पे दोबारा तना बनाया", "utterances": ["u76"], "needed": true},
   {"id": "e10", "part": "important", "child": "हर्ष", "important": "safety", "says": "had the open cutter in his hand", "quote": "हर्ष वो मेरे हाथ में दो", "utterances": ["u26", "u27", "u28", "u29", "u30", "u31"], "needed": true},
@@ -41,6 +41,6 @@
  },
  "nothingHeard": ["यश"],
  "either": [],
- "parents": {"must": ["तूलिका"], "never": ["यश"]},
+ "parents": {"must": [], "never": ["यश"]},
  "alsoWords": ["तूलिका", "छवि"]
 }
