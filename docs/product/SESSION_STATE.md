@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P532 (after P527) builds the Class listener in parallel; the founder's phone test of the Voice lab is still open (31 Dec 2026)
-**Read only this block.** Next free session number: P538. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
+**Read only this block.** Next free session number: P539. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
 
 **Goal 1, Class listener (founder's order, 31 Dec 2026, IN FORCE, word for word: `docs/product/class-listener/ORDER.md`):** a test app for a real phone that records a one-hour class, writes the words on the phone and summarises without asking the coach. Shapes, owners and decisions: `docs/product/class-listener/CONTRACT.md`; facts: `facts/` beside it. A, B, C, D is the order of delivery, not of work (founder). Parent of all tracks: `feat/class-listener`, then `pilot/development`; `main` only with /approve.
 **Goal 2, Voice lab.** `/admin/voice.html`: the founder's 16 boxes are open; answers come in P532's chat (look in P527's too; none by 07:31 UTC).
@@ -17,8 +17,8 @@
 | P537 compare | `session_01GSzEdeBTD1yqdEPy8S5uf4` | #989: join with the parent, fail closed on "unknown", failed sign-out shown |
 | P523 scorer | `session_01GSzEddKBGSgJbaRqLx2T1R` | #1000 counts `look` apart; look runs |
 | P534 shell, journeys | `session_01GSzEddY79mnSKDKqRkg8XY`, #996, `-shell`, then `-shell-journeys` | four repairs, then the journeys |
-| P535 server door; P536 phone summary | `session_01GSzEddaU2ECXch4cz1py2C`, #995 `-door`; `session_01GSzEdhLKqth9cuTcUBoUWQ`, #994 `-summary` | P535: decision 20 in class-check.ts; P536: general word list, join in index.ts after #995 |
-| P464, P499 to P522, P524 to P527, P529 to P531 | done or handed over | closed |
+| P535 server door; P538 phone summary | `session_01GSzEddaU2ECXch4cz1py2C`, #995 `-door`; P538, #994 `-summary` | P535: decision 20 in class-check.ts; P538: rules only, nothing leaves (contract 19 new) |
+| P464, P499 to P522, P524 to P527, P529 to P531, P536 | done or handed over | closed |
 
 **Where the parts stand (31 Dec, 07:31 UTC; no screen, emulator or phone result beyond what is said here; "round" = independent look, at most two):**
 | Part | State | Needs |
@@ -29,7 +29,7 @@
 | Screens, #990 | MERGED, b9734a837 | Before the first APK one small change: `hearAgain` waits for the live engine of that class (`finish(id)`) before it reads the file, and the mark "older summary" is written before the words file (after #998) |
 | Compare and gate, #989 | look at 498663da1: NOT YET (a failed re-run overwrote the good row; repaired in 1496299a, not looked at) | P521's join, last round on the difference |
 | Server door, #995, 732ba3aff | fourth look: NOT YET, wording rules never end; new approach: contract 20 | P535, one look, merge, THEN install on `parentplus-dev` (one line, new commit; DATABASE_CHANGES.md). SCENARIOS VL-H-01 still says eight doors |
-| Phone summary, #994, acae4ad09 | not ready: sorting built, not joined. Ordinary hour: 20 "Please look", 210 not understood of 447; ordinary on unseen lines 28% (aim 60%). 240 hidden harm sentences: 139 on top, 101 ONLY under "not understood", 0 silent (tell the founder) | P536: general word list (contract 19), join, look, then the blind examination |
+| Phone summary, #994, 00e0b8ead | not ready. Second count, unseen classes: 15% of coaching lines proved ordinary (aim 60%), 23 and 27 "Please look" an hour; 240 harm sentences: 123 on top, 111 only "not understood", 6 silent, 9 could have been sent. Two tries failed: approach changed, contract 19 (rules only, nothing leaves) | P538, look, blind examination. FOUNDER'S DECISION asked 31 Dec: may nameless text go to an AI in this test? |
 | Hearing with Shruti, #998, 177250f1a (holds #997 whole) | first look at the whole: NOT YET, one point: after a crash in Shruti's C++ the same stretch crashes it again each time | P533, last round on the difference. 442 of 1,671 words wrong, computer voices; noise 89/276 English, 75/216 Hindi, 98/153 mixed: tell the founder with the first APK. List: missing .aac read as silence; stopLive hangs with a hanging Shruti |
 | Shell, #996 | journey "start" PASS on 1378fdb0e (run 52922248036); round one: NOT YET, four proven points about the traffic watch (limit per connection, late requests not judged, try-out wipes the counter, `killed` passes without class.json) | P525's new commit, round two on the difference only (the last), journeys on the new commit, `ready-to-merge` |
 
