@@ -12,7 +12,7 @@ export const LANGUAGES: Record<Language, string> = { auto: 'Work it out', en: 'E
 export const STAYS: Record<Ability['stays'], string> = { phone: 'Sound stays on the phone', leaves: 'Sound leaves the phone', unknown: 'Not known if the sound stays on the phone' };
 export const AI_STAYS: Record<Ability['stays'], string> = { phone: 'Nothing leaves the phone', leaves: 'Picked words leave the phone, names hidden. Sound never does.', unknown: 'Not known if the words stay on the phone' };
 export const PARTS: Record<Part, string> = { done: 'What was done', worked: 'What worked', hard: 'What was hard', child: 'Each child', important: 'Important moments', next: 'For the next class', parent: 'Drafts for parents' };
-export const IMPORTANT: Record<Important, string> = { safety: 'Safety', injury: 'Injury', upset: 'Child upset', 'first-success': 'First success' };
+export const IMPORTANT: Record<Important, string> = { safety: 'Safety', injury: 'Injury', upset: 'Child upset', 'first-success': 'First success', look: 'Please look' };
 export const HEAT = { none: 'No warning', light: 'Light warning', moderate: 'Moderate warning', severe: 'Severe warning', critical: 'Critical warning' } as const;
 export const STOPPED: Record<StopReason, string> = {
   asked: 'You stopped the recording.', killed: 'The phone closed the app, so the recording was cut off.', 'microphone-lost': 'The recording stopped: the microphone was lost.', 'phone-full': 'The recording stopped: the phone has no room left.',
