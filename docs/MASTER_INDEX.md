@@ -137,6 +137,7 @@ Read the folder of the feature you touch; the V4 Coach features are mapped in [p
 | `coach-w1-families/` | feature | ACCEPTANCE, SCENARIOS (34) | APPROVED | AI-drafted |
 | `coach-w1-voice-feedback/` | feature | ACCEPTANCE, SCENARIOS (65) | APPROVED | AI-drafted |
 | `voice-lab/` | feature | ORDER, CONTRACT, ACCEPTANCE, SCENARIOS (101), PHONE_SCRIPT | APPROVED (ORDER, founder 30 Dec 2026); the rest DRAFT | Admin Voice lab |
+| `class-listener/` | feature | ORDER; CONTRACT and ACCEPTANCE follow | APPROVED (ORDER, founder 31 Dec 2026) | Class listener, test app for a phone |
 | `coach-w3-money/` | feature | ACCEPTANCE, SCENARIOS (43) | APPROVED | AI-drafted |
 | `coach-w4-business/` | feature | ACCEPTANCE, SCENARIOS (46) | APPROVED | AI-drafted |
 | `coach-w5-tutor-extras/` | feature | ACCEPTANCE, SCENARIOS (24) | APPROVED | AI-drafted |
