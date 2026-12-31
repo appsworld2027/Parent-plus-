@@ -1,11 +1,12 @@
 // Class listener, track 1: the judge of the emulator journeys. It must refuse a recording with a hole, a silent microphone, a request nobody asked for, and a journey that did not run.
 import { describe, expect, it } from 'vitest';
-import { asked, field, judgeInstrument, find, judgeCall, judgeKilled, judgePieces, judgeTones, judgeTraffic, tonesDue, nodes, packetsPast, packetsTried, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
+import { appChanged, asked, field, judgeInstrument, find, judgeCall, judgeKilled, judgePieces, judgeTones, judgeTraffic, tonesDue, nodes, packetsPast, packetsTried, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
 
 const five = (n: number, change: (p: { file: string; from: number; to: number; silenced: boolean }, i: number) => object = () => ({})) => Array.from({ length: n }, (_, i) => { const p = { file: `${String(i + 1).padStart(6, '0')}.aac`, from: i * 5, to: i * 5 + 5, silenced: false }; return { ...p, ...change(p, i) }; });
 const RATE = 16000;
 const sound = (seconds: number, beeps: number[], hz = 1000) => { const a = new Int16Array(seconds * RATE); for (let i = 0; i < a.length; i++) { const t = i / RATE; a[i] = 300 * Math.sin(t * 2 * Math.PI * 210) + (beeps.some(b => t >= b && t < b + 0.5) ? 9000 * Math.sin(t * 2 * Math.PI * hz) : 0); } return a; };
 
+const OURS = 'own.supabase.example';
 describe('the judge of the emulator journeys', () => {
   it('SHELL-30 finds a button by its test name or its words, and where to touch it', () => {
     const list = nodes('<hierarchy><node text="Start class" resource-id="start-class" content-desc="" enabled="true" bounds="[10,20][110,60]"/><node text="" resource-id="com.android.permissioncontroller:id/permission_allow_foreground_only_button" content-desc="While &amp; using" enabled="false" bounds="[0,0][2,2]" /></hierarchy>');
@@ -69,22 +70,23 @@ describe('the judge of the emulator journeys', () => {
     // One that has just begun when the recording ends may be heard or not.
     expect(judgeTones([1, 21, 41, 61], want(61.6))).toEqual([]); expect(judgeTones([1, 21, 41], want(61.6))).toEqual([]);
   });
-  it('SHELL-34 a request nobody asked for is a fault, one to a strange host or too big for words too, and any packet past the proxy always', () => {
-    expect(judgeTraffic({ past: 0, requests: [] })).toEqual([]);
-    expect(judgeTraffic({ past: 7, requests: [] })).toEqual([expect.stringContaining('7 packets')]);
-    expect(judgeTraffic({ past: 0, requests: [{ host: 'a.example', up: 9 }] })).toEqual([expect.stringContaining('nobody asked')]);
-    const allowed = { hosts: ['a.example'], up: 20_000 };
-    expect(judgeTraffic({ past: 0, requests: [{ host: 'a.example', up: 900 }] }, allowed)).toEqual([]);
-    expect(judgeTraffic({ past: 7, requests: [{ host: 'a.example', up: 900 }] }, allowed)).toEqual([expect.stringContaining('7 packets')]);
-    expect(judgeTraffic({ past: 0, requests: [{ host: 'b.example', up: 900 }] }, allowed)).toEqual([expect.stringContaining('b.example')]);
-    expect(judgeTraffic({ past: 0, requests: [{ host: 'a.example', up: 90_000 }] }, allowed)).toEqual([expect.stringContaining('90000')]);
-    expect(judgeTraffic({ past: NaN, requests: [] })).toEqual([expect.stringContaining('not measured')]);
+  it('SHELL-34 no journey signs in or taps, so every request is a fault, of any size and to any host, our own server too; and any packet past the proxy', () => {
+    const watched = { past: 0, proxy: true };
+    expect(judgeTraffic({ ...watched, requests: [] })).toEqual([]);
+    expect(judgeTraffic({ ...watched, past: 7, requests: [] })).toEqual([expect.stringContaining('7 packets')]);
+    for (const up of [1, 900, 7500, 90_000]) expect(judgeTraffic({ ...watched, requests: [{ host: OURS, up }] })).toEqual([expect.stringMatching(new RegExp(`${up} bytes to ${OURS}.*nobody asked`))]);
+    expect(judgeTraffic({ ...watched, requests: [{ host: OURS, up: 1 }, { host: 'b.example', up: 1 }] })).toHaveLength(2);
+    expect(judgeTraffic({ ...watched, past: NaN, requests: [] })).toEqual([expect.stringContaining('not measured')]);
   });
-  it('SHELL-49 the bytes to one host are added up over all connections, and one of unknown size is a fault, not 0', () => {
-    const allowed = { hosts: ['a.example', 'c.example'], up: 8000 }, to = (host: string, n: number, up: number) => Array.from({ length: n }, () => ({ host, up }));
-    expect(judgeTraffic({ past: 0, requests: to('a.example', 100, 1000) }, allowed)).toEqual([expect.stringContaining('100000 bytes to a.example in 100 connections')]);
-    expect(judgeTraffic({ past: 0, requests: [...to('a.example', 5, 1000), ...to('c.example', 5, 1000)] }, allowed)).toEqual([]);
-    for (const up of [undefined, NaN, null, '900', -5000]) expect(judgeTraffic({ past: 0, requests: [{ host: 'a.example', up: up as number }] }, allowed), String(up)).toEqual([expect.stringContaining('unknown size')]);
+  it('SHELL-49 a request of unknown size is a fault, not 0', () => {
+    for (const up of [undefined, NaN, null, '900', -5000]) expect(judgeTraffic({ past: 0, proxy: true, requests: [{ host: OURS, up: up as number }] }), String(up)).toEqual([expect.stringContaining('unknown size')]);
+  });
+  it('SHELL-59 an empty list is no pass by itself: without a proxy that was seen to work the traffic was not watched', () => {
+    for (const proxy of [false, undefined, null, 'yes']) expect(judgeTraffic({ past: 0, proxy: proxy as boolean, requests: [] }), String(proxy)).toEqual([expect.stringContaining('proxy did not run')]);
+  });
+  it('SHELL-60 an APK from an earlier run is taken only while nothing but the journeys, tests and documents changed since', () => {
+    expect(appChanged(['scripts/listener/emulator/judge.mjs', 'tests/class-listener/shell/workflow.test.ts', 'docs/README.md', '.github/workflows/android-preview.yml'])).toEqual([]);
+    for (const f of ['listener/App.tsx', 'package-lock.json', 'scripts/listener/build-android.py', 'config/public-client.json', 'supabase/functions/_shared/a.ts', 'admin/voice-lab/session.ts', 'anything/new.ts']) expect(appChanged(['docs/a.md', f])).toEqual([f]);
   });
   it('SHELL-50 the counter is read only where every packet comes by: the chain first in OUTPUT, one rule for all the app sends; as the phone and as a newer iptables print it', () => {
     const head = 'Chain X\n pkts bytes target prot opt in out source destination\n', jump = (any: string, all = 'all  --') => `${head}  12  900 listener   ${all}  *      *       ${any}            ${any}           \n  5 5 fw_OUTPUT  all  --  *      *       ${any}            ${any}\n`;

@@ -1,7 +1,7 @@
 // The journeys of docs/product/class-listener/ORDER.md, "DONE WHEN". Each gives its faults; none is a pass.
 // They touch the app by the test names below and read its folder as CONTRACT.md lays it out. While a part is missing in the build a journey that needs it is NOT RUN, never a pass.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LAB } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
@@ -10,6 +10,8 @@ import { asked, find, judgeCall, judgeInstrument, judgeKilled, judgePieces, judg
 
 /** Test names (testID) the screens carry for these journeys. */
 export const IDS = { start: 'start-class', record: 'start-recording', stop: 'stop-class', time: 'listening-time', summary: 'summary', shell: 'listener-shell' };
+/** The number of the notice "Recording stopped" (Notices.kt). */
+const STOPPED_NOTICE = 7302;
 /** Words that say that a recording ended or was cut off. */
 const STOPPED = /stopped|cut off|interrupted|ended early/i, REFUSED = /without the microphone|microphone is not allowed/i;
 /** What the form before a class must have, by the words a screen reader says. Invented. */
@@ -52,12 +54,9 @@ async function record() {
 }
 const stop = async () => { await phone.tap(IDS.stop); await phone.wait(5); };
 
-/** @typedef {{ proxy: { seen: import('./proxy.mjs').Request[] }, since: number }} World */
-/** Nobody tapped and there is no summary: only sign-in, its renewal and the list of engines may go out (CONTRACT.md, "Privacy, as a test"), to our own server. `up` is for the whole journey, all connections to a host together: one piece of sound of 5 s is 20,000 bytes, so 8,000 let no piece through, in one part or in many.
- * The limit that stays: a connection is encrypted, so this watch sees host and size and not what is inside. Up to 8,000 bytes to our own server pass, whether they are a sign-in, a short text with a name in it, or 2 s of sound. So a quiet journey alone does not prove CL-E-02 (nor CL-E-01 below that size); that needs the tests of the gate, which name each request. */
-export const ALLOWED = { hosts: [new URL(JSON.parse(readFileSync(join(import.meta.dirname, '../../../config/public-client.json'), 'utf8')).supabaseUrl).hostname], up: 8000 };
-/** @param {World} world */
-const traffic = world => judgeTraffic({ past: phone.past(), requests: world.proxy.seen.filter(r => r.at >= world.since) }, ALLOWED);
+/** @typedef {{ proxy: { seen: import('./proxy.mjs').Request[], proven?: boolean, alive: () => boolean }, since: number }} World */
+/** What the app sent. The limit that stays: what is inside a request is encrypted; here that hides nothing, because none at all may leave. @param {World} world */
+const traffic = world => judgeTraffic({ past: phone.past(), proxy: world.proxy.proven === true && world.proxy.alive(), requests: world.proxy.seen.filter(r => r.at >= world.since) });
 /** Seconds the app is watched after a journey. */
 const AFTER = 30;
 /** While adb or ffmpeg is waited for, this program stands still, and with it the proxy: what the app sent then is only written down afterwards. So first a wait in which the proxy works, the app still open, then the judgement. @param {World} world */
@@ -100,9 +99,9 @@ export const JOURNEYS = {
     let last = 0;
     const id = await hear(75, async () => { await phone.wait(60); last = Date.now(); phone.shell(`kill -9 ${phone.pid()}`); });
     const kept = phone.pieces(id), faults = [...judgePieces(kept, { seconds: 60 }), ...judgeKilled({ at: last, classFile: phone.kept(`classes/${id}/class.json`), pieces: kept })];
-    const notice = phone.maybe(`dumpsys notification --noredact | grep -A40 ${phone.PACKAGE}`);
+    await phone.wait(5); const told = phone.notices().includes(STOPPED_NOTICE);
     phone.open(); await phone.wait(8); phone.photo('killed');
-    if (!phone.screen().some(n => STOPPED.test(n.text + n.desc)) && !STOPPED.test(notice)) faults.push('neither the app nor a notice says that the recording stopped');
+    if (!phone.screen().some(n => STOPPED.test(n.text + n.desc)) && !told) faults.push('neither the app nor a notice says that the recording stopped');
     if (phone.pieces(id).length < kept.length) faults.push('pieces are gone after opening again');
     return faults;
   },

@@ -7,6 +7,7 @@ const APP = 'com.parentplus.coach.listener', UID = '10213';
 /** The played phone: its tables, their counters, and what the app sends by itself. */
 const phone = vi.hoisted(() => ({
   /** The played app: which screen, what is written, when the recording began and ended, and the sound file it was given. */
+  pkg: 'com.parentplus.coach.listener',
   app: { at: 'plain', fields: {} as Record<string, string>, into: '', from: 0, to: 0, file: '', used: '' },
   things: [] as { id: string; desc: string; go: () => void }[],
   draw(): string {
@@ -16,10 +17,12 @@ const phone = vi.hoisted(() => ({
       : a.at === 'live' ? [shell, { id: 'stop-class', desc: '', go: () => { Object.assign(a, { at: 'after', to: Date.now() }); } }] : [shell];
     return phone.things.map((t, i) => `<node resource-id="${t.id}" class="${t.desc ? 'android.widget.EditText' : 'x'}" text="${a.fields[t.desc] ?? ''}" content-desc="${t.desc}" bounds="[0,${i * 100}][100,${i * 100 + 100}]"/>`).join('');
   },
+  /** Numbers of the notices the app has posted. The channel "Recording stopped" stands in `dumpsys notification` as soon as a recording starts. */
+  notices: [] as number[],
   /** What Android's own `uiautomator dump` left in its file: while a class is recorded the clock moves, it never gets its still second, gives up with exit code 0 and leaves the old file. */
   left: '',
   length: () => phone.app.from ? Math.floor(((phone.app.to || Date.now()) - phone.app.from) / 5000) * 5 : 0,
-  chains: {} as Record<string, { rules: { text: string; packets: number }[]; jump: string }>, said: [] as string[], open: true, onOpen: () => {}, onTry: () => {}, network: true, proxy: { port: 8900, seen: [] as { at: number; host: string; up: number; down: number }[] },
+  chains: {} as Record<string, { rules: { text: string; packets: number }[]; jump: string }>, said: [] as string[], open: true, onOpen: () => {}, onTry: () => {}, network: true, proxy: { port: 8900, proven: false, up: true, alive: () => phone.proxy.up, seen: [] as { at: number; host: string; up: number; down: number }[] },
   table: (t: string) => (phone.chains[t] ??= { rules: [], jump: '' }),
   /** A packet of the app past the proxy, or of the try-out: it counts in the first rule that meets it. */
   reader: () => `<screen>${phone.draw()}</screen>`,
@@ -43,6 +46,10 @@ const phone = vi.hoisted(() => ({
       else if (c.startsWith('dumpsys connectivity')) out = `Active default network: ${phone.network ? '101' : 'none'}`;
       else if (c.startsWith('cmd connectivity airplane-mode')) phone.network = c.endsWith('disable');
       else if (c.startsWith('uiautomator')) { if (phone.app.at === 'live') out = 'ERROR: could not get idle state.'; else phone.left = phone.draw(); }
+      else if (c.startsWith('dumpsys notification')) out = `pkg=${phone.pkg} NotificationChannel{mId='listener-stopped', mName=Recording stopped}`;
+      else if (c === 'cmd notification list') out = ['0|com.other|7302|null|10001', ...phone.notices.map(n => `0|${phone.pkg}|${n}|null|10213`)].join('\n');
+      else if (c.startsWith('kill -9')) Object.assign(phone.app, { at: 'list', to: Date.now() });
+      else if (c.endsWith('class.json')) out = JSON.stringify({ startedAt: new Date(phone.app.from).toISOString() });
       else if (c.startsWith('pm clear')) Object.assign(phone.app, { fields: {}, from: 0, to: 0, file: '', used: '' });
       else if (c.startsWith('input tap')) phone.things[Math.floor(Number(c.split(' ')[3]) / 100)]?.go();
       else if (c.startsWith('input text')) phone.app.fields[phone.app.into] = /'(.*)'/.exec(c)![1]!.replaceAll('%s', ' ');
@@ -71,14 +78,14 @@ vi.mock('node:child_process', () => ({
 }));
 vi.mock('node:fs', async real => ({ ...await real<typeof import('node:fs')>(), writeFileSync: () => {}, mkdirSync: () => {} }));
 const { past, screen, watchTraffic } = await import('../../../scripts/listener/emulator/device.mjs');
-const { ALLOWED, JOURNEYS, LATE, perform } = await import('../../../scripts/listener/emulator/journeys.mjs');
+const { JOURNEYS, LATE, perform } = await import('../../../scripts/listener/emulator/journeys.mjs');
 
-const HOME = ALLOWED.hosts[0]!;
+const HOME = 'own.supabase.example';
 /** Lets the time pass until it is done. */
 const through = async <T>(work: Promise<T>) => { let over = false; const end = work.then(v => ({ v }), (e: unknown) => ({ e })).finally(() => { over = true; }); while (!over) await vi.advanceTimersByTimeAsync(500); const got = await end; if ('e' in got) throw got.e; return got.v; };
 const ask = (host: string, up: number, after = 0) => { const go = () => { phone.proxy.seen.push({ at: Date.now(), host, up, down: 0 }); }; if (after) setTimeout(go, after * 1000); else go(); };
 const world = () => ({ proxy: phone.proxy, since: Date.now() });
-beforeEach(() => { vi.useFakeTimers(); Object.assign(phone, { chains: {}, said: [], open: true, network: true, onOpen: () => {}, onTry: () => {}, app: { at: 'plain', fields: {}, into: '', from: 0, to: 0, file: '', used: '' } }); phone.proxy.seen.length = 0; });
+beforeEach(() => { vi.useFakeTimers(); Object.assign(phone, { chains: {}, said: [], open: true, network: true, onOpen: () => {}, onTry: () => {}, app: { at: 'plain', fields: {}, into: '', from: 0, to: 0, file: '', used: '' } }); phone.proxy.seen.length = 0; Object.assign(phone.proxy, { up: true, proven: false }); phone.notices = []; });
 afterEach(() => { vi.useRealTimers(); delete JOURNEYS['planted']; });
 
 it('SHELL-41 the try-out has a rule and a counter of its own: the counter of the app stays 0 and is never set back', async () => {
@@ -110,11 +117,12 @@ it('SHELL-44 after EVERY journey the app is watched for 30 s more: a late reques
   expect(await told(async () => { phone.table('iptables').jump = ''; return []; })).toEqual([expect.stringContaining('not measured')]);
   const run = readFileSync('scripts/listener/emulator/run.mjs', 'utf8'); expect(run).toContain('await perform(name, '); expect(run).not.toMatch(/JOURNEYS\[name\]/);
 });
-it('SHELL-45 the limit holds for the whole journey: less than half a piece of sound to our own server, in one connection or in twenty', async () => {
+it('SHELL-45 no journey signs in or taps: 1 byte, 7,500 bytes of sound or many small requests to our own server are faults, and so is a proxy that was not seen to work or has ended', async () => {
   const told = async (...ups: number[]) => { phone.proxy.seen.length = 0; await through(watchTraffic(phone.proxy, 8899)); JOURNEYS['planted'] = async () => { for (const up of ups) ask(HOME, up); return []; }; return through(perform('planted', world())); };
-  expect(await told(7_900)).toEqual([]); expect(await told(...Array(20).fill(300))).toEqual([]);
-  expect(await told(10_000)).toEqual([expect.stringContaining(`10000 bytes to ${HOME}`)]);
-  expect(await told(...Array(20).fill(1_000))).toEqual([expect.stringContaining(`20000 bytes to ${HOME}`)]);
+  expect(await told()).toEqual([]);
+  for (const ups of [[1], [7_500], Array(20).fill(300) as number[]]) expect(await told(...ups)).toEqual([expect.stringContaining(`${ups.reduce((a, n) => a + n, 0)} bytes to ${HOME}`)]);
+  phone.proxy.up = false; expect(await told()).toEqual([expect.stringContaining('proxy did not run')]); phone.proxy.up = true;
+  expect(await told()).toEqual([]); phone.proxy.proven = false; expect(await through(perform('planted', world()))).toEqual([expect.stringContaining('proxy did not run')]);
 });
 it('SHELL-46 "start" on an app that sends to a strange host, or straight past the proxy, is no pass', async () => {
   const start = async (plant: () => void) => { phone.proxy.seen.length = 0; phone.onOpen = () => {}; await through(watchTraffic(phone.proxy, 8899)); phone.onOpen = plant; return through(perform('start', world())); };
@@ -142,9 +150,19 @@ it('SHELL-57 the class comes from a sound file that is on the phone after it was
   const shell = phone.shell; phone.shell = line => { if (line.startsWith('chown')) phone.app.file = ''; return shell(line); };
   try { expect(await run()).toEqual([expect.stringMatching(/^0 of \d tones/)]); } finally { phone.shell = shell; }
 });
-it('SHELL-58 the screen that is read is the one of now, also while it moves; a reader that fails gives nothing, never an old screen', async () => {
+it('SHELL-58 the screen that is read is the one of now, also while it moves; one that cannot be read is an error, never an old screen and never an empty one', () => {
   phone.app.at = 'form'; expect(screen().map(n => n.id)).toContain('start-recording');
   phone.app.at = 'live'; expect(screen().map(n => n.id)).toEqual(['listener-shell', 'stop-class']);
-  const reader = phone.reader, said = vi.spyOn(console, 'error').mockImplementation(() => {});
-  try { for (const bad of ['', 'Error: no window', `<screen>${phone.draw()}`]) { phone.reader = () => bad; expect(screen(), bad).toEqual([]); } expect(said).toHaveBeenCalledTimes(3); } finally { phone.reader = reader; said.mockRestore(); }
+  const reader = phone.reader, good = reader();
+  try {
+    for (const bad of ['', 'Error: no window', `<screen>${phone.draw()}`]) { phone.reader = () => bad; expect(() => screen(), bad).toThrow('the screen cannot be read'); }
+    let n = 0; phone.reader = () => (++n < 3 ? 'Error: no window' : good); expect(screen()).toHaveLength(2); // between two windows there is none for a moment
+  } finally { phone.reader = reader; }
+});
+it('SHELL-61 "killed": the channel "Recording stopped" is there from the start and says nothing; only a posted notice of the app, or its screen, does', async () => {
+  const number = Number(/STOPPED = ([\d_]+)/.exec(readFileSync('listener/modules/recorder/android/src/main/java/expo/modules/listenerrecorder/Notices.kt', 'utf8'))![1]!.replace('_', '')); expect(number).toBe(7302);
+  const killed = async (...notices: number[]) => { phone.shell('pm clear x'); phone.app.at = 'list'; phone.notices = notices; return through(JOURNEYS['killed']!(world())); };
+  expect(await killed()).toEqual([expect.stringContaining('neither the app nor a notice')]);
+  expect(await killed(7301)).toEqual([expect.stringContaining('neither the app nor a notice')]);
+  expect(await killed(7302)).toEqual([]);
 });

@@ -32,7 +32,7 @@ export async function boot() {
   shell('settings put secure stylus_handwriting_enabled 0'); // its first-time help would cover the form
   shell('settings put system screen_off_timeout 1800000'); // only a journey turns the screen off
   adb('push', join(SDK, 'screen.jar'), READER);
-  await until('the screen of the emulator can be read', 60, () => screen().length > 0);
+  await until('the screen of the emulator can be read', 60, () => { try { return screen().length > 0; } catch (e) { if (/ClassNotFound|NoSuchMethod|NoClassDef/.test(String(e))) throw e; return false; } });
   return { stop: () => { try { adb('emu', 'kill'); } catch { emulator.kill(); } } };
 }
 
@@ -47,11 +47,15 @@ export function giveSound(file) {
 export const fresh = () => { shell(`pm clear ${PACKAGE}`); };
 export const open = () => { shell(`am start -W -n ${PACKAGE}/.MainActivity`); };
 export const pid = () => maybe(`pidof ${PACKAGE}`);
-/** What is on the screen now, read by our own Screen.java, also while it moves. `uiautomator dump` fails without a word while a class is recorded and leaves an old screen in its file. */
+/** What is on the screen now, read by our own Screen.java, also while it moves. `uiautomator dump` fails without a word while a class is recorded and leaves an old screen in its file.
+ * Between two windows there is none for a moment, so it asks five times; then it is an error: an empty screen would pass for one on which nothing stands. */
 export function screen() {
-  const said = (() => { try { return adb('exec-out', `CLASSPATH=/system/framework/uiautomator.jar:${READER} app_process /system/bin Screen 2>&1`); } catch (e) { return String(e); } })(), xml = /<screen>.*<\/screen>/s.exec(said)?.[0];
-  if (!xml) { console.error(`the screen cannot be read: ${said.trim().slice(0, 600) || 'no answer'}`); return []; }
-  return nodes(xml);
+  let said = '';
+  for (let i = 0; i < 5; i++) {
+    try { said = adb('exec-out', `CLASSPATH=/system/framework/uiautomator.jar:${READER} app_process /system/bin Screen 2>&1`); } catch (e) { said = String(e); }
+    const xml = /<screen>.*<\/screen>/s.exec(said)?.[0]; if (xml) return nodes(xml);
+  }
+  throw new Error(`the screen cannot be read: ${said.trim().slice(0, 600) || 'no answer'}`);
 }
 export const see = (/** @type {string | RegExp} */ what, seconds = 30) => until(`on the screen: ${what}`, seconds, () => find(screen(), what));
 export const tap = async (/** @type {string | RegExp} */ what, seconds = 30) => { const n = await see(what, seconds); shell(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); };
@@ -75,9 +79,9 @@ export function photo(/** @type {string} */ name) {
 }
 
 /** Android and Google's own programs use the proxy at `others`. What the app itself sends there is turned to a proxy of its own (`own`) by its user number; anything of it that goes elsewhere is counted, IPv4 and IPv6.
- * Before a journey both are tried out as the app's user: a check that sees nothing would else pass everything. @param {{ port: number, seen: import('./proxy.mjs').Request[] }} own @param {number} others */
+ * Before a journey both are tried out as the app's user: a check that sees nothing would else pass everything. @param {{ port: number, seen: import('./proxy.mjs').Request[], proven?: boolean }} own proven: seen to work, right before this journey @param {number} others */
 export async function watchTraffic(own, others) {
-  shell(`settings put global http_proxy 10.0.2.2:${others}`);
+  own.proven = false; shell(`settings put global http_proxy 10.0.2.2:${others}`);
   const uid = userOf(shell(`pm list packages -U ${PACKAGE}`), PACKAGE), chains = ['iptables -t nat', 'iptables', 'ip6tables'];
   for (const c of chains) { maybe(`${c} -D OUTPUT -j listener`); maybe(`${c} -F listener`); maybe(`${c} -X listener`); shell(`${c} -N listener && ${c} -I OUTPUT 1 -j listener`); }
   for (const { program, rule } of trafficRules(uid, { own: own.port, others })) shell(`${program} -A listener ${rule}`);
@@ -86,7 +90,7 @@ export async function watchTraffic(own, others) {
   // Not with shell(): that stops this program, and with it the proxy that must answer.
   const send = (/** @type {string} */ words, /** @type {number} */ port) => new Promise(done => { execFile(ADB, ['shell', `su ${uid} sh -c "printf '${words}' | timeout 5 nc -w 2 10.0.2.2 ${port}" 2>&1; echo "ended with $?"`], { timeout: 20_000 }, (e, out) => done((out || String(e)).trim())); });
   const first = await send('CONNECT control.invalid:443 HTTP/1.1\\r\\n\\r\\n', others);
-  await until(`the proxy sees what the app sends (${first})`, 10, () => own.seen.some(r => r.host === 'control.invalid'));
+  await until(`the proxy sees what the app sends (${first})`, 10, () => own.seen.some(r => r.host === 'control.invalid')); own.proven = true;
   // A counter of its own for the try-out. That of the app is never set back: what it holds is real traffic.
   const tryOut = tryOutRule(uid); shell(`iptables -I listener 1 ${tryOut}`);
   const second = await send('x', TRY_OUT);
@@ -99,6 +103,8 @@ export async function watchTraffic(own, others) {
 const listed = (/** @type {string} */ program, /** @type {string} */ chain) => maybe(`${program} -L ${chain} -v -x -n`);
 /** Packets past the proxy since watchTraffic(), IPv4 and IPv6; NaN when one of the two is not measured. */
 export const past = () => ['iptables', 'ip6tables'].reduce((sum, t) => sum + packetsPast(listed(t, 'OUTPUT'), listed(t, 'listener')), 0);
+/** Numbers of the notices the app has posted now. Not from `dumpsys notification`: the channel "Recording stopped" stands there as soon as a recording starts. */
+export const notices = () => maybe('cmd notification list').split('\n').map(l => l.trim().split('|')).filter(k => k[1] === PACKAGE).map(k => Number(k[2]));
 export const inFront = () => maybe('dumpsys window | grep mCurrentFocus').includes(PACKAGE);
 /** @param {boolean} on */
 export const network = async on => { shell(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); await until(`the network is ${on ? 'back' : 'off'}`, 90, () => (on ? /Active default network: \d/ : /Active default network: none/).test(maybe('dumpsys connectivity'))); };
@@ -113,7 +119,7 @@ export const pieces = id => kept(`classes/${id}/pieces.jsonl`).split('\n').flatM
 /** What a journey leaves on the phone: every class with its pieces, words and meters, and the app's notices. Invented voices and names only. @param {string} name */
 export function bringHome(name) {
   const all = classes().map(id => ({ id, files: Object.fromEntries(maybe(`ls /data/data/${PACKAGE}/files/classes/${id}`).split(/\s+/).filter(f => /\.jsonl?$/.test(f)).map(f => [f, kept(`classes/${id}/${f}`)])) }));
-  writeFileSync(join(OUT, `${name}-kept.json`), JSON.stringify({ classes: all, notices: maybe(`dumpsys notification --noredact | grep -A40 ${PACKAGE}`) }, null, 1));
+  writeFileSync(join(OUT, `${name}-kept.json`), JSON.stringify({ classes: all, posted: notices(), notices: maybe(`dumpsys notification --noredact | grep -A40 ${PACKAGE}`) }, null, 1));
 }
 /** All pieces of a class, joined, as sound. @param {string} id @returns {Int16Array} */
 export function heard(id) {

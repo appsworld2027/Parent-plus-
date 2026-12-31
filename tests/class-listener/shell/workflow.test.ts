@@ -45,7 +45,7 @@ it('SHELL-55 the APK the founder gets is built without the sound file in place o
   expect(text.match(/LISTENER_TEST_SOUND/g)).toHaveLength(1); expect(flagged).toHaveLength(1); expect(flagged[0]).toContain(only); expect(flagged[0]).toContain("LISTENER_TEST_SOUND: 'true'"); expect(text).not.toMatch(/listenerTestSound/);
   expect(builds).toHaveLength(2); expect(builds.filter(s => s.includes(founder))).toHaveLength(1); expect(builds.filter(s => s.includes(only))).toEqual(flagged);
   const [mine] = up('CoachPlus-ClassListener-APK'), [other] = up('CoachPlus-ClassListener-EMULATOR-ONLY'); expect(up('CoachPlus-ClassListener-APK')).toHaveLength(1); expect(up('CoachPlus-ClassListener-EMULATOR-ONLY')).toHaveLength(1);
-  expect(mine).toContain(founder); expect(mine).toContain('artifacts/CoachPlus-ClassListener.apk\n'); expect(mine).not.toContain('EMULATOR-ONLY');
+  expect(mine).toContain(founder); expect(mine).toContain('artifacts/CoachPlus-ClassListener.apk\n'); expect(mine).not.toContain('EMULATOR-ONLY'); expect(mine).not.toContain('codec-test'); expect(other).toContain('artifacts/CoachPlus-ClassListener-codec-test.apk\n');
   expect(other).toContain(only); expect(other).toContain('artifacts/CoachPlus-ClassListener-EMULATOR-ONLY.apk\n'); expect(other).not.toContain('ClassListener.apk');
   expect(job('listener-emulator')).toContain('name: CoachPlus-ClassListener-EMULATOR-ONLY\n'); expect(job('listener-emulator')).not.toContain('CoachPlus-ClassListener-APK');
   // The build reads it back from the APK itself (test_build_checks.py) and stops when it is not what was asked; the journeys take no other APK.

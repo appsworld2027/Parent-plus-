@@ -108,21 +108,25 @@ export function packetsPast(output, chain) {
 /** Packets the try-out's own rule met. @param {string} chain */
 export const packetsTried = chain => Number(rulesOf(chain).find(l => / owner UID match /.test(l) && new RegExp(` tcp dpt:${TRY_OUT}\\b`).test(l))?.split(' ')[0] ?? 0);
 
-/** past: packets of the app, by its user number, that did not go through the proxy. up: bytes sent in one connection; the limit is for all connections to one host together, because sound can be cut into many. @param {{ past: number, requests: { host: string, up: number, plain?: boolean }[] }} seen @param {{ hosts: string[], up: number }} [allowed] */
-export function judgeTraffic({ past, requests }, allowed) {
+/** No journey signs in, asks for a summary or taps Compare, so not one request may leave, of any size, to our own server neither (P546, 31 Dec 2026). A request a journey really needs is first allowed by name.
+ * past: packets of the app, by its user number, that did not go through the proxy. proxy: it was seen to work before the journey and still runs; else an empty list says nothing. up: bytes sent in one connection.
+ * @param {{ past: number, proxy: boolean, requests: { host: string, up: number, plain?: boolean }[] }} seen */
+export function judgeTraffic({ past, proxy, requests }) {
+  if (proxy !== true) return ['the proxy did not run: the traffic of the app was not measured'];
   if (!Number.isFinite(past)) return ['the traffic of the app was not measured'];
   const faults = past ? [`${past} packets went past the proxy`] : [];
   const sums = /** @type {Map<string, { up: number, connections: number }>} */ (new Map());
   for (const r of requests) {
     if (r.plain) faults.push(`a request without encryption to ${r.host}, ${r.up} bytes`);
-    else if (!allowed) faults.push(`a request to ${r.host} that nobody asked for`);
-    else if (!allowed.hosts.includes(r.host)) faults.push(`a request to ${r.host}`);
     else if (!Number.isFinite(r.up) || r.up < 0) faults.push(`a request to ${r.host} of unknown size`);
     else { const s = sums.get(r.host) ?? { up: 0, connections: 0 }; sums.set(r.host, { up: s.up + r.up, connections: s.connections + 1 }); }
   }
-  for (const [host, s] of sums) if (allowed && s.up > allowed.up) faults.push(`${s.up} bytes to ${host} in ${s.connections} connections, more than words need`);
+  for (const [host, s] of sums) faults.push(`${s.up} bytes to ${host} in ${s.connections} connections that nobody asked for`);
   return faults;
 }
+
+/** Of the files that changed since an APK was built: those that may make it another app. Everything counts but what surely is not in it. @param {string[]} files */
+export const appChanged = files => files.filter(f => !/^(?:scripts\/listener\/emulator|tests|docs|\.github)\//.test(f));
 
 /** The exit code: 0 only when every asked journey ran and passed. @param {string[]} asked @param {{ name: string, status: string }[]} results */
 export const verdict = (asked, results) => asked.length && asked.every(name => results.some(r => r.name === name && r.status === 'PASS')) && results.every(r => r.status === 'PASS') ? 0 : 1;

@@ -6,7 +6,7 @@ import { connect } from 'node:net';
  * @typedef {{ at: number, host: string, up: number, down: number, plain?: boolean }} Request */
 /** What a request took before its body. @param {import('node:http').IncomingMessage} ask */
 const head = ask => { let n = Buffer.byteLength(`${ask.method} ${ask.url} HTTP/${ask.httpVersion}\r\n\r\n`); ask.rawHeaders.forEach(h => { n += Buffer.byteLength(h, 'latin1') + 2; }); return n; }; // ": " after a name, the end of the line after a value
-/** @returns {Promise<{ port: number, seen: Request[], close: () => void }>} */
+/** @returns {Promise<{ port: number, seen: Request[], alive: () => boolean, close: () => void }>} alive: it still listens */
 export function startProxy(port = 8899) {
   /** @type {Request[]} */
   const seen = [];
@@ -28,5 +28,5 @@ export function startProxy(port = 8899) {
     client.on('data', d => { r.up += d.length; }); onward.on('data', d => { r.down += d.length; });
     for (const [one, other] of [[client, onward], [onward, client]]) { one.on('error', () => other.destroy()); one.on('close', () => other.destroy()); }
   });
-  return new Promise((done, fail) => { server.on('error', fail); server.listen(port, '127.0.0.1', () => { const a = server.address(); done({ port: typeof a === 'object' && a ? a.port : port, seen, close: () => { server.close(); server.closeAllConnections(); } }); }); });
+  return new Promise((done, fail) => { server.on('error', fail); server.listen(port, '127.0.0.1', () => { const a = server.address(); done({ port: typeof a === 'object' && a ? a.port : port, seen, alive: () => server.listening, close: () => { server.close(); server.closeAllConnections(); } }); }); });
 }
