@@ -9,18 +9,18 @@ import { startProxy } from './proxy.mjs';
 const said = (process.env.JOURNEYS || 'start').split(',').map(s => s.trim()).filter(Boolean), asked = said.includes('all') ? Object.keys(JOURNEYS) : said;
 const unknown = asked.filter(n => !Object.hasOwn(JOURNEYS, n)); if (unknown.length) throw new Error(`Unknown journeys: ${unknown.join(', ')}. There are: ${Object.keys(JOURNEYS).join(', ')}`);
 phone.soundCard();
-const emulator = await phone.boot(), proxy = await startProxy(), /** @type {{ name: string, status: string, faults: string[], seconds: number, requests: import('./proxy.mjs').Request[] }[]} */ results = [];
+const emulator = await phone.boot(), proxy = await startProxy(8900), others = await startProxy(8899), /** @type {{ name: string, status: string, faults: string[], seconds: number, requests: import('./proxy.mjs').Request[], others: string[] }[]} */ results = [];
 const about = { apk: JSON.parse(readFileSync('artifacts/listener-build.json', 'utf8')).sourceSha, android: phone.shell('getprop ro.build.version.release'), page: phone.shell('getconf PAGE_SIZE') };
 try {
   phone.install('artifacts/CoachPlus-ClassListener.apk');
   for (const name of asked) {
     const since = Date.now(); let status = 'PASS', faults = /** @type {string[]} */ ([]);
-    try { phone.fresh(); phone.watchTraffic(proxy.port); phone.adb('logcat', '-c'); faults = await /** @type {Function} */ (JOURNEYS[name])({ proxy, since }); if (faults.length) status = 'FAIL'; }
+    try { phone.fresh(); await phone.watchTraffic(proxy, 8899); phone.adb('logcat', '-c'); faults = await /** @type {Function} */ (JOURNEYS[name])({ proxy, since }); if (faults.length) status = 'FAIL'; }
     catch (e) { status = e instanceof NotRun ? 'NOT RUN' : 'FAIL'; faults = [String(e instanceof Error ? e.message : e)]; }
     if (status !== 'PASS') { try { phone.photo(`${name}-at-the-end`); writeFileSync(join(phone.OUT, `${name}-crash.txt`), phone.adb('logcat', '-d', '-b', 'crash')); } catch { /* the emulator is gone; the result says so */ } }
-    const seen = proxy.seen.filter(r => r.at >= since); results.push({ name, status, faults, seconds: Math.round((Date.now() - since) / 1000), requests: seen });
+    const seen = proxy.seen.filter(r => r.at >= since); results.push({ name, status, faults, seconds: Math.round((Date.now() - since) / 1000), requests: seen, /** Android's and Google's own programs, for information only. */ others: [...new Set(others.seen.filter(r => r.at >= since).map(r => r.host))] });
     console.log(`${status}  ${name}  ${faults.join('; ')}`);
     writeFileSync(join(phone.OUT, 'results.json'), JSON.stringify({ ...about, results }, null, 2));
   }
-} finally { proxy.close(); emulator.stop(); }
+} finally { proxy.close(); others.close(); emulator.stop(); }
 process.exit(verdict(asked, results));

@@ -55,18 +55,29 @@ export function photo(/** @type {string} */ name) {
   writeFileSync(join(OUT, `${name}.json`), JSON.stringify(screen().filter(n => n.text || n.desc || n.id), null, 1));
 }
 
-/** Everything through the proxy; what the app sends past it is counted by its user number, IPv4 and IPv6. */
-export function watchTraffic(/** @type {number} */ port) {
-  shell(`settings put global http_proxy 10.0.2.2:${port}`);
+/** Android and Google's own programs use the proxy at `others`. What the app itself sends there is turned to a proxy of its own (`own`) by its user number; anything of it that goes elsewhere is counted, IPv4 and IPv6.
+ * Before a journey both are tried out as the app's user: a check that sees nothing would else pass everything. @param {{ port: number, seen: import('./proxy.mjs').Request[] }} own @param {number} others */
+export async function watchTraffic(own, others) {
+  shell(`settings put global http_proxy 10.0.2.2:${others}`);
   const uid = /userId=(\d+)|uid[:=](\d+)/.exec(shell(`dumpsys package ${PACKAGE}`))?.slice(1).find(Boolean);
   if (!uid) throw new Error('the app has no user number');
+  maybe('iptables -t nat -D OUTPUT -j listener'); maybe('iptables -t nat -F listener'); maybe('iptables -t nat -X listener');
+  shell('iptables -t nat -N listener && iptables -t nat -I OUTPUT 1 -j listener');
+  shell(`iptables -t nat -A listener -p tcp -d 10.0.2.2 --dport ${others} -m owner --uid-owner ${uid} -j DNAT --to-destination 10.0.2.2:${own.port}`);
   for (const t of ['iptables', 'ip6tables']) {
     maybe(`${t} -D OUTPUT -j listener`); maybe(`${t} -F listener`); maybe(`${t} -X listener`);
     shell(`${t} -N listener && ${t} -I OUTPUT 1 -j listener`);
     shell(`${t} -A listener -o lo -j RETURN`);
-    if (t === 'iptables') shell(`${t} -A listener -p tcp -d 10.0.2.2 --dport ${port} -j RETURN`);
+    if (t === 'iptables') shell(`${t} -A listener -p tcp -d 10.0.2.2 --dport ${own.port} -j RETURN`);
     shell(`${t} -A listener -m owner --uid-owner ${uid} -j RETURN`);
   }
+  if (past() !== 0) throw new Error('the counter of the app does not start at 0');
+  maybe(`su ${uid} sh -c "printf 'CONNECT control.invalid:443 HTTP/1.1\\r\\n\\r\\n' | nc -w 2 10.0.2.2 ${others}"`);
+  await until('the proxy sees what the app sends', 10, () => own.seen.some(r => r.host === 'control.invalid'));
+  maybe(`su ${uid} sh -c "echo x | nc -w 2 10.0.2.2 9"`);
+  await until('the counter sees what goes past the proxy', 10, () => past() > 0);
+  for (const t of ['iptables', 'ip6tables']) shell(`${t} -Z listener`);
+  own.seen.length = 0;
 }
 /** Packets past the proxy since watchTraffic(); NaN when they cannot be read. */
 export function past() {
