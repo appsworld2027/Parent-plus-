@@ -63,7 +63,7 @@ const STEPS = {
     const first = async () => { await card(); await tap(/^Read the three sentences$/); must(await read('coach0', /^Sentence 2 of 3/), 'one sentence is read'); must(files() === 'sentence-0.json', `and kept until the third: ${files()}`); };
     await first(); await tap(/^Not now$/); await gone('“Not now”');
     await first(); phone.shell(`am force-stop ${phone.PACKAGE}`); must(files() === 'sentence-0.json', 'a closed app deletes nothing by itself'); phone.open(); await phone.see('listener-shell', LONG); await gone('a restart');
-    await card(); put('class'); await tap(/^Read the three sentences$/); await tap(/^Read this sentence$/); await phone.until('Start is greyed out with its reason', 20, () => find(phone.screen(), /^A sentence is being listened to/)); phone.photo('voice-listening');
+    await card(); put('class'); await tap(/^Read the three sentences$/); await tap(/^Read this sentence$/); must(await reach(/^A sentence is being listened to/, 20, 0), 'Start is greyed out with its reason'); phone.photo('voice-listening'); // it stands beside Start, below the card
     await tap(/^Back$/); await phone.see('listener-shell', LONG); await phone.wait(12); must(!files(), 'nothing is left after leaving the page while it listened');
   },
   async sentences() {
