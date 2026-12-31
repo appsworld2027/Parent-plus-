@@ -18,6 +18,7 @@ import expo.modules.listenerrecorder.ClassStore
 import expo.modules.listenerrecorder.MicSource
 import expo.modules.listenerrecorder.PcmTap
 import expo.modules.listenerrecorder.Recordings
+import expo.modules.listenerrecorder.TestSound
 import java.io.File
 
 /** The coach's voice for the whole app. One piece of work at a time; nothing of it while a class is recorded. */
@@ -53,7 +54,7 @@ internal object CoachVoices {
   fun enrol(c: Context, n: Int) = synchronized(work) {
     free(); cannot(c)?.let { throw Refusal(it) }
     val sample = sample(c); model(c).file(); sample.begin(n)
-    val take = Take(); val microphone = MicSource(c)
+    val take = Take(); val microphone = TestSound.file(c)?.let { TestSound.open(c, it) } ?: MicSource(c) // a sound file only in the build for the emulator, as in the recorder
     try {
       while (true) {
         val s = microphone.read() ?: throw Refusal("The microphone was lost.")
