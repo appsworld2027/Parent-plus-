@@ -24,23 +24,42 @@ final class Apple: PhoneEngine {
     guard let l = Languages.pick(language, all) else { throw Never_(language == "hi" ? "Apple's \(tool.rawValue) has no Hindi on this phone." : "Apple's \(tool.rawValue) does not have this language on this phone.") }
     return l
   }
+  private static func speech(_ l: Locale) -> SpeechTranscriber { SpeechTranscriber(locale: l, transcriptionOptions: [], reportingOptions: [.volatileResults], attributeOptions: [.audioTimeRange, .transcriptionConfidence]) }
+  private static func dictation(_ l: Locale) -> DictationTranscriber { DictationTranscriber(locale: l, contentHints: [.farField], transcriptionOptions: [.punctuation], reportingOptions: [.volatileResults, .frequentFinalization], attributeOptions: [.audioTimeRange, .transcriptionConfidence]) }
+  /// Just as it hears later: iOS says for exactly this shape whether its files are there.
+  private func module(_ l: String) -> any SpeechModule { switch tool { case .speech: return Self.speech(Locale(identifier: l)); case .dictation: return Self.dictation(Locale(identifier: l)) } }
+
+  /// The languages a class can need that are not on the phone yet.
+  func missing() async -> [String] {
+    var out: [String] = []
+    for l in Languages.wanted(await lists().supported) { let state = await AssetInventory.status(forModules: [module(l)]); if state != .installed { out.append(l) } }
+    return out
+  }
+  /// After a tap only: the languages come once from Apple and are kept by iOS; nothing of ours is sent. `part`: 0 to 1.
+  func download(_ part: @escaping (Double) -> Void) async throws {
+    let all = await missing(); if all.isEmpty { return }
+    guard let r = try await AssetInventory.assetInstallationRequest(supporting: all.map { module($0) }) else { return }
+    let watch = r.progress.observe(\.fractionCompleted, options: [.initial]) { p, _ in part(min(1, max(0, p.fractionCompleted))) }; defer { watch.invalidate() }
+    try await r.downloadAndInstall()
+  }
+
   func name(_ language: String) async throws -> String { "Apple \(tool.rawValue), \(try await locale(language))" }
 
   func hear(_ source: Source, language: String, names: [String], found: @escaping (Heard) -> Void) async throws {
-    let locale = Locale(identifier: try await locale(language))
+    let id = try await locale(language), locale = Locale(identifier: id)
+    let state = await AssetInventory.status(forModules: [module(id)]); guard state == .installed else { throw Never_("Apple's \(id) must first be downloaded.") }
+    _ = try? await AssetInventory.reserve(locale: locale) // so that iOS does not take the files away
     switch tool {
     case .speech:
-      let t = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults], attributeOptions: [.audioTimeRange, .transcriptionConfidence])
+      let t = Self.speech(locale)
       try await run(t, source, names) { for try await r in t.results { found(Self.heard(r.text, r.range, r.isFinal)) } }
     case .dictation:
-      let t = DictationTranscriber(locale: locale, contentHints: [.farField], transcriptionOptions: [.punctuation], reportingOptions: [.volatileResults, .frequentFinalization], attributeOptions: [.audioTimeRange, .transcriptionConfidence])
+      let t = Self.dictation(locale)
       try await run(t, source, names) { for try await r in t.results { found(Self.heard(r.text, r.range, r.isFinal)) } }
     }
   }
 
   private func run(_ module: any SpeechModule, _ source: Source, _ names: [String], _ results: @escaping () async throws -> Void) async throws {
-    // The language comes once from Apple and is kept by iOS; nothing of ours is sent.
-    if let r = try await AssetInventory.assetInstallationRequest(supporting: [module]) { try await r.downloadAndInstall() }
     guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [module]) else { throw Never_("Apple's \(tool.rawValue) takes no sound on this phone.") }
     let analyzer = SpeechAnalyzer(modules: [module]), context = AnalysisContext(); context.contextualStrings[.general] = names; try await analyzer.setContext(context)
     let feed = Feed(source, format)

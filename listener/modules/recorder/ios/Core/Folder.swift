@@ -22,17 +22,24 @@ public struct Folder {
     guard id.range(of: "^[A-Za-z0-9_-]{1,64}$", options: .regularExpression) != nil else { throw SoundError("BAD_ID", "This class cannot be opened.") }
     return root.appendingPathComponent(id, isDirectory: true)
   }
+  /// `coach-voice/` beside `classes/`: the sample of the coach's voice.
+  private var voice: URL { root.deletingLastPathComponent().appendingPathComponent("coach-voice", isDirectory: true) }
+  /// The folder of the coach's voice, made if it is not there. Only through here, so that it is never in a backup.
+  public func coachVoice() throws -> URL { try keepHere(voice, voice); return voice }
+  /// Makes both folders and marks them, before anything is in them.
+  public func protect() throws { try keepHere(root, root); try keepHere(voice, voice) }
   /// The folder, made if it is not there.
-  public func make(_ id: String) throws -> URL {
-    let dir = try at(id); try files.createDirectory(at: dir, withIntermediateDirectories: true)
+  public func make(_ id: String) throws -> URL { let dir = try at(id); try keepHere(root, dir); return dir }
+  /// Makes `dir`, which is `top` or stands in it; `top` is left out of every backup, with all that is in it.
+  private func keepHere(_ top: URL, _ dir: URL) throws {
+    try files.createDirectory(at: dir, withIntermediateDirectories: true)
     #if os(iOS)
     // Not "complete": iOS would then stop the writing as soon as the screen locks.
-    for u in [root, dir] { try files.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: u.path) }
+    for u in [top, dir] { try files.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: u.path) }
     #endif
     #if canImport(Darwin)
-    var top = root, none = URLResourceValues(); none.isExcludedFromBackup = true; try top.setResourceValues(none)
+    var marked = top, none = URLResourceValues(); none.isExcludedFromBackup = true; try marked.setResourceValues(none)
     #endif
-    return dir
   }
   public func classes() -> [String] {
     ((try? files.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey])) ?? []).filter { $0.hasDirectoryPath && (try? at($0.lastPathComponent)) != nil }.map(\.lastPathComponent).sorted()
@@ -58,7 +65,11 @@ public struct Folder {
     return try Data(contentsOf: file(id, name))
   }
   public func remove(_ id: String) throws { let u = try at(id); if files.fileExists(atPath: u.path) { try files.removeItem(at: u) } }
-  public func removeAll() throws { if files.fileExists(atPath: root.path) { try files.removeItem(at: root) } }
+  /// Every class and the coach's voice. A fault with one does not leave the other where it is.
+  public func removeAll() throws {
+    let faults = [root, voice].compactMap { u -> Error? in do { if files.fileExists(atPath: u.path) { try files.removeItem(at: u) }; return nil } catch { return error } }
+    if let e = faults.first { throw e }; try protect()
+  }
 
   /// Stands in the folder from the start to the end of the recording; found later, the class was cut off.
   public func mark(_ id: String) throws { try Data().write(to: make(id).appendingPathComponent(Self.mark)) }

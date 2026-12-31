@@ -41,7 +41,7 @@ final class WordTests: XCTestCase {
     XCTAssertEqual(w, [Word("शाबाश", 10.5, 11, 0.97)]); XCTAssertEqual(try Words.cactus(#"{"words":[]}"#, after: 0), []); XCTAssertThrowsError(try Words.cactus("{", after: 0))
   }
   func testTheShapeIsThatOfTheContract() throws {
-    let u = Utterance(id: "u1", from: 1, to: 2, words: [Word("a", 1, 2, nil)]), o = try XCTUnwrap(u.json as? [String: Any])
+    let u = Utterance(id: "u1", from: 1, to: 2, words: [Word("a", 1, 2, nil)]), o = u.json
     XCTAssertEqual(Set(o.keys), ["id", "from", "to", "words", "voice"]); XCTAssertTrue(o["voice"] is NSNull)
     let w = try XCTUnwrap((o["words"] as? [[String: Any]])?.first); XCTAssertEqual(Set(w.keys), ["text", "from", "to", "score", "doubtful"]); XCTAssertTrue(w["score"] is NSNull)
     XCTAssertEqual(try Utterance(json: u.json), u)
@@ -55,10 +55,31 @@ final class LanguageTests: XCTestCase {
     XCTAssertEqual(Languages.pick("auto", ["en-US", "hi-IN"]), "hi-IN"); XCTAssertEqual(Languages.pick("hinglish", ["en-US"]), "en-US"); XCTAssertEqual(Languages.pick("hinglish", ["hi-IN", "hi-Latn-IN"]), "hi-Latn-IN")
     XCTAssertNil(Languages.pick("auto", ["fr-FR"]))
   }
-  func testTheScreenIsToldAboutHindi() {
-    XCTAssertEqual(Languages.told("SpeechTranscriber", supported: ["en-US"], installed: []), "Apple SpeechTranscriber. Hindi: no. On this phone now: none yet, comes once from Apple.")
-    XCTAssertEqual(Languages.told("DictationTranscriber", supported: ["en-US", "hi-IN"], installed: ["en-US"]), "Apple DictationTranscriber. Hindi: yes (hi-IN), comes once from Apple. On this phone now: en-US.")
-    XCTAssertEqual(Languages.told("DictationTranscriber", supported: ["hi-IN"], installed: ["hi-IN"]), "Apple DictationTranscriber. Hindi: yes (hi-IN). On this phone now: hi-IN.")
+  func testEveryLanguageAClassCanHaveIsDownloadedAndNoOther() {
+    XCTAssertEqual(Languages.wanted(["de-DE", "en-IN", "en-US", "hi-IN"]), ["hi-IN", "en-IN"]); XCTAssertEqual(Languages.wanted(["en-US", "hi-IN", "hi-Latn-IN"]), ["hi-IN", "en-US", "hi-Latn-IN"])
+    XCTAssertEqual(Languages.wanted(["en-US"]), ["en-US"]); XCTAssertEqual(Languages.wanted(["fr-FR"]), [])
+  }
+}
+
+/// `Ability` of the contract: what an engine can do here, as the screen gets it.
+final class AbilityTests: XCTestCase {
+  private let keys: Set<String> = ["id", "ready", "why", "runsAs", "stays", "cost", "languages"]
+  func testBeforeTheDownloadItIsNotReadyAndSaysSo() {
+    let o = Ability.apple("apple-speech", "SpeechTranscriber", supported: ["en-US", "hi-IN"], missing: ["hi-IN"]).json
+    XCTAssertEqual(Set(o.keys), keys.union(["needs"])); XCTAssertEqual(o["needs"] as? String, "download"); XCTAssertEqual(o["ready"] as? Bool, false); XCTAssertFalse((o["why"] as? String ?? "").isEmpty)
+  }
+  func testAfterItItIsReadyAndNeedsNothing() {
+    let o = Ability.apple("apple-dictation", "DictationTranscriber", supported: ["en-US", "hi-IN"], missing: []).json
+    XCTAssertEqual(Set(o.keys), keys, "`needs` is left out, not null"); XCTAssertEqual(o["ready"] as? Bool, true); XCTAssertTrue(o["why"] is NSNull); XCTAssertEqual(o["stays"] as? String, "phone"); XCTAssertEqual(o["cost"] as? String, "free")
+  }
+  func testHindiIsToldInTheLanguagesAndNeverInRunsAs() {
+    for list in [["en-US", "hi-IN"], ["en-US"]] {
+      let o = Ability.apple("apple-speech", "SpeechTranscriber", supported: list, missing: list).json
+      XCTAssertEqual(o["languages"] as? [String], list); XCTAssertEqual(o["runsAs"] as? String, "Apple SpeechTranscriber")
+    }
+  }
+  func testWithoutTheToolOrWithoutOurLanguagesThereIsNothingToDownload() {
+    for list in [[], ["fr-FR"]] { let o = Ability.apple("apple-speech", "SpeechTranscriber", supported: list, missing: []).json; XCTAssertEqual(o["ready"] as? Bool, false); XCTAssertNil(o["needs"]); XCTAssertFalse((o["why"] as? String ?? "").isEmpty); XCTAssertEqual(o["languages"] as? [String], list) }
   }
 }
 
@@ -79,8 +100,8 @@ private final class Fake: PhoneEngine {
 final class FollowTests: XCTestCase {
   var root: URL!, folder: Folder!; private let engine = Fake()
   private var there = 0.0, running = false, awake = true, finals: [String] = [], open = 0
-  override func setUpWithError() throws { root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); folder = Folder(root: root); _ = try folder.make("c1") }
-  override func tearDown() { try? FileManager.default.removeItem(at: root) }
+  override func setUpWithError() throws { root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("classes"); folder = Folder(root: root); _ = try folder.make("c1") }
+  override func tearDown() { try? FileManager.default.removeItem(at: root.deletingLastPathComponent()) }
   private func follow() -> Follow {
     Follow(folder: folder, classId: "c1", id: "shruti", engine: engine, language: "auto", names: ["Meera"], wait: 0.01,
       samples: { [Int16](repeating: 0, count: Int((($1 - $0) * 16000).rounded())) }, there: { [self] in there }, running: { [self] in running }, awake: { [self] in awake },

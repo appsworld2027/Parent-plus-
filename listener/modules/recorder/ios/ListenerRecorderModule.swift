@@ -10,6 +10,7 @@ public class ListenerRecorderModule: Module {
     Name("ListenerRecorder")
     Events("status", "play")
     OnCreate {
+      try? folder.protect()
       closed = (try? folder.recover(except: Microphone.shared.running)) ?? []
       Microphone.shared.onStatus = { [weak self] s in self?.sendEvent("status", s) }
       Player.shared.onPlay = { [weak self] at, playing in self?.sendEvent("play", ["at": at, "playing": playing]) }

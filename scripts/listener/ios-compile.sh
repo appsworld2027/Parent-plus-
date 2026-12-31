@@ -24,7 +24,9 @@ cd listener
 stage prebuild npx --no-install expo prebuild --platform ios --no-install --clean
 cd ios
 stage pods pod install
-grep -q 'ListenerRecorder' Podfile.lock && grep -q 'ListenerHear' Podfile.lock || { say_ 'our two modules are not in the app: FAIL'; exit 1; }
+# The list from which the app starts its modules: one that is not in it does not exist for the app.
+line=$(find Pods -name ExpoModulesProvider.swift -exec cat {} +)
+for m in ListenerRecorder ListenerHear; do grep -q "$m" Podfile.lock && [ "$(grep -c "${m}Module.self" <<<"$line" || true)" != 0 ] || { say_ "$m is not in the app's ExpoModulesProvider.swift: FAIL"; exit 1; }; done
 space=$(ls -d *.xcworkspace) scheme=$(basename "$(ls -d *.xcworkspace)" .xcworkspace)
 build() { xcodebuild -workspace "$space" -scheme "$scheme" -configuration Release -sdk "$1" -destination "generic/platform=$2" -derivedDataPath "$RUNNER_TEMP/derived-$1" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO COMPILER_INDEX_STORE_ENABLE=NO build; }
 stage simulator build iphonesimulator 'iOS Simulator' || bad=1
@@ -34,7 +36,10 @@ grep -hE "/listener/modules/.*warning:" "$out"/simulator.log | sort -u | sed "s|
 for sdk in iphonesimulator iphoneos; do
   app=$(ls -d "$RUNNER_TEMP/derived-$sdk/Build/Products/Release-$sdk/"*.app 2>/dev/null) || continue
   exe="$app/$(plutil -extract CFBundleExecutable raw "$app/Info.plist")"
-  say_ "$sdk: $(du -sm "$app" | cut -f1) MB, background $(plutil -extract UIBackgroundModes json -o - "$app/Info.plist"), model $(shasum -a 256 "$app/shruti.cact" 2>/dev/null | cut -c1-12 || echo none), engine in it: $(nm "$exe" 2>/dev/null | grep -c '_cactus_transcribe' || true), oldest iOS $(plutil -extract MinimumOSVersion raw "$app/Info.plist")"
+  say_ "$sdk: $(du -sm "$app" | cut -f1) MB, background $(plutil -extract UIBackgroundModes json -o - "$app/Info.plist"), model $(shasum -a 256 "$app/shruti.cact" 2>/dev/null | cut -c1-12 || echo none), oldest iOS $(plutil -extract MinimumOSVersion raw "$app/Info.plist")"
+  nm "$exe" 2>/dev/null | xcrun swift-demangle > "$RUNNER_TEMP/$sdk-symbols.txt" || true
+  bash "$root/scripts/listener/ios-linked.sh" < "$RUNNER_TEMP/$sdk-symbols.txt" | sed "s/^/$sdk: /" | tee -a "$facts" || bad=1
+  [ -f "$app/shruti.cact" ] || { say_ "$sdk: Shruti's file is not in the app: FAIL"; bad=1; }
 done
 if [ $bad = 0 ]; then # does it start at all
   phone=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}') || phone=''

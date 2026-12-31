@@ -8,7 +8,7 @@ import XCTest
 private enum Spoken {
   static let text = "Good morning everyone. Today we practise the forward roll. [[slnc 1500]] Kabir, keep your chin down. [[slnc 1500]] Very good jumping, now drink some water."
   static func folder() throws -> (Folder, Double) {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), f = Folder(root: root), dir = try f.make("c1"), wav = dir.appendingPathComponent("say.wav")
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("classes"), f = Folder(root: root), dir = try f.make("c1"), wav = dir.appendingPathComponent("say.wav")
     let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/say"); p.arguments = ["-o", wav.path, "--data-format=LEI16@16000", text]; try p.run(); p.waitUntilExit()
     let file = try AVAudioFile(forReading: wav, commonFormat: .pcmFormatInt16, interleaved: true), b = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length))!; try file.read(into: b)
     let r = try Recording(dir); try r.add(Array(UnsafeBufferPointer(start: b.int16ChannelData![0], count: Int(b.frameLength)))); try r.finish(); return (f, r.seconds)
@@ -35,7 +35,9 @@ final class AppleProbe: XCTestCase {
   func testWhatAppleHasOnThisMac() async throws {
     guard ProcessInfo.processInfo.environment["LISTENER_PROBE"] != nil else { return }
     for tool in [Apple.Tool.speech, .dictation] {
-      let a = Apple(tool), l = await a.lists(); print("MEASURED: this Mac, not an iPhone. \(Languages.told(tool.rawValue, supported: l.supported, installed: l.installed)) All: \(l.supported.joined(separator: " "))")
+      let a = Apple(tool), l = await a.lists(), wanted = Languages.wanted(l.supported)
+      print("MEASURED: this Mac, not an iPhone. \(tool.rawValue): Hindi \(Languages.pick("hi", l.supported) ?? "no"). Wanted: \(wanted). To download: \(await a.missing()). There: \(l.installed). All: \(l.supported.joined(separator: " "))")
+      do { try await a.download { _ in }; print("MEASURED: \(tool.rawValue) downloaded, still missing: \(await a.missing())") } catch { print("MEASURED: \(tool.rawValue) not downloaded: \(error.localizedDescription)") }
       let (f, end) = try Spoken.folder(), t = await Spoken.follow(f, a, end, "en").stretch(0, end)
       print("MEASURED: \(t.runsAs), \(String(format: "%.1f", end)) s in \(t.ms) ms, \(t.gaps.map(\.why)): \(t.utterances.map { "[\(String(format: "%.1f", $0.from))] " + $0.words.map(\.text).joined(separator: " ") }.joined(separator: " "))")
     }

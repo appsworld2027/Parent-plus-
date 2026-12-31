@@ -1,20 +1,22 @@
 # iPhone half of the Class listener (track 8): state and what is left
 
-IN PROGRESS, 31 Dec 2026 (P507 hands over). Requirement: `docs/product/class-listener/ORDER.md` "IPHONE", `CONTRACT.md`. Branch `feat/class-listener-ios`; P500's shell (dd08cb1b2) is merged in.
+IN PROGRESS, 31 Dec 2026 (P517, after P507). Requirement: `docs/product/class-listener/ORDER.md` "IPHONE", `CONTRACT.md`. Branch `feat/class-listener-ios`; P500's shell (dd08cb1b2) is merged in.
 
 **Built**
 - `listener/modules/recorder/ios/`: `Core/` (folder, journal, ADTS, encoder, cutting; no iOS-only call), `Phone/` (Microphone, Player), module `ListenerRecorder`, events `status` and `play` as in P501's index.ts.
-- `listener/modules/hear/ios/`: `Core/` (Follow leads an engine through the files, Store, Stretches, Apple, Shruti), module `ListenerHear`, event `onUtterance`.
+- `listener/modules/hear/ios/`: `Core/` (Follow leads an engine through the files, Store, Stretches, Apple, Shruti), module `ListenerHear`, events `onUtterance` and `onDownload` (`{ engine, part }`, part 0 to 1 or null; the contract has no name for it yet, asked for at P508).
 - `scripts/listener/ios-tests.sh` (Swift tests, Mac or Linux), `ios-fetch.sh` (engine and model by hash, never in Git), `ios-compile.sh` (called by the job `listener-ios`).
 
 **Decided**
 - Engines read the recorder's files, always, about 5 s behind; so nothing is lost when iOS stops them behind a locked screen, and no `PcmTap` is needed in Swift.
 - A call: silence is filled in, `silenced` is told; after an hour away the class ends with `microphone-lost`. Mixing is on, so music in another app does not take the microphone.
 - Cactus 4.2.2 (facts/reuse.md lists the hash of 4.1.0; the pinned ones stand in ios-fetch.sh).
-- Whether Hindi is there, and what is installed, is told in `runsAs` of `abilities()`; `languages` is the phone's own supported list.
+- `languages` is the phone's own supported list, and only there Hindi is told; `runsAs` is the name of the tool. `needs: 'download'` as long as one of the languages a class can need (Hindi, English, Hinglish, as far as the phone lists them) is not there. `download` fetches those from Apple, after a tap only; hearing never does, it says so and stops.
+- `classes/` and `coach-voice/` are made and marked as left out of the backup when the app starts and again after `removeAll`, which clears both. The track of the coach's voice takes its folder from `Folder.phone.coachVoice()`, never makes it itself.
+- The job fails when a module of ours is not in ExpoModulesProvider.swift, or it or Shruti's engine is not among the symbols of the finished app (`ios-linked.sh`).
 - `voice` is always null: the coach's voice is not measured on the iPhone.
 
-**Proved, on Linux only:** 33 Swift tests without Apple's tools; 9 source tests (`npx vitest run tests/class-listener/ios`).
+**Proved, on Linux only:** 39 Swift tests without Apple's tools; 12 source tests (`npx vitest run tests/class-listener/ios`).
 
 **First Mac run, 52911020549 on b499bad87 (Xcode 27.1): FAILED.** PASS: engine and model by hash, xcframework, prebuild, pods with both modules (stand-in config). One compiler error, `Core/Wav.swift:8`, too long a sum; repaired in the commit of this text. It stopped the compiler before the files behind it, so more errors may follow.
 

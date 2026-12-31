@@ -43,8 +43,20 @@ enum Languages {
     func first(_ starts: [String]) -> String? { starts.lazy.compactMap { s in list.first { $0 == s } ?? list.sorted().first { $0.hasPrefix(s) } }.first }
     switch language { case "hi": return first(["hi-IN", "hi"]); case "en": return first(["en-IN", "en-US", "en"]); case "hinglish": return first(["hi-Latn", "hi-IN", "hi", "en-IN", "en-US", "en"]); default: return first(["hi-IN", "hi", "en-IN", "en-US", "en"]) }
   }
-  static func told(_ tool: String, supported: [String], installed: [String]) -> String {
-    let hindi = pick("hi", supported), here = installed.sorted().joined(separator: ", ")
-    return "Apple \(tool). Hindi: \(hindi.map { "yes (\($0))" + (installed.contains($0) ? "" : ", comes once from Apple") } ?? "no"). On this phone now: \(here.isEmpty ? "none yet, comes once from Apple" : here)."
+  /// The entries a class can need, from the phone's own list: what is downloaded after a tap.
+  static func wanted(_ list: [String]) -> [String] { ["hi", "en", "hinglish"].compactMap { pick($0, list) }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } } }
+}
+
+/// What an engine can do on this phone (`Ability`). Whether Hindi is there stands in `languages`.
+struct Ability {
+  let id: String, why: String?, runsAs: String?, languages: [String]; var needs = false
+  var json: [String: Any] {
+    var o: [String: Any] = ["id": id, "ready": why == nil && !needs, "why": why ?? NSNull(), "runsAs": runsAs ?? NSNull(), "stays": "phone", "cost": "free", "languages": languages]
+    if needs { o["needs"] = "download" }; return o
+  }
+  /// `missing`: the wanted languages that are not on the phone yet.
+  static func apple(_ id: String, _ tool: String, supported: [String], missing: [String]) -> Ability {
+    let why = supported.isEmpty ? "This phone does not have Apple's \(tool)." : Languages.wanted(supported).isEmpty ? "Apple's \(tool) has no Hindi and no English on this phone." : missing.isEmpty ? nil : "First download once from Apple: \(missing.joined(separator: ", "))."
+    return Ability(id: id, why: why, runsAs: "Apple \(tool)", languages: supported, needs: !missing.isEmpty)
   }
 }

@@ -5,10 +5,10 @@ import XCTest
 final class JournalTests: XCTestCase {
   var root: URL!, folder: Folder!, dir: URL!
   override func setUpWithError() throws {
-    root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("classes")
     folder = Folder(root: root); dir = try folder.make("c1")
   }
-  override func tearDown() { try? FileManager.default.removeItem(at: root) }
+  override func tearDown() { try? FileManager.default.removeItem(at: root.deletingLastPathComponent()) }
   private func frame(_ n: Int) -> Data { Data(repeating: UInt8(n % 200), count: 100 + n % 50) }
   private func write(_ n: Int, silenced: Bool = false, to w: PieceWriter) throws { for i in 0..<n { try w.add(frame(i), silenced: silenced) } }
   private func size(_ name: String) -> Int { (try? Data(contentsOf: dir.appendingPathComponent(name)).count) ?? -1 }
@@ -91,4 +91,20 @@ final class JournalTests: XCTestCase {
     try folder.remove("c1"); XCTAssertEqual(folder.classes(), ["c2"]); try folder.remove("c1")
     try folder.removeAll(); XCTAssertEqual(folder.classes(), []); XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("c2").path))
   }
+  func testDeleteAllTakesTheCoachsVoiceToo() throws {
+    let voice = try folder.coachVoice(); XCTAssertEqual(voice.lastPathComponent, "coach-voice"); XCTAssertEqual(voice.deletingLastPathComponent().path, root.deletingLastPathComponent().path, "beside classes/")
+    let sample = voice.appendingPathComponent("sample-1.wav"); try Data([1]).write(to: sample); try folder.remove("c1"); XCTAssertTrue(FileManager.default.fileExists(atPath: sample.path), "one class deleted: the voice stays")
+    try folder.removeAll(); XCTAssertFalse(FileManager.default.fileExists(atPath: sample.path)); XCTAssertEqual(folder.classes(), []); try folder.removeAll()
+  }
+  func testTheVoiceIsDeletedAlsoWhenThereIsNoClass() throws {
+    let sample = try folder.coachVoice().appendingPathComponent("sample-1.wav"); try Data([1]).write(to: sample); try FileManager.default.removeItem(at: root)
+    try folder.removeAll(); XCTAssertFalse(FileManager.default.fileExists(atPath: sample.path))
+  }
+  #if canImport(Darwin)
+  private func leftOut(_ u: URL) throws -> Bool { try URL(fileURLWithPath: u.path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true }
+  func testClassesAndVoiceStayOutOfTheBackupAlsoAfterDeleteAll() throws {
+    let voice = root.deletingLastPathComponent().appendingPathComponent("coach-voice"); try folder.protect(); XCTAssertTrue(try leftOut(root)); XCTAssertTrue(try leftOut(voice))
+    try folder.removeAll(); XCTAssertTrue(try leftOut(root)); XCTAssertTrue(try leftOut(voice))
+  }
+  #endif
 }

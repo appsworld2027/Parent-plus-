@@ -11,13 +11,22 @@ public class ListenerHearModule: Module {
 
   public func definition() -> ModuleDefinition {
     Name("ListenerHear")
-    Events("onUtterance")
+    Events("onUtterance", "onDownload")
     OnCreate {
       let c = NotificationCenter.default
       seen = [(UIApplication.didEnterBackgroundNotification, false), (UIApplication.willEnterForegroundNotification, true)].map { n, on in c.addObserver(forName: n, object: nil, queue: nil) { [weak self] _ in self?.awake = on } }
     }
     OnDestroy { live?.task.cancel(); once?.cancel(); seen.forEach(NotificationCenter.default.removeObserver) }
     AsyncFunction("abilities") { () async -> [[String: Any]] in await Self.abilities() }
+    // After a tap only. `onDownload`: { engine, part }, part 0 to 1, null: not known. Then the ability as it is now.
+    AsyncFunction("download") { (engine: String) async throws -> [String: Any] in
+      if #available(iOS 26.0, *), let tool = Self.apple(engine) {
+        self.sendEvent("onDownload", ["engine": engine, "part": NSNull()])
+        do { try await Apple(tool).download { [weak self] part in self?.sendEvent("onDownload", ["engine": engine, "part": part]) } } catch { throw SoundError("DOWNLOAD", "Apple's language did not come. Is there internet and room on the phone?") }
+      }
+      guard let a = await Self.abilities().first(where: { $0["id"] as? String == engine }) else { throw SoundError("NOT_HERE", "This engine does not run on the phone.") }
+      return a
+    }
     AsyncFunction("live") { (id: String, engine: String, names: [String], language: String) async throws in
       let going = Going(), f = try self.follow(id, engine, names, language, going); self.live?.task.cancel(); await self.live?.task.value
       self.live = (Task.detached(priority: .utility) { await f.live() }, going)
@@ -35,6 +44,8 @@ public class ListenerHearModule: Module {
   }
 
   private static var model: URL? { Bundle.main.url(forResource: "shruti", withExtension: "cact") ?? Bundle(for: ListenerHearModule.self).url(forResource: "shruti", withExtension: "cact") }
+  @available(iOS 26.0, *)
+  private static func apple(_ id: String) -> Apple.Tool? { ["apple-speech": .speech, "apple-dictation": .dictation][id] }
   private static func engine(_ id: String) throws -> PhoneEngine {
     switch id {
     case "shruti": if let s = Shruti(model) { return s }; throw SoundError("NOT_HERE", Shruti.why ?? "Shruti's file is not in this build.")
@@ -52,16 +63,12 @@ public class ListenerHearModule: Module {
       found: { [weak self] u, final in self?.sendEvent("onUtterance", ["classId": id, "engine": engine, "utterance": u.json, "final": final]) })
   }
 
-  private static func ability(_ id: String, why: String?, runsAs: String?, languages: [String]) -> [String: Any] {
-    ["id": id, "ready": why == nil, "why": why ?? NSNull(), "runsAs": runsAs ?? NSNull(), "stays": "phone", "cost": "free", "languages": languages]
-  }
   static func abilities() async -> [[String: Any]] {
-    var out = [ability("shruti", why: Shruti.why ?? (model == nil ? "Shruti's file is not in this build." : nil), runsAs: "Shruti on Cactus 4.2.2", languages: ["hi", "en"])]
-    for (id, tool) in [("apple-speech", "SpeechTranscriber"), ("apple-dictation", "DictationTranscriber")] {
-      guard #available(iOS 26.0, *) else { out.append(ability(id, why: "Needs iOS 26.", runsAs: nil, languages: [])); continue }
-      let l = await Apple(id == "apple-speech" ? .speech : .dictation).lists()
-      out.append(ability(id, why: l.supported.isEmpty ? "This phone does not have Apple's \(tool)." : nil, runsAs: Languages.told(tool, supported: l.supported, installed: l.installed), languages: l.supported))
+    var out = [Ability(id: "shruti", why: Shruti.why ?? (model == nil ? "Shruti's file is not in this build." : nil), runsAs: "Shruti on Cactus 4.2.2", languages: ["hi", "en"])]
+    for id in ["apple-speech", "apple-dictation"] {
+      guard #available(iOS 26.0, *), let tool = apple(id) else { out.append(Ability(id: id, why: "Needs iOS 26.", runsAs: nil, languages: [])); continue }
+      let a = Apple(tool); out.append(.apple(id, tool.rawValue, supported: await a.lists().supported, missing: await a.missing()))
     }
-    return out + others.map { ability($0.0, why: $0.1, runsAs: nil, languages: []) }
+    return (out + others.map { Ability(id: $0.0, why: $0.1, runsAs: nil, languages: []) }).map(\.json)
   }
 }
