@@ -1,6 +1,6 @@
 // What the screens do with the parts and the files of a class (CONTRACT.md, "Files of one class"). No React here.
 // A class that was deleted stays deleted: work that is still running for it writes nothing any more.
-import type { AiId, ClassInfo, EngineId, Gate, Hearing, Rating, Recorder, Report, Summarise, Summary, Transcript, Utterance } from '../core/types.ts';
+import type { Ability, AiId, ClassInfo, EngineId, Gate, Hearing, Rating, Recorder, Report, Summarise, Summary, Transcript, Utterance } from '../core/types.ts';
 import { heard, makeReport, type Phone } from '../report/index.ts';
 import { AI_IDS } from '../report/words.ts';
 import { fresh, stillMissed, unheardOf } from './fill.ts';
@@ -14,6 +14,8 @@ function parsed<T>(text: string | null, right: (v: any) => boolean): T | null { 
 type Again = Transcript & { older: AiId[] };
 const againFile = (engine: EngineId) => `again-${engine}.json`;
 const summaryFile = (engine: EngineId, ai: AiId) => `summary-${engine}-${ai}.json`;
+/** Why an engine whose sound does not surely stay on the phone hears nothing (CONTRACT.md, decision 21). */
+const silent = (stays?: Ability['stays']) => stays === 'leaves' ? 'With this engine the sound would leave the phone, so it hears nothing.' : 'Nobody can say whether the sound stays on the phone with this engine, so it hears nothing.';
 export const newId = (d = new Date()) => `c-${d.toISOString().replace(/\D/g, '').replace(/^(\d{8})(\d{6})(\d{3})$/, '$1-$2-$3')}`;
 
 export function deskOf({ recorder, hearing, gate, summarise }: Parts, phone: Phone, now: () => number = Date.now) {
@@ -61,7 +63,7 @@ export function deskOf({ recorder, hearing, gate, summarise }: Parts, phone: Pho
     ended(id: string) { if (!ended.has(id)) ended.set(id, now()); },
     async stop(id: string): Promise<void> { await recorder.stop(); this.ended(id); },
     /** The engine hears the rest. An engine that is still starting begins first: a stop before that would do nothing, and it would then go on by itself. The engine of a later class is left alone. */
-    async finish(id: string): Promise<void> { await begun.get(id); begun.delete(id); if (hearsNow !== null && hearsNow !== id) return; await hearing.stopLive().catch(() => undefined); },
+    async finish(id: string): Promise<void> { await begun.get(id); begun.delete(id); if (hearsNow === null ? ![null, id].includes(await records().catch(() => null)) : hearsNow !== id) return; await hearing.stopLive().catch(() => undefined); },
     /** Writes the summary with one AI and keeps it. Asked twice while it runs, it runs once. */
     summary(info: ClassInfo, words: Transcript, ai: AiId): Promise<Summary> {
       const key = `${info.id} ${ai}`, running = writing.get(key); if (running) return running;
@@ -73,16 +75,20 @@ export function deskOf({ recorder, hearing, gate, summarise }: Parts, phone: Pho
     },
     rate: (id: string, ratings: Rating[]) => inTurn(id, () => write(id, 'ratings.json', JSON.stringify(ratings))),
     report: (id: string) => inTurn(id, () => report(id)),
-    /** The same engine on what was recorded. It only fills (fill.ts): every line that is in the file stays there as it is, new ones come between them. */
-    async hearAgain(info: ClassInfo, end: number): Promise<{ added: number }> {
-      const { id, engine } = info, next = await hearing.run(id, engine, 0, end, info.children, info.language), file = `words-${engine}.jsonl`;
+    /** The same engine on what was recorded. It only fills (fill.ts): every line that is in the file stays there as it is, new ones come between them. `why`: it heard nothing, for this reason. The engine that still hears this class ends first, as it writes the same file; `wanted`: is it still asked for after that wait? */
+    async hearAgain(info: ClassInfo, end: number, wanted: () => boolean = () => true): Promise<{ added: number; why: string | null }> {
+      const { id, engine } = info, can = (await hearing.abilities().catch(() => [])).find(a => a.id === engine); if (can?.stays !== 'phone') return { added: 0, why: can?.why || silent(can?.stays) };
+      await this.finish(id); if (!wanted()) return { added: 0, why: null };
+      const next = await hearing.run(id, engine, 0, end, info.children, info.language), file = `words-${engine}.jsonl`;
       return inTurn(id, async () => {
         const [old, before, text, made] = await Promise.all([wordsOf(id, info), againOf(id, engine), recorder.read(id, file), summariesOf(id, info)]);
         const lines = (text ?? '').split('\n').flatMap(line => { const u = parsed<Utterance>(line, v => typeof v.from === 'number' && Array.isArray(v.words)); return u ? [{ u, line }] : []; }), there = new Set(lines.map(l => l.u.id)); for (const u of old?.utterances ?? []) if (!there.has(u.id)) lines.push({ u, line: JSON.stringify(u) });
         const add = fresh(lines.map(l => l.u), next.utterances, `a${now().toString(36)}`), added = add.reduce((n, u) => n + u.words.length, 0);
+        // First the mark, then the words: a stop between the two may call a summary older than it is, never newer. What is unheard stays as it was until the words are there.
+        if (add.length && made.some(x => !before?.older.includes(x.ai))) await write(id, againFile(engine), JSON.stringify({ ...(old ?? { ...next, from: 0, to: 0, ms: 0, gaps: [] }), utterances: [], older: made.map(x => x.ai) } satisfies Again));
         if (add.length || text === null) await write(id, file, [...lines, ...add.map(u => ({ u, line: JSON.stringify(u) }))].sort((a, b) => a.u.from - b.u.from).map(l => `${l.line}\n`).join(''));
         const again: Again = { ...next, from: 0, to: Math.max(next.to, old?.to ?? 0), ms: next.ms + (old?.ms ?? 0), stays: old && old.stays !== 'phone' ? old.stays : next.stays, utterances: [], gaps: stillMissed(old, next, end), older: add.length ? made.map(x => x.ai) : before?.older ?? [] };
-        await write(id, againFile(engine), JSON.stringify(again)); return { added };
+        await write(id, againFile(engine), JSON.stringify(again)); return { added, why: null };
       });
     },
     /** Never the class that is being recorded; when the recorder does not say what it does, nothing is deleted. */

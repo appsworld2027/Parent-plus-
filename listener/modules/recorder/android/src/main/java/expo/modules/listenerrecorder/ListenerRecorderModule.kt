@@ -73,8 +73,8 @@ class ListenerRecorderModule : Module() {
     AsyncFunction("bytes") Coroutine { id: String, name: String -> io { store.bytes(id, name) } }
     AsyncFunction("drop") Coroutine { id: String, name: String -> io { store.drop(id, name) } }
     AsyncFunction("classes") Coroutine { -> io { store.classes() } }
-    AsyncFunction("remove") Coroutine { id: String -> io { free(id); player.stop(); store.remove(id); Recordings.forget(id); if (Now.status.classId == id) Now.set(Status()) } }
-    AsyncFunction("removeAll") Coroutine { -> io { free(null); player.stop(); store.removeAll(); Recordings.forget(null); Now.set(Status()) } }
+    AsyncFunction("remove") Coroutine { id: String -> io { free(id); player.stop(); store.remove(id); Recordings.forget(id); Recordings.deleted(context); if (Now.status.classId == id) Now.set(Status()) } }
+    AsyncFunction("removeAll") Coroutine { -> io { free(null); player.stop(); store.removeAll(); Recordings.forget(null); Recordings.deleted(context); Now.set(Status()) } }
   }
 
   private fun permissions() = appContext.permissions ?: throw RecorderException("The phone's permissions cannot be read.")
