@@ -64,7 +64,11 @@ it.each([
   // The largest that goes out holds, by the real count of these sentences, less than the limit.
   let n = 1; while (tokensOf(many(n + 1).passages.map(p => p.text).join('\n')) <= CLASS.tokensIn) n++; expect((n * 6 / some.length) * real).toBeLessThanOrEqual(CLASS.tokensIn);
 });
-it('the size is looked at before the slow search for names', async () => { const w = lab(), began = performance.now(); await w.ask(CLASS_DOOR, asked({ passages: Array.from({ length: 200 }, (_, i) => ({ n: i + 1, text: 'घुटने सीधे रखो और नीचे मत देखो '.repeat(15).trim() })) })); expect(performance.now() - began).toBeLessThan(500); });
+it('the size is looked at before the slow search for names, in the prompt and in the passages', async () => {
+  const many = (text: string) => Array.from({ length: 200 }, (_, i) => ({ n: i + 1, text: `${text} ${'घुटने सीधे रखो और नीचे मत देखो '.repeat(12)}`.trim() })), code = async (more: object) => (await lab().ask(CLASS_DOOR, asked(more))).body.code;
+  const named = { instruction: 'Write more about Aarav than about others.' }, held = 'today Aarav was good'; expect(await code(named)).toBe('NAME_IN_PROMPT'); expect(await code({ passages: [{ n: 1, text: held }] })).toBe('NOTHING_TO_SEND');
+  expect(await code({ ...named, passages: many('') })).toBe('INVALID'); expect(await code({ passages: many(held) })).toBe('INVALID');
+});
 describe('an answer that is cut off', () => {
   const full = JSON.stringify({ lines: [good, { ...good, text: 'Child A did very well.' }] }), at = full.lastIndexOf('"n"'), cut = full.slice(0, at), length = { choices: [{ finish_reason: 'length', message: { content: cut } }] };
   it.each([['groq', 'groq-feedback', () => json(length)], ['cloudflare, wrapped', 'cloudflare-feedback', () => json({ result: length })], ['groq, form not finished', 'groq-feedback', () => json({ error: { code: 'json_validate_failed', failed_generation: cut } }, 400)]] as const)('keeps its complete lines and says so: %s', async (_n, engine, answer) => {
