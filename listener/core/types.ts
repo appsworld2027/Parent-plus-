@@ -31,7 +31,7 @@ export type Recorder = {
   /** Writes a WAV (PCM16, mono, 16 kHz) of this stretch into the class folder and gives its name. */ cut(classId: string, from: number, to: number): Promise<string>;
   play(classId: string, from: number, to?: number): Promise<void>; pause(): Promise<void>; onPlay(f: (at: number, playing: boolean) => void): () => void;
   /** Small text files in the class folder, written whole or not at all. null: not there. */ read(classId: string, name: string): Promise<string | null>; write(classId: string, name: string, text: string): Promise<void>;
-  /** For the compare door only: the bytes of a file that cut() made. */ bytes(classId: string, name: string): Promise<Uint8Array>;
+  /** For the compare door only: the bytes of a file that cut() made. */ bytes(classId: string, name: string): Promise<Uint8Array>; /** Removes a file that cut() made; any other name is refused. */ drop(classId: string, name: string): Promise<void>;
   classes(): Promise<string[]>; remove(classId: string): Promise<void>; removeAll(): Promise<void>;
 };
 
