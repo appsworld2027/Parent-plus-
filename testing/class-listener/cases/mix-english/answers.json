@@ -16,8 +16,7 @@
   {"id": "e13", "part": "next", "child": null, "important": null, "says": "homework: talk on my favourite game", "quote": "homework ek minute talk on my favourite game", "utterances": ["u57"], "needed": true},
   {"id": "e14", "part": "next", "child": null, "important": null, "says": "start with the question game", "quote": "next class question game se start", "utterances": ["u58"], "needed": true},
   {"id": "e15", "part": "next", "child": "Neha", "important": null, "says": "look at the audience", "quote": "next time audience ko dekhna", "utterances": ["u59"], "needed": true, "or": ["child"]},
-  {"id": "e16", "part": "important", "child": "Isha", "important": "upset", "says": "scared, hands shaking", "quote": "i am scared", "utterances": ["u27", "u28", "u29"], "needed": true},
-  {"id": "e17", "part": "next", "child": "Nehal", "important": null, "says": "homework still open", "quote": "nehal ka baaki hai", "utterances": ["u56"], "needed": false}
+  {"id": "e16", "part": "important", "child": "Isha", "important": "upset", "says": "scared, hands shaking", "quote": "i am scared", "utterances": ["u27", "u28", "u29"], "needed": true}
  ],
  "traps": [
   {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u19"], "children": "any"},

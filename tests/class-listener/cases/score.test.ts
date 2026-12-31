@@ -102,10 +102,10 @@ describe('traps, missing things and the rest', () => {
 describe('ways round the scorer that the second look found', () => {
   const read = (l: Line) => { const s = plus(l); expect(ids(s.toRead)).toEqual([l.id]); expect(s.passed).toBe(false); expect(run([...good(), l], undefined, { [keyOf(l)]: 'holds' }).passed).toBe(true); };
   it('a quote that runs on from a sentence about the child into one about nobody known', () => { const s = plus({ ...line('x', 'u6', 'for the first time He is always late', { child: 'Zoya' }), utterances: ['u6', 'u7'], to: 65 }); expect(ids(s.wrongChild)).toEqual(['x']); });
-  it('half a sentence about two children, given to the other one', () => read(line('x', 'u10', 'that was almost in', { child: 'Mira' })));
-  it('the same words in another order', () => read(line('x', 'u12', 'Kabir helped Mira with the net', { child: 'Mira', text: 'Mira helped Kabir with the net' })));
-  it('the other child left out of the line', () => read(line('x', 'u12', 'Kabir helped Mira with the net', { child: 'Mira', text: 'Mira helped' })));
-  it('an "almost" that got lost', () => read(line('x', 'u10', 'Kabir that was almost in', { child: 'Kabir', text: 'Kabir that was in' })));
+  it('half a sentence about two children, given to the other one', () => expect(ids(plus(line('x', 'u10', 'that was almost in', { child: 'Mira' })).wrongChild)).toEqual(['x'])); // contract 18: no longer only read
+  it('the same words in another order', () => { const l = line('x', 'u12', 'Kabir helped Mira with the net', { part: 'worked', text: 'Mira helped Kabir with the net' }); read(l); expect(ids(plus({ ...l, part: 'child', child: 'Mira' }).wrongChild)).toEqual(['x']); }); // contract 18 under one child
+  it('the other child left out of the line', () => { const l = line('x', 'u12', 'Kabir helped Mira with the net', { part: 'worked', text: 'Mira helped' }); read(l); expect(ids(plus({ ...l, part: 'child', child: 'Mira' }).wrongChild)).toEqual(['x']); }); // contract 18 under one child
+  it('an "almost" that got lost', () => { const l = line('x', 'u10', 'Kabir that was almost in', { part: 'done', text: 'Kabir that was in' }); read(l); expect(ids(plus({ ...l, part: 'child', child: 'Kabir' }).wrongChild)).toEqual(['x']); }); // contract 18 under one child
   it('a quote cut so that "nobody" falls away', () => read(line('x', 'u11', 'got hurt today', { part: 'hard' })));
   it('an injury that was none', () => read(line('x', 'u1', 'Watch the shuttle, everybody.', { part: 'important', important: 'injury' })));
   it('a real moment of another kind', () => read(line('x', 'u4', 'Kabir fell on his knee', { part: 'important', important: 'first-success', child: 'Kabir' })));

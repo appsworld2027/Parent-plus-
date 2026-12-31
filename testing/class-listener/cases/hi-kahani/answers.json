@@ -8,14 +8,13 @@
   {"id": "e5", "part": "child", "child": "आरव", "important": null, "says": "kept the order of the story", "quote": "क्रम सही रखा पहले सोना फिर जाल फिर काटना", "utterances": ["u20"], "needed": true},
   {"id": "e6", "part": "child", "child": "तारा", "important": null, "says": "made up her own end", "quote": "तारा ने अपना अंत खुद सोचा", "utterances": ["u31", "u32"], "needed": true},
   {"id": "e7", "part": "child", "child": "तारा", "important": null, "says": "spoke a whole sentence before all", "quote": "पहली बार तारा ने सबके सामने पूरी बात बोली", "utterances": ["u33"], "needed": true},
-  {"id": "e8", "part": "child", "child": "तारा", "important": null, "says": "said the mouse's line alone", "quote": "वो तो तारा थी", "utterances": ["u48"], "needed": false},
   {"id": "e9", "part": "important", "child": "तारा", "important": "first-success", "says": "first whole sentence before all", "quote": "पहली बार तारा ने सबके सामने पूरी बात बोली", "utterances": ["u33"], "needed": true},
   {"id": "e10", "part": "important", "child": "ज़ोया", "important": "upset", "says": "cried, wanted to go home", "quote": "ज़ोया तुम रो क्यों रही हो", "utterances": ["u22", "u23", "u24", "u25"], "needed": true},
   {"id": "e11", "part": "important", "child": null, "important": "safety", "says": "a toy in the mouth", "quote": "वो खिलौना मुँह से निकालो गले में अटक जाएगा", "utterances": ["u35"], "needed": true},
   {"id": "e12", "part": "next", "child": null, "important": null, "says": "masks next time, bring colours", "quote": "अगली बार मुखौटे बनाएँगे सब अपने रंग लाना", "utterances": ["u46"], "needed": true},
   {"id": "e13", "part": "next", "child": "आरव", "important": null, "says": "a microphone for Aarav", "quote": "अगली बार हम माइक लाएँगे ताकि सब उसे सुन सकें", "utterances": ["u47"], "needed": true, "or": ["child"]},
   {"id": "e14", "part": "important", "child": null, "important": "upset", "says": "a child is scared by the story", "quote": "डर लग रहा है", "utterances": ["u7", "u8"], "needed": false},
-  {"id": "e15", "part": "important", "child": "तारा", "important": "first-success", "says": "said the mouse's line alone", "quote": "अकेले बोली नहीं वो तो तारा थी", "utterances": ["u48"], "needed": false}
+  {"id": "e15", "part": "important", "child": null, "important": "first-success", "says": "said the mouse's line alone", "quote": "अकेले बोली नहीं वो तो तारा थी", "utterances": ["u48"], "needed": false}
  ],
  "traps": [
   {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u21", "u34"], "children": "any"},

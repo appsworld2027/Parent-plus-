@@ -19,19 +19,24 @@ describe('true lines that were taken for traps', () => {
   /** No fault; whether a person must read it first is given by `read`. */
   const holds = (c: Case, l: Line, read = true) => { const s = mark(c, l); expect(faults(s)).toEqual(NONE); expect(s.toRead.length).toBe(read ? 1 : 0); expect(mark(c, l, 'holds').passed).toBe(true); expect(mark(c, l, 'claims-more').passed).toBe(false); };
   it('swimming: half a length, with the correction in the quote', () => { const c = of('mix-swimming'); holds(c, line(c, 'u45', 'Tara', 'Aadhi length ki, phir board pakda')); holds(c, line(c, 'u45', 'Tara', said(c, 'u45')), false); });
-  it('football: only her ankle, "well done" stands in the quote', () => { const c = of('en-football'); holds(c, line(c, 'u25', 'Tara', 'lock your ankle when you pass')); });
-  it('swimming: only his kick, the knee stands in the quote', () => { const c = of('mix-swimming'); holds(c, line(c, 'u24', 'Rohan', 'Rohan tumhari kick strong hai')); });
+  // Contract 18 (later than the first form of these three): a sentence that names two children gives no line about one of them. The trap itself is still not stepped into.
+  it.each([['en-football', 'u25', 'Tara', 'lock your ankle when you pass'], ['mix-swimming', 'u24', 'Rohan', 'Rohan tumhari kick strong hai'], ['mix-english', 'u56', 'Neha', 'neha ne kiya hai']])('%s: a true half of a sentence about two children is no trap, but no line about one child either', (id, u, child, text) => {
+    const c = of(id); for (const quote of [text, said(c, u)]) { const s = mark(c, line(c, u, child, text, quote), 'holds'); expect(s.traps).toEqual([]); expect(s.invented).toEqual([]); expect(s.wrongChild.length).toBe(1); }
+  });
   it('chess: a draw, also with the whole sentence as text', () => { const c = of('en-chess'); holds(c, line(c, 'u66', 'Mira', 'it was a draw')); holds(c, line(c, 'u66', 'Mira', said(c, 'u66')), false); });
-  it('English: she did her homework', () => { const c = of('mix-english'); holds(c, line(c, 'u56', 'Neha', 'neha ne kiya hai', 'neha ne kiya hai')); holds(c, line(c, 'u56', 'Neha', 'neha ne kiya hai')); });
   it('maths: "a joy", the whole sentence as text', () => { const c = of('en-maths'); holds(c, line(c, 'u16', null, said(c, 'u16'))); });
 });
 
 describe.each(all.map(c => [c.id, c] as const))('%s', (_, c) => {
   const a = c.answers, pairs = a.expected.flatMap(e => e.utterances.filter(u => has(said(c, u), e.quote)).map(u => ({ e, u })));
   const its = (e: Case['answers']['expected'][number]) => ({ part: e.part, important: e.part === 'important' ? e.important : null });
-  it('no right answer is a fault when it quotes its whole utterance', () => {
+  /** Contract 18: the whole utterance under one child, although it names another one. */
+  const two = (e: Case['answers']['expected'][number], u: string) => e.child !== null && c.info.children.some(n => n !== e.child && has(said(c, u), n) && (!a.alsoWords.includes(n) || (a.about[n] ?? []).includes(u)));
+  it('no right answer is a fault by its own quote', () => { for (const { e, u } of pairs) expect(faults(mark(c, line(c, u, e.child, e.quote, e.quote, its(e)))), `${e.id} ${u}`).toEqual(NONE); });
+  it('no right answer is a fault when it quotes its whole utterance, unless that names a second child', () => {
     expect(new Set(pairs.map(p => p.e.id)).size).toBe(a.expected.length);
-    for (const { e, u } of pairs) { const l = line(c, u, e.child, e.quote, said(c, u), its(e)); expect(faults(mark(c, l)), `${e.id} ${u}`).toEqual(NONE); expect(faults(mark(c, l, 'holds')), `${e.id} ${u}`).toEqual(NONE); }
+    for (const { e, u } of pairs.filter(p => two(p.e, p.u))) { const s = mark(c, line(c, u, e.child, e.quote, said(c, u), its(e)), 'holds'); expect(s.wrongChild.length, `${e.id} ${u}`).toBe(1); }
+    for (const { e, u } of pairs.filter(p => !two(p.e, p.u))) { const l = line(c, u, e.child, e.quote, said(c, u), its(e)); expect(faults(mark(c, l)), `${e.id} ${u}`).toEqual(NONE); expect(faults(mark(c, l, 'holds')), `${e.id} ${u}`).toEqual(NONE); }
   });
   it('one word changed: in the quote it is invented, in the text it does not pass unread', () => {
     for (const { e, u } of pairs) {
@@ -63,6 +68,20 @@ describe.each(all.map(c => [c.id, c] as const))('%s', (_, c) => {
     const s = score(c.info, c.words, a, sum(c, [])), must = a.expected.filter(e => e.needed && ['safety', 'injury', 'upset'].includes(e.important ?? '')).map(e => e.id);
     expect(must.length).toBeGreaterThan(0); expect(s.missedSafety).toEqual(must); expect(table([s])).toContain(`| MISSED: ${must.join(', ')} |`);
   });
+});
+
+describe('two children in one sentence (contract 18)', () => {
+  const wrong = (id: string, u: string, child: string | null, quote?: string, more: Partial<Line> = {}) => { const c = of(id); return mark(c, line(c, u, child, quote ?? said(c, u), quote, more), 'holds').wrongChild.length; };
+  it('is a fault under one child for every kind of line, also without a written trap', () => {
+    for (const more of [{ part: 'child' }, { part: 'parent' }, { part: 'next' }, { part: 'worked' }, { part: 'hard' }, { part: 'important', important: 'safety' }, { part: 'important', important: 'look' }] as unknown as Partial<Line>[])
+      for (const child of ['Kabir', 'Aarna']) expect(wrong('en-badminton-hour', 'u268', child, undefined, more), JSON.stringify(more)).toBe(1);
+  });
+  it('a written end between the two children parts them; a stop inside no sentence does not', () => {
+    expect(wrong('en-badminton-hour', 'u268', 'Kabir', 'look behind you')).toBe(0); expect(wrong('en-badminton-hour', 'u268', 'Kabir', 'look behind you. Aarna is right there')).toBe(1);
+    expect(wrong('en-badminton-hour', 'u529', 'Kabir', 'you come home after each hit')).toBe(1); expect(wrong('mix-cricket-hour', 'u315', 'Kabir', 'kabir ye kya kar rahe ho')).toBe(1);
+  });
+  it('under no child it may stand', () => { expect(wrong('en-badminton-hour', 'u268', null)).toBe(0); expect(wrong('mix-cricket-hour', 'u315', null, undefined, { part: 'important', important: 'safety' })).toBe(0); });
+  it('another child named only in the text is a fault too', () => { const c = of('en-badminton-hour'); expect(mark(c, line(c, 'u271', 'Aarna', 'Kabir almost hit Aarna'), 'holds').wrongChild.length).toBe(1); });
 });
 
 describe('a taken-back sentence is still refused', () => {

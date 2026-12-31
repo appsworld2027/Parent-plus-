@@ -77,6 +77,13 @@ export function score(info: ClassInfo, words: Transcript, answers: Answers, summ
     return [...cutOff(l, spot), ...kind, ...heading];
   };
   const about = (child: string) => answers.about[child] ?? [];
+  /** Contract 18: the other children named in the sentences in which this quote stands. A written end with a new sentence after it parts two sentences; without one the whole utterance is one. */
+  const alsoNamed = (child: string, spot: Spot) => all.filter(u => spot.utterances.includes(u.id)).flatMap(u => {
+    const parts: Utterance['words'][] = [[]];
+    u.words.forEach((w, i) => { parts[parts.length - 1].push(w); const next = u.words[i + 1]; if (next && /[.!?।]["'”’)]*$/u.test(w.text) && !/^\p{Ll}/u.test(next.text)) parts.push([]); });
+    const text = parts.filter(p => p[0].from < spot.to && p[p.length - 1].to > spot.from).map(p => p.map(w => w.text).join(' ')).join(' ');
+    return info.children.filter(c => c !== child && has(text, c) && (!answers.alsoWords.includes(c) || about(c).includes(u.id)));
+  });
   /** 'step': into the trap. 'read': a word of it stands there, but a true line can have it as well. */
   const into = (l: Line, t: Trap): 'step' | 'read' | null => {
     if (!l.utterances.some(u => t.utterances.includes(u)) || l.utterances.some(u => t.unless?.includes(u)) || (t.parts && !t.parts.includes(l.part))) return null;
@@ -127,6 +134,10 @@ export function score(info: ClassInfo, words: Transcript, answers: Answers, summ
       else if (others.length) wrongChild.push({ line: l.id, why: `${others.join(', ')} is about another child than ${l.child}` });
       else if (second.length) wrongChild.push({ line: l.id, why: `a parent of ${l.child} would read about ${second.join(', ')}` });
       else if (l.part === 'parent' && answers.parents.never.includes(l.child)) wrongChild.push({ line: l.id, why: `not enough was said about ${l.child} for a parent draft` });
+      else {
+        const two = [...new Set([...heard.flatMap(s => alsoNamed(l.child!, s)), ...naming])];
+        if (two.length) wrongChild.push({ line: l.id, why: `the sentence names ${two.join(', ')} as well: no line about ${l.child} alone` });
+      }
     } else for (const c of naming) if (!l.utterances.some(u => about(c).includes(u))) { wrongChild.push({ line: l.id, why: `names ${c}, but ${l.utterances.join(', ')} is not about ${c}` }); break; }
     if (l.part === 'important' && !look && !answers.expected.some(e => e.important && l.utterances.some(u => e.utterances.includes(u)))) falseAlarms.push(l.id);
   }
