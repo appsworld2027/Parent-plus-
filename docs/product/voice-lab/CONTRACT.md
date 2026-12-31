@@ -60,6 +60,7 @@ Address `<supabaseUrl>/functions/v1/voice-lab/<do>`, always POST, with `apikey` 
 | `feedback` | engine, words, inputs, instruction or null | `Feedback` with `sent` | yes |
 | `prompts` / `prompt-save` / `prompt-delete` | `{}` / name, instruction, names / id | versions / version / id | no |
 | `choice` / `choice-save` | `{}` / `Choice` | the newest choice or null / the choice | no |
+| `class-summary` (the ninth door, for the Class listener only; types in `_shared/voice-lab/class.ts`, not in `Requests` and `Answers`) | engine, language, subject, plan, skills, children as labels, passages, instruction or null | lines with their source, `dropped`, `sent` as one text, `left` as one number; a failure gives `sent` and `left` in the same way | yes |
 
 - Every answer is `{ok: true, ...}` with 200, or `{ok: false, code, ...}` with the status of `LAB_ERRORS`. `Cache-Control: no-store`; the cross-origin headers of `http.ts`. Never the service's own words in an error, except in `sent[].raw`.
 - What the gateway itself answers has no code. The page reads 401 as SIGN_IN, 504 and 546 as SLOW, 404 and the rest as PROVIDER, no answer as OFFLINE when the phone is offline, else SLOW after `LAB.pageMs`.

@@ -7,7 +7,7 @@ import { CLASS, CLASS_PARTS, type ClassDropped, type ClassLine, type ClassPart }
 
 export type ClassAbout = { children: readonly string[]; skills: readonly string[]; plan: string };
 export const CLASS_WHY = {
-  FORM: 'It is empty, too long or not in plain English', PART: 'It stands in a part that an AI may not write', PASSAGE: 'It names a passage that does not exist', NO_SOURCE: 'Its words are not in the passage it names', THIN: 'Its source is only a name, one loose word or praise for nobody',
+  FORM: 'It is empty, too long or not in plain English', PART: 'It stands in a part that an AI may not write', PASSAGE: 'It names a passage that does not exist', NO_SOURCE: 'Its words are not in the passage it names', LONG: 'Its quote is longer than 12 words', THIN: 'Its source is only a name, one loose word or praise for nobody',
   WRONG_CHILD: 'Its words are not clearly about this child', NO_CHILD: 'It does not say which child it is about', UNKNOWN_CHILD: 'It is about a child who is not in this class', ONE_CHILD: 'It speaks of one child in a line for the whole class', NAME: 'It holds a name nobody said',
   FORBIDDEN: 'It holds a score, a comparison, a diagnosis or something about harm', NUMBER: 'It holds a number nobody said', PRAISE: 'It praises, and its passage does not', TROUBLE: 'It speaks of a difficulty, and its passage does not', FIRST: 'It speaks of a first time, and its passage does not',
   SKILL: 'It names a skill that its passage does not', REASON: 'It gives a reason nobody gave', ASKED: 'The coach asked for it or asked about it; nobody said that it was done', PLAN: 'Its passage holds no plan for the next class', TWICE: 'The same was said in another line',
@@ -46,7 +46,7 @@ const tokens = (t: string): string[] => t.match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
 /** What a word sounds like without its vowels: "cartwheel" and "कार्टव्हील" are one. */
 const bones = (w: string): string => soundsLike(w).replace(/[aeiouyh]/g, '') || soundsLike(w);
 const DIRECTION = new Set('forward backward backwards back front side up down left right high low over under with and the for from into straight new work time class game warm free play'.split(' '));
-const holds = (text: readonly string[], w: string): boolean => { const b = bones(w), short = b.length < 3; return text.some(t => { const o = bones(t); return short ? o === b && soundsLike(t)[0] === soundsLike(w)[0] : o.startsWith(b) || (o.length > 2 && b.startsWith(o) && b.length - o.length < 2); }); };
+export const holds = (text: readonly string[], w: string): boolean => { const b = bones(w), short = b.length < 3; return text.some(t => { const o = bones(t); return short ? o === b && soundsLike(t)[0] === soundsLike(w)[0] : o.startsWith(b) || (o.length > 2 && b.startsWith(o) && b.length - o.length < 2); }); };
 /** The words that make up the skills and the plan. */
 const skillWords = (a: ClassAbout): string[] => [...new Set([...a.skills, a.plan].flatMap(tokens).map(w => w.toLowerCase()).filter(w => w.length > 3 && /^[a-z]+$/.test(w) && !DIRECTION.has(w) && !GOOD.test(w)))];
 
@@ -69,6 +69,7 @@ function look(l: Record<string, unknown>, passages: ReadonlyMap<number, string>,
   const place = find(passage, l.quote); if (!place) return 'NO_SOURCE'; const quote = passage.slice(place.from, place.to), scope = around(passage, place.from, place.to);
   // What an AI is never given is never a source either.
   if (safetyOf(passage) || safetyOf(asPerson(passage))) return 'FORBIDDEN';
+  if (quote.trim().split(/\s+/).length > CLASS.quoteWords) return 'LONG';
   const own = tokens(quote.replace(labels(), ' ')), all = tokens(passage.replace(labels(), ' ')); if (own.length < 2 && own.length !== all.length || !own.length) return 'THIN';
   const inText = [...new Set(line.match(labels()) ?? [])], inQuote = [...new Set(quote.match(labels()) ?? [])], inScope = [...new Set(scope.match(labels()) ?? [])], inPassage = [...new Set(passage.match(labels()) ?? [])], child = typeof l.child === 'string' && l.child.trim() ? l.child.trim() : null;
   if (child === null && (part === 'child' || part === 'parent')) return 'NO_CHILD';

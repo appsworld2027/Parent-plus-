@@ -1,12 +1,15 @@
-// voice-lab: the eight doors of the Voice lab in the Admin portal (docs/product/voice-lab/CONTRACT.md section 4). Founder admins only.
+// voice-lab: the eight doors of the Voice lab in the Admin portal, and class-summary for the Class listener (docs/product/voice-lab/CONTRACT.md section 4). Founder admins only.
 // Order inside, nothing skipped: method, sign-in, admin, form of the request, key and no-storage promise, our own checks, count, call. A check that cannot be made: UNAVAILABLE, and nothing leaves.
 // Nothing is stored or logged here: not the sound, not a word, not a name, not a prompt, not what a service said. The database gets what section 6 lists, and never the names list.
 import { DO, LAB, LAB_ERRORS, TRANSCRIBE_FORM, type Answers, type Choice, type Do, type Failure, type FeedbackRequest, type Inputs, type LabError, type LabService, type Language, type Left, type PromptVersion, type Sent } from '../_shared/voice-lab/contract.ts';
+import { CLASS, CLASS_DOOR, CLASS_ENGINES, type ClassEngine, type ClassRequest } from '../_shared/voice-lab/class.ts';
 import { isId, isList, isText, parse, readForm, Refusal } from '../_shared/review/http.ts';
 import { ServiceFault } from '../_shared/review/services.ts';
 import { lookAtSound, withoutSilence, withoutTags } from '../_shared/review/sound.ts';
+import { runClass } from './class-run.ts';
 import { counted, Refused, statusOf, type Counted } from './counted.ts';
 import type { DbName, Deps } from './deps.ts';
+import { ALL } from './feedback/list.ts';
 import { EARS } from './hear/list.ts';
 import { transcriptOf } from './hear/transcript.ts';
 export type { Deps, FeedbackSeam } from './deps.ts';
@@ -21,6 +24,11 @@ const isInputs = (v: unknown): v is Inputs => { const i = v as Inputs | null; re
 const isLeft = (v: unknown): v is Left => { const l = v as Left | null; return !!l && typeof l === 'object' && [l.cloudflare, l.groq, l.sarvam].every(n => Number.isInteger(n) && n >= 0); };
 const isVersion = (v: unknown): v is PromptVersion => { const p = v as PromptVersion | null; return !!p && typeof p === 'object' && isId(p.id) && [p.name, p.instruction, p.at].every(t => typeof t === 'string'); };
 const isChoice = (v: unknown): v is Choice => { const c = v as Choice | null; return !!c && typeof c === 'object' && [c.recorder, c.transcriber, c.feedback].every(isOption) && (c.second === null || isOption(c.second)) && (c.prompt === null || isId(c.prompt)); };
+const only = (v: object, ...keys: string[]) => Object.keys(v).sort().join() === keys.sort().join(), once = (all: unknown[]) => new Set(all).size === all.length;
+const isLabel = (v: unknown): v is string => typeof v === 'string' && CLASS.label.test(v);
+const isPassage = (v: unknown): v is ClassRequest['passages'][number] => { const p = v as ClassRequest['passages'][number] | null; return !!p && typeof p === 'object' && only(p, 'n', 'text') && Number.isSafeInteger(p.n) && p.n >= 0 && text(p.text, CLASS.passageLetters); };
+/** Exactly these fields: one that nobody asked for could hold a name, so it is refused, not ignored. */
+const isClass = (b: unknown): b is ClassRequest => { const c = b as ClassRequest; return only(c, 'engine', 'language', 'subject', 'plan', 'skills', 'children', 'passages', 'instruction') && CLASS_ENGINES.includes(c.engine as ClassEngine) && isLanguage(c.language) && text(c.subject, LAB.inputLetters, true) && text(c.plan, CLASS.planLetters, true) && isList(c.skills, LAB.skills, isSkill) && isList(c.children, LAB.names, isLabel) && once(c.children) && isList(c.passages, CLASS.passages, isPassage) && c.passages.length > 0 && once(c.passages.map(p => p.n)) && (c.instruction === null || text(c.instruction, LAB.instruction)); };
 /** The longest JSON that can be right: 8000 letters of a prompt, each written as an escape. */
 const JSON_LETTERS = 100_000;
 /** The stop of a service comes this long before our own end, so that the page hears why. */
@@ -38,9 +46,9 @@ export function createVoiceLab(deps: Deps) {
 
   return async (request: Request): Promise<Response> => {
     if (request.method === 'OPTIONS') return reply(200, {}); if (request.method !== 'POST') return reply(LAB_ERRORS.METHOD.status, { ok: false, code: 'METHOD' });
-    const path = new URL(request.url).pathname.split('/'), door = path[path.length - 2] === 'voice-lab' ? DO.find(d => d === path[path.length - 1]) : undefined, all = LAB.serverMs[door === 'transcribe' || door === 'feedback' ? door : 'other'], end = Date.now() + all - SPARE_MS;
+    const path = new URL(request.url).pathname.split('/'), door = path[path.length - 2] === 'voice-lab' ? DO.find(d => d === path[path.length - 1]) : undefined, summary = path[path.length - 2] === 'voice-lab' && path[path.length - 1] === CLASS_DOOR, all = LAB.serverMs[summary ? 'feedback' : door === 'transcribe' || door === 'feedback' ? door : 'other'], end = Date.now() + all - SPARE_MS;
     const stop = new AbortController(), { signal } = stop, soft = setTimeout(() => stop.abort(), all - SPARE_MS); let hard: ReturnType<typeof setTimeout> | undefined;
-    const late = new Promise<never>((_ok, no) => { hard = setTimeout(() => no(new Error('late')), all); }), sent: Sent[] = []; let run: Counted | null = null;
+    const late = new Promise<never>((_ok, no) => { hard = setTimeout(() => no(new Error('late')), all); }), sent: Sent[] = []; let run: Counted | null = null, asked: LabService | null = null;
     /** The way out for this one request. */
     const out = (service: LabService, user: string, keep: boolean) => (run = counted({ env: deps.env, service, send: deps.fetch, use: s => db('voice_lab_use', { p_user: user, p_service: s }, signal, isLeft), sent: keep ? sent : undefined }));
     const body = async () => { must(Number(request.headers.get('Content-Length') ?? 0) <= JSON_LETTERS * 3); const t = await request.text(); must(t.length <= JSON_LETTERS); return parse(t); };
@@ -84,9 +92,14 @@ export function createVoiceLab(deps: Deps) {
       async choice() { await body(); return { choice: await db('voice_lab_choice_read', {}, signal, (v): v is Answers['choice']['choice'] => v === null || isChoice(v)) }; },
       async 'choice-save'(user) { const b = await body(); must(isChoice(b)); const { recorder, transcriber, second, feedback, prompt } = b as Choice; return { choice: await db('voice_lab_choice_save', { p_user: user, p_recorder: recorder, p_transcriber: transcriber, p_second: second, p_feedback: feedback, p_prompt: prompt }, signal, (v): v is Choice & { at: string } => isChoice(v)) }; },
     };
+    /** The ninth door. It is the phone's, not the Admin page's: `left` is one number and `sent` one text, also in a failure. */
+    const classSummary = async (user: string) => {
+      const b: unknown = await body(); must(isClass(b)); const r = b as ClassRequest, engine = ALL.find(t => t.option.id === r.engine)!; asked = engine.option.service; must(statusOf(deps.env, asked).state === 'ready', 'NEEDS_KEY');
+      return runClass(r, { env: deps.env, engine, sent, signal, ms: end - Date.now(), way: s => out(s, user, true) });
+    };
     const inTime = async () => {
       const token = /^Bearer (\S+)$/.exec(request.headers.get('Authorization') ?? '')?.[1], user = token ? await deps.verifyUser(token, signal) : null; if (!token || !user || !isId(user.id)) throw new Refused('SIGN_IN');
-      const admin: unknown = await deps.admin(token, signal); must(typeof admin === 'boolean', 'UNAVAILABLE'); must(admin, 'NOT_ADMIN'); must(door); return doors[door!](user.id);
+      const admin: unknown = await deps.admin(token, signal); must(typeof admin === 'boolean', 'UNAVAILABLE'); must(admin, 'NOT_ADMIN'); if (summary) return classSummary(user.id); must(door); return doors[door!](user.id);
     };
     /** Why it failed. A service's own words are never in it; they stand in `sent` only. */
     const why = (e: unknown): LabError => {
@@ -96,6 +109,7 @@ export function createVoiceLab(deps: Deps) {
     try { return reply(200, { ok: true, ...await Promise.race([inTime(), late]) }); }
     catch (e) {
       const code = why(e), way = run as Counted | null; let left = way?.left ?? undefined; if (!left && code === 'LIMIT') left = await state(AbortSignal.timeout(SPARE_MS)).then(s => s.left, () => undefined);
+      const service = asked as LabService | null; if (summary) return reply(LAB_ERRORS[code].status, { ok: false, code, ...(left && service && { left: left[service] }), ...(sent.length && { sent: sent[sent.length - 1].body }), ...(e instanceof Refused && e.words && { words: e.words }) });
       return reply(LAB_ERRORS[code].status, { ok: false, code, ...(left && { left }), ...(sent.length && { sent }), ...(e instanceof Refused && e.words && { words: e.words }) } satisfies Failure);
     } finally { stop.abort(); clearTimeout(soft); clearTimeout(hard); }
   };

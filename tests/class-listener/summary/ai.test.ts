@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { summarise } from '../../../listener/summary';
 import type { ClassSummaryAnswer, ClassSummaryRequest } from '../../../listener/core/types';
+import { CLASS_CUT } from '../../../supabase/functions/_shared/voice-lab/class';
 import { gateWith, heard, info, noGate, unsourced } from './support';
 
 type Raw = Extract<ClassSummaryAnswer, { ok: true }>['lines'][number];
@@ -34,6 +35,10 @@ it('what the AI left out, the rules fill in', async () => { const { s } = await 
 it('a parent draft of the AI needs enough evidence too', async () => {
   const good: Raw = { part: 'parent', child: 'Child A', text: 'Child A worked hard today.', quote: 'Child A ne aaj bahut mehnat ki', n: 2 }, thin: Raw = { part: 'parent', child: 'Child D', text: 'Child D had good balance today.', quote: 'Child D good balance', n: 5 };
   const { s, seen } = await run(good, thin); expect(seen[0].passages.map(p => p.text)).toContain('Child D good balance'); expect(s.lines.filter(l => l.part === 'parent').map(l => l.child)).toEqual(['Mira']);
+});
+it('an answer that was cut off: its whole lines stay, the rules fill the rest, and the note says so', async () => {
+  const cut = (lines: Raw[]) => gateWith({ ok: true, engine: 'groq-feedback', lines, dropped: [{ text: '', why: CLASS_CUT }], sent: 'x', ms: 1, left: 1 }), line: Raw = { part: 'child', child: 'Child A', text: 'Child A kept her legs straight.', quote: 'Child A straight legs', n: 1 }, s = await summarise(info(), said, 'groq-feedback', cut([line]).gate);
+  expect(ai(s)).toHaveLength(1); expect(s.note).toMatch(/cut off.*fixed rules/i); expect(s.dropped.every(d => d.text)).toBe(true); expect(s.lines.some(l => l.child === 'Kabir' && l.by === 'rules')).toBe(true); expect((await summarise(info(), said, 'groq-feedback', cut([]).gate)).note).toMatch(/fixed rules/i);
 });
 it('keeps what left, for the prompt view, with its size', async () => { const { s, seen } = await run(); expect(s.sent).toEqual([{ ai: 'groq-feedback', body: '{"messages":"as it left"}', bytesOut: new TextEncoder().encode(JSON.stringify(seen[0])).length, bytesIn: expect.any(Number), ms: expect.any(Number) }]); expect(seen).toHaveLength(1); });
 describe('without the AI the rules answer, and the note says so', () => {

@@ -18,9 +18,12 @@ export type ClassDropped = { text: string; why: string };
 export type ClassAnswer = { ok: true; engine: string; lines: ClassLine[]; dropped: ClassDropped[]; sent: string; ms: number; left: number };
 
 export const CLASS = {
-  /** The whole question: instruction, passages and form. */ tokensIn: 5000, tokensOut: 2000,
+  /** The whole question: instruction, passages and form. */ tokensIn: 4500, /** Silent thinking included. */ tokensOut: 3000, /** Words in a quote; the screen shows the whole passage beside it. */ quoteWords: 12,
   passages: 200, passageLetters: 500, planLetters: 500, line: 300, /** More lines than this in an answer are not read. */ lines: 60, label: /^Child [A-Z]{1,2}$/,
 } as const;
+
+/** In `dropped` with an empty text: the answer was cut off, its complete lines were kept, and the rules on the phone fill the rest. */
+export const CLASS_CUT = 'The answer was cut off; its complete lines were kept';
 
 /** About how many tokens a service counts, rather too many than too few: measured against the o200k list of words, 31 Dec 2026 (tests/class-listener/summary/server.test.ts). */
 export function tokensOf(text: string): number {

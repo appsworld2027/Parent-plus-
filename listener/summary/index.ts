@@ -1,6 +1,6 @@
 // The summary of a class, nothing asked of the coach: the fixed rules always run here on the phone; an AI may word it better from picked passages with hidden names, and only what holds against the words is shown (docs/product/class-listener/ORDER.md, 3).
 import { checkClassLines } from '../../supabase/functions/_shared/voice-lab/class-check.ts';
-import { tokensOf } from '../../supabase/functions/_shared/voice-lab/class.ts';
+import { CLASS, CLASS_CUT, tokensOf } from '../../supabase/functions/_shared/voice-lab/class.ts';
 import { labelOf } from '../../supabase/functions/_shared/review/names.ts';
 import type { ClassInfo, ClassSummaryAnswer, ClassSummaryRequest, Gate, Line, Sent, Summarise, Summary, Transcript } from '../core/types';
 import { hiding, mayLeave, type Hidden, type Known, type Names } from './guard';
@@ -11,7 +11,7 @@ import { isKnown, plain } from './words';
 type Fact = { kid: number; piece: Piece; good: boolean; weight: number; alone: boolean };
 type Read = { facts: Fact[]; lines: Omit<Line, 'id'>[]; dropped: Summary['dropped']; heard: Set<number>; picked: { piece: Piece; kids: number[]; weight: number }[] };
 const LINES = { child: 4, done: 10, worked: 8, hard: 8, next: 10 } as const, SAME_MOMENT = 20;
-/** Words, sent and answered, that fit with the question and the form into 5,000 (CONTRACT.md, decision 8). */
+/** Words, sent and answered, that fit with the question and the form into 4,500 (CONTRACT.md, decision 8). */
 const ROOM = 2_400, PASSAGES = 90;
 
 /** Lets the screen breathe: an hour of words is a second or more of work on a phone. */
@@ -67,7 +67,7 @@ type Passage = { n: number; text: string; piece: Piece; hidden: Hidden };
 /** The request, and which words each passage stands for. Null: nothing is fit to leave. */
 function pick(info: ClassInfo, engine: ClassSummaryRequest['engine'], r: Read, names: Names, known: Known): { request: ClassSummaryRequest; passages: Passage[] } | null {
   const nameless = (t: string): string => { const h = mayLeave(t.trim(), names, known); return h && h.sent === t.trim() ? h.sent : ''; }, seen = new Set<string>();
-  const fit = r.picked.flatMap(x => { const { quote } = sourceOf(x.piece), hidden = mayLeave(quote, names, known), k = hidden && key(hidden.sent); if (!hidden || !k || seen.has(k) || momentOf(x.piece)?.important === 'safety') return []; seen.add(k); return [{ ...x, hidden }]; }).sort((a, b) => b.weight - a.weight);
+  const fit = r.picked.flatMap(x => { const { quote } = sourceOf(x.piece), hidden = mayLeave(quote, names, known), k = hidden && key(hidden.sent); if (!hidden || !k || hidden.sent.length > CLASS.passageLetters || seen.has(k) || momentOf(x.piece)?.important === 'safety') return []; seen.add(k); return [{ ...x, hidden }]; }).sort((a, b) => b.weight - a.weight);
   // In turns: the best of each child and of the class, then the second best, so that a quiet child has a place beside a loud one.
   const rows = new Map<number, typeof fit>(); for (const f of fit) for (const k of f.kids.length ? f.kids : [-1]) rows.set(k, [...(rows.get(k) ?? []), f]);
   const taken = new Set<(typeof fit)[number]>(); let room = ROOM;
@@ -112,7 +112,7 @@ export const summarise: Summarise = async (info, words, ai, gate: Gate): Promise
       if (!answer) note = `The AI could not be asked. ${RULES}`; else if (!answer.ok) note = `${WHY[answer.code] ?? 'The AI could not be used.'} ${RULES}`;
       else {
         const checked = checkClassLines(answer.lines, request.passages, { children: request.children, skills: request.skills, plan: request.plan });
-        for (const d of [...(Array.isArray(answer.dropped) ? answer.dropped : []), ...(checked?.dropped ?? [])]) if (d && typeof d.text === 'string' && typeof d.why === 'string') dropped.push({ text: show(d.text), why: d.why });
+        for (const d of [...(Array.isArray(answer.dropped) ? answer.dropped : []), ...(checked?.dropped ?? [])]) if (d && d.why === CLASS_CUT) note = 'The answer of the AI was cut off. Its complete lines are here, and the fixed rules on this phone filled in the rest.'; else if (d && typeof d.text === 'string' && typeof d.why === 'string') dropped.push({ text: show(d.text), why: d.why });
         for (const l of checked?.lines ?? []) { const line = believe(l, passages, r, names, show); if (typeof line === 'string') dropped.push({ text: show(l.text), why: line }); else if (!own.some(x => x.part === line.part && x.child === line.child && (x.text === line.text || x.part === 'parent')) && own.filter(x => x.part === line.part && x.child === line.child).length < (line.part === 'parent' ? 1 : LINES[line.part as keyof typeof LINES])) own.push(line); }
         if (!own.length) note = `${checked ? 'No line of the AI held against the words that were said.' : WHY.BAD_ANSWER} ${RULES}`;
       }
