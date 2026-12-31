@@ -1,37 +1,38 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P539 (after P532) builds the Class listener in parallel; the founder's phone test of the Voice lab is still open (31 Dec 2026)
-**Read only this block.** Next free session number: P540. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
+**Read only this block.** Next free session number: P542. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
 
 **Goal 1, Class listener (founder's order, 31 Dec 2026, IN FORCE, word for word: `docs/product/class-listener/ORDER.md`):** a test app for a real phone that records a one-hour class, writes the words on the phone and summarises without asking the coach. Shapes, owners and decisions: `docs/product/class-listener/CONTRACT.md`; facts: `facts/` beside it. A, B, C, D is the order of delivery, not of work (founder). Parent of all tracks: `feat/class-listener`, then `pilot/development`; `main` only with /approve.
-**Goal 2, Voice lab.** `/admin/voice.html`: the founder's 16 boxes are open; answers come in P539's chat (look in P532's too; none by 08:41 UTC).
+**Goal 2, Voice lab.** `/admin/voice.html`: the founder's 16 boxes are open; answers come in P539's chat (none by 08:59 UTC).
 **Founder's standing orders:** efficiency rules E1 to E12 (AGENTS.md); more sessions and agents where jobs are separate; V6.7 stays ON HOLD; no coach or parent screen and nothing of the live app changes; no branch deleted; nothing paid.
 
 **DEPTH LIMIT (founder, 31 Dec, checked):** sessions open sessions only 8 levels deep. P457 is level 0, P464 1, P470 2, P476 3, P478 4, P490 5, P496 6, P499 7; P508 2, P518 3, P527 4, P532 5 (its successor is 6, that one's 7: from level 7 use the way below). **An orchestrator at level 7 never opens its own successor:** P499 asked P464 `session_01GSzEdexuBeVJkNvGGeUSu7` (level 1; unarchive, then send_message) to open P508, which is then level 2. P457 `session_01GSzEdfV78HoVFg6BTz6wGs` is above 350,000 tokens: only if P464 cannot. `get_session` without an id shows "lineage". From then on every orchestrator writes its level here.
 
 | Session | Owns | Status |
 |---|---|---|
-| **P539 Orchestrator**, level 6 | contract, this record, merges, hosted steps, reports | takes over from P532 `session_01GSzEdeAA4y8ZShPJyk7L3q` (level 5), which relays three running reviews (#998, #995, #989), then closes |
+| **P539 Orchestrator**, level 6 | contract, this record, merges, hosted steps, reports | `session_01GSzEdf1EL5vGjcccvy3NnM`; P532 closed; three helpers inside it: repair of #995, last look #1000, first look #994 |
 | P528 iPhone | `session_01GSzEdhkAo8atvRL1kt76oV` | #999 draft; waits for #998. Its accuracy sentence is red ("elbows" for "elbow", 2 of 21 words): stays as it is, the independent look rules |
-| P533 hearing | `session_01GSzEdh7b7pffbXu3GH6xg6`, #998 | done, over its line; close after the look; a repair needs a fresh builder |
-| P537 compare | `session_01GSzEdeBTD1yqdEPy8S5uf4`, #989 | ready; watches its GitHub checks |
-| P523 scorer | `session_01GSzEddKBGSgJbaRqLx2T1R`, #1000 | first look at 3306b0061: NOT YET, three false passes; repairs under way, with contract 18 as written (ruling A) |
-| P534 shell, journeys | `session_01GSzEddY79mnSKDKqRkg8XY`, #996, `-shell`, then `-shell-journeys` | four repairs, then the journeys |
-| P535 server door; P538 phone summary | `session_01GSzEddaU2ECXch4cz1py2C`, #995 `-door`; `session_01GSzEdgLk75KAHECmaRXrmo`, #994 `-summary` | P535: decision 20 in class-check.ts; P538: rules only, nothing leaves (contract 19 new) |
-| P464, P499 to P522, P524 to P527, P529 to P531, P536 | done or handed over | closed |
+| P533 hearing | `session_01GSzEdh7b7pffbXu3GH6xg6`, #998 | done; close after the merge |
+| **P540 emulator journeys** | `session_01GSzEdhyDNUbrvMNRiKWoAU`, `-shell-journeys` (after P534) | sound from a file (test build only), three points of the proxy, journeys; pull request after #996 and #998 |
+| **P541 small change before the first APK** | `session_01GSzEdfTNT2KgFcSuJTHzD4`, `feat/class-listener-ready` | hearAgain waits and asks `stays`; mark "older summary" first; Guard.init; Delete all clears shruti-broke.json; pull request after #998 |
+| P537 compare | `session_01GSzEdeBTD1yqdEPy8S5uf4`, #989 | repairs the two points of the last look; then a small check of these only |
+| P534 shell | `session_01GSzEddY79mnSKDKqRkg8XY`, #996 | over its line, watches #996 only; close after the merge |
+| P464, P499 to P527, P529 to P532, P535, P536, P538 | done or handed over | closed |
 
-**Where the parts stand (31 Dec, 07:31 UTC; no screen, emulator or phone result beyond what is said here; "round" = independent look, at most two):**
+**Where the parts stand (31 Dec, 09:05 UTC; no screen, emulator or phone result beyond what is said here; "round" = independent look, at most two):**
 | Part | State | Needs |
 |---|---|---|
 | Acceptance, phone script, cost, #992 | MERGED, 6896be7a4; MASTER_INDEX and TRACEABILITY.csv brought up to date after #993 | nothing |
 | Recorder, #991 | MERGED, ba8efbfe9; PhoneCodecTest PASS on an emulator (trial run 52921296329) | List: notice of a plain error says "The phone closed the app" (should be "Recording stopped. What was recorded is saved."); time between a kill and "Tap to continue" is counted nowhere |
 | Exam answers and scorer, #993 | MERGED, b982ad916 | The scorer must count the new kind `look` apart (P523). In the blind examination "No false line" alone is never a pass: show missedSafety and lines still to be read |
 | Screens, #990 | MERGED, b9734a837 | Before the first APK one small change: `hearAgain` waits for the live engine of that class (`finish(id)`) before it reads the file, and asks its `stays` first (contract 21, screens/desk.ts), and the mark "older summary" is written before the words file (after #998); and one line in aisOf (screens/cloud.tsx): every AI but 'rules' greyed out while AI_OFF of listener/summary/switch.ts is not null (after #994) |
-| Compare and gate, #989, 9817ea0f8 | all points repaired; last look runs in P532 | merge on MERGE and `ready-to-merge` |
-| Server door, #995, 67382728d | rebuilt to contract 20 by P535 (over its line, close it; repairs need a fresh builder); look runs | merge, THEN install on `parentplus-dev` (one line, new commit; DATABASE_CHANGES.md). The class part is quotes only; AI wording there only if the founder allows the AI, and then only from passages that name no child |
-| Phone summary, #994, 00e0b8ead | not ready. Second count, unseen classes: 15% of coaching lines proved ordinary (aim 60%), 23 and 27 "Please look" an hour; 240 harm sentences: 123 on top, 111 only "not understood", 6 silent, 9 could have been sent. Two tries failed: approach changed, contract 19 (rules only, nothing leaves) | P538, look, blind examination. FOUNDER'S DECISION asked 31 Dec: may nameless text go to an AI in this test? |
-| Hearing with Shruti, #998, e7c7903bb (holds #997 whole) | crash guard built (only a real native crash counts); last look runs in P532 | merge, then tell P528, then the small screens change. 442 of 1,671 words wrong, computer voices; noise 89/276 English, 75/216 Hindi, 98/153 mixed: tell the founder with the first APK. The guard's reading of why the app ended is unproven on a phone |
-| Shell, #996, da40cba70 | repaired by P534 after round one (four proven points of the traffic watch); its report has not come yet | round two on the difference since 1378fdb0e only (the last), `ready-to-merge`; then the journeys as a second pull request |
+| Compare and gate, #989, 9817ea0f8 | last look NOT YET, two narrow points (a failed re-run erases good words; delete of the sign-in refused and no network) | P537's repair, small check, merge. Accepted risk: the store refuses delete AND write |
+| Server door, #995, 67382728d | look NOT YET, one point: calling the next child reads as praise (class-who.ts). Repair and the split of a 65 s test go in one push | small check, merge, THEN install on `parentplus-dev` only if the founder allows the AI (one line, new commit; DATABASE_CHANGES.md) |
+| Phone summary, #994, 311993c46 | AI off, rules only. Counted once on unseen files: of 120 harm sentences 83 on top, 34 only "not understood", 0 silent, 0 in a draft; 0 wrong child; 14 "Please look" an hour; but 282 of 330 ordinary sentences "not understood": tell the founder both | first look runs; merge #995 first, then the parent into #994 taking #995's side of the door files; aisOf line; blind examination |
+| Scorer, #1000, 3b139649d | three false passes closed, 14 answers corrected | last look runs; later: contract 20(b) in the scorer |
+| Hearing with Shruti, #998, e7c7903bb (holds #997 whole) | last look: MERGE | `ready-to-merge`, merge, tell P528 and P541. The Android part was only read: the APK build after the join must be green. 442 of 1,671 words wrong, computer voices; noise 89/276 English, 75/216 Hindi, 98/153 mixed: tell the founder with the first APK. NOT RUN: real engine, real exit reasons |
+| Shell, #996, da40cba70 | round two: MERGE; `start` PASS on the emulator (run 52931729613) | `ready-to-merge`, merge, tell P540 |
 
 **Voice lab: MERGED into `pilot/development`,** #986, d36ccd4a8, 30 Dec 17:08 UTC, head 82d33fa76, full run 52795183046 green, content equal to the head. Reviews: P477 (server), P491, P495: MERGE. NOT in `main`.
 - Hosted: SQL 202612301000 and the function `voice-lab` version 1 (one line that imports commit 5abcc0d0a) on `parentplus-dev`; DATABASE_CHANGES.md. Preview of a4e4acade: https://parent-plus-varcel-git-feat-voice-lab-appsworld2027.vercel.app/admin/voice.html. Vercel stops a robot browser there (403); do not go round it.
