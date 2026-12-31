@@ -2,13 +2,14 @@
 import type { ComponentType } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { expo } from './app.json';
 import type { CoachVoice, Gate, Hearing, PhoneAi, Recorder, Summarise } from './core/types';
 
 export const PARTS = ['recorder', 'hearing', 'gate', 'summarise', 'Compare', 'Screens', 'coachVoice', 'phoneAi'] as const;
 type Name = (typeof PARTS)[number];
 export type Joined = { recorder: Recorder; hearing: Hearing; gate: Gate; summarise: Summarise; /** CONTRACT.md 12: a later track; undefined: not built yet. */ coachVoice?: CoachVoice; phoneAi?: PhoneAi };
 /** Every screen gets the parts; Screens also gets Compare, to open it. */
-type Parts = Joined & { Compare: ComponentType<Joined> | null; Screens: ComponentType<Joined & { Compare: ComponentType<Joined> | null }> | null; why: Partial<Record<Name, string>> };
+type Parts = Joined & { Compare: ComponentType<Joined> | null; Screens: ComponentType<Joined & { Compare: ComponentType<Joined> | null; /** For the report: which build this was. */ app: string }> | null; why: Partial<Record<Name, string>> };
 
 const LOAD: Record<Name, () => object> = {
   recorder: () => { try { return require('./modules/recorder'); } catch (e) { throw e; } },
@@ -46,13 +47,14 @@ export function join(load: Record<Name, () => object>): Parts {
   };
 }
 
+const BUILD = (process.env.EXPO_PUBLIC_BUILD_SHA ?? 'local').slice(0, 9);
 let joined: Parts | undefined;
 export default function App({ parts = joined ??= join(LOAD) }: { parts?: Parts }) {
   const { Screens, why, ...rest } = parts;
   return <SafeAreaProvider><SafeAreaView style={s.page} testID="listener-shell">
-    {Screens ? <Screens {...rest} /> : <ScrollView contentContainerStyle={s.list}>
+    {Screens ? <Screens {...rest} app={`${expo.version} (${BUILD})`} /> : <ScrollView contentContainerStyle={s.list}>
       <Text style={s.title}>Coach Plus Preview</Text>
-      <Text style={s.text}>Test app for listening to a class. Build {(process.env.EXPO_PUBLIC_BUILD_SHA ?? 'local').slice(0, 9)}</Text>
+      <Text style={s.text}>Test app for listening to a class. Build {BUILD}</Text>
       {PARTS.map(p => <Text key={p} testID={`part-${p}`} style={s.text}>{`${p}: ${why[p] ?? 'ready'}`}</Text>)}
     </ScrollView>}
   </SafeAreaView></SafeAreaProvider>;

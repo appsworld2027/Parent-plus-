@@ -1,6 +1,6 @@
 // Class listener, track 1: the judge of the emulator journeys. It must refuse a recording with a hole, a silent microphone, a request nobody asked for, and a journey that did not run.
 import { describe, expect, it } from 'vitest';
-import { find, judgeCall, judgePieces, judgeTones, judgeTraffic, nodes, tones, verdict } from '../../../scripts/listener/emulator/judge.mjs';
+import { find, judgeCall, judgePieces, judgeTones, judgeTraffic, nodes, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
 
 const five = (n: number, change: (p: { file: string; from: number; to: number; silenced: boolean }, i: number) => object = () => ({})) => Array.from({ length: n }, (_, i) => { const p = { file: `${String(i + 1).padStart(6, '0')}.aac`, from: i * 5, to: i * 5 + 5, silenced: false }; return { ...p, ...change(p, i) }; });
 const RATE = 16000;
@@ -46,6 +46,34 @@ describe('the judge of the emulator journeys', () => {
     expect(judgeTraffic({ past: 0, requests: [{ host: 'b.example', up: 900 }] }, allowed)).toEqual([expect.stringContaining('b.example')]);
     expect(judgeTraffic({ past: 0, requests: [{ host: 'a.example', up: 90_000 }] }, allowed)).toEqual([expect.stringContaining('90000')]);
     expect(judgeTraffic({ past: NaN, requests: [] })).toEqual([expect.stringContaining('not measured')]);
+  });
+  it('SHELL-37 the user number is that of our own package, not of one with a name like it, and never one of the system', () => {
+    const name = 'com.parentplus.coach.listener', list = `package:${name}.other uid:10111\npackage:com.google.android.gms uid:10112\npackage:${name} uid:10213`;
+    expect(userOf(list, name)).toBe('10213');
+    for (const bad of ['', `package:${name}.other uid:10111`, `package:${name} uid:1000`, `package:${name}`]) expect(() => userOf(bad, name), bad).toThrow('no user number');
+  });
+  it('SHELL-38 nothing our app sends can be hidden: whatever the address, it lands at its own proxy or is counted; only another program is left out', () => {
+    type Packet = { uid: string; to: string; port: number; proto?: string; v6?: boolean };
+    const APP = '10213', rules = trafficRules(APP, { own: 8900, others: 8899 });
+    /** Walks a packet through the rules, in their order, as the phone does. */
+    const goes = (p: Packet) => {
+      const packet = { proto: 'tcp', ...p }, meets = (rule: string) => {
+        const [head = '', then = ''] = rule.split(' -j '), left = head.replace(/-o (\S+)|-p (\S+)|-d (\S+)|--dport (\d+)|-m owner --uid-owner (\d+)/g, '').trim();
+        if (left) throw new Error(`the test does not know "${left}"`);
+        const says = (flag: string, is: string) => { const m = new RegExp(`${flag} (\\S+)`).exec(head); return !m || m[1] === is; };
+        return says('-o', packet.to === '127.0.0.1' ? 'lo' : 'wlan0') && says('-p', packet.proto) && says('-d', packet.to) && says('--dport', String(packet.port)) && says('--uid-owner', packet.uid) ? then : '';
+      };
+      if (!p.v6) for (const r of rules.filter(x => x.program === 'iptables -t nat')) { const then = meets(r.rule); if (then) { const [to = '', port] = then.split(' ').at(-1)!.split(':'); packet.to = to; packet.port = Number(port); break; } }
+      const hit = rules.filter(x => x.program === (p.v6 ? 'ip6tables' : 'iptables')).find(r => meets(r.rule));
+      return packet.to === '10.0.2.2' && packet.port === 8900 ? 'own proxy' : hit?.rule.includes('--uid-owner') ? 'counted' : 'not ours';
+    };
+    expect(goes({ uid: APP, to: '10.0.2.2', port: 8899 })).toBe('own proxy');
+    // Google's addresses too, and every way round the proxy: straight, QUIC, DNS, another port of the proxy's machine, IPv6
+    for (const p of [{ to: '142.250.1.1', port: 443 }, { to: '142.250.1.1', port: 443, proto: 'udp' }, { to: '8.8.8.8', port: 53, proto: 'udp' }, { to: '10.0.2.2', port: 9 }, { to: '10.0.2.2', port: 8899, proto: 'udp' }, { to: '2a00:1450::1', port: 443, v6: true }]) {
+      expect(goes({ uid: APP, ...p }), JSON.stringify(p)).toBe('counted'); expect(goes({ uid: '10112', ...p }), `another program, ${JSON.stringify(p)}`).toBe('not ours');
+    }
+    expect(goes({ uid: '10112', to: '10.0.2.2', port: 8899 })).toBe('not ours');
+    expect(rules.map(r => r.rule).join()).not.toMatch(/google|DROP|REJECT/i);
   });
   it('SHELL-35 all asked journeys must pass: FAIL, NOT RUN and a missing one are no pass', () => {
     const r = (name: string, status: string) => ({ name, status });

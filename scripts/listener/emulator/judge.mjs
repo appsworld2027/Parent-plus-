@@ -51,6 +51,23 @@ export function judgeTones(at, { every, count, within = 0.3 }) {
   return faults;
 }
 
+/** The app's user number from `pm list packages -U`: of exactly this package, because a wrong number would watch somebody else and pass everything. @param {string} list @param {string} name */
+export function userOf(list, name) {
+  const uid = list.split('\n').map(l => /^package:(\S+) uid:(\d+)$/.exec(l.trim())).find(m => m?.[1] === name)?.[2];
+  if (!uid || Number(uid) < 10_000) throw new Error(`no user number of its own for ${name}`);
+  return uid;
+}
+/** What the phone does with a packet that leaves it. The app's requests to the shared proxy are turned to its own proxy; all else it sends is counted. Told apart by user number alone: no address is let through or left out.
+ * @param {string} uid @param {{ own: number, others: number }} ports @returns {{ program: string, rule: string }[]} */
+export const trafficRules = (uid, { own, others }) => [
+  { program: 'iptables -t nat', rule: `-p tcp -d 10.0.2.2 --dport ${others} -m owner --uid-owner ${uid} -j DNAT --to-destination 10.0.2.2:${own}` },
+  { program: 'iptables', rule: '-o lo -j RETURN' },
+  { program: 'iptables', rule: `-p tcp -d 10.0.2.2 --dport ${own} -j RETURN` },
+  { program: 'iptables', rule: `-m owner --uid-owner ${uid} -j RETURN` },
+  { program: 'ip6tables', rule: '-o lo -j RETURN' },
+  { program: 'ip6tables', rule: `-m owner --uid-owner ${uid} -j RETURN` },
+];
+
 /** past: packets of the app, by its user number, that did not go through the proxy. up: bytes sent in one connection. @param {{ past: number, requests: { host: string, up: number }[] }} seen @param {{ hosts: string[], up: number }} [allowed] */
 export function judgeTraffic({ past, requests }, allowed) {
   if (!Number.isFinite(past)) return ['the traffic of the app was not measured'];

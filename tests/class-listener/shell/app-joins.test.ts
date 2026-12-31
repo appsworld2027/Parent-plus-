@@ -22,6 +22,7 @@ describe('the shell', () => {
     const all = { recorder: () => ({ recorder }), hearing: () => ({ hearing }), gate: () => ({ gate }), summarise: () => ({ summarise }), Compare: () => ({ Compare }), Screens: () => ({ Screens }), coachVoice: () => ({ coachVoice }), phoneAi: () => ({ phoneAi }) };
     expect(renderToStaticMarkup(createElement(App, { parts: join(all) }))).toContain('the screens');
     for (const [k, v] of Object.entries({ recorder, hearing, gate, summarise, Compare, coachVoice, phoneAi })) expect(got[k], k).toBe(v);
+    expect(got.app).toMatch(/^\d+\.\d+\.\d+ \(\w+\)$/); // the version, for the report
   });
   it('SHELL-12 a missing part answers in plain words and never as if it had worked', async () => {
     const parts = join(nothing);

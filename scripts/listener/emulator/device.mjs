@@ -2,7 +2,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { find, nodes } from './judge.mjs';
+import { find, nodes, trafficRules, userOf } from './judge.mjs';
 
 export const PACKAGE = 'com.parentplus.coach.listener';
 export const OUT = join(import.meta.dirname, '../../../artifacts/emulator');
@@ -59,18 +59,9 @@ export function photo(/** @type {string} */ name) {
  * Before a journey both are tried out as the app's user: a check that sees nothing would else pass everything. @param {{ port: number, seen: import('./proxy.mjs').Request[] }} own @param {number} others */
 export async function watchTraffic(own, others) {
   shell(`settings put global http_proxy 10.0.2.2:${others}`);
-  const uid = /userId=(\d+)|uid[:=](\d+)/.exec(shell(`dumpsys package ${PACKAGE}`))?.slice(1).find(Boolean);
-  if (!uid) throw new Error('the app has no user number');
-  maybe('iptables -t nat -D OUTPUT -j listener'); maybe('iptables -t nat -F listener'); maybe('iptables -t nat -X listener');
-  shell('iptables -t nat -N listener && iptables -t nat -I OUTPUT 1 -j listener');
-  shell(`iptables -t nat -A listener -p tcp -d 10.0.2.2 --dport ${others} -m owner --uid-owner ${uid} -j DNAT --to-destination 10.0.2.2:${own.port}`);
-  for (const t of ['iptables', 'ip6tables']) {
-    maybe(`${t} -D OUTPUT -j listener`); maybe(`${t} -F listener`); maybe(`${t} -X listener`);
-    shell(`${t} -N listener && ${t} -I OUTPUT 1 -j listener`);
-    shell(`${t} -A listener -o lo -j RETURN`);
-    if (t === 'iptables') shell(`${t} -A listener -p tcp -d 10.0.2.2 --dport ${own.port} -j RETURN`);
-    shell(`${t} -A listener -m owner --uid-owner ${uid} -j RETURN`);
-  }
+  const uid = userOf(shell(`pm list packages -U ${PACKAGE}`), PACKAGE), chains = ['iptables -t nat', 'iptables', 'ip6tables'];
+  for (const c of chains) { maybe(`${c} -D OUTPUT -j listener`); maybe(`${c} -F listener`); maybe(`${c} -X listener`); shell(`${c} -N listener && ${c} -I OUTPUT 1 -j listener`); }
+  for (const { program, rule } of trafficRules(uid, { own: own.port, others })) shell(`${program} -A listener ${rule}`);
   if (past() !== 0) throw new Error('the counter of the app does not start at 0');
   maybe(`su ${uid} sh -c "printf 'CONNECT control.invalid:443 HTTP/1.1\\r\\n\\r\\n' | nc -w 2 10.0.2.2 ${others}"`);
   await until('the proxy sees what the app sends', 10, () => own.seen.some(r => r.host === 'control.invalid'));
