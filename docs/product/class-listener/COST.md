@@ -3,13 +3,14 @@
 Status: DRAFT, 31 Dec 2026 (P514). Text sizes are **measured** on our three invented one-hour classes; the requests are **estimated** from them, because the real summary was not used here. Count again with real requests (CL-K-08).
 
 ## The answer
-- **Free, one AI alone:** Gemma 4 on Cloudflare writes about **88 to 107** one-hour classes a day; GPT-OSS 120B on Groq about **24 to 27**.
-- **300 classes a day do not fit into either free limit, nor into both together.**
-- **300 a day would cost:** Gemma about **11 to 13 USD a month**; GPT-OSS about **33 to 37 USD a month**, and Groq's published daily limit would have to be raised first. Nothing is bought without the founder.
+For a one-hour class that uses the contract's whole limit (4,500 tokens in, 3,000 out):
+- **Free, one AI alone:** Gemma 4 on Cloudflare writes about **81** classes a day, GPT-OSS 120B on Groq about **26**; both together about 107.
+- **300 classes a day do not fit into the free limits**, not even into both together.
+- **300 a day would cost:** Gemma about **14 USD a month**; GPT-OSS about **33 USD a month**, and Groq's published daily limit would have to be raised first. Nothing is bought without the founder.
 - **In the test app 20 a day for each AI is the real limit:** our own server stops there, on purpose.
 - Recording and words on the phone cost nothing and have no daily limit.
 
-These are the figures of case 2 below. A "token" is the piece of a word by which an AI counts; a "neuron" is Cloudflare's unit of work.
+A "token" is the piece of a word by which an AI counts; a "neuron" is Cloudflare's unit of work.
 
 ## 1. What an hour holds (measured)
 | Class | Language | Stretches of speech | Words | Tokens, Gemma 4 | Tokens, GPT-OSS |
@@ -26,11 +27,16 @@ The passages are those that our right answers rest on; they show what a good cho
 | Case | Gemma in | Gemma out | GPT-OSS in | GPT-OSS out |
 |---|---|---|---|---|
 | 1 Only the passages that must be found | 2,727 to 3,504 | 2,188 to 2,525 | 2,918 to 3,464 | 3,334 to 3,535 |
-| **2 The same with one stretch before and after** | 3,661 to 4,793 | 2,188 to 2,525 | 3,869 to 4,725 | 3,334 to 3,535 |
+| 2 The same with one stretch before and after | 3,661 to 4,793 | 2,188 to 2,525 | 3,869 to 4,725 | 3,334 to 3,535 |
 | 3 Everything said about any child, with one before and after | 4,400 to 7,340 | 2,427 to 2,724 | 4,972 to 7,264 | 3,586 to 3,731 |
 | 4 The whole hour, nothing picked | 9,941 to 11,594 | 2,427 to 2,724 | 11,468 to 12,203 | 3,586 to 3,731 |
 
-**Warning for the builders.** The contract allows 5,000 tokens in and 2,000 out for a class. In all three hours a complete answer is longer than 2,000, even in case 1; case 3 is also above 5,000 in for two of the three classes with Gemma. An answer that is cut off is refused as a fault by our server code, so the class would fall back to the rules. Ways out: two requests a class, or shorter answers (the phone adds the quotes itself). To be decided by the orchestrator.
+**What this says about the contract's limit.** The first limit, 5,000 in and 2,000 out, was too small: in all three hours a complete answer is longer than 2,000 tokens, even in case 1. Since 31 Dec 2026 it is 4,500 in and 3,000 out, silent thinking included, with quotes of at most 12 words; an answer that is cut off keeps its complete lines and the rules fill the rest (CONTRACT, decision 8). Against the new limit:
+- **Out, Gemma:** all cases fit.
+- **Out, GPT-OSS:** the answers alone fit (2,334 to 2,731), but with 1,000 tokens of thinking every case is above 3,000. How much it really thinks is not measured. Until then expect that the rules sometimes fill in.
+- **In:** case 1 fits for all three. Case 2 fits for the Hindi and the cricket hour, not for the badminton hour (4,793 and 4,725), so there the phone must pick fewer neighbours. Cases 3 and 4 do not fit, but for the Hindi hour with Gemma in case 3.
+
+So cases 2 to 4 below show what more text would cost; the app itself stays at or under the row "at the limit".
 
 ## 3. Prices and limits
 | What | Value | Source, read 31 Dec 2026 |
@@ -48,28 +54,30 @@ The passages are those that our right answers rest on; they show what a good cho
 
 ## 4. The sums
 **Gemma on Cloudflare.** Neurons a class = in × 9,091 / 1,000,000 + out × 27,273 / 1,000,000. Free classes a day = 10,000 / neurons. 300 a day = (300 × neurons − 10,000) × 0.011 / 1,000 USD. A month = 30 days + 5 USD.
-Example, badminton, case 2: 4,793 in = 43.6; 2,525 out = 68.9; together 112.4 neurons. 10,000 / 112.4 = 88 classes. 300 × 112.4 = 33,731; less 10,000 = 23,731; × 0.011 / 1,000 = 0.26 USD a day; × 30 + 5 = 12.83 USD a month.
+Example, at the limit: 4,500 in = 40.9; 3,000 out = 81.8; together 122.7 neurons. 10,000 / 122.7 = 81 classes. 300 × 122.7285 = 36,819; less 10,000 = 26,819; × 0.011 / 1,000 = 0.295 USD a day; × 30 + 5 = 13.85 USD a month.
 
 | Case | Neurons a class | Free classes a day | 300 a day, USD a day | USD a month |
 |---|---|---|---|---|
 | 1 | 84.5 to 100.7 | 99 to 118 | 0.17 to 0.22 | 10.06 to 11.67 |
-| **2** | 93.0 to 112.4 | 88 to 107 | 0.20 to 0.26 | 10.90 to 12.83 |
+| 2 | 93.0 to 112.4 | 88 to 107 | 0.20 to 0.26 | 10.90 to 12.83 |
 | 3 | 106.2 to 141.0 | 70 to 94 | 0.24 to 0.36 | 12.21 to 15.66 |
+| **At the contract's limit, 4,500 + 3,000** | 122.7 | 81 | 0.30 | 13.85 |
 | 4 | 156.6 to 179.7 | 55 to 63 | 0.41 to 0.48 | 17.20 to 19.49 |
 
 **GPT-OSS on Groq.** Free classes a day = 200,000 / (in + out). 300 a day = 300 × (in × 0.33 + out × 0.71) / 1,000,000 USD. A month = 30 days.
-Example, badminton, case 2: 4,725 + 3,532 = 8,257 tokens; 200,000 / 8,257 = 24 classes. 300 × (4,725 × 0.33 + 3,532 × 0.71) / 1,000,000 = 1.22 USD a day, 36.60 a month.
+Example, at the limit: 4,500 + 3,000 = 7,500 tokens; 200,000 / 7,500 = 26 classes. 300 × (4,500 × 0.33 + 3,000 × 0.71) / 1,000,000 = 1.0845 USD a day, 32.54 a month.
 
 | Case | Tokens a class | Free classes a day | 300 a day, USD a day | USD a month |
 |---|---|---|---|---|
 | 1 | 6,252 to 6,996 | 28 to 31 | 1.00 to 1.10 | 29.97 to 32.86 |
-| **2** | 7,404 to 8,257 | 24 to 27 | 1.11 to 1.22 | 33.42 to 36.60 |
+| 2 | 7,404 to 8,257 | 24 to 27 | 1.11 to 1.22 | 33.42 to 36.60 |
 | 3 | 8,558 to 10,995 | 18 to 23 | 1.26 to 1.51 | 37.68 to 45.42 |
+| **At the contract's limit, 4,500 + 3,000** | 7,500 | 26 | 1.08 | 32.54 |
 | 4 | 15,131 to 15,864 | 12 to 13 | 1.91 to 1.99 | 57.20 to 59.64 |
 
-- 8,000 tokens a minute means about one class a minute; the busiest class in case 2 is above that and must be divided.
-- 300 classes in case 2 are 2.2 to 2.5 million tokens a day, more than ten times the published limit. Paying alone does not lift it; Groq has to.
-- Both AIs together, free: about 112 to 134 classes a day.
+- 8,000 tokens a minute means one class a minute at the limit of 7,500.
+- 300 classes at the limit are 2.25 million tokens a day, more than eleven times the published limit. Paying alone does not lift it; Groq has to.
+- Both AIs together, free, at the limit: 81 + 26 = 107 classes a day.
 - To fit 300 a day into Cloudflare's free part, a class may cost 33 neurons: for example 1,000 tokens in and 880 out. That would be a much shorter summary.
 
 ## 5. The comparison screen

@@ -17,11 +17,12 @@ Status: DRAFT, 31 Dec 2026 (P514), until the independent look. Requirement: [ORD
 | CL-A-06 | App killed or crashed: at most one piece (about 5 seconds) is lost; opened again, the class is there, can be played, and the app says when and why it stopped | Unit: half-written last piece and last line | killed in the middle, reopened, end compared | 16, 17 | NOT RUN |
 | CL-A-07 | An incoming call: the recording goes on afterwards or says clearly that it stopped; the seconds without sound are counted as missing, with their place | Unit: silenced stretch | incoming call, answered and ended | 30, 34 | NOT RUN |
 | CL-A-08 | Another app takes the microphone (a voice note): the same as with a call, never a silent loss | Unit: silenced stretch, all-zero sound | second app that records | 29, 34 | NOT RUN |
-| CL-A-09 | Low battery, a full phone, or a stop by the system: what was recorded is kept, and the app says clearly that it stopped and why | Unit: each reason for a stop has its plain words | full storage; stop from the system's list of running apps | - | NOT RUN |
+| CL-A-09 | A full phone or a stop by the system: what was recorded is kept, and the app says clearly that it stopped and why | Unit: each reason for a stop has its plain words | full storage; stop from the system's list of running apps | - | NOT RUN |
 | CL-A-10 | The app asks for the microphone once. Refused: plain words, nothing is recorded, and the way to the setting is shown | Component: granted, refused, blocked | microphone refused; second start does not ask again | 7, 8 | NOT RUN |
 | CL-A-11 | One recording feeds all engines; no engine opens the microphone | Source: one place opens it; Unit: two engines get the same samples | system's list of microphone users shows one | - | NOT RUN |
 | CL-A-12 | A slow, stuck or crashed engine never holds up or damages the recording; it catches up from the files | Unit: an engine that never answers | engine stopped in the middle of the hour | - | NOT RUN |
 | CL-A-13 | No network: recording and words on the phone go on as before | - | no network during the hour | 11, 12, 31 | NOT RUN |
+| CL-A-14 | Low battery until the phone turns off: what was recorded is kept but for at most one piece, and at the next start the app says clearly that it stopped and why | Unit: stop because of the battery has its plain words | battery set to nearly empty, then switched off in the middle of a class | 41 | NOT RUN |
 
 ## B Words on the phone, during the class
 | ID | What must be true | Robot | Emulator | Phone | Status |
@@ -72,7 +73,7 @@ Status: DRAFT, 31 Dec 2026 (P514), until the independent look. Requirement: [ORD
 | CL-D-16 | Names are hidden before any text leaves the phone, and hidden again by the server; a passage with an unknown word where a name would stand stays on the phone | Integration: names in every field, in Latin and Hindi letters | body of the request searched | 15 | NOT RUN |
 | CL-D-17 | AI full, slow, offline or without a usable answer: the rules answer and a note says so in plain words | Integration: one of each | no network | - | NOT RUN |
 | CL-D-18 | Everything is called a draft; nothing is saved to a child or sent to a parent, and no button offers it | Source: no such address or call; Component: "Draft" is there | - | 15 | NOT RUN |
-| CL-D-19 | One class is one request of under 5,000 tokens in and 2,000 out; a class that needs more is divided or shortened openly, never cut off in silence | Unit: the three one-hour classes counted; answer that is too long | - | 38 | NOT RUN |
+| CL-D-19 | One class is one request of under 4,500 tokens in and 3,000 out, silent thinking included. A quote has at most 12 words, word for word from its passage, and the screen shows the whole utterance beside it. An answer that is cut off keeps its complete lines, the rules fill the rest, and a note says so | Unit: requests of the three one-hour classes counted; quotes of 12 and 13 words; an answer cut off in the middle of a line; Component: whole utterance beside the quote | - | 35, 38 | NOT RUN |
 | CL-D-20 | The summary's door on the server admits founders only and counts at most 20 requests a day for each service; the existing eight doors do not change | Integration: coach, parent, signed out; 21st request; existing door tests | - | - | NOT RUN |
 | CL-D-21 | Sentences about safety, injury or an upset child are not sent to an AI | Integration: such sentences in the test classes, body searched | - | 15 | NOT RUN |
 | CL-D-22 | Summaries of different engines and AIs are kept apart; none overwrites another | Unit: two engines by two AIs | - | - | NOT RUN |
@@ -103,6 +104,7 @@ Status: DRAFT, 31 Dec 2026 (P514), until the independent look. Requirement: [ORD
 | CL-F-09 | An engine that cannot run on this phone is grey with the reason; Saaras is grey while its key is missing | Component: each reason | Shruti grey | 36 | NOT RUN |
 | CL-F-10 | One failing engine never stops the others | Component: one fails, one is slow, one is full | - | - | NOT RUN |
 | CL-F-11 | The cloud engines use the existing voice-lab function and its limit of 20 a day for each service; what is left is shown | Integration: number after a run, 21st refused | - | 36 | NOT RUN |
+| CL-F-12 | The sound file cut for a comparison is removed when the last engine is done with it, also when one failed; the class itself stays whole, and no other file can be removed this way | Unit: all done, one failed, name of another file refused | files listed after a comparison | - | NOT RUN |
 
 ## G Test report and ratings
 | ID | What must be true | Robot | Emulator | Phone | Status |
@@ -120,7 +122,7 @@ Status: DRAFT, 31 Dec 2026 (P514), until the independent look. Requirement: [ORD
 | CL-H-02 | Start class asks for class, names, engine and AI; what is missing is said at the field | Component: empty, double name | - | 6 | NOT RUN |
 | CL-H-03 | Listening shows the time, the level and the last words, and says so when the microphone is taken | Component: each state | during the call | 9, 30 | NOT RUN |
 | CL-H-04 | Delete one takes the sound, words, summaries, ratings and results of that class and of no other; it asks once | Unit: folder gone, others whole | files listed | 20 | NOT RUN |
-| CL-H-05 | Delete all takes every class and the coach's voice sample; it asks once | Unit: both folders empty | files listed | 41 | NOT RUN |
+| CL-H-05 | Delete all takes every class and the coach's voice sample; it asks once | Unit: both folders empty | files listed | 42 | NOT RUN |
 | CL-H-06 | Nothing recorded, nothing said or nothing chosen yet: each screen says so and what to do; no speech gives no invented sentence | Component: each screen empty; Unit: silent class | silent sound file | - | NOT RUN |
 | CL-H-07 | Readable with large letters and with the screen reader; nothing is told by colour alone | Component: names and roles; Review | largest letters | - | NOT RUN |
 
@@ -161,8 +163,8 @@ Status: DRAFT, 31 Dec 2026 (P514), until the independent look. Requirement: [ORD
 | CL-K-08 | The sums: how many one-hour classes a day fit the free limits, what 300 a day cost, from measured text sizes | Review: COST.md counted again with the real requests | - | 38 | NOT RUN |
 | CL-K-09 | The founder's report in plain English: APK link, how to install, 10-minute and 1-hour test, robot-tested and phone-tested apart, what is NOT RUN | Review: read against this row | - | - | NOT RUN |
 | CL-K-10 | An option that failed twice is left out, with the reason | Review: list of options left out | - | - | NOT RUN |
-| CL-K-11 | The 10-minute and the 1-hour test pass on the Samsung M36 | - | - | 1 to 41, M36 | NOT RUN |
-| CL-K-12 | The same on the OnePlus | - | - | 1 to 41, OnePlus | NOT RUN |
+| CL-K-11 | The 10-minute and the 1-hour test pass on the Samsung M36 | - | - | 1 to 42, M36 | NOT RUN |
+| CL-K-12 | The same on the OnePlus | - | - | 1 to 42, OnePlus | NOT RUN |
 
 ## Where the order leaves something open
 Named, not filled in. None of them stops the building.
@@ -176,6 +178,6 @@ Named, not filled in. None of them stops the building.
 | "If the phone has the memory" (IndicConformer) | The amount is set by the track that builds it, from a measurement |
 | The model of the OnePlus is not known | Its steps are written for any OnePlus with Android 14 or newer |
 | Order: summary from the words "that matter", safety among them; contract: safety words never go to an AI | The contract is followed: rules on the phone write (c) (CL-D-05, CL-D-21) |
-| The limits of one request (CL-D-19) are tight for a full hour | Measured in COST.md; the orchestrator decides |
+| The limits of one request are tight for a full hour | Decided 31 Dec 2026 (CONTRACT, decision 8): 4,500 tokens in, 3,000 out, short quotes, and the rules fill what is cut off (CL-D-19). Whether a full hour fits is measured with real requests (CL-K-08) |
 
 The split of CL-J-02 to CL-J-07 was made here from the groups in `score.test.ts`; the tests themselves name them only as one block.

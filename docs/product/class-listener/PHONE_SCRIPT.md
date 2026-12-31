@@ -60,27 +60,28 @@ What step 15 should show:
 ## The 1-hour test
 | # | Do this | You should see | M36 | OnePlus |
 |---|---|---|---|---|
-| 21 | Charge the phone to more than half, then **unplug it** for the whole hour. Battery now: M36 ____ %, OnePlus ____ %. | | ☐ | ☐ |
+| 21 | Charge the phone to more than half, then **unplug it** until step 38. | | ☐ | ☐ |
 | 22 | Put the speaker 2 to 3 metres away with children's playground noise from a sound file, not from real children in the room. | Noise as in a sports hall. | ☐ | ☐ |
 | 23 | OnePlus, and the M36 if step 10 failed: in the phone's Settings, Apps, Coach Plus Preview, Battery, choose the setting without restrictions. Write down whether it was needed. | | ☐ | ☐ |
 | 24 | Only if the app offers Android's own recogniser; otherwise write its reason here and go to step 27: ____ | | ☐ | ☐ |
 | 25 | Start a short class with Android's own recogniser. Say S2, S4 and S5 twice, for about 2 minutes. | Words in English and in Hindi. | ☐ | ☐ |
 | 26 | Stop and open the transcript. | The program that really ran is named, and whether it stayed on the phone. | ☐ | ☐ |
-| 27 | Start the hour as in step 6, engine Shruti. Note the time: ____. Talk like a coach, with pauses. Use no other names than the five, and never say Dev. Say S1 to S3 in the first 5 minutes. | Clock, level, last words. | ☐ | ☐ |
+| 27 | Start the hour as in step 6, engine Shruti. Note the time: ____ and the battery: M36 ____ %, OnePlus ____ %. Talk like a coach, with pauses. Use no other names than the five, and never say Dev. Say S1 to S3 in the first 5 minutes. | Clock, level, last words. | ☐ | ☐ |
 | 28 | Minute 5: lock the phone and leave it for 10 minutes. Say S4 in this time. | The notice is there on the lock screen. | ☐ | ☐ |
 | 29 | Minute 15: record a 20-second voice note in another app, for example WhatsApp to yourself. | The class goes on afterwards. The app may say that the microphone was taken. | ☐ | ☐ |
 | 30 | Minute 25: call this phone from the second one, answer, talk for 1 minute, hang up. Open the app. | It records again, or says clearly that it stopped. Tell us which: ____ | ☐ | ☐ |
-| 31 | Minute 40: flight mode on. Say S5 and S6. Minute 45: flight mode off. | It goes on. | ☐ | ☐ |
+| 31 | Minute 40: flight mode on. Say S5 and S6, one right after the other. Minute 45: flight mode off. | It goes on. | ☐ | ☐ |
 | 32 | Minute 55: say S7. Feel the phone: is it hot? ____ | | ☐ | ☐ |
-| 33 | Minute 60: tap stop and note the time until the summary is ready: ____ | The summary comes by itself. | ☐ | ☐ |
+| 33 | Minute 60: tap stop and note the time until the summary is ready: ____ Battery now: M36 ____ %, OnePlus ____ %. | The summary comes by itself. | ☐ | ☐ |
 | 34 | Compare the length with your watch. In the transcript play the start, minute 30, and the last sentence. | About 60 minutes. Missing are only the voice note and the call, listed with their time and the reason. The last sentence is there. | ☐ | ☐ |
 | 35 | Read the summary, tap five lines to hear them, rate every line, and add what is missing. | As in the table of step 15. | ☐ | ☐ |
-| 36 | Open Compare. Choose a piece of 1 minute with S4 and S5, tick all engines that are not grey. Read the words on the screen, then send. Type what was really said and pick a winner. | "This piece leaves your phone" **before** you send. Then side by side: the texts following the sound, differences, doubtful words, seconds, free or paid, stays or leaves, wrong words %, names right. Grey ones say why. | ☐ | ☐ |
+| 36 | Open Compare. Choose a piece of 1 minute with S5 and S6, tick all engines that are not grey. Read the words on the screen, then send. Type what was really said and pick a winner. | "This piece leaves your phone" **before** you send. Then side by side: the texts following the sound, differences, doubtful words, seconds, free or paid, stays or leaves, wrong words %, names right. Grey ones say why. | ☐ | ☐ |
 | 37 | Write the summary of the same class with GPT-OSS 120B, then with the fixed rules. Rate a few lines of each. | Three summaries, each with its own name and ratings; none replaced another. | ☐ | ☐ |
-| 38 | Open the report. Battery now: M36 ____ %, OnePlus ____ %. | It agrees with your notes: minutes, missing, battery, engine, requests and their size. | ☐ | ☐ |
+| 38 | Open the report and compare it with your notes of steps 27 and 33. | It agrees with your notes: minutes, missing, battery, engine, requests and their size. | ☐ | ☐ |
 | 39 | Export the report and the table of comparisons, and send us both files. | No sound in them. | ☐ | ☐ |
 | 40 | On another day, only if step 26 was a PASS: steps 27 to 34 again with Android's own recogniser. | The words pause during the call, are filled in afterwards, and go on to the end. | ☐ | ☐ |
-| 41 | When we have confirmed your files: Delete all. | No class is left. | ☐ | ☐ |
+| 41 | On another day, with the battery nearly empty and no charger: start a class, count aloud now and then, and let the phone turn itself off. Charge it, then open the app. | The class is there up to the last seconds, and the app says that it stopped and why. | ☐ | ☐ |
+| 42 | When we have confirmed your files: Delete all. | No class is left. | ☐ | ☐ |
 
 **Send us:** the boxes, your notes, the photo of step 6, the files of step 39, and the exact name of the OnePlus with its Android version (Settings, About phone). We do not have it yet.
 
