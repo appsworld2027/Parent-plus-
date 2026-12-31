@@ -1,0 +1,161 @@
+// @vitest-environment happy-dom
+// The Class listener's screens with stand-ins of recorder, hearing, summary and gate. Invented names only.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ClassInfo, Rating, Report } from '../../../../listener/core/types.ts';
+import { Screens, type ScreensProps } from '../../../../listener/screens/index.tsx';
+import { ability, ID, info, kept, LINES, line, phone, summary, transcript, utterances } from '../../../class-listener/screens/standin.ts';
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let root: Root, host: HTMLElement;
+const tick = async () => { for (let i = 0; i < 25; i++) await act(async () => { await Promise.resolve(); }); };
+const mount = async () => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); };
+beforeEach(mount); afterEach(async () => { await act(async () => { root.unmount(); }); });
+type Phone = ReturnType<typeof phone>;
+const show = async (p: Phone, more: Partial<ScreensProps> = {}) => { await act(async () => { root.render(<Screens {...p} {...more} />); }); await tick(); };
+/** Closed and opened again: a new tree on the same phone. */
+const again = async (p: Phone) => { await act(async () => { root.unmount(); }); await mount(); await show(p); };
+const text = () => host.textContent ?? '', find = (role: string, name: string | RegExp) => [...host.querySelectorAll<HTMLElement>(`[role="${role}"]`)].filter(e => { const n = e.getAttribute('aria-label') ?? e.textContent ?? ''; return typeof name === 'string' ? n === name : name.test(n); });
+const one = (role: string, name: string | RegExp) => { const all = find(role, name); expect(all.length, `${role} ${name} in: ${text().slice(0, 900)}`).toBeGreaterThan(0); return all[0]; };
+const press = async (role: string, name: string | RegExp) => { const e = one(role, name); await act(async () => { e.click(); }); await tick(); };
+const type = async (label: RegExp, value: string) => { const e = [...host.querySelectorAll<HTMLInputElement>('input,textarea')].find(x => label.test(x.getAttribute('aria-label') ?? ''))!; expect(e, String(label)).toBeTruthy(); await act(async () => { Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value')!.set!.call(e, value); e.dispatchEvent(new Event('input', { bubbles: true })); }); };
+const file = <T,>(p: Phone, name: string, id = ID): T => JSON.parse(p.files.get(`${id}/${name}`)!) as T;
+const withSummary = (more: Record<string, string> = {}, i?: ClassInfo) => kept({ 'summary-shruti-rules.json': JSON.stringify(summary()), ...more }, i);
+const open = async (p: Phone, more: Partial<ScreensProps> = {}) => { await show(p, more); await press('button', /^Open Tuesday/); };
+
+describe('Start class', () => {
+  const fill = async () => { await press('button', 'Start class'); await type(/^Class$/, 'Tuesday 5 pm'); await type(/^Names of the children/, 'Mira, Kabir\nMira ,Zoya'); };
+  it('says invented names only and adults only, and greys out an engine with its reason', async () => {
+    const p = phone(); await show(p); await press('button', 'Start class');
+    expect(text()).toContain('Invented names only'); expect(text()).toContain('Adults only');
+    const off = one('radio', /^IndicConformer Hindi/); expect(off.getAttribute('aria-disabled')).toBe('true'); expect(off.textContent).toContain('This phone has too little memory for it.');
+    expect(one('radio', /^Shruti/).getAttribute('aria-checked')).toBe('true'); expect(text()).toContain('Sound stays on the phone');
+    expect(p.called('cloud')).toHaveLength(0);
+  });
+  it('keeps the class on the phone before it records, asks for the microphone once, starts the engine with the names', async () => {
+    const p = phone({ permission: 'refused', asked: 'granted' }); await show(p); await fill(); await press('button', 'Start the recording');
+    const order = p.calls.map(c => c[0]); expect(order).toEqual(['ask', 'write', 'start', 'live']); const id = p.called('start')[0][1] as string;
+    expect(file<ClassInfo>(p, 'class.json', id)).toMatchObject({ id, name: 'Tuesday 5 pm', children: ['Mira', 'Kabir', 'Zoya'], engine: 'shruti', ai: 'rules' });
+    expect(p.called('live')[0].slice(1)).toEqual([id, 'shruti', ['Mira', 'Kabir', 'Zoya'], 'auto']); expect(text()).toContain('Listening');
+  });
+  it('does not start twice on two quick taps', async () => { const p = phone(); await show(p); await fill(); const b = one('button', 'Start the recording'); await act(async () => { b.click(); b.click(); }); await tick(); expect(p.called('start')).toHaveLength(1); });
+  it('says plainly when the microphone is refused, and keeps no class', async () => {
+    const p = phone({ permission: 'refused', asked: 'blocked' }); await show(p); await fill(); await press('button', 'Start the recording');
+    expect(text()).toContain('the phone does not ask again'); one('button', 'Open the settings'); expect(p.called('start')).toHaveLength(0); expect(p.files.size).toBe(0);
+  });
+  it('leaves no class behind when the recorder cannot start', async () => { const p = phone(); p.recorder.start = async () => { throw new Error('busy'); }; await show(p); await fill(); await press('button', 'Start the recording'); expect(text()).toContain('Nothing was recorded'); expect(p.files.size).toBe(0); });
+  it('goes on recording when only the engine fails, and says so', async () => { const p = phone(); p.hearing.live = async () => { throw new Error('no'); }; await show(p); await fill(); await press('button', 'Start the recording'); expect(text()).toContain('The recording goes on.'); one('button', 'Stop the recording'); });
+  it('asks for the sign-in only when a cloud AI is wanted, and then offers it', async () => {
+    const p = phone(); await show(p); await press('button', 'Start class'); expect(one('radio', /^Gemma 4 on Cloudflare/).getAttribute('aria-disabled')).toBe('true');
+    await press('button', 'Use a cloud AI'); await type(/^E-mail/, 'founder@example.test'); await type(/^Password/, 'invented-word'); await press('button', 'Sign in');
+    expect(one('radio', /^Gemma 4 on Cloudflare/).getAttribute('aria-disabled')).not.toBe('true'); expect(one('radio', /^GPT-OSS/).textContent).toContain('used up'); expect(text()).toContain('names hidden');
+    expect(JSON.stringify([...p.files])).not.toContain('invented-word');
+  });
+  it('tells somebody who is not an Admin, and signs them out', async () => { const p = phone({ admin: false }); await show(p); await press('button', 'Start class'); await press('button', 'Use a cloud AI'); await type(/^E-mail/, 'a@example.test'); await type(/^Password/, 'x'); await press('button', 'Sign in'); expect(text()).toContain('not an Admin'); expect(p.called('signOut')).toHaveLength(1); });
+  it('downloads a model only after a tap, and the engine can then be chosen', async () => {
+    const p = phone({ abilities: [ability('shruti'), ability('indic', { ready: false, needs: 'download', why: 'Its model is not on this phone yet.' })] }); await show(p); await press('button', 'Start class'); expect(p.called('download')).toHaveLength(0);
+    await press('button', 'Download IndicConformer Hindi'); expect(one('radio', /^IndicConformer/).getAttribute('aria-disabled')).not.toBe('true');
+  });
+  it('shows what is not built yet as not built yet', async () => { await show(phone()); await press('button', 'Start class'); expect(one('radio', /^The phone’s own AI/).textContent).toContain('Not built yet'); expect(text()).toContain('Not built yet. All speech'); });
+  it('fills in the answers of the last class', async () => { await show(phone({ files: withSummary() })); await press('button', 'Start class'); expect([...host.querySelectorAll<HTMLInputElement>('input,textarea')].map(e => e.value)).toContain('Mira, Kabir, Zoya'); });
+});
+
+describe('Listening', () => {
+  const running = (more = {}) => phone({ files: kept(), status: { state: 'recording', classId: ID, seconds: 754, level: 0.4 }, transcript: null, ...more });
+  it('comes back to the running class after the app was closed and opened again, with the last words', async () => {
+    const p = running({ transcript: transcript(48) }); await show(p); expect(text()).toContain('Tuesday 5 pm'); expect(text()).toContain('12:34'); expect(text()).toContain('मीरा');
+    await act(async () => { p.say({ seconds: 760, level: 0.8 }); }); expect(text()).toContain('12:40'); expect(one('progressbar', 'Loudness').getAttribute('aria-valuenow')).toBe('80');
+    await again(p); expect(text()).toContain('12:40'); expect(p.called('start')).toHaveLength(0);
+  });
+  it('shows the last words as they come, a word that changes only once, and the engine that really runs', async () => {
+    const p = running(); await show(p); const [u] = utterances(4); await act(async () => { p.hears({ ...u, words: u.words.slice(0, 2) }, false); p.hears(u, true); });
+    expect(text().split('मीरा').length - 1).toBe(1); expect(text()).toContain('Shruti (cactus 4.2.2)'); expect(text()).toContain('Sound stays on the phone');
+  });
+  it('says when a call has the microphone and how much is missing', async () => { const p = running(); await show(p); await act(async () => { p.say({ state: 'silenced', missing: 34 }); }); expect(text()).toContain('A call or another app has the microphone'); expect(text()).toContain('Missing so far: 34 s'); });
+  it.each([['phone-full', 'no room left'], ['battery', 'battery was nearly empty'], ['microphone-lost', 'microphone was lost'], ['error', 'fault in the recorder']] as const)('says clearly that it stopped by itself: %s', async (reason, words) => {
+    const p = running(); await show(p); await act(async () => { p.say({ state: 'stopped', reason }); }); expect(text()).toContain(words); expect(find('button', 'Stop the recording')).toHaveLength(0); await press('button', 'See the summary'); one('tab', 'Summary');
+  });
+  it('stops with one tap; then the summary is there by itself with the time it took', async () => {
+    const p = running({ transcript: transcript() }); await show(p); await press('button', 'Stop the recording');
+    expect(p.calls.map(c => c[0]).filter(n => ['stop', 'stopLive', 'summarise'].includes(n))).toEqual(['stop', 'stopLive', 'summarise']); expect(text()).toContain('Mira rolled well.');
+    expect(file<Report>(p, 'report.json').summaryReadyAfter).toBeTypeOf('number'); expect(p.files.has(`${ID}/summary-shruti-rules.json`)).toBe(true);
+  });
+  it('keeps the button when the recorder does not stop', async () => { const p = running(); p.recorder.stop = async () => { throw new Error('no'); }; await show(p); await press('button', 'Stop the recording'); expect(text()).toContain('could not be stopped'); one('button', 'Stop the recording'); });
+  it('names a class that was cut off by a kill, and opens what is safe', async () => { const p = phone({ files: kept(), recovered: [ID] }); await show(p); expect(text()).toContain('cut off'); expect(text()).toContain('safe: 1:00'); await press('button', /that was cut off$/); expect(text()).toContain('Mira rolled well.'); });
+  it('says why the last class ended while the app was closed', async () => { await show(phone({ files: kept(), status: { state: 'stopped', classId: ID, reason: 'battery' } })); expect(text()).toContain('battery was nearly empty'); });
+});
+
+describe('Summary', () => {
+  it('shows (a) to (f) in their order, each line with its exact words, and says it is a draft', async () => {
+    await open(phone({ files: withSummary() })); const t = text(), at = ['Draft: nothing is saved to a child or sent to a parent', 'What was done', 'What worked', 'What was hard', 'Each child', 'Important moments', 'Injury: Kabir', 'For the next class', 'Drafts for parents', 'Draft for Mira', 'Nothing heard about', 'Zoya'].map(x => t.indexOf(x));
+    expect(at.every(x => x >= 0), String(at)).toBe(true); expect([...at].sort((a, b) => a - b)).toEqual(at); for (const l of LINES) expect(t).toContain(`Exact words: “${l.quote}”`);
+  });
+  it('has a mark for the emulator only once a summary is there', async () => {
+    await open(phone({ files: withSummary() })); expect(host.querySelector('[data-testid="summary"]')?.textContent).toContain('What was done');
+    await act(async () => { root.unmount(); }); await mount(); await open(phone({ files: kept(), transcript: null })); expect(host.querySelector('[data-testid="summary"]')).toBeNull();
+  });
+  it('plays exactly the moment of a line, and pauses it', async () => {
+    const p = phone({ files: withSummary() }); await open(p); await press('button', /^Hear the moment at 0:11: Kabir hurt/); expect(p.called('play')[0].slice(1)).toEqual([ID, 11, 12]);
+    await press('button', 'Pause'); expect(p.called('pause')).toHaveLength(1); await act(async () => { p.plays(12, false); }); expect(find('button', 'Pause')).toHaveLength(0);
+  });
+  it('says when a moment cannot be played', async () => { const p = phone({ files: withSummary() }); p.recorder.play = async () => { throw new Error('gone'); }; await open(p); await press('button', /^Hear the moment at 0:11/); expect(text()).toContain('could not be played'); });
+  it('keeps my rating of each line, also after the app was closed; a second tap takes it away', async () => {
+    const p = phone({ files: withSummary() }); await open(p); const group = () => one('radiogroup', 'My rating: Mira rolled well.'), tap = async (n: number) => { await act(async () => { group().querySelectorAll<HTMLElement>('[role=radio]')[n].click(); }); await tick(); };
+    await tap(2); expect(file<Rating[]>(p, 'ratings.json')).toEqual([{ engine: 'shruti', ai: 'rules', line: '4', verdict: 'wrong-child' }]); await tap(0); expect(file<Rating[]>(p, 'ratings.json')).toEqual([{ engine: 'shruti', ai: 'rules', line: '4', verdict: 'right' }]);
+    await again(p); await press('button', /^Open Tuesday/); expect(group().querySelectorAll('[role=radio]')[0].getAttribute('aria-checked')).toBe('true'); await tap(0); expect(file<Rating[]>(p, 'ratings.json')).toEqual([]);
+  });
+  it('offers "wrong child" only where a child is named', async () => { await open(phone({ files: withSummary() })); expect(one('radiogroup', 'My rating: The class did forward rolls.').querySelectorAll('[role=radio]')).toHaveLength(2); });
+  it('takes what is missing in my words, and lets me take it back', async () => {
+    const p = phone({ files: withSummary() }); await open(p); await press('button', 'Add something that is missing'); await type(/^What is missing/, 'Zoya held the balance'); await press('button', 'Add what is missing');
+    expect(file<Rating[]>(p, 'ratings.json')).toEqual([{ engine: 'shruti', ai: 'rules', line: null, verdict: 'missing', part: 'child', text: 'Zoya held the balance' }]); await press('button', 'Remove: Zoya held the balance'); expect(file<Rating[]>(p, 'ratings.json')).toEqual([]);
+  });
+  it('shows the exact text that was sent, and says so when nothing was', async () => {
+    const body = '{"children":["Child A"],"passages":[{"n":1,"text":"Child A rolled"}]}', ai = 'groq-feedback' as const, i = info({ ai });
+    await open(phone({ files: kept({ 'summary-shruti-groq-feedback.json': JSON.stringify(summary({ ai, sent: [{ ai, body, bytesOut: 1200, bytesIn: 300, ms: 2100 }] })) }, i) })); expect(text()).not.toContain(body); await press('button', 'See what was sent'); expect(text()).toContain(body); expect(text()).toContain('Sent 1.2 KB');
+    await again(phone({ files: withSummary() })); await press('button', /^Open Tuesday/); await press('button', 'See what was sent'); expect(text()).toContain('Nothing was sent. This was written on the phone.');
+  });
+  it('shows the note when the rules had to answer, and what the checks removed', async () => { await open(phone({ files: kept({ 'summary-shruti-rules.json': JSON.stringify(summary({ note: 'There was no network, so the rules wrote this.', dropped: [{ text: 'Mira is the best.', why: 'It compares children' }] })) }) })); expect(text()).toContain('no network'); await press('button', /^See what our checks removed: 1 line/); expect(text()).toContain('It compares children'); });
+  it('does not say that an AI wrote what the rules wrote in its place', async () => { await open(phone({ files: kept({ 'summary-shruti-groq-feedback.json': JSON.stringify(summary({ ai: 'groq-feedback', note: 'The fixed rules wrote this.' })) }, info({ ai: 'groq-feedback' })) })); expect(text()).toContain('Asked: GPT-OSS 120B on Groq. Written by: Fixed rules, no AI'); });
+  it('writes by itself when there is none, and offers to try again when it fails', async () => {
+    const p = phone({ files: kept() }), good = p.summarise; let works = false; p.summarise = (...a) => { if (!works) throw new Error('no'); return good(...a); }; await open(p); expect(text()).toContain('could not write the summary'); works = true; await press('button', 'Try again'); expect(text()).toContain('Mira rolled well.');
+  });
+  it('keeps ratings apart for each AI, and drops those of lines that are written again', async () => {
+    const other: Rating = { engine: 'shruti', ai: 'groq-feedback', line: '1', verdict: 'wrong' }, p = phone({ files: withSummary({ 'ratings.json': JSON.stringify([{ engine: 'shruti', ai: 'rules', line: '1', verdict: 'right' }, other]) }) });
+    await open(p); await press('button', 'Write it with another AI'); await press('button', 'Write with Fixed rules, no AI'); expect(file<Rating[]>(p, 'ratings.json')).toEqual([other]);
+  });
+  it('writes nothing when no words were heard, and says so', async () => { const p = phone({ files: kept(), transcript: null }); await open(p); expect(text()).toContain('No words were heard'); expect(p.called('summarise')).toHaveLength(0); });
+});
+
+describe('Transcript', () => {
+  const nineThousand = transcript(9000);
+  it('draws only a small part of 9,000 words', async () => { await open(phone({ files: withSummary(), transcript: nineThousand })); await press('tab', 'Transcript'); expect(text()).toContain('9000 words'); const n = host.querySelectorAll('[role=button]').length; expect(n).toBeGreaterThan(50); expect(n).toBeLessThan(900); });
+  it('plays a tapped word, and follows the sound', async () => {
+    const p = phone({ files: withSummary(), transcript: nineThousand }); await open(p); await press('tab', 'Transcript'); await press('button', 'अच्छा'); expect(p.called('play')[0].slice(1)).toEqual([ID, 0.8, undefined]);
+    await act(async () => { p.plays(1.7, true); }); const now = host.querySelectorAll('[aria-current=true]'); expect(now).toHaveLength(1); expect(now[0].textContent).toContain('देखो');
+  });
+  it('marks a doubtful word with a sign and a word for the screen reader, not by colour alone', async () => { await open(phone({ files: withSummary() })); await press('tab', 'Transcript'); expect(one('button', /, doubtful$/).textContent).toContain('?'); });
+  it('names the stretches that were not heard', async () => { await open(phone({ files: withSummary(), transcript: transcript(48, { gaps: [{ from: 60, to: 95, why: 'A call had the microphone.' }] }) })); await press('tab', 'Transcript'); expect(text()).toContain('Not heard from 1:00 to 1:35: A call had the microphone.'); });
+  it('can hear a class without words from its recording', async () => { const p = phone({ files: kept(), transcript: null }); await open(p); await press('tab', 'Transcript'); await press('button', 'Write the words from the recording'); expect(p.called('run')[0].slice(1, 5)).toEqual([ID, 'shruti', 0, 60]); expect(p.files.get(`${ID}/words-shruti.jsonl`)!.trim().split('\n')).toHaveLength(2); expect(p.called('summarise')).toHaveLength(1); });
+});
+
+describe('Report, compare, delete', () => {
+  it('shows the figures and exports them without a name', async () => {
+    const p = phone({ files: withSummary() }), give = vi.fn(async (_: string) => {}); await open(p, { give, app: '0.1.0' }); await press('tab', 'Report'); expect(text()).toContain('no sound, no words of the class, no names of children'); await press('button', 'Export the report');
+    const out = give.mock.calls[0][0]; expect(out).toContain('Battery used: 10 %'); expect(out).not.toMatch(/Mira|Kabir|Zoya|Tuesday|मीरा/); expect(file<Report>(p, 'report.json').classId).toBe(ID);
+  });
+  it('opens the Compare screen that is put in, with the class, and says so when there is none', async () => {
+    const Compare = vi.fn((x: { info: ClassInfo }) => <div>{`compare ${x.info.id}`}</div>); await open(phone({ files: withSummary() }), { Compare }); await press('tab', 'Compare'); expect(text()).toContain(`compare ${ID}`);
+    await again(phone({ files: withSummary() })); await press('button', /^Open Tuesday/); await press('tab', 'Compare'); expect(text()).toContain('not in this version');
+  });
+  it('deletes one class only after a second tap', async () => { const p = phone({ files: withSummary() }); await show(p); await press('button', /^Delete Tuesday/); expect(p.called('remove')).toHaveLength(0); expect(text()).toContain('cannot be undone'); await press('button', 'Delete'); expect(p.called('remove')).toHaveLength(1); expect(text()).toContain('No class yet'); });
+  it('deletes all, the voice sample too', async () => { const p = phone({ files: { ...withSummary(), ...kept({}, info({ id: 'c-2', name: 'Friday' })) } }); await show(p); await press('button', 'Delete all'); expect(text()).toContain('voice sample'); await press('button', 'Delete everything'); expect(p.called('removeAll')).toHaveLength(1); expect(p.files.size).toBe(0); });
+  it('a summary that is ready after its class was deleted is not written', async () => {
+    const p = phone({ files: kept() }); let ready = () => {}; p.summarise = () => new Promise(done => { ready = () => done(summary({ lines: [line('9')] })); }); await open(p); await press('button', 'Delete this class'); await press('button', 'Delete'); await act(async () => { ready(); }); await tick(); expect(p.files.size).toBe(0);
+  });
+  it('says so when deleting fails, and the class stays', async () => { const p = phone({ files: withSummary() }); p.recorder.remove = async () => { throw new Error('no'); }; await show(p); await press('button', /^Delete Tuesday/); await press('button', 'Delete'); expect(text()).toContain('could not be deleted'); expect(p.files.size).toBeGreaterThan(0); });
+});
+
+it('every button on every screen has a name and is at least 44 points high and wide', async () => {
+  const small = () => [...host.querySelectorAll<HTMLElement>('[role=button],[role=radio],[role=tab]')].filter(e => { const g = getComputedStyle(e); return !(e.getAttribute('aria-label') ?? '').trim() || parseFloat(g.minHeight) < 44 || (e.getAttribute('role') !== 'radio' && parseFloat(g.minWidth) < 44); }).map(e => e.outerHTML.slice(0, 200));
+  const p = phone({ files: withSummary() }); await show(p); expect(small()).toEqual([]); await press('button', 'Start class'); expect(small()).toEqual([]); await press('button', 'Back'); await press('button', /^Open Tuesday/); for (const t of ['Summary', 'Transcript', 'Compare', 'Report']) { await press('tab', t); expect(small(), t).toEqual([]); }
+});
