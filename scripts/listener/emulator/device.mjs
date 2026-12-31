@@ -40,7 +40,7 @@ export async function boot() {
   await until('the emulator is ready', 600, () => { if (ended) throw new Error(`the emulator ended: ${readFileSync(join(OUT, 'emulator.log'), 'utf8').slice(-1500)}`); return maybe('getprop sys.boot_completed') === '1'; });
   adb('root'); await wait(3); adb('wait-for-device');
   for (const s of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) shell(`settings put global ${s} 0`);
-  shell('settings put secure show_ime_with_hard_keyboard 0'); shell('settings put secure stylus_handwriting_enabled 0'); // the keyboard on the screen would cover the buttons
+  shell('settings put secure stylus_handwriting_enabled 0'); // its first-time help would cover the form
   adb('emu', 'avd', 'hostmicon');
   return { stop: () => { try { adb('emu', 'kill'); } catch { emulator.kill(); } } };
 }
@@ -63,6 +63,9 @@ export async function write(name, words) {
   const at = await reach(name, () => field(screen(), name)); shell(`input tap ${Math.round(at.x)} ${Math.round(at.y)}`); await wait(1);
   shell(`input text '${words.replaceAll(' ', '%s')}'`);
   await until(`"${words}" in ${name}`, 15, () => screen().some(n => n.kind.endsWith('EditText') && n.text === words));
+  // The keyboard covers the lower half, and what is under it still counts as on the screen: a tap would hit a key. "Back" closes only the keyboard while it is open.
+  const open = () => /mInputShown=true/.test(maybe('dumpsys input_method'));
+  if (open()) { shell('input keyevent KEYCODE_BACK'); await until('the keyboard is closed', 10, () => !open()); await wait(1); }
 }
 export function photo(/** @type {string} */ name) {
   writeFileSync(join(OUT, `${name}.png`), execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60_000 }));
