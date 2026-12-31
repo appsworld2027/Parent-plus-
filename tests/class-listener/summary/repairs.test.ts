@@ -18,7 +18,8 @@ describe('taken back in the next stretch, later than 1.5 seconds', () => {
   it.each(['no kabir bend your knees', 'kabir bend your knees', 'not so fast everyone', 'bend your knees', 'very good kabir', 'the wire is not safe'])('a new thing by then, the praise stands: %s', async say => { expect((await run(PRAISE, { say, soon: 2.5 })).lines.filter(l => l.child === 'Mira').map(l => l.quote)).toEqual([PRAISE]); });
   it('after the next breath it stands, and what is no praise stands all along', async () => {
     expect((await run(PRAISE, { say: 'no that was not right', soon: 4.5 })).lines.filter(l => l.child === 'Mira')).toHaveLength(1);
-    expect((await run(PRAISE, { say: 'now everyone drink water', soon: 1.6 }, { say: 'no that was not right', soon: 0.5 })).lines.filter(l => l.child === 'Mira')).toHaveLength(1);
+    // Decision 26a: the whole window counts, so words for everybody in between no longer save the praise; behind the window it stands.
+    const later = (soon: number) => run(PRAISE, { say: 'now everyone drink water', soon: 1.6 }, { say: 'no that was not right', soon }); expect((await later(0.5)).lines.filter(l => l.child === 'Mira')).toEqual([]); expect((await later(1.5)).lines.filter(l => l.child === 'Mira')).toHaveLength(1);
     expect((await run('mira keep your legs straight', { say: 'no that was not right', soon: 2.5 })).lines.filter(l => l.child === 'Mira')).toHaveLength(1);
   });
 });

@@ -3,7 +3,7 @@ import { forbidden } from '../../supabase/functions/_shared/review/safe.ts';
 import { typed } from './guard';
 import { any, harmIn } from './harm';
 import { BODY, COME, declines, type Orders } from './order';
-import { AT_ONCE, sourceOf, type Piece, type Stretch, type Token } from './pieces';
+import { AT_ONCE, SILENCE, sourceOf, type Piece, type Stretch, type Token } from './pieces';
 import { aboutClass, BESIDE, compared, EVERYONE, HER, HIM, instructs, momentOf, onlyCalled, onlyRuns, OTHER_ONE, PERSONS, praises, PRETEND, QUESTION, WISH, type ClassPart } from './rules';
 import { isKnown, isWord, plain, same } from './words';
 
@@ -47,22 +47,35 @@ const SPOKEN_OF = new RegExp(`@ ${LITTLE}(?:ne|ko|se|par|pe|mein|is|was|has|had|
 const REFUSED = /^(?:(?:oh|arre|ok|okay|accha|haan) )*(?:no|nahi|na|not|sorry|galat|wrong|matlab|never|i (?:mean|meant|said)|almost|nearly|lagbhag)(?![^ ])|(?:count nahi|(?:not|doesnt|didnt|dont) count|not yet|not quite|galti se|by mistake)(?![^ ])/;
 /** Whether these words, said at once behind others, take them back. */
 export const refuses = (b: Stretch): boolean => REFUSED.test(wholeOf(b).s);
-const BREATH = 4;
-/** The next breath: the first words within four seconds that are more than "ok" or "haan". */
-function nextOf(all: Stretch[], i: number): Stretch | null { for (let n = i + 1; n < all.length && all[n].from - all[i].to < BREATH; n++) if (!all[n].tokens.every(t => SMALL.test(t.c))) return all[n]; return null; }
-/** The next breath takes back what this stretch says well of its child (decision 23c). Words for everybody, or of something gone wrong, are a new thing by then: only right behind (AT_ONCE) they count, in takeBack. Another child: passedOn. */
-export function unsaid(all: Stretch[], i: number, orders: Orders): boolean {
-  const next = nextOf(all, i); if (!next) return false; const kid = all[i].tokens.find(t => t.kid !== null)?.kid ?? null, { s } = wholeOf(next);
-  const called = next.tokens.flatMap(t => t.kid ?? t.near ?? []);
-  if (EVERYONE.test(s) || (called.length && !called.includes(kid ?? -1))) return false; return declines(s, orders) && (refuses(next) || !next.pieces.some(p => { const m = momentOf(p); return !!m && m.important !== 'first-success'; }));
+/** Seconds behind praise in which the coach may still take it back or give it to somebody else (decision 26a). */
+const WINDOW = 4;
+/** The stretch, and by itself each part of it that begins behind a pause. */
+const partsOf = (w: Stretch): Stretch[] => { const cuts: Token[][] = [[]]; for (const [i, t] of w.tokens.entries()) { if (i && t.gap >= SILENCE) cuts.push([]); cuts[cuts.length - 1].push(t); } const { words } = w.pieces[0].u; return cuts.length < 2 ? [] : cuts.map(tokens => ({ ...w, tokens, s: tokens.map(t => t.c).join(' '), from: words[tokens[0].at].from, to: words[tokens[tokens.length - 1].to].to })); };
+/** Everything that begins within the window behind stretch `i`: what follows its first words for the child, the later stretches, and their parts. */
+function windowOf(all: Stretch[], i: number): Stretch[] {
+  const own = partsOf(all[i]), named = own.findIndex(b => b.tokens.some(t => t.kid !== null)), out = named < 0 ? [] : own.slice(named + 1);
+  for (let n = i + 1; n < all.length && all[n].from - all[i].to < WINDOW; n++) out.push(all[n], ...partsOf(all[n]).filter(b => b.from - all[i].to < WINDOW)); return out;
 }
-/** The next breath names another child: what was said well may be that child's, unless it is closed praise or a plain instruction for the other one (decision 22). In doubt nobody has it. */
-export function passedOn(all: Stretch[], i: number, orders: Orders): boolean {
-  const kid = all[i].tokens.find(t => t.kid !== null)?.kid ?? null, next = nextOf(all, i); if (!next || kid === null || !next.tokens.some(t => (t.kid !== null && t.kid !== kid) || (t.near !== null && t.near !== kid))) return false;
-  const { s } = wholeOf(next); return !orders.praises(s) && !orders.cheers(s) && !orders.instructs(s.replace(/^(?:(?:no|nahi) )+(?=@)/, ''));
+/** Another child of the list may be named: surely, most likely, by a name that is a word too, or by one that several children share. */
+const another = (t: Token, kid: number): boolean => !!t.some || [t.kid, t.near, t.perhaps].some(k => k !== null && k !== undefined && k !== kid);
+/** The one place that decides whether praise, a first success and a parent draft fall, for the rules and for an AI (decision 26a): anything in the window is a refusal, or may name another child, and is not itself closed praise or a plain instruction. It only takes lines away; in doubt nobody has the praise. */
+export function falls(all: Stretch[], i: number, orders: Orders): boolean {
+  const kid = all[i].tokens.find(t => t.kid !== null)?.kid ?? null, closed = (s: string) => orders.praises(s) || orders.cheers(s) || orders.instructs(s);
+  return windowOf(all, i).some(b => {
+    const { s } = wholeOf(b);
+    if (kid !== null && b.tokens.some(t => another(t, kid))) {
+      // A name that is a word too is no part of what makes the words closed: "that was @" is no praise, "great @ jumps" is.
+      const rest = b.tokens.some(t => t.perhaps != null) ? wholeOf({ ...b, tokens: b.tokens.filter(t => t.perhaps == null) }).s : s;
+      return !closed(rest) && (b.tokens.some(t => t.kid === kid) || !orders.instructs(rest.replace(/^(?:(?:no|nahi) )+(?=@)/, '')));
+    }
+    // Behind words that name nobody, words about a child are a new thing; a refusal at their start counts in refusedSoon.
+    if (kid === null && b.tokens.some(t => t.kid !== null || t.near !== null)) return false;
+    // So are words for everybody, or of something gone wrong.
+    return !EVERYONE.test(s) && declines(s, orders) && (refuses(b) || !b.pieces.some(p => { const m = momentOf(p); return !!m && m.important !== 'first-success'; }));
+  });
 }
-/** The next breath begins with a refusal, whoever it is for: enough against a first success and against a class line. */
-export const refusedNext = (all: Stretch[], i: number): boolean => { const next = nextOf(all, i); return !!next && refuses(next); };
+/** Something in the window begins with a refusal, whoever it is for: enough against a first success and against a class line. */
+export const refusedSoon = (all: Stretch[], i: number): boolean => windowOf(all, i).some(refuses);
 const TIED = /^(?:(?:aaj|today|beta|abhi|ab) )*(?:(?:you|your|youre|tum|tumne|tumhara|aap)(?![^ ])|(?:ka|ki|ke) |ne (?:\S+ )*?(?:kiya|kiye|kari|ki|rakha|kar)(?![^ ]))/, SEEN = any('saw|see|seen|watch|watched|heard|hear|said|says|say|told|tell|show|showed|liked|like|copied|copy|clapped|helped|got|had|found|dekho|dekha|dekhi|suna|bola|boli|batao');
 /** Behind praise: no longer, not really, or somebody's turn. */
 const TAKEN = any(`no|nahi|not|dont|doesnt|didnt|cant|sorry|almost|nearly|lagbhag|kya|but|lekin|magar|if|agar|careful|next|(?:you|tum) (?:are )?(?:go|try)|${COME}|aage aao`);
@@ -90,7 +103,7 @@ export function saidAbout(p: Piece, { all, i, others }: Around, orders: Orders):
   if (told < name && name < row.length - 1 && !orders.praises(`${front} @`) && !orders.cheers(front) && !orders.instructs(front) && !/^(?:you|your|youre|tum|tumne|tumhara|ne)(?![^ ])/.test(row.slice(name + 1).join(' ')) && !orders.praises(s)) return null;
   const behind = row.slice(name + 1), text = behind.join(' '), after = Math.max(behind.findIndex(c => !SMALL.test(c)), 0); if (/^(?:and|aur|or|ya)$/.test(behind[0] ?? '')) return null;
   // Praise in front of the name must be praise from its first word to the name: a word between them may be the one who is praised.
-  if (praises(s) && (w.taken || /(?<![^ ])(?:not|dont|doesnt|didnt|cant|no|never|nahi|mat)(?![^ ])/.test(row.slice(0, name).join(' ')))) return null; if (harmIn(s, 1).cleared || /^(?:now|ab|abhi|chalo|then|phir) (?:you|tum|aap)(?![^ ])/.test(text)) return null;
+  if (w.taken && orders.praises(s)) return null; if (praises(s) && (w.taken || /(?<![^ ])(?:not|dont|doesnt|didnt|cant|no|never|nahi|mat)(?![^ ])/.test(row.slice(0, name).join(' ')))) return null; if (harmIn(s, 1).cleared || /^(?:now|ab|abhi|chalo|then|phir) (?:you|tum|aap)(?![^ ])/.test(text)) return null;
   if (praises(s) && !orders.praises(s)) {
     // Praise behind the name is the child's only where the words tie it there: "you ...", "@ ka balance ...", "@ ne ... kiya". "@ saw a great jump" praises somebody else.
     if (TAKEN.test(text) || behind.some((c, i) => TURN.test(c) && i === behind.length - 1)) return null;
