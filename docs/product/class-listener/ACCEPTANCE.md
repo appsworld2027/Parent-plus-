@@ -163,8 +163,8 @@ Status: DRAFT, 31 Dec 2026 (P514), until the independent look. Requirement: [ORD
 | CL-K-08 | The sums: how many one-hour classes a day fit the free limits, what 300 a day cost, from measured text sizes | Review: COST.md counted again with the real requests | - | 38 | NOT RUN |
 | CL-K-09 | The founder's report in plain English: APK link, how to install, 10-minute and 1-hour test, robot-tested and phone-tested apart, what is NOT RUN | Review: read against this row | - | - | NOT RUN |
 | CL-K-10 | An option that failed twice is left out, with the reason | Review: list of options left out | - | - | NOT RUN |
-| CL-K-11 | The 10-minute and the 1-hour test pass on the Samsung M36 | - | - | 1 to 42, M36 | NOT RUN |
-| CL-K-12 | The same on the OnePlus | - | - | 1 to 42, OnePlus | NOT RUN |
+| CL-K-11 | The 10-minute and the 1-hour test pass on the Samsung M36 | - | - | 1 to 42 with V1 to V6 and H1 to H3, M36 | NOT RUN |
+| CL-K-12 | The same on the OnePlus | - | - | 1 to 42 with V1 to V6 and H1 to H3, OnePlus | NOT RUN |
 
 ## Where the order leaves something open
 Named, not filled in. None of them stops the building.
