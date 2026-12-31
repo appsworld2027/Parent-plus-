@@ -34,6 +34,8 @@ function inLatin(as: string): string | null {
   }
   return out;
 }
+/** A word in Indian letters as somebody would type it in Latin ones, or null. */
+export const typed = (w: string): string | null => inLatin(w)?.replace(/U/g, 'u').replace(/F/g, 'f') ?? null;
 /** Whether an Indian spelling is this listed name, letter by letter. */
 function acrossScripts(listed: string, as: string): boolean {
   if (!/^[a-z]+$/.test(listed) || !/^[\u0900-\u0D7F\p{Cf}]+$/u.test(as)) return false; const w = inLatin(as);

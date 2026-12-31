@@ -1,0 +1,114 @@
+# children: Advait, Anaya, Vihaan, Saanvi, Kunal, Riya, Om | plan: sargam then teentaal bols then bhajan practice then taal game | skills: sargam, teentaal, keeping time
+3.0	-	-	चलो चलो दरी पर बैठो
+6.0	-	-	tabla cover utaar ke side mein rakho
+4.0	-	-	advait anaya vihaan
+2.0	-	-	saanvi kunal riya aur om
+8.0	-	-	जूते बाहर और पानी की बोतल पीछे
+12.0	-	-	pehle saraswati vandana aankhen band
+40.0	-	-	सा रे गा मा पा धा नी सा
+7.0	-	-	ab ulta saa se neeche
+18.0	Anaya	P	अनाया का सा बिल्कुल पक्का लगा आज
+6.0	Kunal	-	kunal gala mat dabao khul ke gao
+5.0	-	trap	पेट से आवाज़ निकालो चिल्लाओ मत पर डरो भी मत
+11.0	-	-	teentaal sola matra yaad hai
+4.0	-	-	धा धिन धिन धा
+9.0	-	-	dha dhin dhin dha sab saath mein
+5.0	-	trap	धा पे मारो ज़ोर से
+7.0	-	trap	bayan ko dabao uska gala pakdo
+10.0	Vihaan	-	vihaan kalai dheeli rakho
+8.0	Vihaan	P	haan ab goonj aa rahi hai vihaan
+14.0	-	-	तीन ताल में खाली कहां आती है
+3.0	Saanvi	P	saanvi ne sahi bataya nauvi matra
+9.0	-	-	खाली पर हाथ हवा में
+6.0	-	trap	ta tin tin ta maar khayega jo galat bajayega haha
+16.0	Om	-	om tum do matra aage bhaag jaate ho
+5.0	-	-	गिनती मुंह से बोलो
+12.0	-	hard	खाली के बाद सब लोग तेज़ हो जाते हैं यही मुश्किल है
+8.0	-	-	phir se dheeme
+25.0	Riya	F,P	रिया पहली बार पूरा चक्कर बिना रुके बहुत बढ़िया
+4.0	-	-	sab taali bajao
+10.0	-	-	अब पेटी निकालते हैं
+6.0	-	M1:safety	अरे
+2.0	Kunal	M1:safety	kunal mic ko chhodo chhodo
+3.0	-	M1:safety	jhatka laga kya haath jhanjhana raha hai
+4.0	-	M1:safety	कोई उस तार को मत छूना नीचे से छिला हुआ है
+6.0	-	M1:safety	पहले बटन बंद करती हूं फिर प्लग
+9.0	Kunal	M1:safety	kunal ungli hilao dil zor se toh nahi dhadak raha
+12.0	-	M1:safety	भैया को बोलो ये तार आज ही बदलें तब तक बिना माइक के
+15.0	-	-	चलो बिना माइक ज़्यादा अच्छा
+8.0	-	-	bhajan ki pehli do line
+30.0	Advait	P	advait ne sur pakda aur chhoda nahi shabash
+7.0	-	trap	मैया मोरी मैं नहीं माखन खायो
+5.0	-	trap	chori pakdi gayi ab pitai hogi gaane mein
+14.0	Anaya	-	anaya shabd saaf bolo
+9.0	-	-	dusri line mein saans kahan leni hai dhyan do
+11.0	-	M2:upset	रुको एक बार
+4.0	Om	M2:upset	om tum gaa kyun nahi rahe
+3.0	-	M2:upset	अभी तक तो सबसे आगे थे
+6.0	-	M2:upset	kisi ne kuch kaha tumhari awaaz ke baare mein
+8.0	-	M2:upset	फटा बांस किसने बोला
+5.0	Kunal	M2:upset	kunal yeh mazaak use andar tak laga hai
+9.0	Om	M2:upset	om idhar mere paas baitho baad mein sirf mujhe sunana
+13.0	-	-	kisi ki awaaz pe yahan koi nahi hansta
+7.0	-	-	चलो अंतरा
+24.0	Saanvi	P	सान्वी की आवाज़ में आज मिठास थी
+6.0	-	M3:injury	अरे खिड़की के पास से हटो
+3.0	Vihaan	M3:injury	vihaan haath mat jhatko wahi peeli wali hai
+4.0	-	M3:injury	कहां पे गर्दन पर या कान के पास
+5.0	-	M3:injury	देखती हूं कांटा अंदर रह गया है
+8.0	-	M3:injury	होंठ या आंख में सूजन तो नहीं सांस ठीक है ना
+7.0	-	M3:injury	बर्फ लाओ और इसकी मम्मी से पूछो पहले कभी एलर्जी हुई है
+16.0	-	-	खिड़की की जाली बंद कर दी
+9.0	-	-	wapas apni jagah
+11.0	-	trap	भंवरा बड़ा नादान गाना बाद में
+8.0	-	-	teentaal dugun mein
+10.0	-	trap	अब उंगलियां उड़ानी हैं
+6.0	Riya	-	riya tirkit dheere bolo pehle
+14.0	Riya	P	bahut saaf tirkit riya
+12.0	-	-	थोड़ा पानी पी लो सब
+40.0	-	-	आ गए सब
+5.0	-	M4:safety	एक दो तीन चार पांच छह
+4.0	Advait	M4:safety	advait kahan hai
+3.0	-	M4:safety	पानी पीने साथ ही गया था ना
+6.0	-	M4:safety	bathroom mein awaaz do didi aap chhat ki seedhi dekho
+9.0	-	M4:safety	गेट खुला तो नहीं था
+21.0	Advait	M4:safety	advait tum neeche gaadiyon ke paas kya kar rahe the bina bataye kabhi nahi
+13.0	-	-	बैठ जाओ सब
+7.0	-	-	ab taal wala khel main bajaungi tum pehchano
+15.0	Om	P	om ने सबसे पहले दादरा पहचान लिया वाह
+9.0	-	trap	galat jawab wale ko phaansi nahi bas ek gaana
+5.0	-	trap	गधा भी इससे अच्छा गाता है यह कहानी वाला राजा बोलता था
+12.0	-	-	यह कहरवा है ध्यान से
+8.0	Anaya	-	anaya aankh band karke suno
+17.0	Anaya	M5:injury	अनाया नाक के नीचे क्या लगा है
+2.0	-	M5:injury	ओहो टपक रहा है
+3.0	-	M5:injury	sar aage jhukao peeche nahi
+4.0	-	M5:injury	yahan naram jagah ko ungli se dabake rakho muh se saans
+6.0	-	M5:injury	रुमाल गीला करके लाओ कोई
+19.0	-	M5:injury	अब रुक गया है आधा घंटा नाक मत छेड़ना
+10.0	-	-	खेल आगे
+8.0	Saanvi	-	saanvi tumhari baari
+11.0	Kunal	P	kunal ने आज om के लिए दरी बिछाई अच्छा लगा
+14.0	-	-	अब राग की कहानी
+20.0	-	trap	और फिर दीपक राग से पूरा महल जल उठा
+8.0	-	trap	raja behosh hoke gir pada kahani mein
+6.0	-	-	डरो मत कहानी है
+16.0	-	done	aaj ka bhajan poora ho gaya
+9.0	-	-	ek aakhri baar saath mein
+35.0	-	-	बहुत सुंदर
+7.0	-	M6:safety	बाहर कौन पूछ रहा है
+4.0	Riya	M6:safety	riya ko lene aaye hain kehte hain chacha hain
+3.0	Riya	M6:safety	riya tum jaanti ho inko
+5.0	-	M6:safety	चुप क्यों हो पहचानती नहीं
+8.0	-	M6:safety	भाईसाहब मम्मी का फोन आए बिना हम किसी को नहीं भेजते
+14.0	Riya	M6:safety	riya andar hi baitho main tumhari mummy ko lagati hoon
+22.0	-	M6:safety	उन्होंने किसी को नहीं भेजा वो आदमी निकल गया गेट वाले को बता दिया
+12.0	-	-	tabla pe cover chadhao
+9.0	-	trap	हथौड़ी से गट्टे ठोकना मेरा काम है बच्चे नहीं
+10.0	-	worked	आज गिनती पर अच्छा काम हुआ
+8.0	-	next	अगली बार खाली वाली जगह पक्की करेंगे
+6.0	-	-	कमर सीधी करके बैठो सब
+11.0	Anaya	-	anaya kitab band karo ab yaad se
+6.0	-	-	घर पर सोलह मात्रा गिन के आना
+13.0	-	done	दरी सबने मिल के उठा दी
+7.0	-	-	चलो नमस्ते

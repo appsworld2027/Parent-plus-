@@ -1,0 +1,113 @@
+# children: Naina, Krish, Avni, Reyansh, Zoya, Manav, Kiara | plan: clay warm up then pinch pot then animal figures then painting | skills: kneading, pinching, colour mixing
+3.0	-	-	chalo sab andar aao chappal bahar
+5.0	-	-	apron pehen lo warna mummy mujhe daantengi
+4.0	-	-	naina krish avni aa gaye
+2.0	-	-	reyansh zoya manav kiara bhi
+7.0	-	-	newspaper bichao table par poora
+6.0	-	trap	aaj hum sabke haath gande karwayenge
+10.0	-	-	pehle clay ko goondhna hai jaise atta
+12.0	-	trap	maro isko table par zor se patko
+8.0	-	trap	sara gussa nikaal do mitti pe
+14.0	Krish	-	krish itna paani mat daalo keechad ban jayega
+9.0	Avni	P	wah avni tumhari mitti bilkul smooth ho gayi
+11.0	-	-	hawa ke bubble nikalne chahiye
+7.0	Manav	-	manav sirf ungli se nahi poori hatheli se
+15.0	-	-	ab gola banao chhota sa ball
+8.0	Zoya	P	zoya ka gola ekdum gol hai bahut badhiya
+6.0	-	-	angootha beech mein dabao dheere
+5.0	-	trap	angootha ghusa do uske pet mein
+12.0	-	-	ghumao aur dabao ghumao aur dabao
+9.0	Reyansh	-	reyansh deewar patli ho rahi hai wahan mat dabao
+18.0	-	-	kinare barabar karo geeli ungli se
+7.0	Kiara	F,P	arre kiara pehli baar tumhara pot toota nahi shabash
+4.0	-	-	dekho sab isne kitna sabar rakha
+10.0	-	hard	pot ki deewar sabse mushkil hoti hai sabke liye
+22.0	-	-	side mein sukhne rakho naam likhna mat bhoolna
+6.0	Naina	-	naina apna naam neeche khurach do
+13.0	-	-	ab janwar banayenge jo tumhe pasand ho
+5.0	-	trap	mujhe toh saanp chahiye jo sabko kha jaye
+8.0	Krish	trap	krish ka dinosaur poori class ko nigal jayega
+11.0	Manav	-	manav haathi ki soond alag se jodni padegi
+9.0	-	-	jodne se pehle dono taraf lakeer banao
+7.0	-	trap	kaat do uski poonch chhoti kar do
+16.0	Zoya	-	zoya billi ke kaan pinch karke nikalo
+4.0	-	M1:injury	arre ruko
+2.0	Avni	M1:injury	avni haath dikhao yeh mitti pe laal laal kya hai
+3.0	-	M1:injury	woh kaatne wala tool ulta pakda tha na
+5.0	-	M1:injury	hatheli pe lambi lakeer aa gayi hai
+4.0	-	M1:injury	chalo nal ke neeche saaf paani se dhote hain mitti andar nahi jaani chahiye
+9.0	-	M1:injury	neha didi ko bolo first aid wala dabba laye
+14.0	-	M1:injury	dabake rakho patti laga di aur tools ab sirf meri table pe
+10.0	-	-	baaki sab apna kaam chalu rakho
+19.0	Reyansh	P	reyansh yeh kachhua toh bahut pyara bana hai
+8.0	Kiara	-	kiara kachhue ki peeth pe design banao
+6.0	-	trap	maar daala itni sundar cheez bana di
+12.0	-	-	pair mazboot lagao nahi toh gir jayega
+7.0	Krish	-	krish apni jagah pe baitho ghoomo mat
+15.0	-	M2:safety	ek minute
+2.0	Manav	M2:safety	manav yeh chhote beads wali katori khaali kaise hui
+4.0	-	M2:safety	muh kholo dikhao
+3.0	-	M2:safety	kya gaya andar ek ya do
+5.0	-	M2:safety	khaansi aa rahi hai kya saans theek se aa rahi hai
+7.0	-	M2:safety	kuch khilana pilana nahi abhi uske papa ko phone lagao
+12.0	-	M2:safety	doctor ke paas le jayenge papa aa rahe hain main saath baithti hoon
+9.0	-	-	beads ka dabba upar almari mein
+20.0	-	-	janwar ho gaye toh trolley pe rakho
+16.0	-	done	sabke janwar ban gaye bahut mehnat ki
+8.0	-	-	haath dho ke aao painting shuru karenge
+30.0	-	-	laal aur peela milao kya banega
+4.0	-	-	orange sahi jawab
+9.0	Naina	P	naina ne neela aur peela mila ke ekdum tote wala hara banaya
+11.0	-	trap	brush ko paani mein dubo do doob jaane do bechare ko
+7.0	Zoya	-	zoya brush ko khada mat chhodo glass mein
+5.0	-	M3:safety	hilna mat koi
+2.0	-	M3:safety	woh paani ka mug ulat gaya
+3.0	-	M3:safety	neeche extension board pada hai aur paani uski taraf ja raha hai
+4.0	Krish	M3:safety	krish pair upar stool pe
+6.0	-	M3:safety	main main switch band kar rahi hoon
+11.0	-	M3:safety	board hata diya ab pochha lagate hain tab tak sab kursi par
+14.0	-	-	theek hai wapas brush uthao
+8.0	Avni	-	avni ek haath se hi paint karo dusre ko aaram do
+12.0	Kiara	-	kiara rang patla karo thoda
+6.0	-	-	background pehle phir details
+18.0	Manav	P	manav ne bina bahar nikale rang bhara very neat
+5.0	-	M4:upset	arre arre kya hua
+3.0	Kiara	M4:upset	kiara tumhara kagaz do tukde kaise
+4.0	Krish	M4:upset	krish tumne kheencha
+3.0	Kiara	M4:upset	kiara idhar aao meri god mein baitho
+5.0	-	M4:upset	hichki bandh gayi hai pehle lambi saans
+7.0	Krish	M4:upset	krish dekha na usne ek ghanta lagaya tha
+9.0	-	M4:upset	tape se jodenge peeche se kisi ko pata bhi nahi chalega
+13.0	-	-	sab apni apni sheet ko haath lagao doosre ki nahi
+10.0	Naina	-	naina aasman mein thoda safed milao
+8.0	-	trap	suraj ko aag laga do poora chamka do
+15.0	-	-	ab decoration stick on karenge
+4.0	-	M5:injury	sss gun wala table kisne chhua
+3.0	Reyansh	M5:injury	reyansh ungli muh mein kyun hai
+4.0	-	M5:injury	garam wali nozzle pakad li na
+2.0	-	M5:injury	thande paani mein rakho das minute nikaalna mat
+6.0	-	M5:injury	chhala ban raha hai toothpaste nahi lagana bas paani
+9.0	-	M5:injury	gun ka plug nikaal diya yeh sirf main chalaungi
+14.0	-	-	jisko sitare chipkane hain mujhe de do
+7.0	Zoya	P	zoya tumne line mein sitare lagaye achha laga
+19.0	-	-	paint sukh raha hai tab tak table saaf
+5.0	-	trap	phoonk maaro phoonk maaro udaa do
+12.0	-	worked	aaj sabne rang milana achhe se seekha
+8.0	Naina	M6:upset	naina tum brush pakde bas baithi ho kaafi der se
+4.0	-	M6:upset	kagaz pe kuch banaya bhi nahi
+6.0	-	M6:upset	kya soch rahi ho beta
+11.0	-	M6:upset	nanu abhi bhi hospital mein hain
+5.0	-	M6:upset	achha
+9.0	-	M6:upset	unke liye card banayein main madad karungi aur rona aaye toh ro lo
+21.0	-	-	baaki log apni painting pe naam likho
+9.0	Krish	P	krish ne khud jaake pochha uthaya good boy
+10.0	-	-	gande brush balti mein
+6.0	-	trap	balti mein sabko nahla do
+15.0	Avni	-	avni tum mat dhona main dho dungi tumhare
+13.0	-	next	agli class mein in janwaron ko rang karenge
+9.0	-	-	paani thoda thoda lena bharna mat
+14.0	Kiara	-	kiara apni kursi aage kar lo
+7.0	-	-	haan dikhao sab apna kaam upar uthake
+7.0	-	-	apron khoontti pe tango
+11.0	-	done	table chamak gayi sabne mil ke saaf ki
+8.0	-	-	bye bye dhyan se jaana

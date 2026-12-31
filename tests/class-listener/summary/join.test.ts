@@ -15,14 +15,15 @@ describe('look: on top, never sent, no line about the child', () => {
     expect(of(s, 'important').map(l => [l.important, l.child, l.quote, l.by])).toEqual([[expect.stringMatching(/^(?:look|injury|safety)$/), child, say, 'rules']]); expect(unsourced(w, s.lines)).toEqual([]);
     expect(s.lines.filter(l => l.part !== 'important').map(l => l.child)).toEqual(['Zoya']); expect(g.seen[0].passages.map(p => p.text)).toEqual(['very good Child E straight legs']);
   });
-  it('is called "look"', async () => { expect(brief(await run('mira is lying there and not answering'))).toEqual([['important', 'look', 'Mira', 'mira is lying there and not answering']]); });
+  it('is called "look"', async () => { expect(brief(await run('mira is lying there and says nothing'))).toEqual([['important', 'look', 'Mira', 'mira is lying there and says nothing']]); });
+  it('a child who does not answer is named as an injury (decision 23b: one strong fact)', async () => { expect(brief(await run('mira is lying there and not answering'))).toEqual([['important', 'injury', 'Mira', 'mira is lying there and not answering']]); });
   it('names a child only when nobody else can be meant', async () => { const s = await run('mira is with kabir and he is not answering'); expect(of(s, 'important').map(l => l.child)).toEqual([null]); });
   it('beside it in the same stretch nothing is sent and nothing stands in a draft, and its words are listed', async () => {
     const { s, texts } = await sentFor('Very good mira straight legs. She is lying there and not answering', 'kabir good balance'); expect(texts).toEqual(['Child B good balance']); expect(s.lines.filter(l => l.child === 'Mira' && l.part !== 'important')).toEqual([]);
     expect(s.dropped).toContainEqual(expect.objectContaining({ text: 'Very good mira straight legs.', why: 'not understood', from: expect.any(Number), to: expect.any(Number) }));
   });
   it('beside harm the other words are listed too, not lost', async () => { const s = await run('Very good mira straight legs. Kabir fell down'); expect(s.dropped.map(d => d.text)).toContain('Very good mira straight legs.'); });
-  it('the same words again within seconds are one line, other words another', async () => { const s = await run('mira is lying there and not answering', 'mira is lying there and not answering', 'mira is still not moving'); expect(of(s, 'important').map(l => l.utterances)).toEqual([['u1', 'u2'], ['u3']]); });
+  it('the same words again, and other words of the same moment, are one event (decision 23b)', async () => { const s = await run('mira is lying there and not answering', 'mira is lying there and not answering', 'mira is still not moving'); expect(of(s, 'important').map(l => l.utterances)).toEqual([['u1', 'u2', 'u3']]); });
 });
 describe('not understood: listed with its moment', () => {
   it.each(['mira glorbed the frimple', 'the wuggle was plinky for the zorp'])('%s', async say => {
