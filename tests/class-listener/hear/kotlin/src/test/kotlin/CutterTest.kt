@@ -12,7 +12,7 @@ class CutterTest {
     val s = talk(600.0); val out = all(s.sound)
     assertTrue(out.all { it.samples.size <= 30 * RATE }); assertTrue(out.zipWithNext().all { (a, b) -> a.end <= b.first })
     assertEquals(s.words.map { it.first }, out.flatMap { s.heard(it.samples).map(RawWord::text) })
-    assertTrue(out.dropLast(1).all { it.samples.size >= 10 * RATE }, "not cut smaller than needed")
+    assertTrue(out.dropLast(1).all { it.samples.size >= 15 * RATE }, "short stretches cost words: hear README, the proof")
   }
   @Test fun `nobody pauses for two minutes - cut at the quietest moment, still at most 30 s, no sample lost`() {
     val loud = ArrayList<ShortArray>(); repeat(24) { loud += syllables(4.7, 9000); loud += syllables(0.3, 2000) }
