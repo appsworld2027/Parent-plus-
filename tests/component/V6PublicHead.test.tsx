@@ -23,7 +23,9 @@ async function open(kind: 'slug' | 'token') {
   const ref = kind === 'slug' ? SLUG : TOKEN, answer = async (url: string | URL | Request) => { const u = String(url); return u.endsWith('/public_coach_page_v2') ? Response.json(io.page) : u.endsWith('/v6_page_extra') ? Response.json(io.extra) : new Response('<!doctype html><html><head><title>Coach Plus</title></head><body></body></html>'); };
   const r = await handleCoachHead(new Request(`${HOME}/c/${ref}`, { headers: { host: 'pp.example.app' } }), { fetch: answer as never, supabaseUrl: 'https://fake.supabase.test', key: 'sb_publishable_fake', trusted: [HOME] });
   document.head.innerHTML = /<head>([\s\S]*)<\/head>/.exec(await r.text())![1]; const server = tags();
-  await act(async () => { root.render(<PublicPage pageRef={{ kind, ref }} />); }); for (let i = 0; i < 6; i++) await act(async () => { await new Promise(done => setTimeout(done, 0)); });
+  await act(async () => { root.render(<PublicPage pageRef={{ kind, ref }} />); }); const turn = () => act(async () => { await new Promise(done => setTimeout(done, 0)); });
+  for (const end = Date.now() + 4000; !host.textContent && Date.now() < end;) await turn(); // the subject's words are a file of their own and can come late: wait for the page, not for a number of turns
+  for (let i = 0; i < 6; i++) await turn();
   return { server, after: tags() };
 }
 it.each([
