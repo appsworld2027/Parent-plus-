@@ -37,9 +37,9 @@ it('plain talk to a child is said about the child, whole, and no praise (decisio
 it('every stretch is somewhere: a line, a moment, the list, or everyday talk', async () => {
   const all = ['mira uske saath kahin chali gayi', 'very good kabir straight legs', 'mira glorbed the frimple', 'the beam is loose nobody get on it', 'put your bottles there'], s = await run(...all), found = (t: string) => s.lines.some(l => l.quote === t) || s.dropped.some(d => d.text === t); expect(all.filter(t => !found(t))).toEqual([]);
 });
-it('a line of the rules whose words were not sent stays beside the lines of the AI', async () => {
+it('every line of the rules stays beside the lines of the AI, sent or not', async () => {
   const say = (r: ClassSummaryRequest): ClassSummaryAnswer => ({ ok: true, engine: 'groq-feedback', lines: [{ part: 'done', child: null, text: 'The class did the warm up.', quote: 'did the warm up', n: r.passages.find(p => /warm up/.test(p.text))!.n }], dropped: [], sent: 'x', ms: 1, left: 1 });
-  const s = await summarise(info(), heard('we did the warm up today', /* decision 23d: a plan is no longer "done" */ 'now everyone start the cartwheel with zibble'), 'groq-feedback', gateWith(say).gate); expect(of(s, 'done').map(l => [l.by, l.utterances[0]])).toEqual([['ai', 'u1'], ['rules', 'u2']]);
+  const s = await summarise(info(), heard('we did the warm up today', /* decision 23d: a plan is no longer "done" */ 'now everyone start the cartwheel with zibble'), 'groq-feedback', gateWith(say).gate); expect(of(s, 'done').map(l => [l.by, l.utterances[0]])).toEqual([['rules', 'u1'], ['ai', 'u1'], ['rules', 'u2']]);
 });
 describe('structure (decision 20)', () => {
   it.each(['mira and kabir very good balance', 'mira aur kabir bahut accha kiya'])('several children: no class line, listed: %s', async say => { const { s, texts } = await sentFor(say, 'zoya good balance'); expect(s.lines.filter(l => l.utterances.includes('u1'))).toEqual([]); expect(s.dropped.map(d => d.text)).toContain(say); expect(texts).toEqual(['Child E good balance']); });

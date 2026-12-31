@@ -2,9 +2,9 @@
 import { forbidden } from '../../supabase/functions/_shared/review/safe.ts';
 import { typed } from './guard';
 import { any, harmIn } from './harm';
-import { BODY, COME, type Orders } from './order';
+import { BODY, COME, declines, type Orders } from './order';
 import { AT_ONCE, sourceOf, type Piece, type Stretch, type Token } from './pieces';
-import { aboutClass, BESIDE, compared, EVERYONE, HER, HIM, instructs, onlyCalled, onlyRuns, OTHER_ONE, PERSONS, praises, PRETEND, QUESTION, WISH, type ClassPart } from './rules';
+import { aboutClass, BESIDE, compared, EVERYONE, HER, HIM, instructs, momentOf, onlyCalled, onlyRuns, OTHER_ONE, PERSONS, praises, PRETEND, QUESTION, WISH, type ClassPart } from './rules';
 import { isKnown, isWord, plain, same } from './words';
 
 /** General words that are nobody's name, beside words.ts. They only judge what is shown on this phone: words.ts alone decides what may leave (decision 7). */
@@ -47,6 +47,17 @@ const SPOKEN_OF = new RegExp(`@ ${LITTLE}(?:ne|ko|se|par|pe|mein|is|was|has|had|
 const REFUSED = /^(?:(?:oh|arre|ok|okay|accha|haan) )*(?:no|nahi|na|not|sorry|galat|wrong|matlab|never|i (?:mean|meant|said)|almost|nearly|lagbhag)(?![^ ])|(?:count nahi|(?:not|doesnt|didnt|dont) count|not yet|not quite|galti se|by mistake)(?![^ ])/;
 /** Whether these words, said at once behind others, take them back. */
 export const refuses = (b: Stretch): boolean => REFUSED.test(wholeOf(b).s);
+const BREATH = 4;
+/** The next breath: the first words within four seconds that are more than "ok" or "haan". */
+function nextOf(all: Stretch[], i: number): Stretch | null { for (let n = i + 1; n < all.length && all[n].from - all[i].to < BREATH; n++) if (!all[n].tokens.every(t => SMALL.test(t.c))) return all[n]; return null; }
+/** The next breath takes back what this stretch says well of its child (decision 23c). Words for another child alone, for everybody, or of something gone wrong are a new thing by then: only right behind (AT_ONCE) they count, in takeBack. */
+export function unsaid(all: Stretch[], i: number, orders: Orders): boolean {
+  const next = nextOf(all, i); if (!next) return false; const kid = all[i].tokens.find(t => t.kid !== null)?.kid ?? null, { s } = wholeOf(next);
+  const called = next.tokens.flatMap(t => t.kid ?? t.near ?? []);
+  if (EVERYONE.test(s) || (called.length && !called.includes(kid ?? -1))) return false; return declines(s, orders) && (refuses(next) || !next.pieces.some(p => { const m = momentOf(p); return !!m && m.important !== 'first-success'; }));
+}
+/** The next breath begins with a refusal, whoever it is for: enough against a first success and against a class line. */
+export const refusedNext = (all: Stretch[], i: number): boolean => { const next = nextOf(all, i); return !!next && refuses(next); };
 const TIED = /^(?:(?:aaj|today|beta|abhi|ab) )*(?:(?:you|your|youre|tum|tumne|tumhara|aap)(?![^ ])|(?:ka|ki|ke) |ne (?:\S+ )*?(?:kiya|kiye|kari|ki|rakha|kar)(?![^ ]))/, SEEN = any('saw|see|seen|watch|watched|heard|hear|said|says|say|told|tell|show|showed|liked|like|copied|copy|clapped|helped|got|had|found|dekho|dekha|dekhi|suna|bola|boli|batao');
 /** Behind praise: no longer, not really, or somebody's turn. */
 const TAKEN = any(`no|nahi|not|dont|doesnt|didnt|cant|sorry|almost|nearly|lagbhag|kya|but|lekin|magar|if|agar|careful|next|(?:you|tum) (?:are )?(?:go|try)|${COME}|aage aao`);
