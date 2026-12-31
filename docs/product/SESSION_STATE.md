@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
 ## NOW: P527 (after P518) builds the Class listener in parallel; the founder's phone test of the Voice lab is still open (31 Dec 2026)
-**Read only this block.** Next free session number: P528. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
+**Read only this block.** Next free session number: P531. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
 
 **Goal 1, Class listener (founder's order, 31 Dec 2026, IN FORCE, word for word: `docs/product/class-listener/ORDER.md`):** a test app for a real phone that records a one-hour class, writes the words on the phone and summarises without asking the coach. Shapes, owners and decisions: `docs/product/class-listener/CONTRACT.md`; facts: `facts/` beside it. A, B, C, D is the order of delivery, not of work (founder). Parent of all tracks: `feat/class-listener`, then `pilot/development`; `main` only with /approve.
 **Goal 2, Voice lab.** `/admin/voice.html`: the founder's 16 boxes are open; answers come in P527's chat (look in P518's too).
@@ -11,30 +11,30 @@
 
 | Session | Owns | Status |
 |---|---|---|
-| **P527 Orchestrator**, level 4 | contract, this record, merges, hosted steps, reports | takes over from P518 `session_01GSzEdekUp2pctQAkgciA59` (level 3), which relays its two running reviews, then closes |
-| P517 iPhone | `session_01GSzEdeCMHBn79XrSAwu2hd` | `-ios`, 367dcb17c, no pull request; Mac run 52915209519 |
+| **P527 Orchestrator**, level 4 | contract, this record, merges, hosted steps, reports | `session_01GSzEdg8299US5KBBC8sGid`; P518 closed |
+| P528 iPhone | `session_01GSzEdhkAo8atvRL1kt76oV` | `-ios`, dc0e21da6; compiles for a real iPhone, start in the simulator open |
 | P519 recorder | `session_01GSzEdh5QQjgGFZjVZLw49r` | done; close after the merge of #991 |
-| P520 server door | `session_01GSzEdfxzADSrd5JPH8NhHY` | `-door`, repairs of round one |
+| P529 server door | `session_01GSzEddsE5sQHFrNduDpQNK` | `-door`, contract 18 |
 | P521 compare | `session_01GSzEddakPqdhMQ5V8iFpTY` | `-compare`, waits for #990 |
 | P522 screens | `session_01GSzEdev9Uv8BaWrJjktZ2p` | `-screens`, repairs of round one |
 | P523 scorer | `session_01GSzEddKBGSgJbaRqLx2T1R` | done; close after the merge of #993 |
 | P524 hearing | `session_01GSzEdg8g57jPawDsELENPp` | `-hear`, compiles and joins Shruti |
 | P525 shell, journeys | `session_01GSzEddgXeoiMF3t6Wx5CXT` | `-shell` |
-| P526 phone summary | `session_01GSzEddV9JCobEz4dqayXX6` | `-summary`, repairs of round one |
-| P464, P499 to P516 | done or handed over | closed |
+| P530 phone summary | `session_01GSzEdfsF92nKMHsqQPkCzg` | `-summary`, contract 18 and 19 |
+| P464, P499 to P518, P520, P526 | done or handed over | closed |
 
-**Where the parts stand (31 Dec, 06:46 UTC; nothing merged yet; "round" = independent look, at most two):**
+**Where the parts stand (31 Dec, 07:15 UTC; "round" = independent look, at most two):**
 | Part | State | Needs |
 |---|---|---|
-| Acceptance, phone script, cost, #992, d3b7fdc6f | round two: MERGE | `ready-to-merge` success on this commit (queued), then merge; MASTER_INDEX row (SCENARIOS 116 rows) and `scripts/qa_traceability.py` after #993 |
+| Acceptance, phone script, cost, #992 | MERGED, 6896be7a4 | MASTER_INDEX row (SCENARIOS 116 rows) and `scripts/qa_traceability.py` after #993 |
 | Recorder, #991, ad70ecec7 | round two: MERGE | `ready-to-merge` success, then merge. List: notice of a plain error says "The phone closed the app" (should be "Recording stopped. What was recorded is saved."); time between a kill and "Tap to continue" is counted nowhere |
-| Exam answers and scorer, #993, a7322fc6b | round one NOT YET (true lines failed as traps), repaired | round two runs in P518; then checks, merge |
-| Screens, #990, 2d83632b2 | round one NOT YET: old words overwritten, no Stop while the engine loads, whole utterance missing, Compare without sign-in | P522's commit, round two, merge BEFORE #989 |
+| Exam answers and scorer, #993, a7322fc6b | round two: MERGE | `ready-to-merge` success, then merge. In the blind examination "No false line" alone is never a pass: show missedSafety and lines still to be read |
+| Screens, #990, 88312192a | two rounds NOT YET (hearing again lost old words); new approach, contract 17 | fresh look runs in P527; merge BEFORE #989. P522 is past its line |
 | Compare and gate, #989, 1f42c00d7 | round one: MERGE | after #990: P521 joins the parent and pushes two small repairs (failed re-run keeps the old result, sign-out failure is said); look at that difference only |
-| Server door, #995, 727be93b3 | round one NOT YET: praise to two children, size of Hinglish (/3), negations | P520's commit, round two, merge, THEN install on `parentplus-dev`. SCENARIOS VL-H-01 still says eight doors |
-| Phone summary, #994, 1a735cf0d | round one NOT YET, six points (harm lost, names leave, invented lines) | P526's commit; joins the repaired door; round two; then the blind examination with #993 |
-| Shruti's engine, #997 (draft on purpose), 04c40e2bb | review of 3727df247 runs in P518 | enters through P524's pull request, never alone. 487 of 1,671 words wrong, computer voices; noise 35 to 41 of 100, mixed 77 |
-| Shell, #996, ee0c43f1b | the empty app starts on an Android 17 emulator | P525: ready, FRESH look (above all: the traffic filter cannot hide our own app), then journeys and PhoneCodecTest as a second pull request |
+| Server door, #995, 7911ac59b | two rounds NOT YET (praise to the wrong of two children); new approach, contract 18 | P529's commit, fresh look, merge, THEN install on `parentplus-dev`. SCENARIOS VL-H-01 still says eight doors |
+| Phone summary, #994, bfc75437e | two rounds NOT YET (injuries merged, harm in other words sent, "Bina" leaves); new approach, contract 18 and 19 | P530's commit after #995, fresh look, then the blind examination with #993 |
+| Hearing with Shruti, #998, 32e6ef827 (holds #997 whole) | Shruti: one blocking point at Cutter.kt:66, being repaired | P524's commit; #991 merged first; look at the whole, also: a crash in Shruti's C++ ends the app and the recorder. 442 of 1,671 words wrong, computer voices; noise 89/276 English, 75/216 Hindi, 98/153 mixed: tell the founder with the first APK |
+| Shell, #996, 70df22369 | journey "start" failed on our own trial request; repair a593057e3 on `-shell-journeys` | P525: green start on the exact commit, FRESH look (above all: the traffic filter cannot hide our own app), then journeys and PhoneCodecTest as a second pull request |
 
 **Voice lab: MERGED into `pilot/development`,** #986, d36ccd4a8, 30 Dec 17:08 UTC, head 82d33fa76, full run 52795183046 green, content equal to the head. Reviews: P477 (server), P491, P495: MERGE. NOT in `main`.
 - Hosted: SQL 202612301000 and the function `voice-lab` version 1 (one line that imports commit 5abcc0d0a) on `parentplus-dev`; DATABASE_CHANGES.md. Preview of a4e4acade: https://parent-plus-varcel-git-feat-voice-lab-appsworld2027.vercel.app/admin/voice.html. Vercel stops a robot browser there (403); do not go round it.
