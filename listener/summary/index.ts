@@ -38,7 +38,7 @@ async function read(info: ClassInfo, words: Transcript, names: Names, known: Kno
         if (!all.some(x => x.said === said || x.what === what) && all.length < LINES[part]) { all.push({ said, what }); out.lines.push(l); } out.picked.push({ piece: p, kids: p.kids, weight: part === 'done' ? 2 : 4 }); continue;
       }
       const { verdict, piece } = aboutChild(p);
-      if (verdict?.kind === 'no') { const text = sourceOf(piece).quote; if (!out.dropped.some(d => d.text === text)) out.dropped.push({ text, why: verdict.why }); }
+      if (verdict?.kind === 'no') { if (m) continue; const text = sourceOf(piece).quote; if (!out.dropped.some(d => d.text === text)) out.dropped.push({ text, why: verdict.why }); }
       else if (verdict) { const first = m?.important === 'first-success'; for (const kid of piece.kids) out.facts.push({ kid, piece, good: verdict.good || first, weight: verdict.weight + (first ? 3 : 0), alone: piece.kids.length === 1 }); out.picked.push({ piece, kids: piece.kids, weight: verdict.weight }); }
       else if (m) { for (const kid of m.kids) out.facts.push({ kid, piece: p, good: true, weight: 8, alone: m.kids.length === 1 }); out.picked.push({ piece: p, kids: p.kids, weight: 8 }); }
       else if (!p.kids.length && u.voice !== 'other' && !p.question && !praises(p.s) && activity(p.s).length && !onlyManaged(p.s) && p.tokens.length > 3 && p.tokens.length < 40) out.picked.push({ piece: p, kids: [], weight: 1 });

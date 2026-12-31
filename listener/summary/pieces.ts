@@ -3,8 +3,8 @@ import type { Utterance } from '../core/types';
 import { personAt, type Known, type Names } from './guard';
 import { plain, same } from './words';
 
-/** c: the word in the one spelling of the rules; "@" a child of the list, "#" a word nobody knows, perhaps a name. at: its word in the stretch. */
-export type Token = { c: string; at: number; kid: number | null; doubt: boolean; end: '' | '.' | '?' | ','; gap: number };
+/** c: the word in the one spelling of the rules; "@" a child of the list, "#" a word nobody knows, perhaps a name. at: its word in the stretch, to: its last word ("priya sharma"). */
+export type Token = { c: string; at: number; to: number; kid: number | null; doubt: boolean; end: '' | '.' | '?' | ','; gap: number };
 export type Piece = { u: Utterance; tokens: Token[]; /** The tokens as one text, for the patterns. */ s: string; /** Children in it, each once. */ kids: number[]; /** Several children, joined by "and": what is said is said of each. */ joined: boolean; question: boolean; /** A name stands alone beside this piece in the same breath: whose it is nobody can say. */ mixed: boolean };
 
 const SILENCE = 0.45, LONG = 12;
@@ -18,12 +18,12 @@ function read(u: Utterance, names: Names, known: Known): Token[] {
   for (const [at, w] of u.words.entries()) for (const m of w.text.matchAll(/[\p{L}\p{M}\p{N}'’\p{Cf}]+/gu)) if (plain(m[0])) raw.push({ w: m[0], from: starts[at] + m.index, to: starts[at] + m.index + m[0].length, at });
   const out: Token[] = [], done = new Set<unknown>();
   for (const [k, r] of raw.entries()) {
-    const word = u.words[r.at], first = raw[k - 1]?.at !== r.at, base = { at: r.at, doubt: word.doubtful, end: '' as Token['end'], gap: first && r.at > 0 ? word.from - u.words[r.at - 1].to : 0 };
+    const word = u.words[r.at], first = raw[k - 1]?.at !== r.at, base = { at: r.at, to: r.at, doubt: word.doubtful, end: '' as Token['end'], gap: first && r.at > 0 ? word.from - u.words[r.at - 1].to : 0 };
     if (raw[k + 1]?.at !== r.at) base.end = /[?？]\S*$/.test(word.text) ? '?' : /[.!…।]\S*$/.test(word.text) ? '.' : /,$/.test(word.text) ? ',' : '';
     const f = found.find(x => x.from < r.to && r.from < x.to), rest = f ? (text.slice(r.from, Math.max(r.from, f.from)) + text.slice(Math.min(r.to, f.to), r.to)).replace(/^['’]s?$/, m => (m.length > 1 ? 's' : '')) : '';
     const person = f && (!f.word || personAt(raw.slice(0, k).map(x => x.w), raw.slice(k + 1).map(x => x.w)));
     if (f && person) {
-      if (done.has(f)) { const last = out[out.length - 1]; last.end = base.end; last.at = r.at; last.doubt ||= base.doubt; continue; }
+      if (done.has(f)) { const last = out[out.length - 1]; last.end = base.end; last.to = r.at; last.doubt ||= base.doubt; continue; }
       done.add(f); const kid = rest === '' || rest === 's' ? f.kid : null; out.push({ ...base, c: kid === null ? '#' : '@', kid }); if (rest === 's') out.push({ ...base, c: 'ka', kid: null, gap: 0 }); continue;
     }
     const pair = (a?: { w: string }, b?: { w: string }) => !!a && !!b && names.listed(plain(a.w) + plain(b.w)) && !names.listed(plain(a.w)) && !names.listed(plain(b.w));
@@ -66,5 +66,5 @@ export function piecesOf(u: Utterance, names: Names, known: Known): Piece[] {
 export function around(p: Piece, middle: number, before = 9, behind = 18): Piece { if (p.tokens.length <= before + behind + 1) return p; const tokens = p.tokens.slice(Math.max(0, middle - before), middle + behind + 1); return { ...p, tokens, s: textOf(tokens) }; }
 /** Word for word as it was said, with its seconds. */
 export function sourceOf(p: Piece): { quote: string; from: number; to: number; first: number; last: number } {
-  const first = p.tokens[0].at, last = p.tokens[p.tokens.length - 1].at, words = p.u.words.slice(first, last + 1); return { quote: words.map(w => w.text).join(' '), from: words[0].from, to: words[words.length - 1].to, first, last };
+  const first = p.tokens[0].at, last = p.tokens[p.tokens.length - 1].to, words = p.u.words.slice(first, last + 1); return { quote: words.map(w => w.text).join(' '), from: words[0].from, to: words[words.length - 1].to, first, last };
 }

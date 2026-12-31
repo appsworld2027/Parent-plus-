@@ -16,7 +16,7 @@ export function heard(...said: Said[]): Transcript {
 }
 export function gateWith(answer: ClassSummaryAnswer | ((r: ClassSummaryRequest) => ClassSummaryAnswer | Promise<ClassSummaryAnswer>)) {
   const seen: ClassSummaryRequest[] = [], no = async (): Promise<Failure> => ({ ok: false, code: 'OFFLINE' });
-  const gate: Gate = { signIn: no, signOut: async () => undefined, cloud: no, sound: vi.fn(no), words: vi.fn(async r => { seen.push(JSON.parse(JSON.stringify(r))); return typeof answer === 'function' ? answer(r) : answer; }) };
+  const gate: Gate = { left: () => null, signIn: no, signOut: async () => undefined, cloud: no, sound: vi.fn(no), words: vi.fn(async r => { seen.push(JSON.parse(JSON.stringify(r))); return typeof answer === 'function' ? answer(r) : answer; }) };
   return { gate, seen };
 }
 export const noGate = gateWith(() => { throw new Error('nothing may leave'); });
