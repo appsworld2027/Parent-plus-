@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 object Dies { @JvmStatic fun main(a: Array<String>) { val g = Guard(File(a[0]), "1", Ended(5)); if (a[1] == "load") g.load { Runtime.getRuntime().halt(134); 0 } else g.on(a[1]).during(a[2].toLong(), a[3].toLong()) { Runtime.getRuntime().halt(134) } } }
 
 /** What the phone tells of the app that ended: Android's reason (5: a crash in C++), its status, how long after the marker; null: nothing. */
-class Ended(private val reason: Int?, private val status: Int = 0, private val after: Long = 1000, override val boot: Int? = 1) : Past { override val pid = 77; override fun exit(pid: Int, since: Long) = if (pid == 77) reason?.let { Exit(it, status, since + after) } else null }
+class Ended(private val reason: Int?, private val status: Int = 0, private val after: Long = 1000, override val boot: Int? = 1, private val note: String? = null) : Past { override val pid = 77; override fun exit(pid: Int, since: Long) = if (pid == 77) reason?.let { Exit(it, status, since + after, note) } else null }
 
 /** A crash inside Shruti's C++ ends the whole app. What the next start knows of it. */
 class GuardTest {

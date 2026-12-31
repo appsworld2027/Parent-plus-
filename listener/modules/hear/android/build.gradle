@@ -3,6 +3,12 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
+// IndicConformer runs in the library of the coach's voice (sherpa-onnx, by hash), which that module brings into the app; here its classes are only compiled against.
+def engine = file('../../coach-voice/native/sherpa-onnx.aar')
+def unpacked = layout.buildDirectory.dir('sherpa-onnx').get().asFile
+if (!engine.exists()) throw new GradleException('listener/modules/coach-voice/native/sherpa-onnx.aar is missing: run node scripts/listener/fetch-native.mjs')
+project.sync { copy -> copy.from(zipTree(engine)); copy.include('classes.jar'); copy.into(unpacked) }
+
 group = 'expo.modules.listenerhear'
 version = '1.0.0'
 
@@ -25,4 +31,6 @@ android {
 // The tests of core/ need no phone and stand in tests/class-listener/hear/kotlin.
 dependencies {
   implementation project(':recorder')
+  implementation project(':coach-voice')
+  compileOnly files(new File(unpacked, 'classes.jar'))
 }
