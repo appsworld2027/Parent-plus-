@@ -1,10 +1,28 @@
 # Class listener: phone test for the founder
 
-Status: **NOT READY TO RUN**, 31 Dec 2026 (P514). There is no APK yet. Before it is handed over somebody must (1) put in the link, (2) walk through it on the finished build and replace the descriptions by the real words on the buttons, (3) time the short test. On a real phone: **NOT RUN**.
+Status, 31 Dec 2026 (P546): **only the short test of the first build below** is meant for run 52948630289 (a20291f85), and only once PhoneCodecTest has passed. The long script after it is for the build with a summary: steps 1, 5, 6 and 19 do not fit yet and are corrected on that build. On a real phone: **NOT RUN**.
 
 **Rules of the test.** Adults and invented names only. Never a real class with children; children's noise comes from a speaker. The sound stays on the phone, except the one piece you send yourself in step 36. For a summary by Gemma 4 or GPT-OSS, chosen passages of text leave the phone with the names hidden.
 **You need:** the Samsung M36 and the OnePlus, one after the other; Wi-Fi; your founder sign-in of the Voice lab; for the hour also a second phone and a speaker.
 **Boxes:** write PASS or FAIL for each phone. On FAIL add a screenshot and go on. If a step cannot be done, write NOT RUN and why. Names of phone settings can differ a little from phone to phone.
+
+## First build: recording and words only (no summary)
+1. On the phone, signed in to GitHub, open the link of the build. A **zip** file is downloaded (49 MB).
+2. Open My Files (OnePlus: File Manager), Downloads, tap the zip, Extract. Tap `CoachPlus-ClassListener.apk`.
+3. If asked, allow this app to install unknown apps. Samsung: if Auto Blocker stops it, turn it off, and on again afterwards. If Play Protect warns: More details, Install anyway. It is our own test app; install it only from our link.
+4. Settings, Apps, Coach Plus Preview, Battery: Unrestricted.
+5. Open the app, tap Start class. Type a class name and invented names, choose Shruti, tap Start. Allow the microphone "While using the app" and allow notifications.
+6. Talk 2 minutes, lock the phone, talk 2 more. The lock screen says "Recording the class". Unlock, tap Stop.
+7. A red box says that the summary could not be written: expected in this build. Do not tap Try again, Compare or "Use a cloud AI".
+8. Tap Transcript, then a word near the start, the middle and the end: you should hear that moment. Tap Report, Export the report.
+9. If all of this works: the same for one hour, not plugged in. Adults and invented names only.
+
+| Check | M36 | OnePlus |
+|---|---|---|
+| It went on recording while locked | ☐ | ☐ |
+| A tap on a word plays that moment | ☐ | ☐ |
+| The words are roughly what was said | ☐ | ☐ |
+| Report: minutes missing (number) | ☐ | ☐ |
 
 ## Install the app (once for each phone)
 | # | Do this | You should see | M36 | OnePlus |
