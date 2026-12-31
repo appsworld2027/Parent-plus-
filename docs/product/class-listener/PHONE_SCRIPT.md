@@ -1,24 +1,31 @@
 # Class listener: phone test for the founder
 
-Status, 31 Dec 2026 (P558): this script is for the **second test app** (number 2, version 0.2.0). New since the first: the summary, your ratings, the choice of a free AI, and Compare. On a real phone: **NOT RUN**.
+Status, 31 Dec 2026 (P570): this script is for the **third test app** (number 3, version 0.3.0). New since the second: the app can learn the coach's voice, a second Hindi engine (IndicConformer), and more first successes found. **Left out for now: the cloud AIs and the drafts for parents.** In our invented classes they added almost nothing, and more words left the phone. On a real phone: **NOT RUN**.
 
 **What is tested by whom.** *Robot-tested*: a computer checks the app's rules and screens with invented classes; no person and no real phone. *Phone-tested*: you, with this script, on the M36 and the OnePlus. Only you can find out whether it goes on recording in a pocket, hears a real voice and keeps the battery. A robot PASS is never a phone PASS.
 
-**Rules of the test.** Adults and invented names only. Never a real class with children; children's noise comes from a speaker. The sound stays on the phone, except the one piece you send yourself in step 36. If you choose a cloud AI, picked words of the class leave the phone as text, with the listed names hidden.
-**You need:** the Samsung M36 and the OnePlus, one after the other; Wi-Fi; your Admin sign-in, the same as for the Voice lab; for the hour also a second phone and a speaker.
+**Rules of the test.** Adults and invented names only. Never a real class with children; children's noise comes from a speaker. The sound stays on the phone, except the one piece you send yourself in step 36. The summary is written on the phone; no words leave it.
+**You need:** the Samsung M36 and the OnePlus, one after the other; Wi-Fi; your Admin sign-in, the same as for the Voice lab (only for step 36); for the hour also a second phone and a speaker.
 **Boxes:** write PASS or FAIL for each phone. On FAIL add a screenshot and go on. If a step cannot be done, write NOT RUN and why. Names of phone settings can differ a little from phone to phone.
-**Short of time?** Steps 1 to 20 first. The hour can be done on another day.
+**Short of time?** Steps 1 to 5, V1 to V3 and 6 to 20 first. The hour can be done on another day.
 
 ## Install the app (once for each phone)
-**Do not remove the first test app.** The new one goes over it, and the classes you recorded stay. Removing the app deletes them. If the first one was never installed on this phone, do the same steps.
+**Do not remove an older test app.** The new one goes over the first or the second, and the classes you recorded stay. Removing the app deletes them. If none was ever installed on this phone, do the same steps.
 
 | # | Do this | You should see | M36 | OnePlus |
 |---|---|---|---|---|
-| 1 | On the phone, signed in to GitHub, open the link of the second app: [second app, until 14 Jan 2027](https://github.com/appsworld2027/Parent-plus-/actions/runs/53005646202/artifacts/18347391230). A zip file is downloaded. Open My Files (OnePlus: File Manager), Downloads, tap the zip, then Extract. | A file `CoachPlus-ClassListener.apk`. | ☐ | ☐ |
+| 1 | On the phone, signed in to GitHub, open the link of the third app: LINK-THIRD-APP. A zip file is downloaded. Open My Files (OnePlus: File Manager), Downloads, tap the zip, then Extract. | A file `CoachPlus-ClassListener.apk`. | ☐ | ☐ |
 | 2 | Tap that file. If the phone says it may not install unknown apps, allow it for the app you opened the file with. Samsung only: if "Auto Blocker" stops it, turn that off in Settings, Security and privacy, and **turn it on again after step 3**. | The question whether to update (or install) "Coach Plus Preview". | ☐ | ☐ |
 | 3 | Tap Update (or Install). If Google Play Protect warns about an unknown app, tap More details, Install anyway: it is our own test app; install it only from our link. **If the phone says "App not installed", stop: do not remove the old app, send us a screenshot.** | "App installed". | ☐ | ☐ |
-| 4 | Open Coach Plus Preview. If you recorded a class with the first app, open it, tap Transcript and play a word. If you also have the normal Coach Plus app, open that too. | There is one "Coach Plus Preview", not two. The old class is still there and plays. The normal app still opens. | ☐ | ☐ |
-| 5 | In Coach Plus Preview read the first screen. Tap Start class, scroll to "Who writes the summary", tap "Use a cloud AI" and sign in with your Admin e-mail address and password. | The first screen says: invented names and adults only. After the sign-in: "You are signed in." | ☐ | ☐ |
+| 4 | Open Coach Plus Preview. If you recorded a class with an older test app, open it, tap Transcript and play a word. If you also have the normal Coach Plus app, open that too. | There is one "Coach Plus Preview", not two. The old class is still there and plays. The normal app still opens. | ☐ | ☐ |
+| 5 | In Coach Plus Preview read the first screen. Tap Start class and scroll to "Who writes the summary". | The first screen says: invented names and adults only. "Fixed rules, no AI" is chosen. The cloud AIs are grey, with the words "Left out for now". | ☐ | ☐ |
+
+## Teach it your voice (once for each phone, 3 minutes)
+| # | Do this | You should see | M36 | OnePlus |
+|---|---|---|---|---|
+| V1 | On Start class, find the box "The coach's voice". If it offers "Get the file", tap it (about 30 MB, on Wi-Fi). | The progress in %. The box says that nothing of your voice or of a class is sent. If it is grey, write the reason: ____ | ☐ | ☐ |
+| V2 | Tap "Read the three sentences". Read the **first one in a whisper, from the other side of the room**. | It refuses, says why, and asks you to read the sentence again. If it accepts it, write that down and go on: ____ | ☐ | ☐ |
+| V3 | Read all three in your normal class voice, one tap for each. | "The voice is known." The sample stays on the phone. | ☐ | ☐ |
 
 ## The 10-minute test
 Sentences to read aloud, as a coach would say them. **Dev is never mentioned**, on purpose. **Wait about 5 seconds after each sentence.** If the next one comes within 4 seconds, the app may leave out praise or a first success on purpose, because the coach might have corrected the name.
@@ -35,7 +42,7 @@ Sentences to read aloud, as a coach would say them. **Dev is never mentioned**, 
 
 | # | Do this | You should see | M36 | OnePlus |
 |---|---|---|---|---|
-| 6 | Start class. Class `Badminton`, plan `Underarm serve`, names `Mira, Kabir, Zoya, Aarav, Dev` (first names are enough), engine Shruti. Read the yellow box "Before you choose a cloud AI". Then choose the **first cloud AI** in the list. Take a photo of the engines and AIs. If one offers a download, tap it. | "Fixed rules, no AI" was chosen until you tapped another. The box says in plain words what leaves the phone and when. Engines and AIs that cannot run are grey and say why; each says whether it stays on the phone. A download starts only after your tap. | ☐ | ☐ |
+| 6 | Start class. Class `Badminton`, plan `Underarm serve`, names `Mira, Kabir, Zoya, Aarav, Dev` (first names are enough), engine Shruti, "Fixed rules, no AI". Take a photo of the engines and AIs. | Engines and AIs that cannot run are grey and say why; each says whether it stays on the phone. A download starts only after your tap. | ☐ | ☐ |
 | 7 | Tap start. When the phone asks for the microphone, **refuse**. | Plain words that nothing is recorded, and how to allow it. | ☐ | ☐ |
 | 8 | Allow the microphone the way the app tells you, then go back. | It does not keep asking. | ☐ | ☐ |
 | 9 | Tap start. Say S1, S2 and S3. | A running clock, a moving level, and after some seconds the last words. | ☐ | ☐ |
@@ -44,10 +51,10 @@ Sentences to read aloud, as a coach would say them. **Dev is never mentioned**, 
 | 12 | Wait half a minute, look at the last words, then turn flight mode off. | Words from the locked minute and from flight mode are there. | ☐ | ☐ |
 | 13 | Tap stop, and touch nothing. | The summary begins by itself; you are asked nothing. | ☐ | ☐ |
 | 14 | Open the transcript. Tap a word near the start, one in the middle and one near the end. | You hear that moment each time. Doubtful words are marked. The engine that ran is named, with "stayed on the phone". | ☐ | ☐ |
-| 15 | Open the summary and compare it with the table below. Tap "Hear" on two lines. Rate each line with one tap under it. If something is missing, tap "Add something that is missing". Then tap "See what was sent" at the end. | As in the table below. A rating stays when you leave the summary and come back. In what was sent there is "Child A" and no Mira, Kabir, Zoya, Aarav or Dev, and nothing about the knee. **A name or the knee there is a FAIL: tell us at once.** | ☐ | ☐ |
+| 15 | Open the summary and compare it with the table below. Tap "Hear" on two lines. Rate each line with one tap under it. If something is missing, tap "Add something that is missing". | As in the table below. A rating stays when you leave the summary and come back. | ☐ | ☐ |
 | 16 | Start a second class, engine Shruti. Count aloud to 40. Then open the phone's Settings, Apps, Coach Plus Preview, and tap Force stop. Note the number you had reached: ____ | The app is gone. | ☐ | ☐ |
 | 17 | Open the app again and play the end of that class. | The class is there, and the app says that it was cut off. At most about 5 seconds are missing. | ☐ | ☐ |
-| 18 | Open the report of the first class. | Minutes recorded, minutes missing, battery, heat, memory, time until the summary, engine, doubtful words, AI requests. The app is version 0.2.0. What was not measured is left out or a dash, and is not 0. | ☐ | ☐ |
+| 18 | Open the report of the first class. | Minutes recorded, minutes missing, battery, heat, memory, time until the summary, engine, doubtful words. The app is version 0.3.0. No AI was asked. What was not measured is left out or a dash. | ☐ | ☐ |
 | 19 | Tap "Export the report" and send it to yourself. | Text and numbers: no sound, no words of the class, no names. | ☐ | ☐ |
 | 20 | Delete only the second class. | It is gone; the first class is still whole. | ☐ | ☐ |
 
@@ -59,8 +66,24 @@ What step 15 should show:
 | Each child | Mira: elbow high. The others may have no line here. | "Good, well done!" given to a child; a line about the wrong child; a score or a comparison |
 | Important moments | Aarav's knee; Zoya's first success. Kabir's racket may stand here as "Please look": "dheela" (loose) can also mean a danger | the knee is missing |
 | Next class | the overhead clear, a water bottle | |
-| Parent drafts | probably "Nothing.", because not enough was said about one child; if there is one, it is called a draft | a draft for Dev; a button that sends or saves it |
+| Parent drafts | no heading, only one line that messages to parents are left out for now | a draft for any child |
 | Nothing heard about | Dev | Dev is missing, or one of the other four stands there |
+
+**The coach's voice, with a second person (5 minutes):**
+
+| # | Do this | You should see | M36 | OnePlus |
+|---|---|---|---|---|
+| V4 | Start a class with Shruti. Say S1, S4 and S6 yourself. Then let **another adult** read S2, S5 and S7, or play an adult voice from the speaker. Wait 5 seconds between sentences. Stop. | The summary comes as before. | ☐ | ☐ |
+| V5 | Wait a minute, go back, open the class again, then Transcript. | Your sentences are marked "Coach", the other person's "Not the coach". Some may say "Not sure who", mostly short ones. **No word is missing because of a mark.** Count the wrong marks: yours ____ of 3, the other person's ____ of 3. | ☐ | ☐ |
+| V6 | After all other steps: Start class, "Delete the voice sample", confirm. | The box offers the three sentences again. The classes are still there. | ☐ | ☐ |
+
+**The second Hindi engine (5 minutes):**
+
+| # | Do this | You should see | M36 | OnePlus |
+|---|---|---|---|---|
+| H1 | Start class, language Hindi, engine IndicConformer Hindi. If it is grey, write the reason and go on: ____ If it asks for a file, tap (138 MB, on Wi-Fi). | The progress, then the engine can be chosen. | ☐ | ☐ |
+| H2 | Start a class. Speak Hindi like a coach for 2 minutes, with playground noise from the speaker. Stop, open the transcript. | Hindi words in Hindi letters. English words may be wrong or stand in Hindi letters: this engine knows only Hindi. | ☐ | ☐ |
+| H3 | In step 36 tick both Shruti and IndicConformer and compare them on a Hindi piece of this class. | Two texts side by side. Which was better? ____ | ☐ | ☐ |
 
 ## The 1-hour test
 About an hour and a half with the steps after it. Compare (step 36) can also be tried right after the short test, with the class of step 6.
@@ -83,8 +106,8 @@ About an hour and a half with the steps after it. Compare (step 36) can also be 
 | 34 | Compare the length with your watch. In the transcript play the start, minute 30, and the last sentence. | About 60 minutes. Missing are only the voice note and the call, listed with their time and the reason. The last sentence is there. | ☐ | ☐ |
 | 35 | Read the summary, tap five lines to hear them, rate every line, and add what is missing. Open "More to look at" if it is there. | As in the table of step 15. At most about 30 important moments; the rest is under "More to look at". | ☐ | ☐ |
 | 36 | Open Compare. If it asks, sign in with your Admin sign-in: Compare is only for the Admin. Choose a piece of 1 minute with S5 and S6, tick all engines that are not grey. Tap "Compare on the phone". Then read the words above the send button, and send. Type what was really said, tap "Work out the numbers" and pick a winner. | "This piece leaves your phone" **before** you send. Then side by side: the texts following the sound, differences, doubtful words, seconds, free or paid, stays or leaves, wrong words %, names right. Grey ones say why. | ☐ | ☐ |
-| 37 | In the summary tap "Write it with another AI". Write it with the **second cloud AI**, then with "Fixed rules, no AI". Rate a few lines of each. Under "Which summary" go back to the first. | Three summaries, each with its own name and ratings; none replaced another. | ☐ | ☐ |
-| 38 | Open the report and compare it with your notes of steps 27 and 33. | It agrees with your notes: minutes, missing, battery, engine, requests and their size. | ☐ | ☐ |
+| 37 | In the summary open "Write it with another AI" and do not write. | The cloud AIs are grey, with the words "Left out for now". There is no sign-in here. | ☐ | ☐ |
+| 38 | Open the report and compare it with your notes of steps 27 and 33. | It agrees with your notes: minutes, missing, battery, engine. | ☐ | ☐ |
 | 39 | Export the report and the table of comparisons, and send us both files. | No sound in them. | ☐ | ☐ |
 | 40 | On another day, only if step 26 was a PASS: steps 27 to 34 again with Android's own recogniser. | The words pause during the call, are filled in afterwards, and go on to the end. | ☐ | ☐ |
 | 41 | On another day, with the battery nearly empty and no charger: start a class, count aloud now and then, and let the phone turn itself off. Charge it, then open the app. | The class is there up to the last seconds, and the app says that it stopped and why. | ☐ | ☐ |
@@ -92,4 +115,4 @@ About an hour and a half with the steps after it. Compare (step 36) can also be 
 
 **Send us:** the boxes, your notes, the photo of step 6, the files of step 39, and the exact name of the OnePlus with its Android version (Settings, About phone). We do not have it yet.
 
-**Not in this script yet:** the coach's voice (three sentences), because it is built later; and the iPhone 15, because installing there probably needs the 99 USD Apple account, which we do not pay without you.
+**Not in this script yet:** the iPhone 15, because installing there probably needs the 99 USD Apple account, which we do not pay without you.

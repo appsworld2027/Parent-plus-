@@ -33,7 +33,7 @@ Status: DRAFT, 31 Dec 2026 (P514), until the independent look. Requirement: [ORD
 | CL-B-04 | A recogniser that has INTERNET permission and is not Google's on-phone program is refused with that reason and hears nothing | Unit: Google's, another without and another with the permission | ability read, no sound given | 6 | NOT RUN |
 | CL-B-05 | A recogniser that does not read the recorded sound is stopped and turned grey; it never gets the microphone | Unit: pipe that nobody reads | - | - | NOT RUN |
 | CL-B-06 | A call pauses Android's words; afterwards they catch up from the files, and the class goes on | Unit: second microphone user appears and goes | incoming call | 40 | NOT RUN |
-| CL-B-07 | IndicConformer (Hindi) is offered only when the phone has the memory; else grey with the reason | Unit: enough and too little memory | - | 6 | NOT RUN |
+| CL-B-07 | IndicConformer (Hindi) is offered only when the phone has the memory; else grey with the reason | Unit: enough and too little memory | - | 6, H1, H2, H3 | NOT RUN |
 | CL-B-08 | A model is downloaded only after a tap, with its progress; a broken or changed file is refused; no sound and no word is part of the request | Unit: broken file, stopped and gone on; Source: request has no body | traffic during a download | 6 | NOT RUN |
 | CL-B-09 | Silence is skipped by the engine, never by the recording; times stay counted from the start of the class | Unit: long pauses, times compared | words after a pause stand at the right second | 14 | NOT RUN |
 | CL-B-10 | Transcript with sound: tapping a word or line plays that moment | Component: right second asked for | played place compared | 14, 35 | NOT RUN |
@@ -46,10 +46,10 @@ Status: DRAFT, 31 Dec 2026 (P514), until the independent look. Requirement: [ORD
 ## C The coach's voice (built after tracks 2 and 3)
 | ID | What must be true | Robot | Emulator | Phone | Status |
 |---|---|---|---|---|---|
-| CL-C-01 | The coach reads three sentences once; a noisy or cut-off reading is refused with a reason | Unit: good, noisy, too short | - | NOT IN SCRIPT YET | NOT RUN |
-| CL-C-02 | Speech is marked "coach", "not sure" or "other"; nothing is removed because of it | Unit: same words before and after | - | NOT IN SCRIPT YET | NOT RUN |
-| CL-C-03 | The voice sample stays on the phone and can be deleted by itself | Unit: folder empty afterwards | traffic while reading and marking: none | NOT IN SCRIPT YET | NOT RUN |
-| CL-C-04 | Measured with and without it: wrong child, invented lines, share found, for each | Integration: the test classes, twice | - | NOT IN SCRIPT YET | NOT RUN |
+| CL-C-01 | The coach reads three sentences once; a noisy or cut-off reading is refused with a reason | Unit: good, noisy, too short | - | V1, V2, V3 | NOT RUN |
+| CL-C-02 | Speech is marked "coach", "not sure" or "other"; nothing is removed because of it | Unit: same words before and after | - | V4, V5 | NOT RUN |
+| CL-C-03 | The voice sample stays on the phone and can be deleted by itself | Unit: folder empty afterwards | traffic while reading and marking: none | V3, V6 | NOT RUN |
+| CL-C-04 | Measured with and without it: wrong child, invented lines, share found, for each | Integration: the test classes, twice | - | V5 | NOT RUN |
 | CL-C-05 | Until it is built, it is grey with "not built yet" | Component: part missing | - | 6 | NOT RUN |
 
 ## D Automatic summary
@@ -61,16 +61,16 @@ Status: DRAFT, 31 Dec 2026 (P514), until the independent look. Requirement: [ORD
 | CL-D-04 | (b) Each child: only what was really said, with the exact words, and a tap plays that moment | Integration: test classes; Component: right second | played place compared | 15, 35 | NOT RUN |
 | CL-D-05 | (c) Important moments: safety, an injury, a child upset, a first success. They come from rules on the phone, never from an AI. Praise or a first success that the coach takes back or moves to another child in anything said within 4 seconds, whatever stands in between and also when it is said to the whole group, does not stand for the first child, nor does any other line about that child but a plain instruction, and its words are listed | Integration: test classes; Source: no AI is asked for them | - | 15, 35 | NOT RUN |
 | CL-D-06 | (d) To do and ideas for the next class | Integration: test classes | - | 15, 35 | NOT RUN |
-| CL-D-07 | (e) A parent draft for each child with enough evidence, and none for the others | Integration: test classes, both lists of children | - | 15, 35 | NOT RUN |
+| CL-D-07 | (e) A parent draft for each child with enough evidence, and none for the others **Left out for now (contract 27): tested with the switch on; off, the phone shows the reason.** | Integration: test classes, both lists of children | - | 15, 35 | NOT RUN |
 | CL-D-08 | (f) "Nothing heard about" lists every child not mentioned; a name only called out in a roll call counts as nothing heard. A child whose name can be read in a moment that is shown is never listed here, also when the moment is about nobody for sure | Integration: test classes; Unit: roll call | - | 15, 35 | NOT RUN |
 | CL-D-09 | "Good, well done!" without a name is never given to a child | Integration: test classes with this trap | - | 15 | NOT RUN |
 | CL-D-10 | No guessing, no scores, no comparison of children | Integration: test classes with these traps | - | 15, 35 | NOT RUN |
 | CL-D-11 | A line without a source in the words is dropped, and is listed as dropped with the reason. What was heard and stands under no line has its time there and a tap to hear it | Unit: no quote, false quote, other child | - | 15 | NOT RUN |
-| CL-D-12 | Two steps: the phone picks the passages that matter (names, skills, praise, correction, safety, plan); the AI writes from those only | Unit: what is not picked is in no request | - | 15 | NOT RUN |
-| CL-D-13 | Gemma 4 on Cloudflare, GPT-OSS 120B on Groq and fixed rules without AI can be chosen and compared; each summary shows which one wrote it. The rules are the default and the free AIs carry the word Experiment. A line of an AI is added and never replaces one of the rules; the same words stand once, as the line of the rules | Component: each choice; Integration: right model asked | rules without network | 15, 37 | NOT RUN |
+| CL-D-12 | Two steps: the phone picks the passages that matter (names, skills, praise, correction, safety, plan); the AI writes from those only | Unit: what is not picked is in no request | - | - | NOT RUN |
+| CL-D-13 | Gemma 4 on Cloudflare, GPT-OSS 120B on Groq and fixed rules without AI can be chosen and compared; each summary shows which one wrote it. The rules are the default and the free AIs carry the word Experiment. A line of an AI is added and never replaces one of the rules; the same words stand once, as the line of the rules **Left out for now (contract 27): tested with the switch on; off, the phone shows the reason.** | Component: each choice; Integration: right model asked | rules without network | 5, 37 | NOT RUN |
 | CL-D-14 | The phone's own AI is offered only where it exists and its Hindi is good enough; else grey with the reason | Unit: missing, no Hindi | grey | 6 | NOT RUN |
-| CL-D-15 | The exact prompt sent can be read, and equals letter by letter what left the phone, also when the request failed | Integration: call caught at the far end | - | 15 | NOT RUN |
-| CL-D-16 | Names are hidden before any text leaves the phone, and hidden again by the server; a passage with an unknown word where a name would stand stays on the phone | Integration: names in every field, in Latin and Hindi letters | body of the request searched | 15 | NOT RUN |
+| CL-D-15 | The exact prompt sent can be read, and equals letter by letter what left the phone, also when the request failed **Left out for now (contract 27): tested with the switch on; off, the phone shows the reason.** | Integration: call caught at the far end | - | - | NOT RUN |
+| CL-D-16 | Names are hidden before any text leaves the phone, and hidden again by the server; a passage with an unknown word where a name would stand stays on the phone | Integration: names in every field, in Latin and Hindi letters | body of the request searched | - | NOT RUN |
 | CL-D-17 | AI full, slow, offline or without a usable answer: the rules answer and a note says so in plain words | Integration: one of each | no network | - | NOT RUN |
 | CL-D-18 | Everything is called a draft; nothing is saved to a child or sent to a parent, and no button offers it | Source: no such address or call; Component: "Draft" is there | - | 15 | NOT RUN |
 | CL-D-19 | One class is one request of under 4,500 tokens in and 3,000 out, silent thinking included. A quote has at most 12 words, word for word from its passage, and the screen shows the whole utterance beside it. An answer that is cut off keeps its complete lines beside all those of the rules, and a note says so | Unit: requests of the three one-hour classes counted; quotes of 12 and 13 words; an answer cut off in the middle of a line; Component: whole utterance beside the quote | - | 35, 38 | NOT RUN |
