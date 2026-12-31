@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-## NOW: P546 (after P543) builds the Class listener in parallel; the founder's phone test of the Voice lab is open (31 Dec 2026)
-**Read only this block.** Next free session number: P550. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
+## NOW: P550 (after P546) builds the Class listener in parallel; the founder's phone test of the Voice lab is open (31 Dec 2026)
+**Read only this block.** Next free session number: P551. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
 
 **Goal 1, Class listener (founder's order, 31 Dec 2026, IN FORCE, word for word: `docs/product/class-listener/ORDER.md`):** a test app for a real phone that records a one-hour class, writes the words on the phone and summarises without asking the coach. Shapes, owners and decisions: `docs/product/class-listener/CONTRACT.md`; facts: `facts/` beside it. A, B, C, D is the order of delivery, not of work (founder). Parent of all tracks: `feat/class-listener`, then `pilot/development`; `main` only with /approve.
 **Goal 2, Voice lab.** `/admin/voice.html`: checked 31 Dec 10:05 UTC, READY: the preview (a4e4acade) equals the merged version in every file the lab uses, the server part answers, 14 real transcriptions from an Android phone all worked; AI feedback never called live, Sarvam's key unknown. The founder's 16 boxes are open.
@@ -12,7 +12,7 @@
 
 | Session | Owns | Status |
 |---|---|---|
-| **P546 Orchestrator**, level 2, OPEN since 10:55 UTC | `session_01GSzEdhhWoJAyqHsxDK6WmQ`: contract, this record, merges, hosted steps, reports | after P543 `session_01GSzEdhsvNmf3CfC2kmQwfT` (level 7), which only passes on late reports and the founder's words. Independent looks at #999 (8933f8c74) and #1002 (6df52eed9) started afresh: two earlier helpers ended without a report |
+| **P550 Orchestrator**, level 3, opened 31 Dec about 11:42 UTC | contract, this record, merges, hosted steps, reports | after P546 `session_01GSzEdhhWoJAyqHsxDK6WmQ` (level 2, passed its token line), which only passes on two helper results: the look at #1003 (2ec05e7d4) and six fresh unseen classes (feat/class-listener-cases-2). P543 `session_01GSzEdhsvNmf3CfC2kmQwfT` and P539 stay open only to post the APK link: ONE short message each, then archive |
 | P528 iPhone, over its token line | `session_01GSzEdhkAo8atvRL1kt76oV`, #999, eea4f7979 | both repairs of look 1 are in; look 2: MERGE once Mac run 52954279884 shows only the "elbow" red and ready-to-merge says success. List: an empty sound file that keeps its journal line shifts the sound behind it by up to 5 s (Sound.swift:69-77); Follow.swift:71 and :62-65 gaps cut or overlapping. The red accuracy sentence stays, is told as FAIL and does not block the merge into feat/class-listener. A further repair needs a successor |
 | P533 hearing | `session_01GSzEdh7b7pffbXu3GH6xg6`, #998 | merged; closed |
 | **P548 emulator journeys** (after P545, closed) | `session_01GSzEdeV1e7LbBGaRZ1RsoJ`, draft #1002, 92b9c875e | look 1 repaired in 92b9c875e; run 52951451384 on 00b288d78: refused, short, offline, killed PASS, call FAIL (silence of the call not written down: app or test, open). Run 52957560584 on d151f1ccc with codec goes; then hour, then look 2 |
