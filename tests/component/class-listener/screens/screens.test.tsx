@@ -44,6 +44,10 @@ describe('Start class', () => {
     expect(text()).toContain('the phone does not ask again'); one('button', 'Open the settings'); expect(p.called('start')).toHaveLength(0); expect(p.files.size).toBe(0);
   });
   it('leaves no class behind when the recorder cannot start', async () => { const p = phone(); p.recorder.start = async () => { throw new Error('busy'); }; await show(p); await fill(); await press('button', 'Start the recording'); expect(text()).toContain('Nothing was recorded'); expect(p.files.size).toBe(0); });
+  it('shows Stop, with the name of the class, when the recorder gave up but records after all', async () => {
+    const p = phone(); let id = ''; p.recorder.start = async x => { id = x; throw new Error('slow'); }; await show(p); await fill(); await press('button', 'Start the recording'); expect(text()).toContain('Nothing was recorded');
+    await act(async () => { p.say({ state: 'recording', classId: id, seconds: 4 }); }); await tick(); one('button', 'Stop the recording'); expect(text()).toContain('Tuesday 5 pm'); expect(file<ClassInfo>(p, 'class.json', id).name).toBe('Tuesday 5 pm'); expect(p.called('live')).toHaveLength(1);
+  });
   it('goes on recording when only the engine fails, and says so', async () => { const p = phone(); p.hearing.live = async () => { throw new Error('no'); }; await show(p); await fill(); await press('button', 'Start the recording'); expect(text()).toContain('The recording goes on.'); one('button', 'Stop the recording'); });
   it('shows Stop as soon as the recorder runs, also while the engine is still starting; its note comes later', async () => {
     const p = phone(); let fail = () => {}; p.hearing.live = () => new Promise<void>((_, no) => { fail = () => no(new Error('no')); }); await show(p); await fill(); await press('button', 'Start the recording');
@@ -179,10 +183,14 @@ describe('Transcript', () => {
   });
   it('marks a doubtful word with a sign and a word for the screen reader, not by colour alone', async () => { await open(phone({ files: withSummary() })); await press('tab', 'Transcript'); expect(one('button', /, doubtful$/).textContent).toContain('?'); });
   it('names the stretches that were not heard', async () => { await open(phone({ files: withSummary(), transcript: transcript(48, { gaps: [{ from: 60, to: 95, why: 'A call had the microphone.' }] }) })); await press('tab', 'Transcript'); expect(text()).toContain('Not heard from 1:00 to 1:35: A call had the microphone.'); });
-  it('keeps the old words when hearing again brings less, and says so', async () => {
-    const p = phone({ files: withSummary(), pieces: pieces(3600) }); p.hearing.run = async () => transcript(0, { to: 3600, gaps: [{ from: 0, to: 3600, why: 'It broke off.' }] }); await open(p); await press('tab', 'Transcript'); await press('button', 'Write the words from the recording');
-    expect(text()).toContain('covers less of the class'); expect(text()).toContain('48 words'); expect(p.files.has(`${ID}/words-shruti.jsonl`)).toBe(false); one('button', 'Write the words from the recording');
+  it('offers to hear again while recorded sound was not heard, adds only what is missing, and offers to write the older summary again', async () => {
+    const whole = { to: 60, gaps: [{ from: 25, to: 40, why: 'It broke off.' }] }, p = phone({ files: withSummary(), transcript: transcript(120, whole) }), more = utterances(120).slice(0, 1).map(u => ({ ...u, from: 52, to: 54, words: [{ ...u.words[0], text: 'शाबाश', from: 52, to: 53 }] }));
+    p.hearing.run = async () => transcript(0, { to: 60, utterances: more }); await open(p); expect(find('button', 'Write it again')).toHaveLength(0); await press('tab', 'Transcript'); expect(text()).toContain('15 s of the recording was not heard'); await press('button', 'Write the words from the recording');
+    expect(text()).toContain('1 word was added'); expect(text()).toContain('121 words'); expect(find('button', 'Write the words from the recording')).toHaveLength(0); await press('button', 'Open the summary'); expect(text()).toContain('Words were added after this summary was made');
+    await again(p); await press('button', /^Open Tuesday/); await press('button', 'Write it again'); expect(p.called('summarise')).toHaveLength(1); expect(text()).not.toContain('Words were added after this summary was made');
   });
+  it('says so when nothing new was heard', async () => { const p = phone({ files: withSummary(), pieces: pieces(3600) }); p.hearing.run = async () => transcript(0, { to: 3600, gaps: [{ from: 0, to: 3600, why: 'It broke off.' }] }); await open(p); await press('tab', 'Transcript'); await press('button', 'Write the words from the recording'); expect(text()).toContain('Nothing new was heard'); expect(text()).toContain('48 words'); one('button', 'Write the words from the recording'); });
+  it('does not offer it when all was heard', async () => { await open(phone({ files: withSummary(), transcript: transcript(48, { to: 60 }) })); await press('tab', 'Transcript'); expect(find('button', 'Write the words from the recording')).toHaveLength(0); });
   it('can hear a class without words from its recording', async () => { const p = phone({ files: kept(), transcript: null }); await open(p); await press('tab', 'Transcript'); await press('button', 'Write the words from the recording'); expect(p.called('run')[0].slice(1, 5)).toEqual([ID, 'shruti', 0, 60]); expect(p.files.get(`${ID}/words-shruti.jsonl`)!.trim().split('\n')).toHaveLength(2); expect(p.called('summarise')).toHaveLength(1); });
 });
 

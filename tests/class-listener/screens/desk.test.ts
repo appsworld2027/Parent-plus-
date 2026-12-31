@@ -1,57 +1,90 @@
 // What the screens do with the files of a class: words are never lost, a running class is never deleted. Invented words only.
 import { describe, expect, it } from 'vitest';
-import type { Transcript } from '../../../listener/core/types.ts';
-import { coversAsMuch, deskOf, newId } from '../../../listener/screens/desk.ts';
-import { ID, info, kept, phone, transcript } from './standin.ts';
+import type { Transcript, Utterance } from '../../../listener/core/types.ts';
+import { deskOf, newId } from '../../../listener/screens/desk.ts';
+import { ID, info, kept, phone, pieces, summary, transcript } from './standin.ts';
 
-const WORDS = `${ID}/words-shruti.jsonl`, lines = (t: Transcript) => t.utterances.map(u => `${JSON.stringify(u)}\n`).join('');
-/** A phone whose engine reads its words from the class folder, as the real one does. */
-function paper(old: Transcript | null, next: Transcript) {
-  const p = phone({ files: kept(old ? { 'words-shruti.jsonl': lines(old) } : {}) });
-  p.hearing.transcript = async () => { const f = p.files.get(WORDS); return f === undefined ? null : { ...(old ?? transcript(0, { runsAs: '' })), utterances: f.split('\n').filter(Boolean).map(l => JSON.parse(l)) }; };
-  p.hearing.run = async () => next; return { p, desk: deskOf(p, { phone: '', system: '', app: '' }) };
+const WORDS = `${ID}/words-shruti.jsonl`, nobody = { phone: '', system: '', app: '' }, gap = (from: number, to: number) => ({ from, to, why: 'The engine broke off.' });
+/** One stretch of speech: a word a second. */
+const says = (id: string, from: number, ...words: string[]): Utterance => ({ id, from, to: from + words.length, voice: null, words: words.map((x, i) => ({ text: x, from: from + i, to: from + i + 0.9, score: 0.9, doubtful: false })) });
+const heardAs = (utterances: Utterance[], more: Partial<Transcript> = {}): Transcript => transcript(0, { to: 3600, ...more, utterances });
+/** A phone with these words in the class folder, written in the engine's own way of spacing. */
+function paper(old: Transcript | null, more: Record<string, string> = {}) {
+  const lines = old?.utterances.map(u => JSON.stringify(u).replace('{"id":', '{ "id": ')) ?? [], p = phone({ files: kept({ ...(old ? { 'words-shruti.jsonl': lines.map(l => `${l}\n`).join('') } : {}), ...more }), transcript: old, pieces: pieces(3600) });
+  let next = heardAs([]); p.hearing.run = async () => next; const desk = deskOf(p, nobody); return { p, desk, lines, again: (t: Transcript) => { next = t; return desk.hearAgain(info(), 3600); }, file: () => (p.files.get(WORDS) ?? '').split('\n').filter(Boolean), words: async () => (await desk.open(ID)).transcript!.utterances.map(u => u.words.map(x => x.text).join(' ')) };
 }
-const gap = (from: number, to: number) => ({ from, to, why: 'The engine broke off.' });
 
-describe('hearing a class again', () => {
-  const old = transcript(48, { to: 3600, gaps: [gap(20, 3600)] });
-  it.each([
-    ['nothing but one gap', transcript(0, { to: 3600, gaps: [gap(0, 3600)] })],
-    ['no word and no gap: silence is not better than words', transcript(0, { to: 3600 })],
-    ['fewer words and a longer gap', transcript(24, { to: 3600, gaps: [gap(10, 3600)] })],
-    ['fewer words, though it says it heard everything', transcript(12, { to: 3600 })],
-  ])('keeps the words that are there when the new result has %s', async (_, next) => {
-    const { p, desk } = paper(old, next), before = p.files.get(WORDS), r = await desk.hearAgain(info(), 3600);
-    expect(r.kept).toBe(true); expect(r.words.utterances).toEqual(old.utterances); expect(p.files.get(WORDS)).toBe(before); expect((await desk.open(ID)).transcript!.gaps).toEqual(old.gaps);
+describe('hearing a class again only fills, it never replaces', () => {
+  it('a new hearing that reaches the end but fails in the middle takes nothing away there', async () => {
+    const old = heardAs([says('u0', 10, 'one', 'two'), says('u1', 390, 'good', 'words'), says('u2', 2990, 'three')], { gaps: [gap(3000, 3600)] }), x = paper(old);
+    const { added } = await x.again(heardAs([says('u0', 10, 'one', 'two'), says('u1', 2990, 'three'), says('u2', 3300, 'the', 'end')], { gaps: [gap(390, 420)] }));
+    expect(added).toBe(2); expect(await x.words()).toEqual(['one two', 'good words', 'three', 'the end']); for (const l of x.lines) expect(x.file()).toContain(l);
+    const now = await x.desk.open(ID); expect(now.transcript!.gaps).toEqual([]); expect(now.unheard).toBe(0);
   });
-  it('takes the new words when they cover more, and keeps their gaps with them', async () => {
-    const next = transcript(400, { to: 3600, gaps: [gap(1800, 1830)] }), { p, desk } = paper(old, next), r = await desk.hearAgain(info(), 3600);
-    expect(r.kept).toBe(false); const now = (await desk.open(ID)).transcript!; expect(now.utterances.map(u => u.words)).toEqual(next.utterances.map(u => u.words)); expect(now.utterances).toEqual(r.words.utterances);
-    const before = new Set(old.utterances.map(u => u.id)); expect(now.utterances.filter(u => before.has(u.id)), 'a summary of the old words must not point at new ones').toEqual([]); expect(new Set(now.utterances.map(u => u.id)).size).toBe(next.utterances.length); expect(now.gaps).toEqual([gap(1800, 1830)]);
+  it('one new word in the place of thirty changes nothing', async () => {
+    const thirty = says('u0', 100, ...Array.from({ length: 30 }, (_, i) => `w${i}`)), x = paper(heardAs([thirty], { gaps: [gap(1800, 3600)] })); await x.again(heardAs([says('u0', 110, 'hm'), says('u1', 2000, 'later')]));
+    expect(await x.words()).toEqual([thirty.words.map(w => w.text).join(' '), 'later']); expect(x.file()[0]).toBe(x.lines[0]);
   });
-  it('keeps the reason when there were no words before and there are none now', async () => { const { desk } = paper(null, transcript(0, { to: 60, gaps: [gap(0, 60)] })); expect((await desk.hearAgain(info(), 60)).kept).toBe(false); expect((await desk.open(ID)).transcript!.gaps).toEqual([gap(0, 60)]); });
-  it('writes nothing when the old words cannot be read', async () => { const { p, desk } = paper(old, transcript(400)); p.hearing.transcript = async () => { throw new Error('no'); }; const before = p.files.get(WORDS); await expect(desk.hearAgain(info(), 3600)).rejects.toThrow(); expect(p.files.get(WORDS)).toBe(before); });
-  it('counts gaps that lie over each other once, and a stretch after the end not at all', () => {
-    const a = transcript(48, { to: 100, gaps: [gap(50, 80), gap(60, 90)] }), b = transcript(48, { to: 100, gaps: [gap(50, 90), gap(100, 500)] }); expect(coversAsMuch(a, b, 100)).toBe(true); expect(coversAsMuch(b, a, 100)).toBe(true);
-    expect(coversAsMuch(transcript(48, { to: 100, gaps: [gap(50, 95)] }), a, 100)).toBe(false);
+  it('of a stretch that lies over old words only the free words are added, on both sides', async () => {
+    const x = paper(heardAs([says('u0', 12, 'c', 'd')])), { added } = await x.again(heardAs([says('u0', 10, 'a', 'b', 'C', 'D', 'e')])); expect(added).toBe(3); expect(await x.words()).toEqual(['a b', 'c d', 'e']); const ids = (await x.desk.open(ID)).transcript!.utterances.map(u => u.id); expect(new Set(ids).size).toBe(3); expect(ids[1]).toBe('u0');
   });
+  it('words without times of their own are not cut: the whole stretch is left out', async () => { const u = says('u0', 10, 'a', 'b', 'c', 'd'); for (const w of u.words) { w.from = 10; w.to = 14; } const x = paper(heardAs([says('u0', 13, 'old')])); expect((await x.again(heardAs([u]))).added).toBe(0); expect(await x.words()).toEqual(['old']); });
+  it('hearing again twice adds nothing twice', async () => {
+    const x = paper(heardAs([says('u0', 12, 'c')])), next = heardAs([says('u0', 10, 'a', 'b', 'C', 'd'), says('u1', 50, 'e')]); await x.again(next); const once = x.file(); expect((await x.again(next)).added).toBe(0); expect(x.file()).toEqual(once);
+  });
+  it('interrupted halfway loses nothing: the engine breaks off, or the phone cannot write', async () => {
+    const x = paper(heardAs([says('u0', 10, 'one')], { gaps: [gap(1000, 3600)] })), next = heardAs([says('u0', 2000, 'two')], { gaps: [gap(0, 1900), gap(2100, 3600)] }), run = x.p.hearing.run, write = x.p.recorder.write;
+    x.p.hearing.run = async () => { throw new Error('Stopped'); }; await expect(x.again(next)).rejects.toThrow(); expect(x.file()).toEqual(x.lines); x.p.hearing.run = run;
+    x.p.recorder.write = async () => { throw new Error('full'); }; await expect(x.again(next)).rejects.toThrow(); expect(x.file()).toEqual(x.lines);
+    x.p.recorder.write = async (id, name, text) => { if (name.startsWith('again')) throw new Error('full'); return write(id, name, text); }; await expect(x.again(next)).rejects.toThrow(); expect(await x.words()).toEqual(['one', 'two']);
+    x.p.recorder.write = write; expect((await x.again(next)).added).toBe(0); expect(await x.words()).toEqual(['one', 'two']); const now = await x.desk.open(ID); expect(now.transcript!.gaps.map(g => [g.from, g.to])).toEqual([[1000, 1900], [2100, 3600]]); expect(now.unheard).toBe(2400);
+  });
+  it('writes nothing when the old words cannot be read', async () => { const x = paper(heardAs([says('u0', 1, 'one')])); x.p.hearing.transcript = async () => { throw new Error('no'); }; await expect(x.again(heardAs([says('u0', 50, 'two')]))).rejects.toThrow(); expect(x.file()).toEqual(x.lines); });
+  it('keeps the reason when there were no words before and there are none now', async () => { const x = paper(null); expect((await x.again(heardAs([], { gaps: [gap(0, 3600)] }))).added).toBe(0); expect((await x.desk.open(ID)).transcript!.gaps).toEqual([gap(0, 3600)]); });
+  it('counts as not heard only what was recorded: not the stretch of a call', async () => { const x = paper(heardAs([says('u0', 1, 'one')], { gaps: [gap(100, 110)] })); expect((await x.desk.open(ID)).unheard).toBe(10); x.p.recorder.pieces = async () => pieces(3600, [20, 21]); expect((await x.desk.open(ID)).unheard).toBe(0); });
+  it('every old utterance is still there, unchanged, after any new result (300 made by chance)', async () => {
+    let seed = 7; const r = (n: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n); };
+    const some = () => { const all: Utterance[] = []; for (let at = r(9), i = 0; at < 90; i++) { const n = 1 + r(6); all.push(says(`u${i}`, at + r(10) / 10, ...Array.from({ length: n }, () => `w${r(99)}`))); at += n + 1 + r(12); } return heardAs(all.filter(() => r(4) > 0), { to: 100 + r(3500), gaps: r(2) ? [gap(r(50), 50 + r(50))] : [] }); };
+    for (let k = 0; k < 300; k++) {
+      const old = some(), x = paper(old), next = some(); await x.again(next); const file = x.file(), all = file.map(l => JSON.parse(l) as Utterance), fresh = all.filter(u => !old.utterances.some(o => o.id === u.id));
+      expect(file.filter(l => x.lines.includes(l)), `case ${k}`).toEqual(x.lines); expect(all.map(u => u.from)).toEqual([...all.map(u => u.from)].sort((a, b) => a - b)); expect(new Set(all.map(u => u.id)).size).toBe(all.length);
+      for (const u of fresh) for (const o of old.utterances) expect(u.from < o.to && u.to > o.from, `case ${k}: ${u.id} over ${o.id}`).toBe(false);
+      const free = next.utterances.flatMap(u => u.words).filter(w => !old.utterances.some(o => w.from < o.to && w.to > o.from)); expect(fresh.flatMap(u => u.words)).toEqual(free); expect((await x.again(next)).added).toBe(0); expect(x.file()).toEqual(file);
+    }
+  });
+  it('knows which summaries were made before the new words, until they are written again', async () => {
+    const x = paper(heardAs([says('u0', 1, 'one')]), { 'summary-shruti-rules.json': JSON.stringify(summary()) }); await x.again(heardAs([])); expect((await x.desk.open(ID)).older).toEqual([]); await x.again(heardAs([says('u0', 50, 'two')])); const now = await x.desk.open(ID); expect(now.older).toEqual(['rules']);
+    await x.desk.summary(info(), now.transcript!, 'rules'); expect((await x.desk.open(ID)).older).toEqual([]);
+  });
+  it('a summary that was being written while words were added is one from before them', async () => {
+    const x = paper(heardAs([says('u0', 1, 'one')])); let ready = () => {}; x.p.summarise = () => new Promise(done => { ready = () => done(summary()); }); const slow = deskOf(x.p, nobody), work = slow.summary(info(), (await slow.open(ID)).transcript!, 'rules');
+    x.p.hearing.run = async () => heardAs([says('u0', 50, 'two')]); await slow.hearAgain(info(), 3600); ready(); await work; expect((await slow.open(ID)).older).toEqual(['rules']);
+  });
+});
+
+describe('one class after the other', () => {
+  it('the late end of one class does not stop the engine of the next', async () => {
+    const p = phone(), desk = deskOf(p, nobody), first = info({ id: 'c-1' }), second = info({ id: 'c-2' }); let ready = () => {}; const live = p.hearing.live; p.hearing.live = () => new Promise<void>(done => { ready = done; });
+    await desk.begin(first); await desk.stop('c-1'); const end = desk.finish('c-1'); p.hearing.live = live; await desk.begin(second); ready(); await end; expect(p.called('stopLive')).toHaveLength(0); await desk.stop('c-2'); await desk.finish('c-2'); expect(p.called('stopLive')).toHaveLength(1);
+  });
+  it('a start that gave up although it records is a start', async () => { const p = phone(), desk = deskOf(p, nobody), start = p.recorder.start; p.recorder.start = async id => { await start(id); throw new Error('slow'); }; await desk.begin(info()); expect(p.files.has(`${ID}/class.json`)).toBe(true); expect(p.called('remove')).toHaveLength(0); expect(p.called('live')).toHaveLength(1); });
 });
 
 describe('a class that is being recorded', () => {
   it('is told as recording before the engine is ready, and stop waits for the engine to have begun', async () => {
-    const p = phone(), desk = deskOf(p, { phone: '', system: '', app: '' }); let ready = () => {}; p.hearing.live = () => new Promise<void>(done => { ready = done; });
+    const p = phone(), desk = deskOf(p, nobody); let ready = () => {}; p.hearing.live = () => new Promise<void>(done => { ready = done; });
     const { hears } = await desk.begin(info()); expect((await p.recorder.status()).state).toBe('recording');
     await desk.stop(ID); const end = desk.finish(ID); await Promise.resolve(); expect(p.called('stopLive')).toHaveLength(0); ready(); await end; expect(p.called('stopLive')).toHaveLength(1); expect(await hears).toBe(true);
   });
   it.each(['recording', 'silenced'] as const)('cannot be deleted, alone or with all: %s', async state => {
-    const p = phone({ files: kept(), status: { state, classId: ID } }), desk = deskOf(p, { phone: '', system: '', app: '' });
+    const p = phone({ files: kept(), status: { state, classId: ID } }), desk = deskOf(p, nobody);
     await expect(desk.remove(ID)).rejects.toThrow(); await expect(desk.removeAll()).rejects.toThrow(); expect(p.called('remove')).toHaveLength(0); expect(p.called('removeAll')).toHaveLength(0); expect((await desk.list())[0]).toMatchObject({ id: ID, running: true });
     p.say({ state: 'stopped' }); expect((await desk.list())[0].running).toBe(false); await desk.remove(ID); expect(p.files.size).toBe(0);
   });
   it('cannot be deleted while the recorder is only just starting', async () => {
-    const p = phone(), desk = deskOf(p, { phone: '', system: '', app: '' }); let go = () => {}; p.recorder.start = () => new Promise<void>(done => { go = done; }); const begun = desk.begin(info()); await new Promise(r => setTimeout(r, 0));
+    const p = phone(), desk = deskOf(p, nobody); let go = () => {}; p.recorder.start = () => new Promise<void>(done => { go = done; }); const begun = desk.begin(info()); await new Promise(r => setTimeout(r, 0));
     await expect(desk.remove(ID)).rejects.toThrow(); expect((await desk.list())[0].running).toBe(true); go(); await begun; expect(p.files.has(`${ID}/class.json`)).toBe(true);
   });
-  it('is not deleted when the recorder does not say what it does', async () => { const p = phone({ files: kept() }), desk = deskOf(p, { phone: '', system: '', app: '' }); p.recorder.status = async () => { throw new Error('no'); }; await expect(desk.remove(ID)).rejects.toThrow(); expect(p.files.size).toBe(1); });
+  it('is not deleted when the recorder does not say what it does', async () => { const p = phone({ files: kept() }), desk = deskOf(p, nobody); p.recorder.status = async () => { throw new Error('no'); }; await expect(desk.remove(ID)).rejects.toThrow(); expect(p.files.size).toBe(1); });
 });
 it('two starts within the same second are two classes, and the number suits a folder', () => { const a = newId(new Date('2026-12-31T10:15:00.120Z')), b = newId(new Date('2026-12-31T10:15:00.121Z')); expect(a).not.toBe(b); expect(a < b).toBe(true); expect(a).toMatch(/^[A-Za-z0-9_-]{1,64}$/); });

@@ -33,6 +33,8 @@ export function Screens({ recorder, hearing, gate, summarise, Compare, phoneAi: 
     go({ on: 'list' });
   })(); return () => { live = false; }; }, [recorder, desk]);
   useEffect(() => { if (at?.on === 'list') void refresh(); }, [at, refresh]);
+  // A start that gave up, but the recorder records after all: its Stop must be on the screen.
+  useEffect(() => { let live = true; const off = recorder.onStatus(x => { if (x.classId && (x.state === 'recording' || x.state === 'silenced')) void desk.late(x.classId).then(late => { if (live && late) go({ on: 'listening', ...late }); }); }); return () => { live = false; off(); }; }, [recorder, desk]);
   const home = useCallback(() => go({ on: 'list' }), []), held = useRef(false);
   useEffect(() => { if (Platform.OS !== 'android') return; const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (at?.on !== 'start' && at?.on !== 'class') return false; if (!(at.on === 'start' && held.current)) home(); return true; }); return () => sub.remove(); }, [at, home]);
 

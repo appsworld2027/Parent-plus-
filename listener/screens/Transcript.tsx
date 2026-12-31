@@ -3,7 +3,7 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from '
 import { FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Transcript as Words } from '../core/types.ts';
-import { clock, count, ENGINES, STAYS } from '../report/words.ts';
+import { clock, count, ENGINES, span, STAYS } from '../report/words.ts';
 import { Button, c, Card, P, s, Say, TAP, Text, useStill, w } from './kit.tsx';
 import { type Player, usePlayer } from './player.ts';
 import { placeOf, type Row, rowsOf } from './rows.ts';
@@ -27,7 +27,7 @@ function Controls({ player, end, follow, onFollow }: { player: Player; end: numb
       <Button label="+ 10 s" name="On 10 seconds" onPress={() => go(player.get().at + 10)} /><Text style={{ fontVariant: ['tabular-nums'] }} aria-label={`At ${clock(at)} of ${clock(end)}`}>{`${clock(at)} / ${clock(end)}`}</Text></View></View></View>;
 }
 
-export function Transcript({ words: t, end, player, onAgain, again }: { words: Words | null; end: number; player: Player; /** The same engine on the whole recording. */ onAgain: () => void; again: 'idle' | 'working' | 'failed' | /** The new words covered less, the old ones stay. */ 'kept' }) {
+export function Transcript({ words: t, end, unheard, older, onSummary, player, onAgain, again }: { words: Words | null; end: number; /** Seconds recorded that no engine finished hearing. */ unheard: number; /** A summary was made before words were added. */ older: boolean; onSummary: () => void; player: Player; /** The same engine on the whole recording. */ onAgain: () => void; again: 'idle' | 'working' | 'failed' | /** Done: so many words are new. */ number }) {
   const edge = useSafeAreaInsets(), still = useStill(), rows = useMemo(() => (t ? rowsOf(t) : []), [t]), place = usePlayer(player, x => { const p = x.key === null ? { row: -1, word: -1 } : placeOf(rows, x.at); return `${p.row} ${p.word}`; }), [row, word] = place.split(' ').map(Number);
   const list = useRef<FlatList<Row>>(null), [follow, setFollow] = useState(true), later = useRef<ReturnType<typeof setTimeout> | null>(null), plays = usePlayer(player, x => x.playing);
   const show = useCallback((index: number, animated: boolean) => list.current?.scrollToIndex({ index, viewPosition: 0.3, animated }), []);
@@ -35,10 +35,12 @@ export function Transcript({ words: t, end, player, onAgain, again }: { words: W
   useEffect(() => () => { if (later.current) clearTimeout(later.current); }, []);
   const play = useCallback((from: number) => { setFollow(true); player.play('transcript', from); }, [player]);
   const all = useMemo(() => t?.utterances.flatMap(u => u.words) ?? [], [t]), doubtful = useMemo(() => all.filter(x => x.doubtful).length, [all]), to = all.at(-1)?.to ?? 0;
-  const hear = <>{again === 'working' ? <Card><P>The engine hears the recording again. This can take many minutes. Keep the app open.</P></Card> : <Button label="Write the words from the recording" onPress={onAgain} />}{again === 'failed' && <Card tone="bad"><P>The engine could not do it. The recording is safe.</P></Card>}<Say tone="warn">{again === 'kept' ? 'What the engine heard now covers less of the class than the words you have. Your words stay as they were.' : null}</Say></>;
+  const hear = <>{again === 'working' ? <Card><P>The engine hears the recording again. This can take many minutes. Keep the app open.</P></Card> : <Button label="Write the words from the recording" onPress={onAgain} />}{again === 'failed' && <Card tone="bad"><P>The engine could not do it. The recording is safe.</P></Card>}</>;
   const head = <View style={[s.stack, { paddingBottom: 14 }]}>{t && <P small>{`${ENGINES[t.engine]}${t.runsAs && t.runsAs !== t.engine ? ` (${t.runsAs})` : ''}. ${STAYS[t.stays]}. ${count(all.length, 'word')}, ${doubtful} doubtful.`}</P>}
     {all.length ? <P small>Tap a word to hear it. A question mark means the engine was not sure.</P> : <><Card><P>No words were heard in this class.</P></Card>{end > 0 && hear}</>}
-    {all.length > 0 && end - to > 60 && <><Card tone="warn"><P>{`The last words are at ${clock(to)}, the recording ends at ${clock(end)}. If somebody spoke after that, the engine did not hear it.`}</P></Card>{hear}</>}</View>;
+    <Say>{typeof again !== 'number' ? null : again ? `${count(again, 'word')} ${again === 1 ? 'was' : 'were'} added. The words you had stay as they were.` : 'Nothing new was heard. The words you had stay as they were.'}</Say>
+    {older && <><P>The summary was made before the new words. You can write it again there.</P><Button label="Open the summary" onPress={onSummary} /></>}
+    {all.length > 0 && (end - to > 60 || unheard > 1) && <>{unheard > 1 && <Card tone="warn"><P>{`${span(unheard)} of the recording was not heard by the engine. It can hear the recording again and add only what is missing.`}</P></Card>}{end - to > 60 && <Card tone="warn"><P>{`The last words are at ${clock(to)}, the recording ends at ${clock(end)}. If somebody spoke after that, the engine did not hear it.`}</P></Card>}{hear}</>}</View>;
   return <View style={{ flex: 1 }}>
     <FlatList ref={list} style={{ flex: 1 }} data={rows} extraData={place} keyExtractor={r => r.key} renderItem={({ item, index }) => <Line row={item} now={index === row ? word : -1} onPlay={play} />} ListHeaderComponent={head} contentContainerStyle={[s.body, { gap: 0, paddingTop: 4 }]}
       initialNumToRender={10} maxToRenderPerBatch={8} windowSize={7} onScrollBeginDrag={() => setFollow(false)}

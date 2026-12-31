@@ -42,7 +42,7 @@ export function phone(start: { files?: Record<string, string>; status?: Partial<
   };
   const hearing: Hearing = {
     abilities: async () => start.abilities ?? ABILITIES, download: async (id, on) => { did('download', id); on(0.5); return ability(id, { languages: ['hi'] }); }, live: async (...a) => { did('live', ...a); }, stopLive: async () => { did('stopLive'); }, cancel: async () => { did('cancel'); },
-    run: async (...a) => { did('run', ...a); return transcript(24); }, transcript: async () => (start.transcript === undefined ? transcript() : start.transcript), onUtterance: f => { onWords.add(f); return () => onWords.delete(f); },
+    run: async (...a) => { did('run', ...a); return transcript(24); }, transcript: async (id, engine) => { const f = files.get(`${id}/words-${engine}.jsonl`), base = start.transcript === undefined ? transcript() : start.transcript; return f === undefined ? base : { ...(base ?? transcript(0, { runsAs: '' })), utterances: f.split('\n').filter(Boolean).map(l => JSON.parse(l) as Utterance) }; }, onUtterance: f => { onWords.add(f); return () => onWords.delete(f); },
   };
   const gate: Gate = {
     signIn: async (email, _password) => { did('signIn', email); if (start.admin === false) return { ok: true, admin: false }; signed = true; return { ok: true, admin: true }; }, signOut: async () => { did('signOut'); signed = false; },

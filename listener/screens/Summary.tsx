@@ -39,8 +39,8 @@ function Missing({ made: { engine, ai }, ratings, onRatings }: { made: Made; rat
       <Field label="What is missing" hint="It stays on this phone" value={text} onChange={setText} tall /><Button label="Add" name="Add what is missing" off={!text.trim()} onPress={() => { onRatings([...ratings, { engine, ai, line: null, verdict: 'missing', part, text: text.trim() }]); setText(''); }} /></>}</Fold></View>;
 }
 
-export function Summary({ info, words, summaries, shown, onShow, writing, failed, canWrite, ratings, onRatings, onWrite, player, cloud, phoneAi }: {
-  info: ClassInfo; words: Transcript | null; summaries: Made[]; shown: AiId; onShow: (ai: AiId) => void; writing: AiId | null; failed: AiId | null; canWrite: boolean; ratings: Rating[]; onRatings: (r: Rating[]) => void; onWrite: (ai: AiId) => void; player: Player; cloud: Cloud; phoneAi?: Ability<AiId>;
+export function Summary({ info, words, summaries, older, shown, onShow, writing, failed, canWrite, ratings, onRatings, onWrite, player, cloud, phoneAi }: {
+  info: ClassInfo; words: Transcript | null; summaries: Made[]; /** Made before words were added. */ older: AiId[]; shown: AiId; onShow: (ai: AiId) => void; writing: AiId | null; failed: AiId | null; canWrite: boolean; ratings: Rating[]; onRatings: (r: Rating[]) => void; onWrite: (ai: AiId) => void; player: Player; cloud: Cloud; phoneAi?: Ability<AiId>;
 }) {
   const made = summaries.find(x => x.ai === shown) ?? null, ais = aisOf(cloud, phoneAi), [next, setNext] = useState<AiId>('rules'), pick = ais.find(a => a.id === next)?.ready ? next : 'rules';
   const engine = made?.engine ?? info.engine, verdict = (id: string) => { const r = ratings.find(x => x.line === id && x.engine === engine && x.ai === shown); return r && r.verdict !== 'missing' ? r.verdict : null; };
@@ -53,6 +53,7 @@ export function Summary({ info, words, summaries, shown, onShow, writing, failed
     <Say tone="bad">{failed ? `${AIS[failed]} could not write the summary. Your recording and its words are safe.` : null}</Say>
     {failed && !writing && <Button label="Try again" onPress={() => onWrite(failed)} />}
     {summaries.length > 1 && <Choices label="Which summary">{summaries.map(x => <Choice key={x.ai} name={AIS[x.ai]} on={shown === x.ai} onPress={() => onShow(x.ai)} />)}</Choices>}
+    {made && older.includes(shown) && !writing && <Card tone="warn"><P>Words were added after this summary was made, so it does not know them. Written again, its lines and your ratings of them are replaced.</P><Button label="Write it again" name="Write it again" off={!ais.find(a => a.id === shown)?.ready} onPress={() => onWrite(shown)} />{!ais.find(a => a.id === shown)?.ready && <P small>{`${AIS[shown]} cannot write now. Below, under “Write it with another AI”, you can sign in or choose another.`}</P>}</Card>}
     {made && <View testID="summary" style={{ gap: 14 }}>
       <P small>{made.ai !== 'rules' && !made.lines.some(l => l.by === 'ai') ? `Asked: ${AIS[made.ai]}. Written by: ${AIS.rules}` : `Written by: ${AIS[made.ai]}`}</P>{made.note && <Card tone="warn"><P>{made.note}</P></Card>}
       <H>Class summary</H>{(['done', 'worked', 'hard'] as const).map(p => <View key={p} style={s.stack}><H level={3}>{PARTS[p]}</H>{lines(p).length ? draw(lines(p)) : none}</View>)}
