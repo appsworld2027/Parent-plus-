@@ -24,7 +24,7 @@ class FilesTest {
     store.write("c1", "class.json", "{\"name\":\"नमस्ते\"}"); assertEquals("{\"name\":\"नमस्ते\"}", store.read("c1", "class.json"))
   }
   @Test fun `a small file is written whole or not at all`() {
-    store.write("c1", "ratings.json", "old")
+    store.write("c1", "class.json", "{}"); store.write("c1", "ratings.json", "old")
     File(store.dir("c1"), ".ratings.json.tmp").writeText("ha") // a write that was cut off
     assertEquals("old", store.read("c1", "ratings.json"))
     store.write("c1", "ratings.json", "new"); assertEquals("new", store.read("c1", "ratings.json"))
@@ -35,6 +35,24 @@ class FilesTest {
     store.write("c1", "class.json", "{}"); File(store.dir("c1"), "000001.aac").writeBytes(byteArrayOf(1)); File(store.dir("c1"), "cut-0-1000.wav").writeBytes(byteArrayOf(1, 2))
     assertArrayEquals(byteArrayOf(1, 2), store.bytes("c1", "cut-0-1000.wav"))
     refused { store.bytes("c1", "000001.aac") }; refused { store.bytes("c1", "class.json") }
+  }
+  @Test fun `drop takes away only what cut made`() {
+    store.write("c1", "class.json", "{}"); val cut = File(store.dir("c1"), "cut-0-1000.wav").apply { writeBytes(byteArrayOf(1)) }; val piece = File(store.dir("c1"), "000001.aac").apply { writeBytes(byteArrayOf(1)) }
+    for (name in listOf("000001.aac", "class.json", "pieces.jsonl", "recorder.json", "../c1/cut-0-1000.wav", "cut-0-1000.wav/..", "cut-a-b.wav", "")) refused { store.drop("c1", name) }
+    assertTrue(cut.isFile); assertTrue(piece.isFile); store.drop("c1", "cut-0-1000.wav"); assertFalse(cut.exists()); store.drop("c1", "cut-0-1000.wav"); assertTrue(piece.isFile)
+    val stubborn = ClassStore(root) { false }; cut.writeBytes(byteArrayOf(1)); assertThrows(IllegalStateException::class.java) { stubborn.drop("c1", "cut-0-1000.wav") }
+  }
+  @Test fun `no write after a delete makes the class again`() {
+    val names = listOf("summary-a-b.json", "ratings.json", "class.json")
+    store.write("c1", "class.json", "{}"); store.remove("c1"); for (n in names) { assertThrows(n, IllegalStateException::class.java) { ClassStore(root).write("c1", n, "x") }; assertFalse(store.dir("c1").exists()) }
+    store.write("c2", "class.json", "{}"); store.removeAll(); for (n in names) { assertThrows(n, IllegalStateException::class.java) { store.write("c2", n, "x") }; assertFalse(store.dir("c2").exists()) }
+    assertThrows(IllegalStateException::class.java) { store.write("never", "summary-a-b.json", "x") }; assertFalse(store.dir("never").exists())
+    store.write("c3", "class.json", "{}"); store.write("c3", "ratings.json", "[]"); assertEquals("[]", store.read("c3", "ratings.json"))
+  }
+  @Test fun `a delete that cannot be finished never breaks the start, but is told to the one who asked`() {
+    val gone = File(root, "classes/.gone-c1").apply { mkdirs() }; store.write("c2", "class.json", "{}")
+    ClassStore(root) { false }.sweep(); ClassStore(root) { throw SecurityException("no") }.sweep(); assertTrue(gone.exists())
+    assertThrows(IllegalStateException::class.java) { ClassStore(root) { false }.removeAll() }; store.sweep(); assertFalse(gone.exists())
   }
   @Test fun `delete one takes the whole folder, delete all takes everything and the voice sample`() {
     store.write("c1", "class.json", "{}"); store.write("c2", "class.json", "{}"); File(root, "coach-voice").apply { mkdirs() }.resolve("sample.bin").writeText("v")

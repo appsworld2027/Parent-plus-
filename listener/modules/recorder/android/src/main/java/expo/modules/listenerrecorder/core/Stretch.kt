@@ -32,7 +32,12 @@ class Stretch(private val dir: File, private val pieces: List<Piece>, private va
       zeros(end)
     } finally { decoder?.close() }
   }
-  private companion object { const val WARM = 2L * FRAME }
+  companion object {
+    private const val WARM = 2L * FRAME
+    /** How far the sound in the closed files reaches. Until the class is closed, the last `delay` samples of a file are still in the encoder.
+     *  The ledger is read first: it says "stopped" only when the last line of the journal is written. */
+    fun end(dir: File, delay: Int): Long { val closed = Ledger.read(dir)?.state == "stopped"; val end = Journal(dir).pieces().lastOrNull()?.end ?: 0; return if (closed) end else maxOf(0L, end - delay) }
+  }
 }
 
 object Delay {

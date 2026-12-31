@@ -7,7 +7,8 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RecordingTest {
-  private class Ears : PcmTap.Ear { val got = ArrayList<Short>(); var next: Long? = null; var first = -1L; val said = mutableListOf<String>()
+  private class Ears : PcmTap.Ear { val got = ArrayList<Short>(); var next: Long? = null; var first = -1L; val said = java.util.concurrent.CopyOnWriteArrayList<String>()
+    fun done() = also { until("the class ended for this engine") { "stop" in said } }
     override fun onStart(classId: String) { said.add("start $classId") }
     override fun onPcm(samples: ShortArray, firstSample: Long) { if (next == null) first = firstSample else assertEquals(next, firstSample); next = firstSample + samples.size; samples.forEach { got.add(it) } }
     override fun onStop() { said.add("stop") } }
@@ -24,13 +25,13 @@ class RecordingTest {
     assertTrue(p.last().end >= 320_000); assertEquals("""{"file":"000001.aac","from":0,"to":4.992,"silenced":false,"missing":0}""", File(r.dir, "pieces.jsonl").readLines()[0])
   }
   @Test fun `every sample of the class comes back from the files`() { val r = Run(chunks = 200, delay = 1_600); assertArrayEquals(ShortArray(320_000) { mark(it.toLong()) }, hear(r.dir, 0, 320_000, delay = 1_600)) }
-  @Test fun `the engines hear every sample once, with its place`() { val e = listen(Ears()); Run(chunks = 50); assertEquals(listOf("start class-1", "stop"), e.said); assertArrayEquals(ShortArray(80_000) { mark(it.toLong()) }, e.got.toShortArray()) }
+  @Test fun `the engines hear every sample once, with its place`() { val e = listen(Ears()); Run(chunks = 50); e.done(); assertEquals(listOf("start class-1", "stop"), e.said); assertArrayEquals(ShortArray(80_000) { mark(it.toLong()) }, e.got.toShortArray()) }
   @Test fun `an engine that comes late is told which class it is and where it starts`() {
-    val late = Ears(); Run(chunks = 30, onTell = { r, _ -> if (r.seconds >= 1.0 && ears.isEmpty()) listen(late) }); assertEquals(listOf("start class-1", "stop"), late.said); assertTrue(late.first >= 16_000)
+    val late = Ears(); Run(chunks = 30, onTell = { r, _ -> if (r.seconds >= 1.0 && ears.isEmpty()) listen(late) }); late.done(); assertEquals(listOf("start class-1", "stop"), late.said); assertTrue(late.first >= 16_000)
   }
   @Test fun `an engine that breaks never stops the class nor the other engines`() {
     listen(object : PcmTap.Ear { override fun onStart(classId: String) = throw IllegalStateException("x"); override fun onPcm(samples: ShortArray, firstSample: Long) = throw OutOfMemoryError("x"); override fun onStop() = throw IllegalStateException("x") })
-    val good = listen(Ears()); val r = Run(chunks = 50); assertEquals(StopReason.ASKED, r.reason); assertEquals(80_000, good.got.size)
+    val good = listen(Ears()); val r = Run(chunks = 50); assertEquals(StopReason.ASKED, r.reason); assertEquals(80_000, good.done().got.size)
   }
   @Test fun `a call is counted as missing, keeps its time and the class goes on after it`() {
     val clock = FakeClock(); val r = Run(clock = clock, chunks = 300, source = { FakeMic(clock, hidden = { it in 100 until 160 }) })
@@ -77,7 +78,19 @@ class RecordingTest {
   @Test fun `encoders that keep breaking end the class with a reason`() { val r = Run(chunks = 500, encoder = { FakeEncoder(breakAfter = 5) }); assertEquals(StopReason.ERROR, r.reason); assertEquals("stopped", Ledger.read(r.dir)!!.state) }
   @Test fun `a class can go on after it was stopped`() {
     val a = Run(chunks = 73); val end = a.pieces.last().end; val e = listen(Ears()); val b = Run(dir = a.dir, chunks = 80)
-    assertEquals(end, e.first); assertEquals("000003.aac", b.pieces[2].file); assertEquals(end, b.pieces[2].first); assertArrayEquals(ShortArray(8_000) { mark(it + 100L) }, hear(a.dir, end + 100, 8_000)); assertEquals(end / 16_000.0 + 8.0, b.told.last().seconds, 0.001)
+    assertEquals(end, e.done().first); assertEquals("000003.aac", b.pieces[2].file); assertEquals(end, b.pieces[2].first); assertArrayEquals(ShortArray(8_000) { mark(it + 100L) }, hear(a.dir, end + 100, 8_000)); assertEquals(end / 16_000.0 + 8.0, b.told.last().seconds, 0.001)
+  }
+  @Test fun `what is read back during a class is what was said, although the encoder gives its sound late`() {
+    for (delay in listOf(0, 1_600, 2_048)) {
+      val dir = folder(); var read = 0L; var wrong = 0; var looks = 0; var back = false
+      val more = { val end = Stretch.end(dir, delay); if (end < read) back = true; if (end > read) { hear(dir, read, end - read, delay).forEachIndexed { i, v -> if (v != mark(read + i)) wrong++ }; read = end; looks++ } }
+      val r = Run(dir = dir, chunks = 300, delay = delay, onTell = { _, _ -> more() })
+      assertEquals(StopReason.ASKED, r.reason); assertEquals("wrong samples with a delay of $delay", 0, wrong); assertEquals(6, looks); assertFalse(back)
+      assertEquals("when the class is closed the files hold all of it", r.pieces.last().end, Stretch.end(dir, delay)); assertArrayEquals(ShortArray((480_000 - read).toInt()) { mark(read + it) }, hear(dir, read, 480_000 - read, delay))
+    }
+  }
+  @Test fun `a class that has hardly begun has no end below nothing`() {
+    val dir = folder(); assertEquals(0L, Stretch.end(dir, 2_048)); Ledger("recording", null, 0.0, 0.0).write(dir); Journal(dir).append(Piece("000001.aac", 0, 1_024, 0)); assertEquals(0L, Stretch.end(dir, 2_048)); assertEquals(1_024L, Stretch.end(dir, 0))
   }
   @Test fun `an hour has 722 pieces, no gap and the right last second`() {
     val clock = FakeClock(); var calls = 0

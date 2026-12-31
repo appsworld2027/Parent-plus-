@@ -12,8 +12,9 @@ object Recordings {
 
   fun store(context: Context) = ClassStore(context.applicationContext.filesDir)
   fun dir(context: Context, classId: String): File = store(context).dir(classId)
-  /** Samples that stand in closed files; the newest five seconds of a running class are not among them. */
-  fun end(context: Context, classId: String): Long = Journal(dir(context, classId)).pieces().lastOrNull()?.end ?: 0
+  /** How far the files can be read; the newest five seconds of a running class are not in them, nor what its encoder still holds. */
+  fun end(context: Context, classId: String): Long = end(dir(context, classId))
+  internal fun end(dir: File): Long = Stretch.end(dir, delay)
 
   /** Sound of a recorded stretch in parts, exactly `count` samples, silence where nothing was recorded. The sink answers false to end it. Not on the main thread. */
   fun read(context: Context, classId: String, first: Long, count: Long, sink: (ShortArray) -> Boolean) = read(dir(context, classId), first, count, sink)
@@ -28,7 +29,7 @@ object Recordings {
     cutOff.toList()
   }
   /** Marks this class as the running one; false when another is running. */
-  internal fun claim(context: Context, id: String): Boolean = synchronized(this) { if (running != null) return false; runCatching { Recovery.close(dir(context, id)) }; running = id; true }
+  internal fun claim(id: String): Boolean = synchronized(this) { if (running != null) return false; running = id; true }
   internal fun release() = synchronized(this) { running = null }
   internal fun forget(id: String?) = synchronized(this) { if (id == null) cutOff.clear() else cutOff.remove(id) }
 }

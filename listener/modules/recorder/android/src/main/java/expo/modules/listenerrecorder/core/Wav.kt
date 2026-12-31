@@ -12,9 +12,8 @@ object Wav {
     val n = (samples * 2).toInt(); put("RIFF".toByteArray()); putInt(36 + n); put("WAVEfmt ".toByteArray()); putInt(16); putShort(1); putShort(1); putInt(RATE); putInt(RATE * 2); putShort(2); putShort(16); put("data".toByteArray()); putInt(n)
   }.array()
 
-  /** Writes this stretch into the class folder and gives the name of the file. */
-  fun cut(dir: File, from: Double, to: Double, read: (Long, Long, (ShortArray) -> Boolean) -> Unit): String {
-    val end = Journal(dir).pieces().lastOrNull()?.end ?: 0
+  /** Writes this stretch into the class folder and gives the name of the file. `end`: how far the files reach (Stretch.end). */
+  fun cut(dir: File, from: Double, to: Double, end: Long, read: (Long, Long, (ShortArray) -> Boolean) -> Unit): String {
     require(from >= 0 && to > from && samples(from) < end) { "This stretch is not in the class." }
     val a = samples(from); val b = minOf(samples(to), end); val name = "cut-${a * 1_000 / RATE}-${b * 1_000 / RATE}.wav"
     writeWhole(File(dir, name)) { out ->

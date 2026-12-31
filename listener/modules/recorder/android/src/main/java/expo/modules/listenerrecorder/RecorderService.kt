@@ -40,7 +40,7 @@ class RecorderService : Service() {
       START -> begin(intent.getStringExtra(CLASS)!!)
       STOP -> Now.recorder?.ask(StopReason.ASKED) ?: idle()
       // The phone killed the app and gives the service back without its microphone: only a tap may open that again.
-      else -> if (Recordings.running == null) thread(name = "listener-recover") { val found = Recordings.recover(this); if (found.isNotEmpty()) { tellCutOff(this, found.last()); Notices.stopped(this, Now.status.reason ?: StopReason.KILLED) }; idle() }
+      else -> if (Recordings.running == null) thread(name = "listener-recover") { runCatching { val found = Recordings.recover(this); if (found.isNotEmpty()) { tellCutOff(this, found.last()); Notices.stopped(this, Now.status.reason ?: StopReason.KILLED) } }; idle() }
     }
     return if (Recordings.running != null) START_STICKY else START_NOT_STICKY
   }
@@ -49,16 +49,16 @@ class RecorderService : Service() {
 
   private fun begin(id: String) {
     val test = TestSound.file(this); val since = System.currentTimeMillis()
-    val mine = Recordings.claim(this, id)
+    val mine = Recordings.claim(id)
     try { ServiceCompat.startForeground(this, Notices.RUNNING, Notices.running(this, since, false, test != null), if (Build.VERSION.SDK_INT >= 30) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0) }
     catch (_: Exception) { if (mine) { Recordings.release(); Now.set(Status("stopped", id, reason = StopReason.REFUSED)); stopSelf() }; return }
     if (!mine) return
     Notices.clearStopped(this)
     val dir = Recordings.dir(this, id); var silenced = false
-    val space = StatFs(filesDir.path); var free = space.availableBytes; var looked = SystemClock.elapsedRealtime()
+    val space = StatFs(filesDir.path); val look = { space.restat(filesDir.path); space.availableBytes }; var free = look(); var looked = SystemClock.elapsedRealtime()
     val recorder = ClassRecorder(id, dir, { if (test != null) TestSound.open(this, test) else MicSource(this) }, { AacEncoder() },
-      { val t = SystemClock.elapsedRealtime(); if (t - looked > 5_000) { looked = t; space.restat(filesDir.path); free = space.availableBytes }; free },
-      SystemClock::elapsedRealtime, SystemClock::sleep, { Phone.inCall(this) }) { p ->
+      { val t = SystemClock.elapsedRealtime(); if (t - looked > 5_000) { looked = t; free = look() }; free },
+      SystemClock::elapsedRealtime, SystemClock::sleep, { Phone.inCall(this) }, look) { p ->
       if (p.silenced != silenced) { silenced = p.silenced; Notices.show(this, Notices.running(this, since, silenced, test != null)) }
       Now.set(Status(if (p.silenced) "silenced" else "recording", id, p.seconds, p.missing, p.level))
     }

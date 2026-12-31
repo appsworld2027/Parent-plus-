@@ -22,14 +22,14 @@ class StretchTest {
   @Test fun `a delay that cannot be true is not used`() { assertEquals(0, Delay.measure({ FakeEncoder(30_000) }, { FakeDecoder() })); assertEquals(0, Delay.measure({ throw IllegalStateException("no codec") }, { FakeDecoder() })) }
 
   @Test fun `cut writes a WAV of exactly the stretch`() {
-    val name = Wav.cut(dir, 1.5, 3.25) { from, count, sink -> Stretch(dir, Journal(dir).pieces(), { FakeDecoder() }, 2_048).read(from, count, sink) }
+    val name = Wav.cut(dir, 1.5, 3.25, Stretch.end(dir, 2_048)) { from, count, sink -> Stretch(dir, Journal(dir).pieces(), { FakeDecoder() }, 2_048).read(from, count, sink) }
     assertEquals("cut-1500-3250.wav", name); val b = ByteBuffer.wrap(File(dir, name).readBytes()).order(ByteOrder.LITTLE_ENDIAN)
     assertEquals(44 + 28_000 * 2, b.capacity()); assertEquals("RIFF", String(b.array(), 0, 4)); assertEquals(36 + 56_000, b.getInt(4)); assertEquals(1, b.getShort(22).toInt()); assertEquals(16_000, b.getInt(24)); assertEquals(16, b.getShort(34).toInt()); assertEquals(56_000, b.getInt(40)); assertEquals(mark(24_000), b.getShort(44))
   }
   @Test fun `cut stops at the end of the class and refuses nonsense`() {
     val read = { from: Long, count: Long, sink: (ShortArray) -> Boolean -> Stretch(dir, Journal(dir).pieces(), { FakeDecoder() }, 2_048).read(from, count, sink) }
-    assertTrue(File(dir, Wav.cut(dir, 29.0, 500.0, read)).length() < 44 + 2 * 20_000)
-    for ((a, b) in listOf(3.0 to 3.0, 4.0 to 3.0, -1.0 to 2.0, 100.0 to 101.0, Double.NaN to 1.0)) assertThrows(IllegalArgumentException::class.java) { Wav.cut(dir, a, b, read) }
+    assertTrue(File(dir, Wav.cut(dir, 29.0, 500.0, Stretch.end(dir, 2_048), read)).length() < 44 + 2 * 20_000)
+    for ((a, b) in listOf(3.0 to 3.0, 4.0 to 3.0, -1.0 to 2.0, 100.0 to 101.0, Double.NaN to 1.0)) assertThrows(IllegalArgumentException::class.java) { Wav.cut(dir, a, b, Stretch.end(dir, 2_048), read) }
     assertFalse(dir.listFiles()!!.any { it.name.endsWith(".tmp") })
   }
 

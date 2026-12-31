@@ -8,7 +8,8 @@ import kotlin.math.sqrt
 class ClassRecorder(
   private val classId: String, private val dir: File, private val openSource: () -> Source, private val openEncoder: () -> Encoder,
   private val free: () -> Long, private val now: () -> Long, private val sleep: (Long) -> Unit,
-  /** Is there a call? While there is, a microphone that is away is waited for. */ private val call: () -> Boolean, private val tell: (Progress) -> Unit,
+  /** Is there a call? While there is, a microphone that is away is waited for. */ private val call: () -> Boolean,
+  /** Free space, looked up now; `free` may be some seconds old. */ private val look: () -> Long = free, private val tell: (Progress) -> Unit,
 ) {
   @Volatile private var asked: StopReason? = null
   @Volatile var seconds = 0.0; private set
@@ -26,7 +27,7 @@ class ClassRecorder(
   fun run(): StopReason {
     var source: Source? = null; var reason = StopReason.ERROR
     try {
-      dir.mkdirs(); val journal = Journal(dir); val old = journal.pieces()
+      dir.mkdirs(); Recovery.close(dir); val journal = Journal(dir); val old = journal.pieces()
       base = old.lastOrNull()?.end ?: 0; seconds = seconds(base); before = seconds(old.sumOf { it.missing })
       silence = Silence(base); writer = PieceWriter(dir, journal, old.lastOrNull(), silence::missingIn)
       if (free() < START_BYTES) throw Stop(StopReason.PHONE_FULL)
@@ -47,16 +48,20 @@ class ClassRecorder(
       }
     } catch (s: Stop) { reason = s.reason
     } catch (_: SecurityException) { reason = StopReason.REFUSED
-    } catch (_: Throwable) { reason = if (runCatching { free() }.getOrDefault(Long.MAX_VALUE) < STOP_BYTES) StopReason.PHONE_FULL else StopReason.ERROR
+    } catch (e: Throwable) { reason = if (full(e) || runCatching { look() }.getOrDefault(Long.MAX_VALUE) < STOP_BYTES) StopReason.PHONE_FULL else StopReason.ERROR
     } finally {
       quiet { source?.close() }
       if (::writer.isInitialized) { quiet { encoder?.finish { writer.add(it) } }; quiet { writer.close() } }
       quiet { encoder?.close() }
-      quiet { Ledger("stopped", reason, seconds, missing()).write(dir) }
+      // A class that is not closed whole stays "recording", with its reason: Recovery finishes it at the next start.
+      if (::writer.isInitialized) quiet { Ledger(if (writer.whole) "stopped" else "recording", reason, seconds, missing()).write(dir) }
       PcmTap.stop()
     }
     return reason
   }
+
+  /** The disk may fill between two looks: then the phone's own word tells. */
+  private fun full(e: Throwable) = generateSequence(e) { it.cause }.take(8).any { val m = it.message ?: ""; "ENOSPC" in m || "No space left" in m }
 
   private fun missing() = before + (if (::silence.isInitialized) seconds(silence.missing) else 0.0)
 

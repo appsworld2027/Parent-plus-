@@ -65,12 +65,13 @@ class ListenerRecorderModule : Module() {
 
     AsyncFunction("pieces") Coroutine { id: String -> io { Journal(store.dir(id)).pieces().map { Bundle().apply { putString("file", it.file); putDouble("from", seconds(it.first)); putDouble("to", seconds(it.end)); putBoolean("silenced", it.silenced) } } } }
     AsyncFunction("meters") Coroutine { id: String -> io { Meters(store.dir(id)).all().map { Bundle().apply { putDouble("at", it.at); putDouble("battery", it.battery); putBoolean("charging", it.charging); putString("heat", it.heat); putInt("memoryMb", it.memoryMb) } } } }
-    AsyncFunction("cut") Coroutine { id: String, from: Double, to: Double -> io { val dir = store.dir(id); Wav.cut(dir, from, to) { a, n, sink -> Recordings.read(dir, a, n, sink) } } }
+    AsyncFunction("cut") Coroutine { id: String, from: Double, to: Double -> io { val dir = store.dir(id); Wav.cut(dir, from, to, Recordings.end(dir)) { a, n, sink -> Recordings.read(dir, a, n, sink) } } }
     AsyncFunction("play") Coroutine { id: String, from: Double, to: Double? -> io { if (Recordings.running != null) throw RecorderException("Not while a class is recorded: the microphone would hear it."); player.play(id, from, to) } }
     AsyncFunction("pause") Coroutine { -> io { player.stop() } }
     AsyncFunction("read") Coroutine { id: String, name: String -> io { store.read(id, name) } }
     AsyncFunction("write") Coroutine { id: String, name: String, text: String -> io { store.write(id, name, text) } }
     AsyncFunction("bytes") Coroutine { id: String, name: String -> io { store.bytes(id, name) } }
+    AsyncFunction("drop") Coroutine { id: String, name: String -> io { store.drop(id, name) } }
     AsyncFunction("classes") Coroutine { -> io { store.classes() } }
     AsyncFunction("remove") Coroutine { id: String -> io { free(id); player.stop(); store.remove(id); Recordings.forget(id); if (Now.status.classId == id) Now.set(Status()) } }
     AsyncFunction("removeAll") Coroutine { -> io { free(null); player.stop(); store.removeAll(); Recordings.forget(null); Now.set(Status()) } }

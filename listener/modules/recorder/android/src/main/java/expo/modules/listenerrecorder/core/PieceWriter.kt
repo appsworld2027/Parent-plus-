@@ -10,6 +10,8 @@ class PieceWriter(private val dir: File, private val journal: Journal, last: Pie
   var next = last?.end ?: 0L; private set
   private var first = next
   private var out: FileOutputStream? = null
+  /** False when a file could not be synced or its line not written: Recovery makes that good from the files. */
+  var whole = true; private set
 
   fun add(frame: ByteArray) {
     val o = out ?: FileOutputStream(File(dir, nameOf(++number))).also { out = it; first = next }
@@ -21,9 +23,9 @@ class PieceWriter(private val dir: File, private val journal: Journal, last: Pie
   fun jumpTo(sample: Long) { close(); if (sample > next) next = sample }
 
   fun close() {
-    val o = out ?: return; out = null
+    val o = out ?: return; out = null; val before = whole; whole = false
     try { o.fd.sync() } finally { o.close() }
-    journal.append(Piece(nameOf(number), first, next - first, missingIn(first, next)))
+    journal.append(Piece(nameOf(number), first, next - first, missingIn(first, next))); whole = before
   }
 
   companion object {
