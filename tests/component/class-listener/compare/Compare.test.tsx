@@ -42,6 +42,10 @@ describe('the piece and the engines', () => {
     const indic = engine('IndicConformer'); expect(off(indic)).toBe(true); expect(indic.textContent).toContain('This phone has too little memory.'); expect(off(engine('Android'))).toBe(true); expect(off(engine('Shruti'))).toBe(false);
     await press('radio', /^1 minute/); expect(off(engine('Saaras'))).toBe(true); expect(engine('Saaras').textContent).toContain('30 seconds'); await press('radio', /^30 seconds/); expect(off(engine('Saaras'))).toBe(false); expect(engine('Saaras').textContent).toContain('Paid'); expect(engine('Whisper on Groq').textContent).toContain('Free');
   });
+  it('an engine that does not know where the sound goes is grey with the reason and hears nothing, also while no piece is written', async () => {
+    const { h } = await open({ shruti: 'mira was brave' }, { abilities: [can('shruti'), can('android', { stays: 'unknown' })] }); const grey = () => { expect(off(engine('Android'))).toBe(true); expect(engine('Android').getAttribute('aria-checked')).toBe('false'); expect(engine('Android').textContent).toMatch(/not known/i); };
+    grey(); await run(); expect(h.ran.map(x => x.engine)).toEqual(['shruti']); await type(/^Start/, 'soon'); grey();
+  });
   it('a model is fetched only after a tap, and the engine can then be chosen', async () => {
     const download = vi.fn(async (_e: string, on: (p: number) => void) => { on(0.5); return can('indic'); }); await open({}, { abilities: [can('shruti'), can('indic', { ready: false, needs: 'download', why: 'Its model is not here yet.' })], hearing: { download } as never });
     expect(download).not.toHaveBeenCalled(); await press('button', /^Download IndicConformer/); expect(off(engine('IndicConformer'))).toBe(false);
@@ -64,13 +68,17 @@ describe('through the cloud', () => {
     const b = one('button', /^Send/); await act(async () => { b.click(); b.click(); }); await until('both answered', () => (find('region', /^Whisper/).length === 2)); expect(sounds(w)).toHaveLength(2); expect(r.read).toEqual({ cut: 1, bytes: 1 }); expect(r.made.size).toBe(0);
     expect(card('Whisper on Groq').textContent).toContain('Leaves the phone'); expect(card('Whisper on Groq').textContent).toContain('brave');
   });
+  it('a sound file that cannot be removed from the phone is said, and the answer is still there', async () => {
+    const r = fakeRecorder(); r.recorder.drop = async () => { throw new Error('busy'); }; await open({}, { r }); await only('Whisper on Groq'); expect(text()).not.toContain('could not be removed'); await press('button', /^Send/);
+    await until('it is said', () => /sound file of this piece could not be removed/.test(text())); await until('the answer', () => find('region', /^Whisper on Groq/).length === 1); expect(card('Whisper on Groq').textContent).toContain('brave'); expect(text()).toContain('could not be removed');
+  });
   it('one service that fails is said in plain words and leaves the other alone', async () => {
     const w = await signedIn(); let n = 0; w.answer.with = c => (c.url.endsWith('/transcribe') && n++ === 0 ? json({ ok: false, code: 'FULL' }, 502) : null); await open({}, { world: w, abilities: [] }); await only('Whisper on Groq', 'Whisper on Cloudflare'); await press('button', /^Send/); await until('both answered', () => find('region', /^Whisper/).length === 2);
     expect(find('region', /^Whisper/).map(e => /full just now/.test(e.textContent!)).sort()).toEqual([false, true]);
   });
   it('a result that comes after the screen was closed is kept for the piece that was sent', async () => {
     const w = await signedIn(); let go = () => {}; const wait = new Promise<void>(ok => { go = ok; }); w.answer.with = async c => { if (c.url.endsWith('/transcribe')) await wait; return null; };
-    const { r } = await open({}, { world: w }); await only('Whisper on Groq'); await press('button', /^Send/); expect(off(one('button', /^Send/))).toBe(true); await close(); go(); await new Promise(ok => { setTimeout(ok, 80); }); expect((await load(r.recorder, 'k1')).pieces[0]).toMatchObject({ from: 0, to: 60, results: [{ row: { engine: 'groq-whisper', ok: true } }] });
+    const { r } = await open({}, { world: w }); await only('Whisper on Groq'); await press('button', /^Send/); expect(off(one('button', /^Send/))).toBe(true); await close(); go(); await until('the result is kept', () => r.files.has('k1/compare.json')); expect((await load(r.recorder, 'k1')).pieces[0]).toMatchObject({ from: 0, to: 60, results: [{ row: { engine: 'groq-whisper', ok: true } }] });
   });
 });
 

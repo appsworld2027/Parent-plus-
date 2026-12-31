@@ -39,13 +39,13 @@ export function Compare({ recorder, hearing, gate, info }: CompareProps) {
 type BenchProps = Omit<CompareProps, 'summarise'> & { engines: Ability[]; total: number; book: Book; onEngines(list: Ability[]): void; onBook(b: Book): void; onLook(): Promise<void> };
 function Bench({ recorder, hearing, gate, info, engines, total, book, onEngines, onBook, onLook }: BenchProps) {
   const [start, setStart] = useState('0:00'), [long, setLong] = useState(60), [picked, setPicked] = useState<Span | null>(null), [without, setWithout] = useState<ReadonlySet<EngineId>>(new Set());
-  const [phone, setPhone] = useState<{ stop: AbortController; engine: EngineId | null } | null>(null), [sending, setSending] = useState<readonly EngineId[] | null>(null), [note, setNote] = useState<{ text: string; bad: boolean } | null>(null), [looking, setLooking] = useState(false);
+  const [phone, setPhone] = useState<{ stop: AbortController; engine: EngineId | null } | null>(null), [sending, setSending] = useState<readonly EngineId[] | null>(null), [note, setNote] = useState<{ text: string; bad: boolean } | null>(null), [looking, setLooking] = useState(false), [fileLeft, setFileLeft] = useState(false);
   const here = useRef(true), running = useRef<AbortController | null>(null), busy = useRef(false), { width } = useWindowDimensions(), player = useMemo(() => playerOf(recorder, info.id), [recorder, info.id]);
   useEffect(() => { here.current = true; return () => { here.current = false; running.current?.abort(); }; }, []); useEffect(() => () => player.close(), [player]);
 
   const from = secondsOf(start), span = picked ?? (from === null ? null : pieceOf(from, long, total)), page = span && pageOf(book, span), left = gate.left();
   const move = (f: () => void) => { if (player.get().playing) player.pause(); setPicked(null); f(); };
-  const whys = new Map(engines.map(a => [a.id, span ? whyNot(a, span, left) : a.ready ? null : a.why])), chosen = engines.filter(a => whys.get(a.id) === null && !without.has(a.id)).map(a => a.id), own = chosen.filter(e => !isCloudEar(e)), cloud = chosen.filter(isCloudEar);
+  const whys = new Map(engines.map(a => [a.id, whyNot(a, span, left)])), chosen = engines.filter(a => whys.get(a.id) === null && !without.has(a.id)).map(a => a.id), own = chosen.filter(e => !isCloudEar(e)), cloud = chosen.filter(isCloudEar);
   const tick = (e: EngineId) => setWithout(old => { const next = new Set(old); if (!next.delete(e)) next.add(e); return next; });
 
   /** Every change goes through the one queue of this class, also when this screen is closed meanwhile. */
@@ -85,7 +85,8 @@ function Bench({ recorder, hearing, gate, info, engines, total, book, onEngines,
     <Button label="Compare on the phone" kind="main" off={!span || !own.length || !!phone} onPress={() => void onPhone()} />
     <P small>{own.length ? `${own.map(e => NAME[e]).join(', ')}. One after the other. No sound leaves the phone.` : 'No engine of the phone is chosen.'}</P>
     {phone && <Button label="Stop" kind="danger" off={phone.stop.signal.aborted} onPress={() => { phone.stop.abort(); setPhone({ ...phone }); }} />}
-    <SendPiece recorder={recorder} classId={info.id} from={span?.from ?? 0} to={span?.to ?? 0} engines={span ? cloud : []} goesTo={span ? cloud.map(e => NAME[e]) : []} busy={!!sending} onTap={t => void onTap(t)} />
+    <SendPiece recorder={recorder} classId={info.id} from={span?.from ?? 0} to={span?.to ?? 0} engines={span ? cloud : []} goesTo={span ? cloud.map(e => NAME[e]) : []} busy={!!sending} onTap={t => void onTap(t)} onLeft={() => { if (here.current) setFileLeft(true); }} />
+    <Say tone="bad">{fileLeft ? 'The sound file of this piece could not be removed from the phone. It goes when you delete this class.' : null}</Say>
     <Say>{working || null}</Say><Say tone={note?.bad ? 'bad' : undefined}>{note?.text}</Say>
 
     <H>Side by side</H>

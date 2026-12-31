@@ -81,6 +81,16 @@ describe('sound: one press, one piece', () => {
     const u = fakeRecorder(); u.recorder.bytes = async () => { throw new Error('disk'); }; expect(await w.gate.sound(press(u), GROQ, 'en')).toEqual({ ok: false, code: 'NO_PIECE' }); expect(u.made.size).toBe(0);
     const v = fakeRecorder(); w.answer.with = () => { throw new Error('net'); }; await w.gate.sound(press(v), GROQ, 'en'); expect(v.made.size).toBe(0);
   });
+  it('a file that cannot be removed at once is tried again, and nobody is troubled', async () => {
+    const w = await signedIn(), r = fakeRecorder(), drop = r.recorder.drop, onLeft = vi.fn(); let tries = 0; r.recorder.drop = async (c, n) => { if (++tries < 3) throw new Error('busy'); return drop(c, n); };
+    expect(await w.gate.sound(pressed({ recorder: r.recorder, classId: 'k1', from: 60, to: 62, engines: [GROQ], onLeft })!, GROQ, 'en')).toHaveProperty('utterances'); await vi.waitFor(() => expect(r.made.size).toBe(0), 3000); expect(tries).toBe(3); expect(onLeft).not.toHaveBeenCalled();
+  });
+  it('a file that stays after every try is told, once, also when reading or sending failed', async () => {
+    for (const fails of ['nothing', 'reading', 'sending']) {
+      const w = await signedIn(), r = fakeRecorder(), onLeft = vi.fn(); r.recorder.drop = async () => { throw new Error('busy'); }; if (fails === 'reading') r.recorder.bytes = async () => { throw new Error('disk'); }; if (fails === 'sending') w.answer.with = () => { throw new Error('net'); };
+      await w.gate.sound(pressed({ recorder: r.recorder, classId: 'k1', from: 60, to: 62, engines: [GROQ], onLeft })!, GROQ, 'en'); await vi.waitFor(() => expect(onLeft, fails).toHaveBeenCalledOnce(), 3000);
+    }
+  });
   it('a file that cannot be removed does not spoil the answer', async () => { const w = await signedIn(), r = fakeRecorder(); r.recorder.drop = async () => { throw new Error('busy'); }; expect(await w.gate.sound(press(r), GROQ, 'en')).not.toHaveProperty('ok'); });
   it('a piece that cannot be cut', async () => { const w = await signedIn(), r = fakeRecorder(() => { throw new Error('disk'); }); expect(await w.gate.sound(press(r), GROQ, 'en')).toEqual({ ok: false, code: 'NO_PIECE' }); expect(w.calls).toHaveLength(0); });
   it('the server says no: its code and the count', async () => { const w = await signedIn({ used: { groq: 20 } }); expect(await w.gate.sound(press(), GROQ, 'en')).toEqual({ ok: false, code: 'LIMIT', left: 0 }); });

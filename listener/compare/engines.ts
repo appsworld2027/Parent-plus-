@@ -18,10 +18,10 @@ export async function enginesOf(hearing: Hearing, gate: Gate): Promise<Engines> 
   return { list: [...here, ...away].map(a => (a.ready || a.why ? a : { ...a, why: 'It cannot run on this phone.' })), signIn: 'ok' in cloud && (cloud.code === 'SIGN_IN' || cloud.code === 'NOT_ADMIN') };
 }
 
-/** Why this engine cannot take this piece now; null: it can. */
-export function whyNot(a: Ability, s: Span, left: ReturnType<Gate['left']>): string | null {
+/** Why this engine cannot take this piece now; null: it can. Without a piece: why it could take none. Not known where the sound goes is a no (contract, decision 21). */
+export function whyNot(a: Ability, s: Span | null, left: ReturnType<Gate['left']>): string | null {
   if (!a.ready) return a.why ?? 'It cannot run on this phone.';
-  if (!isCloudEar(a.id)) return a.stays === 'leaves' ? 'Its sound would leave the phone without your tap, so it is not used.' : null;
+  if (!isCloudEar(a.id)) return a.stays === 'phone' ? null : a.stays === 'leaves' ? 'Its sound would leave the phone without your tap, so it is not used.' : 'It is not known if its sound stays on the phone, so it is not used.';
   if (left?.[SERVICE_OF[a.id]] === 0) return say('LIMIT');
-  return s.to - s.from > mostSeconds(a.id) + 0.01 ? `It takes at most ${mostSeconds(a.id)} seconds. Choose a shorter piece.` : null;
+  return s && s.to - s.from > mostSeconds(a.id) + 0.01 ? `It takes at most ${mostSeconds(a.id)} seconds. Choose a shorter piece.` : null;
 }

@@ -39,6 +39,10 @@ describe('what can take this piece', () => {
     expect(whyNot(can('groq-whisper', { stays: 'leaves' }), S, { groq: 0 })).toMatch(/used up/); expect(whyNot(can('groq-whisper', { stays: 'leaves' }), S, { groq: 1, cloudflare: 0 })).toBeNull();
     expect(whyNot(can('android', { stays: 'leaves' }), S, null)).toMatch(/leave the phone/);
   });
+  it('not known if the sound stays is a no, not a yes, also before a piece is chosen; the cloud behind its own tap is as it was', () => {
+    for (const at of [S, null]) { expect(whyNot(can('android', { stays: 'unknown' }), at, null)).toMatch(/not known/i); expect(whyNot(can('android', { stays: 'leaves' }), at, null)).toMatch(/leave the phone/); expect(whyNot(can('shruti'), at, null)).toBeNull(); expect(whyNot(can('groq-whisper', { stays: 'leaves' }), at, null)).toBeNull(); }
+    expect(whyNot(can('android', { stays: undefined as never }), S, null)).toMatch(/not known/i);
+  });
 });
 
 describe('the runs', () => {
