@@ -1,0 +1,121 @@
+// The fixed rules: what one piece of speech is, for whom, and why not. A piece that nobody can place is told, never guessed (docs/product/class-listener/ORDER.md, 3).
+import { forbidden, safetyOf } from '../../supabase/functions/_shared/review/safe.ts';
+import type { ClassInfo, Important } from '../core/types';
+import { around, sourceOf, type Piece } from './pieces';
+import { same } from './words';
+
+const any = (list: string) => new RegExp(`(?<![^ ])(?:${list.trim().split(/\s*\n\s*/).join('')})(?![^ ])`);
+const NOUN = 'job|work|try|effort|balance|jump|jumping|roll|rolling|cartwheel|handstand|headstand|hold|catch|throw|kick|pass|shot|step|steps|form|shape|control|landing|posture|position|pose|stretch|stretching|movement|move|one|start|listening|focus|dance|dancing|running|run|skipping|bowling|batting|serve|swimming|kicking|hopping|spin|turn|split|splits|bridge|plank|squat|climbing|teamwork|helping|sharing|stamina|energy|attitude|attempt|walk|walking|hop|somersault|serving|passing|catching|throwing|swing|glide|sketch|drawing|colouring|singing';
+/** Praise. "Good" alone is not: "good morning", "good, next". "Accha" alone is a filler. */
+const PRAISE = any(`(?:very|so|really|quite|pretty|too|was|is|are|were|looks|look|looking|bahut|itna|that) (?:very |much )?(?:good|nice|great|neat|strong|smart|beautiful|lovely|clever|cool|brave|confident|focused|careful|patient|kind|helpful|steady|smooth)
+|(?:good|nice|great|excellent|super|superb|fantastic|wonderful|lovely|amazing|brilliant|perfect|beautiful|neat|awesome|clean|strong|brave|smart|impressive|confident|clever|fabulous) (?:@|${NOUN})|@ (?:good|nice|great)|(?:well|nicely|beautifully|perfectly) (?:done|balanced|held|played|tried)|(?:did|doing|does|done|do|went|goes|going|worked|played|balanced|listened|jumped|held|landed|very|so) (?:\\S+ ){0,3}?(?:well|nicely|beautifully|perfectly|brilliantly|bravely|excellently)
+|excellent|superb|fantastic|wonderful|awesome|amazing|brilliant|perfect|fabulous|impressive|super|proud of|well done|keep it up|good going|much better|getting better|so much better
+|(?:i|we) (?:really )?(?:like|liked|love|loved)|shabash|badhiya|kamaal|zabardast|wah|mast|bahut (?:accha|acchi|acche|badhiya|sahi|sundar)|(?:bilkul|ekdum) (?:sahi|theek|perfect)|sahi kiya|(?:accha|acchi|acche) (?:kiya|kari|kar|karte|laga|${NOUN}|tha|hai|raha|rahi)|(?:accha|acchi) se kiya`);
+const EFFORT = any(`mehnat|koshish (?:ki|kari|kar|kiya)|(?:tried|tries|trying) (?:\\S+ )?(?:hard|best|again)|(?:her|his|your) best|worked (?:\\S+ ){0,2}?hard|(?:is|was|are|were|you) (?:\\S+ )?(?:improving|improved|focused|focusing|patient|brave|confident)|improved|improvement|sudhar|himmat (?:ki|dikhayi|se)|listened|helped|shared|encouraged|bravely|patiently|confidently|dhyan se (?:suna|suni|kiya|dekha)|madad (?:ki|kari|kiya)|(?:did|got) it|kar (?:liya|diya|dikhaya)`);
+const BODY = 'head|chin|neck|shoulder|shoulders|arm|arms|elbow|elbows|wrist|wrists|hand|hands|palm|palms|finger|fingers|back|tummy|core|hip|hips|waist|leg|legs|thigh|thighs|knee|knees|ankle|ankles|foot|feet|toe|toes|heel|heels|body|ghutna|haath|paer|kamar|peeth|kandhe|sar|gardan|pet|panje|kohni|ungli|aankh|saans|tang|jaangh|eyes';
+const TECHNIQUE = any(`(?:bend|straighten|straight|lift|raise|lower|tuck|squeeze|point|push|pull|stretch|reach|swing|lean|balance|land|kick|keep|hold|roll|jump|twist|turn|spread|open|close|tighten|relax|breathe|focus|concentrate|slowly|slow down|gently|higher|lower|faster|slower|softly|carefully|look (?:up|down|forward|ahead|straight)|try again|once more|one more time|again|do it again|practise|practice|control|step)
+|modo|modna|seedha|seedhe|seedhi|uthana|jhuko|jhukao|dabao|ghumao|ghumo|kudo|kudna|kheencho|failao|badhao|tikao|sambhalo|dheere|aaram se|jor se|phir se|dobara|ek baar aur|dhyan (?:do|se|rakho)|(?:upar|neeche|aage|saamne|seedha) dekho|(?:upar|neeche|aage|peeche|saamne|kholo|band|gol) (?:karo|rakho|uthao|lao|le)|pakdo|saans (?:lo|chhodo)`);
+const PART = any(BODY);
+const HARDSHIP = any(`(?:finding|finds|found|find) (?:it|this|that)? ?(?:\\S+ )?(?:hard|difficult|tricky|tough)|struggling|struggled|struggles|mushkil|kathin|needs? (?:\\S+ )?(?:practice|help|work|time)|confused|nahi (?:ho|kar) (?:raha|rahi|paya|paa)|could not|couldnt`);
+/** Said to a child, but nothing about what the child did. */
+const NOT = 'not|no|never|nahi|mat|dont|doesnt|didnt|isnt|wasnt|cant|couldnt|wont|without|bina|arent|werent|nothing|less';
+const NEGATED = any(`(?:${NOT}) (?:\\S+ ){0,3}?(?:good|well|great|nice|accha|acchi|acche|perfect|sahi|excellent|proud|brave|hard|better|improved|listened|helped|shared|focused|like|theek|badhiya)|(?:accha|acchi|acche|sahi|theek|mehnat|koshish|sudhar|badhiya|good|well|kar) (?:\\S+ ){0,2}?(?:nahi|not)|(?:bad|worse|poor|galat|wrong|galti)|(?:be|become|get|to be) (?:very |more |so )?(?:good|great|brave|strong|better)|(?:should|must|could|would|want|wants|chahiye|agar|if|when|jab|unless|warna) .*`);
+
+const PERSONS = any('mummy|mother|mom|mum|papa|father|dad|daddy|brother|sister|bhaiya|didi|uncle|aunty|grandma|grandpa|parents?|family|teacher|teachers|madam|friend|friends|dost|partner|partners|baby|person|people|driver|sir|someone|somebody|koi|dusra|others?|another');
+const EVERYONE = any('everyone|everybody|(?:all )?(?:children|kids|class|guys|students|champs)|all of (?:you|us|them)|you all|we all|all (?:did|were|are|have)|sab|sabne|sabko|sabka|bachche|(?:the )?whole class|(?:good job|well done|very good|nice|great|great job) class|class (?:did|was|is|ne|worked|listened)|team|hum sab|both teams|we (?:did|were|have done)|log');
+const COMPARED = any(`than|best|worst|sabse|se (?:zyada|behtar|accha|acchi|acche|kam|tez)|zyada .* se|compared?|others|rest of|unlike|as \\S+ as|(?:number|no) (?:one|ek|1)|first (?:place|prize)|winner|won|jeet|marks?|points?|score|scored|out of|percent|rank|top (?:of|in)|jaise|like @|@ (?:ke )?(?:jaise|ki tarah)|ki tarah|champs?|star`);
+/** The child is a place or an example here, and the words are about somebody else. */
+const BESIDE = any(`(?:next to|beside|behind|near|in front of|with|from|to|at|by|like|except|not|no|without|copy|follow|ask|tell|show|watch|see|help|about|than|of|touch|after|before|between|around) @(?: (?:and|aur) @)*|@ (?:ko|ke|se|ki) (?:dekho|dekha|saath|paas|peeche|aage|jaise|tarah|baad|pehle|saamne|bagal|madad|help|bolo|batao|poocho|liye|bina|andar|upar)|@ (?:nahi|not|no|mat|ko|dekho|look|see|watch|hato)$|@ (?:nahi|bhi nahi)`);
+const LOOK = /(?<![^ ])(?:look|see|watch|dekho|dekha|dekhenge|suno)(?![^ ])/, LOOK_WAY = any('look (?:up|down|forward|ahead|straight|front|in front|at (?:the|your))|(?:upar|neeche|aage|saamne|seedha|peeche|haath|udhar|idhar|ko) dekho|dhyan se (?:dekho|suno|dekha|suna)');
+const HIM = any('him|he|usko|usne|uska|isne|isko|iska|unhone|unka|unko|inhone|them|they|their|kisne|kisko|kaun|who'), HER = any('(?:to|for|with|at|like|of|help|tell|see|watch|ask) her|her (?:and|is|was|are|now|to|too|also|very)|.* her$');
+const QUESTION = any('(?:did|do|does|are|is|was|were|have|has|can|could|will|would|shall|should) (?:you|she|he|we|they|it|this|that|i|@|anyone|everyone)|kya|kyu|kaise|kaun|kahan|kab|why|where|what|which|who|how (?:many|much|do|did|is|are|was)');
+const PRETEND = any('pretend|story|kahani|song|kavita|imagine|joke|dream|acting|act like|like a|jaise ek');
+const PAST = any('yesterday|last (?:class|time|week|month|year)|pichli|pichle|kal');
+
+export type Verdict = { kind: 'child'; good: boolean; weight: number } | { kind: 'no'; why: string } | null;
+const NO_NAME = 'Praise with no name in it: nobody can say which child was meant.', UNSURE_NAME = 'The name was not clear enough to give this to a child.', STRANGER = 'A word here may be a name that is not on the list, so nobody can say who was meant.', TWO = 'Two children are named and it is not clear whose words these are.', BESIDES = 'The child is named here, but the words may be about somebody else.', OTHER_VOICE = 'This did not sound like the coach.', ASKED = 'This is a question, or only a wish.', HELD = 'This compares children or gives a score.';
+
+export const praises = (s: string) => PRAISE.test(s);
+/** Whether, and how, this piece says something of its child, or of its children. */
+export function aboutChild(piece: Piece): { verdict: Verdict; piece: Piece } {
+  const middle = piece.tokens.findIndex(t => t.kid !== null), p = middle < 0 ? piece : around(piece, middle), { s } = p, filler = s.replace(/^accha (?=@|#)/, ''), no = (why: string) => ({ verdict: { kind: 'no' as const, why }, piece: p });
+  const praise = PRAISE.test(filler), effort = EFFORT.test(filler), part = PART.test(s), fix = TECHNIQUE.test(s) || (part && !/(?<![^ ])(?:give|wash|show|clap)(?![^ ])/.test(s)), hard = HARDSHIP.test(s);
+  if (!praise && !effort && !fix && !hard) return { verdict: null, piece: p };
+  if (!p.kids.length) return praise || effort ? no(p.tokens.some(t => t.c === '#') ? STRANGER : NO_NAME) : { verdict: null, piece: p };
+  if (p.u.voice === 'other') return no(OTHER_VOICE); if (p.tokens.some(t => t.kid !== null && t.doubt)) return no(UNSURE_NAME);
+  if (p.kids.length > 1 && !p.joined) return no(TWO); if (p.mixed) return no(TWO);
+  if (COMPARED.test(s) || forbidden(sourceOf(p).quote)) return no(HELD); if (p.question || QUESTION.test(s) || PRETEND.test(s)) return no(ASKED);
+  // One word that nobody knows, where a person may stand: at either end, beside the child, beside the praise.
+  const row = p.tokens.map(t => t.c); if (row.some((c, i) => c === '#' && (i === 0 || i === row.length - 1 || [row[i - 1], row[i + 1]].some(x => x === '@' || x === '#' || /^(?:and|aur|ne|ko|good|well|done|nice|great|job|accha|acchi|acche|shabash|very|bahut|excellent|super|is|was|ka|ki|ke|hai)$/.test(x))))) return no(STRANGER);
+  if (PERSONS.test(s) || EVERYONE.test(s) || BESIDE.test(s) || HIM.test(s) || HER.test(s) || (LOOK.test(s) && !LOOK_WAY.test(s))) return no(BESIDES);
+  // "mira's ...": her knees and her balance are hers, everything else of hers is somebody or something else.
+  const of = /@ (?:ka|ki|ke) (\S+)(?: (\S+))?/.exec(s); if (of && ![of[1], of[2]].some(w => w && (new RegExp(`^(?:${BODY}|${NOUN})$`).test(w)))) return no(BESIDES);
+  if (PAST.test(s)) return no('This is about another day.');
+  const negated = NEGATED.test(s), good = (praise || effort) && !negated;
+  // Praise far away from the name may be anybody's.
+  if (good && p.tokens.length > 10) { const at = p.tokens.findIndex(t => t.kid !== null), near = p.tokens.slice(Math.max(0, at - 6), at + 9).map(t => t.c).join(' '); if (!PRAISE.test(near) && !EFFORT.test(near)) return no(BESIDES); }
+  const more = new RegExp(`(?<![^ ])(?:${NOUN.replace('job|', '').replace('one|', '')}|${BODY})(?![^ ])`).test(s); return { verdict: { kind: 'child', good, weight: (good ? 3 : 2) + (more ? 2 : 0) + (effort && !negated ? 2 : 0) }, piece: p };
+}
+
+// ---- Moments ----
+const INJURY = any('gir|gira|giroge|fell|fallen|falling|chot|dard|hurt|hurts|hurting|pain|khoon|blood|bleeding|injured|injury|sprain|sprained|twisted|chakkar|dizzy|swollen|bump|bumped|cut|vomit|ulti|bimar|sick|ill|fracture|broke|broken|faint|fainted|phisal|phisal gaya'), FELT = any('ro|rona|roya|rone|cry|cries|crying|cried|tears|upset|sad|udaas|scared|afraid|dar|darr|frightened|angry|gussa');
+const WARNING = any(`(?:mat|dont|not|never|nahi) .*|if|agar|warna|otherwise|jaoge|giroge|jayega|jayenge|will|may|might|careful|carefully|sambhal|almost|nearly|bach|so that|taaki`), NOBODY = any('nobody|no one|none|koi nahi|kisi ko nahi|without|bina|koi'), GOODS = any('ball|gend|bottle|bag|shoes?|joote|book|pencil|rope|rassi|hoop|cone|cones|chair|box|bat|racket|cap|phone|toy|kitab|crayons?|paper'), WATER = any('paani|water|juice');
+const HAZARD: [string, RegExp][] = [
+  ['wet', any('(?:floor|ground|farsh|zameen|mat|mats|jagah|grass) (?:is |are |bahut |hai |abhi |still |very ){0,3}(?:wet|slippery|geela|phisal)|slippery|(?:wet|geela) (?:floor|ground|farsh|zameen|mat|mats)|(?:paani|water|juice) .*(?:floor|farsh|zameen|gir|gira|spilled|neeche)')],
+  ['run', any('(?:stop|no|dont|not|never) (?:\\S+ )?(?:running|run)|(?:bhago|daudo|bhagna|daudna) mat|mat (?:bhago|daudo|bhagna|daudna)|(?:bhagna|daudna|bhago) (?:nahi|band)')],
+  ['mat', any('(?:mat|matta|chatai|line) (?:ke|se) bahar|(?:off|outside) (?:the |of the )?(?:mat|mats|line)|stay on the mat|(?:edge|corner) of the (?:beam|stage|pool|mat)')],
+  ['push', any('(?:dont|no|not|stop|never) (?:\\S+ )?(?:push|pushing|hit|hitting|kicking each|fight|fighting|biting|pull|pulling)|dhakka')],
+  ['care', any('(?:careful|sambhal|carefully|dhyan se) .*(?:gir|fall|hurt|chot|slip|phisal|hit|edge|sharp|wall|door)|dangerous|not safe|unsafe|khatarnaak')],
+  ['door', any('(?:dont|do not|nobody|not|no one) (?:\\S+ )?(?:go|goes) (?:outside|out)|(?:where is|kahan hai) @ (?:gone|missing)|missing|kho gaya|(?:class|room|gate) (?:se|ke) bahar (?:chala|mat|gaya|gayi)|bahar mat jao')],
+  ['ill', any('inhaler|asthma|allergy|allergic|medicine|dawai|first aid|ambulance|fire|aag')],
+];
+const DONE = 'did|done|kiya|kari|kar liya|kar dikhaya|ho gaya|ho gayi|got|made|managed|completed|balanced|hua|hui|liya|jumped|landed|rolled|held|climbed|finished|caught';
+const ONCE = any('(?:the |her |his |your |very )*first time|pehla baar|pehli baar|first ever'), ALONE = any('(?:khud|khud se|akele|bina help|bina madad)(?: \\S+){0,4}? (?:kar liya|kiya|kar dikhaya|kari|liya)|(?:by (?:yourself|herself|himself)|(?:on|all on) (?:your|her|his) own|without (?:any |my )?help)'), AT_LAST = any(`(?:finally|aakhirkar|at last) (?:\\S+ ){0,3}?(?:${DONE})|(?:${DONE}) (?:\\S+ ){0,3}?(?:finally|aakhirkar|at last)`), HAS_DONE = any(DONE), TO_COME = any('will|would|lets|let us|karenge|karega|karoge|try|trying|next|agla|we|us|hum|everyone|everybody|sab|do|karo|can|should|when|if|agar|jab|tomorrow|kal|want|going to|gonna|chahiye|not|didnt|nahi|yesterday|last');
+
+export type Moment = { important: Important; /** What makes two of them the same. */ tag: string; kids: number[] };
+/** Told whoever says it: a child may call that somebody fell. */
+export function momentOf(p: Piece): Moment | null {
+  const { s } = p, text = sourceOf(p).quote; if (PRETEND.test(s) && !/@/.test(s)) return null; const harm = safetyOf(text), injury = INJURY.test(s), felt = FELT.test(s), hazard = HAZARD.find(([, r]) => r.test(s)), warned = WARNING.test(s), nobody = NOBODY.test(s);
+  // For one child only when nobody else can be meant; else it stays important, and nameless.
+  const one = p.kids.length === 1 && !p.tokens.some(t => t.c === '#' || (t.kid !== null && t.doubt)) && !PERSONS.test(s) && !EVERYONE.test(s) && !BESIDE.test(s.replace(/@ ko$/, '@')) && !HIM.test(s) && !(/@ (?:ka|ki|ke) (\S+)/.exec(s) && !new RegExp(`@ (?:ka|ki|ke) (?:${BODY})(?![^ ])`).test(s)), kids = one ? p.kids : [];
+  const things = GOODS.test(s) && /(?<![^ ])(?:gir|gira|fell|fallen|falling|broke|broken|cut)(?![^ ])/.test(s) && !/(?<![^ ])(?:hurt|chot|dard|khoon|blood|bleeding|pain)(?![^ ])/.test(s);
+  if (things) return hazard ? { important: 'safety', tag: hazard[0], kids: [] } : null;
+  if (hazard?.[0] === 'wet' || (hazard && (warned || !injury) && !(felt && !warned))) return { important: 'safety', tag: hazard[0], kids: hazard[0] === 'push' ? [] : kids };
+  if (felt && !injury) { if (nobody || (/(?<![^ ])(?:dar|scared|afraid|sad|angry)(?![^ ])/.test(s) && /(?<![^ ])(?:dont|not|nahi|mat)(?![^ ])/.test(s) && !p.kids.length)) return null; if (harm || /(?<![^ ])(?:ro|rona|roya|cry|crying|cried)(?![^ ])/.test(s)) return { important: 'upset', tag: 'upset', kids }; }
+  if (injury && (harm || /(?<![^ ])(?:fell|gir gaya|gir gayi)(?![^ ])/.test(s))) {
+    if (nobody || /(?<![^ ])(?:no|not) (?:pain|hurt)(?![^ ])|dard nahi/.test(s)) return null; if (warned && !/(?<![^ ])(?:chot (?:lag|lagi)|gir gaya|gir gayi|has hurt|fell down|is hurt)(?![^ ])/.test(s)) return { important: 'safety', tag: 'care', kids: [] }; return { important: 'injury', tag: 'injury', kids };
+  }
+  if (harm === 'injury') { if (nobody || /(?<![^ ])(?:fall|roll)(?![^ ])/.test(s)) return warned && /(?<![^ ])fall(?![^ ])/.test(s) ? { important: 'safety', tag: 'care', kids: [] } : null; return { important: warned ? 'safety' : 'injury', tag: warned ? 'care' : 'injury', kids }; }
+  if (harm === 'distress') return nobody ? null : { important: 'upset', tag: 'upset', kids };
+  if (harm) { if (nobody || (GOODS.test(s) && !/(?<![^ ])(?:pushed|bit|fight|fighting|dhakka)(?![^ ])/.test(s) && p.kids.length + p.tokens.filter(t => t.c === '#').length < 2)) return null; return { important: 'safety', tag: 'push', kids: [] }; }
+  if (hazard) return { important: 'safety', tag: hazard[0], kids: [] };
+  if (p.question || QUESTION.test(s) || TO_COME.test(s.replace(/(?<![^ ])(?:do) it(?![^ ])/, 'do it')) || COMPARED.test(s.replace('first time', ''))) return null;
+  if ((ONCE.test(s) && HAS_DONE.test(s)) || (ALONE.test(s) && HAS_DONE.test(s)) || AT_LAST.test(s)) { const sure = p.u.voice !== 'other' && (one || p.joined) && !p.tokens.some(t => t.c === '#' || t.doubt && t.kid !== null); return { important: 'first-success', tag: 'first', kids: sure ? p.kids : [] }; }
+  return null;
+}
+
+// ---- The class ----
+const NEXT = any('next (?:class|time|week|lesson|session|month)|tomorrow|agla (?:baar|class|hafte|session)|kal (?:hum|ham|se|sab|ko|phir|aana|lana|class)|at home|ghar (?:pe|par|se|mein|ko)|for homework|homework|(?:bring|lana|laana) .*(?:next|kal|tomorrow)');
+const HARD = any('(?:hard|difficult|tough|tricky|mushkil|kathin|confusing)|struggling|struggled|(?:sab|bachche|class|everyone|hum|kids|children|sabko|log)(?: \\S+){0,3}? (?:tired|thak|thaka|confused|bored)|nahi ho (?:raha|rahi|paya)|could not do|couldnt do'), HARD_NOT = any('(?:work|works|worked|working|try|tried|trying|push|kick|hit|practise|practised|throw|so|thinking|think|train) (?:\\S+ )?hard|not (?:\\S+ )?(?:hard|difficult|tough)|mushkil nahi|kathin nahi|hard work|harder');
+const ACTIVITY = 'warm up|warmup|cool down|cooldown|stretch|stretching|stretches|cartwheel|cartwheels|handstand|handstands|headstand|balance|balance beam|beam|forward roll|backward roll|roll|rolls|somersault|jump|jumps|jumping|skipping|rassi|relay|race|game|games|khel|yoga|dance|naach|obstacle course|kick|kicks|kicking|catch|catching|throw|throwing|pass|passing|dribble|dribbling|bowling|batting|fielding|serve|serving|swimming|floating|kicks|drill|drills|exercise|exercises|squats|plank|planks|bridge|splits|split|hop|hopping|hopscotch|march|marching|run|running|vault|circuit|routine|song|story|kahani|drawing|sketch|sketching|colouring|painting|shading|chess|opening|scales|scale|crawl|crawling|climbing|breathing|meditation|pushups|pyramid|spin|spins|spinning|lunges|frog jumps|star jumps|tag|steps|shapes|test|competition|show';
+const SAYS_DO = any(`lets|let us|(?:we|class|everyone|everybody) (?:will|are|have|did|practised|practiced|learned|learnt|started|finished|do|all)|(?:we are |were |we were )?going to|today|aaj|now|ab|abhi|hum|karenge|seekhenge|kudenge|khelenge|naachenge|time for|start|shuru|begin|first|pehle|practise|practising|we`), DO_NOT = any(`(?:${NOT})`);
+export type ClassPart = 'done' | 'worked' | 'hard' | 'next';
+export function skillsOf(info: Pick<ClassInfo, 'plan' | 'skills'>): string[] { return [...new Set([...info.skills, ...info.plan.split(/[,;.\n]+/)].map(t => (t.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(same).join(' ')).filter(t => t.length > 2 && t.split(' ').length <= 4))]; }
+export const activityIn = (skills: string[]) => { const r = new RegExp(`(?<![^ ])(?:${[...skills.map(s => s.replace(/[^\p{L}\p{M}\p{N} ]/gu, '')), ACTIVITY].join('|')})(?![^ ])`, 'g'); return (s: string): string[] => [...new Set(s.match(r) ?? [])]; };
+/** What a piece without a child says of the class. A plan may name one child: then it is that child's. */
+export function aboutClass(p: Piece, activity: (s: string) => string[]): ClassPart | null {
+  const { s } = p; if (p.u.voice === 'other' || p.question || COMPARED.test(s) || PRETEND.test(s) || forbidden(sourceOf(p).quote)) return null; const asks = QUESTION.test(s);
+  if (NEXT.test(s) && p.tokens.length > 3 && !asks && p.kids.length < 2 && !(p.kids.length && (BESIDE.test(s) || p.tokens.some(t => t.c === '#' || (t.kid !== null && t.doubt))))) return 'next';
+  if (p.kids.length || asks) return null; const what = activity(s), all = EVERYONE.test(s);
+  if (/(?<![^ ])(?:except|sivay|chhod|only|sirf|he|she|him|her|usne|usko)(?![^ ])/.test(s) || /^#|# (?:ne|ko|was|is|did)(?![^ ])/.test(s) || PERSONS.test(s) || PAST.test(s)) return null;
+  if (HARD.test(s) && !HARD_NOT.test(s) && (all || what.length > 0 || /^(?:this|that|it|yeh|woh)(?![^ ])/.test(s))) return 'hard';
+  if (PRAISE.test(s) && !NEGATED.test(s) && (all || (what.length > 0 && /(?<![^ ])(?:went|was|were|gaya|raha|hua|hui)(?![^ ])/.test(s)))) return 'worked';
+  if (what.length && !DO_NOT.test(s) && !/(?<![^ ])(?:if|agar|when|jab|want|would|could|maybe)(?![^ ])/.test(s) && (SAYS_DO.test(s) || all)) return 'done'; return null;
+}
+
+// ---- Nothing heard ----
+const ROLL_CALL = /^(?:@|#|is|are|am|here|there|present|absent|hai|ho|hoon|kya|kahan|where|yes|no|haan|nahi|ji|hello|hi|hey|bye|good|morning|evening|afternoon|ok|okay|accha|and|aur|who|you|madam|sir|coach|roll|call|today|aaj|not|ready|aaya|aayi|aaye|come|came|has|have|did|the|name|names|naam|next|now|ab|abhi|then|phir|tum|aap|on|leave|chutti|pe|late|in|class|thank|thanks|sorry|theek|bhi|ka|ki|ke|to|na|one|two|three|four|five|six|ek|do|teen|char|paanch)$/;
+/** Only called by name: nothing was heard about the child (CONTRACT.md, decision 15). "zoya come here" is said to Zoya. */
+export const onlyCalled = (p: Piece) => p.tokens.every(t => ROLL_CALL.test(t.c)) && !/(?<![^ ])come here(?![^ ])|very good|good @|@ good$/.test(p.s);
+/** Told to come, wait or be quiet: nothing for a summary. */
+export const onlyManaged = (s: string) => any('come|sit|stand|wait|quiet|chup|baitho|aao|jao|utho|line|water|paani|toilet|washroom|stop|ruko|khade|shaant|hurry|jaldi|turn|bari|ready|shoes|bag|bottle|give|bring|listen|suno').test(s);

@@ -1,0 +1,124 @@
+// The summary of a class, nothing asked of the coach: the fixed rules always run here on the phone; an AI may word it better from picked passages with hidden names, and only what holds against the words is shown (docs/product/class-listener/ORDER.md, 3).
+import { checkClassLines } from '../../supabase/functions/_shared/voice-lab/class-check.ts';
+import { tokensOf } from '../../supabase/functions/_shared/voice-lab/class.ts';
+import { labelOf } from '../../supabase/functions/_shared/review/names.ts';
+import type { ClassInfo, ClassSummaryAnswer, ClassSummaryRequest, Gate, Line, Sent, Summarise, Summary, Transcript } from '../core/types';
+import { hiding, mayLeave, type Hidden, type Known, type Names } from './guard';
+import { piecesOf, sourceOf, type Piece } from './pieces';
+import { aboutChild, aboutClass, activityIn, momentOf, onlyCalled, onlyManaged, praises, skillsOf, type ClassPart } from './rules';
+import { isKnown, plain } from './words';
+
+type Fact = { kid: number; piece: Piece; good: boolean; weight: number; alone: boolean };
+type Read = { facts: Fact[]; lines: Omit<Line, 'id'>[]; dropped: Summary['dropped']; heard: Set<number>; picked: { piece: Piece; kids: number[]; weight: number }[] };
+const LINES = { child: 4, done: 10, worked: 8, hard: 8, next: 10 } as const, SAME_MOMENT = 20;
+/** Words, sent and answered, that fit with the question and the form into 5,000 (CONTRACT.md, decision 8). */
+const ROOM = 2_400, PASSAGES = 90;
+
+/** Lets the screen breathe: an hour of words is a second or more of work on a phone. */
+function breather() { let last = Date.now(); return async () => { if (Date.now() - last < 8) return; await new Promise<void>(done => { setTimeout(done, 0); }); last = Date.now(); }; }
+const key = (t: string) => (t.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(plain).join(' ');
+
+async function read(info: ClassInfo, words: Transcript, names: Names, known: Known): Promise<Read> {
+  const breathe = breather(), activity = activityIn(skillsOf(info)), out: Read = { facts: [], lines: [], dropped: [], heard: new Set(), picked: [] }, seen = new Map<ClassPart, { said: string; what: string }[]>(), moments: (Omit<Line, 'id'> & { tag: string })[] = [];
+  const line = (p: Piece, part: Line['part'], child: number | null, important: Line['important'] = null): Omit<Line, 'id'> => { const { quote, from, to } = sourceOf(p); return { part, child: child === null ? null : names.children[child], important, text: quote, quote, utterances: [p.u.id], from, to, by: 'rules' }; };
+  for (const u of words.utterances) {
+    await breathe(); if (!u.words.length) continue; const pieces = piecesOf(u, names, known), found = pieces.map(p => momentOf(p)), harm = found.some(m => m && (m.important === 'injury' || m.important === 'upset'));
+    for (const [i, p] of pieces.entries()) {
+      const m = found[i]; if ((u.voice !== 'other' || m) && !onlyCalled(p)) for (const t of p.tokens) if (t.kid !== null && !t.doubt) out.heard.add(t.kid);
+      if (m) {
+        for (const kid of m.kids.length ? m.kids : [null]) {
+          const l = line(p, 'important', kid, m.important), before = moments.filter(x => x.tag === m.tag && l.from - x.to <= SAME_MOMENT && (m.tag !== 'first' ? x.child === l.child || x.child === null || l.child === null : x.child === l.child && x.quote === l.quote)).pop();
+          if (!before) moments.push({ ...l, tag: m.tag }); else { if (!before.utterances.includes(u.id)) before.utterances.push(u.id); if (before.child === null && l.child !== null) Object.assign(before, { child: l.child, text: l.text, quote: l.quote, from: l.from, to: l.to }); }
+        }
+        if (m.important !== 'first-success') continue;
+      }
+      if (harm) continue; const part = aboutClass(p, activity);
+      if (part) {
+        const l = line(p, part, p.kids[0] ?? null), all = seen.get(part) ?? [], said = key(l.quote), what = part === 'done' ? activity(p.s).sort().join() : said; seen.set(part, all);
+        if (!all.some(x => x.said === said || x.what === what) && all.length < LINES[part]) { all.push({ said, what }); out.lines.push(l); } out.picked.push({ piece: p, kids: p.kids, weight: part === 'done' ? 2 : 4 }); continue;
+      }
+      const { verdict, piece } = aboutChild(p);
+      if (verdict?.kind === 'no') { const text = sourceOf(piece).quote; if (!out.dropped.some(d => d.text === text)) out.dropped.push({ text, why: verdict.why }); }
+      else if (verdict) { const first = m?.important === 'first-success'; for (const kid of piece.kids) out.facts.push({ kid, piece, good: verdict.good || first, weight: verdict.weight + (first ? 3 : 0), alone: piece.kids.length === 1 }); out.picked.push({ piece, kids: piece.kids, weight: verdict.weight }); }
+      else if (m) { for (const kid of m.kids) out.facts.push({ kid, piece: p, good: true, weight: 8, alone: m.kids.length === 1 }); out.picked.push({ piece: p, kids: p.kids, weight: 8 }); }
+      else if (!p.kids.length && u.voice !== 'other' && !p.question && !praises(p.s) && activity(p.s).length && !onlyManaged(p.s) && p.tokens.length > 3 && p.tokens.length < 40) out.picked.push({ piece: p, kids: [], weight: 1 });
+    }
+  }
+  out.lines.push(...moments.map(({ tag: _tag, ...l }) => l)); return out;
+}
+
+/** At most four lines a child, the same words once; then a parent draft where two things were said, one of them good. */
+function childLines(facts: Fact[], names: Names): Omit<Line, 'id'>[] {
+  const out: Omit<Line, 'id'>[] = [];
+  names.children.forEach((child, kid) => {
+    const said = new Set<string>(), mine = facts.filter(f => { const k = key(sourceOf(f.piece).quote); return f.kid === kid && !said.has(k) && !!said.add(k); }), best = [...mine].sort((a, b) => b.weight - a.weight), line = (f: Fact): Omit<Line, 'id'> => { const { quote, from, to } = sourceOf(f.piece); return { part: 'child', child, important: null, text: quote, quote, utterances: [f.piece.u.id], from, to, by: 'rules' }; };
+    out.push(...mine.filter(f => best.slice(0, LINES.child).includes(f)).map(line)); const draft = evidence(facts, kid); if (!draft) return;
+    const chosen = draft.map(line), good = chosen[draft.findIndex(f => f.good)]; out.push({ ...good, part: 'parent', text: `Today in class the coach said about ${child}: ${chosen.map(l => `“${l.quote}”`).join(', ')}.`, utterances: chosen.map(l => l.utterances[0]) });
+  });
+  return out;
+}
+/** What a parent draft may stand on: words about this child alone, from two moments, one of them good. No other child is in it. */
+function evidence(facts: Fact[], kid: number): Fact[] | null {
+  const mine = facts.filter(f => f.kid === kid && f.alone), said = new Set<string>(), each = mine.filter(f => { const k = key(sourceOf(f.piece).quote); return !said.has(k) && !!said.add(k); }), best = [...each].sort((a, b) => Number(b.good) - Number(a.good) || b.weight - a.weight).filter((f, i, all) => all.findIndex(x => x.piece.u.id === f.piece.u.id) === i).slice(0, 3);
+  return best.length > 1 && best[0].good ? best.sort((a, b) => a.piece.u.from - b.piece.u.from) : null;
+}
+
+type Passage = { n: number; text: string; piece: Piece; hidden: Hidden };
+/** The request, and which words each passage stands for. Null: nothing is fit to leave. */
+function pick(info: ClassInfo, engine: ClassSummaryRequest['engine'], r: Read, names: Names, known: Known): { request: ClassSummaryRequest; passages: Passage[] } | null {
+  const nameless = (t: string): string => { const h = mayLeave(t.trim(), names, known); return h && h.sent === t.trim() ? h.sent : ''; }, seen = new Set<string>();
+  const fit = r.picked.flatMap(x => { const { quote } = sourceOf(x.piece), hidden = mayLeave(quote, names, known), k = hidden && key(hidden.sent); if (!hidden || !k || seen.has(k) || momentOf(x.piece)?.important === 'safety') return []; seen.add(k); return [{ ...x, hidden }]; }).sort((a, b) => b.weight - a.weight);
+  // In turns: the best of each child and of the class, then the second best, so that a quiet child has a place beside a loud one.
+  const rows = new Map<number, typeof fit>(); for (const f of fit) for (const k of f.kids.length ? f.kids : [-1]) rows.set(k, [...(rows.get(k) ?? []), f]);
+  const taken = new Set<(typeof fit)[number]>(); let room = ROOM;
+  for (let i = 0, more = true; more && taken.size < PASSAGES; i++) { more = false; for (const row of rows.values()) { const f = row[i]; if (!f) continue; more = true; const size = tokensOf(JSON.stringify({ n: 99, text: f.hidden.sent })) + 1; if (taken.has(f) || size > room || taken.size >= PASSAGES) continue; taken.add(f); room -= size; } }
+  const passages = [...taken].sort((a, b) => a.piece.u.from - b.piece.u.from || a.piece.tokens[0].at - b.piece.tokens[0].at).map((f, i): Passage => ({ n: i + 1, text: f.hidden.sent, piece: f.piece, hidden: f.hidden })); if (!passages.length) return null;
+  const children = names.children.map((_, i) => labelOf(i)).filter(l => passages.some(p => new RegExp(`${l}(?![A-Za-z])`).test(p.text)));
+  return { passages, request: { engine, language: info.language, subject: nameless(info.name), plan: info.plan.split(/[,;\n]+/).map(nameless).filter(Boolean).join(', ').slice(0, 300), skills: info.skills.map(nameless).filter(Boolean).slice(0, 20), children, passages: passages.map(({ n, text }) => ({ n, text })), instruction: null } };
+}
+
+const LABEL = /Child [A-Z]{1,2}(?![A-Za-z])/g;
+type Raw = Extract<ClassSummaryAnswer, { ok: true }>['lines'][number];
+/** A line of the AI with the names back and the words it stands on, or why it is not shown. The shared check has run before. */
+function believe(l: Raw, passages: Passage[], r: Read, names: Names, show: (t: string) => string): Omit<Line, 'id'> | string {
+  const p = passages.find(x => x.n === l.n); if (!p) return 'It names a passage that was never sent.'; const kid = l.child === null ? null : names.children.findIndex((_, i) => labelOf(i) === l.child); if (kid === -1 || (kid !== null && !p.piece.kids.includes(kid))) return 'It is about a child who is not named in these words.';
+  const others = (l.text.match(LABEL) ?? []).filter(x => x !== l.child); if (others.length) return 'It speaks of another child as well.'; if ((l.part === 'child' || l.part === 'parent') && kid === null) return 'It does not say which child it is about.';
+  if (kid !== null && l.part !== 'child' && l.part !== 'parent' && l.part !== 'next') return 'One child does not belong in a line about the class.';
+  const fact = r.facts.find(f => f.kid === kid && sourceOf(f.piece).quote === sourceOf(p.piece).quote); if ((l.part === 'child' || l.part === 'parent') && !fact) return 'The words do not say this about the child.';
+  if (l.part === 'parent' && (!fact!.alone || !evidence(r.facts, kid!))) return 'Too little was said about this child for a message to the parents.';
+  // A capital inside the sentence that nobody said is a name the AI made up.
+  const said = new Set(key(p.text).split(' ')), strange = [...l.text.replace(LABEL, 'she').matchAll(/(?<=[\p{L}\p{M},;:] +)\p{Lu}[\p{L}\p{M}]+/gu)].find(m => !said.has(plain(m[0])) && !isKnown(m[0])); if (strange) return 'It holds a name that nobody said.';
+  const at = l.quote ? p.text.indexOf(l.quote) : -1; if (at < 0) return 'These words were not said.';
+  const [from, to] = p.hidden.back(at, at + l.quote.length), { first, last } = sourceOf(p.piece), list = p.piece.u.words.slice(first, last + 1); let pos = 0; const hit = list.filter(w => { const a = pos, b = pos + w.text.length; pos = b + 1; return a < to && from < b; }); if (!hit.length) return 'These words were not said.';
+  return { part: l.part, child: kid === null ? null : names.children[kid], important: null, text: show(l.text), quote: hit.map(w => w.text).join(' '), utterances: [p.piece.u.id], from: hit[0].from, to: hit[hit.length - 1].to, by: 'ai' };
+}
+
+const RULES = 'The fixed rules on this phone wrote this summary.';
+const WHY: Record<string, string> = { LIMIT: 'Today’s free requests for this AI are used up.', FULL: 'The AI service is full just now.', SLOW: 'The AI took too long.', OFFLINE: 'There was no connection to the AI.', NEEDS_KEY: 'This AI is not set up yet.', SIGN_IN: 'You are not signed in, so the AI could not be asked.', NOT_ADMIN: 'This account may not ask the AI.', BAD_ANSWER: 'The answer of the AI could not be used.', INVALID: 'The AI did not take the request.', NOTHING_TO_SEND: 'Nothing in this class was fit to send to an AI.' };
+const bytes = (t: string): number => { let n = 0; for (const c of t) { const p = c.codePointAt(0)!; n += p < 0x80 ? 1 : p < 0x800 ? 2 : p < 0x10000 ? 3 : 4; } return n; };
+const isForm = (a: unknown): a is ClassSummaryAnswer => !!a && typeof a === 'object' && typeof (a as { ok?: unknown }).ok === 'boolean';
+const ORDER: Line['part'][] = ['done', 'worked', 'hard', 'child', 'important', 'next', 'parent'];
+
+export const summarise: Summarise = async (info, words, ai, gate: Gate): Promise<Summary> => {
+  const start = Date.now(), { names, known } = hiding(info), r = await read(info, words, names, known), rules = [...r.lines, ...childLines(r.facts, names)], dropped = [...r.dropped], sent: Sent[] = []; let note: string | null = null, own: Omit<Line, 'id'>[] = [];
+  const show = (t: string) => t.replace(LABEL, l => names.children.find((_, i) => labelOf(i) === l) ?? 'a child');
+  if (ai === 'phone-ai') note = `The phone’s own AI is not built in yet. ${RULES}`;
+  else if (ai !== 'rules') {
+    const asked = pick(info, ai, r, names, known);
+    if (!asked) note = `${WHY.NOTHING_TO_SEND} ${RULES}`;
+    else {
+      const { request, passages } = asked, body = JSON.stringify(request), at = Date.now(); let answer: ClassSummaryAnswer | null = null; try { const a: unknown = await gate.words(request); if (isForm(a)) answer = a; } catch { /* What went wrong may hold words of the class, so it is not repeated. */ }
+      sent.push({ ai, body: (answer && typeof answer.sent === 'string' && answer.sent) || body, bytesOut: bytes(body), bytesIn: answer ? bytes(JSON.stringify(answer)) : 0, ms: Date.now() - at });
+      if (!answer) note = `The AI could not be asked. ${RULES}`; else if (!answer.ok) note = `${WHY[answer.code] ?? 'The AI could not be used.'} ${RULES}`;
+      else {
+        const checked = checkClassLines(answer.lines, request.passages, { children: request.children, skills: request.skills, plan: request.plan });
+        for (const d of [...(Array.isArray(answer.dropped) ? answer.dropped : []), ...(checked?.dropped ?? [])]) if (d && typeof d.text === 'string' && typeof d.why === 'string') dropped.push({ text: show(d.text), why: d.why });
+        for (const l of checked?.lines ?? []) { const line = believe(l, passages, r, names, show); if (typeof line === 'string') dropped.push({ text: show(l.text), why: line }); else if (!own.some(x => x.part === line.part && x.child === line.child && (x.text === line.text || x.part === 'parent')) && own.filter(x => x.part === line.part && x.child === line.child).length < (line.part === 'parent' ? 1 : LINES[line.part as keyof typeof LINES])) own.push(line); }
+        if (!own.length) note = `${checked ? 'No line of the AI held against the words that were said.' : WHY.BAD_ANSWER} ${RULES}`;
+      }
+    }
+  }
+  // Lines of the AI take the place of the rules for the same child or the same part; what it left out, the rules fill in. Moments are always the rules'.
+  const lines = [...own, ...rules.filter(l => l.part === 'important' || !own.some(x => x.part === l.part && x.child === l.child))].sort((a, b) => ORDER.indexOf(a.part) - ORDER.indexOf(b.part) || a.from - b.from).map((l, i): Line => ({ id: `l${i + 1}`, ...l }));
+  return { classId: words.classId, engine: words.engine, ai, lines, nothingHeard: info.children.filter((_, i) => !r.heard.has(i)), dropped, sent, ms: Date.now() - start, note };
+};
