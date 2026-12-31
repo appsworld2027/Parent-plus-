@@ -93,7 +93,7 @@ beforeEach(() => { vi.useFakeTimers(); Object.assign(phone, { chains: {}, said: 
 afterEach(() => { vi.useRealTimers(); delete JOURNEYS['planted']; });
 
 it('SHELL-63 root is asked for until the phone gives it: a door still closed after the start is no end, a phone that never gives it is a clear one', async () => {
-  const ask = async (refuses: number, uid = '0') => { phone.root = { refuses, uid, asked: 0 }; const from = Date.now(); try { await through(asRoot()); return { asked: phone.root.asked, said: '' }; } catch (e) { expect(Date.now() - from).toBeLessThan(150_000); return { asked: phone.root.asked, said: String(e) }; } };
+  const ask = async (refuses: number, uid = '0') => { phone.root = { refuses, uid, asked: 0 }; const due = Date.now() + 150_000; try { await through(asRoot()); return { asked: phone.root.asked, said: '' }; } catch (e) { expect(Date.now()).toBeLessThan(due); return { asked: phone.root.asked, said: String(e) }; } };
   expect(await ask(0)).toEqual({ asked: 1, said: '' });
   expect(await ask(3)).toEqual({ asked: 4, said: '' });
   expect((await ask(1e9)).said).toMatch(/root.*unable to connect for root: closed/s);
