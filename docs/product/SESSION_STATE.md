@@ -1,26 +1,26 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-## NOW: P496 orchestrates two outcomes: the Voice lab in the Admin portal, and the founder's efficiency rules (30 Dec 2026)
-**Read only this block.** Next free session number: P499. Next free defect: 15101. This block is newest on `feat/voice-lab`. The longer block of P457 to P490 is in Git at e38488b1d.
+## NOW: P499 (after P496) waits for the founder's phone test of the Voice lab (31 Dec 2026)
+**Read only this block.** Next free session number: P500. Next free defect: 15101. This block is newest on `feat/voice-lab`. The longer block of P457 to P490 is in Git at e38488b1d.
 
 **Goal.** `/admin/voice.html`: the founder tests (a) recording, (b) live transcript, (c) review, (d) doubtful words, (e) AI feedback with the exact prompt shown, compares the options and saves a choice.
 **Founder's orders, 30 Dec 2026, IN FORCE:** "Build all option to capture voice and transcript as API for me in Admin portal to test and use based on my inputs" (word for word: `docs/product/voice-lab/ORDER.md`); "Open up more sessions and agents as per sessions instructions and speedup the work pls"; the efficiency rules E1 to E12, word for word in AGENTS.md, win over sections 1 to 7; he authorised that workflow change. A usage limit is no reason for fewer sessions: save, then resume all when it resets. V6.7 stays ON HOLD; no coach or parent screen changes; no branch deleted; `main` only with the founder's /approve.
 
 | Session | Owns | Status |
 |---|---|---|
-| **P496 Orchestrator** `session_01GSzEdgg8viJWqLsy623FF9` | this record, merges, hosted steps, reports | open |
+| **P499 Orchestrator**, opened by P496 `session_01GSzEdgg8viJWqLsy623FF9` | this record, the phone answers, merges, hosted steps, reports | takes over; P496 closes once P499 has read this back |
 | P457 to P495, P497, P498 | all done | closed |
 
 **Voice lab: MERGED into `pilot/development`,** #986, d36ccd4a8, 30 Dec 17:08 UTC, head 82d33fa76, full run 52795183046 green, content equal to the head. Reviews: P477 (server), P491, P495: MERGE. NOT in `main`.
 - Hosted: SQL 202612301000 and the function `voice-lab` version 1 (one line that imports commit 5abcc0d0a) on `parentplus-dev`; DATABASE_CHANGES.md. Preview of a4e4acade: https://parent-plus-varcel-git-feat-voice-lab-appsworld2027.vercel.app/admin/voice.html. Vercel stops a robot browser there (403); do not go round it.
 - Robot only: 1,060 unit tests; browser 220 of 221 on 5abcc0d0a, the one repaired at its cause in 76f016392 (22 of 22 after). The lab's own browser tests run in no GitHub check: run them by hand after a change of the lab (`npm run test:voice-lab`).
-- **NOT RUN:** real phone, Safari, signed-in preview, three minutes at Cloudflare, real voices, coach. The founder has PHONE_SCRIPT.md (row 198 of their test script) and answers in P496's chat. A FAIL: one fresh builder, one fresh look.
+- **NOT RUN:** real phone, Safari, signed-in preview, three minutes at Cloudflare, real voices, coach. The founder has PHONE_SCRIPT.md (row 198 of their test script) and typed "Starting phone test" in P496's chat on 31 Dec; their boxes come in P499's or P496's chat. A FAIL: one fresh builder, one fresh look.
 - The run on the parent after the merge, d36ccd4a8: green.
 
 **Efficiency rules: RELEASED into `main`,** #987, d320bf0ef, 30 Dec 18:47 UTC, on the founder's yes in P496's chat; head 311ab3afd, full run 52803578620 green (19,493 unit and component, 2,860 V6 browser, 692 older browser, both builds). P497: both points PROVED, MERGE (review/p497, 6f1d64b25, report only, not joined). The run on `main` after the merge repeated nothing and said ready-to-merge success: that works. A change that reaches a V6 screen brings all V6 browser tests; a file with privacy, sign-in, database or children's data, or one that imports a value from it, brings everything (854 of 1,087 app files); unsure means everything. The older browser tests and app builds run for a small change only on the release.
-**Brought to:** `feat/voice-lab` (merged), `pilot/development` by the pull request of `feat/voice-lab`. **Not brought:** `MM/development` (founder, 29 Dec: do not touch), `v6.7/docs` (on hold), `perf/first-open-3`, `claude/trusting-hawking-2kmh8f`: whoever takes one of these up again merges `main` or pilot first.
+**Brought to:** `feat/voice-lab` (merged), `pilot/development` (#988, a5fbfa62a, full run 52817125890 green). **Not brought:** `MM/development` (founder, 29 Dec: do not touch), `v6.7/docs` (on hold), `perf/first-open-3`, `claude/trusting-hawking-2kmh8f`: whoever takes one of these up again merges `main` or pilot first.
 
-**Next steps:** 1. The pull request above, merged when green. 2. Founder's phone answers. 3. Close all sessions, the orchestrator last.
+**Next steps:** 1. The founder's 16 boxes. All PASS: write them in PHONE_SCRIPT.md's status line and ACCEPTANCE.md as phone-tested, then ask the founder whether the Voice lab goes into `main` (their /approve, its own pull request). A FAIL: cause first, one fresh builder, one fresh look, a new preview. "This account is not an admin" at step 1: the founder's account is not in `coach_private.provider_admins`; ask them for the go-ahead to add it. A real name in step 15 is privacy: repair first. 2. Close all sessions, the orchestrator last.
 **List, not blocking:** narrow the 854 files without breaking E11; the text for a program that did not load says "needs a connection" also while online; of "Meera Meera" only the first is marked; the page's figures wait for a new count; tab d's result depends on which engine ends last (P485); VL-G-10 (a new company needs more than one file) on the founder's list; defect 15100 (live app, joined names) in 08-BACKLOG.md.
 **Traps:** a server change of `voice-lab` needs a new review and the one line with the new commit number, never typing the bundle. Builders commit the built page files (`node scripts/build-voice-lab.mjs`). A new test file that measures time goes on the CALCULATING list in vitest.config.mts. Vercel previews are switched off (DEBT-15): one deployment by hand per need. `review-words` on the server is older than `main`; its switch stays off. Groq's free day (100 per listener) is shared with the live app. A session starts at about 125,000 tokens: at most three points each. Never start from `claude/trusting-hawking-2kmh8f`.
 
