@@ -68,7 +68,9 @@ export function deskOf({ recorder, hearing, gate, summarise }: Parts, phone: Pho
     summary(info: ClassInfo, words: Transcript, ai: AiId): Promise<Summary> {
       const key = `${info.id} ${ai}`, running = writing.get(key); if (running) return running;
       const work = (async () => {
-        const made: Summary = { ...(await summarise(info, words, ai, gate)), engine: info.engine, ai }, since = ended.get(info.id), ready = since === undefined ? undefined : Math.round((now() - since) / 1000);
+        // What left once is told for as long as the class is here, also when the same AI writes again. Read first: when that fails, nothing more is sent.
+        const before = (await summariesOf(info.id, info)).find(x => x.ai === ai)?.sent.filter(x => x.bytesOut > 0) ?? [], next = await summarise(info, words, ai, gate);
+        const made: Summary = { ...next, sent: [...before, ...next.sent], engine: info.engine, ai }, since = ended.get(info.id), ready = since === undefined ? undefined : Math.round((now() - since) / 1000);
         await inTurn(info.id, async () => { const old = await ratingsOf(info.id), left = old.filter(r => r.line === null || r.engine !== info.engine || r.ai !== ai); await write(info.id, summaryFile(info.engine, ai), JSON.stringify(made)); if (left.length !== old.length) await write(info.id, 'ratings.json', JSON.stringify(left)); await dated(info, words, ai); await report(info.id, ready).catch(() => undefined); });
         return made;
       })().finally(() => writing.delete(key)); writing.set(key, work); return work;

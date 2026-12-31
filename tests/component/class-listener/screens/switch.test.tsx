@@ -7,9 +7,9 @@ const at = vi.hoisted(() => ({ off: null as string | null }));
 vi.mock('../../../../listener/summary/switch', () => ({ get AI_OFF() { return at.off; } }));
 import { Screens } from '../../../../listener/screens/index.tsx';
 import { summarise } from '../../../../listener/summary';
-import type { ClassSummaryRequest, Gate } from '../../../../listener/core/types.ts';
+import type { ClassSummaryAnswer, ClassSummaryRequest, Gate, Report } from '../../../../listener/core/types.ts';
 import { aisOf, type Cloud } from '../../../../listener/screens/cloud.tsx';
-import { info, kept, phone, summary } from '../../../class-listener/screens/standin.ts';
+import { ID, info, kept, phone, summary } from '../../../class-listener/screens/standin.ts';
 import { heard } from '../../../class-listener/summary/support';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
@@ -35,7 +35,8 @@ describe.each(PLACES)('%s', (_name, go) => {
   });
   it('on: names everything that leaves, when it leaves, and the one way that sound does', async () => {
     await show(signedIn()); await go(); const notice = host.querySelector('[aria-label="Before you choose a cloud AI"]')?.textContent ?? '';
-    for (const part of ['picked words of the class', 'the listed names hidden', 'the class name, the plan, the skills and the language', 'our server', 'as soon as the class has ended', 'without asking you again', 'Sound never leaves, except a piece you send in Compare.', 'With “Fixed rules, no AI” nothing leaves.']) expect(notice).toContain(part);
+    for (const part of ['picked words of the class', 'the listed names hidden', 'the class name, the plan, the skills and the language', 'our server', 'as soon as the class has ended', 'without asking you again', '“Child A” stands in their place', 'If no words were heard at first, they go after you tap “Write the words from the recording”', 'Sound never leaves, except a piece you send in Compare.', 'With “Fixed rules, no AI” nothing leaves.']) expect(notice).toContain(part);
+    expect(notice).not.toMatch(/left out/); for (const c of CLOUD) { const row = all('radio', c)[0].textContent; expect(row).toContain('Class text leaves the phone, with listed names hidden.'); expect(row).not.toMatch(/Sound/); }
   });
   it('off: every AI is grey with the reason, also for somebody who is signed in, and nothing is said to leave', async () => {
     at.off = 'Not switched on yet.'; await show(signedIn()); await go(); await press('button', /^Use a cloud AI$/);
@@ -53,6 +54,23 @@ it('signed out meanwhile: the screen says that nothing was sent', async () => {
   const p = signedIn(); p.gate.words = async () => ({ ok: false, code: 'SIGN_IN' }); p.summarise = summarise; p.hearing.transcript = async () => heard('very good mira straight legs');
   await show(p); await PLACES[1][1](); await press('button', /^Use a cloud AI$/); await press('radio', CLOUD[0]); await press('button', /^Write with Gemma 4/); for (let i = 0; i < 100 && !text().includes('Asked: Gemma 4'); i++) await act(async () => { await new Promise(done => { setTimeout(done, 10); }); }); await tick();
   await press('button', /^See what was sent$/); expect(text()).toContain('Prepared, not sent'); expect(text()).not.toMatch(/Sent \d/); expect(text()).toContain('Child A');
+});
+describe('an AI writes again: what left before is still told and counted', () => {
+  const NO_SIGN_IN: ClassSummaryAnswer = { ok: false, code: 'SIGN_IN' };
+  it.each<[string, ClassSummaryAnswer]>([
+    ['sent and answered, then the sign-in ran out', { ok: true, engine: 'x', lines: [], dropped: [], sent: 'first text that left', ms: 5, left: 3 }],
+    ['the server refused the sign-in, then there is none', { ...NO_SIGN_IN, sent: 'first text that left' }],
+  ])('%s', async (_name, first) => {
+    const p = signedIn(), answers = [first, NO_SIGN_IN, NO_SIGN_IN, { ...NO_SIGN_IN, sent: 'second text that left' } as ClassSummaryAnswer]; let asked = 0; p.gate.words = async () => answers[asked++]; p.summarise = summarise; p.hearing.transcript = async () => heard('very good mira straight legs');
+    const again = async (n: number) => { if (!all('button', /^Write with Gemma 4/).length) await press('button', /^Write it with another AI$/); await press('button', /^Write with Gemma 4/); for (let i = 0; i < 100 && (asked < n || text().includes('is writing the summary')); i++) await act(async () => { await new Promise(done => { setTimeout(done, 10); }); }); await tick(); expect(asked).toBe(n); if (!text().includes('Request 1 of')) await press('button', /^See what was sent$/); };
+    const report = () => JSON.parse(p.files.get(`${ID}/report.json`)!) as Report;
+    await show(p); await PLACES[1][1](); await press('button', /^Use a cloud AI$/); await press('radio', CLOUD[0]);
+    await again(1); expect(text()).toContain('Request 1 of 1'); expect(report().requests).toBe(1); const { bytes } = report(); expect(bytes).toBeGreaterThan(0);
+    for (const n of [2, 3]) { // the third write neither doubles the first request nor gathers those that never left
+      await again(n); expect(text()).toContain('first text that left'); expect(text()).toMatch(/Request 1 of 2.*Sent \d.*Request 2 of 2.*Prepared, not sent/); expect(text()).not.toContain('Request 3'); expect(report()).toMatchObject({ requests: 1, bytes });
+    }
+    await again(4); expect(text()).toMatch(/Request 1 of 2.*first text that left.*Request 2 of 2.*second text that left/); expect(text()).not.toContain('Prepared, not sent'); expect(report().requests).toBe(2);
+  });
 });
 it('switch and screen say the same, whatever the cloud and the phone offer', async () => {
   const own = { id: 'phone-ai', ready: true, why: null, runsAs: null, stays: 'phone', cost: 'free', languages: [] } as const, cloud = { state: 'in', ais: (['groq-feedback', 'cloudflare-feedback'] as const).map(id => ({ ...own, id, stays: 'leaves' })), say: null } as unknown as Cloud, ready = () => aisOf(cloud, { ...own, languages: [] }).filter(a => a.ready).map(a => a.id).sort();
