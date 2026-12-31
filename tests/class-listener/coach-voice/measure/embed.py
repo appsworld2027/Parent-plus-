@@ -51,7 +51,7 @@ def one(job):
         rest = [f for f in fs if os.path.dirname(f) != first] or [f for f in fs if f not in sample]
         sex, near = sexes[who], [read(f) for f in sample]
         def cut(lo, hi):
-            f = r.choice([f for f in rest if long[f] >= lo]); x = read(f); n = min(len(x), int(r.uniform(lo, hi) * RATE)); s = r.integers(len(x) - n + 1); return x[s:s + n]
+            f = r.choice([f for f in rest if long[f] >= lo] or [f for f in fs if f not in sample and long[f] >= lo]); x = read(f); n = min(len(x), int(r.uniform(lo, hi) * RATE)); s = r.integers(len(x) - n + 1); return x[s:s + n]
         clips = [(l, 'en', cut(*b)) for l, b in LENGTHS.items() for _ in range(2)]
     else:
         base = f'{data}/kokv/{split}-{int(who):02d}-'; sex = KOKORO[int(who)]; near = [read(f'{base}sample{i}.wav') for i in range(3)]; clips = []
