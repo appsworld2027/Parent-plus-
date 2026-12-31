@@ -1,7 +1,7 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-## NOW: P550 (after P546) builds the Class listener in parallel; the founder's phone test of the Voice lab is open (31 Dec 2026)
-**Read only this block.** Next free session number: P553. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
+## NOW: P554 (after P550) builds the Class listener in parallel; the founder's phone test of the Voice lab is open (31 Dec 2026)
+**Read only this block.** Next free session number: P555. Next free defect: 15101. This block is newest on `feat/class-listener`. The longer block of P457 to P490 is in Git at e38488b1d.
 
 **Goal 1, Class listener (founder's order, 31 Dec 2026, IN FORCE, word for word: `docs/product/class-listener/ORDER.md`):** a test app for a real phone that records a one-hour class, writes the words on the phone and summarises without asking the coach. Shapes, owners and decisions: `docs/product/class-listener/CONTRACT.md`; facts: `facts/` beside it. A, B, C, D is the order of delivery, not of work (founder). Parent of all tracks: `feat/class-listener`, then `pilot/development`; `main` only with /approve.
 **Goal 2, Voice lab.** `/admin/voice.html`: checked 31 Dec 10:05 UTC, READY: the preview (a4e4acade) equals the merged version in every file the lab uses, the server part answers, 14 real transcriptions from an Android phone all worked; AI feedback never called live, Sarvam's key unknown. The founder's 16 boxes are open.
@@ -12,7 +12,7 @@
 
 | Session | Owns | Status |
 |---|---|---|
-| **P550 Orchestrator**, level 3, opened 31 Dec about 11:42 UTC | contract, this record, merges, hosted steps, reports | P546 closed and archived. P543 `session_01GSzEdhsvNmf3CfC2kmQwfT` and P539 stay open only to post the APK link: ONE short message each, then archive |
+| **P554 Orchestrator**, level 4, opened 31 Dec about 13:06 UTC | contract, this record, merges, hosted steps, reports | after P550 `session_01GSzEdg7uCctRTeqzGRFnjw` (level 3, passed its token line; stays open to pass on look 2 of #1005 and the founder's APK results, then closed). P539 `session_01GSzEdf1EL5vGjcccvy3NnM` has posted or posts the APK link; archive it after the founder's Voice lab results. P543 closed and archived |
 | P528 iPhone | #999 | MERGED, 2f8d72b43, 31 Dec 12:31 UTC (v6-screens 11 red once: `today.spec.ts:121`, Home not tightened on a slow machine, 08-BACKLOG.md; green on its one re-run). Mac run 52954279884: 57 of 58, "elbows" for "elbow" is told as FAIL (2 of 21 words wrong). NOT RUN: a class recorded in the started app, Apple's tool writing words, a real iPhone. List: an empty sound file that keeps its journal line shifts the sound behind it by up to 5 s (Sound.swift:69-77); Follow.swift:71 and :62-65 gaps cut or overlapping. Closed |
 | P533 hearing | `session_01GSzEdh7b7pffbXu3GH6xg6`, #998 | merged; closed |
 | **P553 emulator** (after P548, closed) | `session_01GSzEdhqYW1NzgV7mkxCD6z`, draft #1002, 843807c7d | run 52965303001: codec, refused, short, offline, killed PASS; call FAIL. Cause (concluded from "Inputs (0)" and Android's source, no log line): a call closes the microphone, the test build plays a file and never reads, so never learns it. P550 said yes to the repair in the test sound only; ClassRecorder unchanged. Then a new build, all six, then hour, then look 2. The real app in a call: only proven with a played microphone |
