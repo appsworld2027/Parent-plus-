@@ -11,7 +11,7 @@ child-card,yes,66,66,0,1,50,6,3,3,4,0,TRACED
 child-progress-timeline,yes,35,35,0,2,22,4,6,3,0,0,TRACED
 class-announcements,yes,50,50,0,1,29,9,4,8,0,0,TRACED
 class-instructor,yes,35,35,0,0,23,7,2,2,1,0,GAP: no automated test references
-class-listener,no,0,0,0,0,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios, no automated test references"
+class-listener,yes,116,116,116,3,0,0,0,0,0,0,TRACED
 class-reminders,yes,36,36,0,2,23,9,2,2,0,0,TRACED
 coach-build,no,0,0,0,1,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios"
 coach-needs-you,yes,50,50,9,2,31,5,1,4,0,0,TRACED
