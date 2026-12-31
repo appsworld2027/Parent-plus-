@@ -50,7 +50,7 @@ export function Summary({ info, summaries, shown, onShow, writing, failed, canWr
     <Say tone="bad">{failed ? `${AIS[failed]} could not write the summary. Your recording and its words are safe.` : null}</Say>
     {failed && !writing && <Button label="Try again" onPress={() => onWrite(failed)} />}
     {summaries.length > 1 && <Choices label="Which summary">{summaries.map(x => <Choice key={x.ai} name={AIS[x.ai]} on={shown === x.ai} onPress={() => onShow(x.ai)} />)}</Choices>}
-    {made && <>
+    {made && <View testID="summary" style={{ gap: 14 }}>
       <P small>{made.ai !== 'rules' && !made.lines.some(l => l.by === 'ai') ? `Asked: ${AIS[made.ai]}. Written by: ${AIS.rules}` : `Written by: ${AIS[made.ai]}`}</P>{made.note && <Card tone="warn"><P>{made.note}</P></Card>}
       <H>Class summary</H>{(['done', 'worked', 'hard'] as const).map(p => <View key={p} style={s.stack}><H level={3}>{PARTS[p]}</H>{lines(p).length ? draw(lines(p)) : none}</View>)}
       <H>{PARTS.child}</H>{lines('child').length ? byChild(lines('child'), info.children).map(([n, l]) => <View key={n} style={s.stack}><H level={3}>{n || 'No name'}</H>{draw(l)}</View>) : none}
@@ -61,7 +61,7 @@ export function Summary({ info, summaries, shown, onShow, writing, failed, canWr
       <Missing key={made.ai} made={made} ratings={ratings} onRatings={onRatings} />
       <Fold label="See what was sent">{() => <Sent made={made} />}</Fold>
       {made.dropped.length > 0 && <Fold label={`See what our checks removed: ${count(made.dropped.length, 'line')}`}>{() => made.dropped.map((d, i) => <Card key={i}><P>{d.text || '(empty line)'}</P><P small>{d.why}</P></Card>)}</Fold>}
-    </>}
+    </View>}
     {canWrite && !writing && <Fold label={made ? 'Write it with another AI' : 'Write the summary'}>{() => <><AiChoice label="Who writes it" ais={ais} value={pick} onChange={setNext} cloud={cloud} />
       {summaries.some(x => x.ai === pick) && <P small>This AI has written already. Its lines and your ratings of them are replaced.</P>}<Button label="Write" name={`Write with ${AIS[pick]}`} kind="main" onPress={() => onWrite(pick)} /></>}</Fold>}
   </>;

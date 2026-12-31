@@ -29,7 +29,13 @@ describe('figures', () => {
   it('does not say "0 doubtful" for an engine that gives no scores', () => {
     const t = transcript(20); for (const u of t.utterances) for (const w of u.words) { w.score = null; w.doubtful = false; }
     const s = shown({ transcript: t }); expect(s.Words).toBe('20'); expect(s).not.toHaveProperty('Words marked doubtful');
+    expect(makeReport(ID, facts({ transcript: t })).doubtful).toBeNull(); expect(makeReport(ID, facts({ transcript: null })).doubtful).toBeNull();
   });
+  it('says "None" when the engine gives scores and doubted no word: a real 0 is a figure', () => {
+    const t = transcript(20); for (const u of t.utterances) for (const w of u.words) w.doubtful = false;
+    expect(makeReport(ID, facts({ transcript: t })).doubtful).toBe(0); expect(shown({ transcript: t })['Words marked doubtful']).toBe('None');
+  });
+  it('keeps a memory that was not measured as not known, never as 0', () => { expect(makeReport(ID, facts({ meters: [] })).memoryMb).toBeNull(); expect(makeReport(ID, facts({ meters: [meter(0, 90, { memoryMb: 0 })] })).memoryMb).toBeNull(); });
   it('adds up the requests and their size over every AI that was used', () => {
     const sent = { ai: 'groq-feedback' as const, body: 'x', bytesOut: 9000, bytesIn: 1000, ms: 5 };
     expect(shown({ summaries: [summary(), summary({ ai: 'groq-feedback', sent: [sent, sent] })] })).toMatchObject({ 'AI requests': '2', 'Size of the AI requests': '20.0 KB' });

@@ -46,7 +46,7 @@ export function phone(start: { files?: Record<string, string>; status?: Partial<
   };
   const gate: Gate = {
     signIn: async (email, _password) => { did('signIn', email); if (start.admin === false) return { ok: true, admin: false }; signed = true; return { ok: true, admin: true }; }, signOut: async () => { did('signOut'); signed = false; },
-    cloud: async () => { did('cloud'); return signed ? { engines: [], ais: AIS } : { ok: false, code: 'SIGN_IN' }; }, words: async () => ({ ok: false, code: 'OFFLINE' }), sound: async () => ({ ok: false, code: 'OFFLINE' }),
+    cloud: async () => { did('cloud'); return signed ? { engines: [], ais: AIS } : { ok: false, code: 'SIGN_IN' }; }, words: async () => ({ ok: false, code: 'OFFLINE' }), sound: async () => ({ ok: false, code: 'OFFLINE' }), left: () => null,
   };
   const summarise: Summarise = async (i, _w, by) => { did('summarise', i.id, by); return summary({ ai: by, ...start.summary }); };
   return { recorder, hearing, gate, summarise, files, calls, called: (name: string) => calls.filter(c => c[0] === name), say, plays: (at: number, playing: boolean) => { for (const f of onPlay) f(at, playing); }, hears: (u: Utterance, final = true) => { for (const f of onWords) f(now.classId ?? ID, 'shruti', u, final); } };

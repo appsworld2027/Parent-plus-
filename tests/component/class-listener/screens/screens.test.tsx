@@ -90,6 +90,10 @@ describe('Summary', () => {
     await open(phone({ files: withSummary() })); const t = text(), at = ['Draft: nothing is saved to a child or sent to a parent', 'What was done', 'What worked', 'What was hard', 'Each child', 'Important moments', 'Injury: Kabir', 'For the next class', 'Drafts for parents', 'Draft for Mira', 'Nothing heard about', 'Zoya'].map(x => t.indexOf(x));
     expect(at.every(x => x >= 0), String(at)).toBe(true); expect([...at].sort((a, b) => a - b)).toEqual(at); for (const l of LINES) expect(t).toContain(`Exact words: “${l.quote}”`);
   });
+  it('has a mark for the emulator only once a summary is there', async () => {
+    await open(phone({ files: withSummary() })); expect(host.querySelector('[data-testid="summary"]')?.textContent).toContain('What was done');
+    await act(async () => { root.unmount(); }); await mount(); await open(phone({ files: kept(), transcript: null })); expect(host.querySelector('[data-testid="summary"]')).toBeNull();
+  });
   it('plays exactly the moment of a line, and pauses it', async () => {
     const p = phone({ files: withSummary() }); await open(p); await press('button', /^Hear the moment at 0:11: Kabir hurt/); expect(p.called('play')[0].slice(1)).toEqual([ID, 11, 12]);
     await press('button', 'Pause'); expect(p.called('pause')).toHaveLength(1); await act(async () => { p.plays(12, false); }); expect(find('button', 'Pause')).toHaveLength(0);
