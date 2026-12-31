@@ -1,7 +1,7 @@
 // The four kinds of talk in the summary itself: only what is known as everyday coaching talk may leave or stand beside a child, and nothing is silent (docs/product/class-listener/CONTRACT.md, decisions 19 and 20).
 import { describe, expect, it, vi } from 'vitest';
 // The AI step stays in the code but is off (decision 19a); here it is tested as on.
-vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null }));
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 import { summarise } from '../../../listener/summary';
 import type { ClassSummaryAnswer, ClassSummaryRequest, Line, Part, Summary } from '../../../listener/core/types';
 import { gateWith, heard, info, noGate, unsourced } from './support';

@@ -1,7 +1,7 @@
 // What the phone itself refuses of an AI, with the shared check out of the way: each of its own checks stands alone (docs/product/class-listener/CONTRACT.md, decisions 6 to 8).
 import { describe, expect, it, vi } from 'vitest';
 // The AI step stays in the code but is off (decision 19a); here it is tested as on.
-vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null }));
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 vi.mock('../../../supabase/functions/_shared/voice-lab/class-check.ts', () => ({ checkClassLines: (lines: unknown) => ({ lines, dropped: [] }) }));
 import { summarise } from '../../../listener/summary';
 import type { ClassSummaryAnswer } from '../../../listener/core/types';

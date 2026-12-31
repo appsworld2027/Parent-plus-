@@ -1,5 +1,7 @@
 // Praise reaches a child only when the whole stretch, before any cut, fits one closed order (docs/product/class-listener/CONTRACT.md, decision 22). The sentences are made here, praise x name x tail: nobody can pass by knowing a wording.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+// Mocked on: the code stays and stays tested; as it is delivered it is off (left-out.test.ts, CONTRACT.md, decision 27).
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 import { summarise } from '../../../listener/summary';
 import type { Line } from '../../../listener/core/types';
 import { heard, info, noGate } from './support';

@@ -1,3 +1,5 @@
-/** The one switch for every AI of the summary, read by the summary and by the screens (docs/product/class-listener/CONTRACT.md, decision 19a). null: on. A text: no AI is asked, whichever is chosen, and this is the reason to show beside it.
- * On since the founder's word of 31 Dec 2026, "AI yes, invented names and adults only": this test app only. No rule here proves that a sentence is harmless, so before a real class it goes off again. */
-export const AI_OFF: string | null = null;
+/** The one switch for every AI of the summary, read by the summary and by the screens (docs/product/class-listener/CONTRACT.md, decisions 19a and 27a). null: on. A text: no AI is asked, whichever is chosen, and this is the reason to show beside it.
+ * Off since 31 Dec 2026: even a perfect AI added almost nothing in the invented classes, while more words left the phone. The code and its tests stay. On again only in this test app, with invented names and adults ("AI yes, invented names and adults only"): no rule here proves that a sentence is harmless. */
+export const AI_OFF: string | null = 'Left out for now: in our tests it added almost nothing.';
+/** The same for the drafts of a message to the parents (decision 27b). null: on. A text: none is made and none is believed from an AI, and this stands in the summary in place of the heading. */
+export const DRAFTS_OFF: string | null = 'Messages to parents are left out for now: in our tests the app could write none of the 50 we looked for.';

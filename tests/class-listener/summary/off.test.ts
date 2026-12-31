@@ -1,6 +1,6 @@
-// The switch put off again: no AI is asked, whichever is chosen, and nothing leaves (docs/product/class-listener/CONTRACT.md, decision 19a). Only the switch is mocked; as it is delivered it stands in on.test.ts.
+// The switch put off again: no AI is asked, whichever is chosen, and nothing leaves (docs/product/class-listener/CONTRACT.md, decision 19a). Only the switch is mocked; as it is delivered it stands in left-out.test.ts.
 import { expect, it, vi } from 'vitest';
-vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: 'Not switched on yet.' }));
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: 'Not switched on yet.', DRAFTS_OFF: 'No drafts yet.' }));
 import { summarise } from '../../../listener/summary';
 import { AI_OFF } from '../../../listener/summary/switch';
 import type { AiId, Gate } from '../../../listener/core/types';

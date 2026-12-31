@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { summarise } from '../../../listener/summary';
 import { PERHAPS } from '../../../listener/summary';
 import { gateWith, heard, info, noGate, unsourced } from './support';
-vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null }));
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 
 const LIST = ['Mira', 'Kabir', 'Khushi', 'Dev', 'Asha', 'Jyoti', 'Roshni', 'Joy'];
 const run = (...said: Parameters<typeof heard>) => summarise(info({ children: LIST }), heard(...said), 'rules', noGate.gate);

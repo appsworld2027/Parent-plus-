@@ -1,7 +1,7 @@
 // Words that are also names, and phone numbers: in doubt they stay on the phone and nobody gets the praise (docs/product/class-listener/CONTRACT.md, decision 7).
 import { describe, expect, it, vi } from 'vitest';
 // The AI step stays in the code but is off (decision 19a); here it is tested as on.
-vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null }));
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 import { summarise } from '../../../listener/summary';
 import { hiding, mayLeave } from '../../../listener/summary/guard';
 import { gateWith, heard, info, noGate } from './support';
