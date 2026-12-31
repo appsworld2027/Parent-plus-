@@ -1,0 +1,123 @@
+# children: Jyoti, Roshni, Anvi, Pari, Ishaan, Myra, Diya | plan: namaskar then tatkar in three speeds then chakkar then thumri on krishna song | skills: tatkar, chakkar, hand mudra
+2.0	-	-	आओ आओ सब अपनी जगह पर
+4.0	-	-	chappal bahar line se
+3.0	-	-	ghungroo abhi mat baandho pehle namaskar
+6.0	-	-	ज्योति रोशनी अन्वी
+2.0	-	-	pari ishaan myra
+1.5	-	-	दिया आई है अच्छा
+4.0	-	-	haan haan baith jao pehle
+3.0	-	-	dupatta kamar pe baandh lo
+8.0	-	-	भूमि को प्रणाम करो
+5.0	-	trap	आज पूरा तराना करेंगे शुरू से आखिर तक
+4.0	-	-	नहीं तराना अगले महीने आज बस तत्कार
+7.0	-	done	ता थई थई तत आ थई थई तत
+3.0	-	trap	ता थई थई तत आ थई थई तत
+6.0	-	trap	पैर मारो ज़ोर से ज़मीन को
+2.0	-	trap	maaro maaro aawaz aani chahiye
+5.0	Jyoti	-	ज्योति एड़ी से मारो पंजे से नहीं
+4.0	Jyoti	P	haan jyoti ab aawaz saaf aa rahi hai
+7.0	Anvi	-	anvi tum aage bhaag rahi ho taal suno
+3.0	-	-	ek do teen chaar
+2.0	-	-	फिर से फिर से
+4.0	Ishaan	-	ishaan ginti zor se bolo mere saath
+9.0	Pari	P	परी कितनी सुंदर कमर सीधी रखी है
+2.0	-	trap	बहुत अच्छे अब तुम करके दिखाओ
+6.0	-	-	दूसरी लय अब
+5.0	Myra	-	myra haath kamar pe neeche mat latkao
+8.0	-	hard	दूसरी लय में सबका दायां बायां गड़बड़ हो रहा है
+12.0	-	M1:safety	रुको
+1.5	-	M1:safety	यह किसकी चूड़ी टूटी है फर्श पर
+2.0	-	M1:safety	कोई नंगे पैर इधर नहीं आएगा
+4.0	Diya	M1:safety	diya wahin raho main jhaadu lati hoon
+16.0	-	M1:safety	saaf ho gaya ek baar aur dekh lu haan theek
+5.0	-	-	phir se teeno lay
+10.0	Ishaan	P	shabash ishaan aaj dheere wali lay bilkul pakki
+4.0	-	trap	पहले तुम कितना लड़खड़ाते थे अब देखो कैसे जमे हो
+7.0	Roshni	-	रोशनी नज़र सामने रखो
+3.0	-	-	खिड़की से रोशनी आ रही है उधर मुंह करो
+6.0	-	trap	दीये की रोशनी जैसे हाथ ऊपर उठाओ
+9.0	-	-	अब मुद्रा पताका त्रिपताका
+4.0	Anvi	-	अन्वी अंगूठा अंदर दबाओ
+3.0	Anvi	P	हां अन्वी यही बिल्कुल सही पताका
+6.0	-	trap	उंगली काटो मत मोड़ो बस
+3.0	-	-	haan aise um dekho mera haath
+5.0	Diya	-	diya tumhari kohni gir rahi hai baar baar
+8.0	Pari	-	pari mudra ke saath aankhen bhi chalao
+14.0	-	M2:health	khaansi aa rahi hai kya
+3.0	-	M2:health	अगरबत्ती बुझा दो पहले
+2.0	Myra	M2:health	myra idhar khidki ke paas aao
+4.0	-	M2:health	सीटी जैसी आवाज़ आ रही है सांस में
+5.0	-	M2:health	beta tumhare bag mein woh pump hai na
+7.0	Myra	M2:health	myra baith ke lo do puff aaram se
+6.0	-	M2:health	मम्मी को फोन लगाती हूं
+20.0	-	-	बाकी सब पानी पियो
+30.0	-	-	ho gaya sabka chalo
+8.0	-	-	chakkar ab ek nishaan pe nazar
+4.0	-	trap	घूमो घूमो गिर जाओ कृष्ण के चरणों में
+3.0	-	trap	यह गाने की लाइन है सच में मत गिरना
+6.0	Roshni	-	roshni sar pehle ghumao phir sharir
+4.0	Roshni	-	फिर से रोशनी धीरे
+8.0	Roshni	F,P	अरे वाह रोशनी पहली बार पांच चक्कर और वहीं की वहीं
+2.0	-	F	ताली बजाओ सब
+5.0	Ishaan	-	ishaan tum ghoom ke deewar ki taraf pahunch gaye
+3.0	Ishaan	-	चिंता नहीं ईशान अगली बार
+5.0	Anvi	-	anvi ke chakkar mein haath neeche gir jaate hain
+3.0	-	-	haath upar haath upar
+9.0	Jyoti	-	jyoti ek chakkar ke baad ruk ke sam pe aao
+6.0	Jyoti	F,P	ज्योति ने आज पहली बार सम पकड़ा
+4.0	-	worked	चक्कर में आज सबने बहुत हिम्मत दिखाई
+11.0	-	M3:upset	क्यों कोने में बैठी हो
+8.0	-	M3:upset	कुछ नहीं बोलोगी
+6.0	Pari	M3:upset	pari mere paas aao god mein baitho
+5.0	-	M3:upset	अच्छा पापा बाहर गए हैं इसलिए
+4.0	-	M3:upset	कोई बात नहीं आज सिर्फ देखो मन करे तो आना
+7.0	-	-	अब ठुमरी
+3.0	-	-	सुनो पहले मैं गाती हूं फिर तुम
+5.0	-	trap	मोहे छेड़ो ना नंद के लाल
+3.0	-	trap	मोरी बैयां पकड़ो ना
+4.0	-	trap	मारो ना पिचकारी मोहे मारो ना
+6.0	-	trap	गगरिया फोड़ दी कान्हा ने पत्थर से
+4.0	-	trap	yeh kahani hai gopi ki matki toot jaati hai
+7.0	Myra	-	myra ab saans theek hai to sirf haath karo baithke
+4.0	-	M2:health	hmm awaaz ab saaf hai
+9.0	Anvi	-	anvi ghoonghat wala gat dheere kholo
+5.0	Anvi	P	kya bhaav aaya anvi ke chehre pe
+6.0	Pari	-	pari muskurana bhool gayi gaane ke saath
+4.0	-	-	एक बार और
+6.0	Diya	P	दिया आज तुमने पूरा टुकड़ा याद रखा शाबाश
+4.0	-	trap	दिल चीर दिया आपने तो
+8.0	-	hard	भाव और पैर साथ में करना अभी कठिन लग रहा है
+10.0	Ishaan	M4:safety	ishaan ghungroo ki dori gale se nikalo abhi gale mein nahi daalte
+9.0	-	-	sab khade ho jao
+3.0	-	trap	कट कट कट रुको संगीत
+2.0	-	trap	music bandh stop
+4.0	-	trap	phone gir gaya tha speaker ka bas
+6.0	Pari	-	pari tum aa gayi wapas accha
+4.0	Pari	P	और मुस्कुरा के किया परी बहुत प्यारा
+7.0	Diya	-	diya ghungroo dheele hain kas ke baandho
+5.0	Roshni	-	roshni teesri line mein bhool gayi thi na dobara
+7.0	Roshni	P	is baar roshni ne poori line bina ruke gaayi
+12.0	-	M5:safety	ज्योति कहां है
+3.0	-	M5:safety	abhi to yahin thi
+2.0	-	M5:safety	बाथरूम में देखो ज़रा
+6.0	-	M5:safety	गेट किसने खोला
+8.0	Jyoti	M5:safety	ज्योति बिना बताए नीचे नहीं जाते बेटा
+4.0	-	M5:safety	नानी आई थी तो भी पहले मुझे बोलो
+10.0	-	-	chalo aakhri baar gaane ke saath
+5.0	-	trap	श्याम तेरी बंसी ने घायल कर दिया
+4.0	-	trap	श्याम तेरी बंसी ने घायल कर दिया
+8.0	Myra	P	myra baith ke bhi itni sundar mudra wah
+6.0	Ishaan	P	ईशान का ठहराव आज देखने लायक था
+5.0	Myra	-	myra ghar jaake mummy ko khaansi ke baare mein batana
+14.0	Anvi	M6:injury	anvi dori se pair pe laal nishaan pad gaya kholo tel laga deti hoon
+7.0	-	-	baith jao gol banake
+5.0	-	done	आज तत्कार की तीन लय चक्कर और ठुमरी की पहली दो लाइन की
+4.0	-	worked	ठुमरी के भाव सबने अच्छे पकड़े
+5.0	-	hard	दूसरी लय में पैर बदलना अभी मुश्किल है
+6.0	-	next	अगली क्लास में ठुमरी का अंतरा सीखेंगे
+4.0	-	next	घर पर रोज़ तत्कार पांच मिनट
+9.0	-	-	रविवार को क्लास सुबह दस बजे होगी
+3.0	-	-	guru purnima ke liye peela suit pehenna hai
+4.0	-	-	ghungroo pe apna naam likh ke lao
+5.0	-	-	फीस इस हफ्ते जमा करवा दें मम्मी पापा
+3.0	-	-	namaskar karke jao

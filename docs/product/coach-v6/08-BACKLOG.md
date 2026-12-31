@@ -74,7 +74,7 @@ Written when the workstream was closed on the founder's word. Nothing here is st
 | 1 | Lines of a review that are read late | - | A message can be approved and sent before a harm line that is read later than 2.5 s was shown, and no word says that lines are still being read, or could not be read. Nothing about harm goes to a parent. Smallest step: one sentence, "We could not check your review for lines kept back" | p452/REVIEW-971, later 1 |
 | 1 | 15098 | - | A child on no list whose name is an everyday word, or a word with "-ed", can still pass into a line for another child's parent. No more word lists (ruling of P441) | p449/REVIEW-971 |
 | 1 | R-84 | - | The name of a former classmate, about whom an invited coach never kept a line, is not known to that coach's app and can stand on a child's page | TRACE.csv, V6-R-84 |
-| 1 | The database guard for names (15162) | S4 | SQL 202612253700, then 202612291000, in this order; never the first one alone. NOT APPLIED. **Only when the release with the waiting picture (#977, #980) is live and the founder allows it**; checkpoint first, then read back. Correct before: a class's own name such as "Neel painting" becomes "Your class" for parents without a word to the coach, and the sentence about captions in DATABASE_CHANGES.md | p436/REVIEW-972 |
+| 1 | The database guard for names (15162) | S4 | SQL 202612253700, then 202612291000, in this order; never the first one alone. NOT APPLIED. **Only when the release with the waiting picture (#977, #980) is live and the founder allows it**; checkpoint first, then read back. Both points to correct before stand in DATABASE_CHANGES.md since 31 Dec 2026 (class names shown as "Your class"; captions). The founder said yes on 31 Dec 2026 | p436/REVIEW-972 |
 | 1 | 15092 | S4 | An own activity called "Reehan jump" stands in full on another family's card, without a question | p429/REVIEW-970, L1 |
 | 1 | 15093 | - | Spellings that pass without a question: "-ji" and "-bhai" first (Reehanji, Reehanbhai), then Reehans, Ree-han, Reeehan, Rihan, Neal, Niel, Oom. A name on no list, typed by hand, is not asked about either | p429/REVIEW-970, L2; p450/REVIEW-979 |
 | 1 | 15088, third step of the first opening (#974, left out of the release) | S3 | A lesson can be saved from facts read before the class began, when Home was left open or from the coach's own Save, so for ages or kit that were changed on another phone since. The branch `perf/first-open-3` (28d01ec5b) repairs it and is not merged. Round one: typed words could be lost in the up to 6 s before they were stored. Round two stores them first, but then `testing/v6/offline-work.spec.ts:43` fails about 1 time in 3 (0 of 8 before): the connection returns between `holdPlan` and `replacePlan`, the words are sent, and "Plan saved" is not shown. First step: say what became of words that were sent in between; then a fresh review | p452/REVIEW-974; `testing/v6/p452/JOINER.md` |
@@ -118,6 +118,23 @@ Written when the workstream was closed on the founder's word. Nothing here is st
 | Old wording "per tab" about signing in | 10-V6.6-CHANGES.md:242, `src/v6/outbox/README.md`, ARCHITECTURE.md, AUTH_SETUP.md, `week/kept.ts`, `two-tabs.offline.spec.ts` |
 | The rule files still ask for `/approve` before `main`, against the founder's word of 29 Dec 2026 | AGENTS.md, RULES-DETAIL.md, JOB-3-RULES.md, PROMPTS.md, `scripts/check-docs.mjs`, `.ai-org/manifest.json`. BLOCKED: the permission check refused the edit; the founder allows it or not |
 | The check at the end of a turn (#969) | Failed content can go in silence after a changed limit; it locks in for ever when the folder for temporary files is full; five sentences of the core rules are not guarded. Owed of the founder's order: the NOW block shown at the start, an outdated record refused (p428, p431, REVIEW-969) |
+
+## 2b. Ordered by the founder, waits for the coach-app work to start again
+
+**Every person's name has three parts: name, middle name, surname; standard, not compulsory** (founder, 31 Dec 2026, `governance/DECISIONS.md`). Today a child's name (`students.name`, `family_children.name`), a contact's (`student_contacts.name`) and a coach's (`profiles.display_name`) are one text field each. Reason: people with the same first name are told apart, and a message goes to the right child.
+
+| Point | Rule | Status |
+|---|---|---|
+| Who | Children, coaches, parents and other contacts, staff. Not the names of classes or academies | the founder's order ("all names") |
+| Parts | The three are always offered; a missing middle name or surname never stops saving and is not asked again and again | the founder's order |
+| First part | Something must stand in "Name", as today; the other two may be empty | PROVISIONAL |
+| Storing | Three fields by an addition to the database; the one field of today stays filled, so nothing that reads it breaks | PROVISIONAL |
+| Names already stored | Never split by guessing; the person who owns the entry can fill in the parts | PROVISIONAL |
+| Lists (typed, pasted, photo) | One line stays one person; how a line with several words is divided is shown before saving and can be changed | PROVISIONAL |
+| What is shown | First name in short places; the full name in search, on the person's page and wherever two first names are the same | PROVISIONAL |
+| Privacy | Middle name and surname are held back wherever the first name is: from an AI, from a push text, from another family. One that is also a classmate's first name (Dev) is asked about | PROVISIONAL |
+
+The screens are drawn in the prototype first (V6.7). Database and children's data: full tests and an independent review. Class listener: the hint of the names box says that middle name and surname may be added, in the second test app; first names alone are still found.
 
 ## 3. Open faults in the register, V6
 

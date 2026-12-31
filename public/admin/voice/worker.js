@@ -333,6 +333,7 @@
 	/** The one spelling these lists are kept in; a word of the coach is compared with them only in the same one (B1 of #963: "નું" was never found, the list holds "નૂં"). The same as canon in src/shared/childNames.ts. */
 	const SHORT = "िुিুਿੁિુିୁ";
 	const LONG = "ीूীূੀੂીૂୀୂ";
+	/** Dots below a letter: `canon` leaves them out. */
 	const DOTS = /[\u093C\u09BC\u0A3C\u0ABC\u0B3C\u0CBC]/g;
 	const CHILLU = {
 		"ൺ": "ണ്",
@@ -495,6 +496,7 @@
 	})) OTHER_FORM.set(a, [...OTHER_FORM.get(a) ?? [], b]);
 	/** Written onto a name: in Indian scripts the app's own list, longest first; in Latin letters what coaches type. */
 	const JOINED = [...new Set([...ENDINGS$1, ...TAILS].map((e) => canon(e.normalize("NFC"))))].sort((a, b) => b.length - a.length);
+	const TAKEN_AWAY = new RegExp(`${UNSEEN.source}|${DOTS.source}`, "u");
 	/** "રેહાને ... ગીત ગાયું": what is done here is done to a thing and never to a person, and nobody else in the line does it (no other word in "-એ"), so the "-ને" is Rehan's own. "બોલ આપ્યો, મદદ કરી, કહ્યું, બતાવ્યું" can be done to Reha: they stay a question. */
 	const NO_OTHER_DOER = "(?:(?:[\\p{L}\\p{M}]+(?:ી|ઈ)ને|આજે|સાથે|માટે|હવે|વખતે|અંતે|ધીમે|ધીરે|દિવસે|કાલે|વચ્ચે|પાસે|રીતે|(?![\\p{L}\\p{M}]*[ેએ](?![\\p{L}\\p{M}]))(?!(?:મેં|અમે|તેણે|એણે|કે)(?![\\p{L}\\p{M}]))[\\p{L}\\p{M}]+)\\s+){0,7}?";
 	const DONE = "(?:્યો|્યું|્યા|્યાં|ી|યો|યું|યા|યાં|ઈ)(?:\\s+(?:છે|હતો|હતી|હતું|હતા|હતાં))?\\s*(?:[.!?।]|$)";

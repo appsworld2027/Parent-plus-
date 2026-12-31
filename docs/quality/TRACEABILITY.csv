@@ -11,6 +11,7 @@ child-card,yes,66,66,0,1,50,6,3,3,4,0,TRACED
 child-progress-timeline,yes,35,35,0,2,22,4,6,3,0,0,TRACED
 class-announcements,yes,50,50,0,1,29,9,4,8,0,0,TRACED
 class-instructor,yes,35,35,0,0,23,7,2,2,1,0,GAP: no automated test references
+class-listener,yes,116,116,116,3,0,0,0,0,0,0,TRACED
 class-reminders,yes,36,36,0,2,23,9,2,2,0,0,TRACED
 coach-build,no,0,0,0,1,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios"
 coach-needs-you,yes,50,50,9,2,31,5,1,4,0,0,TRACED
@@ -50,7 +51,7 @@ core-shell-diagnostics,no,24,24,0,0,13,2,8,1,0,0,"GAP: no ACCEPTANCE.md, no auto
 core-whatsapp-share,no,32,32,0,0,11,3,1,17,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
 end-of-day-queue,yes,32,32,0,2,14,2,1,15,0,0,TRACED
 excused-attendance,yes,36,36,0,0,22,5,1,7,1,0,GAP: no automated test references
-experience,no,0,0,0,98,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios"
+experience,no,0,0,0,99,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios"
 fb16-account-setup,yes,70,70,70,0,0,0,0,0,0,0,GAP: no automated test references
 fb16-s2-publish-gate,yes,9,9,9,0,0,0,0,0,0,0,GAP: no automated test references
 fb16-s3-lean-profile,yes,14,14,14,0,0,0,0,0,0,0,GAP: no automated test references
@@ -64,7 +65,7 @@ fb19-profile,no,12,12,12,0,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no automated test
 fee-receipts,yes,42,42,4,2,31,1,4,2,0,0,TRACED
 fee-reminders,yes,41,41,0,2,26,8,5,2,0,0,TRACED
 fees-v3-parity,no,30,30,0,0,24,3,1,2,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
-followups,yes,18,18,0,25,10,2,2,4,0,0,TRACED
+followups,yes,18,18,0,26,10,2,2,4,0,0,TRACED
 holiday-calendar,yes,31,31,0,0,24,4,2,1,0,0,GAP: no automated test references
 home-tutor,no,0,0,0,0,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios, no automated test references"
 kind-checkins,yes,27,27,0,0,11,3,6,7,0,0,GAP: no automated test references
@@ -106,5 +107,5 @@ trial-enrolment,yes,31,31,0,0,24,4,0,3,0,0,GAP: no automated test references
 trial-guards,yes,34,34,0,0,32,1,0,1,0,0,GAP: no automated test references
 trial-requests,yes,103,103,2,2,67,17,8,6,3,0,TRACED
 venue-reschedule-history,yes,18,18,0,0,16,1,0,1,0,0,GAP: no automated test references
-voice-lab,yes,101,101,101,35,0,0,0,0,0,0,TRACED
+voice-lab,yes,101,101,101,36,0,0,0,0,0,0,TRACED
 web-push,yes,39,39,0,2,22,6,6,4,1,0,TRACED

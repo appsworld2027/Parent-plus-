@@ -118,7 +118,7 @@ Proof: Unit and Integration = vitest with made-up services; DB = a throwaway dat
 ## H Access, keys and privacy
 | ID | What the founder sees | Proved by | Lane |
 |---|---|---|---|
-| VL-H-01 | A coach, a parent and a signed-out visitor are refused by every one of the eight doors, and nothing is counted or sent | Integration: 8 doors by 3 persons | C |
+| VL-H-01 | A coach, a parent and a signed-out visitor are refused by every one of the nine doors, and nothing is counted or sent | Integration: 9 doors by 3 persons; the ninth, `class-summary`, in `tests/class-listener/summary/server.test.ts` | C |
 | VL-H-02 | They are refused by the database too; no table can be read or written directly | DB: every role on every table and function | C |
 | VL-H-03 | Not an admin on the page: refused, tabs not loaded | E2E: library_admin_check false | B |
 | VL-H-04 | Session ended in the middle: sign in again, recordings are still there | E2E: 401 during a run | B |

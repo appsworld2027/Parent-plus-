@@ -1,0 +1,312 @@
+O	good evening good evening aao aao andar aa jao sab
+O	जूते बाहर रैक में रखो लाइन से
+O	arre nivaan aaj toh time pe aa gaya kya baat hai
+O	namaste coach
+O	नमस्ते बेटा कैसे हो
+O	mehul tumhari bottle kahan hai
+O	coach mummy ne bola aaj paanch baje lene aayengi
+O	theek hai theek hai main dekh lungi
+O	advika your bag is in the middle of the mat please shift it
+O	चलो जल्दी से मोज़े उतारो सब लोग
+O	ritika baal baandh lo beta rubber band hai na
+O	coach mere paas do hain ek ritika ko de doon
+O	haan de do thank you shanaya
+O	okay attendance le leti hoon ek minute
+O	parth present mehul present ritika haan dikh rahi hai
+O	कल कौन कौन नहीं आया था
+O	मैं नहीं आया था कोच कज़िन की शादी थी
+O	oho shaadi mein kya khaya gulab jamun
+O	five gulab jamun coach
+O	paanch baap re chalo aaj sab burn karenge
+O	पंखा थोड़ा तेज़ कर दो भैया
+O	bhaiya woh blue mat bhi idhar kheench do please
+O	so who remembers what we did last time
+O	cartwheel coach and that monkey thing
+O	okay everybody find your own spot on the floor
+C	हाथ खोलो और देखो किसी को टच तो नहीं हो रहा
+C	chalo halki si jogging poore mat ke around
+C	chhote chhote steps bilkul billi ki tarah koi awaaz nahi
+C	घुटने ऊपर और ऊपर पेट तक लाओ
+C	now skip skip with your arms swinging nice and loose
+C	मेहुल ज़मीन को मत देखो सामने देखो
+C	ab ulta peeche ki taraf dheere dheere dekh ke
+C	side gallop karo jaise ghoda bhaag raha hai
+C	दूसरी तरफ़ मुँह करके वही चीज़ दोबारा
+C	lovely light feet shanaya i can't even hear you
+O	कौन हँस रहा है पीछे
+O	coach nivaan ghode ki awaaz nikaal raha hai
+O	achha hai achha hai ghoda original hona chahiye
+C	okay stop and freeze like a statue
+C	hilna nahi hai aankh bhi nahi
+O	parth hil gaya parth hil gaya
+O	main nahi hila tha hawa thi
+C	अब गोल बैठ जाओ पैर सामने लंबे
+C	point your toes flex your toes point and flex
+C	pairon ki ungliyan ceiling ko hello bolein phir deewar ko
+C	आगे झुको और पंजे पकड़ने की कोशिश करो
+C	घुटना नहीं मुड़ना चाहिए चाहे हाथ पिंडली तक ही जाए
+C	साँस छोड़ो और थोड़ा सा और नीचे
+C	ritika back straight first then fold like closing a book
+C	haan ab dikha na farak very nice
+C	pair chaude karo pizza slice banao bada wala
+O	mera pizza cheese wala hai coach
+O	mera paneer tikka
+C	apne pizza ke beech mein haath chalao aage aage aage
+C	stay there and count with me loud ten nine eight
+C	जो लोग नीचे तक नहीं जा पा रहे कोई बात नहीं रोज़ थोड़ा थोड़ा खुलेगा
+C	butterfly position heels close to you and sit up tall
+C	पंख धीरे हिलाओ ज़ोर ज़ोर से नहीं
+C	wrists ghumao clockwise phir ulta aaj haathon pe kaafi kaam hai
+C	हथेली ज़मीन पर रखो और आगे पीछे झूलो
+C	cat back round karo phir cow back pet neeche
+C	advika your cat looks so stretchy today beautiful
+C	neck slowly side to side no full circles
+O	कोच मुझे भूख लगी है
+O	abhi toh shuru hua hai bachcha
+O	okay up up up everyone stand
+O	aaj hum teen station karenge suno dhyan se
+O	station one yellow mat station two beam station three wedge
+O	किसको कौन सा रंग पसंद है ये नहीं पूछ रही हूँ
+C	pehle sab saath mein forward roll revise karenge
+C	watch me squat down hands shoulder width chin tucked in
+C	ठुड्डी को छाती से चिपकाओ जैसे बीच में एक चिट्ठी दबा रखी है
+C	कमर ऊपर उठाओ फिर गोल गोल लुढ़क जाओ
+C	sir ka upar wala hissa nahi pichla hissa mat ko chhuega
+C	round like a ball not flat like a chapati
+O	chapati coach haha
+O	i want chapati now
+C	uthte time haath aage phenko zameen ko push mat karo
+O	pehle kaun aayega haath uthao
+O	advika then parth then mehul baaki line mein
+C	go advika tuck tuck tuck and stand
+C	wah kya roll tha ekdum smooth
+C	parth you opened too early stay small till your feet come down
+C	फिर से करो इस बार घुटने सीने से चिपका के
+C	हाँ अब खड़े हो जाओ बिना हाथ लगाए शाबाश
+C	mehul tum tedhe jaa rahe ho dono haath barabar push karo
+C	seedhi line socho jaise railway track hai
+C	better much better see you stayed on the track
+O	nivaan line todo mat tumhara number aa raha hai
+O	मेरा नंबर कब आएगा
+O	shanaya ke baad tum
+C	shanaya chin andar andar aur andar perfect
+C	nivaan jaldi nahi control se roll karo
+C	रॉकेट नहीं हो तुम घड़ी की सुई की तरह आराम से
+C	ritika i love how you finished with arms up and a big smile
+C	sabne pichle hafte se kaafi improve kiya hai sach mein
+C	ek aur round is baar roll ke baad seedha jump
+C	straight jump arms by your ears land soft knees bend
+C	उतरते ही जैसे कुर्सी पे बैठ रहे हो
+C	no noise when you land the mat is sleeping
+C	मेहुल पंजे से एड़ी तक धीरे उतरो
+C	ooh that landing got stuck like glue parth
+C	do baar hop kiya tumne agli baar ek bhi nahi
+O	coach yeh mat phisal raha hai
+O	ruko main theek karti hoon haan ab theek hai
+O	bhaiya iske neeche rubber wali sheet laga do
+C	chalo ab cartwheel ki taraf chalte hain
+O	yay cartwheel
+O	मुझे कार्टव्हील नहीं आता कोच
+C	नहीं आता मत बोलो अभी सीख रहे हो बोलो
+C	cartwheel matlab gaadi ka pahiya haath haath pair pair
+C	rhythm suno hand hand foot foot one two three four
+C	start in a lunge front knee bent back leg like a stick
+C	दोनों हाथ कान के पास ऊपर खींचो
+C	phir haath line pe rakho ek ke baad ek
+C	पिछला पैर ज़ोर से किक करेगा वही इंजन है
+C	नज़र अपने हाथों के बीच में ज़मीन पर
+C	elbows bilkul seedhe rakho noodle nahi dande
+C	first we do bunny kicks over the bench both hands down
+C	kick the legs over like you are jumping a small wall
+C	mehul good bravery aur thoda upar kick
+C	hips kandhon ke upar aane chahiye tab halka lagega
+C	ritika tumhare haath bahut paas hain thoda door rakho
+C	ऐसे नहीं देखो उँगलियाँ बाहर की तरफ़ फैलाओ
+C	yes that's the shape hold on to that feeling
+C	shanaya ab bench ke bina try karo chalk line pe
+C	legs wide in the air like a big star
+C	star banna hai samosa nahi
+O	samosa haha coach aap hamesha khane ki baat karti ho
+O	kya karoon shaam ko class hoti hai na
+C	ab nivaan lunge bada karo aur tab jao
+C	oho pair mud gaye hawa mein seedha rakhna tha
+C	it's okay it's okay go again and squeeze those knees
+C	अरे वाह निवान ये तो कमाल हो गया
+C	सबने देखा उसके पैर कैसे सीधे थे
+C	advika tum doosri side se bhi karo left haath pehle
+C	ulti side mushkil lagti hai isiliye karna zaroori hai
+C	finish facing the way you came from not sideways
+C	aakhri mein phir lunge mein khatam hona hai
+C	parth your hands and feet landed on one line that is superb
+C	itni mehnat ki isne ghar pe practice ki hogi pakka
+O	haan coach maine sofa ke peeche kiya tha
+O	sofa ke peeche mummy ko bataya tha na
+O	okay okay water break do minute
+O	पानी घूँट घूँट पियो भागते हुए नहीं
+O	bottle ka dhakkan band karna warna mat geela hoga
+O	coach meri bottle khul nahi rahi
+O	lao idhar do ho gaya
+O	किसका तौलिया है ये गुलाबी वाला
+O	mera hai woh mera hai
+O	nivaan tumne naya haircut karaya hai kya
+O	papa ne kaata coach
+O	papa ne very good papa ne toh achha kaata
+O	kal chhutti hai kya school ki
+O	nahi coach saturday ko half day hai
+O	washroom jaana hai toh abhi jao do do karke
+O	chalo break khatam ek do teen wapas
+O	bottles deewar ke paas please not on the beam
+O	groups bana lete hain advika mehul beam pe
+O	parth shanaya wedge pe ritika nivaan mere saath
+C	beam pe pehle sirf chalna hai heel to toe
+C	बीम के आखिरी सिरे को देखो अपने पैरों को नहीं
+C	arms out like airplane wings and tummy tight
+C	balance jaaye toh ghutne thoda modo bachega
+C	mehul slow down there is no train to catch
+C	ek pair uthao aur flamingo bano teen second
+C	you are wobbling because your eyes are travelling
+C	एक जगह नज़र चिपका दो दीवार पे वो लाल स्टिकर
+C	dekha ruk gaye na bahut badhiya mehul
+C	advika can you try the dip touch the side of the beam with your toe
+C	paani mein pair dubo rahi ho aise socho
+C	घूमने से पहले पंजों पर उठो फिर पिवट
+C	sweet turn very controlled advika chin up now
+C	wedge wale tum log backward roll karoge slope se neeche
+C	baitho gend bano aur haath kaan ke paas pizza tray jaise
+C	हथेलियाँ ऊपर की तरफ़ अंगूठे कान को छू रहे हों
+C	push push push jab ulta ho tab haath se dhakka
+C	shanaya don't stop halfway keep the ball rolling
+C	कंधे पे तिरछा मत जाओ बीच से जाओ
+C	parth you pushed really well there i saw daylight under your head
+C	आधा काम हाथों का है आधा रफ़्तार का
+C	phir se thoda tez baitho tabhi momentum milega
+O	kya hum switch karein coach
+O	abhi nahi do minute aur
+C	nivaan ritika hum handstand karenge deewar ke saath
+C	pet deewar ki taraf pair upar chadhao chipkali ki tarah
+O	chipkali eww coach
+O	gecko bol do gecko cute hota hai
+C	walk your feet up and bring your hands closer closer
+C	कंधे कान तक ले जाओ ज़मीन को दूर धकेलो
+C	tight like a pencil no banana back
+C	पेट अंदर खींचो पसलियाँ बंद करो
+C	hold hold hold ritika you are so strong today
+C	five second pakka karo phir neeche aana ek ek pair
+C	nivaan pehle do hi second tha aaj saat second dekha
+C	yeh hoti hai progress i am proud of that
+C	saans mat roko gaana gungunao chahe
+O	mein kaunsa gaana gaoon
+O	कुछ भी गाओ यार
+O	switch time groups change kar lo ghadi ki direction mein
+O	नहीं नहीं उधर नहीं इधर आओ
+O	shanaya aap beam pe parth bhi
+O	helper didi please stand near the wedge
+O	haan coach main yahan hoon
+C	shanaya pehle beam ke neeche line pe karke dikhao
+C	ab upar same cheez kuch alag nahi hai
+C	पार्थ लंबे कदम नहीं छोटा कदम लो पहले
+C	hands off your hips stretch them out to the walls
+C	keep going keep going almost there and yes full length
+C	बिना रुके पूरा बीम पार किया बहुत खूब
+C	ek baar peeche chal ke dikhao panja pehle dhoondega
+C	feel for the beam with your toe before you give weight
+C	mehul wedge pe chin bahut khula hai andar rakho
+C	advika roll ke end mein dono pair saath land karein
+C	haan bas wahi cheez timing sahi pakdi
+C	धक्का थोड़ा पहले दो सिर मैट पर आए उससे पहले
+C	mehul you did not give up even after four tries that's what i like
+O	coach maine char nahi paanch kiye
+O	sorry sorry paanch
+O	light ja rahi hai kya nahi nahi aa gayi
+O	generator chalu ho gaya chalo
+C	sab beech mein aao bridge seekhenge
+C	lie down bend your knees feet flat near your bottom
+C	हाथ कानों के पास उल्टे रखो उँगलियाँ कंधों की तरफ़
+C	ज़ोर लगाओ और पेट को आसमान तक उठाओ
+C	neeche se ek chhoti car nikal jaani chahiye
+O	coach truck nikal jayega mere neeche se
+C	elbows seedhe karne ki koshish karo ritika
+C	kandhe peeche push karo wazan sirf pairon pe mat daalo
+C	and down slowly tuck your chin roll down bone by bone
+C	shanaya ka bridge dekho bilkul indradhanush
+C	jiska upar nahi uth raha woh hips bridge kare utna hi kaafi hai
+C	two more bridges you can do it come on
+C	ghutne phail rahe hain unko andar rakho mehul
+C	बढ़िया अब घुटने गले लगाओ और पीठ को आराम दो
+C	rock forward and back like a rocking chair
+O	किसी को नींद तो नहीं आ रही
+O	mujhe aa rahi hai coach good night
+O	utho utho game time hai
+O	yesss game
+O	coach stuck in the mud please please
+O	aaj naya game hai naam hai handstand tag
+C	jo pakda jaaye woh front support mein ruk jayega jaise plank
+C	chhudane ke liye uske saath high five karo plank mein
+O	denner kaun banega
+O	main main main
+O	inky pinky ponky karte hain ruko
+O	shanaya denner hai go
+C	bhaago lekin aankhein khuli dodge karo side mein
+C	plank mein hips neeche parth pahaad mat banao
+C	quick feet quick change direction
+C	रितिका को छुड़ाओ कोई जल्दी टीम वर्क करो
+C	advika smart move you went around the back
+O	mein out nahi hoon usne kapda pakda bas
+O	chalo jhagda nahi ek baar phir se start
+O	last one minute hai
+O	okay time up baith jao gol ghere mein
+C	sabne ek doosre ko bachaya mujhe yeh sabse achha laga
+O	bottle le lo jisko chahiye
+O	गोल घेरा बोला था ये तो आलू बन गया
+O	haha aloo coach phir khana
+C	now show time everyone does one short routine
+C	roll jump cartwheel and finish pose bas itna
+C	start aur end mein present karo haath upar chest open
+C	judge ko dekh ke muskurao chahe galti ho jaaye
+O	judges hum sab hain taali bajana mat bhoolna
+O	pehle ritika uske baad mehul
+C	ritika roll se seedha cartwheel mein flow kiya kitna sundar
+C	mehul ruk ruk ke mat karo jodte jao
+C	एक मूव दूसरे में घुलना चाहिए जैसे दूध में चीनी
+C	that's it join the dots and finish big
+O	ताली ताली ज़ोर से
+O	parth ready ho
+C	parth breathe out first then begin
+C	cartwheel mein lunge bhool gaye the par recover achha kiya
+C	stretch right through the fingertips nivaan sell it to us
+C	haan attitude dekho iska full champion
+C	advika clean clean clean each move was finished properly
+C	शनाया अंत में दो सेकंड रुकना तभी पोज़ दिखेगा
+C	aaj ka sabse achha landing shanaya ka tha soft as cotton
+C	har ek ne kuch naya try kiya aaj very good effort
+C	cool down karte hain let jao aankhein band
+C	haath pair dheele chhodo jaise pighli hui ice cream
+C	लंबी साँस नाक से अंदर मुँह से बाहर
+O	kaun baat kar raha hai lete hue
+O	nivaan kharraate maar raha hai coach nakli wale
+O	चलो धीरे से उठो और बैठो
+O	jaldi se batao aaj kya seekha
+O	bridge aur backward roll
+O	and gecko handstand
+C	yaad rakhna cartwheel ka mantra hand hand foot foot
+C	ghar pe rosana das butterfly aur ek minute straddle
+C	practice your pointed toes even while watching tv
+C	हैंडस्टैंड घर पर सिर्फ़ किसी बड़े के साथ दीवार वाला
+C	agle hafte hum cartwheel se round off ki taiyari karenge
+O	thursday ko class nahi hai hall mein function hai
+O	saturday same time paanch baje
+O	mummy papa ko bata dena please
+O	apna apna saaman check karo kuch chhoot na jaaye
+O	ये किसका एक मोज़ा है हमेशा एक ही होता है
+O	mera hai coach doosra bag mein hai
+O	sab milke mat fold karenge ek side se pakdo
+O	ek do teen uthao wahan kone mein
+O	thank you helpers bahut jaldi ho gaya
+O	high five sabko line mein aao
+O	parth tumhare papa aa gaye gate pe
+O	bye coach see you saturday
+O	बाय बेटा आराम से जाना
+O	mehul thodi der yahan baitho mummy raaste mein hain
+O	coach kal main aapko drawing dikhaunga
+O	haan zaroor lana mujhe dekhna hai
+O	okay lights off chalo sab
