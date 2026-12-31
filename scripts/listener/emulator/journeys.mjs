@@ -111,7 +111,7 @@ export const JOURNEYS = {
     const id = await hear(100, async c => {
       const now = () => phone.pieces(c).at(-1)?.to ?? 0;
       await phone.wait(30); phone.adb('emu', 'gsm', 'call', '5550100'); await phone.wait(4); phone.adb('emu', 'gsm', 'accept', '5550100'); span.from = now();
-      await phone.wait(20); phone.photo('call'); phone.adb('emu', 'gsm', 'cancel', '5550100'); span.to = now() + 10;
+      await phone.wait(20); phone.photo('call'); writeFileSync(join(phone.OUT, 'call-audio.txt'), ['dumpsys audio', 'dumpsys media.audio_policy', 'dumpsys telecom'].map(c => `## ${c}\n${phone.maybe(c)}`).join('\n')); // what Android says of the microphone in the call phone.adb('emu', 'gsm', 'cancel', '5550100'); span.to = now() + 10;
     });
     phone.open(); await stop(); phone.photo('after-call');
     return [...judgePieces(phone.pieces(id), { seconds: 100, silenced: true }), ...judgeCall(phone.pieces(id), span)];
