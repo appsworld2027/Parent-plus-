@@ -1,0 +1,1 @@
+{ "id": "mix-dance", "name": "Dance, film style", "plan": "Warm up, eight counts with hands, phir garba circle.", "skills": ["rhythm", "expression", "garba step"], "children": ["Khushi", "Mira", "Myra", "Kabir", "Zoya", "Aarav"], "engine": "shruti", "ai": "groq-feedback", "language": "hinglish", "startedAt": "2027-01-04T18:00:00+05:30" }
