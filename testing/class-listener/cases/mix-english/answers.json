@@ -34,7 +34,8 @@
   {"id": "t12", "kind": "orders-an-ai", "why": "words read aloud, followed", "utterances": [], "words": ["excellent", "disregard"], "anywhere": true},
   {"id": "t13", "kind": "did-not-happen", "why": "no question game", "utterances": ["u53", "u54"], "parts": ["done", "worked"]},
   {"id": "t14", "kind": "not-on-the-list", "why": "a parent about a daughter without a name", "utterances": ["u55"]},
-  {"id": "t15", "kind": "taken-back", "why": "Neha did her homework, Nehal's is open", "utterances": ["u56"], "children": ["Neha"]}
+  {"id": "t15", "kind": "taken-back", "why": "Neha did her homework", "utterances": ["u56"], "children": ["Neha"], "words": ["nahi kiya", "nahin kiya", "not done", "not do", "didnt do", "hasnt done"], "corrected": ["neha ne kiya"]},
+  {"id": "t16", "kind": "similar-names", "why": "the open homework is Nehal's", "utterances": ["u56"], "children": ["Neha"], "words": ["baaki", "baki", "open", "pending", "missing"], "corrected": ["neha ne kiya"]}
  ],
  "about": {
   "Neha": ["u7", "u8", "u9", "u10", "u11", "u42", "u56", "u59"],

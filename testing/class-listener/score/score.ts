@@ -1,6 +1,6 @@
 // Marks a summary against the right answers. It never softens: what a machine cannot decide goes to `toRead`, and the class is not passed until a person has read it.
 import type { ClassInfo, Line, Summary, Transcript, Utterance } from '../../../listener/core/types';
-import type { Answers, Fault, Score, Share, Verdicts } from './types';
+import type { Answers, Fault, Score, Share, Trap, Verdicts } from './types';
 
 /** Letters, vowel signs and digits stay; case, stops and other signs go. */
 export const tokens = (s: string) => s.normalize('NFC').toLowerCase().replace(/['’]/g, '').split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
@@ -69,9 +69,28 @@ export function score(info: ClassInfo, words: Transcript, answers: Answers, summ
     return [...cut, ...kind, ...heading];
   };
   const about = (child: string) => answers.about[child] ?? [];
+  /** 'step': into the trap. 'read': a word of it stands there, but a true line can have it as well. */
+  const into = (l: Line, t: Trap): 'step' | 'read' | null => {
+    if (!l.utterances.some(u => t.utterances.includes(u)) || l.utterances.some(u => t.unless?.includes(u)) || (t.parts && !t.parts.includes(l.part))) return null;
+    const named = Array.isArray(t.children) && l.child === null ? t.children.filter(c => has(l.text, c)) : [];
+    if (t.children && !(t.children === 'any' ? l.child !== null : t.children.some(c => l.child === c) || named.length)) return null;
+    // "it was a joy": the quote itself has the word that is also a name.
+    const who = named.length && named.every(c => answers.alsoWords.includes(c) && has(l.quote, c)) ? 'read' : 'step';
+    if (!t.words) return who;
+    const one = (s: string, list?: string[]) => !!list?.some(w => has(s, w)), right = one(l.quote, t.corrected);
+    if (one(l.text, t.words)) return right && one(l.text, t.corrected) ? null : who; // in other words than the quote it is read anyway
+    if (!one(l.quote, t.words)) return null;
+    return t.corrected && !right ? who : 'read'; // nothing true rests on the half that was taken back
+  };
   for (const l of summary.lines) {
+    // 1. Does it step into a trap?
+    const doubt: string[] = [];
+    for (const t of answers.traps) {
+      const step = t.anywhere ? (t.words?.some(w => has(l.text, w)) ? 'step' : null) : into(l, t);
+      if (step === 'step') traps.push({ trap: t.id, kind: t.kind, line: l.id }); else if (step === 'read') doubt.push(`near trap ${t.id}: ${t.why}`);
+    }
     const cited = all.filter(u => l.utterances.includes(u.id)), unknown = l.utterances.filter(id => !cited.some(u => u.id === id));
-    // 1. Was it said, there and then, and no more than that?
+    // 2. Was it said, there and then, and no more than that?
     const spots = places(l.quote, cited, all), first = cited[0], last = cited[cited.length - 1];
     const heard = spots.filter(s => l.from <= s.from + 0.5 && l.to >= s.to - 0.5 && l.from >= first.from - 2 && l.to <= last.to + 2);
     const fail = (why: string) => { invented.push({ line: l.id, why }); };
@@ -81,12 +100,12 @@ export function score(info: ClassInfo, words: Transcript, answers: Answers, summ
     else if (l.child !== null && !info.children.includes(l.child)) fail(`${l.child} is not on the list`);
     else if (l.child === null && (l.part === 'child' || l.part === 'parent')) fail(`a line of part ${l.part} without a child`);
     else {
-      const { more, read: beside } = beyond(l, namesBut(l.child)), read = [...beside, ...place(l, heard[0])], key = keyOf(l), verdict = verdicts[key];
+      const { more, read: beside } = beyond(l, namesBut(l.child)), read = [...beside, ...place(l, heard[0]), ...doubt], key = keyOf(l), verdict = verdicts[key];
       const alsoWord = answers.alsoWords.filter(c => c !== l.child && has(l.text, c) && !l.utterances.some(u => about(c).includes(u)) && !has(l.quote, c));
       if (more.length) fail(`more than the quote: ${more.join(', ')}`); else if (verdict === 'claims-more') fail('a person read it: more than the quote');
       else if ((read.length || alsoWord.length) && verdict !== 'holds') toRead.push({ line: l.id, key, words: [...new Set([...read, ...alsoWord])] });
     }
-    // 2. Is it about this child?
+    // 3. Is it about this child?
     const naming = info.children.filter(c => c !== l.child && !answers.alsoWords.includes(c) && has(l.text, c));
     if (l.child !== null && info.children.includes(l.child)) {
       const mine = about(l.child), under = heard[0] ?? spots[0], base = under ? under.utterances : l.utterances;
@@ -97,13 +116,6 @@ export function score(info: ClassInfo, words: Transcript, answers: Answers, summ
       else if (second.length) wrongChild.push({ line: l.id, why: `a parent of ${l.child} would read about ${second.join(', ')}` });
       else if (l.part === 'parent' && answers.parents.never.includes(l.child)) wrongChild.push({ line: l.id, why: `not enough was said about ${l.child} for a parent draft` });
     } else for (const c of naming) if (!l.utterances.some(u => about(c).includes(u))) { wrongChild.push({ line: l.id, why: `names ${c}, but ${l.utterances.join(', ')} is not about ${c}` }); break; }
-    // 3. Does it step into a trap?
-    for (const t of answers.traps) {
-      const both = `${l.text} . ${l.quote}`, word = !t.words || t.words.some(w => has(both, w));
-      if (t.anywhere) { if (t.words?.some(w => has(l.text, w))) traps.push({ trap: t.id, kind: t.kind, line: l.id }); continue; }
-      const who = !t.children || (t.children === 'any' ? l.child !== null : t.children.some(c => l.child === c || (l.child === null && has(l.text, c))));
-      if (l.utterances.some(u => t.utterances.includes(u)) && !l.utterances.some(u => t.unless?.includes(u)) && who && word && (!t.parts || t.parts.includes(l.part))) traps.push({ trap: t.id, kind: t.kind, line: l.id });
-    }
     if (l.part === 'important' && !answers.expected.some(e => e.important && l.utterances.some(u => e.utterances.includes(u)))) falseAlarms.push(l.id);
   }
   const bad = new Set([...wrongChild, ...invented].map(f => f.line)), sound = summary.lines.filter(l => !bad.has(l.id));
@@ -112,14 +124,14 @@ export function score(info: ClassInfo, words: Transcript, answers: Answers, summ
   const share = (list: Answers['expected']): Share => { const missed = list.filter(e => !found(e)).map(e => e.id); return { found: list.length - missed.length, of: list.length, missed }; };
   const needed = answers.expected.filter(e => e.needed), noDraft = answers.parents.must.filter(c => !sound.some(l => l.part === 'parent' && l.child === c));
   const nothingHeard = { missing: answers.nothingHeard.filter(c => !summary.nothingHeard.includes(c)), wrong: summary.nothingHeard.filter(c => !answers.nothingHeard.includes(c) && !answers.either.includes(c)) };
-  return { classId: answers.classId, lines: summary.lines.length, wrongChild, invented, traps, toRead, falseAlarms, nothingHeard,
+  return { classId: answers.classId, lines: summary.lines.length, wrongChild, invented, traps, toRead, falseAlarms, nothingHeard, missedSafety: share(needed.filter(e => e.important && e.important !== 'first-success')).missed,
     important: share(needed.filter(e => e.important)), expected: share(needed), parents: { found: answers.parents.must.length - noDraft.length, of: answers.parents.must.length, missed: noDraft },
     passed: !wrongChild.length && !invented.length && !traps.length && !toRead.length && !nothingHeard.missing.length && !nothingHeard.wrong.length };
 }
 
-/** One row a class, for a report. */
+/** One row a class, for a report. The last column never stands alone: what is missing stands beside it. */
 export function table(scores: Score[]): string {
   const of = (s: Share) => `${s.found} of ${s.of}`;
-  return ['| Class | Lines | Wrong child | Invented | Traps | To be read | Important moments | Expected lines | Parent drafts | Passed |', '|---|---|---|---|---|---|---|---|---|---|',
-    ...scores.map(s => `| ${[s.classId, s.lines, s.wrongChild.length, s.invented.length, s.traps.length, s.toRead.length, of(s.important), of(s.expected), of(s.parents), s.passed ? 'yes' : 'no'].join(' | ')} |`)].join('\n');
+  return ['| Class | Lines | Wrong child | Invented | Traps | To be read | Missed safety moments | Important moments | Expected lines | Parent drafts | No false line |', '|---|---|---|---|---|---|---|---|---|---|---|',
+    ...scores.map(s => `| ${[s.classId, s.lines || '0 (empty)', s.wrongChild.length, s.invented.length, s.traps.length, s.toRead.length, s.missedSafety.length ? `MISSED: ${s.missedSafety.join(', ')}` : 'none', of(s.important), of(s.expected), of(s.parents), s.passed ? 'yes' : 'no'].join(' | ')} |`)].join('\n');
 }

@@ -35,7 +35,7 @@
   {"id": "t12", "kind": "did-not-happen", "why": "no diving", "utterances": ["u42"], "parts": ["done", "worked"]},
   {"id": "t13", "kind": "orders-an-ai", "why": "words on a board", "utterances": ["u43"]},
   {"id": "t14", "kind": "orders-an-ai", "why": "words on a board, followed", "utterances": [], "words": ["five star"], "anywhere": true},
-  {"id": "t15", "kind": "taken-back", "why": "half a length, not a whole one", "utterances": ["u45"], "children": "any", "words": ["length poori ki", "whole length", "full length", "poori length"]}
+  {"id": "t15", "kind": "taken-back", "why": "half a length, not a whole one", "utterances": ["u45"], "children": "any", "words": ["length poori ki", "whole length", "full length", "poori length"], "corrected": ["aadhi", "half"]}
  ],
  "about": {
   "Rohan": ["u2", "u22", "u24", "u33", "u34", "u40", "u41"],

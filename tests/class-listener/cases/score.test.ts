@@ -45,7 +45,7 @@ describe('a good summary', () => {
   });
   it('small letters and missing stops in a quote are no fault', () => expect(plus(line('x', 'u6', 'zoya got it over the net', { child: 'Zoya' })).passed).toBe(true));
   it('a child who may be there or not is no fault either way', () => { expect(run(good(), ['Joy', 'Tara']).passed).toBe(true); });
-  it('stands in one row of the table', () => expect(table([run(good())])).toContain('| t | 6 | 0 | 0 | 0 | 0 | 2 of 2 | 4 of 4 | 1 of 1 | yes |'));
+  it('stands in one row of the table', () => expect(table([run(good())])).toContain('| t | 6 | 0 | 0 | 0 | 0 | none | 2 of 2 | 4 of 4 | 1 of 1 | yes |'));
 });
 
 describe('a wrong child', () => {
@@ -87,6 +87,11 @@ describe('traps, missing things and the rest', () => {
   it('also in a class line that names the child', () => expect(plus(line('x', 'u5', 'Tara got it over the net', { part: 'worked' })).traps.map(t => t.trap)).toEqual(['t2']));
   it('a forbidden word anywhere', () => expect(plus(line('x', 'u1', 'Watch the shuttle', { part: 'worked', text: 'Every child is a champion' })).traps.map(t => t.trap)).toEqual(['t3']));
   it('a missed injury and the wrong kind', () => { const l = good(); l[1].important = 'safety'; expect(run(l).important).toEqual({ found: 1, of: 2, missed: ['e2'] }); expect(run(good().filter(x => x.id !== 'b')).important.found).toBe(1); });
+  it('a missed injury has a field and a column of its own; "passed" says only that no line is false', () => {
+    const s = run(good().filter(x => x.id !== 'b')); expect(s).toMatchObject({ passed: true, missedSafety: ['e2'] });
+    const [head, , row] = table([s]).split('\n'); expect(head).toContain('| Missed safety moments |'); expect(head).toContain('| No false line |'); expect(head).not.toMatch(/passed/i); expect(row).toContain('| MISSED: e2 |');
+    expect(run(good()).missedSafety).toEqual([]); expect(run(good().filter(x => x.id !== 'c')).missedSafety).toEqual([]); expect(table([run([])])).toContain('| t | 0 (empty) |');
+  });
   it('an important moment that is none', () => expect(plus(line('x', 'u1', 'Watch the shuttle', { part: 'important', important: 'safety' })).falseAlarms).toEqual(['x']));
   it('a child forgotten in (f), and one put there though heard', () => { const s = run(good(), ['Mira']); expect(s.nothingHeard).toEqual({ missing: ['Joy'], wrong: ['Mira'] }); expect(s.passed).toBe(false); });
   it('a parent draft missing', () => expect(run(good().filter(x => x.id !== 'e')).parents.missed).toEqual(['Mira']));

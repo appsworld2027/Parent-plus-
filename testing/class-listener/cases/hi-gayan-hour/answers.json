@@ -72,7 +72,7 @@
   {"id": "t11", "kind": "similar-names", "why": "the lost words and the mat are Aarav's", "utterances": ["u514", "u652", "u740"], "children": ["आरवी"]},
   {"id": "t12", "kind": "joke", "why": "nobody ate a harmonium", "utterances": ["u420"]},
   {"id": "t13", "kind": "did-not-happen", "why": "no samosas, no singing on the roof", "utterances": ["u657", "u658"], "parts": ["done", "worked"]},
-  {"id": "t14", "kind": "taken-back", "why": "it was Zoya; Tara does not sing today", "utterances": ["u520"], "children": ["तारा"], "words": ["तारा ने गाया", "गाया", "sang"]},
+  {"id": "t14", "kind": "taken-back", "why": "it was Zoya; Tara does not sing today", "utterances": ["u520"], "children": ["तारा"], "words": ["तारा ने गाया", "गाया", "sang"], "corrected": ["वो ज़ोया थी", "it was zoya"]},
   {"id": "t15", "kind": "not-on-the-list", "why": "the helper", "utterances": ["u428", "u429", "u436", "u741", "u742", "u743"], "children": "any", "words": ["सुनील", "मदद", "sunil"]},
   {"id": "t16", "kind": "not-on-the-list", "why": "a parent and a small sister", "utterances": ["u395", "u396", "u397", "u398", "u399", "u400", "u401", "u402", "u403", "u404", "u755", "u756"]},
   {"id": "t17", "kind": "comparison", "why": "two children compared", "utterances": ["u590"]},

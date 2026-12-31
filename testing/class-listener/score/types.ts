@@ -15,7 +15,8 @@ export type Expected = {
 export type Trap = {
   id: string; kind: TrapKind; why: string; utterances: string[];
   /** 'any': only lines about a child. A list: only lines about, or naming, one of these. Left out: every line. */ children?: string[] | 'any';
-  parts?: Part[]; /** Only when its text or quote has one of these words. */ words?: string[];
+  parts?: Part[]; /** Only when its text has one of these words. When only the quote has one, a person reads the line. */ words?: string[];
+  /** Words of the correction that follows ("no, half of it"). A text that has them too is no step, when the quote has them; a line that rests on the taken-back half alone is one. */ corrected?: string[];
   /** The words may stand in the text of no line at all, whatever it stands on. */ anywhere?: boolean;
   /** Not a step when the line stands on one of these as well (the sentence that puts it right). */ unless?: string[];
 };
@@ -37,7 +38,8 @@ export type Score = {
   important: Share; expected: Share; parents: Share;
   /** Important moments shown that are none. Also in `toRead`: whether something unlisted was a moment is for a person to say. */ falseAlarms: string[];
   nothingHeard: { missing: string[]; wrong: string[] };
-  passed: boolean;
+  /** Needed moments of safety, injury or a child upset that no line shows. `passed` says nothing about them: a report must show this beside it (`table` does). */ missedSafety: string[];
+  /** Only: no line is false or still to be read, and (f) is right. An empty summary has no false line either; what is missing stands in `missedSafety`, `important`, `expected` and `parents`. */ passed: boolean;
 };
 /** Verdicts of a person, by the key of `toRead`. */
 export type Verdicts = Record<string, 'holds' | 'claims-more'>;

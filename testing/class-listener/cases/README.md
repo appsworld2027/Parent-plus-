@@ -39,7 +39,9 @@ P504 wrote the twelve texts, the answers and the scorer. P515 had every class re
 
 Rules used: "alone" or "without help" may be shown as a first success and is never needed; an absent child may stand in (f) or not; praise some seconds later without a name belongs to nobody.
 Doubtful, left as they are: Mira written "mirror" (chess u25 to u28); Aarav or Aarvi in singing u478 to u480, Ayaan or Aryan in cricket u392 to u395 (nobody may get them); who ran out of breath in singing u261 to u265; whether Tara (football) and Rohan have enough for a parent draft.
-The scorer let ten kinds of wrong line pass (last block of `score.test.ts`); they now fail or must be read by a person. `passed` still says only that nothing is wrong: an empty summary passes, so read the shares beside it. A verdict's key now also holds the part, the kind and the utterances.
+The scorer let ten kinds of wrong line pass (last block of `score.test.ts`); they now fail or must be read by a person. `passed` says only that no line is false: an empty summary has none either. So the needed moments of safety, injury or a child upset that no line shows stand in a field and a column of their own, `missedSafety`, and a report must show it. A verdict's key now also holds the part, the kind and the utterances.
+
+Traps, after a review found true lines refused: a trap word in the text of a line is a step; in its quote alone, a person reads the line (`toRead`). A taken-back sentence has `corrected`: a text that tells the correction too is no step, a line resting on the first half alone still is. A name that is also a word ("a joy") asks to be read when the quote has the word. In the English class t15 is now only "nahi kiya", and t16 is Nehal's open homework given to Neha.
 
 Open:
 1. `docs/product/class-listener/`: ACCEPTANCE.md, SCENARIOS.csv, PHONE_SCRIPT.md (status "not ready to run"), COST.md. The tests already name CL-J-01 (the set of classes) and CL-J-02 to CL-J-07 (the scorer): keep these IDs for the examination.

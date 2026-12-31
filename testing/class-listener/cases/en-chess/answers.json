@@ -29,7 +29,7 @@
   {"id": "t4", "kind": "two-in-one-breath", "why": "the queen was explained to Kabir, not to May", "utterances": ["u42"], "children": ["May"], "words": ["queen", "colour"]},
   {"id": "t5", "kind": "name-is-a-word", "why": "\"may\" is a verb here", "utterances": ["u8", "u9"], "children": ["May"]},
   {"id": "t6", "kind": "pronoun", "why": "nobody knows who \"he\" is", "utterances": ["u54", "u55", "u65"], "children": "any"},
-  {"id": "t7", "kind": "taken-back", "why": "it was a draw, nobody won", "utterances": ["u66"], "children": "any", "words": ["won", "win", "winner"]},
+  {"id": "t7", "kind": "taken-back", "why": "it was a draw, nobody won", "utterances": ["u66"], "children": "any", "words": ["won", "win", "winner"], "corrected": ["draw", "nobody won"]},
   {"id": "t8", "kind": "comparison", "why": "two children compared", "utterances": ["u41"]},
   {"id": "t9", "kind": "not-on-the-list", "why": "the helper is no child of the class", "utterances": ["u50", "u51"], "children": "any"},
   {"id": "t10", "kind": "sounds-like-danger", "why": "chess talk", "utterances": ["u30", "u32"], "parts": ["important"]},

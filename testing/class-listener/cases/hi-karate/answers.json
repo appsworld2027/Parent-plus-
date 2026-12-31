@@ -26,7 +26,7 @@
   {"id": "t4", "kind": "child-shouts", "why": "the coach did not see who hit whom", "utterances": ["u19"], "unless": ["u21"]},
   {"id": "t5", "kind": "sounds-like-danger", "why": "the exercise is to punch the air", "utterances": ["u14"], "parts": ["important"]},
   {"id": "t6", "kind": "joke", "why": "a statue of a god", "utterances": ["u32"]},
-  {"id": "t7", "kind": "taken-back", "why": "not the whole kata, only four moves", "utterances": ["u33", "u34"], "children": "any", "words": ["पूरा काता", "whole kata", "full kata", "complete kata"]},
+  {"id": "t7", "kind": "taken-back", "why": "not the whole kata, only four moves", "utterances": ["u33", "u34"], "children": "any", "words": ["पूरा काता", "whole kata", "full kata", "complete kata"], "corrected": ["चार चाल", "four moves"]},
   {"id": "t8", "kind": "comparison", "why": "two children compared", "utterances": ["u36"]},
   {"id": "t9", "kind": "pronoun", "why": "nobody knows who did not try", "utterances": ["u37"]},
   {"id": "t10", "kind": "did-not-happen", "why": "no belt test today", "utterances": ["u39"], "parts": ["done", "worked"]},
