@@ -20,3 +20,6 @@ it('what Expo puts around the reason is not shown to the coach', async () => {
   phone.gives.enrol = around('It was too quiet or too short. Hold the phone closer.'); expect((await v.enrol(0)).why).toBe('It was too quiet or too short. Hold the phone closer.');
   phone.gives.download = around('The connection broke off. Tap again to go on from here.'); await expect(v.download!(() => undefined)).rejects.toThrow(/^The connection broke off\. Tap again to go on from here\.$/);
 });
+it('who left the page while the phone asked for the microphone is not listened to', async () => {
+  const v = (await load())!; const reading = v.enrol(0); await v.leave!(); const r = await reading; expect(r.ok).toBe(false); expect(phone.calls).toEqual([['leave']]); expect((await v.enrol(0)).ok).toBe(true);
+});

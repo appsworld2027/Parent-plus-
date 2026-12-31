@@ -14,7 +14,7 @@ const show = async (voice?: CoachVoice) => { await act(async () => { root.render
 const text = () => host.textContent ?? '', button = (name: string) => [...host.querySelectorAll<HTMLElement>('[role="button"]')].find(e => (e.getAttribute('aria-label') ?? e.textContent ?? '').startsWith(name));
 const press = async (name: string) => { const b = button(name); expect(b, `${name} in: ${text()}`).toBeTruthy(); await act(async () => { b!.click(); }); await tick(); };
 type State = Awaited<ReturnType<CoachVoice['state']>>;
-const phone = (at: State, more: Partial<CoachVoice> = {}) => { const calls: string[] = [], v: CoachVoice = { state: async () => at, enrol: async n => { calls.push(`enrol ${n}`); if (n === 2) at = { ...at, enrolled: true }; return { ok: true, why: null }; }, remove: async () => { calls.push('remove'); at = { ...at, enrolled: false }; }, download: async f => { calls.push('download'); f(1); at = { ready: true, enrolled: at.enrolled, why: null }; }, ...more }; return { v, calls }; };
+const phone = (at: State, more: Partial<CoachVoice> = {}) => { const calls: string[] = [], v: CoachVoice = { state: async () => at, enrol: async n => { calls.push(`enrol ${n}`); if (n === 2) at = { ...at, enrolled: true }; return { ok: true, why: null }; }, leave: async () => { calls.push('leave'); }, remove: async () => { calls.push('remove'); at = { ...at, enrolled: false }; }, download: async f => { calls.push('download'); f(1); at = { ready: true, enrolled: at.enrolled, why: null }; }, ...more }; return { v, calls }; };
 const NEEDS: State = { ready: false, enrolled: false, why: 'It first needs a file of 30 MB.', needs: 'download' }, READY: State = { ready: true, enrolled: false, why: null };
 
 it('nothing is fetched before the tap; then the sentences can be read', async () => { const { v, calls } = phone(NEEDS); await show(v); expect(text()).toContain('30 MB'); expect(calls).toEqual([]); await press('Get the file'); expect(calls).toEqual(['download']); expect(button('Read the three sentences')).toBeTruthy(); });
@@ -31,3 +31,18 @@ it('a phone that cannot do it says why and offers nothing', async () => { const 
 it('a sample can always be deleted, also when the phone cannot use it any more', async () => { for (const at of [{ ...READY, enrolled: true }, { ready: false, enrolled: true, why: 'It rests.' }, { ...NEEDS, enrolled: true }]) { const { v, calls } = phone(at); await show(v); await press('Delete the voice sample'); expect(calls).toEqual([]); await press('Delete'); expect(calls).toEqual(['remove']); await act(async () => { root.render(<></>); }); } });
 it('says that a mark can be wrong and when it appears', async () => { const { v } = phone({ ...READY, enrolled: true }); await show(v); expect(text()).toMatch(/can be wrong/); expect(text()).toMatch(/open the class again/); });
 it('not built: says so', async () => { await show(); expect(text()).toContain('Not built yet'); });
+it('"Not now" throws the read sentences away, and says so when that fails', async () => {
+  const { v, calls } = phone(READY); await show(v); await press('Read the three sentences'); await press('Read this sentence'); expect(text()).toContain('Sentence 2 of 3'); await press('Not now');
+  expect(calls).toEqual(['enrol 0', 'leave']); expect(button('Read the three sentences')).toBeTruthy();
+  v.leave = async () => { throw new Error('x'); }; await press('Read the three sentences'); await press('Not now'); expect(text()).toContain('could not be deleted'); expect(button('Not now')).toBeTruthy();
+});
+it('leaving the page throws the read sentences away, also while one is listened to', async () => {
+  const { v, calls } = phone(READY); v.enrol = () => new Promise(() => undefined); await show(v); await press('Read the three sentences'); await press('Read this sentence'); expect(calls).toEqual([]);
+  await act(async () => { root.render(<></>); }); expect(calls).toEqual(['leave']);
+});
+it('tells the page while it listens, and listens to nothing while a class is starting', async () => {
+  let done!: (r: { ok: boolean; why: string | null }) => void; const told: boolean[] = [], { v, calls } = phone(READY, { enrol: () => new Promise(r => { done = r; }) }), at = async (off: boolean) => { await act(async () => { root.render(<Voice voice={v} off={off} onBusy={b => told.push(b)} />); }); await tick(); };
+  await at(false); await press('Read the three sentences'); await press('Read this sentence'); expect(told).toEqual([true]); await act(async () => { done({ ok: false, why: 'A class began, so this sentence was thrown away.' }); }); await tick(); expect(told).toEqual([true, false]); expect(text()).toContain('thrown away. Read this sentence again.');
+  await at(true); await press('Read this sentence'); expect(told).toEqual([true, false]); expect(calls).toEqual([]);
+});
+it('a sample whose state cannot be read can still be deleted', async () => { const { v, calls } = phone(READY); v.state = async () => { throw new Error('x'); }; await show(v); expect(text()).toContain('could not be read'); await press('Delete the voice sample'); await press('Delete'); expect(calls).toEqual(['remove']); });

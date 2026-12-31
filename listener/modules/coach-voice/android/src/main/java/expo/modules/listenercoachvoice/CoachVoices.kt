@@ -16,20 +16,20 @@ import expo.modules.listenercoachvoice.core.Sample
 import expo.modules.listenercoachvoice.core.Take
 import expo.modules.listenerrecorder.ClassStore
 import expo.modules.listenerrecorder.MicSource
-import expo.modules.listenerrecorder.PcmTap
 import expo.modules.listenerrecorder.Recordings
 import expo.modules.listenerrecorder.TestSound
 import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
 
 /** The coach's voice for the whole app. One piece of work at a time; nothing of it while a class is recorded. */
 internal object CoachVoices {
-  @Volatile private var recorded = false
-  /** Tells whether a class is being recorded; the sound itself is not looked at. */
-  private val ear = object : PcmTap.Ear { override fun onStart(classId: String) { recorded = true }; override fun onPcm(samples: ShortArray, firstSample: Long) {}; override fun onStop() { recorded = false } }
   private val work = Any()
   @Volatile private var broke: Broke? = null
 
-  fun listen() = PcmTap.add(ear)
+  /** Goes up when the page with the sentences is left: a sentence asked for before that is not listened to any more. Both are called in the order of the taps, before the work goes to another thread. */
+  private val turns = AtomicInteger()
+  fun turn() = turns.get()
+  fun left() { turns.incrementAndGet() }
   private fun sample(c: Context) = Sample(File(c.filesDir, ClassStore.VOICE))
   /** Not in coach-voice/: it is nobody's voice, and "Delete all" need not fetch it again. */
   private fun model(c: Context) = Model(File(c.noBackupFilesDir, "coach-voice-model"))
@@ -51,19 +51,28 @@ internal object CoachVoices {
 
   fun download(c: Context, progress: (Double) -> Unit) = synchronized(work) { cannot(c)?.let { throw Refusal(it) }; model(c).get(progress) }
 
-  fun enrol(c: Context, n: Int) = synchronized(work) {
-    free(); cannot(c)?.let { throw Refusal(it) }
+  fun enrol(c: Context, n: Int, turn: Int) = synchronized(work) {
+    asked(turn); free(); cannot(c)?.let { throw Refusal(it) }
     val sample = sample(c); model(c).file(); sample.begin(n)
-    val take = Take(); val microphone = TestSound.file(c)?.let { TestSound.open(c, it) } ?: MicSource(c) // a sound file only in the build for the emulator, as in the recorder
+    val take = Take(); val loan = Recordings.borrow() ?: throw Refusal(CLASS_WINS)
     try {
-      while (true) {
-        val s = microphone.read() ?: throw Refusal("The microphone was lost.")
-        free(); if (microphone.silenced) throw Refusal("A call or another app has the microphone.")
-        if (take.add(s)) break
-      }
-    } finally { microphone.close() }
-    val speech = take.speech(); sample.add(n, prints(c) { it(speech) })
+      val microphone = TestSound.file(c)?.let { TestSound.open(c, it) } ?: MicSource(c) // a sound file only in the build for the emulator, as in the recorder
+      try {
+        while (true) {
+          asked(turn); if (loan.recalled) throw Refusal(CLASS_WINS)
+          val s = microphone.read() ?: throw Refusal("The microphone was lost.")
+          if (microphone.silenced) throw Refusal("A call or another app has the microphone.")
+          if (take.add(s)) break
+        }
+      } finally { microphone.close() }
+    } finally { loan.close() }
+    val speech = take.speech(); val print = prints(c) { it(speech) }
+    asked(turn); if (Recordings.recording) throw Refusal(CLASS_WINS)
+    sample.add(n, print)
   }
+
+  /** The page was left, or the app begins anew: what was read but not finished goes. After `left()`, so that a sentence in work ends first. */
+  fun leave(c: Context) = synchronized(work) { sample(c).unfinished() }
 
   /** One answer for each stretch, in seconds of the class. */
   fun mark(c: Context, id: String, from: List<Double>, to: List<Double>): List<String> = synchronized(work) {
@@ -82,7 +91,9 @@ internal object CoachVoices {
   /** Waits until a sentence or a stretch in work is done, so that nothing of the voice comes after it. */
   fun remove(c: Context) = synchronized(work) { sample(c).remove() }
 
-  private fun free() { if (recorded) throw Refusal("A class is being recorded. Do this afterwards.") }
+  private const val CLASS_WINS = "A class began, so this sentence was thrown away."
+  private fun asked(turn: Int) { if (turn != turns.get()) throw Refusal("The page was left, so this sentence was thrown away.") }
+  private fun free() { if (Recordings.recording) throw Refusal("A class is being recorded. Do this afterwards.") }
 
   /** The engine is there only for the length of one piece of work. */
   private fun <T> prints(c: Context, use: ((ShortArray) -> FloatArray) -> T): T {

@@ -45,6 +45,9 @@ class SampleTest {
   @Test fun `not without the sentence before`() { assertFailsWith<Refusal> { sample.begin(1) }; sample.begin(0); assertFailsWith<Refusal> { sample.begin(2) }; assertFailsWith<Refusal> { sample.begin(1) } }
   @Test fun `delete leaves nothing`() { three(); sample.begin(0); sample.add(0, a); sample.remove(); assertFalse(folder.exists()); assertNull(sample.voice()); sample.remove() }
   @Test fun `Delete all while a sentence is read brings nothing back`() { for (n in 0..2) { folder.deleteRecursively(); sample.begin(0); if (n > 0) sample.add(0, a); if (n > 1) sample.add(1, a); folder.deleteRecursively(); assertFailsWith<Refusal> { sample.add(n, a) }; assertFalse(folder.exists()) } }
+  @Test fun `sentences that were not finished leave nothing, also what a kill left half written`() { sample.begin(0); sample.add(0, a); sample.begin(1); sample.add(1, b); File(folder, ".sentence-1.json.tmp").writeText("x"); File(folder, ".voice.json.tmp").writeText("x"); sample.unfinished(); assertEquals(0, folder.list()!!.size); assertFailsWith<Refusal> { sample.begin(2) }; three(); assertNotNull(sample.voice()) }
+  @Test fun `a finished voice stays when a new one is broken off`() { three(); val id = sample.voice()!!.id; sample.begin(0); sample.add(0, a); sample.unfinished(); assertEquals(listOf("voice.json"), folder.list()!!.toList()); assertEquals(id, sample.voice()!!.id) }
+  @Test fun `nothing unfinished, nothing happens, and no folder is made`() { sample.unfinished(); assertFalse(folder.exists()) }
   @Test fun `a broken file is no voice`() { folder.mkdirs(); for (t in listOf("", "{}", "{\"id\":\"x\",\"print\":[]}", "[1]")) { File(folder, "voice.json").writeText(t); assertNull(sample.voice(), t) } }
 }
 

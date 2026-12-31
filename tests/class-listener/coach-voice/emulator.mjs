@@ -57,6 +57,15 @@ const STEPS = {
     await card(); await tap(/^Read the three sentences$/); must(await read('coach0', /damaged/), 'a damaged model is refused with its reason'); must(!words().some(w => /Call to function/.test(w)), 'in our own words alone'); phone.photo('voice-damaged'); must(!phone.maybe(`ls ${MODEL}`), 'and thrown away');
     phone.shell(`cp /data/local/tmp/model ${MODEL} && chown ${kept}:${kept} ${MODEL} && restorecon ${MODEL}; rm /data/local/tmp/model`);
   },
+  /** What was read but not finished goes: by "Not now", by a restart, and by leaving the page while the app listens, which keeps Start grey. */
+  async unfinished() {
+    const files = () => phone.maybe(`ls -A ${VOICE}`).trim(), gone = (/** @type {string} */ how) => phone.until(`nothing is left after ${how}`, 60, () => !files()).then(() => must(true, `nothing is left after ${how}`));
+    const first = async () => { await card(); await tap(/^Read the three sentences$/); must(await read('coach0', /^Sentence 2 of 3/), 'one sentence is read'); must(files() === 'sentence-0.json', `and kept until the third: ${files()}`); };
+    await first(); await tap(/^Not now$/); await gone('“Not now”');
+    await first(); phone.shell(`am force-stop ${phone.PACKAGE}`); must(files() === 'sentence-0.json', 'a closed app deletes nothing by itself'); phone.open(); await phone.see('listener-shell', LONG); await gone('a restart');
+    await card(); put('class'); await tap(/^Read the three sentences$/); await tap(/^Read this sentence$/); await phone.until('Start is greyed out with its reason', 20, () => find(phone.screen(), /^A sentence is being listened to/)); phone.photo('voice-listening');
+    await tap(/^Back$/); await phone.see('listener-shell', LONG); await phone.wait(12); must(!files(), 'nothing is left after leaving the page while it listened');
+  },
   async sentences() {
     const before = kept(); await card(); await tap(/^Read the three sentences$/);
     must(await read('coach0', /^Sentence 2 of 3/), 'sentence 1'); must(await read('coach1', /^Sentence 3 of 3/), 'sentence 2');
@@ -100,7 +109,7 @@ const STEPS = {
   },
 };
 /** What the journey "voice" does. `damaged` and `crash` are left to a run by hand: they passed on Android 11 (P557, 31 Dec 2026). */
-export const VOICE_STEPS = ['missing', 'download', 'sentences', 'marks', 'remove', 'sentences', 'everything'];
+export const VOICE_STEPS = ['missing', 'download', 'unfinished', 'sentences', 'marks', 'remove', 'sentences', 'everything'];
 /** @param {string} from the folder of makeSounds() @param {string[]} steps @param {{ tapping?: () => void, got?: () => void }} [tell] tapping: right before the tap that gets the model; got: the model is there. @returns {Promise<string[]>} faults */
 export async function walk(from, steps, tell = {}) {
   sounds = from; faults = []; told = tell; mkdirSync(phone.OUT, { recursive: true });

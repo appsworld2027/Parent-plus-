@@ -38,6 +38,12 @@ describe('Start class', () => {
     expect(file<ClassInfo>(p, 'class.json', id)).toMatchObject({ id, name: 'Tuesday 5 pm', children: ['Mira', 'Kabir', 'Zoya'], engine: 'shruti', ai: 'rules' });
     expect(p.called('live')[0].slice(1)).toEqual([id, 'shruti', ['Mira', 'Kabir', 'Zoya'], 'auto']); expect(text()).toContain('Listening');
   });
+  it('greys out Start with its reason while a sentence of the coach is listened to, and gives it back after', async () => {
+    let done = () => {}; const left: string[] = [], coachVoice = { state: async () => ({ ready: true, enrolled: false, why: null }), enrol: () => new Promise<{ ok: boolean; why: string | null }>(r => { done = () => r({ ok: true, why: null }); }), remove: async () => undefined, leave: async () => { left.push('leave'); } };
+    const p = phone(); await show(p, { coachVoice }); await fill(); await press('button', 'Read the three sentences'); expect(text()).not.toContain('is being listened to'); await press('button', 'Read this sentence');
+    expect(one('button', 'Start the recording').getAttribute('aria-disabled')).toBe('true'); expect(text()).toContain('A sentence is being listened to'); await press('button', 'Start the recording'); expect(p.called('start')).toHaveLength(0);
+    await act(async () => { done(); }); await tick(); expect(text()).not.toContain('is being listened to'); expect(left).toEqual([]); await press('button', 'Start the recording'); expect(p.called('start')).toHaveLength(1); expect(left).toEqual(['leave']);
+  });
   it('does not start twice on two quick taps', async () => { const p = phone(); await show(p); await fill(); const b = one('button', 'Start the recording'); await act(async () => { b.click(); b.click(); }); await tick(); expect(p.called('start')).toHaveLength(1); });
   it('says plainly when the microphone is refused, and keeps no class', async () => {
     const p = phone({ permission: 'refused', asked: 'blocked' }); await show(p); await fill(); await press('button', 'Start the recording');

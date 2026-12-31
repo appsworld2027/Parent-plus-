@@ -32,6 +32,9 @@ class Sample(private val folder: File) {
     for (i in 0..2) part(i).delete()
   }
 
+  /** Read, but not to the end: gone, also what a kill left half written. A finished voice stays. */
+  @Synchronized fun unfinished() { folder.listFiles()?.forEach { if (it != whole) check(it.delete() || !it.exists()) } }
+
   @Synchronized fun remove() { check(!folder.exists() || folder.deleteRecursively()) }
 
   private fun list(p: FloatArray) = JSONArray().also { a -> p.forEach { a.put(it.toDouble()) } }

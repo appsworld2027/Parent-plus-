@@ -6,6 +6,7 @@ import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.listenercoachvoice.core.Refusal
+import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -18,11 +19,12 @@ class ListenerCoachVoiceModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ListenerCoachVoice")
     Events("onDownload")
-    OnCreate { CoachVoices.listen() }
+    OnCreate { CoachVoices.left(); appContext.reactContext?.applicationContext?.let { c -> thread(name = "listener-voice-tidy") { runCatching { CoachVoices.leave(c) } } } }
 
     AsyncFunction("state") Coroutine { -> io { CoachVoices.state(it) } }
     AsyncFunction("download") Coroutine { -> io { CoachVoices.download(it) { part -> sendEvent("onDownload", mapOf("part" to part)) } } }
-    AsyncFunction("enrol") Coroutine { sentence: Int -> io { CoachVoices.enrol(it, sentence) } }
+    AsyncFunction("enrol") Coroutine { sentence: Int -> val turn = CoachVoices.turn(); io { CoachVoices.enrol(it, sentence, turn) } }
+    AsyncFunction("leave") Coroutine { -> CoachVoices.left(); io { CoachVoices.leave(it) } }
     AsyncFunction("mark") Coroutine { id: String, from: List<Double>, to: List<Double> -> io { CoachVoices.mark(it, id, from, to) } }
     AsyncFunction("remove") Coroutine { -> io { CoachVoices.remove(it) } }
   }

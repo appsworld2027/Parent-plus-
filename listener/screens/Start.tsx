@@ -15,7 +15,7 @@ const spoken = (codes: string[]) => [...new Set(codes.map(l => SPOKEN[l] ?? SPOK
 export function Start({ parts, desk, cloud, phoneAi, coachVoice, last, onBack, onBusy, onStarted }: { parts: Parts; desk: Desk; cloud: Cloud; phoneAi?: Ability<AiId>; coachVoice?: CoachVoice; /** The class before: its answers are filled in. */ last: ClassInfo | null; onBack: () => void; /** Between the tap and the first sound there is no way back. */ onBusy: (busy: boolean) => void; onStarted: (info: ClassInfo, /** Does the engine hear? Told when it is known. */ hears: Promise<boolean>) => void }) {
   const [name, setName] = useState(last?.name ?? ''), [plan, setPlan] = useState(last?.plan ?? ''), [skills, setSkills] = useState((last?.skills ?? []).join(', ')), [children, setChildren] = useState((last?.children ?? []).join(', '));
   const [engine, setEngine] = useState<EngineId | null>(null), [ai, setAi] = useState<AiId>('rules'), [language, setLanguage] = useState<Language>(last?.language ?? 'auto');
-  const [engines, setEngines] = useState<Ability[] | null>(null), [lost, setLost] = useState(false), [say, setSay] = useState<string | null>(null), [settings, setSettings] = useState(false), [busy, setBusy] = useState(false), once = useRef(false);
+  const [engines, setEngines] = useState<Ability[] | null>(null), [lost, setLost] = useState(false), [say, setSay] = useState<string | null>(null), [settings, setSettings] = useState(false), [busy, setBusy] = useState(false), [reading, setReading] = useState(false), once = useRef(false);
   const ais = aisOf(cloud, phoneAi), chosen: AiId = ais.find(a => a.id === ai)?.ready ? ai : 'rules';
   const look = () => { setLost(false); parts.hearing.abilities().then(all => { setEngines(all); setEngine(e => { const can = (id?: EngineId | null) => all.some(a => a.id === id && a.ready && a.stays === 'phone'); return can(e) ? e : can(last?.engine) ? last!.engine : all.find(a => can(a.id))?.id ?? null; }); }, () => setLost(true)); };
   useEffect(look, [parts.hearing]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -48,9 +48,10 @@ export function Start({ parts, desk, cloud, phoneAi, coachVoice, last, onBack, o
       : lost ? <><Say tone="bad">The engines of this phone could not be read.</Say><Button label="Try again" onPress={look} /></> : <P small>Looking which engines this phone has…</P>}
     {engines && !engine && <Card tone="bad"><P>No engine can run on this phone, so a class cannot be written down.</P></Card>}
     <AiChoice label="Who writes the summary" ais={ais} value={chosen} onChange={setAi} cloud={cloud} />
-    <Voice voice={coachVoice} />
+    <Voice voice={coachVoice} off={busy} onBusy={setReading} />
     <P small>The recording goes on with the screen locked and in other apps. The phone shows a notice while it records.</P>
     <Say tone="bad">{say}</Say>{settings && <Button label="Open the settings" onPress={() => void Linking.openSettings().catch(() => undefined)} />}
-    <Button id="start-recording" label={busy ? 'Starting…' : 'Start'} name={busy ? 'Starting…' : 'Start the recording'} kind="main" off={busy} onPress={() => void start()} />
+    {reading && <P small>A sentence is being listened to. You can start the class when it is done.</P>}
+    <Button id="start-recording" label={busy ? 'Starting…' : 'Start'} name={busy ? 'Starting…' : 'Start the recording'} kind="main" off={busy || reading} onPress={() => void start()} />
   </Page>;
 }

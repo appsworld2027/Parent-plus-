@@ -8,3 +8,9 @@ it('one fixed version, with length and hash, never in Git, beside its licences',
   expect(FILES.some(f => f.path.includes('sherpa'))).toBe(false);
 });
 it('the app takes only the parts it uses', () => { const g = readFileSync('listener/modules/coach-voice/android/build.gradle', 'utf8'); expect(g).toContain('sherpa-onnx.aar'); expect(g).not.toMatch(/c-api|armeabi|https?:/); });
+it('the sentences borrow the microphone, and a class waits for it only on its own thread', () => {
+  const R = 'listener/modules/recorder/android/src/main/java/expo/modules/listenerrecorder', recordings = readFileSync(`${R}/Recordings.kt`, 'utf8'), service = readFileSync(`${R}/RecorderService.kt`, 'utf8'), voices = readFileSync('listener/modules/coach-voice/android/src/main/java/expo/modules/listenercoachvoice/CoachVoices.kt', 'utf8');
+  expect(recordings).toMatch(/fun claim.*running = id; lender\.take\(\)/); expect(recordings).toMatch(/fun release.*running = null; lender\.back\(\)/);
+  expect(service).toMatch(/ClassRecorder\(id, dir, \{ Recordings\.alone\(\); /); expect(service.match(/Recordings\.alone/g)).toHaveLength(1);
+  const enrol = voices.slice(voices.indexOf('fun enrol'), voices.indexOf('fun mark')); expect(enrol.indexOf('Recordings.borrow()')).toBeGreaterThan(0); expect(enrol.indexOf('MicSource(c)')).toBeGreaterThan(enrol.indexOf('Recordings.borrow()')); expect(enrol).toContain('loan.recalled');
+});
