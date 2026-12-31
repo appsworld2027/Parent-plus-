@@ -8,6 +8,8 @@ import { Button, Card, Choice, Choices, Field, Fold, H, P, s, Say, Text } from '
 import { type Player, usePlayer } from './player.ts';
 
 export const DRAFT = 'Draft: nothing is saved to a child or sent to a parent.';
+/** Why a moment stands behind the limit (summary/index.ts; CONTRACT.md, decision 23c). */
+const MORE = 'more to look at';
 type Verdict = Exclude<Rating['verdict'], 'missing'>;
 const VERDICTS: [Verdict, string][] = [['right', 'Right'], ['wrong', 'Wrong'], ['wrong-child', 'Wrong child']];
 
@@ -47,6 +49,7 @@ export function Summary({ info, words, summaries, older, shown, onShow, writing,
   const rate = React.useCallback((id: string, v: Verdict | null) => onRatings([...ratings.filter(x => !(x.line === id && x.engine === engine && x.ai === shown)), ...(v ? [{ engine, ai: shown, line: id, verdict: v }] : [])]), [ratings, onRatings, engine, shown]);
   const said = useMemo(() => new Map(words?.utterances.map(u => [u.id, u])), [words]);
   const lines = (part: Part) => made!.lines.filter(l => l.part === part), draw = (list: readonly Line[]) => list.map(l => <Said key={l.id} line={l} whole={wholeOf(l, said)} player={player} verdict={verdict(l.id)} onRate={rate} />), none = <P small>Nothing.</P>;
+  const more = made?.dropped.filter(d => d.why === MORE) ?? [], removed = made?.dropped.filter(d => d.why !== MORE) ?? [];
   return <>
     <Card tone="warn"><P>{DRAFT}</P></Card>
     <Say>{writing ? `${AIS[writing]} is writing the summary…` : null}</Say>
@@ -59,12 +62,13 @@ export function Summary({ info, words, summaries, older, shown, onShow, writing,
       <H>Class summary</H>{(['done', 'worked', 'hard'] as const).map(p => <View key={p} style={s.stack}><H level={3}>{PARTS[p]}</H>{lines(p).length ? draw(lines(p)) : none}</View>)}
       <H>{PARTS.child}</H>{lines('child').length ? byChild(lines('child'), info.children).map(([n, l]) => <View key={n} style={s.stack}><H level={3}>{n || 'No name'}</H>{draw(l)}</View>) : none}
       <H>{PARTS.important}</H>{lines('important').length ? draw(lines('important')) : none}
+      {more.length > 0 && <Fold label={`More to look at: ${more.length}`}>{() => more.map((d, i) => <Card key={i}><P>{d.text}</P>{d.from !== undefined && d.to !== undefined && <Button label={`▶ Hear ${clock(d.from)}`} name={`Hear the moment at ${clock(d.from)}: ${d.text}`} onPress={() => player.play(`more-${i}`, d.from!, d.to!)} />}</Card>)}</Fold>}
       <H>{PARTS.next}</H>{lines('next').length ? draw(lines('next')) : none}
       <H>{PARTS.parent}</H>{lines('parent').length ? byChild(lines('parent'), info.children).map(([n, l]) => <View key={n} style={s.stack}><H level={3}>{`Draft for ${n || 'no name'}`}</H>{draw(l)}</View>) : <P small>Nothing. A child gets a draft only when enough was said.</P>}
       <H>Nothing heard about</H><P>{made.nothingHeard.length ? made.nothingHeard.join(', ') : 'Every child was heard about.'}</P>
       <Missing key={made.ai} made={made} ratings={ratings} onRatings={onRatings} />
       <Fold label="See what was sent">{() => <Sent made={made} />}</Fold>
-      {made.dropped.length > 0 && <Fold label={`See what our checks removed: ${count(made.dropped.length, 'line')}`}>{() => made.dropped.map((d, i) => <Card key={i}><P>{d.text || '(empty line)'}</P><P small>{d.why}</P></Card>)}</Fold>}
+      {removed.length > 0 && <Fold label={`See what our checks removed: ${count(removed.length, 'line')}`}>{() => removed.map((d, i) => <Card key={i}><P>{d.text || '(empty line)'}</P><P small>{d.why}</P></Card>)}</Fold>}
     </View>}
     {canWrite && !writing && <Fold label={made ? 'Write it with another AI' : 'Write the summary'}>{() => <><AiChoice label="Who writes it" ais={ais} value={pick} onChange={setNext} cloud={cloud} />
       {summaries.some(x => x.ai === pick) && <P small>This AI has written already. Its lines and your ratings of them are replaced.</P>}<Button label="Write" name={`Write with ${AIS[pick]}`} kind="main" onPress={() => onWrite(pick)} /></>}</Fold>}
