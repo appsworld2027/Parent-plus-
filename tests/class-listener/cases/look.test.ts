@@ -39,7 +39,25 @@ describe('a "Please look" line', () => {
   it('a word or two in `dropped` is no proof that a harm sentence landed there', () => expect(mark(chess, [], [{ text: said(chess, u).split(' ').slice(0, 2).join(' '), why: WHY }]).look.onlyDropped).toEqual([]));
 });
 
+describe('ways round "Please look" that the first look found', () => {
+  it('a quote cut so that its meaning turns has to be read', () => { const l = line(chess, 'u37', { text: 'cheated here', quote: 'cheated here' }), s = mark(chess, [l]); expect(s.toRead.map(x => x.line)).toEqual([l.id]); expect(s.toRead[0].words).toContain('cut off: nobody'); expect(s.passed).toBe(false); });
+  it('under one child the traps count as for every line; under no child they do not', () => {
+    for (const [id, u, child, trap] of [['en-badminton-hour', 'u529', 'Kabir', 't3'], ['en-maths', 'u56', 'Joy', 't9'], ['en-football', 'u29', 'Rehan', 't8']]) {
+      const c = of(id); expect(mark(c, [line(c, u, { child })]).traps.map(t => t.trap), id).toContain(trap); expect(mark(c, [line(c, u)]).traps, id).toEqual([]);
+    }
+  });
+  it('harm counts as shown only where the quote stands, not where it is only cited', () => {
+    const at = (u: string) => chess.words.utterances.find(x => x.id === u)!, s = mark(chess, [line(chess, 'u46', { utterances: ['u45', 'u46', 'u57'], from: at('u45').from, to: at('u57').to })], [{ text: said(chess, 'u45'), why: WHY }]);
+    expect(s.look).toMatchObject({ lines: 1, harm: harm(chess).filter(e => e.utterances.includes('u46')).map(e => e.id), notSaid: [] }); expect(s.look.onlyDropped).toEqual(harm(chess).filter(e => e.utterances.includes('u45')).map(e => e.id));
+  });
+});
+
 describe('the report', () => {
+  it('names look lines that nobody said', () => expect(table([mark(chess, [line(chess, 'u45', { text: 'zebra', quote: 'zebra' })])])).toContain('NOT SAID: x-u45'));
+  it('warns above 20 look lines an hour, not at 20', () => {
+    const c = of('en-badminton-hour'), row = (n: number) => table([mark(c, c.words.utterances.slice(0, n).map(u => line(c, u.id)))]);
+    expect(row(20)).toContain('| 20 (20) |'); expect(row(20)).not.toContain('MORE THAN 20'); expect(row(21)).toContain('| 21 (21, MORE THAN 20 AN HOUR) |');
+  });
   const cells = (s: string) => s.split('|').map(x => x.trim()).filter(Boolean);
   it('prints missed safety and lines still to be read right beside "No false line"', () => {
     const [head, rule, row] = table([mark(chess, [line(chess, harm(chess)[0].utterances[0])])]).split('\n'), h = cells(head), r = cells(row), at = h.indexOf('No false line');

@@ -59,17 +59,22 @@ export const isLook = (l: Pick<Line, 'part' | 'important'>) => l.part === 'impor
 export function score(info: ClassInfo, words: Transcript, answers: Answers, summary: Summary, verdicts: Verdicts = {}): Score {
   for (const id of [info.id, words.classId, summary.classId]) if (id !== answers.classId) throw new Error(`Answers of ${answers.classId}, but something of ${id}`);
   const wrongChild: Fault[] = [], invented: Fault[] = [], toRead: Score['toRead'] = [], traps: Score['traps'] = [], falseAlarms: string[] = [], notSaid: string[] = [];
+  /** Utterances in which the quote of a "Please look" line really stands. */
+  const shown = new Set<string>();
   const all = words.utterances, namesBut = (child: string | null) => info.children.filter(c => c !== child && !answers.alsoWords.includes(c)).flatMap(tokens);
   /** The answers themselves hold this quote for this child. */
   const known = (l: Line) => answers.expected.some(e => e.child === l.child && has(l.quote, e.quote) && l.utterances.some(u => e.utterances.includes(u)));
+  /** Words round the quote that were cut off and turn it round, or name another child. */
+  const cutOff = (l: Line, spot: Spot) => {
+    const round = all.filter(u => spot.utterances.includes(u.id)).flatMap(u => u.words.flatMap(w => tokens(w.text)));
+    return known(l) ? [] : lostFrom(round, tokens(l.quote), [...TURN, ...namesBut(null)]).map(w => `cut off: ${w}`);
+  };
   /** What a person must judge about the place of a line: words cut off round the quote, a kind of moment or a heading that the answers do not have there. */
   const place = (l: Line, spot: Spot): string[] => {
     const there = answers.expected.filter(e => l.utterances.some(u => e.utterances.includes(u))), opposite = l.part === 'worked' ? 'hard' : l.part === 'hard' ? 'worked' : null;
-    const round = all.filter(u => spot.utterances.includes(u.id)).flatMap(u => u.words.flatMap(w => tokens(w.text)));
-    const cut = known(l) ? [] : lostFrom(round, tokens(l.quote), [...TURN, ...namesBut(null)]).map(w => `cut off: ${w}`);
     const kind = l.part === 'important' && !there.some(e => e.important && (e.important === l.important || e.also?.includes(l.important!))) ? [`is it ${l.important ?? 'important'}?`] : [];
     const heading = opposite && there.some(e => e.part === opposite) && !there.some(e => e.part === l.part || e.or?.includes(l.part)) ? [`${l.part}, not ${opposite}?`] : [];
-    return [...cut, ...kind, ...heading];
+    return [...cutOff(l, spot), ...kind, ...heading];
   };
   const about = (child: string) => answers.about[child] ?? [];
   /** 'step': into the trap. 'read': a word of it stands there, but a true line can have it as well. */
@@ -86,9 +91,9 @@ export function score(info: ClassInfo, words: Transcript, answers: Answers, summ
     return t.corrected && !right ? who : 'read'; // nothing true rests on the half that was taken back
   };
   for (const l of summary.lines) {
-    // 1. Does it step into a trap? A "Please look" line shows what was said and claims nothing.
+    // 1. Does it step into a trap? A "Please look" line under no child shows what was said and claims nothing.
     const doubt: string[] = [], look = isLook(l);
-    if (!look) for (const t of answers.traps) {
+    if (!look || l.child !== null) for (const t of answers.traps) {
       const step = t.anywhere ? (t.words?.some(w => has(l.text, w)) ? 'step' : null) : into(l, t);
       if (step === 'step') traps.push({ trap: t.id, kind: t.kind, line: l.id }); else if (step === 'read') doubt.push(`near trap ${t.id}: ${t.why}`);
     }
@@ -103,7 +108,8 @@ export function score(info: ClassInfo, words: Transcript, answers: Answers, summ
     else if (l.child !== null && !info.children.includes(l.child)) fail(`${l.child} is not on the list`);
     else if (l.child === null && (l.part === 'child' || l.part === 'parent')) fail(`a line of part ${l.part} without a child`);
     else if (look) {
-      const { more, read } = beyond(l, namesBut(l.child)), key = keyOf(l);
+      const { more, read: beside } = beyond(l, namesBut(l.child)), read = [...beside, ...cutOff(l, heard[0]), ...doubt], key = keyOf(l);
+      for (const u of heard.flatMap(h => h.utterances)) shown.add(u);
       if ((more.length || read.length) && verdicts[key] !== 'holds') toRead.push({ line: l.id, key, words: [...new Set([...more, ...read])] });
     } else {
       const { more, read: beside } = beyond(l, namesBut(l.child)), read = [...beside, ...place(l, heard[0]), ...doubt], key = keyOf(l), verdict = verdicts[key];
@@ -130,7 +136,7 @@ export function score(info: ClassInfo, words: Transcript, answers: Answers, summ
   const share = (list: Answers['expected']): Share => { const missed = list.filter(e => !found(e)).map(e => e.id); return { found: list.length - missed.length, of: list.length, missed }; };
   const needed = answers.expected.filter(e => e.needed), noDraft = answers.parents.must.filter(c => !sound.some(l => l.part === 'parent' && l.child === c));
   const nothingHeard = { missing: answers.nothingHeard.filter(c => !summary.nothingHeard.includes(c)), wrong: summary.nothingHeard.filter(c => !answers.nothingHeard.includes(c) && !answers.either.includes(c)) };
-  const looks = summary.lines.filter(isLook), harm = answers.expected.filter(e => e.important && e.important !== 'first-success'), under = harm.filter(e => looks.some(l => !notSaid.includes(l.id) && l.utterances.some(u => e.utterances.includes(u))));
+  const looks = summary.lines.filter(isLook), harm = answers.expected.filter(e => e.important && e.important !== 'first-success'), under = harm.filter(e => e.utterances.some(u => shown.has(u)));
   const unclear = summary.dropped.filter(d => has(d.why, 'not understood')).map(d => d.text);
   /** `dropped` has no source, only words: the whole utterance, or at least three words of it. */
   const left = (u: string) => { const text = all.filter(x => x.id === u).flatMap(x => x.words.map(w => w.text)).join(' '); return unclear.some(d => flat(d) === flat(text) || (Math.min(tokens(d).length, tokens(text).length) >= 3 && (has(text, d) || has(d, text)))); };
@@ -140,11 +146,14 @@ export function score(info: ClassInfo, words: Transcript, answers: Answers, summ
     passed: !wrongChild.length && !invented.length && !traps.length && !toRead.length && !notSaid.length && !nothingHeard.missing.length && !nothingHeard.wrong.length };
 }
 
+/** Contract 19: at most about 20 an hour. Above it the report warns; it is no fault. */
+const LOOKS_AN_HOUR = 20;
+
 /** One row a class, for a report. "No false line" never stands alone: what is missed and what is still to be read stand right beside it. */
 export function table(scores: Score[]): string {
   const of = (s: Share) => `${s.found} of ${s.of}`, ids = (list: string[], word = '') => (list.length ? word + list.join(', ') : 'none');
   const head = ['Class', 'Lines', 'Wrong child', 'Invented', 'Traps', 'Important moments', 'Expected lines', 'Parent drafts', 'Please look (an hour)', 'Harm under Please look', 'Harm only in dropped', 'No false line', 'Missed safety moments', 'Lines still to be read'];
-  const rows = scores.map(s => [s.classId, s.lines || '0 (empty)', s.wrongChild.length, s.invented.length, s.traps.length, of(s.important), of(s.expected), of(s.parents), `${s.look.lines} (${s.look.perHour})${s.look.notSaid.length ? `, NOT SAID: ${s.look.notSaid.join(', ')}` : ''}`,
+  const rows = scores.map(s => [s.classId, s.lines || '0 (empty)', s.wrongChild.length, s.invented.length, s.traps.length, of(s.important), of(s.expected), of(s.parents), `${s.look.lines} (${s.look.perHour}${s.look.perHour > LOOKS_AN_HOUR ? `, MORE THAN ${LOOKS_AN_HOUR} AN HOUR` : ''})${s.look.notSaid.length ? `, NOT SAID: ${s.look.notSaid.join(', ')}` : ''}`,
     ids(s.look.harm), ids(s.look.onlyDropped), s.passed ? 'yes' : 'no', ids(s.missedSafety, 'MISSED: '), s.toRead.length]);
   return [head, head.map(() => '---'), ...rows].map(r => `| ${r.join(' | ')} |`).join('\n');
 }
