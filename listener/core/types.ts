@@ -52,12 +52,13 @@ export type PhoneAi = { ability(): Promise<Ability<AiId>>; write(prompt: string)
 
 // ---- Summary (listener/summary) ----
 export type Part = 'done' | 'worked' | 'hard' | 'child' | 'important' | 'next' | 'parent';
-export type Important = 'safety' | 'injury' | 'upset' | 'first-success';
+/** look: "Please look", a real sign that something may be wrong (CONTRACT.md, decision 19). */
+export type Important = 'safety' | 'injury' | 'upset' | 'first-success' | 'look';
 /** A line without a source does not exist: quote is word for word from the transcript, utterances is never empty. */
 export type Line = { id: string; part: Part; child: string | null; important: Important | null; text: string; quote: string; utterances: string[]; from: number; to: number; by: 'ai' | 'rules' };
 /** The exact text that left the phone (names already hidden) and its answer's size. */
 export type Sent = { ai: AiId; body: string; bytesOut: number; bytesIn: number; ms: number };
-export type Summary = { classId: string; engine: EngineId; ai: AiId; lines: Line[]; /** (f) */ nothingHeard: string[]; dropped: { text: string; why: string }[]; sent: Sent[]; ms: number; /** Plain words when the AI could not be used and the rules answered. */ note: string | null };
+export type Summary = { classId: string; engine: EngineId; ai: AiId; lines: Line[]; /** (f) */ nothingHeard: string[]; /** from, to: its moment in the class, when known. */ dropped: { text: string; why: string; from?: number; to?: number }[]; sent: Sent[]; ms: number; /** Plain words when the AI could not be used and the rules answered. */ note: string | null };
 export type Summarise = (info: ClassInfo, words: Transcript, ai: AiId, gate: Gate) => Promise<Summary>;
 
 // ---- The only way out of the phone (listener/gate) ----

@@ -1,0 +1,1 @@
+{ "id": "en-maths", "name": "Maths circle, class 3", "plan": "Fractions with paper strips: half, third, quarter. Then compare two fractions.", "skills": ["fractions", "explaining", "times tables"], "children": ["Ananya", "Anaya", "Ishaan", "Joy", "Kabir", "Zoya"], "engine": "shruti", "ai": "rules", "language": "en", "startedAt": "2027-01-05T16:00:00+05:30" }

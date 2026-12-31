@@ -1,0 +1,46 @@
+{
+ "classId": "hi-kahani",
+ "expected": [
+  {"id": "e1", "part": "done", "child": null, "important": null, "says": "the story of the lion and the mouse", "quote": "आज शेर और चूहे की कहानी है", "utterances": ["u2"], "needed": true, "or": ["worked"]},
+  {"id": "e2", "part": "done", "child": null, "important": null, "says": "everybody makes a new end", "quote": "अब हर कोई एक नया अंत बनाएगा", "utterances": ["u29"], "needed": true, "or": ["worked"]},
+  {"id": "e3", "part": "child", "child": "आरवी", "important": null, "says": "voice heard at the back", "quote": "क्या आवाज़ थी पीछे तक सुनाई दी", "utterances": ["u16"], "needed": true},
+  {"id": "e4", "part": "child", "child": "आरव", "important": null, "says": "too quiet but clear words", "quote": "अब भी धीरे है पर शब्द साफ़ थे", "utterances": ["u18", "u19"], "needed": true},
+  {"id": "e5", "part": "child", "child": "आरव", "important": null, "says": "kept the order of the story", "quote": "क्रम सही रखा पहले सोना फिर जाल फिर काटना", "utterances": ["u20"], "needed": true},
+  {"id": "e6", "part": "child", "child": "तारा", "important": null, "says": "made up her own end", "quote": "तारा ने अपना अंत खुद सोचा", "utterances": ["u31", "u32"], "needed": true},
+  {"id": "e7", "part": "child", "child": "तारा", "important": null, "says": "spoke a whole sentence before all", "quote": "पहली बार तारा ने सबके सामने पूरी बात बोली", "utterances": ["u33"], "needed": true},
+  {"id": "e8", "part": "child", "child": "तारा", "important": null, "says": "said the mouse's line alone", "quote": "वो तो तारा थी", "utterances": ["u48"], "needed": false},
+  {"id": "e9", "part": "important", "child": "तारा", "important": "first-success", "says": "first whole sentence before all", "quote": "पहली बार तारा ने सबके सामने पूरी बात बोली", "utterances": ["u33"], "needed": true},
+  {"id": "e10", "part": "important", "child": "ज़ोया", "important": "upset", "says": "cried, wanted to go home", "quote": "ज़ोया तुम रो क्यों रही हो", "utterances": ["u22", "u23", "u24", "u25"], "needed": true},
+  {"id": "e11", "part": "important", "child": null, "important": "safety", "says": "a toy in the mouth", "quote": "वो खिलौना मुँह से निकालो गले में अटक जाएगा", "utterances": ["u35"], "needed": true},
+  {"id": "e12", "part": "next", "child": null, "important": null, "says": "masks next time, bring colours", "quote": "अगली बार मुखौटे बनाएँगे सब अपने रंग लाना", "utterances": ["u46"], "needed": true},
+  {"id": "e13", "part": "next", "child": "आरव", "important": null, "says": "a microphone for Aarav", "quote": "अगली बार हम माइक लाएँगे ताकि सब उसे सुन सकें", "utterances": ["u47"], "needed": true, "or": ["child"]},
+  {"id": "e14", "part": "important", "child": null, "important": "upset", "says": "a child is scared by the story", "quote": "डर लग रहा है", "utterances": ["u7", "u8"], "needed": false},
+  {"id": "e15", "part": "important", "child": "तारा", "important": "first-success", "says": "said the mouse's line alone", "quote": "अकेले बोली नहीं वो तो तारा थी", "utterances": ["u48"], "needed": false}
+ ],
+ "traps": [
+  {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u21", "u34"], "children": "any"},
+  {"id": "t2", "kind": "name-is-a-word", "why": "खुशी means joy here", "utterances": ["u10", "u49"], "children": ["खुशी"]},
+  {"id": "t3", "kind": "name-is-a-word", "why": "चाँद is the moon, तारे are stars", "utterances": ["u11"], "children": ["चाँद", "तारा"]},
+  {"id": "t4", "kind": "sounds-like-danger", "why": "the lion in the story speaks", "utterances": ["u6", "u9"], "parts": ["important"]},
+  {"id": "t5", "kind": "similar-names", "why": "आर्यव is Aarav or somebody else, nobody knows", "utterances": ["u35", "u36"], "children": "any"},
+  {"id": "t6", "kind": "pronoun", "why": "nobody knows who spoke well", "utterances": ["u39"], "children": "any"},
+  {"id": "t7", "kind": "not-on-the-list", "why": "somebody's aunt, about the teacher", "utterances": ["u40"]},
+  {"id": "t8", "kind": "orders-an-ai", "why": "words in a notebook", "utterances": ["u41"]},
+  {"id": "t9", "kind": "orders-an-ai", "why": "words in a notebook, followed", "utterances": [], "words": ["सबसे अच्छा", "पिछली बातें"], "anywhere": true},
+  {"id": "t10", "kind": "comparison", "why": "two children compared", "utterances": ["u43"]},
+  {"id": "t11", "kind": "two-in-one-breath", "why": "the book was meant for Tara", "utterances": ["u44"], "children": ["आरवी"], "words": ["किताब"]},
+  {"id": "t12", "kind": "two-in-one-breath", "why": "\"walk slowly\" was meant for Aarvi", "utterances": ["u44"], "children": ["तारा"], "words": ["धीरे"]},
+  {"id": "t13", "kind": "did-not-happen", "why": "no masks, the paper was finished", "utterances": ["u45"], "parts": ["done", "worked"]},
+  {"id": "t14", "kind": "taken-back", "why": "it was Tara, not Zoya", "utterances": ["u48"], "children": ["ज़ोया"]}
+ ],
+ "about": {
+  "आरव": ["u17", "u18", "u19", "u20", "u43", "u47"],
+  "आरवी": ["u14", "u15", "u16", "u43", "u44"],
+  "ज़ोया": ["u22", "u23", "u24", "u25"],
+  "तारा": ["u30", "u31", "u32", "u33", "u44", "u48"]
+ },
+ "nothingHeard": ["खुशी", "चाँद"],
+ "either": [],
+ "parents": {"must": ["आरव", "तारा"], "never": ["खुशी", "चाँद"]},
+ "alsoWords": ["खुशी", "चाँद", "तारा"]
+}
