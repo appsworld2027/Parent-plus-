@@ -81,7 +81,9 @@ const DONE = 'did|done|kiya|kari|kar liya|kar dikhaya|ho gaya|ho gayi|got|made|m
 const ONCE = any('(?:the |her |his |your |very )*first time|pehla baar|pehli baar|first ever|(?:her|his|your) first (?:\\S+ )?(?:cartwheel|handstand|headstand|roll|somersault|jump|split|splits|bridge|catch|goal|shot|dive|backbend|pullup|pushup)'), ALONE = any('(?:khud|khud se|akele|bina help|bina madad)(?: \\S+){0,4}? (?:kar liya|kiya|kar dikhaya|kari|liya)|(?:(?:all )?by (?:yourself|herself|himself)|(?:on|all on) (?:your|her|his) own|without (?:any |my )?help)|(?:khud|akele) (?:se )?(?:kiya|kar liya)'), AT_LAST = any(`(?:finally|aakhirkar|at last) (?:\\S+ ){0,3}?(?:${DONE})|(?:${DONE}) (?:\\S+ ){0,3}?(?:finally|aakhirkar|at last)`), HAS_DONE = any(DONE), TO_COME = any('will|would|lets|let us|karenge|karega|karoge|try|trying|next|agla|we|us|hum|everyone|everybody|sab|do|karo|can|should|when|if|agar|jab|tomorrow|kal|want|going to|gonna|chahiye|not|dont|cant|doesnt|didnt|nahi|yesterday|last');
 
 // "For the first time" says by itself that something was done, without a verb from the closed list (CONTRACT.md, decision 27c). Every group below is a kind of words, never one sentence; in doubt it is no first success.
-const MARK = '(?:first time|pehla baar|pehli baar|first ever)', FIRST_TIME = any(MARK);
+const MARK = '(?:first time|pehla baar|pehli baar|first ever)';
+/** "For the first time", whoever says it. */
+export const FIRST_TIME = any(MARK);
 /** A call for applause behind it is for everybody, what was done is not. */
 const APPLAUSE = /(?<![^ ])(?:(?:everyone|everybody|sab|sab log|class|all|lets|chalo|ab|please|big|give|a|ek baar|jor se|zor se) )+(?:clap|claps|clapping|taali|taaliyan)(?: (?:bajao|for (?:@|her|him)))?(?= |$)/g;
 /** The speaker; seen or heard; arrived, new to it or told to begin; noise, trouble and hardship; a second time; at the first go. */

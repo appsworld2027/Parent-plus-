@@ -6,10 +6,10 @@ import type { ClassInfo, ClassSummaryAnswer, ClassSummaryRequest, Gate, Importan
 import { hiding, mayLeave, type Hidden, type Known, type Names } from './guard';
 import { ordersOf, takesBack, type Orders } from './order';
 import { eventsOf, heldBack, ranked, type Event, type Heard } from './events';
-import { chosen, corrects, falls, ofClass, piecesIn, planned, refusedNext, refusedSoon, saidAbout, wholeOf, type OfClass } from './said';
+import { chosen, corrects, falls, ofClass, piecesIn, planned, refusedSoon, saidAbout, wholeOf, type OfClass } from './said';
 import { AT_ONCE, piecesOf, sourceOf, together, type Piece, type Stretch } from './pieces';
 import { touchy } from './harm';
-import { aboutChild, activityIn, instructs, momentOf, onlyCalled, onlyRuns, OTHER_ONE, praises, skillsOf, surelyOne, troubles, WISH, type Moment, type Said } from './rules';
+import { aboutChild, activityIn, FIRST_TIME, instructs, momentOf, onlyCalled, onlyRuns, OTHER_ONE, praises, skillsOf, surelyOne, troubles, WISH, type Moment, type Said } from './rules';
 import { strangeWord, turned } from './says';
 import { worry } from './sign';
 import { AI_OFF, DRAFTS_OFF } from './switch';
@@ -34,11 +34,13 @@ const may = (p: Piece) => p.kids.length < 2 && !p.mixed;
 const key = (t: string) => (t.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(plain).join(' '), said = (p: Piece) => key(sourceOf(p).quote);
 const lineOf = (p: Piece, part: Line['part'], child: string | null, important: Line['important'] = null): Own => { const { quote, from, to } = sourceOf(p); return { part, child, important, text: quote, quote, utterances: [p.u.id], from, to, by: 'rules' }; };
 
+/** What the rules found in it. A sign that something may be wrong wins over a "first time": judged for worry as if it were not praised, it is no first success, and stands on top (decision 27e). "By himself" and "at last" without those words stand as before. */
+function found(p: Piece): { m: Moment | null; wrong: boolean } { const m = momentOf(p), wrong = m?.important === 'first-success' && FIRST_TIME.test(p.s) && worry(p, false, instructs(p.s)); return { m: wrong ? null : m, wrong }; }
 /** Whatever follows less than 1.5 seconds behind praise may take it back: a refusal, another name, a sign that something is wrong (decision 22). Later, anywhere in the window, only a refusal or another name does (decision 26a). */
 function takeBack(all: Stretch[], orders: Orders): void {
   for (const [i, a] of all.entries()) {
     const kid = a.tokens.find(t => t.kid !== null)?.kid; if (kid === undefined) continue;
-    for (let n = i + 1; n < all.length && all[n].from - a.to < AT_ONCE && !a.taken; n++) { const b = all[n], other = b.tokens.some(t => (t.kid !== null && t.kid !== kid) || (t.near !== null && t.near !== kid)); a.taken = takesBack(b.s, other, orders) || b.pieces.some(p => { const m = momentOf(p); return m ? m.important !== 'first-success' : !orders.instructs(b.s) && worry(p, false, instructs(p.s)); }); }
+    for (let n = i + 1; n < all.length && all[n].from - a.to < AT_ONCE && !a.taken; n++) { const b = all[n], other = b.tokens.some(t => (t.kid !== null && t.kid !== kid) || (t.near !== null && t.near !== kid)); a.taken = takesBack(b.s, other, orders) || b.pieces.some(p => { const { m, wrong } = found(p); return wrong || (m ? m.important !== 'first-success' : !orders.instructs(b.s) && worry(p, false, instructs(p.s))); }); }
     a.taken ||= falls(all, i, orders);
   }
 }
@@ -54,7 +56,7 @@ async function read(info: ClassInfo, words: Transcript, names: Names, known: Kno
   const all: Piece[][] = []; for (const u of words.utterances) { await breathe(); if (!u.words.length) continue; const own = piecesOf(u, names, known); if (!own.length) { out.wordless.push(u); continue; } if (all.length) together(all[all.length - 1], own); all.push(own); out.pieces.push(...own); }
   const wholes = [...new Set(out.pieces.map(p => p.whole))], place = new Map(wholes.map((w, i) => [w, i])), classes: OfClass[] = []; takeBack(wholes, orders);
   /** Something in the window takes a success back, or a line of the class (decisions 23c and 26a). */
-  const refused = (p: Piece): boolean => refusedSoon(wholes, place.get(p.whole)!), gone = (p: Piece): boolean => refused(p) || refusedNext(wholes, place.get(p.whole)!) || falls(wholes, place.get(p.whole)!, orders);
+  const refused = (p: Piece): boolean => refusedSoon(wholes, place.get(p.whole)!), gone = (p: Piece): boolean => refused(p) || falls(wholes, place.get(p.whole)!, orders);
   /** The same words once more: the line that stands already has one more source. */
   const again = (l: Own, p: Piece) => { if (!l.utterances.includes(p.u.id)) l.utterances.push(p.u.id); out.stands.get(l)!.push(p); };
   const add = (l: Own, p: Piece) => { out.lines.push(l); out.stands.set(l, [p]); };
@@ -65,7 +67,7 @@ async function read(info: ClassInfo, words: Transcript, names: Names, known: Kno
   };
   const looked: Each[][] = [], { marks } = out;
   for (const pieces of all) {
-    await breathe(); const each = pieces.map((p): Each => { const m = momentOf(p), about = aboutChild(p, orders), runs = onlyRuns(p); return { p, m, about, runs, look: !runs && (!m || m.important === 'first-success') && worry(p, !!m || praises(p.s) || !!about?.good, instructs(p.s)) }; });
+    await breathe(); const each = pieces.map((p): Each => { const { m, wrong } = found(p), about = aboutChild(p, orders), runs = onlyRuns(p); return { p, m, about, runs, look: wrong || (!runs && (!m || m.important === 'first-success') && worry(p, !!m || praises(p.s) || !!about?.good, instructs(p.s))) }; });
     looked.push(each); marks.push(...each.map(({ p, m, look }) => { const alarm = m && m.important !== 'first-success' ? m : null; return { p, m: alarm, look, kids: alarm ? alarm.kids : look && surelyOne(p) ? p.kids : [] }; }));
   }
   const events = again20(await eventsOf(marks, breathe)), { shown, more } = ranked(events, words.to - words.from), told = new Set(events.flatMap(e => e.told));

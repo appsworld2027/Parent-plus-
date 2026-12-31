@@ -76,12 +76,6 @@ export function falls(all: Stretch[], i: number, orders: Orders): boolean {
 }
 /** Something in the window begins with a refusal, whoever it is for: enough against a first success and against a class line. */
 export const refusedSoon = (all: Stretch[], i: number): boolean => windowOf(all, i).some(refuses);
-/** The very next words, also after a silence, begin with a refusal and speak of the same thing: they name the same child, or say one of its words again. Only against a first success (decision 27c); "nahi kabir idhar aao" is about something else. */
-export function refusedNext(all: Stretch[], i: number): boolean {
-  const a = all[i], b = all[i + 1]; if (!b || b.from - a.to >= SAME_THING || !refuses(b)) return false; const kidsOf = (w: Stretch) => w.tokens.flatMap(t => t.kid ?? t.near ?? []), mine = kidsOf(a), theirs = kidsOf(b);
-  if (theirs.length) return theirs.every(k => mine.includes(k)); const words = (w: Stretch) => w.tokens.map(t => plain(w.pieces[0].u.words[t.at].text.replace(/[^\p{L}\p{M}]+/gu, ''))).filter((x, n) => x.length > 2 && !SMALL.test(w.tokens[n].c)), had = new Set(words(a)); return words(b).some(x => had.has(x));
-}
-const SAME_THING = 20;
 const TIED = /^(?:(?:aaj|today|beta|abhi|ab) )*(?:(?:you|your|youre|tum|tumne|tumhara|aap)(?![^ ])|(?:ka|ki|ke) |ne (?:\S+ )*?(?:kiya|kiye|kari|ki|rakha|kar)(?![^ ]))/, SEEN = any('saw|see|seen|watch|watched|heard|hear|said|says|say|told|tell|show|showed|liked|like|copied|copy|clapped|helped|got|had|found|dekho|dekha|dekhi|suna|bola|boli|batao');
 /** Behind praise: no longer, not really, or somebody's turn. */
 const TAKEN = any(`no|nahi|not|dont|doesnt|didnt|cant|sorry|almost|nearly|lagbhag|kya|but|lekin|magar|if|agar|careful|next|(?:you|tum) (?:are )?(?:go|try)|${COME}|aage aao`);
