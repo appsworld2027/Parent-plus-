@@ -82,6 +82,11 @@ final class JournalTests: XCTestCase {
     try Wav.write([1, -1], to: dir.appendingPathComponent(name)); XCTAssertEqual(try folder.bytes("c1", name).count, 48)
     try folder.write("c1", "class.json", "{}"); for n in ["class.json", "000001.aac", "cut-../x.wav"] { XCTAssertThrowsError(try folder.bytes("c1", n), n) }
   }
+  func testOnlyACutPieceIsDropped() throws {
+    let name = try folder.cutName(from: 0, to: 1), u = dir.appendingPathComponent(name); try Wav.write([1], to: u); try folder.write("c1", "class.json", "{}"); try Data([1]).write(to: dir.appendingPathComponent("000001.aac"))
+    for n in ["class.json", "000001.aac", "pieces.jsonl", "../c1/\(name)", "cut-0-1000.wav/..", ""] { XCTAssertThrowsError(try folder.drop("c1", n), n) }
+    XCTAssertNotNil(try folder.read("c1", "class.json")); XCTAssertEqual(size("000001.aac"), 1); try folder.drop("c1", name); XCTAssertEqual(size(name), -1); try folder.drop("c1", name)
+  }
   func testAWavSaysWhatItIs() throws {
     let u = dir.appendingPathComponent("cut-0-1.wav"); try Wav.write([256, -2], to: u); let d = try Data(contentsOf: u)
     XCTAssertEqual(Array(d.prefix(4)), Array("RIFF".utf8)); XCTAssertEqual(Array(d[24..<28]), [0x80, 0x3E, 0, 0]); XCTAssertEqual(Array(d[40..<48]), [4, 0, 0, 0, 0, 1, 0xFE, 0xFF])

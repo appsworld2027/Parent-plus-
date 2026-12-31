@@ -29,6 +29,7 @@ public class ListenerRecorderModule: Module {
     AsyncFunction("read") { (id: String, name: String) in try folder.read(id, name) }
     AsyncFunction("write") { (id: String, name: String, text: String) in try folder.write(id, name, text) }
     AsyncFunction("bytes") { (id: String, name: String) in try folder.bytes(id, name) }
+    AsyncFunction("drop") { (id: String, name: String) in try folder.drop(id, name) }
     AsyncFunction("classes") { folder.classes() }
     AsyncFunction("remove") { (id: String) in
       guard Microphone.shared.running != id else { throw SoundError("RECORDING", "This class is being recorded. Stop it first.") }

@@ -9,7 +9,11 @@ say_ "commit $(git rev-parse HEAD), $(xcodebuild -version | tr '\n' ' '), macOS 
 
 stage fetch bash scripts/listener/ios-fetch.sh
 bad=0
-stage unit-tests bash scripts/listener/ios-tests.sh || bad=1
+began=$(mktemp)
+if ! stage unit-tests bash scripts/listener/ios-tests.sh; then bad=1 # a crash says nothing in the log: Apple's own report, and once more with the memory watched
+  sleep 15; find ~/Library/Logs/DiagnosticReports -name '*.ips' -newer "$began" -exec cp {} "$out/" \; || true
+  stage unit-tests-memory perl -e 'alarm 400; exec @ARGV' bash scripts/listener/ios-tests.sh --sanitize=address --filter SoundTests || true
+fi
 grep -E 'MEASURED|Executed [0-9]+ tests' "$out/unit-tests.log" | sed 's/^[[:space:]]*//' | sort -u | tee -a "$facts" || true
 # What Apple's tools say on this Mac. It proves nothing about an iPhone, so it can fail without failing the job.
 LISTENER_PROBE=1 stage apple-on-this-mac perl -e 'alarm 300; exec @ARGV' bash scripts/listener/ios-tests.sh --filter AppleProbe || say_ 'Apple on this Mac: NOT PROVED'
@@ -29,9 +33,8 @@ line=$(find Pods -name ExpoModulesProvider.swift -exec cat {} +)
 for m in ListenerRecorder ListenerHear; do grep -q "$m" Podfile.lock && [ "$(grep -c "${m}Module.self" <<<"$line" || true)" != 0 ] || { say_ "$m is not in the app's ExpoModulesProvider.swift: FAIL"; exit 1; }; done
 space=$(ls -d *.xcworkspace) scheme=$(basename "$(ls -d *.xcworkspace)" .xcworkspace)
 build() { xcodebuild -workspace "$space" -scheme "$scheme" -configuration Release -sdk "$1" -destination "generic/platform=$2" -derivedDataPath "$RUNNER_TEMP/derived-$1" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO COMPILER_INDEX_STORE_ENABLE=NO build; }
-stage simulator build iphonesimulator 'iOS Simulator' || bad=1
-[ $bad = 0 ] && stage iphone build iphoneos 'iOS' || bad=1
-grep -hE "/listener/modules/.*warning:" "$out"/simulator.log | sort -u | sed "s|$root/||" | tee -a "$facts" || true
+if stage simulator build iphonesimulator 'iOS Simulator'; then stage iphone build iphoneos 'iOS' || bad=1; else bad=1; fi
+grep -hE "/listener/modules/.*warning:" "$out"/simulator.log "$out"/iphone.log 2>/dev/null | sort -u | sed "s|$root/||" | tee -a "$facts" || true
 
 for sdk in iphonesimulator iphoneos; do
   app=$(ls -d "$RUNNER_TEMP/derived-$sdk/Build/Products/Release-$sdk/"*.app 2>/dev/null) || continue

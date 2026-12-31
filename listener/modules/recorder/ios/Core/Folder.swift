@@ -60,10 +60,13 @@ public struct Folder {
     guard from.isFinite, to.isFinite, from >= 0, to > from, to < 1_000_000 else { throw SoundError("BAD_STRETCH", "This stretch cannot be cut.") }
     return "cut-\(Int((from * 1000).rounded()))-\(Int((to * 1000).rounded())).wav"
   }
-  public func bytes(_ id: String, _ name: String) throws -> Data {
-    guard name.range(of: "^cut-[0-9]+-[0-9]+\\.wav$", options: .regularExpression) != nil else { throw SoundError("NOT_A_CUT", "Only a piece that was cut can be read.") }
-    return try Data(contentsOf: file(id, name))
+  private func cut(_ id: String, _ name: String) throws -> URL {
+    guard name.range(of: "^cut-[0-9]+-[0-9]+\\.wav$", options: .regularExpression) != nil else { throw SoundError("NOT_A_CUT", "Only a piece that was cut can be read or removed.") }
+    return try file(id, name)
   }
+  public func bytes(_ id: String, _ name: String) throws -> Data { try Data(contentsOf: cut(id, name)) }
+  /// Removes a piece that was cut; one that is gone already is no fault.
+  public func drop(_ id: String, _ name: String) throws { let u = try cut(id, name); if files.fileExists(atPath: u.path) { try files.removeItem(at: u) } }
   public func remove(_ id: String) throws { let u = try at(id); if files.fileExists(atPath: u.path) { try files.removeItem(at: u) } }
   /// Every class and the coach's voice. A fault with one does not leave the other where it is.
   public func removeAll() throws {

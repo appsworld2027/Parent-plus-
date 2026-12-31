@@ -21,7 +21,7 @@ describe('class listener, iPhone half', () => {
   it('keeps files out of the backup and writable behind a locked screen', () => {
     const s = read('listener/modules/recorder/ios/Core/Folder.swift'); expect(s).toContain('isExcludedFromBackup = true'); expect(s).toContain('completeUntilFirstUserAuthentication'); expect(s).not.toMatch(/FileProtectionType\.complete\b/);
   });
-  it.each([['Recorder', 'listener/modules/recorder/ios/ListenerRecorderModule.swift', 16, 'Events("status", "play")'], ['Hearing', 'listener/modules/hear/ios/ListenerHearModule.swift', 7, 'Events("onUtterance", "onDownload")']])('answers every call of %s', (type, file, least, events) => {
+  it.each([['Recorder', 'listener/modules/recorder/ios/ListenerRecorderModule.swift', 17, 'Events("status", "play")'], ['Hearing', 'listener/modules/hear/ios/ListenerHearModule.swift', 7, 'Events("onUtterance", "onDownload")']])('answers every call of %s', (type, file, least, events) => {
     const all = members(type), calls = all.filter(m => !/^on[A-Z]/.test(m)); expect(calls.length).toBeGreaterThanOrEqual(least);
     for (const m of calls) expect(read(file)).toContain(`AsyncFunction("${m}")`); expect(read(file)).toContain(events);
   });

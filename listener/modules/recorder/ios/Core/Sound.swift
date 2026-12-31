@@ -16,6 +16,8 @@ private func aacFormat() -> AVAudioFormat {
 /// One encoder for the whole class, so that its files join without a gap.
 final class Encoder {
   private let c: AVAudioConverter
+  /// Apple's converter does not keep the buffer it was given: it must live until the next one is asked for.
+  private var held: AVAudioPCMBuffer?
   init() throws {
     guard let c = AVAudioConverter(from: pcm, to: aacFormat()) else { throw SoundError("NO_ENCODER", "This phone cannot compress the sound.") }
     c.bitRate = 32000; self.c = c
@@ -26,7 +28,7 @@ final class Encoder {
     while true {
       let b = AVAudioCompressedBuffer(format: c.outputFormat, packetCapacity: 16, maximumPacketSize: c.maximumOutputPacketSize); var e: NSError?
       let status = c.convert(to: b, error: &e) { _, state in
-        if let x = input { input = nil; state.pointee = .haveData; return x }
+        if let x = input { self.held = x; input = nil; state.pointee = .haveData; return x }
         state.pointee = s == nil ? .endOfStream : .noDataNow; return nil
       }
       if let e { throw e }
@@ -82,14 +84,14 @@ public enum Sound {
   private static func decode(_ packets: [Data]) throws -> [Int16] {
     guard let c = AVAudioConverter(from: aacFormat(), to: pcm) else { throw SoundError("NO_DECODER", "This phone cannot open the sound.") }
     c.primeMethod = .none
-    var next = 0, out: [Int16] = []; out.reserveCapacity(packets.count * Adts.samples)
+    var next = 0, out: [Int16] = [], held: AVAudioCompressedBuffer? /* as in Encoder */; defer { withExtendedLifetime(held) {} }; out.reserveCapacity(packets.count * Adts.samples)
     while true {
       let b = AVAudioPCMBuffer(pcmFormat: pcm, frameCapacity: 16384)!; var e: NSError?
       let status = c.convert(to: b, error: &e) { _, state in
         guard next < packets.count else { state.pointee = .endOfStream; return nil }
         let p = packets[next], x = AVAudioCompressedBuffer(format: c.inputFormat, packetCapacity: 1, maximumPacketSize: p.count); next += 1
         p.copyBytes(to: x.data.assumingMemoryBound(to: UInt8.self), count: p.count); x.byteLength = UInt32(p.count); x.packetCount = 1
-        x.packetDescriptions![0] = AudioStreamPacketDescription(mStartOffset: 0, mVariableFramesInPacket: 0, mDataByteSize: UInt32(p.count)); state.pointee = .haveData; return x
+        x.packetDescriptions![0] = AudioStreamPacketDescription(mStartOffset: 0, mVariableFramesInPacket: 0, mDataByteSize: UInt32(p.count)); held = x; state.pointee = .haveData; return x
       }
       if let e { throw e }
       out.append(contentsOf: UnsafeBufferPointer(start: b.int16ChannelData![0], count: Int(b.frameLength)))

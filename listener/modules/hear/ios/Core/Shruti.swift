@@ -12,17 +12,18 @@ final class Shruti: PhoneEngine {
   init?(_ model: URL?) { guard let model else { return nil }; self.model = model }
   func name(_ language: String) async throws -> String { "Shruti on Cactus 4.2.2" }
 
-  private func load() throws {
-    if Self.loaded { return }
+  private static func load(_ model: URL) throws {
+    if loaded { return }
     let d = try Data(contentsOf: model, options: .mappedIfSafe), id = d.withUnsafeBytes { cactus_load($0.bindMemory(to: UInt8.self).baseAddress, UInt64(d.count)) }
     guard id >= 0, cactus_models() & CACTUS_SPEECH != 0 else { throw Never_("Shruti's file did not open on this phone.") }
-    cactus_set_threads(2); Self.loaded = true
+    cactus_set_threads(2); loaded = true
   }
   private func transcribe(_ s: [Int16], _ language: String?, _ names: String?, after: Double) async throws -> [Word] {
-    try await withCheckedThrowingContinuation { done in
+    let model = model
+    return try await withCheckedThrowingContinuation { done in
       Self.queue.async {
         done.resume(with: Result {
-          try self.load(); var out = [CChar](repeating: 0, count: 1 << 20); let pcm = s.map { Float($0) / 32768 }
+          try Self.load(model); var out = [CChar](repeating: 0, count: 1 << 20); let pcm = s.map { Float($0) / 32768 }
           guard cactus_transcribe(pcm, Int32(pcm.count), language, names, 1, &out, Int32(out.count)) >= 0 else { throw SoundError("ENGINE", "Shruti could not hear this stretch.") }
           return try Words.cactus(String(cString: out), after: after)
         })
