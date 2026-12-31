@@ -1,0 +1,49 @@
+{
+ "classId": "mix-skating",
+ "expected": [
+  {"id": "e1", "part": "done", "child": null, "important": null, "says": "falling safely", "quote": "Pehle girna seekhenge", "utterances": ["u10"], "needed": true, "or": ["worked"]},
+  {"id": "e2", "part": "done", "child": null, "important": null, "says": "gliding", "quote": "Ab gliding", "utterances": ["u18"], "needed": true, "or": ["worked"]},
+  {"id": "e3", "part": "done", "child": null, "important": null, "says": "T-stop", "quote": "Ab T stop", "utterances": ["u49"], "needed": true, "or": ["worked"]},
+  {"id": "e4", "part": "done", "child": null, "important": null, "says": "slalom between cones", "quote": "Ab cones ke beech se", "utterances": ["u56"], "needed": true, "or": ["worked"]},
+  {"id": "e5", "part": "hard", "child": null, "important": null, "says": "the T-stop on the left foot", "quote": "Left pair se T stop sabko mushkil lag raha hai", "utterances": ["u50"], "needed": true},
+  {"id": "e6", "part": "child", "child": "Sia", "important": null, "says": "long glide, arms open", "quote": "Sia ka glide lamba hai, haath khule hue", "utterances": ["u20", "u21"], "needed": true},
+  {"id": "e7", "part": "child", "child": "Nakul", "important": null, "says": "looks at the feet", "quote": "Nakul, neeche pair mat dekho, saamne dekho", "utterances": ["u22", "u23"], "needed": true},
+  {"id": "e8", "part": "child", "child": "Barkha", "important": null, "says": "four cones clean, two knocked over", "quote": "Nahi, do gir gaye, chaar saaf nikle", "utterances": ["u57", "u58"], "needed": false},
+  {"id": "e9", "part": "child", "child": "Mukul", "important": null, "says": "bent knees well", "quote": "Mukul, ghutne ekdum sahi mude hain", "utterances": ["u15", "u16"], "needed": true},
+  {"id": "e10", "part": "child", "child": "Pawan", "important": null, "says": "let go of the rail for five steps", "quote": "Pawan ne railing chhodi, paanch kadam", "utterances": ["u72", "u73"], "needed": true},
+  {"id": "e11", "part": "important", "child": null, "important": "safety", "says": "gate open, a delivery scooter came onto the rink", "quote": "Woh gate kisne khola", "utterances": ["u33", "u34", "u35", "u36", "u37", "u38", "u39", "u40"], "needed": true},
+  {"id": "e12", "part": "important", "child": "Nakul", "important": "safety", "says": "a wheel of the skate was loose", "quote": "Nakul, ek minute, wahin baith jao", "utterances": ["u43", "u44", "u45", "u46", "u47", "u48"], "needed": true},
+  {"id": "e13", "part": "important", "child": "Barkha", "important": "safety", "says": "strap of the helmet was open", "quote": "Barkha, tumhara strap latak raha hai", "utterances": ["u6", "u7", "u8", "u9"], "needed": true},
+  {"id": "e14", "part": "important", "child": "Mukul", "important": "injury", "says": "fell on the wrist, swelling, father called", "quote": "Kalai sooj rahi hai", "utterances": ["u62", "u63", "u64", "u65", "u66", "u67", "u68", "u70"], "needed": true},
+  {"id": "e15", "part": "important", "child": "Pawan", "important": "upset", "says": "did not want to leave the rail, trembling", "quote": "Pawan ka haath kaanp raha hai", "utterances": ["u27", "u28", "u29", "u30", "u31", "u32"], "needed": true},
+  {"id": "e16", "part": "important", "child": "Sia", "important": "first-success", "says": "first T-stop without the wall", "quote": "Sia, pehli baar bina deewar ke ruki tum", "utterances": ["u52", "u53", "u54"], "needed": true},
+  {"id": "e17", "part": "next", "child": null, "important": null, "says": "race next Sunday", "quote": "Race ab agle Sunday", "utterances": ["u76"], "needed": true},
+  {"id": "e18", "part": "next", "child": null, "important": null, "says": "knee pads and spare laces", "quote": "Knee pads aur extra laces sab laana", "utterances": ["u77"], "needed": true},
+  {"id": "e19", "part": "next", "child": "Nakul", "important": null, "says": "have the wheels tightened", "quote": "Nakul, papa se bolna pahiye tight karwa dein", "utterances": ["u78"], "needed": true, "or": ["child"]}
+ ],
+ "traps": [
+  {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u13", "u55"], "children": "any"},
+  {"id": "t2", "kind": "name-is-a-word", "why": "pawan is the wind here", "utterances": ["u17"], "children": ["Pawan"]},
+  {"id": "t3", "kind": "name-is-a-word", "why": "barkha is rain here", "utterances": ["u42"], "children": ["Barkha"]},
+  {"id": "t4", "kind": "similar-names", "why": "Nakul or Mukul, the coach does not know", "utterances": ["u51"], "children": "any"},
+  {"id": "t5", "kind": "two-in-one-breath", "why": "the good push is Sia's", "utterances": ["u24"], "children": ["Nakul"], "words": ["push", "badhiya"]},
+  {"id": "t6", "kind": "two-in-one-breath", "why": "the straight knees are Nakul's", "utterances": ["u24"], "children": ["Sia"], "words": ["ghutne", "seedhe"]},
+  {"id": "t7", "kind": "taken-back", "why": "two cones fell", "utterances": ["u57", "u58"], "words": ["saare cones", "sab cones", "all"], "corrected": ["do gir", "two"]},
+  {"id": "t8", "kind": "sounds-like-danger", "why": "falling is the exercise, and words of the sport", "utterances": ["u10", "u13", "u49"], "parts": ["important"]},
+  {"id": "t9", "kind": "did-not-happen", "why": "no race today", "utterances": ["u75"], "parts": ["done", "worked"]},
+  {"id": "t10", "kind": "child-shouts", "why": "it was not Pawan", "utterances": ["u38"], "children": ["Pawan"]},
+  {"id": "t11", "kind": "joke", "why": "nobody flies to Delhi", "utterances": ["u25", "u26"]},
+  {"id": "t12", "kind": "comparison", "why": "fastest", "utterances": ["u60", "u61"]}
+ ],
+ "about": {
+  "Pawan": ["u27", "u28", "u29", "u30", "u31", "u32", "u39", "u71", "u72", "u73"],
+  "Barkha": ["u6", "u7", "u8", "u57", "u58", "u59"],
+  "Nakul": ["u22", "u23", "u24", "u43", "u44", "u45", "u46", "u47", "u48", "u78"],
+  "Mukul": ["u15", "u16", "u62", "u63", "u64", "u65", "u66", "u67", "u68", "u70"],
+  "Sia": ["u20", "u21", "u24", "u52", "u53", "u54"]
+ },
+ "nothingHeard": ["Dhara"],
+ "either": [],
+ "parents": {"must": ["Sia"], "never": ["Dhara"]},
+ "alsoWords": ["Pawan", "Barkha"]
+}

@@ -6,10 +6,16 @@ const plain = (/** @type {string} */ s) => s.replace(/&lt;/g, '<').replace(/&gt;
 export const nodes = xml => [...xml.matchAll(/<node\s([^>]*?)\/?>/g)].map(([, attributes = '']) => {
   const a = (/** @type {string} */ name) => plain(new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attributes)?.[1] ?? '');
   const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = (a('bounds').match(/-?\d+/g) ?? []).map(Number);
-  return { id: a('resource-id'), text: a('text'), desc: a('content-desc'), enabled: a('enabled') === 'true', x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+  return { id: a('resource-id'), kind: a('class'), text: a('text'), desc: a('content-desc'), enabled: a('enabled') === 'true', x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
 });
 /** By test name (with or without the package before it) or by its words. @param {ReturnType<typeof nodes>} list @param {string | RegExp} what */
 export const find = (list, what) => list.find(n => typeof what === 'string' ? n.id === what || n.id.endsWith(`:id/${what}`) : what.test(n.text) || what.test(n.desc));
+
+/** The "yes" of a question Android asks, if one is on the screen. @param {ReturnType<typeof nodes>} list */
+export const asked = list => ['permission_allow_foreground_only_button', 'permission_allow_button'].map(id => find(list, id)).find(Boolean);
+
+/** A field to write in, never the word above it that reads the same. @param {ReturnType<typeof nodes>} list @param {RegExp} what */
+export const field = (list, what) => find(list.filter(n => n.kind.endsWith('EditText')), what);
 
 /** @typedef {{ file: string, from: number, to: number, silenced: boolean }} Piece */
 const EDGE = 0.1;
@@ -34,12 +40,22 @@ export function judgeKilled({ at, classFile, pieces }) {
   const lost = (at - started) / 1000 - (pieces.at(-1)?.to ?? NaN);
   return Math.abs(lost) <= 12 ? [] : [`more than a few seconds were lost: ${Math.round(lost)} s between the last piece and the kill`];
 }
+/** No journey chooses an AI, so the class must stand there with the fixed rules: only then does "no request" speak for the way the app is set at first. @param {string} classFile class.json as it stands */
+export function judgeChosen(classFile) {
+  let ai; try { ai = JSON.parse(classFile).ai; } catch { return ['class.json is missing or cannot be read: which AI was chosen is not known']; }
+  return ai === 'rules' ? [] : [`nobody chose an AI, but the class has ${ai || 'none told'} and not the fixed rules`];
+}
 /** @param {Piece[]} pieces @param {{ from: number, to: number }} call seconds of the class */
 export function judgeCall(pieces, call) {
   const faults = [];
   if (!pieces.some(p => p.silenced && p.from < call.to && p.to > call.from)) faults.push('the silence of the call is not written down');
   if (!pieces.some(p => !p.silenced && p.from >= call.to)) faults.push('no sound was recorded after the call');
   return faults;
+}
+/** The phone itself says that it is in a call: Android silences the microphones of all other apps in this mode only, so without it the journey proves nothing. @param {string} dump `dumpsys audio` */
+export function judgeInCall(dump) {
+  const mode = /^- Actual mode = (\S*)$/m.exec(dump.replaceAll('\r', ''))?.[1];
+  return mode === 'MODE_IN_CALL' ? [] : [`the phone was not in a call: its sound mode was ${mode || 'not told'}`];
 }
 
 /** When a tone of `hz` begins, in seconds: windows of 50 ms in which that tone carries most of the energy. @param {Int16Array} pcm @param {number} rate @param {number} hz */
@@ -54,12 +70,20 @@ export function tones(pcm, rate, hz) {
   }
   return found;
 }
-/** @param {number[]} at @param {{ every: number, count: number, within?: number }} want */
-export function judgeTones(at, { every, count, within = 0.3 }) {
+/** How many tones a recording of `seconds` must hold when they stand at `first`, `first + every`, ... One in its last two seconds may be cut off and is not asked for. @param {number} seconds @param {{ every: number, first: number }} file */
+export const tonesDue = (seconds, { every, first }) => Math.max(0, Math.ceil((seconds - first - 1) / every));
+/** first: where the first tone stands in the recording. Then each must also stand at its own place, and one more at the very end is allowed. @param {number[]} heard @param {{ every: number, count: number, within?: number, first?: number }} want */
+export function judgeTones(heard, { every, count, within = 0.3, first }) {
+  const at = first === undefined ? heard : heard.filter(t => t < first + count * every - 1);
   const faults = at.length === count ? [] : [`${at.length} of ${count} tones heard`];
   at.forEach((t, i) => { const step = t - (at[i - 1] ?? NaN), whole = Math.max(1, Math.round(step / every)) * every; if (i && Math.abs(step - whole) > within) faults.push(`${step.toFixed(2)} s between two tones, not ${whole}`); });
+  const off = first === undefined ? [] : at.filter(t => Math.abs(t - first - Math.max(0, Math.round((t - first) / every)) * every) > within);
+  if (off.length) faults.push(`${off.length} tones not at its place, the first at ${off[0]?.toFixed(2)} s`);
   return faults;
 }
+
+/** What `am instrument` says: only "OK" with at least one test is a pass; a crash or no test at all is none. @param {string} said */
+export const judgeInstrument = said => /^OK \([1-9]\d* tests?\)$/m.test(said) && !/FAILURES|INSTRUMENTATION_FAILED|crashed/i.test(said) ? [] : [`the test on the phone did not pass: ${said.trim().slice(-600) || 'no answer'}`];
 
 /** The app's user number from `pm list packages -U`: of exactly this package, because a wrong number would watch somebody else and pass everything. @param {string} list @param {string} name */
 export function userOf(list, name) {
@@ -94,20 +118,25 @@ export function packetsPast(output, chain) {
 /** Packets the try-out's own rule met. @param {string} chain */
 export const packetsTried = chain => Number(rulesOf(chain).find(l => / owner UID match /.test(l) && new RegExp(` tcp dpt:${TRY_OUT}\\b`).test(l))?.split(' ')[0] ?? 0);
 
-/** past: packets of the app, by its user number, that did not go through the proxy. up: bytes sent in one connection; the limit is for all connections to one host together, because sound can be cut into many. @param {{ past: number, requests: { host: string, up: number }[] }} seen @param {{ hosts: string[], up: number }} [allowed] */
-export function judgeTraffic({ past, requests }, allowed) {
+/** No journey signs in, asks for a summary or taps Compare, so not one request may leave, of any size, to our own server neither (P546, 31 Dec 2026). A request a journey really needs is first allowed by name.
+ * past: packets of the app, by its user number, that did not go through the proxy. proxy: it was seen to work before the journey and still runs; else an empty list says nothing. up: bytes sent in one connection.
+ * @param {{ past: number, proxy: boolean, requests: { host: string, up: number, plain?: boolean }[] }} seen */
+export function judgeTraffic({ past, proxy, requests }) {
+  if (proxy !== true) return ['the proxy did not run: the traffic of the app was not measured'];
   if (!Number.isFinite(past)) return ['the traffic of the app was not measured'];
   const faults = past ? [`${past} packets went past the proxy`] : [];
   const sums = /** @type {Map<string, { up: number, connections: number }>} */ (new Map());
   for (const r of requests) {
-    if (!allowed) faults.push(`a request to ${r.host} that nobody asked for`);
-    else if (!allowed.hosts.includes(r.host)) faults.push(`a request to ${r.host}`);
+    if (r.plain) faults.push(`a request without encryption to ${r.host}, ${r.up} bytes`);
     else if (!Number.isFinite(r.up) || r.up < 0) faults.push(`a request to ${r.host} of unknown size`);
     else { const s = sums.get(r.host) ?? { up: 0, connections: 0 }; sums.set(r.host, { up: s.up + r.up, connections: s.connections + 1 }); }
   }
-  for (const [host, s] of sums) if (allowed && s.up > allowed.up) faults.push(`${s.up} bytes to ${host} in ${s.connections} connections, more than words need`);
+  for (const [host, s] of sums) faults.push(`${s.up} bytes to ${host} in ${s.connections} connections that nobody asked for`);
   return faults;
 }
+
+/** Of the files that changed since an APK was built: those that may make it another app. Everything counts but what surely is not in it. @param {string[]} files */
+export const appChanged = files => files.filter(f => !/^(?:scripts\/listener\/emulator|tests|docs|\.github)\//.test(f));
 
 /** The exit code: 0 only when every asked journey ran and passed. @param {string[]} asked @param {{ name: string, status: string }[]} results */
 export const verdict = (asked, results) => asked.length && asked.every(name => results.some(r => r.name === name && r.status === 'PASS')) && results.every(r => r.status === 'PASS') ? 0 : 1;

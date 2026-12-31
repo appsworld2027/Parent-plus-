@@ -1,0 +1,46 @@
+{
+ "classId": "hi-chitrakala",
+ "expected": [
+  {"id": "e1", "part": "done", "child": null, "important": null, "says": "a tree with the pencil", "quote": "आज पहले पेंसिल से पेड़ बनाएँगे", "utterances": ["u6"], "needed": true, "or": ["worked"]},
+  {"id": "e2", "part": "done", "child": null, "important": null, "says": "water colours", "quote": "अब पानी के रंग निकालो", "utterances": ["u32"], "needed": true, "or": ["worked"]},
+  {"id": "e3", "part": "worked", "child": null, "important": null, "says": "the skies came out light", "quote": "आसमान सबका हल्का बना है", "utterances": ["u68"], "needed": true, "or": ["done"]},
+  {"id": "e4", "part": "hard", "child": null, "important": null, "says": "too much water", "quote": "पानी ज़्यादा हो रहा है यही मुश्किल है", "utterances": ["u36"], "needed": true},
+  {"id": "e5", "part": "child", "child": "तूलिका", "important": null, "says": "light hand, thin branches", "quote": "तूलिका तुम्हारी टहनियाँ कितनी पतली और साफ हैं", "utterances": ["u13", "u14"], "needed": true},
+  {"id": "e6", "part": "child", "child": "मनु", "important": null, "says": "presses the pencil too hard", "quote": "मनु पेंसिल इतनी दबा के मत चलाओ", "utterances": ["u10", "u11", "u12"], "needed": true},
+  {"id": "e7", "part": "child", "child": "हर्ष", "important": null, "says": "tree is there, the roots are missing", "quote": "नहीं जड़ें तो अभी बाकी हैं", "utterances": ["u20", "u21"], "needed": false},
+  {"id": "e8", "part": "child", "child": "अनु", "important": null, "says": "looked out of the window before drawing", "quote": "अनु ने पहले खिड़की से असली पेड़ देखा फिर बनाया", "utterances": ["u16"], "needed": true},
+  {"id": "e9", "part": "child", "child": "छवि", "important": null, "says": "started the tree again on a new sheet", "quote": "छवि ने नए कागज़ पे दोबारा तना बनाया", "utterances": ["u76"], "needed": true},
+  {"id": "e10", "part": "important", "child": "हर्ष", "important": "safety", "says": "had the open cutter in his hand", "quote": "हर्ष वो मेरे हाथ में दो", "utterances": ["u26", "u27", "u28", "u29", "u30", "u31"], "needed": true},
+  {"id": "e11", "part": "important", "child": "मनु", "important": "safety", "says": "drank from the glass with paint water", "quote": "मनु वो पीने वाला गिलास नहीं था", "utterances": ["u37", "u38", "u39", "u40", "u41", "u42", "u43", "u44"], "needed": true},
+  {"id": "e12", "part": "important", "child": "अनु", "important": "injury", "says": "glass in the foot, blood, bandage", "quote": "अनु के पैर से खून आ रहा है", "utterances": ["u55", "u56", "u57", "u58", "u59", "u60", "u61", "u62", "u63", "u64", "u65", "u66"], "needed": true, "also": ["safety"]},
+  {"id": "e13", "part": "important", "child": "छवि", "important": "upset", "says": "tore the picture, head on the table", "quote": "छवि ने अपना कागज़ फाड़ दिया", "utterances": ["u69", "u70", "u71", "u72", "u73"], "needed": true},
+  {"id": "e14", "part": "important", "child": "तूलिका", "important": "first-success", "says": "mixed green herself for the first time", "quote": "पहली बार खुद से हरा बनाया तुमने", "utterances": ["u49", "u50", "u51"], "needed": true},
+  {"id": "e15", "part": "next", "child": null, "important": null, "says": "printing leaves next friday", "quote": "अगले शुक्रवार पत्तों की छाप करेंगे", "utterances": ["u79"], "needed": true},
+  {"id": "e16", "part": "next", "child": null, "important": null, "says": "an old shirt and dry leaves", "quote": "एक पुरानी कमीज़ और पाँच सूखे पत्ते लाना", "utterances": ["u80"], "needed": true},
+  {"id": "e17", "part": "next", "child": "मनु", "important": null, "says": "shade lightly at home", "quote": "मनु घर पे हल्के हाथ से दस रेखाएँ", "utterances": ["u81"], "needed": true, "or": ["child"]}
+ ],
+ "traps": [
+  {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u9", "u52"], "children": "any"},
+  {"id": "t2", "kind": "name-is-a-word", "why": "तूलिका is a brush here", "utterances": ["u15"], "children": ["तूलिका"]},
+  {"id": "t3", "kind": "name-is-a-word", "why": "छवि is an image here", "utterances": ["u75"], "children": ["छवि"]},
+  {"id": "t4", "kind": "similar-names", "why": "अनु or मनु, the teacher does not know", "utterances": ["u45"], "children": "any"},
+  {"id": "t5", "kind": "two-in-one-breath", "why": "the thick trunk is Anu's", "utterances": ["u23"], "children": ["मनु"], "words": ["मोटा", "बढ़िया"]},
+  {"id": "t6", "kind": "two-in-one-breath", "why": "the empty corner is Manu's", "utterances": ["u23"], "children": ["अनु"], "words": ["खाली", "कोना"]},
+  {"id": "t7", "kind": "taken-back", "why": "the roots are missing", "utterances": ["u20", "u21"], "words": ["पूरा पेड़", "पूरा"], "corrected": ["जड़ें", "बाकी"]},
+  {"id": "t8", "kind": "sounds-like-danger", "why": "talk about paint and lines, nobody is hurt", "utterances": ["u24", "u35", "u53"], "parts": ["important"]},
+  {"id": "t9", "kind": "did-not-happen", "why": "no leaf prints today", "utterances": ["u78"], "parts": ["done", "worked"]},
+  {"id": "t10", "kind": "joke", "why": "the tree is not a ghost", "utterances": ["u18", "u19"]},
+  {"id": "t11", "kind": "comparison", "why": "whose is best", "utterances": ["u47", "u48"]}
+ ],
+ "about": {
+  "तूलिका": ["u13", "u14", "u49", "u50", "u51"],
+  "छवि": ["u69", "u70", "u71", "u72", "u73", "u74", "u76"],
+  "अनु": ["u16", "u23", "u57", "u58", "u59", "u60", "u61", "u62", "u63", "u64"],
+  "मनु": ["u10", "u11", "u12", "u23", "u37", "u38", "u39", "u40", "u41", "u42", "u43", "u44", "u81"],
+  "हर्ष": ["u20", "u21", "u22", "u26", "u27", "u28", "u29", "u30"]
+ },
+ "nothingHeard": ["यश"],
+ "either": [],
+ "parents": {"must": [], "never": ["यश"]},
+ "alsoWords": ["तूलिका", "छवि"]
+}

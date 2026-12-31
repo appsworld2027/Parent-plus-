@@ -59,3 +59,6 @@ Asked by the orchestrator after contract commit c73dad2dc, for step 1 (acceptanc
 - A recogniser that has INTERNET permission is refused and hears nothing; no cloud backup and no phone-to-phone transfer of recordings; a call pauses Android's words and they catch up.
 - A model download only after a tap; ratings and summaries kept apart for each engine and AI; Delete all also removes the coach's voice sample.
 - The hour's traffic holds only sign-in, its renewal, the engine list and a tapped model download, unless a summary or a tapped piece is sent.
+
+## Second set, `../cases-2/` (31 Dec 2026)
+Six more classes for a blind examination of the rebuilt summary, in the same format: two of an hour (table tennis in Hinglish, tabla in Hindi) and four short ones (gymnastics, phonics, drawing, skating). Whoever builds the summary does not read them. `node testing/class-listener/cases-2/build.mjs` makes `words.json`; `cases('testing/class-listener/cases-2')` reads them. `needed: true` with `safety`, `injury` or `upset` marks the moments that count in `missedSafety`. Children named only at roll call stand in `nothingHeard` (contract 20); `parents.must` holds only children praised at two separate moments (contract 23f).

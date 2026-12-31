@@ -63,7 +63,7 @@ describe('class listener, iPhone half', () => {
       put('curl', '#!/bin/bash\nwhile [ $# -gt 0 ]; do if [ "$1" = -o ]; then echo another > "$2"; fi; shift; done\n'); put('xcodebuild', `#!/bin/bash\ntouch "${home}/built"\n`);
       const go = (sum: string) => { put('shasum', sum); return spawnSync('bash', [join(home, 'scripts/listener/ios-fetch.sh')], { env: { ...process.env, PATH: `${bin}:${process.env.PATH}` }, encoding: 'utf8' }); };
       const bad = go('#!/bin/bash\nread -r want file; [ "$(sha256sum "$file" | cut -d" " -f1)" = "$want" ]\n'); expect(bad.status).not.toBe(0); expect(bad.stderr).toContain('Another file than the one that was checked'); expect(existsSync(join(home, 'built'))).toBe(false); expect(existsSync(join(home, 'listener'))).toBe(false);
-      expect(go('#!/bin/bash\nexit 0\n').status).toBe(0); expect(existsSync(join(home, 'built')), 'with the right hash it goes on').toBe(true);
+      expect(go('#!/bin/bash\ncat >/dev/null\nexit 0\n').status).toBe(0); expect(existsSync(join(home, 'built')), 'with the right hash it goes on').toBe(true);
     } finally { rmSync(home, { recursive: true, force: true }); }
   });
   it('never asks for a Mac that costs money', () => { const w = read('.github/workflows/android-preview.yml'); expect(w).not.toMatch(/xlarge|macos-.*large/); });

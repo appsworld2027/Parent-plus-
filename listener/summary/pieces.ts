@@ -1,10 +1,10 @@
 // From one stretch of speech to pieces that speak of one thing. Stretches are never joined, so nobody's praise reaches the next child (docs/product/class-listener/CONTRACT.md; ORDER.md, 3).
 import type { Utterance } from '../core/types';
-import { personAt, type Known, type Names } from './guard';
-import { alarm, calls, plain, same } from './words';
+import { calledAt, personAt, type Known, type Names } from './guard';
+import { alarm, calls, isKnown, plain, same } from './words';
 
 /** c: the word in the one spelling of the rules; "@" a child of the list, "#" a word nobody knows, perhaps a name. at: its word in the stretch, to: its last word ("priya sharma"). */
-export type Token = { c: string; at: number; to: number; kid: number | null; /** A name that is most likely this child's, but not surely: no line, and not "nothing heard" either. */ near: number | null; doubt: boolean; end: '' | '.' | '?' | ','; /** One full stop, and a space or nothing behind it: the speech surely ends here. */ stop: boolean; gap: number };
+export type Token = { c: string; at: number; to: number; kid: number | null; /** A name that is most likely this child's, but not surely: no line, and not "nothing heard" either. */ near: number | null; /** A listed child whose name is a word too, where nobody surely called or spoke of a person (decision 23a). */ perhaps?: number | null; doubt: boolean; end: '' | '.' | '?' | ','; /** One full stop, and a space or nothing behind it: the speech surely ends here. */ stop: boolean; gap: number };
 export type Piece = { u: Utterance; tokens: Token[]; /** The tokens as one text, for the patterns. */ s: string; /** Children in it, each once. */ kids: number[]; /** Several children, joined by "and": what is said is said of each. */ joined: boolean; question: boolean; /** More than one child stands in the stretch this was cut from, or a name stands alone beside it: whose it is nobody can say, so it gives no line about a child and never leaves (CONTRACT.md, decision 18). */ mixed: boolean; whole: Stretch };
 /** All that was said up to a sure end, turn words included: praise is judged on this, never on a piece (CONTRACT.md, decision 22). */
 export type Stretch = { s: string; tokens: Token[]; pieces: Piece[]; from: number; to: number; question: boolean; /** What followed at once took it back, or may have. */ taken: boolean };
@@ -23,12 +23,14 @@ function read(u: Utterance, names: Names, known: Known): Token[] {
   const found = names.find(text), raw: { w: string; from: number; to: number; at: number }[] = [];
   for (const [at, w] of u.words.entries()) for (const m of w.text.matchAll(/[\p{L}\p{M}\p{N}'’\p{Cf}]+/gu)) if (plain(m[0])) raw.push({ w: m[0], from: starts[at] + m.index, to: starts[at] + m.index + m[0].length, at });
   const out: Token[] = [], done = new Set<unknown>();
+  /** Nothing but names: they are called out. */
+  const called = raw.every(r => FILLER.test(same(r.w)) || found.some(x => x.from < r.to && r.from < x.to));
   for (const [k, r] of raw.entries()) {
     const word = u.words[r.at], first = raw[k - 1]?.at !== r.at, base = { at: r.at, to: r.at, near: null as number | null, doubt: word.doubtful, end: '' as Token['end'], stop: false, gap: first && r.at > 0 ? word.from - u.words[r.at - 1].to : 0 };
     if (raw[k + 1]?.at !== r.at) base.end = /[?？]\S*$/.test(word.text) ? '?' : /[.!…।]\S*$/.test(word.text) ? '.' : /,$/.test(word.text) ? ',' : '';
     if (raw[k + 1]?.at !== r.at) base.stop = /(?<![.!?？…।])[.!?？।]["'”’)]*$/.test(word.text);
     const f = found.find(x => x.from < r.to && r.from < x.to), rest = f ? (text.slice(r.from, Math.max(r.from, f.from)) + text.slice(Math.min(r.to, f.to), r.to)).replace(/^['’]s?$/, m => (m.length > 1 ? 's' : '')) : '';
-    const person = f && (!f.word || personAt(raw.slice(0, k).map(x => x.w), raw.slice(k + 1).map(x => x.w)));
+    const person = f && (!f.word || (called && !isKnown(r.w)) || personAt(raw.slice(0, k).map(x => x.w), raw.slice(k + 1).map(x => x.w)) || calledAt(raw.slice(0, k).map(x => x.w), raw.slice(k + 1).map(x => x.w)));
     if (f && person) {
       if (done.has(f)) { const last = out[out.length - 1]; last.end = base.end; last.stop = base.stop; last.to = r.at; last.doubt ||= base.doubt; continue; }
       done.add(f); const kid = rest === '' || rest === 's' ? f.kid : null; out.push({ ...base, c: kid === null ? '#' : '@', kid, near: f.near }); if (rest === 's') out.push({ ...base, c: 'ka', kid: null, gap: 0 }); continue;
@@ -37,7 +39,7 @@ function read(u: Utterance, names: Names, known: Known): Token[] {
     const strange = (f && !f.word) || pair(raw[k - 1], r) || pair(r, raw[k + 1]), sure = known(r.w, raw[k - 1]?.w, raw[k + 1]?.w);
     // "Abhi" begins a new part of the speech; whoever is called so has no praise from it. "Bina" is "without", but where somebody is called or praised it is the girl.
     const word_ = same(r.w), read = sure || word_ === 'abhi' || (word_ === 'bina' && !calls(raw[k - 1]?.w ?? ''));
-    out.push({ ...base, kid: null, near: f?.near ?? null, c: strange ? '#' : read ? word_ : alarm(r.w) ?? '#' });
+    out.push({ ...base, kid: null, near: f?.word ? null : f?.near ?? null, perhaps: f?.word ? f.near : null, c: strange ? '#' : read ? word_ : alarm(r.w) ?? '#' });
   }
   return out;
 }

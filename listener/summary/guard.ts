@@ -4,6 +4,7 @@ import { namesOf } from '../../supabase/functions/_shared/voice-lab/check.ts';
 import { labelOf, soundsLike } from '../../supabase/functions/_shared/review/names.ts';
 import { harmless, safetyOf } from '../../supabase/functions/_shared/review/safe.ts';
 import type { ClassInfo } from '../core/types';
+import { BODY, NOUN } from './order';
 import { isKnown, isWord, mayBePhone, plain, same } from './words';
 
 /** A stretch of a text that is a name. `kid`: its number on the list; null: a name, but not surely one child of this class. `word`: the name is an ordinary word too ("diya"). */
@@ -34,11 +35,16 @@ function inLatin(as: string): string | null {
   }
   return out;
 }
+/** A word in Indian letters as somebody would type it in Latin ones, or null. */
+export const typed = (w: string): string | null => inLatin(w)?.replace(/U/g, 'u').replace(/F/g, 'f') ?? null;
 /** Whether an Indian spelling is this listed name, letter by letter. */
 function acrossScripts(listed: string, as: string): boolean {
   if (!/^[a-z]+$/.test(listed) || !/^[\u0900-\u0D7F\p{Cf}]+$/u.test(as)) return false; const w = inLatin(as);
   return w !== null && ['u', 'oo'].some(u => ['f', 'ph'].some(f => letters(w.replace(/U/g, u).replace(/F/g, f)) === listed));
 }
+/** Listed names that are ordinary words of a class as well, in either script (CONTRACT.md, decision 23a): the child only where somebody is called or spoken of. */
+const NAME_WORDS = new Set(`khushi asha jyoti dev roshni joy pari shanti veer tara diya kiran sagar akash chand suraj sapna pooja puja aarti arti deepak deep jeet vijay vidya maya seema kavita lata pushpa kamal gulab badal barkha varsha sandhya usha nisha tej prem aman shakti bhakti mukti preeti priti kirti anand harsh amrit sona heera moti rani raja mehek chahat tamanna armaan umeed sahil vishwas vikas prakash dhara sarita megha bijli hope grace faith rose lily daisy ruby pearl sky star sunny happy lucky may june april summer dawn eve will mark bill jack rob drew grant frank angel prince princess honey rocky crystal amber ivy iris violet olive melody harmony destiny art gene chase hunter miles dash max ace chance rich guy dean duke earl king carol robin jay penny dale cliff lane brook forest bud buddy ray dot`.split(' ').map(letters));
+const nameWord = (w: string): boolean => NAME_WORDS.has(letters(w)) || (/^[\u0900-\u0D7F\p{Cf}]+$/u.test(w) && NAME_WORDS.has(letters(typed(w) ?? '')));
 export function hiding(info: Pick<ClassInfo, 'children'>): { names: Names; known: Known } {
   const children = info.children, lab = namesOf(children), own = children.map(c => c.match(/[\p{L}\p{M}]+/gu) ?? []), parts = own.map(c => c.map(letters)), all = new Set(own.flat().map(p => soundsLike(p)));
   const find = (text: string): Found[] => {
@@ -47,7 +53,7 @@ export function hiding(info: Pick<ClassInfo, 'children'>): { names: Names; known
       const who = lab.who(m[0]), [from, to] = h.back(m.index, m.index + m[0].length); if (!who) { out.push({ from, to, kid: null, near: null, word: false }); continue; }
       // "mirza" and "sanaya" are taken for Mira and Sana by the lab, which only hides; a line for a child needs the same letters, equal sound is only `near`.
       const id = who.ids.length === 1 ? Number(who.ids[0]) : null, said = (text.slice(from, to).match(/[\p{L}\p{M}]+/gu) ?? []), kid = id !== null && said.length > 0 && said.every(s => parts[id].some(p => p === letters(s) || acrossScripts(p, s))) ? id : null, last = out[out.length - 1];
-      if (last && kid !== null && last.kid === kid && /^\s*$/.test(text.slice(last.to, from)) && parts[kid].length > 1) last.to = to; else out.push({ from, to, kid, near: id, word: who.word || (said.length === 1 && isWord(text.slice(from, to))) });
+      if (last && kid !== null && last.kid === kid && /^\s*$/.test(text.slice(last.to, from)) && parts[kid].length > 1) last.to = to; else out.push({ from, to, kid, near: id, word: who.word || (said.length === 1 && (isWord(text.slice(from, to)) || nameWord(text.slice(from, to)))) });
     }
     return out;
   };
@@ -58,6 +64,13 @@ export function hiding(info: Pick<ClassInfo, 'children'>): { names: Names; known
 export function personAt(before: string[], behind: string[]): boolean {
   const next = behind[0], last = before[before.length - 1]; if (next && /^(?:ne|ko)$/.test(same(next))) return true;
   if (!behind.length) return !!last && /^(?:good|done|nice|great|job|excellent|shabash|super|wow|bravo|perfect)$/.test(same(last)); return !before.length && !!next && /^(?:very|good|well|nice|great|bend|keep|look|try|did|is|was|has)$/.test(same(next));
+}
+
+const BY_ITSELF = /^(?:bahut|badhiya|zabardast|kamaal|perfect|wow|accha|ok|okay|ji|haan|hey|oye|arre|so|and|aur|now|ab|chalo|hello|hi|yes|beta|please|good|nice|great|super|excellent|shabash|very|well|done|job|phir|se)$/, YOU = /^(?:you|your|youre|tum|tumne|tumhara|tumhari|tumhare|tu|tera|teri|aap)$/, SOON = /^(?:aaj|today|ab|abhi|now|please|beta|very|bahut)$/, SAYS_YOU = new RegExp(`^(?:${BODY}|bend|keep|look|stop|slow|try|use|stay|plant|wait|come|open|listen|lift|raise|lower|jump|kick|push|pull|stretch|reach|hold|point|roll|spread|tuck|straighten|stand|sit|run|walk|relax|breathe|focus|dont|pass|haath|eyes|gir|gira|ro|rone|roti|rote|fell|slipped|got|crying|baitho|baith|idhar|yahan|kahan|wahin|khade|utho)$`), OWN = new RegExp(`^(?:${BODY}|${NOUN})$`), CALL = /^(?:badhiya|zabardast|kamaal|good|done|nice|great|job|excellent|shabash|super|wow|bravo|perfect|yes|hey|oye|beta|listen|sorry)$/;
+/** On this phone only, for a listed name that is a word too: whether the sentence calls this person or speaks of one. In doubt it does not (decision 23a). What may leave asks `personAt` alone. */
+export function calledAt(before: string[], behind: string[]): boolean {
+  const back = before.map(same), on = behind.map(same); if (on[0] === 'ne') return true; if (!on.length || (on.length === 1 && on[0] === 'beta')) return /^bahut (?:accha|acchi|acche) \S+$/.test(back.join(' ')) && OWN.test(back[2]) || back.length > 0 && back.length < 5 && (CALL.test(back[back.length - 1]) || (OWN.test(back[back.length - 1]) && back.slice(0, -1).some(w => CALL.test(w))));
+  if (/(?:^| )where is$/.test(back.join(' '))) return true; if (/^(?:here|present)$/.test(on[0]) && back.every(w => /^(?:is|and|aur)$/.test(w))) return true; const praised = back.length > 1 && back.length < 4 && (back.slice(0, -1).some(w => CALL.test(w)) || /^bahut (?:accha|acchi|acche) /.test(back.join(' '))) && OWN.test(back[back.length - 1]); if (praised && (!on.length || !/^(?:se|hai|hui|hua|band|and|aur|of|to|in|ka|ki|ke|ko)$/.test(on[0]))) return true; if (!back.every(w => BY_ITSELF.test(w))) return false; if (YOU.test(on[0]) || SAYS_YOU.test(on[0])) return true; if (/^(?:ka|ki|ke)$/.test(on[0])) return OWN.test(on[1] ?? ''); return /^(?:worked|that|listened|tried)$/.test(on[0]) || (CALL.test(back[back.length - 1] ?? '') && !/^(?:se|hai|hui|hua|band|and|aur|of|to|in)$/.test(on[0])) || SOON.test(on[0]) && (/^(?:good|great|nice|accha|acchi|acche|badhiya)$/.test(on[1] ?? '') || YOU.test(on[1] ?? '') || SAYS_YOU.test(on[1] ?? ''));
 }
 
 const wordsOf = (t: string) => t.match(/[\p{L}\p{M}\p{N}'’\u200B-\u200F\u2060]+/gu) ?? [];

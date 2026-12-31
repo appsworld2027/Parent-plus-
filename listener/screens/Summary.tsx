@@ -8,15 +8,17 @@ import { Button, Card, Choice, Choices, Field, Fold, H, P, s, Say, Text } from '
 import { type Player, usePlayer } from './player.ts';
 
 export const DRAFT = 'Draft: nothing is saved to a child or sent to a parent.';
+/** Why a moment stands behind the limit (summary/index.ts; CONTRACT.md, decision 23c). */
+const MORE = 'more to look at';
 type Verdict = Exclude<Rating['verdict'], 'missing'>;
 const VERDICTS: [Verdict, string][] = [['right', 'Right'], ['wrong', 'Wrong'], ['wrong-child', 'Wrong child']];
 
-const Said = memo(function Said({ line, whole, player, verdict, onRate }: { line: Line; /** Everything that was said there; null: those words are not on the phone any more. */ whole: string | null; player: Player; verdict: Verdict | null; onRate: (line: string, v: Verdict | null) => void }) {
-  const plays = usePlayer(player, x => x.playing && x.key === line.id), failed = usePlayer(player, x => x.failed && x.key === line.id), at = clock(line.from);
+const Said = memo(function Said({ line, whole, from, to, player, verdict, onRate }: { line: Line; /** Everything that was said there; null: those words are not on the phone any more. */ whole: string | null; /** What a tap plays. */ from: number; to: number; player: Player; verdict: Verdict | null; onRate: (line: string, v: Verdict | null) => void }) {
+  const plays = usePlayer(player, x => x.playing && x.key === line.id), failed = usePlayer(player, x => x.failed && x.key === line.id), at = clock(from);
   return <Card>
     {line.important && <H level={3}>{`${IMPORTANT[line.important]}${line.child ? `: ${line.child}` : ''}`}</H>}
     <P>{line.text}</P><Text style={s.small}>{`Exact words: “${line.quote}”`}</Text><Text style={s.small}>{whole === null ? 'The words of this moment are not on the phone any more.' : `All that was said there: “${whole}”`}</Text>
-    <View style={s.row}><Button label={plays ? '❚❚ Pause' : `▶ Hear ${at}`} name={plays ? 'Pause' : `Hear the moment at ${at}: ${line.text}`} onPress={() => (plays ? player.pause() : player.play(line.id, line.from, line.to))} /><P small>{line.by === 'ai' ? 'Written by the AI' : 'Written by the rules'}</P></View>
+    <View style={s.row}><Button label={plays ? '❚❚ Pause' : `▶ Hear ${at}`} name={plays ? 'Pause' : `Hear the moment at ${at}: ${whole === null ? line.quote : line.text}`} onPress={() => (plays ? player.pause() : player.play(line.id, from, to))} /><P small>{line.by === 'ai' ? 'Written by the AI' : 'Written by the rules'}</P></View>
     {failed && <Say tone="bad">This moment could not be played.</Say>}
     <View role="radiogroup" aria-label={`My rating: ${line.text}`} style={s.row}>{VERDICTS.filter(([v]) => v !== 'wrong-child' || line.child !== null).map(([v, name]) => <Rate key={v} name={name} on={verdict === v} onPress={() => onRate(line.id, verdict === v ? null : v)} />)}</View>
   </Card>;
@@ -25,6 +27,8 @@ const Said = memo(function Said({ line, whole, player, verdict, onRate }: { line
 const Rate = ({ name, on, onPress }: { name: string; on: boolean; onPress: () => void }) => <View style={{ flexGrow: 1 }}><Choice name={name} on={on} onPress={onPress} /></View>;
 
 /** The whole utterances of a line (CONTRACT.md, decision 8). A draft for a parent has several, at other times than `from`. null: the words were written again after this summary. */
+/** An important moment shows all its quotes, so a tap plays all of them, first word to last; any other line plays its own words. */
+function spanOf(l: Line, all: Map<string, Utterance>): { from: number; to: number } { const its = l.utterances.flatMap(id => all.get(id) ?? []); return l.part === 'important' && l.text.includes(' … ') && its.length === l.utterances.length ? { from: Math.min(l.from, ...its.map(u => u.from)), to: Math.max(l.to, ...its.map(u => u.to)) } : { from: l.from, to: l.to }; }
 function wholeOf(l: Line, all: Map<string, Utterance>): string | null { const its = l.utterances.flatMap(id => all.get(id) ?? []); return its.length && its.length === l.utterances.length ? its.map(u => u.words.map(x => x.text).join(' ')).join(' … ') : null; }
 const byChild = (lines: Line[], order: string[]) => { const names = [...new Set([...order, ...lines.map(l => l.child ?? '')])]; return names.map(n => [n, lines.filter(l => (l.child ?? '') === n)] as const).filter(([, l]) => l.length); };
 /** What happened to one request (listener/summary): 0 out means that it never left, 0 back that no answer came. */
@@ -48,7 +52,8 @@ export function Summary({ info, words, summaries, older, shown, onShow, writing,
   const engine = made?.engine ?? info.engine, verdict = (id: string) => { const r = ratings.find(x => x.line === id && x.engine === engine && x.ai === shown); return r && r.verdict !== 'missing' ? r.verdict : null; };
   const rate = React.useCallback((id: string, v: Verdict | null) => onRatings([...ratings.filter(x => !(x.line === id && x.engine === engine && x.ai === shown)), ...(v ? [{ engine, ai: shown, line: id, verdict: v }] : [])]), [ratings, onRatings, engine, shown]);
   const said = useMemo(() => new Map(words?.utterances.map(u => [u.id, u])), [words]);
-  const lines = (part: Part) => made!.lines.filter(l => l.part === part), draw = (list: readonly Line[]) => list.map(l => <Said key={l.id} line={l} whole={wholeOf(l, said)} player={player} verdict={verdict(l.id)} onRate={rate} />), none = <P small>Nothing.</P>;
+  const lines = (part: Part) => made!.lines.filter(l => l.part === part), draw = (list: readonly Line[]) => list.map(l => <Said key={l.id} line={l} whole={wholeOf(l, said)} {...spanOf(l, said)} player={player} verdict={verdict(l.id)} onRate={rate} />), none = <P small>Nothing.</P>;
+  const more = made?.dropped.filter(d => d.why === MORE) ?? [], removed = made?.dropped.filter(d => d.why !== MORE) ?? [];
   return <>
     <Card tone="warn"><P>{DRAFT}</P></Card>
     <Say>{writing ? `${AIS[writing]} is writing the summary…` : null}</Say>
@@ -61,12 +66,13 @@ export function Summary({ info, words, summaries, older, shown, onShow, writing,
       <H>Class summary</H>{(['done', 'worked', 'hard'] as const).map(p => <View key={p} style={s.stack}><H level={3}>{PARTS[p]}</H>{lines(p).length ? draw(lines(p)) : none}</View>)}
       <H>{PARTS.child}</H>{lines('child').length ? byChild(lines('child'), info.children).map(([n, l]) => <View key={n} style={s.stack}><H level={3}>{n || 'No name'}</H>{draw(l)}</View>) : none}
       <H>{PARTS.important}</H>{lines('important').length ? draw(lines('important')) : none}
+      {more.length > 0 && <Fold label={`More to look at: ${more.length}`}>{() => more.map((d, i) => <Card key={i}><P>{d.text}</P>{d.from !== undefined && d.to !== undefined && <Button label={`▶ Hear ${clock(d.from)}`} name={`Hear the moment at ${clock(d.from)}: ${d.text}`} onPress={() => player.play(`more-${i}`, d.from!, d.to!)} />}</Card>)}</Fold>}
       <H>{PARTS.next}</H>{lines('next').length ? draw(lines('next')) : none}
       <H>{PARTS.parent}</H>{lines('parent').length ? byChild(lines('parent'), info.children).map(([n, l]) => <View key={n} style={s.stack}><H level={3}>{`Draft for ${n || 'no name'}`}</H>{draw(l)}</View>) : <P small>Nothing. A child gets a draft only when enough was said.</P>}
       <H>Nothing heard about</H><P>{made.nothingHeard.length ? made.nothingHeard.join(', ') : 'Every child was heard about.'}</P>
       <Missing key={made.ai} made={made} ratings={ratings} onRatings={onRatings} />
       <Fold label="See what was sent">{() => <Sent made={made} />}</Fold>
-      {made.dropped.length > 0 && <Fold label={`See what our checks removed: ${count(made.dropped.length, 'line')}`}>{() => made.dropped.map((d, i) => <Card key={i}><P>{d.text || '(empty line)'}</P><P small>{d.why}</P></Card>)}</Fold>}
+      {removed.length > 0 && <Fold label={`See what our checks removed: ${count(removed.length, 'line')}`}>{() => removed.map((d, i) => <Card key={i}><P>{d.text || '(empty line)'}</P><P small>{d.why}</P></Card>)}</Fold>}
     </View>}
     {canWrite && !writing && <Fold label={made ? 'Write it with another AI' : 'Write the summary'}>{() => <><AiChoice label="Who writes it" ais={ais} value={pick} onChange={setNext} cloud={cloud} />
       {summaries.some(x => x.ai === pick) && <P small>This AI has written already. Its lines and your ratings of them are replaced.</P>}<Button label="Write" name={`Write with ${AIS[pick]}`} kind="main" onPress={() => onWrite(pick)} /></>}</Fold>}

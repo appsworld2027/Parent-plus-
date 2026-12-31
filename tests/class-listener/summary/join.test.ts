@@ -15,14 +15,15 @@ describe('look: on top, never sent, no line about the child', () => {
     expect(of(s, 'important').map(l => [l.important, l.child, l.quote, l.by])).toEqual([[expect.stringMatching(/^(?:look|injury|safety)$/), child, say, 'rules']]); expect(unsourced(w, s.lines)).toEqual([]);
     expect(s.lines.filter(l => l.part !== 'important').map(l => l.child)).toEqual(['Zoya']); expect(g.seen[0].passages.map(p => p.text)).toEqual(['very good Child E straight legs']);
   });
-  it('is called "look"', async () => { expect(brief(await run('mira is lying there and not answering'))).toEqual([['important', 'look', 'Mira', 'mira is lying there and not answering']]); });
+  it('is called "look"', async () => { expect(brief(await run('mira is lying there and says nothing'))).toEqual([['important', 'look', 'Mira', 'mira is lying there and says nothing']]); });
+  it('a child who does not answer is named as an injury (decision 23b: one strong fact)', async () => { expect(brief(await run('mira is lying there and not answering'))).toEqual([['important', 'injury', 'Mira', 'mira is lying there and not answering']]); });
   it('names a child only when nobody else can be meant', async () => { const s = await run('mira is with kabir and he is not answering'); expect(of(s, 'important').map(l => l.child)).toEqual([null]); });
   it('beside it in the same stretch nothing is sent and nothing stands in a draft, and its words are listed', async () => {
     const { s, texts } = await sentFor('Very good mira straight legs. She is lying there and not answering', 'kabir good balance'); expect(texts).toEqual(['Child B good balance']); expect(s.lines.filter(l => l.child === 'Mira' && l.part !== 'important')).toEqual([]);
     expect(s.dropped).toContainEqual(expect.objectContaining({ text: 'Very good mira straight legs.', why: 'not understood', from: expect.any(Number), to: expect.any(Number) }));
   });
   it('beside harm the other words are listed too, not lost', async () => { const s = await run('Very good mira straight legs. Kabir fell down'); expect(s.dropped.map(d => d.text)).toContain('Very good mira straight legs.'); });
-  it('the same words again within seconds are one line, other words another', async () => { const s = await run('mira is lying there and not answering', 'mira is lying there and not answering', 'mira is still not moving'); expect(of(s, 'important').map(l => l.utterances)).toEqual([['u1', 'u2'], ['u3']]); });
+  it('the same words again, and other words of the same moment, are one event (decision 23b)', async () => { const s = await run('mira is lying there and not answering', 'mira is lying there and not answering', 'mira is still not moving'); expect(of(s, 'important').map(l => l.utterances)).toEqual([['u1', 'u2', 'u3']]); });
 });
 describe('not understood: listed with its moment', () => {
   it.each(['mira glorbed the frimple', 'the wuggle was plinky for the zorp'])('%s', async say => {
@@ -32,13 +33,13 @@ describe('not understood: listed with its moment', () => {
   it('praise beside a word that may be a name', async () => { const s = await run('very good zoravar'); expect(s.dropped).toEqual([{ text: 'very good zoravar', why: 'not understood', from: expect.any(Number), to: expect.any(Number) }]); });
   it('a roll call is not sorted', async () => { const s = await run('mira', 'is kabir here'); expect(s.dropped).toEqual([]); expect(s.lines).toEqual([]); });
 });
-it('plain talk about a child is no line about the child, and is listed', async () => { const { s, texts } = await sentFor('mira put your bottle there', 'kabir good balance'); expect(texts).toEqual(['Child B good balance']); expect(s.lines.filter(l => l.child === 'Mira')).toEqual([]); expect(s.dropped.map(d => [d.text, d.why])).toEqual([['mira put your bottle there', 'not understood']]); });
+it('plain talk to a child is said about the child, whole, and no praise (decision 23a)', async () => { const { s, texts } = await sentFor('mira put your bottle there', 'kabir good balance'); expect(texts).toEqual(['Child A put your bottle there', 'Child B good balance']); expect(s.lines.filter(l => l.child === 'Mira').map(l => [l.part, l.quote])).toEqual([['child', 'mira put your bottle there']]); expect(s.dropped).toEqual([]); });
 it('every stretch is somewhere: a line, a moment, the list, or everyday talk', async () => {
   const all = ['mira uske saath kahin chali gayi', 'very good kabir straight legs', 'mira glorbed the frimple', 'the beam is loose nobody get on it', 'put your bottles there'], s = await run(...all), found = (t: string) => s.lines.some(l => l.quote === t) || s.dropped.some(d => d.text === t); expect(all.filter(t => !found(t))).toEqual([]);
 });
 it('a line of the rules whose words were not sent stays beside the lines of the AI', async () => {
   const say = (r: ClassSummaryRequest): ClassSummaryAnswer => ({ ok: true, engine: 'groq-feedback', lines: [{ part: 'done', child: null, text: 'The class did the warm up.', quote: 'did the warm up', n: r.passages.find(p => /warm up/.test(p.text))!.n }], dropped: [], sent: 'x', ms: 1, left: 1 });
-  const s = await summarise(info(), heard('we did the warm up today', 'now we will do the cartwheel with zibble'), 'groq-feedback', gateWith(say).gate); expect(of(s, 'done').map(l => [l.by, l.utterances[0]])).toEqual([['ai', 'u1'], ['rules', 'u2']]);
+  const s = await summarise(info(), heard('we did the warm up today', /* decision 23d: a plan is no longer "done" */ 'now everyone start the cartwheel with zibble'), 'groq-feedback', gateWith(say).gate); expect(of(s, 'done').map(l => [l.by, l.utterances[0]])).toEqual([['ai', 'u1'], ['rules', 'u2']]);
 });
 describe('structure (decision 20)', () => {
   it.each(['mira and kabir very good balance', 'mira aur kabir bahut accha kiya'])('several children: no class line, listed: %s', async say => { const { s, texts } = await sentFor(say, 'zoya good balance'); expect(s.lines.filter(l => l.utterances.includes('u1'))).toEqual([]); expect(s.dropped.map(d => d.text)).toContain(say); expect(texts).toEqual(['Child E good balance']); });

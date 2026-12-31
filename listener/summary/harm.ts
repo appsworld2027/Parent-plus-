@@ -21,7 +21,7 @@ const W = '(?:is|was|are|has|have|had|got|get|gets|ever|be|been|even|really|bhi|
 const DENIED = all(`(?:nobody|no one|none|none of (?:you|us|them)|koi (?:bhi )?nahi|kisi ko (?:bhi )?nahi) (?:${W} ){0,3}(?:${EVERY})(?: (?:down|hurt))?
 |(?:(?<!do )not|never|didnt|isnt|wasnt|hasnt|havent|doesnt|arent|werent|without|bina) (?:${W} ){0,2}(?:${EVERY})(?: down)?
 |no (?:more )?(?:pains?|blood|bleeding|injury|injuries|tears|crying|chot|dard|fever|falling|bruises?)
-|(?:chot|dard|khoon|gir|ro|dar|gussa|ulti|bukhar|chakkar) (?:bhi |to |hi )?nahi(?! (?:ja|jao|jana|jayega|ruko|rokna|band|kam|theek|bataya|dekha)(?![^ ]))(?: (?:lagi|laga|gaya|gayi))?|nahi (?:gira|roya|giroge|ro (?:raha|rahi)|gir (?:raha|rahi))`);
+|(?:chot|dard|khoon|gir|ro|dar|gussa|ulti|bukhar|chakkar) (?:bhi |to |hi )?nahi(?! (?:ja|jao|jana|jayega|ruk|ruka|ruki|ruke|ruko|rokna|band|kam|theek|bataya|dekha)(?![^ ]))(?: (?:lagi|laga|gaya|gayi))?|nahi (?:gira|roya|giroge|ro (?:raha|rahi)|gir (?:raha|rahi))`);
 /** Faces and shapes of a game, "accha laga", a greeting with fists. */
 const PLAY = all(`(?:sad|angry|scared|happy|crying) (?:face|cat|bird|lion|bear)|(?:accha|acchi|acche|mushkil|aasan|maza|kaise|theek|sahi|kathin) (?:nahi )?(?:laga|lagi|lag)|(?:rain|leaf|snow) falling|(?:fist|hand) bumps?|bump (?:your )?(?:fists|hands)|ulti (?:taraf|side|disha|direction|ginti)|hit (?:the |a |that |your )?(?:ball|balls|shuttle|shuttlecock|target|gend|drum|drums)`);
 const DROPS = 'fell|fallen|falling|falls|fall|gir|gira|broke|broken|toot|cut|slipped|phisal|burnt|burned';
@@ -63,3 +63,17 @@ export const happenedTo = (s: string): boolean => !BEHIND.test(s) && (OWN.test(s
 export const atSomebody = any('(?:hit|hits|kicked|pushed|shoved|punched|slapped|bit|maara) (?:\\S+ )?(?:@|#|him|her|me|them)|(?:at|on) (?:@|#|him|her|me|them)|pushed|bit|fight|fighting|dhakka|thappad|slapped');
 export const nobodyDid = any('(?:nobody|no one|koi nahi) (?:is |was |are |ever ){0,2}(?:hit|hits|hitting|push|pushed|pushing|kicked|fight|fighting|bit|biting)');
 export const WET = '(?:floor|farsh|zameen|ground|mat|mats|jagah) (?:\\S+ ){0,2}?(?:paani|water|juice|spilled|spilt)|(?:paani|water|juice) (?:\\S+ ){0,4}?(?:floor|farsh|zameen|ground|gir|gira|spilled|spilt|neeche)';
+/** Which words are taken back, by their place: denied ("not hurt"), or said of a thing only. The rest of the same breath stands. */
+export function clearedOf(s: string, kids: number): Set<number> {
+  const same = (m: string) => m.split(' ').map(() => '-').join(' '); let left = s; for (const r of [PLAY, DENIED, THING_MADE, kids > 0 ? THING_OWN : THING_FREE]) left = left.replace(r, same);
+  return new Set(left.split(' ').flatMap((w, i) => (w === '-' ? [i] : [])));
+}
+const FALL = all('fell|fallen|falls?|falling|gir(?: (?:gaya|gaye|gayi|raha|rahi|rahe))?|gira|slipped|tripped|phisal(?: (?:gaya|gayi|gaye))?');
+const FALLS = `(?:${FALL.source.replace(/^\(\?<!\[\^ \]\)|\(\?!\[\^ \]\)$/g, '')})`, SOMEBODY = `${WHO}|us|usne|uska|uske|iska|iske|mera|mere|hamara|hamare|kisi|kisike|bachchi|kid|kids|boy|girl|child|baby|everyone|${PART}`;
+/** Something fell on somebody; somebody fell from or against a thing of the room. */
+const fell = (whom: string) => any(`${FALLS} (?:down |off |right |straight ){0,2}(?:on|onto|over|upon|against|from|off|into) (?:\\S+ ){0,2}?(?:${whom})|(?:${whom}) (?:ke )?(?:upar|par|pe|se) (?:\\S+ ){0,2}?${FALLS}`), FELL_ON = fell(SOMEBODY), FELL_FROM = fell(HARD);
+/** Nothing worse than a bare fall in it. In a tale people fall from towers; a song has no such line (decision 24b). */
+export const onlyFell = (s: string, kids: number, tale: boolean): boolean => !FELL_ON.test(s) && (tale || !FELL_FROM.test(s)) && harmIn(s.replace(FALL, '-'), kids).kind !== 'injury';
+/** Said straight of this child, or to it: "his knee" behind a name is somebody else's. */
+const STRAIGHT = any(`@ (?:(?:is|was|are|has|had|have|got|gets|ko|ne|to|bhi|bahut|abhi|still|very|really|just|also|again|now|a|ka|ki|ke|se|mein|par|pe|not|feeling|phir|ab|down|zor|looks|feels|started|upar|your|you|tum|tumko|tumhe|tumhara|tumhari|tumhare|beta|${PART}|${GOODS}|${HARD}) ){0,6}(?:${EVERY}|${BLOW}|breathe|breathing|saans|well|ill|lagi|laga|lag|gir)`);
+export const itsOwn = (s: string): boolean => !BEHIND.test(s) && (STRAIGHT.test(s) || STRUCK.test(s));
