@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.listenerhear'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.listenerhear"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+// The tests of core/ need no phone and stand in tests/class-listener/hear/kotlin.
+dependencies {
+  implementation project(':recorder')
+}
