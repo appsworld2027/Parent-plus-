@@ -77,7 +77,8 @@ export async function reach(what, look = () => find(screen(), what)) {
 /** Into the field a screen reader calls so, in place of what stands there. @param {RegExp} name @param {string} words */
 export async function write(name, words) {
   const at = await reach(name, () => field(screen(), name)); shell(`input tap ${Math.round(at.x)} ${Math.round(at.y)}`); await wait(1);
-  if (at.text) shell(`input keyevent KEYCODE_MOVE_END; input keyevent ${Array(at.text.length).fill('KEYCODE_DEL').join(' ')}`); // the form is filled in from the last class
+  // The form is filled in from the last class. The keyboard connects anew when a field gets empty, and a letter that comes just then is lost ("irelka", run 53030747732).
+  if (at.text) { shell(`input keyevent KEYCODE_MOVE_END; input keyevent ${Array(at.text.length).fill('KEYCODE_DEL').join(' ')}`); await until(`${name} is empty`, 15, () => field(screen(), name)?.text === ''); await wait(2); }
   shell(`input text '${words.replaceAll(' ', '%s')}'`);
   await until(`"${words}" in ${name}`, 15, () => screen().some(n => n.kind.endsWith('EditText') && n.text === words));
   // The keyboard covers the lower half, and what is under it still counts as on the screen: a tap would hit a key. "Back" closes only the keyboard while it is open.

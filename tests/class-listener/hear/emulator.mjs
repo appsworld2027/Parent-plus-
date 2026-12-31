@@ -22,6 +22,11 @@ const SENTENCES = ['सब बच्चे एक लाइन में खड�
 /** Of these the real model hears four to six with this voice on a computer, cut anywhere and through AAC (31 Dec 2026); three are asked for. */
 const ANCHORS = ['लाइन', 'खड़े', 'हाथ', 'गेंद', 'मैदान', 'पानी'], HINDI = /[\u0900-\u097F]/;
 
+/** What an utterance says: the app keeps it word by word (Paper.kt). One way of writing the letters with a dot below. @param {{ words: { text: string }[] }} u */
+export const saidIn = u => u.words.map(w => w.text).join(' ').normalize('NFC');
+/** The anchors that stand in it. @param {string} said */
+export const anchorsIn = said => ANCHORS.filter(a => said.includes(a.normalize('NFC')));
+
 /** About 12 s, which the app plays again and again. */
 function hindi() {
   const dir = mkdtempSync(join(tmpdir(), 'hindi-')), raw = join(dir, 'raw.wav'), still = Buffer.alloc(RATE * 2);
@@ -44,7 +49,7 @@ export async function walkIndic(tell = {}) {
     return phone.until('a class is recorded', LONG, () => (allow() || !find(phone.screen(), 'stop-class') ? null : phone.classes().find(c => !before.includes(c) && phone.pieces(c).length)));
   };
   const heard = (/** @type {string} */ id) => phone.kept(`classes/${id}/words-indic.jsonl`).split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } });
-  const text = (/** @type {string} */ id) => heard(id).map(u => u.text).join(' ');
+  const text = (/** @type {string} */ id) => heard(id).map(saidIn).join(' ');
   const transcript = async (/** @type {string} */ photo) => { await tap(/^Transcript$/); await reach(HINDI); must(await reach(/IndicConformer Hindi.*sherpa-onnx/), 'the transcript names IndicConformer as the engine that ran'); phone.photo(photo); };
 
   console.log('missing'); phone.fresh(); note('free before, kB', free()); await start(); await reach(/^IndicConformer Hindi/); lacks();
@@ -60,15 +65,15 @@ export async function walkIndic(tell = {}) {
   await tap('stop-class'); await phone.until('the recorder has ended', LONG, () => !/isForeground=true/.test(phone.maybe(`dumpsys activity services ${phone.PACKAGE}`)));
   const end = phone.pieces(id).at(-1)?.to ?? 0; await phone.until('all is heard', 300, () => (heard(id).at(-1)?.to ?? 0) > end - 15); await phone.wait(5);
   const all = heard(id), said = text(id); note('words', said.slice(0, 600)); note('piece by piece', JSON.stringify(phone.pieces(id).length)); note('the engine', phone.kept(`classes/${id}/hear-indic.json`).slice(0, 600));
-  must(JSON.parse(phone.kept(`classes/${id}/class.json`)).engine === 'indic', 'the class was started with it'); must(all.length > 3 && all.every(u => HINDI.test(u.text) && !/[a-z]/i.test(u.text)), 'every utterance is in Hindi letters');
-  const known = ANCHORS.filter(a => said.includes(a)); must(known.length >= 3, `words of the sound are in it: ${known.join(', ')}`);
+  must(JSON.parse(phone.kept(`classes/${id}/class.json`)).engine === 'indic', 'the class was started with it'); must(all.length > 3 && all.every(u => HINDI.test(saidIn(u)) && !/[a-z]/i.test(saidIn(u))), 'every utterance is in Hindi letters');
+  const known = anchorsIn(said); must(known.length >= 3, `words of the sound are in it: ${known.join(', ')}`);
   must(!phone.maybe(`ls ${HOME}/files/classes/${id}`).includes('words-stand-in'), 'no other engine wrote words'); faults.push(...judgePieces(phone.pieces(id), { seconds: 75 })); must(!phone.maybe(`ls ${NOW}`), 'no marker of a crash is left');
   if (!words().some(w => /^Transcript$/.test(w))) { phone.shell(`am force-stop ${phone.PACKAGE}`); phone.open(); await phone.see('listener-shell', LONG); await tap(/^Open Zorvans/); }
   await transcript('indic-transcript');
 
   // 9: the phone ends the app for want of memory; the phone writes down the same for a plain kill from outside. 11: a crash of C++. Both while the engine works, in the middle of a class.
   for (const [signal, name, why] of /** @type {[number, string, RegExp][]} */ ([[9, 'Mirelka', /ended the app for want of memory while IndicConformer worked, so it rests/], [11, 'Tavisha', /IndicConformer broke the app off, so it rests/]])) {
-    console.log(`signal ${signal}`); const cut = await record(name); await phone.until('words are written', 240, () => (phone.pieces(cut).at(-1)?.to ?? 0) >= 40 && heard(cut).length > 1);
+    console.log(`signal ${signal}`); try { const cut = await record(name); await phone.until('words are written', 240, () => (phone.pieces(cut).at(-1)?.to ?? 0) >= 40 && heard(cut).length > 1);
     const pid = phone.pid(); phone.shell(`n=0; while [ ! -f ${NOW} ] && [ $n -lt 2000000 ]; do n=$((n+1)); done; kill -${signal} ${pid}`); const at = Date.now(), stood = phone.maybe(`cat ${NOW}`); note(`the marker after signal ${signal}`, stood);
     must(stood.includes(cut), `the app died while the engine worked on this class (${signal})`); await phone.wait(10); must(phone.pid() !== pid, 'that process is gone');
     const kept = phone.pieces(cut), before = text(cut); faults.push(...judgePieces(kept, { seconds: 45 }), ...judgeKilled({ at, classFile: phone.kept(`classes/${cut}/class.json`), pieces: kept })); note(`recorded until, signal ${signal}`, kept.at(-1)?.to);
@@ -77,6 +82,7 @@ export async function walkIndic(tell = {}) {
     must(words().some(w => /The phone closed the app, so the recording was cut off/.test(w)), 'plain words say that the class was cut off'); must(phone.pieces(cut).length >= kept.length && text(cut) === before && HINDI.test(before), 'the sound and the words until then are there');
     await tap(new RegExp(`^Open ${name}`)); await transcript(`indic-cut-${signal}-transcript`);
     await start(); must(await reach(why), 'the engine rests, with its reason'); phone.photo(`indic-rests-${signal}`); must(!words().some(w => /^Download IndicConformer/.test(w)), 'and offers no download');
+    } catch (e) { if (e instanceof Lacking) throw e; must(false, `signal ${signal}: ${e instanceof Error ? e.message : e}`); phone.photo(`indic-${signal}-failed`); } // the other death is looked at all the same
     phone.shell(`am force-stop ${phone.PACKAGE}; rm -f ${BROKE}`); // for the next one: as after a new version of the app
   }
   phone.open(); await phone.see('listener-shell', LONG); return faults;

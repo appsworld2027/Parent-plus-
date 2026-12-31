@@ -11,7 +11,7 @@ vi.mock('expo-modules-core', () => {
     requireOptionalNativeModule: (name: string) => (name === 'ListenerRecorder' ? { read: async (id: string, file: string) => { phone.reads++; expect(file).toBe('class.json'); if (phone.info === null) throw new Error('gone'); return phone.info; } } : null) };
 });
 import { hearing } from '../../../listener/modules/hear';
-import { INDIC_BYTES } from './emulator.mjs';
+import { anchorsIn, INDIC_BYTES, saidIn } from './emulator.mjs';
 
 const tell = (event: string, v: unknown) => phone.ears.get(event)?.forEach(f => f(v));
 const word = (text: string, from: number, score: number | null = 0.9) => ({ text, from, to: from + 0.3, score, doubtful: false });
@@ -90,6 +90,10 @@ describe('the Android part and what it brings along, read as text', () => {
     expect(prints).toContain('turn(c) { SpeakerEmbeddingExtractor(null,'); expect(prints).toContain('use { s -> turn(c) {'); expect(prints).toContain('finally { turn(c) { engine.release() } }'); expect(voices.match(/= turn\(c\) \{ SpeakerEmbeddingExtractor\(/g)).toHaveLength(1);
     const guard = kotlin.find(k => k.f.endsWith('/Guard.kt'))!.text; expect(guard).toContain('Guarded("IndicConformer", "indic", Any(), true, Turns.SHERPA)'); expect(guard).toContain('else of.turns.first { alone(what, f) }');
     const recorder = join(ROOT, at, 'recorder/android/src/main/java/expo/modules/listenerrecorder'), all = readdirSync(recorder, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('.kt') && !f.endsWith('Turns.kt')); expect(all.length).toBeGreaterThan(10); for (const f of all) expect(readFileSync(join(recorder, f), 'utf8'), f).not.toMatch(/\bTurns\b/);
+  });
+  it('the journey on the emulator reads the words as the app keeps them, word by word (a line of run 53030747732)', () => {
+    const u = JSON.parse('{"id":"u9400","from":9.4,"to":11.12,"voice":null,"loud":[],"words":[{"text":"पानी","from":9.4,"to":9.68,"score":null,"doubtful":false},{"text":"मैदान","from":10.68,"to":11,"score":null,"doubtful":false},{"text":"\\u0916\\u0921\\u093c\\u0947","from":11.08,"to":11.12,"score":null,"doubtful":false}]}');
+    expect(saidIn(u)).toBe('पानी मैदान \u0916\u0921\u093c\u0947'); expect(anchorsIn(saidIn(u)).length).toBe(3); expect(anchorsIn('कुछ और')).toEqual([]);
   });
   it('the journey on the emulator asks for the very files the app gets', () => {
     const files = kotlin.find(k => k.f.endsWith('/IndicFiles.kt'))!.text, journey = readFileSync(join(ROOT, 'tests/class-listener/hear/emulator.mjs'), 'utf8');
