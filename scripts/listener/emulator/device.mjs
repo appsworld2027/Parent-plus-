@@ -74,9 +74,10 @@ export async function reach(what, look = () => find(screen(), what)) {
   for (let i = 0; i < 15; i++) { if (look()) { await wait(1); return until(`on the screen: ${what}`, 15, look); } shell('input swipe 540 1700 540 900 400'); await wait(1); }
   photo('not-reached'); throw new Error(`not on this page: ${what}`);
 }
-/** Into the field a screen reader calls so. @param {RegExp} name @param {string} words */
+/** Into the field a screen reader calls so, in place of what stands there. @param {RegExp} name @param {string} words */
 export async function write(name, words) {
   const at = await reach(name, () => field(screen(), name)); shell(`input tap ${Math.round(at.x)} ${Math.round(at.y)}`); await wait(1);
+  if (at.text) shell(`input keyevent KEYCODE_MOVE_END; input keyevent ${Array(at.text.length).fill('KEYCODE_DEL').join(' ')}`); // the form is filled in from the last class
   shell(`input text '${words.replaceAll(' ', '%s')}'`);
   await until(`"${words}" in ${name}`, 15, () => screen().some(n => n.kind.endsWith('EditText') && n.text === words));
   // The keyboard covers the lower half, and what is under it still counts as on the screen: a tap would hit a key. "Back" closes only the keyboard while it is open.

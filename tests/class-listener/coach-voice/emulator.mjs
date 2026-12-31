@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as phone from '../../../scripts/listener/emulator/device.mjs';
-import { asked, find } from '../../../scripts/listener/emulator/judge.mjs';
+import { asked, find, touchable } from '../../../scripts/listener/emulator/judge.mjs';
 import { makeSounds } from './sounds.mjs';
 
 const HOME = `/data/data/${phone.PACKAGE}`, MODEL = `${HOME}/no_backup/coach-voice-model/voice-model.onnx`, VOICE = `${HOME}/files/coach-voice`;
@@ -26,7 +26,7 @@ export const touch = (/** @type {{ x: number, y: number }} */ n) => phone.shell(
 export async function reach(what, seconds = LONG, pause = 1) {
   const x = Math.round(size.x / 2), low = Math.round(size.y * 0.75), high = Math.round(size.y * 0.35); let way = 1, before = '';
   return phone.until(`on the screen: ${what}`, seconds, async () => {
-    const list = phone.screen(), n = find(list, what); if (n && n.y > size.y * 0.06 && n.y < size.y * 0.92) return n;
+    const list = phone.screen(), n = find(list, what); if (n && touchable(n, size.y)) return n;
     const now = JSON.stringify(list.map(i => [i.text, i.desc, i.y])); if (now === before) way = -way; before = now; // the end of the page: back the other way
     phone.shell(`input swipe ${x} ${way > 0 ? low : high} ${x} ${way > 0 ? high : low} 500`); await phone.wait(pause); return null;
   });

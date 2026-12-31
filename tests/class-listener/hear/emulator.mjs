@@ -40,7 +40,7 @@ export async function walkIndic(tell = {}) {
   /** Records a class in Hindi with it. */
   const record = async (/** @type {string} */ name) => {
     const before = phone.classes(); await start(); await phone.write(/^class$/i, name); await phone.write(/^names of the children/i, 'Zorvan');
-    await tap(/^Hindi$/); await reach(/^IndicConformer Hindi/); lacks(); await tap(/^IndicConformer Hindi/); await phone.reach('start-recording'); await phone.tap('start-recording'); // it stands at the very end of the page, lower than our own `reach` touches
+    await tap(/^Hindi$/); await reach(/^IndicConformer Hindi/); lacks(); await tap(/^IndicConformer Hindi/); await tap('start-recording');
     return phone.until('a class is recorded', LONG, () => (allow() || !find(phone.screen(), 'stop-class') ? null : phone.classes().find(c => !before.includes(c) && phone.pieces(c).length)));
   };
   const heard = (/** @type {string} */ id) => phone.kept(`classes/${id}/words-indic.jsonl`).split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } });
@@ -72,7 +72,8 @@ export async function walkIndic(tell = {}) {
     const pid = phone.pid(); phone.shell(`n=0; while [ ! -f ${NOW} ] && [ $n -lt 2000000 ]; do n=$((n+1)); done; kill -${signal} ${pid}`); const at = Date.now(), stood = phone.maybe(`cat ${NOW}`); note(`the marker after signal ${signal}`, stood);
     must(stood.includes(cut), `the app died while the engine worked on this class (${signal})`); await phone.wait(10); must(phone.pid() !== pid, 'that process is gone');
     const kept = phone.pieces(cut), before = text(cut); faults.push(...judgePieces(kept, { seconds: 45 }), ...judgeKilled({ at, classFile: phone.kept(`classes/${cut}/class.json`), pieces: kept })); note(`recorded until, signal ${signal}`, kept.at(-1)?.to);
-    phone.shell(`am force-stop ${phone.PACKAGE}`); phone.open(); await phone.see('listener-shell', LONG); await reach(new RegExp(`^Open ${name}`)); phone.photo(`indic-cut-${signal}`);
+    // as a coach does, and as in the journey "killed": the recorder's service came back and closed the class, and a stop by force would throw away what it has to say
+    phone.open(); await phone.see('listener-shell', LONG); await reach(new RegExp(`^Open ${name}`)); phone.photo(`indic-cut-${signal}`);
     must(words().some(w => /The phone closed the app, so the recording was cut off/.test(w)), 'plain words say that the class was cut off'); must(phone.pieces(cut).length >= kept.length && text(cut) === before && HINDI.test(before), 'the sound and the words until then are there');
     await tap(new RegExp(`^Open ${name}`)); await transcript(`indic-cut-${signal}-transcript`);
     await start(); must(await reach(why), 'the engine rests, with its reason'); phone.photo(`indic-rests-${signal}`); must(!words().some(w => /^Download IndicConformer/.test(w)), 'and offers no download');
