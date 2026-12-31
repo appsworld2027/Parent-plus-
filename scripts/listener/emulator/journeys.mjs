@@ -5,6 +5,8 @@ import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LAB } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
+import { MODEL_BYTES, VOICE_STEPS, walk } from '../../../tests/class-listener/coach-voice/emulator.mjs';
+import { makeSounds } from '../../../tests/class-listener/coach-voice/sounds.mjs';
 import * as phone from './device.mjs';
 import { asked, find, judgeCall, judgeChosen, judgeInCall, judgeInstrument, judgeKilled, judgePieces, judgeTones, judgeTraffic, tones, tonesDue } from './judge.mjs';
 
@@ -54,9 +56,9 @@ async function record() {
 }
 const stop = async () => { await phone.tap(IDS.stop); await phone.wait(5); };
 
-/** @typedef {{ proxy: { seen: import('./proxy.mjs').Request[], proven?: boolean, alive: () => boolean }, since: number }} World */
+/** @typedef {{ proxy: { seen: import('./proxy.mjs').Request[], proven?: boolean, alive: () => boolean }, since: number, tapped?: import('./judge.mjs').Tapped }} World tapped: the one download a journey tapped */
 /** What the app sent. The limit that stays: what is inside a request is encrypted; here that hides nothing, because none at all may leave. @param {World} world */
-const traffic = world => judgeTraffic({ past: phone.past(), proxy: world.proxy.proven === true && world.proxy.alive(), requests: world.proxy.seen.filter(r => r.at >= world.since) });
+const traffic = world => judgeTraffic({ past: phone.past(), proxy: world.proxy.proven === true && world.proxy.alive(), requests: world.proxy.seen.filter(r => r.at >= world.since), ...(world.tapped && { tapped: world.tapped }) });
 /** Seconds the app is watched after a journey. */
 const AFTER = 30;
 /** While adb or ffmpeg is waited for, this program stands still, and with it the proxy: what the app sent then is only written down afterwards. So first a wait in which the proxy works, the app still open, then the judgement. @param {World} world */
@@ -108,11 +110,11 @@ export const JOURNEYS = {
   },
   /** A call comes, is taken for 20 s and ends. */
   async call() {
-    const span = { from: 0, to: 0 }; let during = '';
+    const span = { from: 0, to: 0, seconds: 0 }; let during = '';
     const id = await hear(100, async c => {
       const now = () => phone.pieces(c).at(-1)?.to ?? 0;
-      await phone.wait(30); phone.adb('emu', 'gsm', 'call', '5550100'); await phone.wait(4); phone.adb('emu', 'gsm', 'accept', '5550100'); span.from = now();
-      await phone.wait(10); during = phone.sound('call'); await phone.wait(10); phone.photo('call'); phone.adb('emu', 'gsm', 'cancel', '5550100'); span.to = now() + 10;
+      await phone.wait(30); phone.adb('emu', 'gsm', 'call', '5550100'); await phone.wait(4); phone.adb('emu', 'gsm', 'accept', '5550100'); const taken = Date.now(); span.from = now();
+      await phone.wait(10); during = phone.sound('call'); await phone.wait(10); phone.photo('call'); phone.adb('emu', 'gsm', 'cancel', '5550100'); span.seconds = (Date.now() - taken) / 1000; span.to = now() + 10;
     });
     phone.open(); await stop(); phone.photo('after-call');
     return [...judgeInCall(during), ...judgePieces(phone.pieces(id), { seconds: 100, silenced: true }), ...judgeCall(phone.pieces(id), span)];
@@ -133,6 +135,14 @@ export const JOURNEYS = {
     if (phone.classes().some(c => phone.pieces(c).length)) faults.push('something was recorded all the same');
     return faults;
   },
+  /** The coach's voice, from the greyed-out card to "Delete all" (tests/class-listener/coach-voice/emulator.mjs). The one journey in which a request may leave: the model, after the tap. */
+  async voice(world) {
+    const seen = () => world.proxy.seen.filter(r => r.at >= world.since), sounds = makeSounds();
+    return walk(sounds, VOICE_STEPS, {
+      tapping() { world.tapped = { from: Date.now(), to: NaN, sent: 0, bytes: MODEL_BYTES }; },
+      got() { if (world.tapped) Object.assign(world.tapped, { to: Date.now(), sent: seen().reduce((sum, r) => sum + r.up, 0) }); },
+    });
+  },
   /** The same as `short`, for one hour. */
   hour: () => locked(3600),
 };
@@ -140,8 +150,9 @@ export const JOURNEYS = {
 /** @param {number} seconds */
 async function locked(seconds) {
   const notes = /** @type {string[]} */ ([]);
-  const id = await hear(seconds, async () => { await phone.lock(); await phone.wait(20); if (!RUNNING()) notes.push('no visible service while the screen is locked'); });
-  await phone.unlock(); phone.photo('unlocked'); await stop(); phone.photo('after');
+  const look = (/** @type {string} */ when) => { if (!phone.dark()) notes.push(`the phone was not locked ${when}`); if (!RUNNING()) notes.push(`no visible service while the screen is locked, ${when}`); };
+  const id = await hear(seconds, async () => { await phone.lock(); await phone.wait(20); look('20 s after it was locked'); });
+  look('right before it was unlocked'); await phone.unlock(); phone.photo('unlocked'); await stop(); phone.photo('after');
   writeFileSync(join(phone.OUT, 'meters.jsonl'), phone.kept(`classes/${id}/meters.jsonl`));
   return [...notes, ...judged(id, seconds)];
 }

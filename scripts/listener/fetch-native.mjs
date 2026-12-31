@@ -21,6 +21,15 @@ export const FILES = [
   { path: 'assets/shruti-NOTICE.txt', url: `${SHRUTI}/NOTICE`, bytes: 1031, sha256: '4e2e035dfd9a58c597cb81e5d644635ce8fd2ebbd51e44cc22b8bc5bf4da8110' },
 ];
 
+/** The engine for the coach's voice (sherpa-onnx, Apache-2.0, with ONNX Runtime, MIT) and the licences the app carries. The voice model itself is got on the phone, after a tap. */
+export const VOICE_FOLDER = join(FOLDER, '../../coach-voice/native');
+/** @type {{ path: string, url: string, bytes: number, sha256: string, only?: 'linux' }[]} */
+export const VOICE_FILES = [
+  { path: 'sherpa-onnx.aar', url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-1.13.8.aar', bytes: 50129134, sha256: '633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96' },
+  { path: 'assets/sherpa-onnx-LICENSE.txt', url: 'https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v1.13.8/LICENSE', bytes: 11358, sha256: 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30' },
+  { path: 'assets/onnxruntime-LICENSE.txt', url: 'https://raw.githubusercontent.com/microsoft/onnxruntime/v1.28.2/LICENSE', bytes: 1073, sha256: '2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c' },
+];
+
 const right = (f, body) => body.length === f.bytes && createHash('sha256').update(body).digest('hex') === f.sha256;
 
 async function bodyOf(f, get, wait, patience) {
@@ -47,5 +56,5 @@ export async function fetchAll({ files = FILES, to = FOLDER, linux = false, get 
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  try { await fetchAll({ linux: process.argv.includes('--linux'), say: t => console.log(t) }); } catch (e) { console.error(e.message); process.exit(1); }
+  try { await fetchAll({ linux: process.argv.includes('--linux'), say: t => console.log(t) }); await fetchAll({ files: VOICE_FILES, to: VOICE_FOLDER, say: t => console.log(t) }); } catch (e) { console.error(e.message); process.exit(1); }
 }

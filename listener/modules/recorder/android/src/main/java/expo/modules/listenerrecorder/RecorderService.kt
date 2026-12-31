@@ -56,7 +56,7 @@ class RecorderService : Service() {
     Notices.clearStopped(this)
     val dir = Recordings.dir(this, id); var silenced = false
     val space = StatFs(filesDir.path); val look = { space.restat(filesDir.path); space.availableBytes }; var free = look(); var looked = SystemClock.elapsedRealtime()
-    val recorder = ClassRecorder(id, dir, { if (test != null) TestSound.open(this, test) else MicSource(this) }, { AacEncoder() },
+    val recorder = ClassRecorder(id, dir, { Recordings.alone(); if (test != null) TestSound.open(this, test) else MicSource(this) }, { AacEncoder() },
       { val t = SystemClock.elapsedRealtime(); if (t - looked > 5_000) { looked = t; free = look() }; free },
       SystemClock::elapsedRealtime, SystemClock::sleep, { Phone.inCall(this) }, look) { p ->
       if (p.silenced != silenced) { silenced = p.silenced; Notices.show(this, Notices.running(this, since, silenced, test != null)) }
