@@ -8,7 +8,7 @@ export type Language = 'auto' | 'en' | 'hi' | 'hinglish';
 export type ClassInfo = { id: string; name: string; plan: string; skills: string[]; /** Invented names only. */ children: string[]; engine: EngineId; ai: AiId; language: Language; startedAt: string };
 
 /** What an engine or an AI can do on this phone. `why`: shown when it is greyed out. `runsAs`: the program that really runs, e.g. a package name. */
-export type Ability<Id extends string = EngineId> = { id: Id; ready: boolean; why: string | null; runsAs: string | null; stays: 'phone' | 'leaves' | 'unknown'; cost: 'free' | 'paid'; languages: string[] };
+export type Ability<Id extends string = EngineId> = { id: Id; ready: boolean; why: string | null; runsAs: string | null; stays: 'phone' | 'leaves' | 'unknown'; cost: 'free' | 'paid'; languages: string[]; /** A model must first be downloaded: ready is false until Hearing.download is done. */ needs?: 'download' };
 
 /** score 0 to 1; null: the engine gives none. voice: does it sound like the coach; null: not measured. It marks, it never removes. */
 export type Word = { text: string; from: number; to: number; score: number | null; doubtful: boolean };
@@ -38,11 +38,17 @@ export type Recorder = {
 // ---- Hearing on the phone (listener/modules/hear) ----
 export type Hearing = {
   abilities(): Promise<Ability[]>;
+  /** After a tap only. part: 0 to 1, null: not known. Gives the ability as it is afterwards. */ download(engine: EngineId, onProgress: (part: number | null) => void): Promise<Ability>;
   /** Hears the running class from the recorder's own sound; never opens the microphone. Goes on when JavaScript sleeps and keeps what it heard in words-<engine>.jsonl. */
   live(classId: string, engine: EngineId, names: string[], language: Language): Promise<void>; stopLive(): Promise<void>;
   /** The same engines on a stretch that is already recorded. */ run(classId: string, engine: EngineId, from: number, to: number, names: string[], language: Language): Promise<Transcript>; cancel(): Promise<void>;
   transcript(classId: string, engine: EngineId): Promise<Transcript | null>; onUtterance(f: (classId: string, engine: EngineId, u: Utterance, /** false: may still change */ final: boolean) => void): () => void;
 };
+
+// ---- Later track: the coach's voice, the phone's own AI (CONTRACT.md, decision 12) ----
+/** The sample stays in coach-voice/ on the phone. Marks Utterance.voice; never removes words. enrol: the coach reads the three sentences once. */
+export type CoachVoice = { state(): Promise<{ ready: boolean; enrolled: boolean; why: string | null }>; enrol(sentence: 0 | 1 | 2): Promise<{ ok: boolean; why: string | null }>; remove(): Promise<void> };
+export type PhoneAi = { ability(): Promise<Ability<AiId>>; write(prompt: string): Promise<string> };
 
 // ---- Summary (listener/summary) ----
 export type Part = 'done' | 'worked' | 'hard' | 'child' | 'important' | 'next' | 'parent';
@@ -55,7 +61,8 @@ export type Summary = { classId: string; engine: EngineId; ai: AiId; lines: Line
 export type Summarise = (info: ClassInfo, words: Transcript, ai: AiId, gate: Gate) => Promise<Summary>;
 
 // ---- The only way out of the phone (listener/gate) ----
-export type Failure = { ok: false; code: string; left?: number };
+/** sent: the prompt, when it had already left the phone; it is shown and counted like any other. */
+export type Failure = { ok: false; code: string; left?: number; sent?: string };
 /** One picked passage, names hidden. `n` is its number in the request; the phone keeps which seconds belong to it. */
 export type ClassSummaryRequest = { engine: Exclude<AiId, 'phone-ai' | 'rules'>; language: Language; subject: string; plan: string; skills: string[]; children: string[]; passages: { n: number; text: string }[]; instruction: string | null };
 export type ClassSummaryAnswer = { ok: true; engine: string; lines: { part: Exclude<Part, 'important'>; child: string | null; text: string; quote: string; n: number }[]; dropped: { text: string; why: string }[]; sent: string; ms: number; left: number } | Failure;
@@ -67,6 +74,7 @@ export type Gate = {
 };
 
 // ---- Ratings, comparison, report ----
-export type Rating = { line: string; verdict: 'right' | 'wrong' | 'wrong-child' } | { line: null; verdict: 'missing'; part: Part; text: string };
+/** Every rating belongs to one summary: the words of one engine, written by one AI. */
+export type Rating = { engine: EngineId; ai: AiId } & ({ line: string; verdict: 'right' | 'wrong' | 'wrong-child' } | { line: null; verdict: 'missing'; part: Part; text: string });
 export type CompareRow = { classId: string; from: number; to: number; engine: EngineId; ok: boolean; why: string | null; stays: Ability['stays']; cost: Ability['cost']; ms: number | null; doubtful: number | null; wrongPercent: number | null; namesRight: number | null; namesSaid: number | null; winner: boolean };
-export type Report = { classId: string; phone: string; system: string; app: string; minutes: number; missing: number; batteryUsed: number | null; heat: Meter['heat']; memoryMb: number; summaryReadyAfter: number | null; engine: string; stays: Ability['stays']; words: number; doubtful: number; requests: number; bytes: number; ratings: Rating[] };
+export type Report = { classId: string; phone: string; system: string; app: string; minutes: number; missing: number; batteryUsed: number | null; heat: Meter['heat']; memoryMb: number; summaryReadyAfter: number | null; engine: string; ai: AiId | null; stays: Ability['stays']; words: number; doubtful: number; requests: number; bytes: number; ratings: Rating[] };
