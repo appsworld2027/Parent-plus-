@@ -7,7 +7,7 @@ Status, 31 Dec 2026 (P546): **only the short test of the first build below** is 
 **Boxes:** write PASS or FAIL for each phone. On FAIL add a screenshot and go on. If a step cannot be done, write NOT RUN and why. Names of phone settings can differ a little from phone to phone.
 
 ## First build: recording and words only (no summary)
-1. On the phone, signed in to GitHub, open the link of the build. A **zip** file is downloaded (49 MB).
+1. On the phone, signed in to GitHub, open [the link of the build](https://github.com/appsworld2027/parent-plus-/actions/runs/52948630289/artifacts/18323647630) (until 14 January 2027). A **zip** file is downloaded (49 MB).
 2. Open My Files (OnePlus: File Manager), Downloads, tap the zip, Extract. Tap `CoachPlus-ClassListener.apk`.
 3. If asked, allow this app to install unknown apps. Samsung: if Auto Blocker stops it, turn it off, and on again afterwards. If Play Protect warns: More details, Install anyway. It is our own test app; install it only from our link.
 4. Settings, Apps, Coach Plus Preview, Battery: Unrestricted.

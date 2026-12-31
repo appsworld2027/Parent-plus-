@@ -31,9 +31,11 @@ const Rate = ({ name, on, onPress }: { name: string; on: boolean; onPress: () =>
 function spanOf(l: Line, all: Map<string, Utterance>): { from: number; to: number } { const its = l.utterances.flatMap(id => all.get(id) ?? []); return l.part === 'important' && l.text.includes(' … ') && its.length === l.utterances.length ? { from: Math.min(l.from, ...its.map(u => u.from)), to: Math.max(l.to, ...its.map(u => u.to)) } : { from: l.from, to: l.to }; }
 function wholeOf(l: Line, all: Map<string, Utterance>): string | null { const its = l.utterances.flatMap(id => all.get(id) ?? []); return its.length && its.length === l.utterances.length ? its.map(u => u.words.map(x => x.text).join(' ')).join(' … ') : null; }
 const byChild = (lines: Line[], order: string[]) => { const names = [...new Set([...order, ...lines.map(l => l.child ?? '')])]; return names.map(n => [n, lines.filter(l => (l.child ?? '') === n)] as const).filter(([, l]) => l.length); };
+/** What happened to one request (listener/summary): 0 out means that it never left, 0 back that no answer came. */
+const wayOf = (x: Made['sent'][number]) => (!x.bytesOut ? 'Prepared, not sent.' : !x.bytesIn ? `May have been sent: ${size(x.bytesOut)}. No answer came back.` : `Sent ${size(x.bytesOut)}, came back ${size(x.bytesIn)}, took ${(x.ms / 1000).toFixed(1)} s.`);
 function Sent({ made }: { made: Made }) {
   if (!made.sent.length) return <P>{isCloud(made.ai) ? 'Nothing was sent to an AI.' : 'Nothing was sent. This was written on the phone.'}</P>;
-  return <>{made.sent.map((x, i) => <Card key={i} label={`Request ${i + 1}`}><H level={3}>{`Request ${i + 1} of ${made.sent.length}: ${AIS[x.ai]}`}</H><P small>{`Sent ${size(x.bytesOut)}, came back ${size(x.bytesIn)}, took ${(x.ms / 1000).toFixed(1)} s. The names were hidden before.`}</P><Text selectable style={[s.text, { fontSize: 14, lineHeight: 21 }]}>{x.body}</Text></Card>)}</>;
+  return <>{made.sent.map((x, i) => <Card key={i} label={`Request ${i + 1}`}><H level={3}>{`Request ${i + 1} of ${made.sent.length}: ${AIS[x.ai]}`}</H><P small>{`${wayOf(x)} The names were hidden before.`}</P><Text selectable style={[s.text, { fontSize: 14, lineHeight: 21 }]}>{x.body}</Text></Card>)}</>;
 }
 function Missing({ made: { engine, ai }, ratings, onRatings }: { made: Made; ratings: Rating[]; onRatings: (r: Rating[]) => void }) {
   const [part, setPart] = useState<Part>('child'), [text, setText] = useState(''), mine = ratings.flatMap(r => (r.verdict === 'missing' && r.engine === engine && r.ai === ai ? [r] : []));

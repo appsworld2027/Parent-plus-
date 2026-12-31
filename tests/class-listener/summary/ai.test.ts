@@ -47,6 +47,14 @@ describe('without the AI the rules answer, and the note says so', () => {
   it.each(['LIMIT', 'FULL', 'SLOW', 'OFFLINE', 'NEEDS_KEY', 'SIGN_IN', 'NOT_ADMIN', 'BAD_ANSWER', 'INVALID', 'something new'])('%s', async code => {
     const w = gateWith({ ok: false, code }), s = await summarise(info(), said, 'cloudflare-feedback', w.gate), rules = await summarise(info(), said, 'rules', noGate.gate); expect(s.lines).toEqual(rules.lines); expect(s.nothingHeard).toEqual(rules.nothingHeard); expect(s.note).toMatch(/fixed rules/i); expect(s.note).not.toMatch(/[A-Z]+_[A-Z]+|undefined/); expect(s.sent).toHaveLength(1); expect(JSON.parse(s.sent[0].body)).toEqual(w.seen[0]);
   });
+  it('a request that never left has no size sent; one the server refused has, and one without a connection may have left', async () => {
+    const ask = async (f: ClassSummaryAnswer) => { const w = gateWith(f), { sent: [x] } = await summarise(info(), said, 'groq-feedback', w.gate); return { x, size: new TextEncoder().encode(JSON.stringify(w.seen[0])).length }; };
+    const kept = await ask({ ok: false, code: 'SIGN_IN' }); expect(kept.x).toMatchObject({ bytesOut: 0, bytesIn: 0 });
+    const refused = await ask({ ok: false, code: 'SIGN_IN', sent: '{"as":"it left"}' }); expect(refused.x.bytesOut).toBe(refused.size); expect(refused.x.bytesIn).toBeGreaterThan(0);
+    const lost = await ask({ ok: false, code: 'OFFLINE' }); expect(lost.x).toMatchObject({ bytesOut: lost.size, bytesIn: 0 });
+    const slow = await ask({ ok: false, code: 'SLOW' }); expect(slow.x.bytesOut).toBe(slow.size);
+    const w = gateWith(() => { throw new Error('x'); }), { sent } = await summarise(info(), said, 'groq-feedback', w.gate); expect(sent).toEqual([expect.objectContaining({ bytesOut: slow.size, bytesIn: 0 })]);
+  });
   it('a gate that throws', async () => { const w = gateWith(() => { throw new Error('mira'); }), s = await summarise(info(), said, 'groq-feedback', w.gate); expect(s.lines.length).toBeGreaterThan(3); expect(s.note).toMatch(/fixed rules/i); expect(s.note).not.toMatch(/mira/); });
   it('an answer in no form', async () => { for (const lines of [null, 'x', [null, 3, {}]] as never[]) { const w = gateWith(answer(lines)), s = await summarise(info(), said, 'groq-feedback', w.gate); expect(ai(s)).toEqual([]); expect(s.note).toMatch(/fixed rules/i); } });
   it("the phone's own AI is not here yet: said, and nothing leaves", async () => { const w = gateWith({ ok: false, code: 'X' }), s = await summarise(info(), said, 'phone-ai', w.gate); expect(w.seen).toEqual([]); expect(s.sent).toEqual([]); expect(s.note).toMatch(/fixed rules/i); });
