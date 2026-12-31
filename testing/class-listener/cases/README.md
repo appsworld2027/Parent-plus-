@@ -31,3 +31,8 @@ Open, in this order:
 1. The second look: for each class a fresh agent that sees `node build.mjs --read <class>` and `class.json`, never `answers.json`, writes its own answers (child, part, utterance; important moments; children not heard; what must not be claimed); compare, settle by the text, change `answers.json` by hand. The two long classes above first. Until then the answers are **not checked by anyone else**.
 2. `docs/product/class-listener/`: ACCEPTANCE.md, SCENARIOS.csv, PHONE_SCRIPT.md (status "not ready to run"), COST.md. The tests already name CL-J-01 (the set of classes) and CL-J-02 to CL-J-07 (the scorer): keep these IDs for the examination.
 3. `check:docs`, `check:scenarios`, `python3 scripts/qa_traceability.py`, the pull request into `feat/class-listener`.
+
+Asked by the orchestrator after contract commit c73dad2dc, for step 2 (acceptance rows and scenarios):
+- A recogniser that has INTERNET permission is refused and hears nothing; no cloud backup and no phone-to-phone transfer of recordings; a call pauses Android's words and they catch up.
+- A model download only after a tap; ratings and summaries kept apart for each engine and AI; Delete all also removes the coach's voice sample.
+- The hour's traffic holds only sign-in, its renewal, the engine list and a tapped model download, unless a summary or a tapped piece is sent.
