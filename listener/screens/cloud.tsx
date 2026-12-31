@@ -23,10 +23,10 @@ export function useCloud(gate: Gate): Cloud {
   }), [at, ask, gate]);
 }
 
-export function SignIn({ cloud, why }: { cloud: Cloud; why: string }) {
+export function SignIn({ cloud, why, about = 'Everything on the phone works without it.' }: { cloud: Cloud; why: string; about?: string }) {
   const [email, setEmail] = useState(''), [password, setPassword] = useState('');
   if (cloud.state === 'in') return <View style={s.row}><P small>You are signed in.</P><Button label="Sign out" onPress={() => void cloud.signOut()} /></View>;
-  if (cloud.state === 'sign-in') return <Card label="Sign in"><H>Sign in</H><P small>The same Admin sign-in as the Voice lab. Everything on the phone works without it.</P><Say tone="bad">{cloud.say}</Say>
+  if (cloud.state === 'sign-in') return <Card label="Sign in"><H>Sign in</H><P small>The same Admin sign-in as the Voice lab. {about}</P><Say tone="bad">{cloud.say}</Say>
     <Field label="E-mail address" value={email} onChange={setEmail} email /><Field label="Password" value={password} onChange={setPassword} secret />
     <Button label="Sign in" kind="main" off={!email.trim() || !password} onPress={() => { setPassword(''); void cloud.signIn(email, password); }} /></Card>;
   return <View style={s.stack}><Say tone="warn">{cloud.say}</Say><Button label={cloud.state === 'asking' ? 'Asking the cloud…' : why} off={cloud.state === 'asking'} onPress={() => void cloud.ask()} /></View>;

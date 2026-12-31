@@ -13,8 +13,8 @@ export function utterances(words: number, perLine = 12): Utterance[] {
 export const transcript = (words = 48, more: Partial<Transcript> = {}): Transcript => { const u = utterances(words); return { classId: ID, engine: 'shruti', runsAs: 'cactus 4.2.2', stays: 'phone', from: 0, to: u.at(-1)?.to ?? 0, utterances: u, ms: 900, gaps: [], ...more }; };
 export const line = (id: string, more: Partial<Line> = {}): Line => ({ id, part: 'done', child: null, important: null, text: 'The class did forward rolls.', quote: 'अब फिर से करते हैं', utterances: ['u0'], from: 4, to: 6.5, by: 'rules', ...more });
 export const LINES: Line[] = [
-  line('1'), line('2', { part: 'worked', text: 'Slow walking on the beam worked.', quote: 'धीरे चलो well done', from: 8, to: 9 }), line('3', { part: 'hard', text: 'Straight arms were hard.', quote: 'हाथ सीधे रखो', from: 2, to: 3 }),
-  line('4', { part: 'child', child: 'Mira', text: 'Mira rolled well.', quote: 'मीरा बहुत अच्छा', from: 0, to: 1.2 }), line('5', { part: 'important', child: 'Kabir', important: 'injury', text: 'Kabir hurt his knee.', quote: 'Kabir knee', from: 11, to: 12 }),
+  line('1'), line('2', { part: 'worked', text: 'Slow walking on the beam worked.', quote: 'धीरे चलो well done', utterances: ['u1'], from: 8, to: 9 }), line('3', { part: 'hard', text: 'Straight arms were hard.', quote: 'हाथ सीधे रखो', from: 2, to: 3 }),
+  line('4', { part: 'child', child: 'Mira', text: 'Mira rolled well.', quote: 'मीरा बहुत अच्छा', from: 0, to: 1.2 }), line('5', { part: 'important', child: 'Kabir', important: 'injury', text: 'Kabir hurt his knee.', quote: 'Kabir knee', utterances: ['u2'], from: 11, to: 12 }),
   line('6', { part: 'next', text: 'Try the roll again on Thursday.', from: 5, to: 6 }), line('7', { part: 'parent', child: 'Mira', text: 'Mira did a good forward roll today.', quote: 'मीरा बहुत अच्छा', from: 0, to: 1.2 }),
 ];
 export const summary = (more: Partial<Summary> = {}): Summary => ({ classId: ID, engine: 'shruti', ai: 'rules', lines: LINES, nothingHeard: ['Zoya'], dropped: [], sent: [], ms: 300, note: null, ...more });
@@ -37,12 +37,12 @@ export function phone(start: { files?: Record<string, string>; status?: Partial<
     start: async id => { did('start', id); say({ state: 'recording', classId: id, seconds: 0, missing: 0, reason: null }); }, stop: async () => { did('stop'); say({ state: 'stopped', reason: 'asked' }); },
     status: async () => now, onStatus: f => { onStatus.add(f); return () => onStatus.delete(f); }, recovered: async () => start.recovered ?? [], pieces: async () => start.pieces ?? pieces(), meters: async () => start.meters ?? [meter(0, 90), meter(3600, 80)],
     cut: async () => 'cut.wav', play: async (id, from, to) => { did('play', id, from, to); }, pause: async () => { did('pause'); }, onPlay: f => { onPlay.add(f); return () => onPlay.delete(f); },
-    read: async (id, name) => files.get(`${id}/${name}`) ?? null, write: async (id, name, text) => { did('write', id, name); files.set(`${id}/${name}`, text); }, bytes: async () => new Uint8Array(),
-    drop: async (id, name) => { files.delete(`${id}/${name}`); }, classes: async () => [...new Set([...files.keys()].map(k => k.split('/')[0]))], remove: async id => { did('remove', id); for (const k of [...files.keys()]) if (k.startsWith(`${id}/`)) files.delete(k); }, removeAll: async () => { did('removeAll'); files.clear(); },
+    read: async (id, name) => files.get(`${id}/${name}`) ?? null, write: async (id, name, text) => { did('write', id, name); if (name !== 'class.json' && !files.has(`${id}/class.json`)) throw new Error('This class is not on the phone.'); files.set(`${id}/${name}`, text); }, bytes: async () => new Uint8Array(), drop: async (id, name) => { did('drop', id, name); },
+    classes: async () => [...new Set([...files.keys()].map(k => k.split('/')[0]))], remove: async id => { did('remove', id); for (const k of [...files.keys()]) if (k.startsWith(`${id}/`)) files.delete(k); }, removeAll: async () => { did('removeAll'); files.clear(); },
   };
   const hearing: Hearing = {
     abilities: async () => start.abilities ?? ABILITIES, download: async (id, on) => { did('download', id); on(0.5); return ability(id, { languages: ['hi'] }); }, live: async (...a) => { did('live', ...a); }, stopLive: async () => { did('stopLive'); }, cancel: async () => { did('cancel'); },
-    run: async (...a) => { did('run', ...a); return transcript(24); }, transcript: async () => (start.transcript === undefined ? transcript() : start.transcript), onUtterance: f => { onWords.add(f); return () => onWords.delete(f); },
+    run: async (...a) => { did('run', ...a); return transcript(24); }, transcript: async (id, engine) => { const f = files.get(`${id}/words-${engine}.jsonl`), base = start.transcript === undefined ? transcript() : start.transcript; return f === undefined ? base : { ...(base ?? transcript(0, { runsAs: '' })), utterances: f.split('\n').filter(Boolean).map(l => JSON.parse(l) as Utterance) }; }, onUtterance: f => { onWords.add(f); return () => onWords.delete(f); },
   };
   const gate: Gate = {
     signIn: async (email, _password) => { did('signIn', email); if (start.admin === false) return { ok: true, admin: false }; signed = true; return { ok: true, admin: true }; }, signOut: async () => { did('signOut'); signed = false; },
