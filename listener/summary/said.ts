@@ -50,11 +50,16 @@ export const refuses = (b: Stretch): boolean => REFUSED.test(wholeOf(b).s);
 const BREATH = 4;
 /** The next breath: the first words within four seconds that are more than "ok" or "haan". */
 function nextOf(all: Stretch[], i: number): Stretch | null { for (let n = i + 1; n < all.length && all[n].from - all[i].to < BREATH; n++) if (!all[n].tokens.every(t => SMALL.test(t.c))) return all[n]; return null; }
-/** The next breath takes back what this stretch says well of its child (decision 23c). Words for another child alone, for everybody, or of something gone wrong are a new thing by then: only right behind (AT_ONCE) they count, in takeBack. */
+/** The next breath takes back what this stretch says well of its child (decision 23c). Words for everybody, or of something gone wrong, are a new thing by then: only right behind (AT_ONCE) they count, in takeBack. Another child: passedOn. */
 export function unsaid(all: Stretch[], i: number, orders: Orders): boolean {
   const next = nextOf(all, i); if (!next) return false; const kid = all[i].tokens.find(t => t.kid !== null)?.kid ?? null, { s } = wholeOf(next);
   const called = next.tokens.flatMap(t => t.kid ?? t.near ?? []);
   if (EVERYONE.test(s) || (called.length && !called.includes(kid ?? -1))) return false; return declines(s, orders) && (refuses(next) || !next.pieces.some(p => { const m = momentOf(p); return !!m && m.important !== 'first-success'; }));
+}
+/** The next breath names another child: what was said well may be that child's, unless it is closed praise or a plain instruction for the other one (decision 22). In doubt nobody has it. */
+export function passedOn(all: Stretch[], i: number, orders: Orders): boolean {
+  const kid = all[i].tokens.find(t => t.kid !== null)?.kid ?? null, next = nextOf(all, i); if (!next || kid === null || !next.tokens.some(t => (t.kid !== null && t.kid !== kid) || (t.near !== null && t.near !== kid))) return false;
+  const { s } = wholeOf(next); return !orders.praises(s) && !orders.cheers(s) && !orders.instructs(s.replace(/^(?:(?:no|nahi) )+(?=@)/, ''));
 }
 /** The next breath begins with a refusal, whoever it is for: enough against a first success and against a class line. */
 export const refusedNext = (all: Stretch[], i: number): boolean => { const next = nextOf(all, i); return !!next && refuses(next); };

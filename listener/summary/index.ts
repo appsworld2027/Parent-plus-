@@ -6,7 +6,7 @@ import type { ClassInfo, ClassSummaryAnswer, ClassSummaryRequest, Gate, Importan
 import { hiding, mayLeave, type Hidden, type Known, type Names } from './guard';
 import { ordersOf, takesBack, type Orders } from './order';
 import { eventsOf, heldBack, ranked, type Event, type Heard } from './events';
-import { chosen, corrects, ofClass, piecesIn, planned, refusedNext, saidAbout, unsaid, wholeOf, type OfClass } from './said';
+import { chosen, corrects, ofClass, piecesIn, planned, passedOn, refusedNext, saidAbout, unsaid, wholeOf, type OfClass } from './said';
 import { AT_ONCE, piecesOf, sourceOf, together, type Piece, type Stretch } from './pieces';
 import { touchy } from './harm';
 import { aboutChild, activityIn, instructs, momentOf, onlyCalled, onlyRuns, OTHER_ONE, praises, skillsOf, surelyOne, troubles, WISH, type Moment, type Said } from './rules';
@@ -34,12 +34,12 @@ const may = (p: Piece) => p.kids.length < 2 && !p.mixed;
 const key = (t: string) => (t.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(plain).join(' '), said = (p: Piece) => key(sourceOf(p).quote);
 const lineOf = (p: Piece, part: Line['part'], child: string | null, important: Line['important'] = null): Own => { const { quote, from, to } = sourceOf(p); return { part, child, important, text: quote, quote, utterances: [p.u.id], from, to, by: 'rules' }; };
 
-/** Whatever follows less than 1.5 seconds behind praise may take it back: a refusal, another name, a sign that something is wrong (decision 22). Later, in the next breath, only a refusal does (decision 23c). */
+/** Whatever follows less than 1.5 seconds behind praise may take it back: a refusal, another name, a sign that something is wrong (decision 22). Later, in the next breath, only a refusal or another name does (decision 23c). */
 function takeBack(all: Stretch[], orders: Orders): void {
   for (const [i, a] of all.entries()) {
     const kid = a.tokens.find(t => t.kid !== null)?.kid; if (kid === undefined) continue;
     for (let n = i + 1; n < all.length && all[n].from - a.to < AT_ONCE && !a.taken; n++) { const b = all[n], other = b.tokens.some(t => (t.kid !== null && t.kid !== kid) || (t.near !== null && t.near !== kid)); a.taken = takesBack(b.s, other, orders) || b.pieces.some(p => { const m = momentOf(p); return m ? m.important !== 'first-success' : !orders.instructs(b.s) && worry(p, false, instructs(p.s)); }); }
-    a.taken ||= unsaid(all, i, orders);
+    a.taken ||= unsaid(all, i, orders) || passedOn(all, i, orders);
   }
 }
 type Each = { p: Piece; m: Moment | null; about: Said | null; runs: boolean; look: boolean };
@@ -86,7 +86,7 @@ async function read(info: ClassInfo, words: Transcript, names: Names, known: Kno
     for (const w of new Set(each.map(x => x.p.whole))) {
       const own = each.filter(x => x.p.whole === w), i = place.get(w)!, p = wholeOf(w); if (alarmed || own.some(x => told.has(x.p)) || own.every(x => x.runs) || (tainted && !corrects(p))) continue;
       // The AI, once asked, may see every stretch but those of an event; events, names and unknown words are judged where it is packed (decision 23e).
-      const ours = ofClass(p, activity, w.from / (words.to || 1)), weight = ours?.part === 'next' ? null : saidAbout(p, { all: wholes, i, others }, orders), cls = weight === null ? ours : null, first = own.some(x => x.m?.important === 'first-success');
+      const ours = ofClass(p, activity, w.from / (words.to || 1)), first = own.some(x => x.m?.important === 'first-success'), weight = ours?.part === 'next' || (first && w.taken) ? null : saidAbout(p, { all: wholes, i, others }, orders), cls = weight === null ? ours : null;
       if (first && gone(p)) continue; if (may(p) && !tainted) out.picked.push({ piece: p, kids: p.kids, weight: weight ?? (cls ? 2 + cls.weight : 0), sure: !!cls || (orders.praises(p.s) && !w.taken) });
       if (weight !== null) { const good = orders.praises(p.s) && !w.taken && each.every(x => x.runs || orders.praises(wholeOf(x.p.whole).s)); out.facts.push({ kid: p.kids[0], piece: p, good, praise: good, weight: weight + (first ? 3 : 0) }); }
       else if (cls && !(cls.part === 'done' && refused(p))) classes.push(cls);
@@ -138,9 +138,10 @@ type Raw = Extract<ClassSummaryAnswer, { ok: true }>['lines'][number];
 function believe(l: Raw, passages: Passage[], r: Read, names: Names, show: (t: string) => string): Own | string {
   if (!MAY_WRITE.includes(l.part)) return 'An AI may not write this part.';
   const p = passages.find(x => x.n === l.n); if (!p) return 'It names a passage that was never sent.'; const kid = l.child === null ? null : names.children.findIndex((_, i) => labelOf(i) === l.child); if (kid === -1 || (kid !== null && !p.piece.kids.includes(kid))) return 'It is about a child who is not named in these words.';
+  const fact = r.facts.find(f => f.kid === kid && f.piece === p.piece); if (!fact && p.piece.whole.taken) return 'The coach took it back, or may have meant another child.';
   const others = (l.text.match(LABEL) ?? []).filter(x => x !== l.child); if (others.length) return 'It speaks of another child as well.'; if ((l.part === 'child' || l.part === 'parent') && kid === null) return 'It does not say which child it is about.';
   if (kid !== null && l.part !== 'child' && l.part !== 'parent' && l.part !== 'next') return 'One child does not belong in a line about the class.';
-  const fact = r.facts.find(f => f.kid === kid && f.piece === p.piece); if ((l.part === 'child' || l.part === 'parent') && !fact) return 'The words do not say this about the child.';
+  if ((l.part === 'child' || l.part === 'parent') && !fact) return 'The words do not say this about the child.';
   if (l.part === 'parent' && (!fact!.praise || !evidence(r.facts, kid!))) return 'Too little was said about this child for a message to the parents.';
   // A capital inside the sentence that nobody said is a name the AI made up.
   const spokenHere = new Set(key(p.text).split(' ')), strange = [...l.text.replace(LABEL, 'she').matchAll(/(?<=[\p{L}\p{M},;:] +)\p{Lu}[\p{L}\p{M}]+/gu)].find(m => !spokenHere.has(plain(m[0])) && !isKnown(m[0])); if (strange) return 'It holds a name that nobody said.';
