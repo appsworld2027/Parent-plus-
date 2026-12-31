@@ -19,9 +19,9 @@ Ready for an independent look, 31 Dec 2026 (P524). Requirement: `docs/product/cl
 
 Beside it: `AndroidRecogniser` (recogniser, pipe, languages, download), `Engines` (abilities; `ready` opens one engine or refuses), `Hearings` (live, run, transcript for the whole app), `ListenerHearModule`; build.gradle, manifest, `expo-module.config.json`. `index.ts` puts on the marks (step 3; every engine's own low score counts, it only ever adds a mark) per utterance, names from `live` or from class.json. On an Intel emulator Shruti is greyed out ("no build for this kind of processor") and `stand-in` gives words. For Shruti `auto` and `hinglish` mean: she finds the language herself.
 
-**Compiled** in a scratch merge with the shell (ee0c43f1) and the recorder (ad70ecec7): @@APK@@ NDK 27.1.12297006, the one of `scripts/install-android-sdk.py`; P510 used 27.2. The arm64 engine linked with 27.1 gave words for a computer voice under an emulated ARM processor (qemu), so 27.1 stays.
+**Compiled** in a scratch merge with the shell (ee0c43f1) and the recorder (ad70ecec7): `:app:assembleRelease` made the whole app for arm64 and x86_64 (75 MB) with recorder, hearing, engine, model and its licence in it; the shell's checks of the APK (permissions, no backup, 16 KB pages) pass. NDK 27.1.12297006, the one of `scripts/install-android-sdk.py`; P510 used 27.2. The arm64 engine linked with 27.1 gave words for a computer voice under an emulated ARM processor (qemu), so 27.1 stays.
 
-Tests, 31 Dec: `gradle -p tests/class-listener/hear/kotlin test` 85 pass, 5 need the real engine and are skipped; `npx vitest run tests/class-listener/hear` @@VT@@. An hour of words (9,900) is marked in 0.7 s on a computer.
+Tests, 31 Dec: `gradle -p tests/class-listener/hear/kotlin test` 85 pass, 5 need the real engine and are skipped; `npx vitest run tests/class-listener/hear` 23 pass. An hour of words (9,900) is marked in 0.7 s on a computer.
 
 To compile by hand: first `node scripts/listener/fetch-native.mjs`; Java 17 for Gradle beside 21. When Maven Central answers 429: Google's mirror `https://maven-central.storage-download.googleapis.com/maven2` in an init script outside the repository, before all others.
 
