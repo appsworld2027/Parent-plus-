@@ -23,7 +23,7 @@ describe('the Android preview workflow', () => {
     for (const name of ['listener-android', 'listener-emulator', 'listener-ios']) {
       expect(job(name), name).toMatch(/permissions:\n {6}contents: read\n(?! {6}\w+: write)/);
       expect(job(name), name).not.toMatch(/secrets\.|: write|continue-on-error|\|\| true/);
-for (const line of job(name).split('\n').filter(l => l.includes('${{ inputs.'))) expect(line, name).toMatch(/^ {6}JOURNEYS: /); // what is typed at the start reaches a script only as a variable
+for (const line of job(name).split('\n').filter(l => l.includes('${{ inputs.'))) expect(line, name).toMatch(/^ {6}JOURNEYS: |^ {10}run-id: /); // what is typed at the start reaches a script only as a variable
     }
   });
   it('SHELL-23 the APK job checks its tests and the APK, without the full check of the live app', () => {

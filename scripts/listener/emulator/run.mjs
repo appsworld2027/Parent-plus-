@@ -1,5 +1,5 @@
 // Runs the asked journeys (JOURNEYS=start,short,...; "all" is every one) on the emulator and writes artifacts/emulator/results.json. Ends well only when every one of them passed.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as phone from './device.mjs';
 import { JOURNEYS, NotRun } from './journeys.mjs';
@@ -10,7 +10,7 @@ const said = (process.env.JOURNEYS || 'start').split(',').map(s => s.trim()).fil
 const unknown = asked.filter(n => !Object.hasOwn(JOURNEYS, n)); if (unknown.length) throw new Error(`Unknown journeys: ${unknown.join(', ')}. There are: ${Object.keys(JOURNEYS).join(', ')}`);
 phone.soundCard();
 const emulator = await phone.boot(), proxy = await startProxy(), /** @type {{ name: string, status: string, faults: string[], seconds: number, requests: import('./proxy.mjs').Request[] }[]} */ results = [];
-const about = { android: phone.shell('getprop ro.build.version.release'), page: phone.shell('getconf PAGE_SIZE') };
+const about = { apk: JSON.parse(readFileSync('artifacts/listener-build.json', 'utf8')).sourceSha, android: phone.shell('getprop ro.build.version.release'), page: phone.shell('getconf PAGE_SIZE') };
 try {
   phone.install('artifacts/CoachPlus-ClassListener.apk');
   for (const name of asked) {
