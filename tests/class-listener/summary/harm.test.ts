@@ -41,7 +41,9 @@ describe('heard, or not', () => {
 
 describe('whose praise it is', () => {
   it.each(['mira wait very good jump', 'mira ruko bahut accha jump', 'wait mira very good jump', 'mira come here very good jump', 'mira sit down well done', 'मीरा रुको बहुत अच्छा', 'mira stop good job'])('to nobody: %s', async say => { expect(childless(await run(say))).toEqual([]); });
-  it.each(['very good mira sit down', 'mira very good come here', 'mira stand straight very good'])('still hers: %s', async say => { expect(childless(await run(say)).map(l => l.child)).toEqual(['Mira']); });
+  // Hers most likely, but something is left over behind the praise or before it: the closed order gives no line (decision 22), and the words are listed.
+  it.each(['very good mira sit down', 'mira very good come here', 'mira stand straight very good'])('no line since decision 22, and listed: %s', async say => { const s = await run(say); expect(childless(s)).toEqual([]); expect(s.dropped.map(d => d.text)).toEqual([say]); });
+  it.each(['very good mira', 'mira very good', 'mira straight legs'])('still hers: %s', async say => { expect(childless(await run(say)).map(l => l.child)).toEqual(['Mira']); });
   it.each(['mira if you do it well i will be happy', 'mira i want you to do it well', 'mira agar accha kiya to maza aayega', 'mira you will do it well', 'mira i wish you worked hard', 'मीरा अगर अच्छा किया तो ताली'])('a wish or a condition is no fact: %s', async say => { expect(childless(await run(say))).toEqual([]); });
   it('a child called Raha is not every "raha"', async () => { const s = await summarise(info({ children: ['Raha', 'Mira'] }), heard('accha kar raha hai', 'bahut accha kar raha', 'अच्छा कर रहा है', 'very good raha'), 'rules', noGate.gate); expect(childless(s).filter(l => l.part === 'child').map(l => [l.child, l.quote])).toEqual([['Raha', 'very good raha']]); });
 });

@@ -37,7 +37,8 @@ describe('names (handover of P530, 5 and 6)', () => {
   it.each(['bina', 'skip', 'buddy', 'north', 'west', 'east', 'sikha', 'gino', 'maja', 'tali', 'mara', 'lena', 'bunny', 'tiger', 'simple', 'lovely', 'champ'])('praise of somebody called %s goes to no other child', async n => { expect((await kid(`very good ${n} mira bend your knees`, ['Mira'])).to).toEqual([]); });
   it('"bina" is still "without"', async () => { const s = await summarise(info(), heard('mira ne bina madad kiya'), 'rules', noGate.gate); expect(s.lines.filter(l => l.part === 'important').map(l => [l.important, l.child])).toEqual([['first-success', 'Mira']]); });
   it('गुरप्रीत is Gurpreet', async () => { expect(await kid('गुरप्रीत बहुत अच्छा बैलेंस', ['Gurpreet', 'Mira'])).toEqual({ to: ['Gurpreet'], nothing: ['Mira'] }); });
-  it('ओमकार may be Omkar: no line, and not "nothing heard"', async () => { expect(await kid('ओमकार बहुत अच्छा बैलेंस', ['Omkar', 'Mira'])).toEqual({ to: [], nothing: ['Mira'] }); });
+  it('ओमकार is Omkar: the same letters in the other script (decision 22)', async () => { expect(await kid('ओमकार बहुत अच्छा बैलेंस', ['Omkar', 'Mira'])).toEqual({ to: ['Omkar'], nothing: ['Mira'] }); });
+  it('ओमकारा is not: no line, and not "nothing heard"', async () => { expect((await kid('ओमकारा बहुत अच्छा बैलेंस', ['Omkar', 'Mira'])).to).toEqual([]); });
 });
 describe('sentences of the old test for "ordinary", now asked of the summary itself', () => {
   const run = (say: string) => summarise(info({ children: BLIND }), heard(say), 'rules', noGate.gate);

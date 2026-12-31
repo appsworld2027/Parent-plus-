@@ -5,9 +5,13 @@ import { alarm, calls, plain, same } from './words';
 
 /** c: the word in the one spelling of the rules; "@" a child of the list, "#" a word nobody knows, perhaps a name. at: its word in the stretch, to: its last word ("priya sharma"). */
 export type Token = { c: string; at: number; to: number; kid: number | null; /** A name that is most likely this child's, but not surely: no line, and not "nothing heard" either. */ near: number | null; doubt: boolean; end: '' | '.' | '?' | ','; /** One full stop, and a space or nothing behind it: the speech surely ends here. */ stop: boolean; gap: number };
-export type Piece = { u: Utterance; tokens: Token[]; /** The tokens as one text, for the patterns. */ s: string; /** Children in it, each once. */ kids: number[]; /** Several children, joined by "and": what is said is said of each. */ joined: boolean; question: boolean; /** More than one child stands in the stretch this was cut from, or a name stands alone beside it: whose it is nobody can say, so it gives no line about a child and never leaves (CONTRACT.md, decision 18). */ mixed: boolean };
+export type Piece = { u: Utterance; tokens: Token[]; /** The tokens as one text, for the patterns. */ s: string; /** Children in it, each once. */ kids: number[]; /** Several children, joined by "and": what is said is said of each. */ joined: boolean; question: boolean; /** More than one child stands in the stretch this was cut from, or a name stands alone beside it: whose it is nobody can say, so it gives no line about a child and never leaves (CONTRACT.md, decision 18). */ mixed: boolean; whole: Stretch };
+/** All that was said up to a sure end, turn words included: praise is judged on this, never on a piece (CONTRACT.md, decision 22). */
+export type Stretch = { s: string; tokens: Token[]; pieces: Piece[]; from: number; to: number; question: boolean; /** What followed at once took it back, or may have. */ taken: boolean };
 
-const SILENCE = 0.45, LONG = 12, AT_ONCE = 1.5;
+const SILENCE = 0.45, LONG = 12;
+/** Seconds in which the next words may still speak of the ones before. */
+export const AT_ONCE = 1.5;
 const TURN = /^(?:now|ab|abhi|next|chalo|ok|okay|phir|then|but|lekin|magar|and|aur)$/, FILLER = /^(?:accha|ok|okay|ji|haan|hey|oye|arre|so|and|aur|now|ab|chalo|hello|hi|yes|beta|please)$/;
 /** Behind a silence these words go on with, or take back, what was said before it. */
 const GOES_ON = /^(?:and|aur|or|ya|no|nahi|matlab)$/, goesOn = (tokens: Token[]) => GOES_ON.test(tokens[0]?.c ?? '') || (tokens[0]?.c === 'i' && tokens[1]?.c === 'mean');
@@ -62,11 +66,11 @@ export function piecesOf(u: Utterance, names: Names, known: Known): Piece[] {
   // Only a sure end parts two children. A turn ("now", "and") parts what is said, not who is meant; a word nobody knows right behind a turn may be one more child.
   const crowded = (n: number) => { const own = cuts.filter((_, i) => stretch[i] === n), kids = kidsOf(own.flat()).length; return kids > 1 || (kids > 0 && own.some((c, i) => i > 0 && c.slice(0, 2).some(t => t.c === '#'))); };
   // "kabir, ab ghutne modo": the correction behind the turn is still for the one who was called. Praise there is not: it may be for anybody.
-  const out: Piece[] = [];
+  const out: Piece[] = [], wholes = Array.from({ length: stretch[stretch.length - 1] + 1 }, (_, n): Stretch => { const own = cuts.filter((_c, i) => stretch[i] === n).flat(), last = own[own.length - 1]; return { s: textOf(own), tokens: own, pieces: [], from: u.words[own[0].at].from, to: u.words[last.to].to, question: own.some(t => t.end === '?'), taken: false }; });
   for (let i = 0; i < cuts.length; i++) {
-    let part = cuts[i]; const behind = cuts[i + 1], crowd = crowded(stretch[i]);
+    let part = cuts[i]; const behind = cuts[i + 1], own = wholes[stretch[i]], crowd = crowded(stretch[i]);
     if (behind && stretch[i + 1] === stretch[i] && bare(part) && !/[.?]/.test(part[part.length - 1].end) && /^(?:ab|now)$/.test(behind[0].c) && !kidsOf(behind).length && !behind.some(t => t.c === '#' || /^(?:good|accha|acchi|acche|great|nice|well|shabash|wah|badhiya|kamaal|excellent|super|perfect|tum|you|aao|come|turn|bari)$/.test(t.c))) { part = [...part, ...behind]; i++; }
-    const kids = kidsOf(part); out.push({ u, tokens: part, s: textOf(part), kids, joined: kids.length > 1 && inOneRow(part), question: part.some(t => t.end === '?'), mixed: mixed || crowd });
+    const kids = kidsOf(part), piece: Piece = { u, tokens: part, s: textOf(part), kids, joined: kids.length > 1 && inOneRow(part), question: part.some(t => t.end === '?'), mixed: mixed || crowd, whole: own }; own.pieces.push(piece); out.push(piece);
   }
   return out;
 }

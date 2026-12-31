@@ -4,7 +4,8 @@ import { CLASS, CLASS_CUT, tokensOf } from '../../supabase/functions/_shared/voi
 import { labelOf } from '../../supabase/functions/_shared/review/names.ts';
 import type { ClassInfo, ClassSummaryAnswer, ClassSummaryRequest, Gate, Important, Line, Sent, Summarise, Summary, Transcript, Utterance } from '../core/types';
 import { hiding, mayLeave, type Hidden, type Known, type Names } from './guard';
-import { piecesOf, sourceOf, together, type Piece } from './pieces';
+import { ordersOf, takesBack, type Orders } from './order';
+import { AT_ONCE, piecesOf, sourceOf, together, type Piece, type Stretch } from './pieces';
 import { touchy } from './harm';
 import { aboutChild, aboutClass, activityIn, instructs, momentOf, onlyCalled, onlyRuns, OTHER_ONE, praises, skillsOf, surelyOne, troubles, WISH, type ClassPart } from './rules';
 import { strangeWord, turned } from './says';
@@ -13,7 +14,7 @@ import { AI_OFF } from './switch';
 import { isKnown, plain, same } from './words';
 
 type Own = Omit<Line, 'id'>;
-type Fact = { kid: number; piece: Piece; good: boolean; /** It and its whole stretch match the closed pattern of praise. */ praise: boolean; weight: number };
+type Fact = { kid: number; piece: Piece; good: boolean; /** It and all that was said with it is praise of this child. */ praise: boolean; weight: number };
 type Read = { /** Every piece of the class, in order. */ pieces: Piece[]; /** Stretches without one word in them. */ wordless: Utterance[]; facts: Fact[]; lines: Own[]; /** The pieces a line stands on: what stands under no line that is shown is listed as not understood. */ stands: Map<Own, Piece[]>; heard: Set<number>; picked: { piece: Piece; kids: number[]; weight: number }[] };
 /** Exactly these words: the scorer of the test classes reads them. */
 const UNCLEAR = 'not understood';
@@ -28,9 +29,17 @@ const may = (p: Piece) => p.kids.length < 2 && !p.mixed;
 const key = (t: string) => (t.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(plain).join(' '), said = (p: Piece) => key(sourceOf(p).quote);
 const lineOf = (p: Piece, part: Line['part'], child: string | null, important: Line['important'] = null): Own => { const { quote, from, to } = sourceOf(p); return { part, child, important, text: quote, quote, utterances: [p.u.id], from, to, by: 'rules' }; };
 
+/** Whatever follows less than 1.5 seconds behind praise may take it back: a refusal, another name, a sign that something is wrong (decision 22). */
+function takeBack(all: Stretch[], orders: Orders): void {
+  for (const [i, a] of all.entries()) {
+    const kid = a.tokens.find(t => t.kid !== null)?.kid; if (kid === undefined) continue;
+    for (let n = i + 1; n < all.length && all[n].from - a.to < AT_ONCE && !a.taken; n++) { const b = all[n], other = b.tokens.some(t => (t.kid !== null && t.kid !== kid) || (t.near !== null && t.near !== kid)); a.taken = takesBack(b.s, other, orders) || b.pieces.some(p => { const m = momentOf(p); return m ? m.important !== 'first-success' : !orders.instructs(b.s) && worry(p, false, instructs(p.s)); }); }
+  }
+}
 async function read(info: ClassInfo, words: Transcript, names: Names, known: Known): Promise<Read> {
-  const breathe = breather(), activity = activityIn(skillsOf(info)), out: Read = { pieces: [], wordless: [], facts: [], lines: [], stands: new Map(), heard: new Set(), picked: [] }, seen = new Map<ClassPart, { said: string; what: string; l: Own }[]>(), moments: { l: Own; tag: string; said: string; last: number }[] = [];
+  const breathe = breather(), skills = skillsOf(info), activity = activityIn(skills), orders = ordersOf(skills), out: Read = { pieces: [], wordless: [], facts: [], lines: [], stands: new Map(), heard: new Set(), picked: [] }, seen = new Map<ClassPart, { said: string; what: string; l: Own }[]>(), moments: { l: Own; tag: string; said: string; last: number }[] = [];
   const all: Piece[][] = []; for (const u of words.utterances) { await breathe(); if (!u.words.length) continue; const own = piecesOf(u, names, known); if (!own.length) { out.wordless.push(u); continue; } if (all.length) together(all[all.length - 1], own); all.push(own); out.pieces.push(...own); }
+  takeBack([...new Set(out.pieces.map(p => p.whole))], orders);
   /** The same words once more: the line that stands already has one more source. */
   const again = (l: Own, p: Piece) => { if (!l.utterances.includes(p.u.id)) l.utterances.push(p.u.id); out.stands.get(l)!.push(p); };
   const add = (l: Own, p: Piece) => { out.lines.push(l); out.stands.set(l, [p]); };
@@ -40,14 +49,15 @@ async function read(info: ClassInfo, words: Transcript, names: Names, known: Kno
     if (before) { before.last = l.to; again(before.l, p); } else { moments.push({ l, tag, said: said(p), last: l.to }); add(l, p); }
   };
   for (const pieces of all) {
-    await breathe(); const { u } = pieces[0], each = pieces.map(p => { const m = momentOf(p), about = aboutChild(p, activity), runs = onlyRuns(p); return { p, m, about, runs, look: !runs && (!m || m.important === 'first-success') && worry(p, !!m || praises(p.s) || !!about?.good, instructs(p.s)) }; });
+    await breathe(); const { u } = pieces[0], each = pieces.map(p => { const m = momentOf(p), about = aboutChild(p, orders), runs = onlyRuns(p); return { p, m, about, runs, look: !runs && (!m || m.important === 'first-success') && worry(p, !!m || praises(p.s) || !!about?.good, instructs(p.s)) }; });
     // Something to look at taints the whole stretch: whom the words beside it are about, nobody can say.
     const tainted = each.some(x => x.look || (x.m && x.m.important !== 'first-success'));
     // A message to the parents needs a stretch that is praise from end to end: "nice roll, now why are you not standing" is none.
-    const allPraise = each.every(x => x.runs || x.about?.praise);
+    const allPraise = each.every(x => x.runs || x.about?.good);
     for (const { p, m, about, runs, look } of each) {
       if (m || (u.voice !== 'other' && !onlyCalled(p))) for (const t of p.tokens) { const kid = t.doubt ? null : t.kid ?? t.near; if (kid !== null) out.heard.add(kid); }
-      if (m) { for (const kid of m.kids.length ? m.kids : [null]) moment(p, kid, m.important, m.tag); if (m.important !== 'first-success') continue; }
+      const first = m?.important === 'first-success' && !p.whole.taken && orders.first(p.s);
+      if (m) { for (const kid of m.kids.length && (first || m.important !== 'first-success') ? m.kids : [null]) moment(p, kid, m.important, m.tag); if (m.important !== 'first-success') continue; }
       if (look) { moment(p, surelyOne(p) ? p.kids[0] : null, 'look', 'look'); continue; } if (runs) continue;
       const part = aboutClass(p, activity);
       if (part) {
@@ -55,8 +65,8 @@ async function read(info: ClassInfo, words: Transcript, names: Names, known: Kno
         if (had.length >= LINES[part] || had.some(x => x.what === what)) continue; const l = lineOf(p, part, surelyOne(p) ? names.children[p.kids[0]] : null); had.push({ said: said(p), what, l }); add(l, p);
         if (!tainted && may(p)) out.picked.push({ piece: p, kids: p.kids, weight: part === 'done' ? 2 : 4 }); continue;
       }
-      if (tainted) continue; const first = m?.important === 'first-success', kid = about ? p.kids[0] : first ? m.kids[0] : undefined; if (kid === undefined) continue;
-      const weight = (about?.weight ?? 5) + (first ? 3 : 0); out.facts.push({ kid, piece: p, good: first || !!about?.good, praise: allPraise && !!about?.praise, weight }); out.picked.push({ piece: p, kids: p.kids, weight });
+      if (tainted || !about) continue;
+      const kid = p.kids[0], weight = about.weight + (first ? 3 : 0); out.facts.push({ kid, piece: p, good: about.good, praise: allPraise && about.good, weight }); out.picked.push({ piece: p, kids: p.kids, weight });
     }
   }
   childLines(out, names); return out;

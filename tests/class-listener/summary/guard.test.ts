@@ -31,7 +31,7 @@ describe('the request', () => {
   it('nothing fit to send: no request at all', async () => { expect(await send({}, 'zoravar was good', 'kabir gir gaya')).toBeUndefined(); });
   it('an hour stays under 4,500 tokens in and 3,000 out (CONTRACT.md, decision 8) with the instruction and the form, and every child has a place in it', async () => {
     const { tokensOf } = await import('../../../supabase/functions/_shared/voice-lab/class'), { classQuestion } = await import('../../../supabase/functions/voice-lab/class-prompt');
-    for (const say of [['very good mira straight legs and keep your knees together', 'kabir bend your knees slowly and look up'], ['मीरा ने आज बहुत अच्छा बैलेंस किया और ध्यान से सुना', 'कबीर घुटने सीधे रखो और ऊपर देखो']]) {
+    for (const say of [['mira keep your legs straight and look up', 'kabir bend your knees slowly and look up'], ['मीरा घुटने मोड़ो और ऊपर देखो', 'कबीर घुटने सीधे रखो और ऊपर देखो']]) {
       const rest = ['anaya good balance', 'rehan straight back', 'zoya nice jump', 'priya good hold'], r = (await send({}, ...Array.from({ length: 900 }, (_, i) => `${say[i % 2]} ${i}`), ...rest))!, q = classQuestion(r).question!;
       expect(tokensOf(q.system) + tokensOf(q.user) + tokensOf(JSON.stringify(q.schema))).toBeLessThan(4500); expect(q.tokens).toBeLessThanOrEqual(3000); expect(r.passages.length).toBeGreaterThan(30); expect(r.children).toHaveLength(6); expect(r.passages.map(p => p.n)).toEqual(r.passages.map((_, i) => i + 1));
     }

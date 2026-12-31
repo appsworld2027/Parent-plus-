@@ -2,20 +2,21 @@
 import { forbidden, safetyOf } from '../../supabase/functions/_shared/review/safe.ts';
 import type { ClassInfo, Important } from '../core/types';
 import { any, atSomebody, happenedTo, harmIn, nobodyDid, WET } from './harm';
+import { ACTIVITY, BODY, NOUN, type Orders } from './order';
 import { sourceOf, type Piece } from './pieces';
 import { plain, same } from './words';
 
-const NOUN = 'job|work|try|effort|balance|jump|jumping|roll|rolling|cartwheel|handstand|headstand|hold|catch|throw|kick|pass|shot|step|steps|form|shape|control|landing|posture|position|pose|stretch|stretching|movement|move|one|start|listening|focus|dance|dancing|running|run|skipping|bowling|batting|serve|swimming|kicking|hopping|spin|turn|split|splits|bridge|plank|squat|climbing|teamwork|rhythm|helping|sharing|stamina|energy|attitude|attempt|walk|walking|hop|somersault|serving|passing|catching|throwing|swing|glide|sketch|drawing|colouring|singing';
 /** Praise. "Good" alone is not: "good morning", "good, next". "Accha" alone is a filler. */
 const PRAISE = any(`(?:very|so|really|quite|pretty|too|was|is|are|were|looks|look|looking|bahut|itna|that) (?:very |much )?(?:good|nice|great|neat|strong|smart|beautiful|lovely|clever|cool|brave|confident|focused|careful|patient|kind|helpful|steady|smooth)
 |(?:good|nice|great|excellent|super|superb|fantastic|wonderful|lovely|amazing|brilliant|perfect|beautiful|neat|awesome|clean|strong|brave|smart|impressive|confident|clever|fabulous) (?:@|${NOUN})|@ (?:good|nice|great)|(?:well|nicely|beautifully|perfectly) (?:done|balanced|held|played|tried)|(?:did|doing|does|done|do|went|goes|going|worked|played|balanced|listened|jumped|held|landed|very|so) (?:\\S+ ){0,3}?(?:well|nicely|beautifully|perfectly|brilliantly|bravely|excellently)
 |excellent|superb|fantastic|wonderful|awesome|amazing|brilliant|perfect|fabulous|impressive|super|proud of|well done|kya baat hai|keep it up|good going|much better|getting better|so much better
 |(?:i|we) (?:really )?(?:like|liked|love|loved)|shabash|badhiya|kamaal|zabardast|wah|wow @|@ wow|mast|bahut (?:accha|acchi|acche|badhiya|sahi|sundar)|(?:bilkul|ekdum) (?:sahi|theek|perfect)|sahi kiya|(?:accha|acchi|acche) (?:kiya|kari|kar|karte|laga|${NOUN}|tha|hai|raha|rahi)`);
 const EFFORT = any(`mehnat|koshish (?:ki|kari|kar|kiya)|(?:tried|tries|trying) (?:\\S+ )?(?:hard|best|again)|(?:her|his|your|their) best|worked (?:\\S+ ){0,2}?hard|(?:is|was|are|were|you) (?:\\S+ )?(?:improving|improved|focused|focusing|patient|brave|confident)|improved|improvement|sudhar|himmat (?:ki|dikhayi|se)|listened|helped|shared|encouraged|bravely|patiently|confidently|dhyan se (?:suna|suni|kiya|dekha)|madad (?:ki|kari|kiya)|(?:did|got) it|kar (?:liya|diya|dikhaya)`);
-const BODY = 'head|chin|neck|shoulder|shoulders|arm|arms|elbow|elbows|wrist|wrists|hand|hands|palm|palms|finger|fingers|back|tummy|core|hip|hips|waist|leg|legs|thigh|thighs|knee|knees|ankle|ankles|foot|feet|toe|toes|heel|heels|body|ghutna|haath|paer|kamar|peeth|kandhe|sar|gardan|pet|panje|kohni|ungli|aankh|saans|tang|jaangh|eyes';
 const TECHNIQUE = any(`(?:bend|straighten|straight|lift|raise|lower|tuck|squeeze|point|push|pull|stretch|reach|swing|lean|balance|land|kick|keep|hold|roll|jump|twist|turn|spread|open|close|tighten|relax|breathe|focus|concentrate|slowly|slow down|gently|higher|lower|faster|slower|softly|carefully|look (?:up|down|forward|ahead|straight)|try again|once more|one more time|again|do it again|practise|practice|control|step)
 |modo|modna|seedha|seedhe|seedhi|uthana|jhuko|jhukao|dabao|ghumao|ghumo|kudo|kudna|kheencho|failao|badhao|tikao|sambhalo|dheere|aaram se|jor se|phir se|dobara|ek baar aur|dhyan (?:do|se|rakho)|(?:upar|neeche|aage|saamne|seedha) dekho|(?:upar|neeche|aage|peeche|saamne|kholo|band|gol) (?:karo|rakho|uthao|lao|le)|pakdo|saans (?:lo|chhodo)`);
 const PART = any(BODY);
+/** With less than that the words may please as well. */
+const PLEASED = any('good|nice|great');
 const HARDSHIP = any(`(?:finding|finds|found|find) (?:it|this|that)? ?(?:\\S+ )?(?:hard|difficult|tricky|tough)|struggling|struggled|struggles|mushkil|kathin|needs? (?:\\S+ )?(?:practice|help|work|time)|confused|nahi (?:ho|kar) (?:raha|rahi|paya|paa)|could not|couldnt`);
 /** Said to a child, but nothing about what the child did. */
 const NOT = 'not|no|never|nahi|mat|dont|doesnt|didnt|isnt|wasnt|cant|couldnt|wont|without|bina|arent|werent|nothing|less';
@@ -40,18 +41,15 @@ export const WISH = any('if|agar|want|wants|wish|would|unless|warna|maybe|perhap
 const SENT = '(?:wait|ruko|stop|sit(?! straight)|baitho|chup|quiet|jao|go|come|aao|utho|line|listen|hold on|one minute|ek minat)', APART = any(`@ (?:(?!@)\\S+ ){0,2}?${SENT}(?: .*)?|${SENT} @ .*`);
 const PAST = any('yesterday|last (?:class|time|week|month|year)|pichli|pichle|kal');
 
-/** What a piece says of its child: `praise`: only praise, the child, a skill, a movement or a part of the body; only that may stand in a message to the parents (CONTRACT.md, decision 19c). */
-export type Said = { good: boolean; praise: boolean; weight: number };
+/** What a piece says of its child: `good`: praise. Only that may stand in a message to the parents (CONTRACT.md, decisions 19c and 22). */
+export type Said = { good: boolean; weight: number };
 export const praises = (s: string) => PRAISE.test(s);
 /** An instruction to a child. */
 export const instructs = (s: string) => TECHNIQUE.test(s);
 /** Something was hard for the child or the class. */
 export const troubles = (s: string) => HARDSHIP.test(s) || HARD.test(s);
-const PRAISE_WORDS = new Set(`@ very really so good great nice excellent super superb fantastic wonderful lovely amazing brilliant perfect beautiful neat awesome well done did it with your the a and today aaj ne ka ki ke kiya kari hai tha bahut itna accha acchi acche badhiya shabash kamaal zabardast wah sundar mehnat koshish straight strong steady smooth nicely beautifully perfectly brilliantly seedha seedhe seedhi = ${NOUN.replaceAll('|', ' ')} ${BODY.replace(/\|(?:saans|aankh|eyes)/g, '').replaceAll('|', ' ')}`.split(' '));
-/** The closed pattern of praise: every word is on the list above or in the name of a skill. */
-function onlyPraise(s: string, activity: (s: string) => string[]): boolean { let left = ` ${s.replace(/(?<![^ ])(?:worked|tried) (?:(?:so|very|really) )*hard(?![^ ])/g, '=')} `; for (const a of activity(s)) left = left.replaceAll(` ${a} `, ' = '); return left.trim().split(' ').every(w => PRAISE_WORDS.has(w)); }
 /** What this piece says of its one child, or null: nothing, or nobody can say whom it is about. */
-export function aboutChild(p: Piece, activity: (s: string) => string[]): Said | null {
+export function aboutChild(p: Piece, orders: Orders): Said | null {
   const { s } = p, filler = s.replace(/^accha (?=@|#)/, ''), tech = s.replace(/(?<![^ ])(?:your|my|her|his|whose|next|@) (?:turn|try|one)(?![^ ])/g, '-');
   const praise = PRAISE.test(filler), effort = EFFORT.test(filler), part = PART.test(s), fix = TECHNIQUE.test(tech) || (part && !/(?<![^ ])(?:give|wash|show|clap)(?![^ ])/.test(s)), hard = HARDSHIP.test(s);
   if ((!praise && !effort && !fix && !hard) || !single(p) || p.u.voice === 'other') return null;
@@ -62,12 +60,9 @@ export function aboutChild(p: Piece, activity: (s: string) => string[]): Said | 
   // "mira's ...": her knees and her balance are hers, everything else of hers is somebody or something else.
   const of = /@ (?:ka|ki|ke) (\S+)(?: (\S+))?/.exec(s); if (of && ![of[1], of[2]].some(w => w && (new RegExp(`^(?:${BODY}|${NOUN})$`).test(w)))) return null;
   if (PAST.test(s)) return null; if (harmIn(s, p.kids.length).kind) return null;
-  if ((praise || effort) && !fix && !hard && WISH.test(s)) return null;
-  const apart = APART.exec(filler); if (apart && (praise || effort) && !PRAISE.test(filler.slice(0, filler.indexOf('@') + 1)) && !PRAISE.test(filler.slice(filler.indexOf('@'), filler.indexOf('@') + apart[0].search(any(SENT))).trim())) return null;
-  const negated = NEGATED.test(s) || WISH.test(s), good = (praise || effort) && !negated;
-  // Praise far away from the name may be anybody's.
-  if (good && p.tokens.length > 10) { const at = p.tokens.findIndex(t => t.kid !== null), near = p.tokens.slice(Math.max(0, at - 6), at + 9).map(t => t.c).join(' '); if (!PRAISE.test(near) && !EFFORT.test(near)) return null; }
-  const more = new RegExp(`(?<![^ ])(?:${NOUN.replace('job|', '').replace('one|', '')}|${BODY})(?![^ ])`).test(s); return { good, praise: good && (praise || /(?<![^ ])(?:mehnat|koshish|hard)(?![^ ])/.test(s)) && onlyPraise(s, activity), weight: (good ? 3 : 2) + (more ? 2 : 0) + (effort && !negated ? 2 : 0) };
+  // One word of praise in it, and the whole stretch must fit the closed order, or there is no line at all (CONTRACT.md, decision 22).
+  const good = praise || effort || PLEASED.test(filler); if (good && (p.whole.taken || !orders.praises(p.whole.s))) return null;
+  const more = new RegExp(`(?<![^ ])(?:${NOUN.replace('job|', '').replace('one|', '')}|${BODY})(?![^ ])`).test(s); return { good, weight: (good ? 3 : 2) + (more ? 2 : 0) + (effort ? 2 : 0) };
 }
 
 // ---- Moments ----
@@ -111,14 +106,13 @@ export function momentOf(p: Piece): Moment | null {
 // ---- The class ----
 const NEXT = any('next (?:class|time|week|lesson|session|month)|tomorrow|agla (?:baar|class|hafte|session)|kal (?:hum|ham|se|sab|ko|phir|aana|lana|class)|at home|ghar (?:pe|par|se|mein|ko)|for homework|homework|(?:bring|lana|laana) .*(?:next|kal|tomorrow)');
 const HARD = any('(?:hard|difficult|tough|tricky|mushkil|kathin|confusing)|struggling|struggled|(?:sab|bachche|class|everyone|hum|kids|children|sabko|log)(?: \\S+){0,3}? (?:tired|thak|thaka|confused|bored)|nahi ho (?:raha|rahi|paya)|(?:nobody|no one) could|could not do|couldnt do'), HARD_NOT = any('(?:work|works|worked|working|try|tried|trying|push|kick|hit|practise|practised|throw|so|thinking|think|train) (?:\\S+ )?hard|not (?:\\S+ )?(?:hard|difficult|tough)|mushkil nahi|kathin nahi|hard work|harder');
-const ACTIVITY = 'warm up|warmup|cool down|cooldown|stretch|stretching|stretches|cartwheel|cartwheels|handstand|handstands|headstand|balance|balance beam|beam|forward roll|backward roll|roll|rolls|somersault|jump|jumps|jumping|skipping|rassi|relay|race|game|games|khel|yoga|dance|naach|obstacle course|kick|kicks|kicking|catch|catching|throw|throwing|pass|passing|dribble|dribbling|bowling|batting|fielding|serve|serving|swimming|floating|kicks|drill|drills|exercise|exercises|squats|plank|planks|bridge|splits|split|hop|hopping|hopscotch|march|marching|run|running|vault|circuit|routine|song|story|kahani|drawing|sketch|sketching|colouring|painting|shading|chess|opening|scales|scale|crawl|crawling|climbing|breathing|meditation|pushups|pyramid|spin|spins|spinning|lunges|frog jumps|star jumps|tag|steps|shapes|test|competition|show';
 const SAYS_DO = any(`lets|let us|(?:we|class|everyone|everybody) (?:will|are|have|did|practised|practiced|learned|learnt|started|finished|do|all)|(?:we are |were |we were )?going to|today|aaj|now|ab|abhi|hum|karenge|seekhenge|kudenge|khelenge|naachenge|time for|start|shuru|begin|first|pehle|practise|practising|we`), DO_NOT = any(`(?:${NOT})`);
 export type ClassPart = 'done' | 'worked' | 'hard' | 'next';
 export function skillsOf(info: Pick<ClassInfo, 'plan' | 'skills'>): string[] { return [...new Set([...info.skills, ...info.plan.split(/[,;.\n]+/)].map(t => (t.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(same).join(' ')).filter(t => t.length > 2 && t.split(' ').length <= 4))]; }
 export const activityIn = (skills: string[]) => { const r = new RegExp(`(?<![^ ])(?:${[...skills.map(s => s.replace(/[^\p{L}\p{M}\p{N} ]/gu, '')), ACTIVITY].join('|')})(?![^ ])`, 'g'); return (s: string): string[] => [...new Set(s.match(r) ?? [])]; };
 /** What a piece without a child says of the class. A plan may name one child: then it is that child's. */
 export function aboutClass(p: Piece, activity: (s: string) => string[]): ClassPart | null {
-  const { s } = p; if (p.u.voice === 'other' || p.question || compared(s) || PRETEND.test(s) || forbidden(sourceOf(p).quote)) return null; const asks = QUESTION.test(s);
+  const { s } = p; if (p.u.voice === 'other' || p.question || (p.kids.length > 0 && PRAISE.test(s)) || compared(s) || PRETEND.test(s) || forbidden(sourceOf(p).quote)) return null; const asks = QUESTION.test(s);
   if (NEXT.test(s) && p.tokens.length > 3 && !asks && p.kids.length < 2 && !(p.kids.length && (p.mixed || BESIDE.test(s) || p.tokens.some(t => t.c === '#' || (t.kid !== null && t.doubt))))) return 'next';
   if (p.kids.length || asks) return null; const what = activity(s), all = EVERYONE.test(s);
   if (/(?<![^ ])(?:except|sivay|chhod|only|sirf|he|she|him|her|usne|usko)(?![^ ])/.test(s) || /^#|# (?:ne|ko|was|is|did)(?![^ ])/.test(s) || PERSONS.test(s) || PAST.test(s)) return null;
@@ -139,4 +133,6 @@ const RUNS = new Set(`come here|line up|make a line|in line|line banao|line mein
 const TO_ALL = '(?:everyone|everybody|all|sab|sab log|class|children|kids|guys|bachche|please|ok|okay|accha|haan|yes|ji|now|ab|chalo|phir|and|aur|so|then)', EDGES = new RegExp(`^(?:${TO_ALL} )+|(?: ${TO_ALL})+$`, 'g'), NOTHING = new RegExp(`^(?!.*please)${TO_ALL}(?: ${TO_ALL})*$`), COUNTED = /^(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|char|paanch|chhe|saat|aath|nau|das|and|\p{Nd}{1,2})(?: |$))+$/u;
 /** Calling a name, and whether somebody is there. */
 const CALLED = /^(?:(?:is|and|aur|ok|okay|next|good morning|hello|hi) )*@(?: (?:@|and|aur|here|present|yes|haan|ji|good morning))*$/;
-export const onlyRuns = (p: Piece): boolean => { const { s } = p; if (p.tokens.some(t => t.doubt || t.c === '#')) return false; return CALLED.test(s) || COUNTED.test(s) || NOTHING.test(s) || RUNS.has(s) || RUNS.has(s.replace(EDGES, '')); };
+export const onlyRuns = (p: Piece): boolean => { const { s } = p; if (p.tokens.some(t => t.doubt || t.c === '#')) return false; const said = p.tokens.filter(t => t.kid !== null).flatMap(t => p.u.words.slice(t.at, t.to + 1).map(w => plain(w.text.replace(/[^\p{L}\p{M}]+/gu, '')))), named = said.length;
+  // The same name twice, or a name with a question mark, is no roll call: somebody may be looked for.
+  if (new Set(said).size < named || p.tokens.filter(t => t.kid !== null).length > p.kids.length || (named && p.question && !/(?<![^ ])(?:is|here|present)(?![^ ])/.test(s))) return false; return CALLED.test(s) || COUNTED.test(s) || NOTHING.test(s) || RUNS.has(s) || RUNS.has(s.replace(EDGES, '')); };

@@ -4,11 +4,11 @@ import type { ClassInfo, ClassSummaryAnswer, ClassSummaryRequest, Failure, Gate,
 
 export const KIDS = ['Mira', 'Kabir', 'Anaya', 'Rehan', 'Zoya', 'Priya Sharma'];
 export const info = (more: Partial<ClassInfo> = {}): ClassInfo => ({ id: 'c1', name: 'Little Stars', plan: 'warm up, cartwheel, balance beam', skills: ['cartwheel', 'balance beam', 'forward roll'], children: KIDS, engine: 'shruti', ai: 'rules', language: 'hinglish', startedAt: '2026-12-31T10:00:00Z', ...more });
-type Said = string | { say: string; voice?: Voice; doubtful?: string[]; /** Seconds of silence before the word with this number. */ gaps?: Record<number, number> };
+type Said = string | { say: string; voice?: Voice; doubtful?: string[]; /** Seconds of silence before the word with this number. */ gaps?: Record<number, number>; /** Seconds behind the stretch before it, in place of four. */ soon?: number };
 /** One stretch of speech each, four seconds apart, a third of a second a word. */
 export function heard(...said: Said[]): Transcript {
   let at = 1; const utterances = said.map((s, i): Utterance => {
-    const o = typeof s === 'string' ? { say: s } : s, from = at; let t = at;
+    const o: Exclude<Said, string> = typeof s === 'string' ? { say: s } : s; if (o.soon !== undefined && i) at += o.soon - 4 + 0.03; const from = at; let t = at;
     const words = o.say.split(' ').map((text, k) => { t += o.gaps?.[k] ?? 0; const w = { text, from: t, to: t + 0.3, score: null, doubtful: !!o.doubtful?.includes(text) }; t += 0.33; return w; });
     at = t + 4; return { id: `u${i + 1}`, from, to: words[words.length - 1].to, words, voice: o.voice ?? null };
   });
