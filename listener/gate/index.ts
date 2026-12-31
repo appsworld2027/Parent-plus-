@@ -10,6 +10,6 @@ export const gate: OpenGate = createGate({
   store: createSessionStorage({ getItem: k => SecureStore.getItemAsync(k), setItem: (k, v) => SecureStore.setItemAsync(k, v), removeItem: k => SecureStore.deleteItemAsync(k) }),
 });
 export { SendPiece } from './SendPiece';
-export { CLOUD_EARS, isCloudEar, mostSeconds } from './tap';
+export { CLOUD_EARS, isCloudEar, mostSeconds } from './ears';
 export { say } from './words';
 export type { OpenGate } from './gate';

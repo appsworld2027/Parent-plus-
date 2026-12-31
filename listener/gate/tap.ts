@@ -2,12 +2,8 @@
 // The sound hangs on the press: without one the gate has no way to reach a single byte of it.
 import { LAB } from '../../supabase/functions/_shared/voice-lab/contract.ts';
 import type { EngineId, Recorder, Tap } from '../core/types';
+import { isCloudEar } from './ears';
 
-export const CLOUD_EARS = ['cloudflare-whisper', 'groq-whisper', 'sarvam-saaras'] as const satisfies readonly EngineId[];
-export type CloudEar = (typeof CLOUD_EARS)[number];
-export const isCloudEar = (e: EngineId): e is CloudEar => (CLOUD_EARS as readonly EngineId[]).includes(e);
-/** Longest piece an engine takes, in seconds. */
-export const mostSeconds = (e: EngineId): number => (e === 'sarvam-saaras' ? 30 : LAB.seconds);
 /** A press is good this long; all services are asked at once, so none has to wait for another. */
 export const FRESH_MS = 60_000;
 

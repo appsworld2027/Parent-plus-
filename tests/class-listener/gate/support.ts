@@ -10,16 +10,17 @@ export const saysGroq: Answer = () => json(heard);
 
 /** A recorder of whose sound every reading is counted. */
 export function fakeRecorder(make: (from: number, to: number) => Uint8Array = (f, t) => wav(t - f)) {
-  const files = new Map<string, string>(), made = new Map<string, Uint8Array>(), read = { cut: 0, bytes: 0 }, played: { from: number; to?: number }[] = [], ears = new Set<(at: number, playing: boolean) => void>(), gone: string[] = [];
+  const files = new Map<string, string>(), made = new Map<string, Uint8Array>(), read = { cut: 0, bytes: 0 }, played: { from: number; to?: number }[] = [], ears = new Set<(at: number, playing: boolean) => void>();
   const pieces: Piece[] = Array.from({ length: 720 }, (_, i) => ({ file: `${i}.aac`, from: i * 5, to: i * 5 + 5, silenced: false }));
+  const state = { state: 'idle', classId: null as string | null, seconds: 0, missing: 0, level: 0, reason: null };
   const recorder = {
     cut: async (_c: string, from: number, to: number) => { read.cut++; const name = `cut-${from}-${to}.wav`; made.set(name, make(from, to)); return name; },
     bytes: async (_c: string, name: string) => { read.bytes++; return made.get(name)!; },
     read: async (c: string, name: string) => files.get(`${c}/${name}`) ?? null, write: async (c: string, name: string, text: string) => { files.set(`${c}/${name}`, text); },
-    pieces: async () => pieces, classes: async () => ['k1'], play: async (_c: string, from: number, to?: number) => { played.push({ from, to }); }, pause: async () => { for (const f of ears) f(0, false); },
+    status: async () => state, pieces: async () => pieces, classes: async () => ['k1'], play: async (_c: string, from: number, to?: number) => { played.push({ from, to }); }, pause: async () => { for (const f of ears) f(0, false); },
     onPlay: (f: (at: number, playing: boolean) => void) => { ears.add(f); return () => { ears.delete(f); }; },
   } as unknown as Recorder;
-  return { recorder, read, files, played, gone, at: (s: number, playing = true) => { for (const f of ears) f(s, playing); } };
+  return { recorder, read, files, played, state, at: (s: number, playing = true) => { for (const f of ears) f(s, playing); } };
 }
 
 export type World = { gate: OpenGate; calls: Call[]; kept: Map<string, string>; server: ReturnType<typeof lab>; answer: { with: ((c: Call) => Response | Promise<Response> | null) | null }; again(): OpenGate };

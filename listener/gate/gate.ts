@@ -5,7 +5,8 @@ import { LAB, LAB_ERRORS, LAB_PATH, SERVICES, type LabService, type Left, type O
 import { lookAtSound } from '../../supabase/functions/_shared/review/sound.ts';
 import type { Ability, AiId, ClassSummaryAnswer, ClassSummaryRequest, EngineId, Failure, Gate, Language, Tap, Transcript, Utterance } from '../core/types';
 import { soundForm, type Bytes } from './form';
-import { CLOUD_EARS, mostSeconds, use } from './tap';
+import { CLOUD_EARS, mostSeconds } from './ears';
+import { use } from './tap';
 import { say, WORDS } from './words';
 
 /** The gate, and how many requests each service has left today; null: not asked yet. */
