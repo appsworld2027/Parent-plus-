@@ -1,0 +1,17 @@
+# The coach's voice, Android: state and what is left
+
+IN PROGRESS, 31 Dec 2026 (P555). Requirement: `docs/product/class-listener/ORDER.md` point 2, `CONTRACT.md` decision 25. The measurement: `tests/class-listener/coach-voice/measure/README.md`.
+
+| Part | Does |
+|---|---|
+| `core/Rule.kt` | the thresholds of the measurement; under 3 s always "unsure" |
+| `core/Take.kt` | one sentence read aloud: ends by itself, refuses what is too quiet, short, loud or noisy |
+| `core/Sample.kt` | `coach-voice/voice.json`: 512 numbers and an id. **The sound is never written down.** A sentence in another voice is refused |
+| `core/Model.kt` | the 30 MB model: after a tap, goes on by Range, SHA-256 before every use, outside `coach-voice/` and outside the backup |
+| `core/Broke.kt` | after a crash of the C++ engine it rests until another version of the app |
+| `CoachVoices.kt`, `ListenerCoachVoiceModule.kt` | recorder's microphone, engine, one piece of work at a time, nothing while a class is recorded |
+| `voices.ts` | `voices-<engine>.json`, joined in `App.tsx`; the summary gets the words without marks |
+
+The marks are made when a class is opened and seen the next time it is opened. Marks of a deleted or older sample are not shown.
+
+**NOT RUN:** the Android build with this module (`scripts/listener/build-android.py`), so `CoachVoices.kt`, the module and `build.gradle` have never been compiled; an emulator; a phone; a coach. No iPhone part.

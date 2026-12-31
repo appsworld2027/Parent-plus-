@@ -1,0 +1,32 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.listenercoachvoice'
+version = '1.0.0'
+
+// The engine (sherpa-onnx, by hash): scripts/listener/fetch-native.mjs; without it the build stops and says so.
+// Of its package only what is used goes into the app: the classes, the runtime and the bridge, for phones and the emulator.
+def engine = file('../native/sherpa-onnx.aar')
+def unpacked = layout.buildDirectory.dir('sherpa-onnx').get().asFile
+if (!engine.exists()) throw new GradleException('listener/modules/coach-voice/native/sherpa-onnx.aar is missing: run node scripts/listener/fetch-native.mjs')
+sync {
+  from(zipTree(engine)) { include 'classes.jar', 'jni/arm64-v8a/libonnxruntime.so', 'jni/arm64-v8a/libsherpa-onnx-jni.so', 'jni/x86_64/libonnxruntime.so', 'jni/x86_64/libsherpa-onnx-jni.so' }
+  into unpacked
+}
+
+android {
+  namespace "expo.modules.listenercoachvoice"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+  sourceSets { main { jniLibs.srcDirs += new File(unpacked, 'jni'); assets.srcDirs += "../native/assets" } }
+}
+
+// The tests of core/ need no phone and stand in tests/class-listener/coach-voice/kotlin.
+dependencies {
+  implementation project(':recorder')
+  implementation files(new File(unpacked, 'classes.jar'))
+}
