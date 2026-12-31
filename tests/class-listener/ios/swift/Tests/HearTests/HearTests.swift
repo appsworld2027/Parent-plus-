@@ -103,13 +103,15 @@ final class AbilityTests: XCTestCase {
 /// An engine of our own that hears one word a second and fails when told to.
 private final class Fake: PhoneEngine {
   var failAt: [Double] = [], error: Error = SoundError("X", "broken"), starts: [Double] = [], names: [String] = []
+  /// Happens when the sound is heard and its words are not told yet.
+  var midway: ((Double) -> Void)?
   func name(_ language: String) async throws -> String { "fake 1" }
   func hear(_ source: Source, language: String, names: [String], found: @escaping (Heard) -> Void) async throws {
     starts.append(source.from); self.names = names; var at = source.from
     while let s = await source.next() {
       let end = at + Double(s.count) / 16000
       if let i = failAt.firstIndex(where: { $0 >= at && $0 < end }) { failAt.remove(at: i); throw error }
-      found(Heard(words: [Word("w\(Int(at))", at, at + 0.5, 1)], to: end, final: false)); found(Heard(words: [Word("w\(Int(at))", at, at + 0.5, 1)], to: end, final: true)); at = end
+      midway?(at); found(Heard(words: [Word("w\(Int(at))", at, at + 0.5, 1)], to: end, final: false)); found(Heard(words: [Word("w\(Int(at))", at, at + 0.5, 1)], to: end, final: true)); at = end
     }
   }
 }
@@ -119,9 +121,11 @@ final class FollowTests: XCTestCase {
   private var there = 0.0, running = false, awake = true, finals: [String] = [], open = 0
   override func setUpWithError() throws { root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("classes"); folder = Folder(root: root); _ = try folder.make("c1") }
   override func tearDown() { try? FileManager.default.removeItem(at: root.deletingLastPathComponent()) }
+  /// Seconds of the recording that cannot be read.
+  private var broken: [Range<Double>] = []
   private func follow() -> Follow {
     Follow(folder: folder, classId: "c1", id: "shruti", engine: engine, language: "auto", names: ["Meera"], wait: 0.01,
-      samples: { [Int16](repeating: 0, count: Int((($1 - $0) * 16000).rounded())) }, there: { [self] in there }, running: { [self] in running }, awake: { [self] in awake },
+      samples: { [self] a, b in if broken.contains(where: { $0.lowerBound < b && a < $0.upperBound }) { throw SoundError("BAD", "broken file") }; return [Int16](repeating: 0, count: Int(((b - a) * 16000).rounded())) }, there: { [self] in there }, running: { [self] in running }, awake: { [self] in awake },
       found: { [self] u, final in if final { finals.append(u.words[0].text) } else { open += 1 } })
   }
   private func texts(_ t: Transcript) -> [String] { t.utterances.flatMap { $0.words.map(\.text) } }
@@ -160,5 +164,29 @@ final class FollowTests: XCTestCase {
   func testStoppedItKeepsWhatItHeard() async throws {
     running = true; there = 10; let f = follow(), all = Task { await f.live() }; try await Task.sleep(nanoseconds: 100_000_000); all.cancel(); await all.value
     let t = try XCTUnwrap(try Store(folder, "c1", "shruti").transcript()); XCTAssertEqual(texts(t), ["w0", "w5"]); XCTAssertEqual(t.gaps, [])
+  }
+  func testAClassDeletedWhileItIsStillHeardDoesNotComeBack() async throws {
+    for all in [false, true] {
+      let id = "c1"; there = 20; engine.starts = []; finals = []
+      root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("classes"); folder = Folder(root: root); try folder.write(id, "class.json", "{}"); let folder = self.folder!
+      engine.midway = { at in if at == 10 { do { if all { try folder.removeAll() } else { try folder.remove(id) } } catch { XCTFail("\(error)") } } }
+      await follow().live()
+      XCTAssertEqual(finals, ["w0", "w5", "w10", "w15"], "the engine went on after the delete"); XCTAssertEqual(folder.classes(), [], all ? "Delete all" : "Delete one"); XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(id).path)); XCTAssertNil(try Store(folder, id, "shruti").transcript())
+      try? FileManager.default.removeItem(at: root.deletingLastPathComponent())
+    }
+  }
+  private let unread = "The recording cannot be read here."
+  func testSoundThatCannotBeReadIsAGapWithItsReasonAndNoSilentLoss() async throws {
+    there = 30; broken = [12..<14]; await follow().live(); let t = try XCTUnwrap(try Store(folder, "c1", "shruti").transcript())
+    XCTAssertEqual(t.gaps, [Gap(from: 12, to: 14, why: unread)]); XCTAssertEqual(texts(t).count, 6); XCTAssertEqual(t.to, 30, accuracy: 0.01)
+    let one = await follow().stretch(10, 20); XCTAssertEqual(one.gaps, [Gap(from: 12, to: 14, why: unread)])
+  }
+  func testAGapIsToldOnceAlsoAfterAFaultAndARestart() async throws {
+    there = 15; broken = [12..<14]; engine.failAt = [12]; await follow().live(); there = 30; await follow().live()
+    XCTAssertEqual(engine.starts, [0, 10, 15]); XCTAssertEqual(try XCTUnwrap(try Store(folder, "c1", "shruti").transcript()).gaps, [Gap(from: 12, to: 14, why: unread)])
+  }
+  func testAGapInsideAStretchThatIsLeftOutIsNotToldTwice() async throws {
+    there = 30; broken = [12..<14]; engine.failAt = [12, 12, 12]; await follow().live(); let t = try XCTUnwrap(try Store(folder, "c1", "shruti").transcript())
+    XCTAssertEqual(t.gaps, [Gap(from: 10, to: 30, why: "broken")], "the stretch that is left out holds it already")
   }
 }

@@ -14,6 +14,8 @@ public struct Folder {
   public let root: URL
   private static let mark = ".recording", ours = ["pieces.jsonl", "meters.jsonl"]
   private var files: FileManager { .default }
+  /// Classes deleted since the app began: an engine that is still at work never brings one back. `lock` stands between a write and a delete.
+  private static let lock = NSRecursiveLock(); private static var gone: Set<String> = []
   public init(root: URL) { self.root = root }
   /// The one folder of the app.
   public static let phone = Folder(root: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("classes", isDirectory: true))
@@ -29,7 +31,13 @@ public struct Folder {
   /// Makes both folders and marks them, before anything is in them.
   public func protect() throws { try keepHere(root, root); try keepHere(voice, voice) }
   /// The folder, made if it is not there.
-  public func make(_ id: String) throws -> URL { let dir = try at(id); try keepHere(root, dir); return dir }
+  public func make(_ id: String) throws -> URL { try Self.lock.withLock { let dir = try kept(id); try keepHere(root, dir); return dir } }
+  /// The folder of a class that was not deleted.
+  private func kept(_ id: String) throws -> URL { let dir = try at(id); guard !Self.gone.contains(dir.path) else { throw SoundError("DELETED", "This class was deleted.") }; return dir }
+  /// The place of a file in a class that is there; nothing is made. Only inside `lock`.
+  private func place(_ id: String, _ name: String) throws -> URL {
+    let dir = try kept(id), u = try file(id, name); guard files.fileExists(atPath: dir.path) else { throw SoundError("NO_CLASS", "This class is not on the phone.") }; return u
+  }
   /// Makes `dir`, which is `top` or stands in it; `top` is left out of every backup, with all that is in it.
   private func keepHere(_ top: URL, _ dir: URL) throws {
     try files.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -51,11 +59,13 @@ public struct Folder {
   public func read(_ id: String, _ name: String) throws -> String? {
     let u = try file(id, name); return files.fileExists(atPath: u.path) ? try String(contentsOf: u, encoding: .utf8) : nil
   }
-  /// Whole or not at all. The recorder's own files are not written from outside.
+  /// Whole or not at all. The recorder's own files are not written from outside. class.json begins a class; any other file comes into one that is there.
   public func write(_ id: String, _ name: String, _ text: String) throws {
     let u = try file(id, name); guard !Self.ours.contains(name), !name.hasSuffix(".aac") else { throw SoundError("BAD_NAME", "This file belongs to the recorder.") }
-    _ = try make(id); try Data(text.utf8).write(to: u, options: .atomic)
+    try Self.lock.withLock { if name == "class.json" { _ = try make(id) }; _ = try place(id, name); try Data(text.utf8).write(to: u, options: .atomic) }
   }
+  /// Adds a line to a file of a class that is there; it is on the disk when this comes back.
+  public func append<T: Encodable>(_ id: String, _ name: String, _ x: T) throws { try Self.lock.withLock { try Journal.append(x, to: place(id, name)) } }
   public func cutName(from: Double, to: Double) throws -> String {
     guard from.isFinite, to.isFinite, from >= 0, to > from, to < 1_000_000 else { throw SoundError("BAD_STRETCH", "This stretch cannot be cut.") }
     return "cut-\(Int((from * 1000).rounded()))-\(Int((to * 1000).rounded())).wav"
@@ -67,9 +77,10 @@ public struct Folder {
   public func bytes(_ id: String, _ name: String) throws -> Data { try Data(contentsOf: cut(id, name)) }
   /// Removes a piece that was cut; one that is gone already is no fault.
   public func drop(_ id: String, _ name: String) throws { let u = try cut(id, name); if files.fileExists(atPath: u.path) { try files.removeItem(at: u) } }
-  public func remove(_ id: String) throws { let u = try at(id); if files.fileExists(atPath: u.path) { try files.removeItem(at: u) } }
+  public func remove(_ id: String) throws { let u = try at(id); try Self.lock.withLock { Self.gone.insert(u.path); if files.fileExists(atPath: u.path) { try files.removeItem(at: u) } } }
   /// Every class and the coach's voice. A fault with one does not leave the other where it is.
   public func removeAll() throws {
+    Self.lock.lock(); defer { Self.lock.unlock() }; for id in classes() { Self.gone.insert(try at(id).path) }
     let faults = [root, voice].compactMap { u -> Error? in do { if files.fileExists(atPath: u.path) { try files.removeItem(at: u) }; return nil } catch { return error } }
     if let e = faults.first { throw e }; try protect()
   }

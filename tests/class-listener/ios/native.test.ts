@@ -1,6 +1,7 @@
 // What the iPhone half may never do, read from its source (docs/product/class-listener/CONTRACT.md, "Privacy, as a test"). The Swift tests beside this file run on a Mac.
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -33,6 +34,10 @@ describe('class listener, iPhone half', () => {
     const all = hear.map(read).join('\n'); expect(all.match(/downloadAndInstall\(/g)).toHaveLength(1); expect(all.match(/assetInstallationRequest\(/g)).toHaveLength(1); expect(all.match(/\.download \{|\.download\(/g)).toHaveLength(1);
     const apple = read('listener/modules/hear/ios/Core/Apple.swift'); expect(apple.split('func download(')[1].split('\n  }\n')[0]).toContain('downloadAndInstall()');
     expect(read('listener/modules/hear/ios/ListenerHearModule.swift').split('AsyncFunction("download")')[1].split('AsyncFunction')[0]).toMatch(/\.download \{/);
+    // The word itself, in code: declared once, called once, however it is written. Names in quotes are the screen's.
+    const said = (f: string) => read(f).replace(/\/\/.*$/gm, '').replace(/"(?:[^"\\]|\\.)*"/g, '""').match(/\b(?:download|downloadAndInstall|assetInstallationRequest)\b/g) ?? [];
+    expect(said('listener/modules/hear/ios/Core/Apple.swift').sort()).toEqual(['assetInstallationRequest', 'download', 'downloadAndInstall']); expect(said('listener/modules/hear/ios/ListenerHearModule.swift')).toEqual(['download']);
+    for (const f of hear.filter(x => !/Apple\.swift|ListenerHearModule\.swift/.test(x))) expect(said(f), f).toEqual([]);
   });
   it('fails the job when one of our modules, the engine or its line is not linked', () => {
     const recorderClass = 'type metadata accessor for ListenerRecorder.ListenerRecorderModule', hearClass = 'type metadata accessor for ListenerHear.ListenerHearModule', engine = '0000000100001000 T _cactus_transcribe';
@@ -50,6 +55,16 @@ describe('class listener, iPhone half', () => {
     const s = read('scripts/listener/ios-fetch.sh'), lab = read('admin/voice-lab/hear/shruti.ts'); expect(s.match(/^get .* [0-9a-f]{64}$/gm)).toHaveLength(5);
     expect(s).toContain(/SHRUTI: Model = \{ url: '([^']+)'/.exec(lab)![1]); expect(s).toContain(/SHRUTI: Model = .*?sha256: '([^']+)'/.exec(lab)![1]);
     expect(read('listener/modules/hear/ios/.gitignore')).toContain('Vendor/');
+  });
+  it('stops at a file with another hash, and puts nothing in its place', () => {
+    const home = mkdtempSync(join(tmpdir(), 'ios-fetch-')), bin = join(home, 'bin'), put = (name: string, text: string) => { writeFileSync(join(bin, name), text); chmodSync(join(bin, name), 0o755); };
+    try {
+      mkdirSync(bin); mkdirSync(join(home, 'scripts/listener'), { recursive: true }); copyFileSync(join(root, 'scripts/listener/ios-fetch.sh'), join(home, 'scripts/listener/ios-fetch.sh'));
+      put('curl', '#!/bin/bash\nwhile [ $# -gt 0 ]; do if [ "$1" = -o ]; then echo another > "$2"; fi; shift; done\n'); put('xcodebuild', `#!/bin/bash\ntouch "${home}/built"\n`);
+      const go = (sum: string) => { put('shasum', sum); return spawnSync('bash', [join(home, 'scripts/listener/ios-fetch.sh')], { env: { ...process.env, PATH: `${bin}:${process.env.PATH}` }, encoding: 'utf8' }); };
+      const bad = go('#!/bin/bash\nread -r want file; [ "$(sha256sum "$file" | cut -d" " -f1)" = "$want" ]\n'); expect(bad.status).not.toBe(0); expect(bad.stderr).toContain('Another file than the one that was checked'); expect(existsSync(join(home, 'built'))).toBe(false); expect(existsSync(join(home, 'listener'))).toBe(false);
+      expect(go('#!/bin/bash\nexit 0\n').status).toBe(0); expect(existsSync(join(home, 'built')), 'with the right hash it goes on').toBe(true);
+    } finally { rmSync(home, { recursive: true, force: true }); }
   });
   it('never asks for a Mac that costs money', () => { const w = read('.github/workflows/android-preview.yml'); expect(w).not.toMatch(/xlarge|macos-.*large/); });
 });

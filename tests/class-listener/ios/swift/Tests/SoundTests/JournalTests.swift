@@ -96,6 +96,17 @@ final class JournalTests: XCTestCase {
     try folder.remove("c1"); XCTAssertEqual(folder.classes(), ["c2"]); try folder.remove("c1")
     try folder.removeAll(); XCTAssertEqual(folder.classes(), []); XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("c2").path))
   }
+  func testADeletedClassIsNeverWrittenAgain() throws {
+    try folder.write("c1", "class.json", "{}"); try folder.remove("c1")
+    for name in ["class.json", "hear-shruti.json", "summary-shruti-rules.json"] { XCTAssertThrowsError(try folder.write("c1", name, "{}"), name) }
+    XCTAssertThrowsError(try folder.make("c1")); XCTAssertThrowsError(try folder.append("c1", "words-shruti.jsonl", ["a"])); XCTAssertEqual(folder.classes(), [])
+    try folder.write("c2", "class.json", "{}"); try folder.removeAll(); XCTAssertThrowsError(try folder.write("c2", "class.json", "{}")); XCTAssertEqual(folder.classes(), [])
+    try folder.write("c3", "class.json", "{}"); XCTAssertEqual(folder.classes(), ["c3"], "a new class can begin")
+  }
+  func testOnlyTheStartOfAClassMakesItsFolder() throws {
+    XCTAssertThrowsError(try folder.write("c9", "hear-shruti.json", "{}")); XCTAssertThrowsError(try folder.append("c9", "words-shruti.jsonl", ["a"])); XCTAssertEqual(folder.classes(), ["c1"])
+    try folder.append("c1", "words-shruti.jsonl", ["a"]); try folder.append("c1", "words-shruti.jsonl", ["b"]); XCTAssertEqual(try folder.read("c1", "words-shruti.jsonl"), "[\"a\"]\n[\"b\"]\n")
+  }
   func testDeleteAllTakesTheCoachsVoiceToo() throws {
     let voice = try folder.coachVoice(); XCTAssertEqual(voice.lastPathComponent, "coach-voice"); XCTAssertEqual(voice.deletingLastPathComponent().path, root.deletingLastPathComponent().path, "beside classes/")
     let sample = voice.appendingPathComponent("sample-1.wav"); try Data([1]).write(to: sample); try folder.remove("c1"); XCTAssertTrue(FileManager.default.fileExists(atPath: sample.path), "one class deleted: the voice stays")
