@@ -1,6 +1,6 @@
 // Class listener, track 1: the judge of the emulator journeys. It must refuse a recording with a hole, a silent microphone, a request nobody asked for, and a journey that did not run.
 import { describe, expect, it } from 'vitest';
-import { find, judgeCall, judgeInstrument, judgePieces, judgeTones, judgeTraffic, nodes, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
+import { field, find, judgeCall, judgeInstrument, judgePieces, judgeTones, judgeTraffic, nodes, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
 
 const five = (n: number, change: (p: { file: string; from: number; to: number; silenced: boolean }, i: number) => object = () => ({})) => Array.from({ length: n }, (_, i) => { const p = { file: `${String(i + 1).padStart(6, '0')}.aac`, from: i * 5, to: i * 5 + 5, silenced: false }; return { ...p, ...change(p, i) }; });
 const RATE = 16000;
@@ -13,6 +13,10 @@ describe('the judge of the emulator journeys', () => {
     expect(find(list, /^start class$/i)?.id).toBe('start-class');
     expect(find(list, 'permission_allow_foreground_only_button')).toMatchObject({ desc: 'While & using', enabled: false });
     expect(find(list, 'stop-class')).toBeUndefined(); expect(nodes('')).toEqual([]);
+  });
+  it('SHELL-40 writes into the field and not on the word above it: a space typed there would press the button "Back"', () => {
+    const list = nodes('<node text="Class" class="android.widget.TextView" bounds="[0,0][100,20]"/><node text="" content-desc="Class" class="android.widget.EditText" bounds="[0,30][100,70]"/>');
+    expect(field(list, /^class$/i)?.y).toBe(50); expect(field(list.slice(0, 1), /^class$/i)).toBeUndefined();
   });
   it('SHELL-31 one hour of pieces without a hole passes; a hole, an overlap, a silent piece, too little or nothing does not', () => {
     expect(judgePieces(five(720), { seconds: 3600 })).toEqual([]);

@@ -34,7 +34,7 @@ async function begin() {
 /** From the list of classes through the form to the tap on "Start". */
 async function ask() {
   await phone.tap(IDS.start);
-  for (const [field, words] of FORM) await phone.write(field, words);
+  for (const [name, words] of FORM) await phone.write(name, words);
   await phone.reach(IDS.record); phone.photo('form'); await phone.tap(IDS.record);
 }
 /** Start, and say yes to what Android asks. @returns {Promise<string>} the class */

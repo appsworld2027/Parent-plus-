@@ -2,7 +2,7 @@
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { find, nodes, trafficRules, userOf } from './judge.mjs';
+import { field, find, nodes, trafficRules, userOf } from './judge.mjs';
 
 export const PACKAGE = 'com.parentplus.coach.listener';
 export const OUT = join(import.meta.dirname, '../../../artifacts/emulator');
@@ -53,15 +53,16 @@ export const pid = () => maybe(`pidof ${PACKAGE}`);
 export const screen = () => { try { shell('uiautomator dump /data/local/tmp/ui.xml'); return nodes(adb('exec-out', 'cat', '/data/local/tmp/ui.xml')); } catch { return []; } };
 export const see = (/** @type {string | RegExp} */ what, seconds = 30) => until(`on the screen: ${what}`, seconds, () => find(screen(), what));
 export const tap = async (/** @type {string | RegExp} */ what, seconds = 30) => { const n = await see(what, seconds); shell(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); };
-/** Scrolls down until it is on the screen. */
-export async function reach(/** @type {string | RegExp} */ what) {
-  for (let i = 0; i < 15; i++) { if (find(screen(), what)) { await wait(1); return; } shell('input swipe 540 1700 540 900 400'); await wait(1); }
+/** Scrolls down until it is on the screen. @param {string | RegExp} what */
+export async function reach(what, look = () => find(screen(), what)) {
+  for (let i = 0; i < 15; i++) { if (look()) { await wait(1); return until(`on the screen: ${what}`, 15, look); } shell('input swipe 540 1700 540 900 400'); await wait(1); }
   photo('not-reached'); throw new Error(`not on this page: ${what}`);
 }
-/** Into the field a screen reader calls so. */
-export async function write(/** @type {RegExp} */ field, /** @type {string} */ words) {
-  await reach(field); await tap(field); shell(`input text '${words.replaceAll(' ', '%s')}'`);
-  await until(`"${words}" in ${field}`, 15, () => screen().some(n => n.text === words));
+/** Into the field a screen reader calls so. @param {RegExp} name @param {string} words */
+export async function write(name, words) {
+  const at = await reach(name, () => field(screen(), name)); shell(`input tap ${Math.round(at.x)} ${Math.round(at.y)}`); await wait(1);
+  shell(`input text '${words.replaceAll(' ', '%s')}'`);
+  await until(`"${words}" in ${name}`, 15, () => screen().some(n => n.kind.endsWith('EditText') && n.text === words));
 }
 export function photo(/** @type {string} */ name) {
   writeFileSync(join(OUT, `${name}.png`), execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60_000 }));

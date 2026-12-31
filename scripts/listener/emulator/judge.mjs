@@ -6,10 +6,13 @@ const plain = (/** @type {string} */ s) => s.replace(/&lt;/g, '<').replace(/&gt;
 export const nodes = xml => [...xml.matchAll(/<node\s([^>]*?)\/?>/g)].map(([, attributes = '']) => {
   const a = (/** @type {string} */ name) => plain(new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attributes)?.[1] ?? '');
   const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = (a('bounds').match(/-?\d+/g) ?? []).map(Number);
-  return { id: a('resource-id'), text: a('text'), desc: a('content-desc'), enabled: a('enabled') === 'true', x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+  return { id: a('resource-id'), kind: a('class'), text: a('text'), desc: a('content-desc'), enabled: a('enabled') === 'true', x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
 });
 /** By test name (with or without the package before it) or by its words. @param {ReturnType<typeof nodes>} list @param {string | RegExp} what */
 export const find = (list, what) => list.find(n => typeof what === 'string' ? n.id === what || n.id.endsWith(`:id/${what}`) : what.test(n.text) || what.test(n.desc));
+
+/** A field to write in, never the word above it that reads the same. @param {ReturnType<typeof nodes>} list @param {RegExp} what */
+export const field = (list, what) => find(list.filter(n => n.kind.endsWith('EditText')), what);
 
 /** @typedef {{ file: string, from: number, to: number, silenced: boolean }} Piece */
 const EDGE = 0.1;
