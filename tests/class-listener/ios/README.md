@@ -1,6 +1,6 @@
 # iPhone half of the Class listener (track 8): state and what is left
 
-IN PROGRESS, 31 Dec 2026 (P517, after P507). Requirement: `docs/product/class-listener/ORDER.md` "IPHONE", `CONTRACT.md`. Branch `feat/class-listener-ios`; P500's shell (dd08cb1b2) is merged in.
+IN PROGRESS, 31 Dec 2026 (P517 hands over at its token line, after P507). Requirement: `docs/product/class-listener/ORDER.md` "IPHONE", `CONTRACT.md`. Branch `feat/class-listener-ios`; P500's shell (dd08cb1b2) is merged in.
 
 **Built**
 - `listener/modules/recorder/ios/`: `Core/` (folder, journal, ADTS, encoder, cutting; no iOS-only call), `Phone/` (Microphone, Player), module `ListenerRecorder`, events `status` and `play` as in P501's index.ts.
@@ -16,16 +16,18 @@ IN PROGRESS, 31 Dec 2026 (P517, after P507). Requirement: `docs/product/class-li
 - The job fails when a module of ours is not in ExpoModulesProvider.swift, or it or Shruti's engine is not among the symbols of the finished app (`ios-linked.sh`).
 - `voice` is always null: the coach's voice is not measured on the iPhone.
 
-**Proved, on Linux only:** 40 Swift tests without Apple's tools; 12 source tests (`npx vitest run tests/class-listener/ios`).
+**Proved, on Linux only:** 41 Swift tests without Apple's tools; 12 source tests (`npx vitest run tests/class-listener/ios`).
 
 **Mac runs.** 52911020549 (b499bad87): one compiler error, repaired. 52912619016 (0c17c0337, Xcode 27.1): the whole app compiled and linked for the simulator, 61 MB; Shruti's engine and model in it. FAILED on two Swift tests that crashed where Apple's decoder reads a recording back; 52915209519 (367dcb17c): the app compiled and linked for the simulator AND for a real iPhone (61 MB, both modules, engine and model in it); the same two tests crashed again, and Apple's report named the cause: our decoder asked the converter for its format while the converter was asking us. Repaired after it. 52917810277 (054890d05): no crash any more; 50 of 51 Swift tests pass with Apple's encoder and decoder, a tone stands within 5 ms of its place, an hour is about 14 MB; both compiles pass. RED for one test: Shruti wrote "forward role" for "forward roll" (11 s of computer voice in 0.4 s; also "to day" and "practised"). That counts as wrong: 4 of 21 words. P527 decided: no word is accepted for another and none is taken out; a word with a twin that sounds the same cannot test an engine, so the test has a new sentence of the same length with five required words, exact, written before any run, and as an extra at most 4 of 21 words wrong. The first sentence is still measured and told in facts.txt. If the new one fails, it stays red.
 
 **What Apple's tools said on that Mac (macOS 27.0.1, not an iPhone):** SpeechTranscriber is not there at all; DictationTranscriber lists 20 languages, English of India too, NO Hindi; English would not download there.
 
+**NOT RUN:** the start in the simulator (until the runs below are read), the new test sentence, Apple's tool writing words, a real download with its progress, any real phone. Open for others: P511's `modules/hear/index.ts` listened to `download`, the contract says `onDownload`; look whether it is repaired.
+
 **Left**
-1. Read the run on this commit. To start one: `gh api -X POST repos/appsworld2027/parent-plus-/actions/workflows/android-preview.yml/dispatches -f ref=feat/class-listener-ios -f 'inputs[job]=listener-ios'`. Result: artifact `listener-ios-results`, `listener-ios/facts.txt` first.
+1. Read two runs, `gh api "repos/appsworld2027/parent-plus-/actions/runs?branch=feat/class-listener-ios&event=workflow_dispatch"`: 52920802951 (982f72179) for the new sentence, and before it 52920312991 (ee63f7dee, red for "roll" as expected) for the first start in the simulator. Result: artifact `listener-ios-results`, `listener-ios/facts.txt` first, `started.png` for the start, `*.ips` after a crash (its `triggered` thread names the line). To start one: `gh api -X POST repos/appsworld2027/parent-plus-/actions/workflows/android-preview.yml/dispatches -f ref=feat/class-listener-ios -f 'inputs[job]=listener-ios'`; about 22 minutes. If the new sentence fails it stays red: report, do not look for another one.
 2. The stand-in for expo-module.config.json goes by itself when P501's and P511's files are in the parent; then one more run.
-3. Pull request into `feat/class-listener`, independent look.
+3. When the start in the simulator is proved: pull request into `feat/class-listener`, which says plainly that the test sentence was changed and why; independent look; report to the orchestrator.
 
 **For the founder's iPhone 15, and what a compile does not prove**
 1. Free way: a Mac with Xcode 27, the phone on a cable once, and the founder's own free Apple sign-in in Xcode; the app then runs 7 days and is installed again. Whether that free sign-in allows recording behind a locked screen is not verified.
