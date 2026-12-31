@@ -46,7 +46,7 @@ async function record() {
   const before = phone.classes(); await ask();
   return await phone.until('a class is being recorded', 60, async () => {
     const list = phone.screen(), yes = asked(list);
-    if (yes) { phone.shell(`input tap ${Math.round(yes.x)} ${Math.round(yes.y)}`); return null; }
+    if (yes) { console.log(`${new Date().toISOString()} Android asks; tapping ${yes.id} at ${Math.round(yes.x)},${Math.round(yes.y)}`); phone.shell(`input tap ${Math.round(yes.x)} ${Math.round(yes.y)}`); return null; }
     if (!find(list, IDS.stop)) return null; // Android asks about notices when the recording already runs; until that is answered it covers the button
     const id = phone.classes().find(c => !before.includes(c));
     return id && phone.pieces(id).length ? id : null;

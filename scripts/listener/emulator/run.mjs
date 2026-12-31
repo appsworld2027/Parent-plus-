@@ -23,7 +23,7 @@ try {
     const since = Date.now(); let status = 'PASS', faults = /** @type {string[]} */ ([]);
     try { phone.fresh(); await phone.watchTraffic(proxy, 8899); phone.adb('logcat', '-c'); faults = await perform(name, { proxy, since }); if (faults.length) status = 'FAIL'; }
     catch (e) { status = e instanceof NotRun ? 'NOT RUN' : 'FAIL'; faults = [String(e instanceof Error ? e.message : e)]; }
-    if (status !== 'PASS') { try { phone.photo(`${name}-at-the-end`); writeFileSync(join(phone.OUT, `${name}-crash.txt`), phone.adb('logcat', '-d', '-b', 'crash')); } catch { /* the emulator is gone; the result says so */ } }
+    if (status !== 'PASS') { try { phone.photo(`${name}-at-the-end`); writeFileSync(join(phone.OUT, `${name}-crash.txt`), phone.adb('logcat', '-d', '-b', 'crash')); phone.why(name); } catch { /* the emulator is gone; the result says so */ } }
     try { phone.bringHome(name); } catch { /* the same */ }
     const seen = proxy.seen.filter(r => r.at >= since); results.push({ name, status, faults, seconds: Math.round((Date.now() - since) / 1000), requests: seen, /** Android's and Google's own programs, for information only. */ others: [...new Set(others.seen.filter(r => r.at >= since).map(r => r.host))] });
     console.log(`${status}  ${name}  ${faults.join('; ')}`);

@@ -120,6 +120,8 @@ export function sound(name) {
   const said = maybe('dumpsys audio');
   writeFileSync(join(OUT, `${name}-sound.txt`), [said, maybe('dumpsys media.audio_policy'), maybe('dumpsys telecom')].join('\n\n=====\n\n')); return said;
 }
+/** After a journey that did not pass: Android's own log since the journey began, and its windows and touches. Invented voices and names only. @param {string} name */
+export const why = name => { writeFileSync(join(OUT, `${name}-log.txt`), [maybe('logcat -d -v time -b main,system,events'), maybe('dumpsys window windows'), maybe('dumpsys input')].join('\n\n=====\n\n')); };
 export const inFront = () => maybe('dumpsys window | grep mCurrentFocus').includes(PACKAGE);
 /** @param {boolean} on */
 export const network = async on => { shell(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); await until(`the network is ${on ? 'back' : 'off'}`, 90, () => (on ? /Active default network: \d/ : /Active default network: none/).test(maybe('dumpsys connectivity'))); };
