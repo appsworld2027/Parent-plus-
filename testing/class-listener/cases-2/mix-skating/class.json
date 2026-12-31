@@ -1,0 +1,1 @@
+{ "id": "mix-skating", "name": "Skating, Sunday morning", "plan": "Safe falling, gliding, T-stop, phir cone slalom. Race if time.", "skills": ["gliding", "T-stop", "balance"], "children": ["Pawan", "Barkha", "Nakul", "Mukul", "Sia", "Dhara"], "engine": "android", "ai": "rules", "language": "hinglish", "startedAt": "2027-01-10T07:00:00+05:30" }
