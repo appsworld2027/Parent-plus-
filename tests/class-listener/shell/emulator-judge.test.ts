@@ -1,6 +1,6 @@
 // Class listener, track 1: the judge of the emulator journeys. It must refuse a recording with a hole, a silent microphone, a request nobody asked for, and a journey that did not run.
 import { describe, expect, it } from 'vitest';
-import { appChanged, asked, field, judgeInstrument, find, judgeCall, judgeInCall, judgeKilled, judgePieces, judgeTones, judgeTraffic, tonesDue, nodes, packetsPast, packetsTried, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
+import { appChanged, asked, field, judgeInstrument, find, judgeCall, judgeChosen, judgeInCall, judgeKilled, judgePieces, judgeTones, judgeTraffic, tonesDue, nodes, packetsPast, packetsTried, tones, trafficRules, userOf, verdict } from '../../../scripts/listener/emulator/judge.mjs';
 
 const five = (n: number, change: (p: { file: string; from: number; to: number; silenced: boolean }, i: number) => object = () => ({})) => Array.from({ length: n }, (_, i) => { const p = { file: `${String(i + 1).padStart(6, '0')}.aac`, from: i * 5, to: i * 5 + 5, silenced: false }; return { ...p, ...change(p, i) }; });
 const RATE = 16000;
@@ -45,6 +45,12 @@ describe('the judge of the emulator journeys', () => {
     expect(judgeKilled({ at: at - 40_000, classFile, pieces })).toHaveLength(1);
     for (const bad of ['', '{}', '{"startedAt":', 'null', '{"startedAt":""}', '{"startedAt":null}', '{"startedAt":"soon"}']) expect(judgeKilled({ at, classFile: bad, pieces }), bad).toEqual([expect.stringContaining('class.json')]);
     expect(judgeKilled({ at, classFile, pieces: [] })).toHaveLength(1); expect(judgeKilled({ at, classFile, pieces: five(12, () => ({ to: undefined })) })).toHaveLength(1);
+  });
+  it('SHELL-64 a class for which nobody chose an AI stands there with the fixed rules; another AI, or none told, is a fault', () => {
+    expect(judgeChosen('{"ai":"rules"}')).toEqual([]);
+    for (const ai of ['groq-feedback', 'cloudflare-feedback', 'phone-ai']) expect(judgeChosen(JSON.stringify({ ai })), ai).toEqual([expect.stringContaining(ai)]);
+    for (const file of ['{}', '{"ai":null}']) expect(judgeChosen(file), file).toEqual([expect.stringContaining('none told')]);
+    for (const file of ['', '{', 'null']) expect(judgeChosen(file), file).toEqual([expect.stringContaining('not known')]);
   });
   it('SHELL-62 "call" proves something only while the phone itself is in a call: ringing, no call, and no answer are faults', () => {
     const dump = (mode: string) => `Ringer mode: \n- mode (internal) = NORMAL\n## Audio mode: \n- Requested mode = MODE_IN_CALL\n- Actual mode = ${mode}\n- Mode owner: \n`;

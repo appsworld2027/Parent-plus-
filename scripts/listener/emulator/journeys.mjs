@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LAB } from '../../../supabase/functions/_shared/voice-lab/contract.ts';
 import * as phone from './device.mjs';
-import { asked, find, judgeCall, judgeInCall, judgeInstrument, judgeKilled, judgePieces, judgeTones, judgeTraffic, tones, tonesDue } from './judge.mjs';
+import { asked, find, judgeCall, judgeChosen, judgeInCall, judgeInstrument, judgeKilled, judgePieces, judgeTones, judgeTraffic, tones, tonesDue } from './judge.mjs';
 
 /** Test names (testID) the screens carry for these journeys. */
 export const IDS = { start: 'start-class', record: 'start-recording', stop: 'stop-class', time: 'listening-time', summary: 'summary', shell: 'listener-shell' };
@@ -69,6 +69,7 @@ export const LATE = 20 + Math.max(...Object.values(LAB.pageMs)) / 1000;
 /** Records the sound file for `seconds`. @param {number} seconds @param {(id: string) => Promise<void>} during */
 async function hear(seconds, during = async () => {}) {
   phone.giveSound(soundFile()); await begin(); const id = await record(), from = Date.now();
+  const chosen = judgeChosen(phone.kept(`classes/${id}/class.json`)); if (chosen.length) throw new Error(chosen.join('; '));
   await during(id); await phone.wait(Math.max(0, seconds - 5 - (Date.now() - from) / 1000));
   return id;
 }

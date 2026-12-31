@@ -52,7 +52,7 @@ const phone = vi.hoisted(() => ({
       else if (c.startsWith('dumpsys notification')) out = `pkg=${phone.pkg} NotificationChannel{mId='listener-stopped', mName=Recording stopped}`;
       else if (c === 'cmd notification list') out = ['0|com.other|7302|null|10001', ...phone.notices.map(n => `0|${phone.pkg}|${n}|null|10213`)].join('\n');
       else if (c.startsWith('kill -9')) Object.assign(phone.app, { at: 'list', to: Date.now() });
-      else if (c.endsWith('class.json')) out = JSON.stringify({ startedAt: new Date(phone.app.from).toISOString() });
+      else if (c.endsWith('class.json')) out = JSON.stringify({ startedAt: new Date(phone.app.from).toISOString(), ai: 'rules' });
       else if (c.startsWith('pm clear')) Object.assign(phone.app, { fields: {}, from: 0, to: 0, file: '', used: '' });
       else if (c.startsWith('input tap')) phone.things[Math.floor(Number(c.split(' ')[3]) / 100)]?.go();
       else if (c.startsWith('input text')) phone.app.fields[phone.app.into] = /'(.*)'/.exec(c)![1]!.replaceAll('%s', ' ');

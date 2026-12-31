@@ -40,6 +40,11 @@ export function judgeKilled({ at, classFile, pieces }) {
   const lost = (at - started) / 1000 - (pieces.at(-1)?.to ?? NaN);
   return Math.abs(lost) <= 12 ? [] : [`more than a few seconds were lost: ${Math.round(lost)} s between the last piece and the kill`];
 }
+/** No journey chooses an AI, so the class must stand there with the fixed rules: only then does "no request" speak for the way the app is set at first. @param {string} classFile class.json as it stands */
+export function judgeChosen(classFile) {
+  let ai; try { ai = JSON.parse(classFile).ai; } catch { return ['class.json is missing or cannot be read: which AI was chosen is not known']; }
+  return ai === 'rules' ? [] : [`nobody chose an AI, but the class has ${ai || 'none told'} and not the fixed rules`];
+}
 /** @param {Piece[]} pieces @param {{ from: number, to: number }} call seconds of the class */
 export function judgeCall(pieces, call) {
   const faults = [];
