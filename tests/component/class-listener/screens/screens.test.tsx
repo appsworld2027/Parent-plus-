@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ClassInfo, Rating, Report } from '../../../../listener/core/types.ts';
 import { Screens, type ScreensProps } from '../../../../listener/screens/index.tsx';
-import { ability, ID, info, kept, LINES, line, phone, summary, transcript, utterances } from '../../../class-listener/screens/standin.ts';
+import { ability, ID, info, kept, LINES, line, phone, pieces, summary, transcript, utterances } from '../../../class-listener/screens/standin.ts';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
 const tick = async () => { for (let i = 0; i < 25; i++) await act(async () => { await Promise.resolve(); }); };
@@ -45,6 +45,25 @@ describe('Start class', () => {
   });
   it('leaves no class behind when the recorder cannot start', async () => { const p = phone(); p.recorder.start = async () => { throw new Error('busy'); }; await show(p); await fill(); await press('button', 'Start the recording'); expect(text()).toContain('Nothing was recorded'); expect(p.files.size).toBe(0); });
   it('goes on recording when only the engine fails, and says so', async () => { const p = phone(); p.hearing.live = async () => { throw new Error('no'); }; await show(p); await fill(); await press('button', 'Start the recording'); expect(text()).toContain('The recording goes on.'); one('button', 'Stop the recording'); });
+  it('shows Stop as soon as the recorder runs, also while the engine is still starting; its note comes later', async () => {
+    const p = phone(); let fail = () => {}; p.hearing.live = () => new Promise<void>((_, no) => { fail = () => no(new Error('no')); }); await show(p); await fill(); await press('button', 'Start the recording');
+    one('button', 'Stop the recording'); expect(find('button', 'Back')).toHaveLength(0); expect(find('button', /^Delete/)).toHaveLength(0); expect(text()).not.toContain('The engine did not start');
+    await act(async () => { fail(); }); await tick(); expect(text()).toContain('The engine did not start'); one('button', 'Stop the recording');
+  });
+  it('has no way back while the recorder is starting, and gives it back when that fails', async () => {
+    const p = phone(); let fail = () => {}; p.recorder.start = () => new Promise<void>((_, no) => { fail = () => no(new Error('busy')); }); await show(p); await fill(); one('button', 'Back'); await press('button', 'Start the recording'); expect(find('button', 'Back')).toHaveLength(0);
+    await act(async () => { fail(); }); await tick(); expect(text()).toContain('Nothing was recorded'); one('button', 'Back');
+  });
+  it('a start that is tried again within the same second is a class of its own, and it is seen', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-31T10:15:00.100Z') });
+    try { const p = phone(), good = p.recorder.start; p.recorder.start = async () => { throw new Error('busy'); }; await show(p); await fill(); await press('button', 'Start the recording'); p.recorder.start = good; vi.setSystemTime(new Date('2026-12-31T10:15:00.900Z')); await press('button', 'Start the recording'); await press('button', 'Stop the recording'); await press('button', 'Back'); one('button', /^Open Tuesday/); } finally { vi.useRealTimers(); }
+  });
+  it('an engine whose sound leaves the phone cannot be chosen for a class, also when the last class had it', async () => {
+    const p = phone({ files: kept({}, info({ engine: 'groq-whisper' })), abilities: [ability('groq-whisper', { stays: 'leaves' }), ability('shruti')] }); await show(p); await fill(); const cloud = () => one('radio', /^Whisper on Groq/);
+    expect(cloud().getAttribute('aria-disabled')).toBe('true'); expect(cloud().getAttribute('aria-checked')).toBe('false'); expect(cloud().textContent).toContain('Sound would leave the phone'); await press('radio', /^Whisper on Groq/); expect(cloud().getAttribute('aria-checked')).toBe('false');
+    await press('button', 'Start the recording'); expect(p.called('live')[0][2]).toBe('shruti');
+  });
+  it('starts nothing when the only engine would send the sound away', async () => { const p = phone({ abilities: [ability('groq-whisper', { stays: 'leaves' })] }); await show(p); await fill(); await press('radio', /^Whisper on Groq/); await press('button', 'Start the recording'); expect(text()).toContain('Choose an engine first'); expect(p.called('start')).toHaveLength(0); });
   it('asks for the sign-in only when a cloud AI is wanted, and then offers it', async () => {
     const p = phone(); await show(p); await press('button', 'Start class'); expect(one('radio', /^Gemma 4 on Cloudflare/).getAttribute('aria-disabled')).toBe('true');
     await press('button', 'Use a cloud AI'); await type(/^E-mail/, 'founder@example.test'); await type(/^Password/, 'invented-word'); await press('button', 'Sign in');
@@ -81,6 +100,21 @@ describe('Listening', () => {
     expect(file<Report>(p, 'report.json').summaryReadyAfter).toBeTypeOf('number'); expect(p.files.has(`${ID}/summary-shruti-rules.json`)).toBe(true);
   });
   it('keeps the button when the recorder does not stop', async () => { const p = running(); p.recorder.stop = async () => { throw new Error('no'); }; await show(p); await press('button', 'Stop the recording'); expect(text()).toContain('could not be stopped'); one('button', 'Stop the recording'); });
+  it('has a way out when the engine never finishes, and goes there only once', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const p = running({ transcript: transcript() }); let end = () => {}; p.hearing.stopLive = () => new Promise<void>(done => { end = done; }); await show(p); await press('button', 'Stop the recording'); expect(text()).toContain('Finishing…'); expect(find('button', 'Go on without the last words')).toHaveLength(0);
+      await act(async () => { vi.advanceTimersByTime(20_000); }); await press('button', 'Go on without the last words'); one('tab', 'Summary'); await press('button', 'Back'); await act(async () => { end(); }); await tick(); expect(find('tab', 'Summary')).toHaveLength(0); one('button', 'Start class');
+    } finally { vi.useRealTimers(); }
+  });
+  it('offers no way out while the recorder itself has not stopped', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try { const p = running(); p.recorder.stop = () => new Promise<void>(() => {}); await show(p); await press('button', 'Stop the recording'); await act(async () => { vi.advanceTimersByTime(60_000); }); expect(find('button', 'Go on without the last words')).toHaveLength(0); } finally { vi.useRealTimers(); }
+  });
+  it('in the list the class that is being recorded has no Delete, only the way to it', async () => {
+    const p = running(), status = p.recorder.status; p.recorder.status = async () => { throw new Error('not yet'); }; const first = p.recorder.recovered; p.recorder.recovered = async () => { p.recorder.status = status; return first(); }; await show(p);
+    expect(text()).toContain('It is being recorded now'); expect(find('button', /^Delete/)).toHaveLength(0); expect(find('button', /^Open Tuesday/)).toHaveLength(0); await press('button', /^Go to the recording/); one('button', 'Stop the recording');
+  });
   it('names a class that was cut off by a kill, and opens what is safe', async () => { const p = phone({ files: kept(), recovered: [ID] }); await show(p); expect(text()).toContain('cut off'); expect(text()).toContain('safe: 1:00'); await press('button', /that was cut off$/); expect(text()).toContain('Mira rolled well.'); });
   it('says why the last class ended while the app was closed', async () => { await show(phone({ files: kept(), status: { state: 'stopped', classId: ID, reason: 'battery' } })); expect(text()).toContain('battery was nearly empty'); });
 });
@@ -89,6 +123,16 @@ describe('Summary', () => {
   it('shows (a) to (f) in their order, each line with its exact words, and says it is a draft', async () => {
     await open(phone({ files: withSummary() })); const t = text(), at = ['Draft: nothing is saved to a child or sent to a parent', 'What was done', 'What worked', 'What was hard', 'Each child', 'Important moments', 'Injury: Kabir', 'For the next class', 'Drafts for parents', 'Draft for Mira', 'Nothing heard about', 'Zoya'].map(x => t.indexOf(x));
     expect(at.every(x => x >= 0), String(at)).toBe(true); expect([...at].sort((a, b) => a - b)).toEqual(at); for (const l of LINES) expect(t).toContain(`Exact words: “${l.quote}”`);
+  });
+  it('shows beside each quote everything that was said there, and says so when those words are not there any more', async () => {
+    const quote = 'बहुत अच्छा', l = [line('1', { quote, part: 'parent', child: 'Mira', /* the first of its two moments */ from: 0.4, to: 1.2, utterances: ['u0', 'u3'] }), line('2', { quote, utterances: ['u0', 'gone'] })], t = transcript(), said = (n: number) => t.utterances[n].words.map(x => x.text).join(' ');
+    await open(phone({ files: kept({ 'summary-shruti-rules.json': JSON.stringify(summary({ lines: l })) }), transcript: t }));
+    expect(text()).toContain(`All that was said there: “${said(0)} … ${said(3)}”`); expect(text().split('All that was said there').length - 1).toBe(1); expect(text()).toContain('The words of this moment are not on the phone any more.');
+  });
+  it('stores a rating under the AI whose summary is shown, never under the other one', async () => {
+    const ai = 'groq-feedback' as const, p = phone({ files: withSummary({ [`summary-shruti-${ai}.json`]: JSON.stringify(summary({ ai })) }) }), right = () => one('radiogroup', 'My rating: Mira rolled well.').querySelectorAll<HTMLElement>('[role=radio]')[0], tap = async () => { await act(async () => { right().click(); }); await tick(); };
+    await open(p); await press('radio', /^GPT-OSS 120B on Groq$/); await tap(); expect(file<Rating[]>(p, 'ratings.json')).toEqual([{ engine: 'shruti', ai, line: '4', verdict: 'right' }]);
+    await press('radio', /^Fixed rules, no AI$/); expect(right().getAttribute('aria-checked')).toBe('false'); await tap(); expect(file<Rating[]>(p, 'ratings.json')).toEqual([{ engine: 'shruti', ai, line: '4', verdict: 'right' }, { engine: 'shruti', ai: 'rules', line: '4', verdict: 'right' }]);
   });
   it('has a mark for the emulator only once a summary is there', async () => {
     await open(phone({ files: withSummary() })); expect(host.querySelector('[data-testid="summary"]')?.textContent).toContain('What was done');
@@ -135,6 +179,10 @@ describe('Transcript', () => {
   });
   it('marks a doubtful word with a sign and a word for the screen reader, not by colour alone', async () => { await open(phone({ files: withSummary() })); await press('tab', 'Transcript'); expect(one('button', /, doubtful$/).textContent).toContain('?'); });
   it('names the stretches that were not heard', async () => { await open(phone({ files: withSummary(), transcript: transcript(48, { gaps: [{ from: 60, to: 95, why: 'A call had the microphone.' }] }) })); await press('tab', 'Transcript'); expect(text()).toContain('Not heard from 1:00 to 1:35: A call had the microphone.'); });
+  it('keeps the old words when hearing again brings less, and says so', async () => {
+    const p = phone({ files: withSummary(), pieces: pieces(3600) }); p.hearing.run = async () => transcript(0, { to: 3600, gaps: [{ from: 0, to: 3600, why: 'It broke off.' }] }); await open(p); await press('tab', 'Transcript'); await press('button', 'Write the words from the recording');
+    expect(text()).toContain('covers less of the class'); expect(text()).toContain('48 words'); expect(p.files.has(`${ID}/words-shruti.jsonl`)).toBe(false); one('button', 'Write the words from the recording');
+  });
   it('can hear a class without words from its recording', async () => { const p = phone({ files: kept(), transcript: null }); await open(p); await press('tab', 'Transcript'); await press('button', 'Write the words from the recording'); expect(p.called('run')[0].slice(1, 5)).toEqual([ID, 'shruti', 0, 60]); expect(p.files.get(`${ID}/words-shruti.jsonl`)!.trim().split('\n')).toHaveLength(2); expect(p.called('summarise')).toHaveLength(1); });
 });
 
@@ -143,10 +191,13 @@ describe('Report, compare, delete', () => {
     const p = phone({ files: withSummary() }), give = vi.fn(async (_: string) => {}); await open(p, { give, app: '0.1.0' }); await press('tab', 'Report'); expect(text()).toContain('no sound, no words of the class, no names of children'); await press('button', 'Export the report');
     const out = give.mock.calls[0][0]; expect(out).toContain('Battery used: 10 %'); expect(out).not.toMatch(/Mira|Kabir|Zoya|Tuesday|मीरा/); expect(file<Report>(p, 'report.json').classId).toBe(ID);
   });
-  it('opens the Compare screen that is put in, with the class, and says so when there is none', async () => {
-    const Compare = vi.fn((x: { info: ClassInfo }) => <div>{`compare ${x.info.id}`}</div>); await open(phone({ files: withSummary() }), { Compare }); await press('tab', 'Compare'); expect(text()).toContain(`compare ${ID}`);
+  it('opens the Compare screen that is put in only for somebody who is signed in as Admin, with the class, and says so when there is none', async () => {
+    const Compare = vi.fn((x: { info: ClassInfo }) => <div>{`compare ${x.info.id}`}</div>); await open(phone({ files: withSummary() }), { Compare }); await press('tab', 'Compare'); expect(Compare).not.toHaveBeenCalled();
+    await press('button', 'Sign in to compare'); expect(Compare).not.toHaveBeenCalled(); await type(/^E-mail/, 'founder@example.test'); await type(/^Password/, 'invented-word'); await press('button', 'Sign in'); expect(text()).toContain(`compare ${ID}`);
+    await press('button', 'Sign out'); expect(text()).not.toContain(`compare ${ID}`);
     await again(phone({ files: withSummary() })); await press('button', /^Open Tuesday/); await press('tab', 'Compare'); expect(text()).toContain('not in this version');
   });
+  it('keeps Compare shut for an account that is not an Admin', async () => { const Compare = vi.fn(() => null); await open(phone({ files: withSummary(), admin: false }), { Compare }); await press('tab', 'Compare'); await press('button', 'Sign in to compare'); await type(/^E-mail/, 'a@example.test'); await type(/^Password/, 'x'); await press('button', 'Sign in'); expect(text()).toContain('not an Admin'); expect(Compare).not.toHaveBeenCalled(); });
   it('deletes one class only after a second tap', async () => { const p = phone({ files: withSummary() }); await show(p); await press('button', /^Delete Tuesday/); expect(p.called('remove')).toHaveLength(0); expect(text()).toContain('cannot be undone'); await press('button', 'Delete'); expect(p.called('remove')).toHaveLength(1); expect(text()).toContain('No class yet'); });
   it('deletes all, the voice sample too', async () => { const p = phone({ files: { ...withSummary(), ...kept({}, info({ id: 'c-2', name: 'Friday' })) } }); await show(p); await press('button', 'Delete all'); expect(text()).toContain('voice sample'); await press('button', 'Delete everything'); expect(p.called('removeAll')).toHaveLength(1); expect(p.files.size).toBe(0); });
   it('a summary that is ready after its class was deleted is not written', async () => {
