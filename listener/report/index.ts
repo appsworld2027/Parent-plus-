@@ -18,7 +18,7 @@ function battery(meters: Meter[]): number | null {
 }
 const minutes = (seconds: number) => Math.round((seconds / 60) * 1000) / 1000;
 export function makeReport(classId: string, f: Facts): Report {
-  const time = heard(f.pieces), t = f.transcript, words = t?.utterances.flatMap(u => u.words) ?? [], sent = f.summaries.flatMap(s => s.sent), heat = f.meters.filter(m => m.heat !== 'unknown').map(m => LEVELS.indexOf(m.heat as (typeof LEVELS)[number])), memory = f.meters.map(m => m.memoryMb).filter(m => m > 0);
+  const time = heard(f.pieces), t = f.transcript, words = t?.utterances.flatMap(u => u.words) ?? [], /* 0 out: prepared, but it never left the phone. */ sent = f.summaries.flatMap(s => s.sent).filter(s => s.bytesOut > 0), heat = f.meters.filter(m => m.heat !== 'unknown').map(m => LEVELS.indexOf(m.heat as (typeof LEVELS)[number])), memory = f.meters.map(m => m.memoryMb).filter(m => m > 0);
   return {
     classId, ...f.phone, minutes: minutes(time.recorded), missing: minutes(time.missing), batteryUsed: battery(f.meters), heat: heat.length ? LEVELS[Math.max(...heat)] : 'unknown', memoryMb: memory.length ? Math.round(Math.max(...memory)) : null,
     summaryReadyAfter: f.summaryReadyAfter, engine: t ? (t.runsAs && t.runsAs !== t.engine ? `${ENGINES[t.engine]} (${t.runsAs})` : ENGINES[t.engine]) : '', ai: f.summaries.find(x => x.ai === f.info?.ai)?.ai ?? f.summaries[0]?.ai ?? null, stays: t?.stays ?? 'unknown', words: words.length, doubtful: words.some(w => w.score !== null || w.doubtful) ? words.filter(w => w.doubtful).length : null,

@@ -57,7 +57,8 @@ export function createGate(d: Outside): Gate {
       if (r.ok && j?.ok === true) return j as { ok: true };
       const code = j?.ok === false && known(j.code) ? j.code : r.ok ? 'BAD_ANSWER' : r.status === 401 ? 'SIGN_IN' : r.status === 504 || r.status === 546 ? 'SLOW' : 'PROVIDER';
       if (code === 'SIGN_IN') { s.refused(t.token); await saving; }
-      return { ...no(code, service && isLeft(j?.left) ? j.left[service] : num(j?.left) ? j.left : undefined), ...(door === 'class-summary' && promptOf(j?.sent)) };
+      // Without a sign-in nothing leaves (above). Refused by the server, the request had left: `sent` tells the two apart.
+      return { ...no(code, service && isLeft(j?.left) ? j.left[service] : num(j?.left) ? j.left : undefined), ...(door === 'class-summary' && promptOf(j?.sent || (code === 'SIGN_IN' && body))) };
     } catch { return no(stop.signal.aborted ? 'SLOW' : 'OFFLINE'); } finally { clearTimeout(late); }
   }
 

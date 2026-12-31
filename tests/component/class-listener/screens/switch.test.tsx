@@ -20,7 +20,8 @@ const show = async (p: ReturnType<typeof phone>) => { await act(async () => { ro
 const text = () => host.textContent ?? '', all = (role: string, name: RegExp) => [...host.querySelectorAll<HTMLElement>(`[role="${role}"]`)].filter(e => name.test(e.getAttribute('aria-label') ?? e.textContent ?? ''));
 const press = async (role: string, name: RegExp) => { const [e] = all(role, name); expect(e, `${role} ${name} in: ${text().slice(0, 900)}`).toBeTruthy(); await act(async () => { e.click(); }); await tick(); };
 const CLOUD = [/^Gemma 4/, /^GPT-OSS/], RULES = /^Fixed rules, no AI/, LEAVES = 'words of the class leave this phone as text', ON = (e: HTMLElement) => e.getAttribute('aria-checked') === 'true', GREY = (e: HTMLElement) => e.getAttribute('aria-disabled') === 'true';
-const signedIn = () => phone({ signedIn: true, files: kept({ 'summary-shruti-rules.json': JSON.stringify(summary()) }) });
+/** Both cloud AIs can write, so that a default on either of them would be chosen and seen here. */
+const signedIn = () => { const p = phone({ signedIn: true, files: kept({ 'summary-shruti-rules.json': JSON.stringify(summary()) }) }), ask = p.gate.cloud; p.gate.cloud = async () => { const r = await ask(); return 'ok' in r ? r : { ...r, ais: r.ais.map(a => ({ ...a, ready: true, why: null })) }; }; return p; };
 /** The two places where an AI can be chosen. */
 const PLACES: [string, () => Promise<void>][] = [['Start class', () => press('button', /^Start class$/)], ['a class that is over', async () => { await press('button', /^Open Tuesday/); await press('button', /^Write it with another AI$/); }]];
 
@@ -29,8 +30,12 @@ describe.each(PLACES)('%s', (_name, go) => {
     const p = signedIn(), words = vi.spyOn(p.gate, 'words'); await show(p); await go();
     expect(text()).toContain(LEAVES); expect(text()).toMatch(/names hidden/); expect(text()).toMatch(/invented names and adults only/i); expect(host.innerHTML.indexOf(LEAVES)).toBeLessThan(host.innerHTML.indexOf('Gemma 4'));
     expect(ON(all('radio', RULES)[0])).toBe(true); expect(CLOUD.every(c => GREY(all('radio', c)[0]))).toBe(true); expect(p.called('cloud')).toEqual([]); expect(words).not.toHaveBeenCalled();
-    await press('button', /^Use a cloud AI$/); expect(GREY(all('radio', CLOUD[0])[0])).toBe(false); expect(ON(all('radio', RULES)[0])).toBe(true); expect(text()).toContain(LEAVES);
+    await press('button', /^Use a cloud AI$/); expect(CLOUD.map(c => GREY(all('radio', c)[0]))).toEqual([false, false]); expect(CLOUD.map(c => ON(all('radio', c)[0]))).toEqual([false, false]); expect(ON(all('radio', RULES)[0])).toBe(true); expect(text()).toContain(LEAVES);
     await press('radio', CLOUD[0]); expect(ON(all('radio', CLOUD[0])[0])).toBe(true); expect(words).not.toHaveBeenCalled();
+  });
+  it('on: names everything that leaves, when it leaves, and the one way that sound does', async () => {
+    await show(signedIn()); await go(); const notice = host.querySelector('[aria-label="Before you choose a cloud AI"]')?.textContent ?? '';
+    for (const part of ['picked words of the class', 'the listed names hidden', 'the class name, the plan, the skills and the language', 'our server', 'as soon as the class has ended', 'without asking you again', 'Sound never leaves, except a piece you send in Compare.', 'With “Fixed rules, no AI” nothing leaves.']) expect(notice).toContain(part);
   });
   it('off: every AI is grey with the reason, also for somebody who is signed in, and nothing is said to leave', async () => {
     at.off = 'Not switched on yet.'; await show(signedIn()); await go(); await press('button', /^Use a cloud AI$/);
@@ -43,6 +48,11 @@ it('the text leaves only with the tap on Write, and only once', async () => {
   await show(p); await PLACES[1][1](); await press('button', /^Use a cloud AI$/); await press('radio', CLOUD[0]); expect(sent).toEqual([]);
   await press('button', /^Write with Gemma 4/); for (let i = 0; i < 100 && !text().includes('Asked: Gemma 4'); i++) await act(async () => { await new Promise(done => { setTimeout(done, 10); }); }); await tick();
   expect(sent).toHaveLength(1); expect(JSON.stringify(sent)).not.toMatch(/mira|kabir|gir gaya/i); expect(text()).toContain('used up'); expect(text()).toContain('Written by: Fixed rules, no AI');
+});
+it('signed out meanwhile: the screen says that nothing was sent', async () => {
+  const p = signedIn(); p.gate.words = async () => ({ ok: false, code: 'SIGN_IN' }); p.summarise = summarise; p.hearing.transcript = async () => heard('very good mira straight legs');
+  await show(p); await PLACES[1][1](); await press('button', /^Use a cloud AI$/); await press('radio', CLOUD[0]); await press('button', /^Write with Gemma 4/); for (let i = 0; i < 100 && !text().includes('Asked: Gemma 4'); i++) await act(async () => { await new Promise(done => { setTimeout(done, 10); }); }); await tick();
+  await press('button', /^See what was sent$/); expect(text()).toContain('Prepared, not sent'); expect(text()).not.toMatch(/Sent \d/); expect(text()).toContain('Child A');
 });
 it('switch and screen say the same, whatever the cloud and the phone offer', async () => {
   const own = { id: 'phone-ai', ready: true, why: null, runsAs: null, stays: 'phone', cost: 'free', languages: [] } as const, cloud = { state: 'in', ais: (['groq-feedback', 'cloudflare-feedback'] as const).map(id => ({ ...own, id, stays: 'leaves' })), say: null } as unknown as Cloud, ready = () => aisOf(cloud, { ...own, languages: [] }).filter(a => a.ready).map(a => a.id).sort();
