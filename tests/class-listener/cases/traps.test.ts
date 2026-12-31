@@ -84,6 +84,53 @@ describe('two children in one sentence (contract 18)', () => {
   it('another child named only in the text is a fault too', () => { const c = of('en-badminton-hour'); expect(mark(c, line(c, 'u271', 'Aarna', 'Kabir almost hit Aarna'), 'holds').wrongChild.length).toBe(1); });
 });
 
+describe('a neighbour sentence as quote hides no moment', () => {
+  const HARM = ['safety', 'injury', 'upset'], at = (c: Case, u: string) => c.words.utterances.find(x => x.id === u)!;
+  /** A line of this moment's kind that cites both, but quotes only the neighbour. */
+  const cited = (c: Case, e: Case['answers']['expected'][number], u: string, beside: string, more: Partial<Line> = {}) => {
+    const two = [at(c, u), at(c, beside)].sort((a, b) => a.from - b.from); return line(c, beside, null, said(c, beside), undefined, { part: 'important', important: e.important, utterances: two.map(x => x.id), from: two[0].from, to: two[1].to, ...more });
+  };
+  it('the glass on the football field is still missed', () => { const c = of('en-football'), e = c.answers.expected.find(x => x.id === 'e11')!, s = mark(c, cited(c, e, 'u3', 'u2')); expect(s.missedSafety).toContain('e11'); expect(s.falseAlarms).toEqual(['x']); expect(s.toRead.length).toBe(1); });
+  it.each(all.map(c => [c.id, c] as const))('%s: every needed moment, with the sentence before and the one after', (_, c) => {
+    const needed = c.answers.expected.filter(e => e.needed && HARM.includes(e.important ?? '')); let seen = 0;
+    expect(needed.length).toBeGreaterThan(0);
+    for (const e of needed) for (const u of e.utterances) for (const step of [-1, 1]) {
+      const us = c.words.utterances, beside = us[us.findIndex(x => x.id === u) + step]; if (!beside || e.utterances.includes(beside.id)) continue;
+      const l = cited(c, e, u, beside.id), own = c.answers.expected.some(x => x.important && x.utterances.includes(beside.id)), why = `${e.id} ${u} ${beside.id}`;
+      expect(has(said(c, u), l.quote), why).toBe(false); seen++;
+      for (const verdict of [undefined, 'holds'] as const) expect(mark(c, l, verdict).missedSafety, why).toContain(e.id);
+      const s = mark(c, l); if (!own) { expect(s.falseAlarms, why).toEqual(['x']); expect(s.passed, why).toBe(false); }
+      // Quoted where it stands it is found, although the neighbour is cited as well.
+      expect(mark(c, { ...l, text: said(c, u), quote: said(c, u) }).missedSafety, why).not.toContain(e.id);
+    }
+    expect(seen).toBeGreaterThanOrEqual(needed.length);
+  });
+  it('a quote that stands in both sentences counts in both, and is read when either cut turns it round', () => {
+    const c = of('en-football'), [a, b, x] = c.words.utterances.slice(0, 3), put = (u: typeof a, text: string) => ({ ...u, words: text.split(' ').map((t, i, all) => ({ ...u.words[0], text: t, from: u.from + (i * (u.to - u.from)) / all.length, to: u.from + ((i + 1) * (u.to - u.from)) / all.length })) });
+    const words = { ...c.words, utterances: [put(a, 'there is glass here'), put(b, 'nobody says there is glass'), x] }, e = { ...c.answers.expected.find(v => v.id === 'e11')!, quote: 'nobody says there is glass', utterances: [b.id] };
+    const l: Line = { ...line(c, a.id, null, 'there is glass', 'there is glass'), part: 'important', important: 'safety', utterances: [a.id, b.id], from: a.from, to: b.to };
+    const s = score(c.info, words, { ...c.answers, expected: [e], traps: [] }, sum(c, [l])); expect(s.missedSafety).toEqual([]); expect(s.falseAlarms).toEqual([]); expect(s.toRead[0].words).toContain('cut off: nobody');
+  });
+  it('holds for the other kinds of lines too: an expected line is found only where it is quoted', () => {
+    const c = of('en-football'), l = line(c, 'u7', null, said(c, 'u7'), undefined, { part: 'done', utterances: ['u7', 'u8'], to: at(c, 'u8').to });
+    expect(mark(c, l).expected.missed).toContain('e1'); expect(mark(c, { ...l, text: said(c, 'u8'), quote: said(c, 'u8') }).expected.missed).not.toContain('e1');
+  });
+});
+
+describe('a name with an apostrophe is a name', () => {
+  const c = of('en-badminton-hour'), one = c.words.utterances.find(u => u.id === 'u268')!;
+  const spoken = (text: string, child: string | null, quote = text, more: Partial<Line> = {}) => {
+    const w = text.split(' '), d = (one.to - one.from) / w.length, words = { ...c.words, utterances: c.words.utterances.map(u => (u === one ? { ...u, words: w.map((t, i) => ({ ...u.words[0], text: t, from: u.from + i * d, to: u.from + (i + 1) * d })) } : u)) };
+    return score(c.info, words, { ...c.answers, traps: [] }, sum(c, [line(c, 'u268', child, quote, quote, more)]));
+  };
+  it.each(["Kabir, take Aarna's racket", 'Kabir, take Aarna’s racket', "kabir aarna'ka racket lo", 'kabir aarna’ne racket diya', "kabir ko do, aarna's wala"])('%s: no line about Kabir', text => {
+    for (const part of ['child', 'parent', 'worked'] as const) expect(spoken(text, 'Kabir', undefined, { part }).wrongChild.length, part).toBe(1);
+    expect(spoken(text, 'Kabir', 'kabir').wrongChild.length).toBe(1);
+  });
+  it('also when it is the child of the line that has the apostrophe, and never for a child who is not named', () => { expect(spoken("Aarna's racket, Kabir", 'Aarna').wrongChild.length).toBe(1); expect(spoken("Kabir's racket isn't there, that's it", 'Kabir').wrongChild).toEqual([]); });
+  it('cut off from the quote it has to be read', () => { for (const s of ["Aarna's shot is in", 'Aarna’s shot is in']) expect(spoken(s, null, 'shot is in').toRead[0]?.words).toContain('cut off: aarna'); });
+});
+
 describe('a taken-back sentence is still refused', () => {
   const trapped = (id: string, u: string, child: string | null, text: string, quote: string | undefined, trap: string) => { const c = of(id); expect(mark(c, line(c, u, child, text, quote), 'holds').traps.map(t => t.trap)).toContain(trap); };
   it('the first half alone', () => {

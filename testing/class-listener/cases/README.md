@@ -47,6 +47,8 @@ Traps, after a review found true lines refused: a trap word in the text of a lin
 
 Contract 18 (31 Dec): a sentence that names two children gives no line about one of them, for every kind. The scorer calls such a line a wrong child; a written end (. ! ? । and a new sentence) parts two children, without one the whole utterance is the sentence. So these answers changed: child lines taken out: badminton e34, e35; football e8 (and Tara no longer needs a parent draft: nothing else was said for one); singing e48, e56; story e8; karate e4, e6; cricket e29; English e17; swimming e8. Moments now under no child: badminton e64, story e15, cricket e38. Their numbers are not used again.
 
+Citing a sentence proves nothing (31 Dec): a line of any kind finds a moment, or is judged by the answers, only at the utterances in which its quote really stands. Before, 38 of the 40 needed safety, injury and upset moments could be hidden by quoting a neighbour sentence and citing both. A name with an apostrophe ("Aarna's", "Kabir'ne") is a name.
+
 Open:
 1. `docs/product/class-listener/`: ACCEPTANCE.md, SCENARIOS.csv, PHONE_SCRIPT.md (status "not ready to run"), COST.md. The tests already name CL-J-01 (the set of classes) and CL-J-02 to CL-J-07 (the scorer): keep these IDs for the examination.
 2. `check:docs`, `check:scenarios`, `python3 scripts/qa_traceability.py`, the pull request into `feat/class-listener`.
