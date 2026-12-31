@@ -1,0 +1,1 @@
+{ "id": "mix-swimming", "name": "Swimming, beginners batch", "plan": "Bubbles, float, kick with board. Deep side nahi.", "skills": ["bubbles", "float", "kicking"], "children": ["Sagar", "Tara", "Rohan", "Nadi", "Zoya", "Kabir"], "engine": "android", "ai": "cloudflare-feedback", "language": "hinglish", "startedAt": "2027-01-05T07:00:00+05:30" }

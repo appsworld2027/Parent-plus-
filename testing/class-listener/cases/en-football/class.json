@@ -1,0 +1,1 @@
+{ "id": "en-football", "name": "Football, under tens", "plan": "Dribbling round cones, passing in pairs, small game four against four.", "skills": ["dribbling", "passing", "first touch"], "children": ["Rohan", "Rehan", "Hope", "Kabir", "Tara", "Neil"], "engine": "android", "ai": "cloudflare-feedback", "language": "en", "startedAt": "2027-01-04T07:00:00+05:30" }
