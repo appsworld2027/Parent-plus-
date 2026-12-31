@@ -38,8 +38,9 @@ class ShrutiTest {
   }
   @Test fun `no sound, nothing asked`() { val e = Pretend(); assertEquals(emptyList(), Shruti(e).hear(ShortArray(0), "en", emptyList())); assertEquals(0, e.asked) }
   @Test fun `an answer that cannot be read is a failure without any heard word in its text`() {
-    val f = assertFailsWith<IOException> { Shruti(Pretend { """{"words":[{"word":"secret""" }).hear(second, "en", emptyList()) }
-    assertFalse("secret" in f.stackTraceToString())
+    for (bad in listOf("""{"words":[{"word":"secret""", """{"words":[{"word":"a","start":"secret","end":1}]}""", """{"words":"secret"}""", "secret")) {
+      val f = assertFailsWith<IOException> { Shruti(Pretend { bad }).hear(second, "en", emptyList()) }; assertFalse("secret" in f.stackTraceToString(), bad)
+    }
   }
   @Test fun `one call at a time, whoever asks`() {
     val inside = AtomicInteger(); val most = AtomicInteger()

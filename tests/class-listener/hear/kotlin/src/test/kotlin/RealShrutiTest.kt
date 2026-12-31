@@ -31,11 +31,13 @@ class RealShrutiTest {
   @Test fun `odd sounds do no harm`() {
     Shruti.open(model).use { e -> for (n in listOf(1, 100, 399, 1600, 8000, 30 * RATE)) for (l in listOf("en", "hi", "mixed")) e.hear(ShortArray(n), l, listOf("Asha", "😀", "मीरा")); e.hear(ShortArray(16000) { if (it % 2 == 0) Short.MAX_VALUE else Short.MIN_VALUE }, "en", emptyList()) }
   }
-  @Test fun `two threads work at most`() {
-    Shruti.open(model).use { e -> e.hear(sound("en02"), "en", emptyList()); val pid = File("/proc/self/task").list()!!.size; e.hear(sound("en02"), "en", emptyList()); assertEquals(pid, File("/proc/self/task").list()!!.size, "no thread is left over at each call") }
+  @Test fun `two threads work - a computer with more has the rest free`() {
+    assumeTrue(Runtime.getRuntime().availableProcessors() >= 4); val cpu = java.lang.management.ManagementFactory.getOperatingSystemMXBean() as com.sun.management.OperatingSystemMXBean
+    Shruti.open(model).use { e -> val s = sound(list().first { it.getString("kind") == "class" }.getString("id")); e.hear(s, "en", emptyList())
+      val c = cpu.processCpuTime; val t = System.nanoTime(); e.hear(s, "en", emptyList()); val busy = (cpu.processCpuTime - c).toDouble() / (System.nanoTime() - t); println("cores busy: %.2f".format(busy)); assertTrue(busy in 1.2..2.3, "$busy") }
   }
   @Test fun `the whole way - files, cutter, engine, paper on the disk`() {
-    val id = "en-quiet-1"; val s = sound(id); val at = java.nio.file.Files.createTempDirectory("class").toFile()
+    val s = sound(list().first { it.getString("id").startsWith("en-quiet") }.getString("id")); val at = java.nio.file.Files.createTempDirectory("class").toFile()
     try {
       val files = object : Recorded { override fun until() = s.size.toLong(); override fun samples(first: Long, count: Int) = s.copyOfRange(first.toInt(), first.toInt() + count) }
       val paper = ClassPaper(at, "shruti", "Shruti", "phone")
