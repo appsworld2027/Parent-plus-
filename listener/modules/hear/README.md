@@ -94,7 +94,9 @@ Measured on Linux with the app's own Kotlin, the same library version and model;
 
 **When the app dies in its work during a class,** the recording ends at that moment: a crash of C++ cannot be caught. Proved on plain Java: the marker, the reason and the rest until a new version of the app (`IndicTest`). The journey "indic" (`tests/class-listener/hear/emulator.mjs`) ends the app twice while the marker stands, by signal 9 (Android writes that down like a kill for want of memory) and by 11 (a crash of C++), and looks at what the coach then has and sees. Its result: IN PROGRESS, run 53023085009. Not proved: a real want of memory on a phone, where Android may also end the app between two pieces; then the engine is not blamed and does not rest.
 
-**Left:** the result of run 53023085009 (start, short, killed, voice, indic) and the size of the arm64 APK (run 53023087569), both on e00085ba1; review. NOT RUN: a phone, real voices, heat, battery, an hour; Compare with Shruti on the emulator (she has no build for Intel); marks and words at the same moment in the real app (only on plain Java).
+**Run 53023085009** (e00085ba1, Android 17, 4 GB): start, short, killed and voice PASS. In "indic" the card, the tapped download (137.7 MB received, 3.6 kB sent, both files right by their hash) and the choice passed with 2.0 GB free; then the journey itself did not find the button Start, so the class was not heard. It is run again on the same APK. **APK for phones, arm64 alone:** 84,628,383 bytes (run 53023087569).
+
+NOT RUN: a phone, real voices, heat, battery, an hour; Compare with Shruti on the emulator (she has no build for Intel); marks and words at the same moment in the real app (only on plain Java).
 
 ## For the other tracks
 - iPhone (P507): `index.ts` calls `download(engine)`, which must give the Ability, and listens to the event `onDownload` `{ engine, part }` (part 0 to 1 or null). Not in the Swift module when last read.

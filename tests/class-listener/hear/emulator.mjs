@@ -40,7 +40,7 @@ export async function walkIndic(tell = {}) {
   /** Records a class in Hindi with it. */
   const record = async (/** @type {string} */ name) => {
     const before = phone.classes(); await start(); await phone.write(/^class$/i, name); await phone.write(/^names of the children/i, 'Zorvan');
-    await tap(/^Hindi$/); await reach(/^IndicConformer Hindi/); lacks(); await tap(/^IndicConformer Hindi/); await tap('start-recording');
+    await tap(/^Hindi$/); await reach(/^IndicConformer Hindi/); lacks(); await tap(/^IndicConformer Hindi/); await phone.reach('start-recording'); await phone.tap('start-recording'); // it stands at the very end of the page, lower than our own `reach` touches
     return phone.until('a class is recorded', LONG, () => (allow() || !find(phone.screen(), 'stop-class') ? null : phone.classes().find(c => !before.includes(c) && phone.pieces(c).length)));
   };
   const heard = (/** @type {string} */ id) => phone.kept(`classes/${id}/words-indic.jsonl`).split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } });
