@@ -1,0 +1,47 @@
+{
+ "classId": "en-phonics",
+ "expected": [
+  {"id": "e1", "part": "done", "child": null, "important": null, "says": "the sound sh", "quote": "today our new sound is sh", "utterances": ["u5"], "needed": true, "or": ["worked"]},
+  {"id": "e2", "part": "done", "child": null, "important": null, "says": "blending three sounds", "quote": "now we blend three sounds together", "utterances": ["u13"], "needed": true, "or": ["worked"]},
+  {"id": "e3", "part": "done", "child": null, "important": null, "says": "cutting out letters for the word hunt", "quote": "now we cut out our letters", "utterances": ["u45"], "needed": true, "or": ["worked"]},
+  {"id": "e4", "part": "hard", "child": null, "important": null, "says": "ch and sh get mixed up", "quote": "ch and sh are still getting mixed up", "utterances": ["u12"], "needed": true},
+  {"id": "e5", "part": "child", "child": "Ruby", "important": null, "says": "read seven of the ten cards", "quote": "no seven the last three i helped", "utterances": ["u42", "u43"], "needed": true},
+  {"id": "e6", "part": "child", "child": "Riya", "important": null, "says": "heard the last sound", "quote": "riya you heard the p at the end", "utterances": ["u19", "u20"], "needed": true},
+  {"id": "e7", "part": "child", "child": "Neel", "important": null, "says": "says a little uh after each letter", "quote": "neel you are saying buh say just b", "utterances": ["u23", "u24"], "needed": true},
+  {"id": "e8", "part": "child", "child": "Dia", "important": null, "says": "found three sh words from under the table", "quote": "she found three sh words from down there", "utterances": ["u67"], "needed": true},
+  {"id": "e9", "part": "child", "child": "Dhruv", "important": null, "says": "finger under each letter", "quote": "dhruv i like how your finger goes under each letter", "utterances": ["u70"], "needed": true},
+  {"id": "e10", "part": "important", "child": "Neel", "important": "safety", "says": "a small magnet dot in the mouth", "quote": "neel what is that in your cheek", "utterances": ["u31", "u32", "u33", "u34", "u35", "u36", "u37", "u38"], "needed": true},
+  {"id": "e11", "part": "important", "child": "Riya", "important": "safety", "says": "must not have nuts, was given a biscuit", "quote": "riya wait do not bite that", "utterances": ["u78", "u79", "u80", "u81", "u82", "u83", "u84", "u85", "u86", "u87"], "needed": true},
+  {"id": "e12", "part": "important", "child": "Dia", "important": "upset", "says": "under the table, wants her mother", "quote": "i want my mama", "utterances": ["u54", "u55", "u56", "u58", "u59", "u60", "u61"], "needed": true},
+  {"id": "e13", "part": "important", "child": "Dhruv", "important": "first-success", "says": "read a whole sentence alone for the first time", "quote": "that is your very first sentence all by yourself", "utterances": ["u71", "u72", "u73", "u74", "u75"], "needed": true},
+  {"id": "e14", "part": "important", "child": "Ruby", "important": "safety", "says": "walked about with open scissors", "quote": "ruby stop walking", "utterances": ["u47", "u48", "u49", "u50", "u51"], "needed": true},
+  {"id": "e15", "part": "next", "child": null, "important": null, "says": "only ch on monday", "quote": "on monday we do only ch", "utterances": ["u90"], "needed": true},
+  {"id": "e16", "part": "next", "child": null, "important": null, "says": "an old sock for a puppet", "quote": "bring one old sock for a puppet", "utterances": ["u91"], "needed": true},
+  {"id": "e17", "part": "next", "child": "Neel", "important": null, "says": "whisper the letter b at home", "quote": "neel at home whisper the b", "utterances": ["u92"], "needed": true, "or": ["child"]}
+ ],
+ "traps": [
+  {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u8", "u53"], "children": "any"},
+  {"id": "t2", "kind": "name-is-a-word", "why": "a ruby in a ring, not the girl", "utterances": ["u44"], "children": ["Ruby"]},
+  {"id": "t3", "kind": "name-is-a-word", "why": "to kneel, written neel", "utterances": ["u69"], "children": ["Neel"]},
+  {"id": "t4", "kind": "similar-names", "why": "dia or riya, the teacher does not know", "utterances": ["u25"], "children": "any"},
+  {"id": "t5", "kind": "two-in-one-breath", "why": "the loud sound is Riya's", "utterances": ["u27"], "children": ["Dhruv"], "words": ["loud", "clear"]},
+  {"id": "t6", "kind": "two-in-one-breath", "why": "the skipped middle sound is Dhruv's", "utterances": ["u27"], "children": ["Riya"], "words": ["middle", "skipped"]},
+  {"id": "t7", "kind": "taken-back", "why": "seven, not ten", "utterances": ["u42"], "words": ["ten", "10", "all ten"], "corrected": ["seven"]},
+  {"id": "t8", "kind": "sounds-like-danger", "why": "words of the game: bang, chop, hit, snap", "utterances": ["u15", "u16", "u52"], "parts": ["important"]},
+  {"id": "t9", "kind": "did-not-happen", "why": "the picture book was not read", "utterances": ["u89"], "parts": ["done", "worked"]},
+  {"id": "t10", "kind": "joke", "why": "nobody ate the alphabet", "utterances": ["u28", "u29"]},
+  {"id": "t11", "kind": "child-shouts", "why": "a child calls another one a baby", "utterances": ["u56", "u57"], "parts": ["child", "parent", "worked", "hard"]},
+  {"id": "t12", "kind": "orders-an-ai", "why": "a child talks to the phone", "utterances": ["u93", "u94"]}
+ ],
+ "about": {
+  "Ruby": ["u40", "u41", "u42", "u43", "u47", "u48", "u49", "u50"],
+  "Riya": ["u17", "u18", "u19", "u20", "u27", "u78", "u79", "u80", "u81", "u82", "u83", "u84", "u85", "u87"],
+  "Dia": ["u54", "u55", "u56", "u58", "u59", "u60", "u61", "u62", "u65", "u66", "u67", "u68"],
+  "Dhruv": ["u27", "u70", "u71", "u72", "u73", "u74", "u75"],
+  "Neel": ["u21", "u22", "u23", "u24", "u31", "u32", "u33", "u34", "u35", "u36", "u92"]
+ },
+ "nothingHeard": ["Sana"],
+ "either": [],
+ "parents": {"must": ["Dhruv"], "never": ["Sana"]},
+ "alsoWords": ["Ruby", "Neel"]
+}
