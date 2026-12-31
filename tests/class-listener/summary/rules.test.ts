@@ -41,7 +41,7 @@ describe('important moments', () => {
 });
 
 describe('the class, the next class, the parents, nothing heard', () => {
-  it.each([["let's start with the warm up", 'done'], ['ab hum cartwheel karenge', 'done'], ['अब हम कार्टव्हील करेंगे', 'done'], ['everybody did the balance beam very well', 'worked'], ['sabne bahut accha kiya', 'worked'], ['सबने बहुत अच्छा किया', 'worked'], ['this is too hard for everyone', 'hard'], ['balance beam sabko mushkil lag raha hai', 'hard'],
+  it.each([["let's start with the warm up", 'done'], /* decision 23d: "karenge" is a plan */ ['aaj humne cartwheel kiya', 'done'], ['आज हमने कार्टव्हील किया', 'done'], ['everybody did the balance beam very well', 'worked'], ['sabne bahut accha kiya', 'worked'], ['सबने बहुत अच्छा किया', 'worked'], ['this is too hard for everyone', 'hard'], ['balance beam sabko mushkil lag raha hai', 'hard'],
     ['next class we will do the forward roll', 'next'], ['agli baar rassi lana hai', 'next'], ['अगली क्लास में बैलेंस करेंगे', 'next'], ['practise at home please', 'next'], ['ghar pe practice karna', 'next']] as [string, Part][])('%s: %s', async (say, part) => { const w = heard(say), s = await summarise(info(), w, 'rules', noGate.gate); expect(s.lines.map(l => [l.part, l.child]), JSON.stringify(s)).toEqual([[part, null]]); expect(unsourced(w, s.lines)).toEqual([]); });
   it('a parent draft needs praise at two moments (decision 20); it holds no other child', async () => {
     const w = heard('very good mira straight legs', 'mira bahut accha balance', 'kabir bend your knees', 'kabir straight back', 'zoya good balance'), s = await summarise(info(), w, 'rules', noGate.gate); expect(of(s, 'parent').map(l => l.child)).toEqual(['Mira']);
