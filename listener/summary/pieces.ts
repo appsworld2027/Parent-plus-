@@ -1,17 +1,17 @@
 // From one stretch of speech to pieces that speak of one thing. Stretches are never joined, so nobody's praise reaches the next child (docs/product/class-listener/CONTRACT.md; ORDER.md, 3).
 import type { Utterance } from '../core/types';
 import { personAt, type Known, type Names } from './guard';
-import { alarm, plain, same } from './words';
+import { alarm, calls, plain, same } from './words';
 
 /** c: the word in the one spelling of the rules; "@" a child of the list, "#" a word nobody knows, perhaps a name. at: its word in the stretch, to: its last word ("priya sharma"). */
-export type Token = { c: string; at: number; to: number; kid: number | null; doubt: boolean; end: '' | '.' | '?' | ','; /** One full stop, and a space or nothing behind it: the speech surely ends here. */ stop: boolean; gap: number };
+export type Token = { c: string; at: number; to: number; kid: number | null; /** A name that is most likely this child's, but not surely: no line, and not "nothing heard" either. */ near: number | null; doubt: boolean; end: '' | '.' | '?' | ','; /** One full stop, and a space or nothing behind it: the speech surely ends here. */ stop: boolean; gap: number };
 export type Piece = { u: Utterance; tokens: Token[]; /** The tokens as one text, for the patterns. */ s: string; /** Children in it, each once. */ kids: number[]; /** Several children, joined by "and": what is said is said of each. */ joined: boolean; question: boolean; /** More than one child stands in the stretch this was cut from, or a name stands alone beside it: whose it is nobody can say, so it gives no line about a child and never leaves (CONTRACT.md, decision 18). */ mixed: boolean };
 
 const SILENCE = 0.45, LONG = 12, AT_ONCE = 1.5;
 const TURN = /^(?:now|ab|abhi|next|chalo|ok|okay|phir|then|but|lekin|magar|and|aur)$/, FILLER = /^(?:accha|ok|okay|ji|haan|hey|oye|arre|so|and|aur|now|ab|chalo|hello|hi|yes|beta|please)$/;
 /** Behind a silence these words go on with, or take back, what was said before it. */
 const GOES_ON = /^(?:and|aur|or|ya|no|nahi|matlab)$/, goesOn = (tokens: Token[]) => GOES_ON.test(tokens[0]?.c ?? '') || (tokens[0]?.c === 'i' && tokens[1]?.c === 'mean');
-export const textOf = (tokens: Token[]) => tokens.map(t => t.c).join(' ');
+const textOf = (tokens: Token[]) => tokens.map(t => t.c).join(' ');
 const bare = (tokens: Token[]) => tokens.some(t => t.kid !== null) && tokens.every(t => t.kid !== null || FILLER.test(t.c));
 
 function read(u: Utterance, names: Names, known: Known): Token[] {
@@ -20,19 +20,20 @@ function read(u: Utterance, names: Names, known: Known): Token[] {
   for (const [at, w] of u.words.entries()) for (const m of w.text.matchAll(/[\p{L}\p{M}\p{N}'’\p{Cf}]+/gu)) if (plain(m[0])) raw.push({ w: m[0], from: starts[at] + m.index, to: starts[at] + m.index + m[0].length, at });
   const out: Token[] = [], done = new Set<unknown>();
   for (const [k, r] of raw.entries()) {
-    const word = u.words[r.at], first = raw[k - 1]?.at !== r.at, base = { at: r.at, to: r.at, doubt: word.doubtful, end: '' as Token['end'], stop: false, gap: first && r.at > 0 ? word.from - u.words[r.at - 1].to : 0 };
+    const word = u.words[r.at], first = raw[k - 1]?.at !== r.at, base = { at: r.at, to: r.at, near: null as number | null, doubt: word.doubtful, end: '' as Token['end'], stop: false, gap: first && r.at > 0 ? word.from - u.words[r.at - 1].to : 0 };
     if (raw[k + 1]?.at !== r.at) base.end = /[?？]\S*$/.test(word.text) ? '?' : /[.!…।]\S*$/.test(word.text) ? '.' : /,$/.test(word.text) ? ',' : '';
     if (raw[k + 1]?.at !== r.at) base.stop = /(?<![.!?？…।])[.!?？।]["'”’)]*$/.test(word.text);
     const f = found.find(x => x.from < r.to && r.from < x.to), rest = f ? (text.slice(r.from, Math.max(r.from, f.from)) + text.slice(Math.min(r.to, f.to), r.to)).replace(/^['’]s?$/, m => (m.length > 1 ? 's' : '')) : '';
     const person = f && (!f.word || personAt(raw.slice(0, k).map(x => x.w), raw.slice(k + 1).map(x => x.w)));
     if (f && person) {
       if (done.has(f)) { const last = out[out.length - 1]; last.end = base.end; last.stop = base.stop; last.to = r.at; last.doubt ||= base.doubt; continue; }
-      done.add(f); const kid = rest === '' || rest === 's' ? f.kid : null; out.push({ ...base, c: kid === null ? '#' : '@', kid }); if (rest === 's') out.push({ ...base, c: 'ka', kid: null, gap: 0 }); continue;
+      done.add(f); const kid = rest === '' || rest === 's' ? f.kid : null; out.push({ ...base, c: kid === null ? '#' : '@', kid, near: f.near }); if (rest === 's') out.push({ ...base, c: 'ka', kid: null, gap: 0 }); continue;
     }
     const pair = (a?: { w: string }, b?: { w: string }) => !!a && !!b && names.listed(plain(a.w) + plain(b.w)) && !names.listed(plain(a.w)) && !names.listed(plain(b.w));
     const strange = (f && !f.word) || pair(raw[k - 1], r) || pair(r, raw[k + 1]), sure = known(r.w, raw[k - 1]?.w, raw[k + 1]?.w);
-    // "Abhi" begins a new part of the speech; whoever is called so has no praise from it.
-    out.push({ ...base, kid: null, c: strange ? '#' : sure || same(r.w) === 'abhi' ? same(r.w) : alarm(r.w) ?? '#' });
+    // "Abhi" begins a new part of the speech; whoever is called so has no praise from it. "Bina" is "without", but where somebody is called or praised it is the girl.
+    const word_ = same(r.w), read = sure || word_ === 'abhi' || (word_ === 'bina' && !calls(raw[k - 1]?.w ?? ''));
+    out.push({ ...base, kid: null, near: f?.near ?? null, c: strange ? '#' : read ? word_ : alarm(r.w) ?? '#' });
   }
   return out;
 }
@@ -71,8 +72,6 @@ export function piecesOf(u: Utterance, names: Names, known: Known): Piece[] {
 }
 /** "Very good mira", and at once in a stretch of its own "no, kabir": the second one takes the name back or shares the words. */
 export function together(a: Piece[], b: Piece[]): void { const x = a[a.length - 1], y = b[0]; if (x && y && y.u.from - x.u.to < AT_ONCE && goesOn(y.tokens) && new Set([...x.kids, ...y.kids]).size > 1) x.mixed = y.mixed = true; }
-/** The same piece, only the words around one place: an engine without pauses may write a minute as one stretch. */
-export function around(p: Piece, middle: number, before = 9, behind = 18): Piece { if (p.tokens.length <= before + behind + 1) return p; const tokens = p.tokens.slice(Math.max(0, middle - before), middle + behind + 1); return { ...p, tokens, s: textOf(tokens) }; }
 /** Word for word as it was said, with its seconds. */
 export function sourceOf(p: Piece): { quote: string; from: number; to: number; first: number; last: number } {
   const first = p.tokens[0].at, last = p.tokens[p.tokens.length - 1].to, words = p.u.words.slice(first, last + 1); return { quote: words.map(w => w.text).join(' '), from: words[0].from, to: words[words.length - 1].to, first, last };

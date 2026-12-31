@@ -1,5 +1,7 @@
 // The summary with an AI: only its lines that hold against the words on the phone come through, and without it the rules answer.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+// The AI step stays in the code but is off (decision 19a); here it is tested as on.
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null }));
 import { summarise } from '../../../listener/summary';
 import type { ClassSummaryAnswer, ClassSummaryRequest } from '../../../listener/core/types';
 import { CLASS_CUT } from '../../../supabase/functions/_shared/voice-lab/class';

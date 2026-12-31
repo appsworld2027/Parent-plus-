@@ -2,7 +2,7 @@
 import { forbidden, safetyOf } from '../../supabase/functions/_shared/review/safe.ts';
 import type { ClassInfo, Important } from '../core/types';
 import { any, atSomebody, happenedTo, harmIn, nobodyDid, WET } from './harm';
-import { around, sourceOf, type Piece } from './pieces';
+import { sourceOf, type Piece } from './pieces';
 import { plain, same } from './words';
 
 const NOUN = 'job|work|try|effort|balance|jump|jumping|roll|rolling|cartwheel|handstand|headstand|hold|catch|throw|kick|pass|shot|step|steps|form|shape|control|landing|posture|position|pose|stretch|stretching|movement|move|one|start|listening|focus|dance|dancing|running|run|skipping|bowling|batting|serve|swimming|kicking|hopping|spin|turn|split|splits|bridge|plank|squat|climbing|teamwork|rhythm|helping|sharing|stamina|energy|attitude|attempt|walk|walking|hop|somersault|serving|passing|catching|throwing|swing|glide|sketch|drawing|colouring|singing';
@@ -40,33 +40,34 @@ export const WISH = any('if|agar|want|wants|wish|would|unless|warna|maybe|perhap
 const SENT = '(?:wait|ruko|stop|sit(?! straight)|baitho|chup|quiet|jao|go|come|aao|utho|line|listen|hold on|one minute|ek minat)', APART = any(`@ (?:(?!@)\\S+ ){0,2}?${SENT}(?: .*)?|${SENT} @ .*`);
 const PAST = any('yesterday|last (?:class|time|week|month|year)|pichli|pichle|kal');
 
-export type Verdict = { kind: 'child'; good: boolean; weight: number } | { kind: 'no'; why: string } | null;
-const NO_NAME = 'Praise with no name in it: nobody can say which child was meant.', UNSURE_NAME = 'The name was not clear enough to give this to a child.', STRANGER = 'A word here may be a name that is not on the list, so nobody can say who was meant.', TWO = 'Two children are named and it is not clear whose words these are.', TWO_SAID = 'Two children are named together, so this is no line about either of them.', BESIDES = 'The child is named here, but the words may be about somebody else.', OTHER_VOICE = 'This did not sound like the coach.', ASKED = 'This is a question, or only a wish.', HELD = 'This compares children or gives a score.', HARMED = 'These words may speak of harm, so they are no line about the child.';
-
+/** What a piece says of its child: `praise`: only praise, the child, a skill, a movement or a part of the body; only that may stand in a message to the parents (CONTRACT.md, decision 19c). */
+export type Said = { good: boolean; praise: boolean; weight: number };
 export const praises = (s: string) => PRAISE.test(s);
+/** An instruction to a child. */
+export const instructs = (s: string) => TECHNIQUE.test(s);
 /** Something was hard for the child or the class. */
 export const troubles = (s: string) => HARDSHIP.test(s) || HARD.test(s);
-/** Whether, and how, this piece says something of its child, or of its children. */
-export function aboutChild(piece: Piece): { verdict: Verdict; piece: Piece } {
-  const middle = piece.tokens.findIndex(t => t.kid !== null), p = middle < 0 ? piece : around(piece, middle), { s } = p, filler = s.replace(/^accha (?=@|#)/, ''), tech = s.replace(/(?<![^ ])(?:your|my|her|his|whose|next|@) (?:turn|try|one)(?![^ ])/g, '-'), no = (why: string) => ({ verdict: { kind: 'no' as const, why }, piece: p });
+const PRAISE_WORDS = new Set(`@ very really so good great nice excellent super superb fantastic wonderful lovely amazing brilliant perfect beautiful neat awesome well done did it with your the a and today aaj ne ka ki ke kiya kari hai tha bahut itna accha acchi acche badhiya shabash kamaal zabardast wah sundar mehnat koshish straight strong steady smooth nicely beautifully perfectly brilliantly seedha seedhe seedhi = ${NOUN.replaceAll('|', ' ')} ${BODY.replace(/\|(?:saans|aankh|eyes)/g, '').replaceAll('|', ' ')}`.split(' '));
+/** The closed pattern of praise: every word is on the list above or in the name of a skill. */
+function onlyPraise(s: string, activity: (s: string) => string[]): boolean { let left = ` ${s.replace(/(?<![^ ])(?:worked|tried) (?:(?:so|very|really) )*hard(?![^ ])/g, '=')} `; for (const a of activity(s)) left = left.replaceAll(` ${a} `, ' = '); return left.trim().split(' ').every(w => PRAISE_WORDS.has(w)); }
+/** What this piece says of its one child, or null: nothing, or nobody can say whom it is about. */
+export function aboutChild(p: Piece, activity: (s: string) => string[]): Said | null {
+  const { s } = p, filler = s.replace(/^accha (?=@|#)/, ''), tech = s.replace(/(?<![^ ])(?:your|my|her|his|whose|next|@) (?:turn|try|one)(?![^ ])/g, '-');
   const praise = PRAISE.test(filler), effort = EFFORT.test(filler), part = PART.test(s), fix = TECHNIQUE.test(tech) || (part && !/(?<![^ ])(?:give|wash|show|clap)(?![^ ])/.test(s)), hard = HARDSHIP.test(s);
-  if (!praise && !effort && !fix && !hard) return { verdict: null, piece: p };
-  if (!p.kids.length) return praise || effort ? no(p.tokens.some(t => t.c === '#') ? STRANGER : NO_NAME) : { verdict: null, piece: p };
-  if (p.u.voice === 'other') return no(OTHER_VOICE); if (p.tokens.some(t => t.kid !== null && t.doubt)) return no(UNSURE_NAME);
-  if (p.kids.length > 1 || p.mixed) return no(p.joined ? TWO_SAID : TWO);
-  if (compared(s) || forbidden(sourceOf(p).quote)) return no(HELD); if (p.question || QUESTION.test(s) || PRETEND.test(s)) return no(ASKED);
+  if ((!praise && !effort && !fix && !hard) || !single(p) || p.u.voice === 'other') return null;
+  if (compared(s) || forbidden(sourceOf(p).quote)) return null; if (p.question || QUESTION.test(s) || PRETEND.test(s)) return null;
   // One word that nobody knows, where a person may stand: at either end, beside the child, beside the praise.
-  const row = p.tokens.map(t => t.c); if (row.some((c, i) => c === '#' && (i === 0 || i === row.length - 1 || [row[i - 1], row[i + 1]].some(x => x === '@' || x === '#' || /^(?:and|aur|ne|ko|good|well|done|nice|great|job|accha|acchi|acche|shabash|very|bahut|excellent|super|is|was|ka|ki|ke|hai)$/.test(x))))) return no(STRANGER);
-  if (PERSONS.test(s) || EVERYONE.test(s) || BESIDE.test(s) || OTHER_ONE.test(s) || HIM.test(s) || HER.test(s) || (LOOK.test(s) && !LOOK_WAY.test(s))) return no(BESIDES);
+  const row = p.tokens.map(t => t.c); if (row.some((c, i) => c === '#' && (i === 0 || i === row.length - 1 || [row[i - 1], row[i + 1]].some(x => x === '@' || x === '#' || /^(?:and|aur|ne|ko|good|well|done|nice|great|job|accha|acchi|acche|shabash|very|bahut|excellent|super|is|was|ka|ki|ke|hai)$/.test(x))))) return null;
+  if (PERSONS.test(s) || EVERYONE.test(s) || BESIDE.test(s) || OTHER_ONE.test(s) || HIM.test(s) || HER.test(s) || (LOOK.test(s) && !LOOK_WAY.test(s))) return null;
   // "mira's ...": her knees and her balance are hers, everything else of hers is somebody or something else.
-  const of = /@ (?:ka|ki|ke) (\S+)(?: (\S+))?/.exec(s); if (of && ![of[1], of[2]].some(w => w && (new RegExp(`^(?:${BODY}|${NOUN})$`).test(w)))) return no(BESIDES);
-  if (PAST.test(s)) return no('This is about another day.'); if (harmIn(s, p.kids.length).kind) return no(HARMED);
-  if ((praise || effort) && !fix && !hard && WISH.test(s)) return no(ASKED);
-  const apart = APART.exec(filler); if (apart && (praise || effort) && !PRAISE.test(filler.slice(0, filler.indexOf('@') + 1)) && !PRAISE.test(filler.slice(filler.indexOf('@'), filler.indexOf('@') + apart[0].search(any(SENT))).trim())) return no(BESIDES);
+  const of = /@ (?:ka|ki|ke) (\S+)(?: (\S+))?/.exec(s); if (of && ![of[1], of[2]].some(w => w && (new RegExp(`^(?:${BODY}|${NOUN})$`).test(w)))) return null;
+  if (PAST.test(s)) return null; if (harmIn(s, p.kids.length).kind) return null;
+  if ((praise || effort) && !fix && !hard && WISH.test(s)) return null;
+  const apart = APART.exec(filler); if (apart && (praise || effort) && !PRAISE.test(filler.slice(0, filler.indexOf('@') + 1)) && !PRAISE.test(filler.slice(filler.indexOf('@'), filler.indexOf('@') + apart[0].search(any(SENT))).trim())) return null;
   const negated = NEGATED.test(s) || WISH.test(s), good = (praise || effort) && !negated;
   // Praise far away from the name may be anybody's.
-  if (good && p.tokens.length > 10) { const at = p.tokens.findIndex(t => t.kid !== null), near = p.tokens.slice(Math.max(0, at - 6), at + 9).map(t => t.c).join(' '); if (!PRAISE.test(near) && !EFFORT.test(near)) return no(BESIDES); }
-  const more = new RegExp(`(?<![^ ])(?:${NOUN.replace('job|', '').replace('one|', '')}|${BODY})(?![^ ])`).test(s); return { verdict: { kind: 'child', good, weight: (good ? 3 : 2) + (more ? 2 : 0) + (effort && !negated ? 2 : 0) }, piece: p };
+  if (good && p.tokens.length > 10) { const at = p.tokens.findIndex(t => t.kid !== null), near = p.tokens.slice(Math.max(0, at - 6), at + 9).map(t => t.c).join(' '); if (!PRAISE.test(near) && !EFFORT.test(near)) return null; }
+  const more = new RegExp(`(?<![^ ])(?:${NOUN.replace('job|', '').replace('one|', '')}|${BODY})(?![^ ])`).test(s); return { good, praise: good && (praise || /(?<![^ ])(?:mehnat|koshish|hard)(?![^ ])/.test(s)) && onlyPraise(s, activity), weight: (good ? 3 : 2) + (more ? 2 : 0) + (effort && !negated ? 2 : 0) };
 }
 
 // ---- Moments ----
@@ -133,5 +134,9 @@ const ROLL_CALL = /^(?:@|#|is|are|am|here|there|present|absent|hai|ho|hoon|kya|k
 export const onlyCalled = (p: Piece) => p.tokens.every(t => ROLL_CALL.test(t.c) && !(t.c === '#' && DEED.test(plain(p.u.words[t.at].text)))) && !/(?<![^ ])come here(?![^ ])|(?:very|did|is|was|so|looking) good(?! (?:morning|evening|afternoon))|good @|@ good$/.test(p.s);
 /** An unknown word that ends like a deed ("sneezed", "yawning") is no other name in a roll call, beside the names that end so. */
 const DEED = /^(?!(?:ahmm?ed|hamm?ed|m[ou]hamm?ed|sayy?ed|syed|zayy?ed|java?ed|naved|\w*eed|fred|jared|ted|ned)$)[a-z]{2,}(?:ed|ing)$/;
-/** Told to come, wait or be quiet: nothing for a summary. */
-export const onlyManaged = (s: string) => any('come|sit|stand|wait|quiet|chup|baitho|aao|jao|utho|line|water|paani|toilet|washroom|stop|ruko|khade|shaant|hurry|jaldi|turn|bari|ready|shoes|bag|bottle|give|bring|listen|suno').test(s);
+/** The closed list: sentences that only run the class, and nothing else in them (CONTRACT.md, decision 19e). They alone are shown nowhere. A sentence that could also be said beside somebody who is not well ("get up", "stop", "wait", "come quickly") is not here. */
+const RUNS = new Set(`come here|line up|make a line|in line|line banao|line mein aao|line mein khade ho jao|sit down|baitho|baith jao|stand in a line|ready|get ready|are you ready|taiyar|ready ho jao|start|lets start|lets go|lets begin|shuru karo|shuru|go|next|next one|one by one|ek ek karke|listen|listen to me|suno|be quiet|quiet|chup|shaant|shor mat karo|no talking|water break|take a water break|paani peelo|paani pi lo|break time|good morning|good afternoon|good evening|hello|hi|bye|bye bye|see you|see you tomorrow|see you next class|thank you|thanks|welcome|roll call|attendance|idhar aao|yahan aao`.split('|').map(t => t.split(' ').map(same).join(' ')));
+const TO_ALL = '(?:everyone|everybody|all|sab|sab log|class|children|kids|guys|bachche|please|ok|okay|accha|haan|yes|ji|now|ab|chalo|phir|and|aur|so|then)', EDGES = new RegExp(`^(?:${TO_ALL} )+|(?: ${TO_ALL})+$`, 'g'), NOTHING = new RegExp(`^(?!.*please)${TO_ALL}(?: ${TO_ALL})*$`), COUNTED = /^(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|char|paanch|chhe|saat|aath|nau|das|and|\p{Nd}{1,2})(?: |$))+$/u;
+/** Calling a name, and whether somebody is there. */
+const CALLED = /^(?:(?:is|and|aur|ok|okay|next|good morning|hello|hi) )*@(?: (?:@|and|aur|here|present|yes|haan|ji|good morning))*$/;
+export const onlyRuns = (p: Piece): boolean => { const { s } = p; if (p.tokens.some(t => t.doubt || t.c === '#')) return false; return CALLED.test(s) || COUNTED.test(s) || NOTHING.test(s) || RUNS.has(s) || RUNS.has(s.replace(EDGES, '')); };

@@ -1,5 +1,7 @@
 // Harm is never lost and never leaves; a first success is no question; whoever was spoken of was heard (docs/product/class-listener/CONTRACT.md, decisions 6 and 15).
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+// The AI step stays in the code but is off (decision 19a); here it is tested as on.
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null }));
 import { summarise } from '../../../listener/summary';
 import type { Important, Summary } from '../../../listener/core/types';
 import { gateWith, heard, info, noGate, unsourced } from './support';

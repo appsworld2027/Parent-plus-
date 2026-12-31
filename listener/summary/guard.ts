@@ -7,19 +7,21 @@ import type { ClassInfo } from '../core/types';
 import { isKnown, isWord, mayBePhone, plain, same } from './words';
 
 /** A stretch of a text that is a name. `kid`: its number on the list; null: a name, but not surely one child of this class. `word`: the name is an ordinary word too ("diya"). */
-export type Found = { from: number; to: number; kid: number | null; word: boolean };
+export type Found = { from: number; to: number; kid: number | null; /** The child the lab took it for, sure or not. */ near: number | null; word: boolean };
 export type Names = { /** The class list, as typed. */ children: string[]; find(text: string): Found[]; /** Letters that sound like a part of a listed name. */ listed(w: string): boolean };
 export type Known = (w: string, before?: string, behind?: string) => boolean;
 
+/** Hindi letters write a short a that Latin ones leave out ("गुरप्रीत" sounds "guraprit"): long names are compared without any a. */
+const acrossScripts = (listed: string, heard: string, as: string): boolean => /[\u0900-\u097F]/.test(as) && listed.replace(/a/g, '').length > 4 && listed.replace(/a/g, '') === heard.replace(/a/g, '') && listed.at(-1) === heard.at(-1);
 export function hiding(info: Pick<ClassInfo, 'children'>): { names: Names; known: Known } {
   const children = info.children, lab = namesOf(children), parts = children.map(c => (c.match(/[\p{L}\p{M}]+/gu) ?? []).map(p => soundsLike(p))), all = new Set(parts.flat());
   const find = (text: string): Found[] => {
     const h = lab.hide(text), out: Found[] = [];
     for (const m of h.text.matchAll(/Child [A-Z]{1,2}(?![A-Za-z])/g)) {
-      const who = lab.who(m[0]), [from, to] = h.back(m.index, m.index + m[0].length); if (!who) { out.push({ from, to, kid: null, word: false }); continue; }
+      const who = lab.who(m[0]), [from, to] = h.back(m.index, m.index + m[0].length); if (!who) { out.push({ from, to, kid: null, near: null, word: false }); continue; }
       // "mirza" is taken for Mira by the lab, which only hides; a line for a child needs the same sound.
-      const id = who.ids.length === 1 ? Number(who.ids[0]) : null, said = (text.slice(from, to).match(/[\p{L}\p{M}]+/gu) ?? []).map(p => soundsLike(p)), kid = id !== null && said.length > 0 && said.every(s => parts[id].some(p => p === s)) ? id : null, last = out[out.length - 1];
-      if (last && kid !== null && last.kid === kid && /^\s*$/.test(text.slice(last.to, from)) && parts[kid].length > 1) last.to = to; else out.push({ from, to, kid, word: who.word || (said.length === 1 && isWord(text.slice(from, to))) });
+      const id = who.ids.length === 1 ? Number(who.ids[0]) : null, said = (text.slice(from, to).match(/[\p{L}\p{M}]+/gu) ?? []).map(p => soundsLike(p)), kid = id !== null && said.length > 0 && said.every(s => parts[id].some(p => p === s || acrossScripts(p, s, text.slice(from, to)))) ? id : null, last = out[out.length - 1];
+      if (last && kid !== null && last.kid === kid && /^\s*$/.test(text.slice(last.to, from)) && parts[kid].length > 1) last.to = to; else out.push({ from, to, kid, near: id, word: who.word || (said.length === 1 && isWord(text.slice(from, to))) });
     }
     return out;
   };
