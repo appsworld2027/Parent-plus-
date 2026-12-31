@@ -18,7 +18,7 @@ IN PROGRESS, 31 Dec 2026 (P517, after P507). Requirement: `docs/product/class-li
 
 **Proved, on Linux only:** 40 Swift tests without Apple's tools; 12 source tests (`npx vitest run tests/class-listener/ios`).
 
-**Mac runs.** 52911020549 (b499bad87): one compiler error, repaired. 52912619016 (0c17c0337, Xcode 27.1): the whole app compiled and linked for the simulator, 61 MB; Shruti's engine and model in it. FAILED on two Swift tests that crashed where Apple's decoder reads a recording back; a buffer that was let go too early is the suspected cause, repaired after it. If tests crash again, the job keeps Apple's crash report and runs them once more with the memory watched.
+**Mac runs.** 52911020549 (b499bad87): one compiler error, repaired. 52912619016 (0c17c0337, Xcode 27.1): the whole app compiled and linked for the simulator, 61 MB; Shruti's engine and model in it. FAILED on two Swift tests that crashed where Apple's decoder reads a recording back; 52915209519 (367dcb17c): the app compiled and linked for the simulator AND for a real iPhone (61 MB, both modules, engine and model in it); the same two tests crashed again, and Apple's report named the cause: our decoder asked the converter for its format while the converter was asking us. Repaired after it. If tests crash again, the job keeps Apple's crash report and runs them once more with the memory watched.
 
 **What Apple's tools said on that Mac (macOS 27.0.1, not an iPhone):** SpeechTranscriber is not there at all; DictationTranscriber lists 20 languages, English of India too, NO Hindi; English would not download there.
 
