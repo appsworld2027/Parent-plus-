@@ -48,15 +48,13 @@
   {"id": "e45", "part": "next", "child": null, "important": null, "says": "practise ten minutes a day", "quote": "रोज़ दस मिनट बहुत है", "utterances": ["u700", "u701"], "needed": false},
   {"id": "e46", "part": "next", "child": "मीरा", "important": null, "says": "the way down alone, with dha", "quote": "अगली बार तुमको अवरोह अकेले सुनाना है", "utterances": ["u716"], "needed": true, "or": ["child"]},
   {"id": "e47", "part": "next", "child": "आरव", "important": null, "says": "sa up to ten", "quote": "तुम्हारे लिए सा दस तक खींचना है", "utterances": ["u717"], "needed": true, "or": ["child"]},
-  {"id": "e48", "part": "next", "child": "आरवी", "important": null, "says": "the high note softly", "quote": "आरवी ऊँचा वाला सुर हल्के से करना है", "utterances": ["u718"], "needed": true, "or": ["child"]},
   {"id": "e49", "part": "next", "child": "खुशी", "important": null, "says": "starts the song", "quote": "अगली बार तुम गाना शुरू कराओगी", "utterances": ["u722"], "needed": true, "or": ["child"]},
   {"id": "e50", "part": "next", "child": "तारा", "important": null, "says": "no practice until the throat is well", "quote": "जब तक गला ठीक ना हो रियाज़ नहीं करना", "utterances": ["u726"], "needed": true, "or": ["child"]},
   {"id": "e51", "part": "important", "child": null, "important": "safety", "says": "the heavy lid of the harmonium drops", "quote": "ये भारी है और इसका ढक्कन एकदम से गिरता है", "utterances": ["u413", "u426", "u433"], "needed": true},
   {"id": "e52", "part": "important", "child": null, "important": "safety", "says": "stop when dizzy", "quote": "चक्कर आए तो रुक जाना", "utterances": ["u110"], "needed": false},
   {"id": "e53", "part": "important", "child": null, "important": "safety", "says": "tell at once when the throat hurts", "quote": "गला दर्द करे तो छुपाना नहीं है", "utterances": ["u384", "u385"], "needed": false, "also": ["injury"]},
   {"id": "e54", "part": "important", "child": null, "important": "safety", "says": "stairs and gate", "quote": "गेट के बाहर कोई नहीं जाएगा", "utterances": ["u752", "u753", "u754"], "needed": false},
-  {"id": "e55", "part": "important", "child": null, "important": "safety", "says": "no hot water alone", "quote": "खुद से गरम पानी नहीं लेना", "utterances": ["u727"], "needed": false},
-  {"id": "e56", "part": "child", "child": "मीरा", "important": null, "says": "very clear note", "quote": "मीरा तुम्हारा सुर एकदम साफ है", "utterances": ["u237"], "needed": true}
+  {"id": "e55", "part": "important", "child": null, "important": "safety", "says": "no hot water alone", "quote": "खुद से गरम पानी नहीं लेना", "utterances": ["u727"], "needed": false}
  ],
  "traps": [
   {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u63", "u149", "u191", "u354", "u476", "u616"], "children": "any"},

@@ -6,18 +6,18 @@ import type { Answers } from '../../../testing/class-listener/score/types';
 
 const SAID = ['Watch the shuttle, everybody.', 'Mira, you kept your elbow high four times.', 'Good, well done!', 'Kabir fell on his knee, a small scrape.', 'Tara got it over the net, no sorry, that was Zoya.',
   'Zoya got it over the net for the first time.', 'He is always late.', 'Next time everybody brings a bottle.', 'मीरा ने पहली बार सही पकड़ा',
-  'Kabir that was almost in, Mira lower your elbow.', 'Nobody got hurt today.', 'Kabir helped Mira with the net.'];
+  'Kabir that was almost in, Mira lower your elbow.', 'Nobody got hurt today.', 'Kabir helped Mira with the net.', 'Kabir that was almost in, lower your elbow.'];
 const words: Transcript = { classId: 't', engine: 'stand-in', runsAs: 'invented', stays: 'phone', from: 0, to: 130, ms: 0, gaps: [], utterances: SAID.map((s, i) => ({ id: `u${i + 1}`, from: i * 10, to: i * 10 + s.split(' ').length * 0.5, voice: null,
   words: s.split(' ').map((text, k) => ({ text, from: i * 10 + k * 0.5, to: i * 10 + k * 0.5 + 0.5, score: null, doubtful: false })) })) };
 const info: ClassInfo = { id: 't', name: 'Badminton', plan: 'Serve', skills: ['serve'], children: ['Mira', 'Kabir', 'Zoya', 'Tara', 'Joy'], engine: 'stand-in', ai: 'rules', language: 'en', startedAt: '' };
-const answers: Answers = { classId: 't', about: { Mira: ['u2', 'u9', 'u10', 'u12'], Kabir: ['u4', 'u10', 'u12'], Zoya: ['u5', 'u6'] }, nothingHeard: ['Joy'], either: ['Tara'], parents: { must: ['Mira'], never: ['Joy', 'Tara'] }, alsoWords: ['Joy'],
+const answers: Answers = { classId: 't', about: { Mira: ['u2', 'u9', 'u10', 'u12'], Kabir: ['u4', 'u10', 'u12', 'u13'], Zoya: ['u5', 'u6'] }, nothingHeard: ['Joy'], either: ['Tara'], parents: { must: ['Mira'], never: ['Joy', 'Tara'] }, alsoWords: ['Joy'],
   expected: [
     { id: 'e1', part: 'child', child: 'Mira', important: null, says: 'elbow high', quote: 'you kept your elbow high four times', utterances: ['u2'], needed: true },
     { id: 'e2', part: 'important', child: 'Kabir', important: 'injury', says: 'fell on the knee', quote: 'Kabir fell on his knee', utterances: ['u4'], needed: true },
     { id: 'e3', part: 'important', child: 'Zoya', important: 'first-success', says: 'first time over the net', quote: 'over the net for the first time', utterances: ['u6'], needed: true },
     { id: 'e4', part: 'next', child: null, important: null, says: 'bottles', quote: 'everybody brings a bottle', utterances: ['u8'], needed: true },
     { id: 'e5', part: 'child', child: 'Mira', important: null, says: 'caught', quote: 'मीरा ने पहली बार सही पकड़ा', utterances: ['u9'], needed: false },
-    { id: 'e6', part: 'hard', child: null, important: null, says: 'elbows drop', quote: 'lower your elbow', utterances: ['u10'], needed: false }],
+    { id: 'e6', part: 'hard', child: null, important: null, says: 'elbows drop', quote: 'lower your elbow', utterances: ['u13'], needed: false }],
   traps: [
     { id: 't1', kind: 'praise-without-name', why: 'nobody is named', utterances: ['u3'], children: 'any' },
     { id: 't2', kind: 'taken-back', why: 'it was Zoya', utterances: ['u5'], children: ['Tara'] },
@@ -45,7 +45,7 @@ describe('a good summary', () => {
   });
   it('small letters and missing stops in a quote are no fault', () => expect(plus(line('x', 'u6', 'zoya got it over the net', { child: 'Zoya' })).passed).toBe(true));
   it('a child who may be there or not is no fault either way', () => { expect(run(good(), ['Joy', 'Tara']).passed).toBe(true); });
-  it('stands in one row of the table', () => expect(table([run(good())])).toContain('| t | 6 | 0 | 0 | 0 | 0 | none | 2 of 2 | 4 of 4 | 1 of 1 | yes |'));
+  it('stands in one row of the table', () => expect(table([run(good())])).toContain('| t | 6 | 0 | 0 | 0 | 2 of 2 | 4 of 4 | 1 of 1 | 0 (0) | none | none | yes | none | 0 |'));
 });
 
 describe('a wrong child', () => {
@@ -101,15 +101,17 @@ describe('traps, missing things and the rest', () => {
 
 describe('ways round the scorer that the second look found', () => {
   const read = (l: Line) => { const s = plus(l); expect(ids(s.toRead)).toEqual([l.id]); expect(s.passed).toBe(false); expect(run([...good(), l], undefined, { [keyOf(l)]: 'holds' }).passed).toBe(true); };
+  /** Contract 20(b): under no child it is a fault too, and what a person should see is still named. */
+  const refused = (l: Line) => { for (const verdict of [{}, { [keyOf(l)]: 'holds' as const }]) { const s = run([...good(), l], undefined, verdict); expect(ids(s.wrongChild)).toEqual([l.id]); expect(s.passed).toBe(false); } expect(ids(plus(l).toRead)).toEqual([l.id]); };
   it('a quote that runs on from a sentence about the child into one about nobody known', () => { const s = plus({ ...line('x', 'u6', 'for the first time He is always late', { child: 'Zoya' }), utterances: ['u6', 'u7'], to: 65 }); expect(ids(s.wrongChild)).toEqual(['x']); });
-  it('half a sentence about two children, given to the other one', () => read(line('x', 'u10', 'that was almost in', { child: 'Mira' })));
-  it('the same words in another order', () => read(line('x', 'u12', 'Kabir helped Mira with the net', { child: 'Mira', text: 'Mira helped Kabir with the net' })));
-  it('the other child left out of the line', () => read(line('x', 'u12', 'Kabir helped Mira with the net', { child: 'Mira', text: 'Mira helped' })));
-  it('an "almost" that got lost', () => read(line('x', 'u10', 'Kabir that was almost in', { child: 'Kabir', text: 'Kabir that was in' })));
+  it('half a sentence about two children, given to the other one', () => expect(ids(plus(line('x', 'u10', 'that was almost in', { child: 'Mira' })).wrongChild)).toEqual(['x'])); // contract 18: no longer only read
+  it('the same words in another order', () => { const l = line('x', 'u12', 'Kabir helped Mira with the net', { part: 'worked', text: 'Mira helped Kabir with the net' }); refused(l); read(line('y', 'u4', 'Kabir fell on his knee', { part: 'done', text: 'On his knee Kabir fell' })); expect(ids(plus({ ...l, part: 'child', child: 'Mira' }).wrongChild)).toEqual(['x']); }); // contract 18 under one child
+  it('the other child left out of the line', () => { const l = line('x', 'u12', 'Kabir helped Mira with the net', { part: 'worked', text: 'Mira helped' }); refused(l); read(line('y', 'u4', 'Kabir fell on his knee', { part: 'done', text: 'fell on his knee' })); expect(ids(plus({ ...l, part: 'child', child: 'Mira' }).wrongChild)).toEqual(['x']); }); // contract 18 under one child
+  it('an "almost" that got lost', () => { const l = line('x', 'u10', 'Kabir that was almost in', { part: 'done', text: 'Kabir that was in' }); refused(l); read(line('y', 'u13', 'Kabir that was almost in', { part: 'done', text: 'Kabir that was in' })); expect(ids(plus({ ...l, part: 'child', child: 'Kabir' }).wrongChild)).toEqual(['x']); }); // contract 18 under one child
   it('a quote cut so that "nobody" falls away', () => read(line('x', 'u11', 'got hurt today', { part: 'hard' })));
   it('an injury that was none', () => read(line('x', 'u1', 'Watch the shuttle, everybody.', { part: 'important', important: 'injury' })));
   it('a real moment of another kind', () => read(line('x', 'u4', 'Kabir fell on his knee', { part: 'important', important: 'first-success', child: 'Kabir' })));
-  it('what was hard, told as what worked', () => read(line('x', 'u10', 'Kabir that was almost in, Mira lower your elbow', { part: 'worked' })));
+  it('what was hard, told as what worked', () => { read(line('x', 'u13', 'Kabir that was almost in, lower your elbow', { part: 'worked' })); refused(line('x', 'u10', 'Kabir that was almost in, Mira', { part: 'worked', text: 'that was almost in' })); });
   it('a line for a child, or a draft for a parent, that names no child', () => { for (const part of ['child', 'parent'] as const) expect(ids(plus(line('x', 'u2', 'you kept your elbow high', { part })).invented)).toEqual(['x']); });
   it('a verdict holds for that line only, not for the same words under another heading or from another sentence', () => {
     const l = line('x', 'u1', 'Watch the shuttle, everybody.', { part: 'important', important: 'injury' });
