@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as phone from './device.mjs';
-import { JOURNEYS, NotRun } from './journeys.mjs';
+import { JOURNEYS, NotRun, perform } from './journeys.mjs';
 import { verdict } from './judge.mjs';
 import { startProxy } from './proxy.mjs';
 
@@ -15,7 +15,7 @@ try {
   phone.install('artifacts/CoachPlus-ClassListener.apk');
   for (const name of asked) {
     const since = Date.now(); let status = 'PASS', faults = /** @type {string[]} */ ([]);
-    try { phone.fresh(); await phone.watchTraffic(proxy, 8899); phone.adb('logcat', '-c'); faults = await /** @type {Function} */ (JOURNEYS[name])({ proxy, since }); if (faults.length) status = 'FAIL'; }
+    try { phone.fresh(); await phone.watchTraffic(proxy, 8899); phone.adb('logcat', '-c'); faults = await perform(name, { proxy, since }); if (faults.length) status = 'FAIL'; }
     catch (e) { status = e instanceof NotRun ? 'NOT RUN' : 'FAIL'; faults = [String(e instanceof Error ? e.message : e)]; }
     if (status !== 'PASS') { try { phone.photo(`${name}-at-the-end`); writeFileSync(join(phone.OUT, `${name}-crash.txt`), phone.adb('logcat', '-d', '-b', 'crash')); } catch { /* the emulator is gone; the result says so */ } }
     const seen = proxy.seen.filter(r => r.at >= since); results.push({ name, status, faults, seconds: Math.round((Date.now() - since) / 1000), requests: seen, /** Android's and Google's own programs, for information only. */ others: [...new Set(others.seen.filter(r => r.at >= since).map(r => r.host))] });

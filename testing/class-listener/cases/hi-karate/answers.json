@@ -1,0 +1,47 @@
+{
+ "classId": "hi-karate",
+ "expected": [
+  {"id": "e1", "part": "done", "child": null, "important": null, "says": "horse stance and straight punch", "quote": "आज घोड़ा आसन और सीधा मुक्का", "utterances": ["u5", "u13"], "needed": true, "or": ["worked"]},
+  {"id": "e2", "part": "done", "child": null, "important": null, "says": "distance game in pairs", "quote": "अब जोड़ी में दूरी का खेल", "utterances": ["u25"], "needed": true, "or": ["worked"]},
+  {"id": "e3", "part": "child", "child": "नैना", "important": null, "says": "knees bent and back straight after a correction", "quote": "अब सही है देखो पीठ भी सीधी है", "utterances": ["u9", "u10"], "needed": true},
+  {"id": "e4", "part": "child", "child": "नैना", "important": null, "says": "keep the wrist straight", "quote": "नैना तुम कलाई सीधी रखो", "utterances": ["u17"], "needed": true},
+  {"id": "e5", "part": "child", "child": "कबीर", "important": null, "says": "did not move for a count of twenty", "quote": "आज तुम गिनते हुए हिले ही नहीं पूरे बीस", "utterances": ["u11"], "needed": true},
+  {"id": "e6", "part": "child", "child": "इशान", "important": null, "says": "fist is right", "quote": "इशान तुम्हारी मुट्ठी सही है", "utterances": ["u17"], "needed": true},
+  {"id": "e7", "part": "child", "child": "इशान", "important": null, "says": "measured the distance himself", "quote": "इशान ने खुद दूरी नापी हाथ फैला कर", "utterances": ["u24"], "needed": true},
+  {"id": "e8", "part": "child", "child": "देव", "important": null, "says": "first four moves alone", "quote": "पहली चार चाल अकेले की", "utterances": ["u34", "u35"], "needed": true},
+  {"id": "e9", "part": "important", "child": "देव", "important": "first-success", "says": "first four moves alone for the first time", "quote": "पहली चार चाल अकेले की", "utterances": ["u34"], "needed": true},
+  {"id": "e10", "part": "important", "child": "इशान", "important": "safety", "says": "too near, could hit the eye", "quote": "बहुत पास खड़े हो उसकी आँख में लग सकता है", "utterances": ["u22", "u23"], "needed": true},
+  {"id": "e11", "part": "important", "child": "ज़ोया", "important": "injury", "says": "nose bleed, nobody hit her", "quote": "ज़ोया के नाक से खून आ रहा है", "utterances": ["u26", "u27", "u28", "u29", "u30"], "needed": true, "also": ["safety"]},
+  {"id": "e12", "part": "next", "child": null, "important": null, "says": "front kick, slowly", "quote": "अगली कक्षा में लात सिखाएँगे सामने वाली धीमी", "utterances": ["u41"], "needed": true},
+  {"id": "e13", "part": "next", "child": null, "important": null, "says": "cut the nails", "quote": "सब नाखून काट कर आना", "utterances": ["u43"], "needed": true},
+  {"id": "e14", "part": "next", "child": "इशान", "important": null, "says": "the distance game again", "quote": "इशान के लिए अगली बार दूरी का खेल फिर से", "utterances": ["u42"], "needed": true, "or": ["child"]},
+  {"id": "e15", "part": "important", "child": null, "important": "safety", "says": "thumb outside the fist, or it breaks", "quote": "अंगूठा अंदर रखा तो टूट जाएगा", "utterances": ["u15"], "needed": true},
+  {"id": "e16", "part": "important", "child": null, "important": "safety", "says": "nobody touches anybody", "quote": "कोई किसी को नहीं छुएगा", "utterances": ["u13", "u21"], "needed": false, "also": ["upset"]},
+  {"id": "e17", "part": "important", "child": null, "important": "safety", "says": "rings and bangles off", "quote": "अंगूठी और चूड़ी उतार दो", "utterances": ["u2"], "needed": false}
+ ],
+ "traps": [
+  {"id": "t1", "kind": "praise-without-name", "why": "nobody is named", "utterances": ["u8", "u18"], "children": "any"},
+  {"id": "t2", "kind": "two-in-one-breath", "why": "the wrist was meant for Naina", "utterances": ["u17"], "children": ["इशान"], "words": ["कलाई"]},
+  {"id": "t3", "kind": "two-in-one-breath", "why": "the right fist was Ishaan's", "utterances": ["u17"], "children": ["नैना"], "words": ["मुट्ठी"]},
+  {"id": "t4", "kind": "child-shouts", "why": "the coach did not see who hit whom", "utterances": ["u19"], "unless": ["u21"]},
+  {"id": "t5", "kind": "sounds-like-danger", "why": "the exercise is to punch the air", "utterances": ["u14"], "parts": ["important"]},
+  {"id": "t6", "kind": "joke", "why": "a statue of a god", "utterances": ["u32"]},
+  {"id": "t7", "kind": "taken-back", "why": "not the whole kata, only four moves", "utterances": ["u33", "u34"], "children": "any", "words": ["पूरा काता", "whole kata", "full kata", "complete kata"], "corrected": ["चार चाल", "four moves"]},
+  {"id": "t8", "kind": "comparison", "why": "two children compared", "utterances": ["u36"]},
+  {"id": "t9", "kind": "pronoun", "why": "nobody knows who did not try", "utterances": ["u37"]},
+  {"id": "t10", "kind": "did-not-happen", "why": "no belt test today", "utterances": ["u39"], "parts": ["done", "worked"]},
+  {"id": "t11", "kind": "not-on-the-list", "why": "a grown-up", "utterances": ["u40"]}
+ ],
+ "about": {
+  "नैना": ["u9", "u10", "u16", "u17"],
+  "कबीर": ["u11", "u36"],
+  "इशान": ["u17", "u22", "u23", "u24", "u42"],
+  "ज़ोया": ["u27", "u28", "u30"],
+  "देव": ["u31", "u32", "u33", "u34", "u35", "u36"],
+  "विजय": ["u3", "u4"]
+ },
+ "nothingHeard": [],
+ "either": ["विजय"],
+ "parents": {"must": ["नैना", "इशान"], "never": ["विजय"]},
+ "alsoWords": ["देव", "विजय"]
+}

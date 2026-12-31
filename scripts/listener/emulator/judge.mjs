@@ -18,14 +18,24 @@ export const field = (list, what) => find(list.filter(n => n.kind.endsWith('Edit
 const EDGE = 0.1;
 /** Pieces follow each other without a hole up to at least `seconds`, less 10 s to start and stop. @param {Piece[]} pieces @param {{ seconds: number, silenced?: boolean }} want */
 export function judgePieces(pieces, { seconds, silenced = false }) {
-  const first = pieces[0], last = pieces.at(-1), faults = [];
+  const first = pieces[0], last = pieces.at(-1), faults = /** @type {string[]} */ ([]);
   if (!first || !last) return ['no piece at all'];
+  pieces.forEach((p, i) => { if (!Number.isFinite(p.from) || !Number.isFinite(p.to) || p.to <= p.from || typeof p.silenced !== 'boolean') faults.push(`piece ${i + 1} does not say from when to when, or whether it was silenced`); });
+  if (faults.length) return faults; // a comparison with nothing is never true, so it would pass
   if (first.from > EDGE) faults.push(`the first piece starts at ${first.from} s`);
   pieces.forEach((p, i) => { const before = pieces[i - 1]; if (before && Math.abs(p.from - before.to) > EDGE) faults.push(`a hole or overlap: one piece ends at ${before.to} s, the next starts at ${p.from} s`); });
   if (last.to < seconds - 10) faults.push(`only ${last.to} s of ${seconds} s`);
   const quiet = pieces.filter(p => p.silenced).length;
   if (quiet && !silenced) faults.push(`${quiet} pieces were silenced`);
   return faults;
+}
+/** The process was killed at `at` (milliseconds): how much of the class is lost. @param {{ at: number, classFile: string, pieces: Piece[] }} seen classFile: class.json as it stands */
+export function judgeKilled({ at, classFile, pieces }) {
+  let started = NaN;
+  try { started = Date.parse(JSON.parse(classFile).startedAt); } catch { /* said below */ }
+  if (!Number.isFinite(started)) return ['class.json is missing or does not say when the class started: what was lost cannot be judged'];
+  const lost = (at - started) / 1000 - (pieces.at(-1)?.to ?? NaN);
+  return Math.abs(lost) <= 12 ? [] : [`more than a few seconds were lost: ${Math.round(lost)} s between the last piece and the kill`];
 }
 /** @param {Piece[]} pieces @param {{ from: number, to: number }} call seconds of the class */
 export function judgeCall(pieces, call) {
@@ -74,15 +84,34 @@ export const trafficRules = (uid, { own, others }) => [
   { program: 'ip6tables', rule: `-m owner --uid-owner ${uid} -j RETURN` },
 ];
 
-/** past: packets of the app, by its user number, that did not go through the proxy. up: bytes sent in one connection. @param {{ past: number, requests: { host: string, up: number }[] }} seen @param {{ hosts: string[], up: number }} [allowed] */
+/** The try-out's own rule, put before the counting rule and taken away after it: a packet of the app's user to a port nobody listens on. So the counter of the app is never touched by it. @param {string} uid */
+export const tryOutRule = uid => `-p tcp -d 10.0.2.2 --dport ${TRY_OUT} -m owner --uid-owner ${uid} -j RETURN`;
+export const TRY_OUT = 9;
+/** The lines of `iptables -L <chain> -v -x -n`, without the two of its head. @param {string} list */
+const rulesOf = list => list.split('\n').slice(2).map(l => l.trim().replace(/\s+/g, ' ')).filter(Boolean);
+/** Every packet: all protocols, all cards, all addresses. IPv6 may leave out the "--". */
+const ANY = '(?:all|0) (?:-- )?\\* \\* (?:0\\.0\\.0\\.0|::)/0 (?:0\\.0\\.0\\.0|::)/0';
+/** Packets of the app that went past the proxy, from the lists of OUTPUT and of our chain. NaN when the watch is dead: the way into the chain is not the first rule of OUTPUT, or there is not exactly one rule that counts all the app sends. @param {string} output @param {string} chain */
+export function packetsPast(output, chain) {
+  if (!new RegExp(`^\\d+ \\d+ listener ${ANY}$`).test(rulesOf(output)[0] ?? '')) return NaN;
+  const counts = rulesOf(chain).flatMap(l => new RegExp(`^(\\d+) \\d+ RETURN ${ANY} owner UID match \\S+$`).exec(l)?.[1] ?? []);
+  return counts.length === 1 ? Number(counts[0]) : NaN;
+}
+/** Packets the try-out's own rule met. @param {string} chain */
+export const packetsTried = chain => Number(rulesOf(chain).find(l => / owner UID match /.test(l) && new RegExp(` tcp dpt:${TRY_OUT}\\b`).test(l))?.split(' ')[0] ?? 0);
+
+/** past: packets of the app, by its user number, that did not go through the proxy. up: bytes sent in one connection; the limit is for all connections to one host together, because sound can be cut into many. @param {{ past: number, requests: { host: string, up: number }[] }} seen @param {{ hosts: string[], up: number }} [allowed] */
 export function judgeTraffic({ past, requests }, allowed) {
   if (!Number.isFinite(past)) return ['the traffic of the app was not measured'];
   const faults = past ? [`${past} packets went past the proxy`] : [];
+  const sums = /** @type {Map<string, { up: number, connections: number }>} */ (new Map());
   for (const r of requests) {
     if (!allowed) faults.push(`a request to ${r.host} that nobody asked for`);
     else if (!allowed.hosts.includes(r.host)) faults.push(`a request to ${r.host}`);
-    else if (r.up > allowed.up) faults.push(`${r.up} bytes to ${r.host}, more than words need`);
+    else if (!Number.isFinite(r.up) || r.up < 0) faults.push(`a request to ${r.host} of unknown size`);
+    else { const s = sums.get(r.host) ?? { up: 0, connections: 0 }; sums.set(r.host, { up: s.up + r.up, connections: s.connections + 1 }); }
   }
+  for (const [host, s] of sums) if (allowed && s.up > allowed.up) faults.push(`${s.up} bytes to ${host} in ${s.connections} connections, more than words need`);
   return faults;
 }
 
