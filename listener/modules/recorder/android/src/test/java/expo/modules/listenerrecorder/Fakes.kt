@@ -46,12 +46,12 @@ class FakeMic(private val clock: FakeClock, private val script: (chunk: Int, sou
 }
 
 /** Runs a whole class with fakes. */
-class Run(val dir: File = folder(), val clock: FakeClock = FakeClock(), chunks: Int = 100, delay: Int = 0, val free: () -> Long = { 1_000_000_000L }, source: ((Int) -> Source)? = null, encoder: ((Int) -> Encoder)? = null, onTell: (ClassRecorder, Progress) -> Unit = { _, _ -> }) {
+class Run(val dir: File = folder(), val clock: FakeClock = FakeClock(), chunks: Int = 100, delay: Int = 0, val free: () -> Long = { 1_000_000_000L }, call: () -> Boolean = { false }, source: ((Int) -> Source)? = null, encoder: ((Int) -> Encoder)? = null, onTell: (ClassRecorder, Progress) -> Unit = { _, _ -> }) {
   val told = mutableListOf<Progress>(); var sources = 0; var encoders = 0
   lateinit var recorder: ClassRecorder
   val reason: StopReason
   init {
-    recorder = ClassRecorder("class-1", dir, { val n = sources++; source?.invoke(n) ?: FakeMic(clock) }, { val n = encoders++; encoder?.invoke(n) ?: FakeEncoder(delay) }, free, clock.now, clock.sleep) { p -> told.add(p); onTell(recorder, p); if (told.size >= chunks) recorder.ask(StopReason.ASKED) }
+    recorder = ClassRecorder("class-1", dir, { val n = sources++; source?.invoke(n) ?: FakeMic(clock) }, { val n = encoders++; encoder?.invoke(n) ?: FakeEncoder(delay) }, free, clock.now, clock.sleep, call) { p -> told.add(p); onTell(recorder, p); if (told.size >= chunks) recorder.ask(StopReason.ASKED) }
     reason = recorder.run()
   }
   val pieces get() = Journal(dir).pieces()

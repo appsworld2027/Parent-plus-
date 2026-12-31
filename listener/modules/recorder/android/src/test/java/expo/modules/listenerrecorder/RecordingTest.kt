@@ -49,9 +49,14 @@ class RecordingTest {
     val clock = FakeClock(); val r = Run(clock = clock, source = { n -> if (n > 0) throw IOException("busy") else FakeMic(clock, { c, s -> if (c == 60) null else s }) })
     assertEquals(StopReason.MICROPHONE_LOST, r.reason); assertEquals("stopped", Ledger.read(r.dir)!!.state); assertEquals(StopReason.MICROPHONE_LOST, Ledger.read(r.dir)!!.reason); assertTrue(r.pieces.last().end >= 60 * 1_600)
   }
+  @Test fun `a long call that takes the microphone away altogether does not end the class`() {
+    val clock = FakeClock(); val r = Run(clock = clock, chunks = 1_000, call = { clock.ms < 91_000 }, source = { n -> if (n > 0 && clock.ms < 91_000) throw IOException("in a call") else FakeMic(clock, { c, s -> if (c == 10 && n == 0) null else s }) })
+    assertEquals(StopReason.ASKED, r.reason); assertEquals(89.0, r.told.last().missing, 1.5); assertFalse(r.told.last().silenced)
+  }
+  @Test fun `a microphone that cannot be opened at the start is named`() { val r = Run(source = { throw IOException("busy") }); assertEquals(StopReason.MICROPHONE_LOST, r.reason) }
   @Test fun `no microphone at the start is refused, not lost`() { val r = Run(source = { throw SecurityException("no") }); assertEquals(StopReason.REFUSED, r.reason); assertEquals(0, r.pieces.size) }
   @Test fun `sound that ran over while the phone was busy keeps the clock right`() {
-    val clock = FakeClock(); val r = Run(clock = clock, chunks = 100, source = { FakeMic(clock, { c, s -> if (c == 50) clock.ms += 12_000; s }) })
+    val clock = FakeClock(); val r = Run(clock = clock, chunks = 220, source = { FakeMic(clock, { c, s -> if (c == 50) clock.ms += 12_000; s }) })
     assertEquals(22.0, r.told.last().seconds, 0.2); assertEquals(12.0, r.told.last().missing, 0.2)
   }
   @Test fun `a slow phone that catches up loses nothing`() {
