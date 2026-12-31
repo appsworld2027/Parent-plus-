@@ -7,7 +7,7 @@ import { isCloudEar } from './ears';
 /** A press is good this long; all services are asked at once, so none has to wait for another. */
 export const FRESH_MS = 60_000;
 
-export type Press = { recorder: Pick<Recorder, 'cut' | 'bytes'>; classId: string; from: number; to: number; engines: readonly EngineId[] };
+export type Press = { recorder: Pick<Recorder, 'cut' | 'bytes' | 'drop'>; classId: string; from: number; to: number; engines: readonly EngineId[] };
 type Held = { at: number; left: Set<EngineId>; sound(): Promise<Uint8Array> };
 const held = new WeakMap<object, Held>();
 
@@ -15,8 +15,9 @@ const held = new WeakMap<object, Held>();
 export function pressed({ recorder, classId, from, to, engines }: Press): Tap | null {
   if (!(Number.isFinite(from) && Number.isFinite(to) && from >= 0 && to > from && to - from <= LAB.seconds) || !engines.length || !engines.every(isCloudEar)) return null;
   const tap: Tap = Object.freeze({ classId, from, to, engines: Object.freeze([...engines]) }); let cut: Promise<Uint8Array> | null = null;
-  // One cut for all engines, so all hear the same bytes.
-  held.set(tap, { at: Date.now(), left: new Set(engines), sound: () => (cut ??= (async () => recorder.bytes(classId, await recorder.cut(classId, from, to)))()) });
+  // One cut for all engines, so all hear the same bytes. They wait in memory, so the file is done with as soon as it was read, whatever becomes of the sending.
+  const read = async () => { const name = await recorder.cut(classId, from, to); try { return await recorder.bytes(classId, name); } finally { await recorder.drop(classId, name).catch(() => undefined); } };
+  held.set(tap, { at: Date.now(), left: new Set(engines), sound: () => (cut ??= read()) });
   return tap;
 }
 /** Takes this engine off the press. Null: not a press, too old, or this engine was not named or has had its turn. */

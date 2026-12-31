@@ -5,7 +5,7 @@ import { LAB, LAB_ERRORS, LAB_PATH, SERVICES, type LabService, type Left, type O
 import { lookAtSound } from '../../supabase/functions/_shared/review/sound.ts';
 import type { Ability, AiId, ClassSummaryAnswer, ClassSummaryRequest, EngineId, Failure, Gate, Language, Tap, Transcript, Utterance } from '../core/types';
 import { soundForm, type Bytes } from './form';
-import { CLOUD_EARS, mostSeconds } from './ears';
+import { CLOUD_EARS, mostSeconds, SERVICE_OF } from './ears';
 import { use } from './tap';
 import { say, WORDS } from './words';
 
@@ -13,7 +13,7 @@ export type Store = { getItem(key: string): Promise<string | null>; setItem(key:
 export type Outside = { url: string; key: string; fetch: typeof fetch; /** The safe store of the phone. */ store: Store; now?: () => number };
 
 const KEY = 'listener.signin', JSON_LETTERS = 100_000, LANGUAGES = ['en', 'hi', 'hinglish'];
-const SERVICE = { 'cloudflare-whisper': 'cloudflare', 'groq-whisper': 'groq', 'sarvam-saaras': 'sarvam', 'cloudflare-feedback': 'cloudflare', 'groq-feedback': 'groq' } as const satisfies Record<string, LabService>;
+const SERVICE = { ...SERVICE_OF, 'cloudflare-feedback': 'cloudflare', 'groq-feedback': 'groq' } as const satisfies Record<string, LabService>;
 const AIS = ['cloudflare-feedback', 'groq-feedback'] as const;
 const no = (code: string, left?: number): Failure => ({ ok: false, code, ...(left !== undefined && { left }) });
 /** What had left before it failed: the text itself, or the lab's list of calls. */

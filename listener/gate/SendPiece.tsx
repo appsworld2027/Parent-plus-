@@ -8,14 +8,15 @@ export function SendPiece({ goesTo, busy, onTap, ...piece }: Press & { goesTo: s
   const off = busy || !piece.engines.length;
   return <View style={s.box}>
     <Text style={s.warn}>This piece leaves your phone</Text>
-    <Text style={s.text}>{piece.engines.length ? `${Math.round(piece.to - piece.from)} seconds of sound go to: ${goesTo.join(', ')}. No names go along. Nothing else of the class is sent.` : 'No cloud engine can take this piece just now. Nothing is sent.'}</Text>
-    <Pressable accessibilityRole="button" accessibilityLabel="Send this piece" accessibilityHint="This piece leaves your phone" accessibilityState={{ disabled: off }} disabled={off} style={[s.button, off && s.off]}
+    <Text style={s.text}>{piece.engines.length ? `${Math.round(piece.to - piece.from)} seconds of sound go to: ${goesTo.join(', ')}. No names go along. Nothing else of the class is sent.` : 'No cloud engine is chosen for this piece. Nothing is sent.'}</Text>
+    <Pressable role="button" aria-label={busy ? 'Sending…' : 'Send this piece. This piece leaves your phone'} aria-disabled={off} disabled={off} style={[s.button, off && s.off]}
       onPress={() => { const tap = off ? null : pressed(piece); if (tap) onTap(tap); }}>
       <Text style={s.label}>{busy ? 'Sending…' : 'Send this piece'}</Text>
     </Pressable>
   </View>;
 }
+// The colours of screens/kit.tsx; the gate takes nothing from the screens.
 const s = StyleSheet.create({
-  box: { borderWidth: 2, borderColor: '#FFB454', borderRadius: 14, padding: 12, gap: 8 }, warn: { color: '#FFB454', fontSize: 16, fontWeight: '700' }, text: { color: '#F9FBFD', fontSize: 14, lineHeight: 20 },
-  button: { minHeight: 48, borderRadius: 14, backgroundColor: '#FFB454', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 }, off: { opacity: 0.45 }, label: { color: '#102030', fontSize: 16, fontWeight: '700' },
+  box: { borderWidth: 2, borderColor: '#FFD23F', borderRadius: 14, padding: 12, gap: 8 }, warn: { color: '#FFD23F', fontSize: 16, fontWeight: '700' }, text: { color: '#ffffff', fontSize: 14, lineHeight: 20 },
+  button: { minHeight: 48, borderRadius: 14, backgroundColor: '#FFD23F', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 }, off: { opacity: 0.45 }, label: { color: '#04202e', fontSize: 16, fontWeight: '700' },
 });

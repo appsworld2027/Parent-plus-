@@ -71,6 +71,12 @@ describe('sound: one press, one piece', () => {
   it.each([['more sound than was pressed for', () => wav(9)], ['another format', () => wav(2, { rate: 8000 })], ['two channels', () => wav(2, { channels: 2 })], ['not a sound', () => new Uint8Array(900)], ['nothing', () => new Uint8Array(0)]])('%s: not sent', async (_n, make) => {
     const w = await signedIn(), r = fakeRecorder(make); expect(await w.gate.sound(press(r), GROQ, 'en')).toEqual({ ok: false, code: 'NO_PIECE' }); expect(w.calls).toHaveLength(0);
   });
+  it('the file of the piece does not stay behind: gone once every engine can be given its bytes, also when it could not be read or sent', async () => {
+    const w = await signedIn(), r = fakeRecorder(), t = press(r, 0, 3, [GROQ, 'cloudflare-whisper']); await Promise.all([w.gate.sound(t, GROQ, 'en'), w.gate.sound(t, 'cloudflare-whisper', 'en')]); expect(w.calls).toHaveLength(2); expect(r.dropped).toEqual(['k1/cut-0-3.wav']); expect(r.made.size).toBe(0);
+    const u = fakeRecorder(); u.recorder.bytes = async () => { throw new Error('disk'); }; expect(await w.gate.sound(press(u), GROQ, 'en')).toEqual({ ok: false, code: 'NO_PIECE' }); expect(u.made.size).toBe(0);
+    const v = fakeRecorder(); w.answer.with = () => { throw new Error('net'); }; await w.gate.sound(press(v), GROQ, 'en'); expect(v.made.size).toBe(0);
+  });
+  it('a file that cannot be removed does not spoil the answer', async () => { const w = await signedIn(), r = fakeRecorder(); r.recorder.drop = async () => { throw new Error('busy'); }; expect(await w.gate.sound(press(r), GROQ, 'en')).not.toHaveProperty('ok'); });
   it('a piece that cannot be cut', async () => { const w = await signedIn(), r = fakeRecorder(() => { throw new Error('disk'); }); expect(await w.gate.sound(press(r), GROQ, 'en')).toEqual({ ok: false, code: 'NO_PIECE' }); expect(w.calls).toHaveLength(0); });
   it('the server says no: its code and the count', async () => { const w = await signedIn({ used: { groq: 20 } }); expect(await w.gate.sound(press(), GROQ, 'en')).toEqual({ ok: false, code: 'LIMIT', left: 0 }); });
   it('an answer in another form, an unknown code, a page of a proxy', async () => {

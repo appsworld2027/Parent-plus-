@@ -1,7 +1,7 @@
 // The gate with the lab's real server function behind it, invented people and an invented tone. Nothing leaves this computer.
 import { lab, wav, ENV, FEEDBACK, json, type Answer } from '../../voice-lab/server-support';
 import { createGate } from '../../../listener/gate/gate';
-import type { ClassSummaryRequest, Gate, Piece, Recorder } from '../../../listener/core/types';
+import type { ClassSummaryRequest, Gate, Piece, Recorder, RecorderStatus } from '../../../listener/core/types';
 
 export const NAMES = ['Mira', 'Kabir', 'Anaya'];
 export type Call = { url: string; body: unknown; headers: Record<string, string>; signal?: AbortSignal | null };
@@ -10,20 +10,20 @@ export const saysGroq: Answer = () => json(heard);
 
 /** A recorder of whose sound every reading is counted. */
 export function fakeRecorder(make: (from: number, to: number) => Uint8Array = (f, t) => wav(t - f)) {
-  const files = new Map<string, string>(), made = new Map<string, Uint8Array>(), read = { cut: 0, bytes: 0 }, played: { from: number; to?: number }[] = [], ears = new Set<(at: number, playing: boolean) => void>();
+  const files = new Map<string, string>(), made = new Map<string, Uint8Array>(), read = { cut: 0, bytes: 0 }, dropped: string[] = [], onStatus = new Set<(s: RecorderStatus) => void>(), played: { from: number; to?: number }[] = [], ears = new Set<(at: number, playing: boolean) => void>();
   const pieces: Piece[] = Array.from({ length: 720 }, (_, i) => ({ file: `${i}.aac`, from: i * 5, to: i * 5 + 5, silenced: false }));
-  const state = { state: 'idle', classId: null as string | null, seconds: 0, missing: 0, level: 0, reason: null };
+  const state: RecorderStatus = { state: 'idle', classId: null, seconds: 0, missing: 0, level: 0, reason: null };
   const recorder = {
     cut: async (_c: string, from: number, to: number) => { read.cut++; const name = `cut-${from}-${to}.wav`; made.set(name, make(from, to)); return name; },
-    bytes: async (_c: string, name: string) => { read.bytes++; return made.get(name)!; },
+    bytes: async (_c: string, name: string) => { read.bytes++; return made.get(name)!; }, drop: async (c: string, name: string) => { dropped.push(`${c}/${name}`); made.delete(name); },
     read: async (c: string, name: string) => files.get(`${c}/${name}`) ?? null, write: async (c: string, name: string, text: string) => { files.set(`${c}/${name}`, text); },
-    status: async () => state, pieces: async () => pieces, classes: async () => ['k1'], play: async (_c: string, from: number, to?: number) => { played.push({ from, to }); }, pause: async () => { for (const f of ears) f(0, false); },
+    status: async () => state, onStatus: (f: (s: RecorderStatus) => void) => { onStatus.add(f); return () => { onStatus.delete(f); }; }, remove: async (c: string) => { for (const k of [...files.keys()]) if (k.startsWith(`${c}/`)) files.delete(k); }, pieces: async () => pieces, classes: async () => ['k1'], play: async (_c: string, from: number, to?: number) => { played.push({ from, to }); }, pause: async () => { for (const f of ears) f(0, false); },
     onPlay: (f: (at: number, playing: boolean) => void) => { ears.add(f); return () => { ears.delete(f); }; },
   } as unknown as Recorder;
-  return { recorder, read, files, played, state, at: (s: number, playing = true) => { for (const f of ears) f(s, playing); } };
+  return { recorder, read, files, played, state, dropped, /** WAV files that still lie in the class folder. */ made, says: (s: Partial<RecorderStatus>) => { Object.assign(state, s); for (const f of onStatus) f({ ...state }); }, at: (s: number, playing = true) => { for (const f of ears) f(s, playing); } };
 }
 
-export type World = { gate: Gate; calls: Call[]; kept: Map<string, string>; server: ReturnType<typeof lab>; answer: { with: ((c: Call) => Response | Promise<Response> | null) | null }; again(): Gate };
+export type World = { gate: Gate; calls: Call[]; kept: Map<string, string>; server: ReturnType<typeof lab>; answer: { with: ((c: Call) => Response | null | Promise<Response | null>) | null }; again(): Gate };
 export function world(o: Parameters<typeof lab>[0] & { admin?: boolean; now?: () => number } = {}): World {
   const server = lab({ answer: saysGroq, ...o }), calls: Call[] = [], kept = new Map<string, string>(), answer: World['answer'] = { with: null };
   const net = async (input: unknown, init?: RequestInit): Promise<Response> => {

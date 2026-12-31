@@ -1,7 +1,7 @@
 // What the comparison works out: the piece, the runs, the marks, the numbers, the table (ORDER section 4).
 import { describe, expect, it, vi } from 'vitest';
 import { clock, pieceOf, secondsOf, secondsIn } from '../../../listener/compare/piece';
-import { enginesOf } from '../../../listener/compare/engines';
+import { enginesOf, whyNot } from '../../../listener/compare/engines';
 import type { Recorder } from '../../../listener/core/types';
 import { runCloud, runPhone, type Outcome } from '../../../listener/compare/run';
 import { currentWord, doubts, shown, warm } from '../../../listener/compare/marks';
@@ -29,6 +29,16 @@ describe('the engines', () => {
     w.answer.with = () => { throw new Error('net'); }; const b = await enginesOf(fakeHearing({ shruti: 'a' }).hearing, w.gate); expect(b.list.filter(x => x.ready).map(x => x.id)).toEqual(['shruti']); expect(b.signIn).toBe(false); expect(b.list.at(-1)!.why).toMatch(/No connection/);
   });
   it('nobody signed in: only an admin compares', async () => { const w = await signedIn(); await w.gate.signOut(); expect((await enginesOf(fakeHearing({}).hearing, w.gate)).signIn).toBe(true); });
+});
+
+describe('what can take this piece', () => {
+  const S = { from: 0, to: 60 };
+  it('one that is not ready says why; Saaras takes 30 seconds; nothing left today; one that would send sound by itself is not used', () => {
+    expect(whyNot(can('shruti'), S, null)).toBeNull(); expect(whyNot(can('indic', { ready: false, why: 'Too little memory.' }), S, null)).toBe('Too little memory.'); expect(whyNot(can('indic', { ready: false }), S, null)).toMatch(/cannot run/);
+    expect(whyNot(can('sarvam-saaras', { stays: 'leaves' }), S, null)).toMatch(/30 seconds/); expect(whyNot(can('sarvam-saaras', { stays: 'leaves' }), { from: 10, to: 40 }, null)).toBeNull();
+    expect(whyNot(can('groq-whisper', { stays: 'leaves' }), S, { groq: 0 })).toMatch(/used up/); expect(whyNot(can('groq-whisper', { stays: 'leaves' }), S, { groq: 1, cloudflare: 0 })).toBeNull();
+    expect(whyNot(can('android', { stays: 'leaves' }), S, null)).toMatch(/leave the phone/);
+  });
 });
 
 describe('the runs', () => {
