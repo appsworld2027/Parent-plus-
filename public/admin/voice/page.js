@@ -1524,7 +1524,7 @@
 		return unsure.some((w) => /^t$/i.test(w) || NOT.test(w)) && mine.some((n, i) => Math.abs(n - theirs[i]) > 1);
 	}
 
-// supabase/functions/review-words/ears.ts
+// supabase/functions/review-words/compare.ts
 /** Fewer words in common than this, and the two did not hear the same: then no word is sure. Measured 29 Dec 2026: noise 0 to 25 of 100, badly heard speech from 37, clear speech from 88. */
 	const SPOKEN = 1 / 3;
 	const WORD$2 = /[\p{L}\p{M}\p{N}]+/gu;
