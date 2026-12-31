@@ -7,6 +7,7 @@ data class RawWord(val text: String, val at: Long?, val score: Double?)
 
 /** Android's recogniser, seen from here. */
 interface Recogniser {
+  /** The program that would hear, asked anew before every session. */ fun program(): Program
   /** Starts one session that hears only what is written into it. Throws when it cannot. */ fun open(language: String, names: List<String>, tell: Tell): Session
   /** How many programs record from the microphone now, our recorder included. */ fun microphones(): Int
   interface Tell { fun words(list: List<RawWord>); fun maybe(list: List<RawWord>); fun ended(); fun failed(code: Int) }
@@ -20,7 +21,8 @@ interface Session {
 
 /**
  * A class in long sessions, one after another. A session is renewed after some minutes at a silence; the next one hears the last two seconds again and [Seam] keeps each word once.
- * Guard: if nobody reads the pipe, or our session brings a second program to the microphone, the engine stops for good and says why.
+ * Guards (CONTRACT.md, decision 5): a program that may use the network gets no sound at all; if nobody reads the pipe, the engine stops for good and says why;
+ * while a second program has the microphone it pauses, and catches up from the files afterwards.
  */
 class SessionHearing(
   private val feed: Feed, private val recogniser: Recogniser, private val paper: Paper, private val language: String, private val names: List<String>,
@@ -36,14 +38,14 @@ class SessionHearing(
   private var openedAt = 0L; private var closing = false; private var lastSign = 0L; private var fullSince = 0L; private var taken = 0L; private var pipe = 0
   private var lastEnd = 0.0; /** Where the last word began; its end is only guessed. */ private var lastWord = -1L; /** The session ended while somebody spoke, at this time. */ private var cutAt: Double? = null
   private var failures = 0; private var stuckAt = -1L; private var busy = 0; private var waitUntil = 0L
-  private var mics = 0; private var micsAt = 0L; private var checkMics = false
+  private var mics = 0; private var micsAt = 0L; /** Since when a second program has the microphone; 0: none. */ private var pausedAt = 0L; /** Since when nothing has disturbed us. */ private var calmSince = 0L; private var brought = 0
   private var room = Room(); private var quiet = 0; /** Where somebody spoke, every 20 ms, since the last sure word. */ private val spoken = ArrayList<Long>()
   private var rest = ShortArray(0); private var restAt = 0
   private val seam = Seam(before); private val loud = LoudSeconds(); private var loudTo = start
   private var why: String? = null; private var over = false; private var workedFrom = 0L; private var openAfter = 0L
 
   override fun run(stop: () -> Boolean): String? {
-    workedFrom = now()
+    workedFrom = now(); calmSince = workedFrom
     try { while (!stop() && !over && why == null) sleep(step()) } finally { events.clear(); session?.destroy(); session = null; paper.worked(now() - workedFrom) }
     return why
   }
@@ -75,7 +77,8 @@ class SessionHearing(
   }
 
   private fun begin(t: Long): Long {
-    if (checkMics) return second(t)
+    if (pausedAt != 0L) return second(t)
+    Allowed.why(recogniser.program())?.let { why = it; return 0 }
     if (t < waitUntil || !calm()) return 100
     val from = maxOf(base, openAfter); if (openAfter > base) { base = openAfter; written = openAfter; sure = maxOf(sure, openAfter) }
     val s = try { if (from >= until) null else feed.read(from, 1) } catch (_: Exception) { ShortArray(1) }
@@ -147,7 +150,7 @@ class SessionHearing(
   private fun watch(t: Long): Boolean {
     if (t - micsAt >= 500) {
       micsAt = t; val m = recogniser.microphones()
-      if (m > mics) { close(); checkMics = true; waitUntil = t + 2000; return true }
+      if (m > mics) { close(); pausedAt = t; return true }
       mics = m
     }
     if (fullSince != 0L && !closing) {
@@ -156,12 +159,12 @@ class SessionHearing(
     }
     return false
   }
-  /** A second program came to the microphone and our session has ended. Is it gone too? Then it was the recogniser. If it stays, it was a call or another app, and we go on. */
+  /** A call or a voice note: we wait until it is over; when the class is over too, half a minute at most. A recogniser that opens the microphone itself instead of reading our recording goes away with our session, and comes back with the next: three times, and it is known. */
   private fun second(t: Long): Long {
-    if (t < waitUntil) return 100
-    checkMics = false
-    if (recogniser.microphones() <= mics) { why = SECOND; return 0 }
-    again(); return 0
+    val there = recogniser.microphones() > mics
+    if (there && !(feed.ended && t - pausedAt > 30_000)) return 100
+    if (pausedAt - calmSince > 10_000 || t - pausedAt > 2000) brought = 0 else if (++brought >= 3) { why = NOT_READ; return 0 }
+    pausedAt = 0; calmSince = t; again(); return 0
   }
 
   private fun listen(s: ShortArray, from: Int, n: Int) {
@@ -192,7 +195,6 @@ class SessionHearing(
 
   companion object {
     const val NOT_READ = "Android's recogniser does not read our recording on this phone"
-    const val SECOND = "Android's recogniser opened the microphone itself instead of our recording"
     // android.speech.SpeechRecognizer.ERROR_*
     const val NO_SPEECH = 6; const val NO_MATCH = 7; const val BUSY = 8; const val REFUSED = 9; const val TOO_MANY = 10; const val NO_LANGUAGE = 12; const val NOT_INSTALLED = 13
     const val STALLED = -1

@@ -4,7 +4,7 @@ package expo.modules.listenerhear.core
 fun interface Ears { fun hear(samples: ShortArray, language: String, names: List<String>): List<HeardWord> }
 
 /** One hearing of a class or a piece. `run` works until the sound has ended and all is heard, or `stop` says so. null: all went well, otherwise why the engine gave up. */
-interface Hearer { fun run(stop: () -> Boolean): String? }
+fun interface Hearer { fun run(stop: () -> Boolean): String? }
 
 /**
  * Hears a class in stretches: Shruti, and the stand-in on the emulator. While the phone is hot it waits; the sound stays in the files and is heard later.

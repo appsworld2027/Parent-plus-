@@ -70,4 +70,16 @@ class HearingTest {
   @Test fun `the stand-in gives fixed words with times inside its stretch`() {
     val w = StandIn().hear(ShortArray(RATE), "en", listOf("Asha")); assertEquals("stand in words Asha good serve", w.joinToString(" ") { it.text }); assertTrue(w.all { it.from >= 0 && it.to <= 1.0 })
   }
+  @Test fun `it gave up - the rest is a gap with that reason, also after a new start of the app, until it goes on`() {
+    val f = dir.newFolder(); val p = ClassPaper(f, "android", "x", "phone"); p.heard(listOf(Heard("u1", 1.0, 2.0, listOf(HeardWord("good", 1.0, 2.0, 0.5)))), RATE * 5L); p.stopped("It is busy")
+    fun gap() = ClassPaper.transcript(f, "c", "android", RATE * 60L)!!.getJSONArray("gaps").getJSONObject(0)
+    assertEquals("It is busy", gap().getString("why")); assertEquals(5.0, gap().getDouble("from")); assertEquals(60.0, gap().getDouble("to"))
+    ClassPaper(f, "android", "x", "phone").heard(emptyList(), RATE * 6L); assertEquals("Not heard yet", gap().getString("why"))
+  }
+  @Test fun `reading ahead - the same sound with far fewer looks into the files, a damaged place costs only itself`() {
+    val s = talk(100.0); var looks = 0; val a = Ahead(object : Recorded { override fun until() = s.until(); override fun samples(first: Long, count: Int): ShortArray { looks++; return s.samples(first, count) } })
+    var at = 0L; while (at < 60L * RATE) { assertTrue(s.sound.copyOfRange(at.toInt(), at.toInt() + 1600).contentEquals(a.samples(at, 1600))); at += 1600 }; assertTrue(looks <= 7, "$looks")
+    s.broken = 75L * RATE until 76L * RATE; assertEquals(1600, a.samples(74L * RATE, 1600).size); assertTrue(runCatching { a.samples(75L * RATE, 1600) }.isFailure); assertEquals(1600, a.samples(76L * RATE, 1600).size)
+    assertEquals(50, a.samples(100L * RATE - 50, 1600).size)
+  }
 }
