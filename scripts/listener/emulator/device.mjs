@@ -6,7 +6,7 @@ import { field, find, nodes, packetsPast, packetsTried, trafficRules, tryOutRule
 
 export const PACKAGE = 'com.parentplus.coach.listener';
 export const OUT = join(import.meta.dirname, '../../../artifacts/emulator');
-const SDK = process.env.ANDROID_HOME ?? '', ADB = join(SDK, 'platform-tools/adb');
+const READER = '/data/local/tmp/screen.jar', SDK = process.env.ANDROID_HOME ?? '', ADB = join(SDK, 'platform-tools/adb');
 export const wait = (/** @type {number} */ seconds) => new Promise(done => { setTimeout(done, seconds * 1000); });
 const run = (/** @type {string} */ program, /** @type {string[]} */ args, timeout = 60_000) => execFileSync(program, args, { encoding: 'utf8', maxBuffer: 1 << 28, timeout, stdio: ['ignore', 'pipe', 'pipe'] });
 export const adb = (/** @type {string[]} */ ...args) => run(ADB, args, 180_000);
@@ -31,6 +31,8 @@ export async function boot() {
   for (const s of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) shell(`settings put global ${s} 0`);
   shell('settings put secure stylus_handwriting_enabled 0'); // its first-time help would cover the form
   shell('settings put system screen_off_timeout 1800000'); // only a journey turns the screen off
+  adb('push', join(SDK, 'screen.jar'), READER);
+  await until('the screen of the emulator can be read', 60, () => screen().length > 0);
   return { stop: () => { try { adb('emu', 'kill'); } catch { emulator.kill(); } } };
 }
 
@@ -45,7 +47,12 @@ export function giveSound(file) {
 export const fresh = () => { shell(`pm clear ${PACKAGE}`); };
 export const open = () => { shell(`am start -W -n ${PACKAGE}/.MainActivity`); };
 export const pid = () => maybe(`pidof ${PACKAGE}`);
-export const screen = () => { try { shell('uiautomator dump /data/local/tmp/ui.xml'); return nodes(adb('exec-out', 'cat', '/data/local/tmp/ui.xml')); } catch { return []; } };
+/** What is on the screen now, read by our own Screen.java, also while it moves. `uiautomator dump` fails without a word while a class is recorded and leaves an old screen in its file. */
+export function screen() {
+  const said = (() => { try { return adb('exec-out', `CLASSPATH=/system/framework/uiautomator.jar:${READER} app_process /system/bin Screen 2>&1`); } catch (e) { return String(e); } })(), xml = /<screen>.*<\/screen>/s.exec(said)?.[0];
+  if (!xml) { console.error(`the screen cannot be read: ${said.trim().slice(0, 600) || 'no answer'}`); return []; }
+  return nodes(xml);
+}
 export const see = (/** @type {string | RegExp} */ what, seconds = 30) => until(`on the screen: ${what}`, seconds, () => find(screen(), what));
 export const tap = async (/** @type {string | RegExp} */ what, seconds = 30) => { const n = await see(what, seconds); shell(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); };
 /** Scrolls down until it is on the screen. @param {string | RegExp} what */
@@ -103,6 +110,11 @@ export const kept = path => maybe(`cat /data/data/${PACKAGE}/files/${path}`);
 export const classes = () => maybe(`ls /data/data/${PACKAGE}/files/classes`).split(/\s+/).filter(Boolean);
 /** @param {string} id @returns {import('./judge.mjs').Piece[]} a last line cut off by a kill is left out */
 export const pieces = id => kept(`classes/${id}/pieces.jsonl`).split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } });
+/** What a journey leaves on the phone: every class with its pieces, words and meters, and the app's notices. Invented voices and names only. @param {string} name */
+export function bringHome(name) {
+  const all = classes().map(id => ({ id, files: Object.fromEntries(maybe(`ls /data/data/${PACKAGE}/files/classes/${id}`).split(/\s+/).filter(f => /\.jsonl?$/.test(f)).map(f => [f, kept(`classes/${id}/${f}`)])) }));
+  writeFileSync(join(OUT, `${name}-kept.json`), JSON.stringify({ classes: all, notices: maybe(`dumpsys notification --noredact | grep -A40 ${PACKAGE}`) }, null, 1));
+}
 /** All pieces of a class, joined, as sound. @param {string} id @returns {Int16Array} */
 export function heard(id) {
   const aac = execFileSync(ADB, ['exec-out', `cat /data/data/${PACKAGE}/files/classes/${id}/*.aac`], { maxBuffer: 1 << 28, timeout: 180_000 });

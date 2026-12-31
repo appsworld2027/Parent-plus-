@@ -16,10 +16,13 @@ const phone = vi.hoisted(() => ({
       : a.at === 'live' ? [shell, { id: 'stop-class', desc: '', go: () => { Object.assign(a, { at: 'after', to: Date.now() }); } }] : [shell];
     return phone.things.map((t, i) => `<node resource-id="${t.id}" class="${t.desc ? 'android.widget.EditText' : 'x'}" text="${a.fields[t.desc] ?? ''}" content-desc="${t.desc}" bounds="[0,${i * 100}][100,${i * 100 + 100}]"/>`).join('');
   },
+  /** What Android's own `uiautomator dump` left in its file: while a class is recorded the clock moves, it never gets its still second, gives up with exit code 0 and leaves the old file. */
+  left: '',
   length: () => phone.app.from ? Math.floor(((phone.app.to || Date.now()) - phone.app.from) / 5000) * 5 : 0,
   chains: {} as Record<string, { rules: { text: string; packets: number }[]; jump: string }>, said: [] as string[], open: true, onOpen: () => {}, onTry: () => {}, network: true, proxy: { port: 8900, seen: [] as { at: number; host: string; up: number; down: number }[] },
   table: (t: string) => (phone.chains[t] ??= { rules: [], jump: '' }),
   /** A packet of the app past the proxy, or of the try-out: it counts in the first rule that meets it. */
+  reader: () => `<screen>${phone.draw()}</screen>`,
   send(t: string, port: number) { const r = phone.table(t).rules.find(x => /--uid-owner/.test(x.text) && (!/--dport/.test(x.text) || x.text.includes(`--dport ${port} `))); if (r && phone.table(t).jump) r.packets++; },
   shell(line: string): string {
     phone.said.push(line); let out = '';
@@ -39,7 +42,7 @@ const phone = vi.hoisted(() => ({
       else if (c.startsWith('dumpsys window')) out = `mCurrentFocus=Window{1 u0 ${phone.open ? 'com.parentplus.coach.listener/.MainActivity' : 'launcher'}}`;
       else if (c.startsWith('dumpsys connectivity')) out = `Active default network: ${phone.network ? '101' : 'none'}`;
       else if (c.startsWith('cmd connectivity airplane-mode')) phone.network = c.endsWith('disable');
-      else if (c.startsWith('uiautomator')) out = 'ok';
+      else if (c.startsWith('uiautomator')) { if (phone.app.at === 'live') out = 'ERROR: could not get idle state.'; else phone.left = phone.draw(); }
       else if (c.startsWith('pm clear')) Object.assign(phone.app, { fields: {}, from: 0, to: 0, file: '', used: '' });
       else if (c.startsWith('input tap')) phone.things[Math.floor(Number(c.split(' ')[3]) / 100)]?.go();
       else if (c.startsWith('input text')) phone.app.fields[phone.app.into] = /'(.*)'/.exec(c)![1]!.replaceAll('%s', ' ');
@@ -53,7 +56,8 @@ vi.mock('node:child_process', () => ({
   spawn: () => ({ kill() {}, unref() {} }),
   execFileSync: (program: string, args: string[]) => {
     if (args[0] === 'shell') return phone.shell(args[1]!);
-    if (args.includes('/data/local/tmp/ui.xml')) return phone.draw();
+    if (args.includes('/data/local/tmp/ui.xml')) return phone.left;
+    if (args[0] === 'exec-out' && args[1]!.includes('app_process')) return phone.reader();
     if (args[0] === 'push') { phone.said.push(args.join(' ')); if (args[2] === '/sdcard/Android/data/com.parentplus.coach.listener/files/test-sound.wav') phone.app.file = args[1]!; }
     // The recording read back: the tones of the sound file, if the app had one when it began.
     if (program === 'ffmpeg' && args.includes('pipe:0')) { const a = new Int16Array(phone.length() * 16_000); if (phone.app.used) for (let i = 0; i < a.length; i++) { const t = i / 16_000 % 20; if (t >= 1 && t < 1.5) a[i] = 9000 * Math.sin(t * 2 * Math.PI * 1000); } return Buffer.from(a.buffer); }
@@ -66,7 +70,7 @@ vi.mock('node:child_process', () => ({
   },
 }));
 vi.mock('node:fs', async real => ({ ...await real<typeof import('node:fs')>(), writeFileSync: () => {}, mkdirSync: () => {} }));
-const { past, watchTraffic } = await import('../../../scripts/listener/emulator/device.mjs');
+const { past, screen, watchTraffic } = await import('../../../scripts/listener/emulator/device.mjs');
 const { ALLOWED, JOURNEYS, LATE, perform } = await import('../../../scripts/listener/emulator/journeys.mjs');
 
 const HOME = ALLOWED.hosts[0]!;
@@ -137,4 +141,10 @@ it('SHELL-57 the class comes from a sound file that is on the phone after it was
   expect(push).toBeGreaterThanOrEqual(0); expect(own).toBeGreaterThan(push); expect(typed).toBeGreaterThan(own); expect(at(/^pm clear/)).toBe(-1);
   const shell = phone.shell; phone.shell = line => { if (line.startsWith('chown')) phone.app.file = ''; return shell(line); };
   try { expect(await run()).toEqual([expect.stringMatching(/^0 of \d tones/)]); } finally { phone.shell = shell; }
+});
+it('SHELL-58 the screen that is read is the one of now, also while it moves; a reader that fails gives nothing, never an old screen', async () => {
+  phone.app.at = 'form'; expect(screen().map(n => n.id)).toContain('start-recording');
+  phone.app.at = 'live'; expect(screen().map(n => n.id)).toEqual(['listener-shell', 'stop-class']);
+  const reader = phone.reader, said = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try { for (const bad of ['', 'Error: no window', `<screen>${phone.draw()}`]) { phone.reader = () => bad; expect(screen(), bad).toEqual([]); } expect(said).toHaveBeenCalledTimes(3); } finally { phone.reader = reader; said.mockRestore(); }
 });

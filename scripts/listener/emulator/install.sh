@@ -14,7 +14,10 @@ rm -rf "$ANDROID_HOME/cmdline-tools/latest"
 mv "$tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
 manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 (yes 2>/dev/null || true) | "$manager" --licenses >/dev/null
-"$manager" platform-tools emulator "$IMAGE" >/dev/null
+"$manager" platform-tools emulator "$IMAGE" 'platforms;android-37.0' 'build-tools;37.0.0' >/dev/null
+# Our own reader of the screen (Screen.java says why).
+javac --release 17 -cp "$ANDROID_HOME/platforms/android-37.0/android.jar" -d "$tools/screen" scripts/listener/emulator/Screen.java
+"$ANDROID_HOME/build-tools/37.0.0/d8" --min-api 34 --lib "$ANDROID_HOME/platforms/android-37.0/android.jar" --output "$ANDROID_HOME/screen.jar" "$tools/screen/Screen.class"
 mkdir -p "$ANDROID_AVD_HOME"
 echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name listener --package "$IMAGE" --device pixel_7
 printf 'hw.audioInput=yes\nhw.ramSize=4096\nhw.keyboard=yes\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/listener.avd/config.ini"
