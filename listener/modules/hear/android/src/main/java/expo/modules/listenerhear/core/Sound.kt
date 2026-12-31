@@ -3,12 +3,24 @@ package expo.modules.listenerhear.core
 import java.io.File
 
 /** The sound of the class as it lies on the phone (the recorder's files). */
-interface Recorded { /** Samples that can be read now. */ fun until(): Long; fun samples(first: Long, count: Int): ShortArray }
+interface Recorded { /** Samples that can be read now. */ fun until(): Long; fun samples(first: Long, count: Int): ShortArray; /** Where to go on when nothing can be read at `first`. */ fun past(first: Long): Long = first + 5 * RATE }
+
+/** The same without the places whose sound file is `gone`: they cannot be read, instead of being silence. Sound just before one comes short. */
+class Whole(private val files: Recorded, private val gone: () -> List<LongRange>) : Recorded {
+  override fun until() = files.until()
+  override fun samples(first: Long, count: Int): ShortArray {
+    val next = gone().filter { it.first < first + count && it.last >= first }.minOfOrNull { it.first } ?: return files.samples(first, count)
+    if (next <= first) throw java.io.IOException("a file is gone")
+    return files.samples(first, (next - first).toInt())
+  }
+  override fun past(first: Long) = gone().firstOrNull { first in it }?.let { it.last + 1 } ?: files.past(first)
+}
 
 /** Reads the files ten seconds at a time: each look into them opens the phone's decoder anew, and an engine asks for a tenth of a second. */
 class Ahead(private val files: Recorded, seconds: Int = 10) : Recorded {
   private val block = seconds * RATE; private var first = 0L; private var sound = ShortArray(0)
   override fun until() = files.until()
+  override fun past(first: Long) = files.past(first)
   @Synchronized override fun samples(first: Long, count: Int): ShortArray {
     if (first < this.first || first + count > this.first + sound.size) {
       val more = minOf(block.toLong(), files.until() - first).toInt()
@@ -61,8 +73,8 @@ class Feed(private val files: Recorded, live: Boolean, seconds: Int = 60) {
   /** The last sample that is there. */
   fun until(): Long = maxOf(files.until(), memory().second)
 
-  /** Where to go on after a place that cannot be read: five seconds later, or where the memory begins again. */
-  fun past(next: Long): Long { val (start, stop) = memory(); val on = next + 5 * RATE; return if (stop > start && start > next) minOf(start, on) else on }
+  /** Where to go on after a place that cannot be read: behind it as far as the files know (five seconds), or where the memory begins again. */
+  fun past(next: Long): Long { val (start, stop) = memory(); val on = files.past(next); return if (stop > start && start > next) minOf(start, on) else on }
 
   /** The next samples from `next`; null: none yet, also while dropped sound is not in a closed file. Throws when the files cannot be read there. */
   fun read(next: Long, most: Int): ShortArray? {

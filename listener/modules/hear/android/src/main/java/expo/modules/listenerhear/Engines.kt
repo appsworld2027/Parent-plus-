@@ -2,13 +2,16 @@ package expo.modules.listenerhear
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.os.Build
 import android.os.PowerManager
 import expo.modules.listenerhear.core.Able
 import expo.modules.listenerhear.core.Allowed
 import expo.modules.listenerhear.core.AndroidEngine
 import expo.modules.listenerhear.core.Ears
+import expo.modules.listenerhear.core.Care
 import expo.modules.listenerhear.core.Feed
+import expo.modules.listenerhear.core.Guard
 import expo.modules.listenerhear.core.HeardWord
 import expo.modules.listenerhear.core.Hearer
 import expo.modules.listenerhear.core.Heat
@@ -37,15 +40,22 @@ internal object Engines {
   @Volatile private var lists: Lists? = null
   /** Android's recogniser serves one session at a time: while it hears, it is asked nothing else. */ @Volatile var androidBusy = false
 
-  fun all(c: Context): List<Able> = listOf(shruti(), android(c), off("indic", "Not built yet"), off("apple-speech", "Only on an iPhone"), off("apple-dictation", "Only on an iPhone")) + if (standIn(c)) listOf(Able("stand-in", null, "Made-up words for tests", "phone", listOf("en"))) else emptyList()
+  fun all(c: Context): List<Able> = listOf(shruti(c), android(c), off("indic", "Not built yet"), off("apple-speech", "Only on an iPhone"), off("apple-dictation", "Only on an iPhone")) + if (standIn(c)) listOf(Able("stand-in", null, "Made-up words for tests", "phone", listOf("en"))) else emptyList()
   private fun off(id: String, why: String) = Able(id, why, null, "phone", emptyList())
-  fun of(c: Context, id: String): Able = when (id) { "shruti" -> shruti(); "android" -> android(c); else -> all(c).firstOrNull { it.id == id } ?: throw Refusal("This engine does not run on this phone") }
+  fun of(c: Context, id: String): Able = when (id) { "shruti" -> shruti(c); "android" -> android(c); else -> all(c).firstOrNull { it.id == id } ?: throw Refusal("This engine does not run on this phone") }
 
-  private fun shruti() = Able("shruti", Shruti.missing(), "Shruti on Cactus 4.2.2", "phone", listOf("hi", "en"))
+  private val making = Any(); @Volatile private var made: Guard? = null
+  /** The one guard of this process. A new version of the app: also the same number installed anew. */
+  fun guard(c: Context): Guard = made ?: synchronized(making) {
+    made ?: c.packageManager.getPackageInfo(c.packageName, 0).let { Guard(c.noBackupFilesDir, "${it.versionName} ${it.longVersion()} ${it.lastUpdateTime}") }.also { made = it }
+  }
+  @Suppress("DEPRECATION") private fun PackageInfo.longVersion() = if (Build.VERSION.SDK_INT >= 28) longVersionCode else versionCode.toLong()
+
+  private fun shruti(c: Context) = Able("shruti", Shruti.missing() ?: guard(c).run { why ?: if (stuck) Guard.HANGS else null }, "Shruti on Cactus 4.2.2", "phone", listOf("hi", "en"))
   /** The model stays out of every backup and lies outside the classes. */
   @Synchronized private fun openShruti(c: Context): Shruti {
     val file = Model.put(File(c.noBackupFilesDir, Shruti.MODEL), Shruti.BYTES) { c.assets.open(Shruti.MODEL) }
-    return try { Shruti.open(file) } catch (e: IOException) { file.delete(); throw Refusal(e.message ?: "Shruti does not start") }
+    return try { Shruti.open(file, guard(c)::load) } catch (e: IOException) { file.delete(); throw Refusal(e.message ?: "Shruti does not start") }
   }
 
   /** Where no real engine runs (the emulator has no arm64) and in a debug build; never in the app on a real phone. */
@@ -60,18 +70,18 @@ internal object Engines {
   }
 
   /** Everything that can be known before the first sound is asked here: a Refusal carries the real reason. Not on the main thread. */
-  fun ready(c: Context, id: String, names: List<String>, language: String): Ready {
+  fun ready(c: Context, id: String, classId: String, names: List<String>, language: String): Ready {
     val heat = Heat { if (Build.VERSION.SDK_INT >= 29) c.getSystemService(PowerManager::class.java).currentThermalStatus else 0 }
     return when (id) {
       "android" -> androidReady(c, names, language, heat)
-      "shruti" -> openShruti(c).let { stretches(c, it, it, names, language, heat) }
+      "shruti" -> openShruti(c).let { stretches(c, it, it, names, language, heat, guard(c).on(classId)) }
       "stand-in" -> stretches(c, StandIn(), {}, names, language, heat)
       else -> throw Refusal("This engine does not run on this phone")
     }
   }
 
-  private fun stretches(c: Context, ears: Ears, end: Closeable, names: List<String>, language: String, heat: Heat) = object : Ready {
-    override fun hearer(feed: Feed, paper: Paper, start: Long, until: Long, before: List<HeardWord>) = awake(c, StretchHearing(feed, ears, paper, language, names, start, until, heat::calm))
+  private fun stretches(c: Context, ears: Ears, end: Closeable, names: List<String>, language: String, heat: Heat, care: Care? = null) = object : Ready {
+    override fun hearer(feed: Feed, paper: Paper, start: Long, until: Long, before: List<HeardWord>) = awake(c, StretchHearing(feed, ears, paper, language, names, start, until, heat::calm, care = care))
     override fun close() = end.close()
   }
 

@@ -70,13 +70,13 @@ class SessionTest {
   }
   @Test fun `it never starts, or never works - it stops and says why`() { val s = talk(60.0); assertNotNull(hear(s, { openFails = { true } }).third); assertNotNull(hear(s, { breaks = { _, _ -> 5 } }).third); assertNotNull(hear(s, { breaks = { _, _ -> 13 } }).third) }
   @Test fun `guard - nobody reads the pipe`() { val (m, p, why) = hear(talk(60.0), { readsPipe = false }); assertEquals(SessionHearing.NOT_READ, why); assertTrue(m.words.isEmpty()); assertEquals(0, p.open) }
-  @Test fun `refused - a recogniser that may use the network, or of which nothing is known, gets no sound`() {
-    for (p in listOf(Program("com.maker.speech", true), Program("com.maker.speech", null), Program(null, null), Program("com.google.android.as.evil", true), Program("com.google.android.googlequicksearchbox", true))) {
+  @Test fun `refused - a recogniser that is not Google's own gets no sound, whatever it may or may not do (contract 21)`() {
+    for (p in listOf(Program("com.maker.speech", true), Program("com.maker.speech", null), Program("com.maker.speech", false), Program(null, null), Program("com.google.android.as.evil", true), Program("com.google.android.googlequicksearchbox", true))) {
       val (m, ph, why) = hear(talk(30.0), { isProgram = { p } }); assertEquals(Allowed.why(p), why); assertNotNull(why); assertEquals(0, ph.opened, "$p"); assertEquals(0L, ph.got, "$p"); assertTrue(m.words.isEmpty())
     }
   }
-  @Test fun `allowed - Google's own, or any that has no way to the network`() {
-    for (p in listOf(Program(Allowed.GOOGLE, false), Program(Allowed.GOOGLE, null), Program("com.maker.speech", false))) { val s = talk(30.0); val (m, _, why) = hear(s, { isProgram = { p } }); assertNull(why); assertEquals(s.all(), m.words.said()) }
+  @Test fun `allowed - Google's own`() {
+    for (p in listOf(Program(Allowed.GOOGLE, false), Program(Allowed.GOOGLE, null))) { val s = talk(30.0); val (m, _, why) = hear(s, { isProgram = { p } }); assertNull(why); assertEquals(s.all(), m.words.said()) }
   }
   @Test fun `refused also when the phone changes its recogniser in the middle of a class`() {
     val s = talk(100.0); val (_, p, why) = hear(s, { isProgram = { if (it < 3) Program(Allowed.GOOGLE, false) else Program("com.maker.speech", true) } }); assertNotNull(why); assertEquals(2, p.opened)

@@ -8,26 +8,29 @@ Ready for an independent look, 31 Dec 2026 (P524). Requirement: `docs/product/cl
 |---|---|
 | Heard, Level | words, utterances (parted at 0.6 s), gaps, loud seconds (rule of the lab's quality.ts), the room's level |
 | Cutter | stretches of at most 30 s cut at a pause, silence left out leniently |
-| Sound (`Feed`, `Ahead`) | last minute from memory, older sound from the files, read ten seconds at a time; the recorder is never held up |
+| Sound (`Feed`, `Ahead`) | last minute from memory, older sound from the files, read ten seconds at a time; a sound file that is gone or empty is a gap (`Whole`); the recorder is never held up |
 | Paper | `words-<engine>.jsonl` on the disk before anybody is told, `hear-<engine>.json` (how far, ms, gaps, runsAs, stays, why it gave up); goes on after a kill |
 | StretchHearing | Shruti and the stand-in: waits while hot, a failed stretch is a gap, three in a row end it |
 | Seam, SessionHearing | Android's recogniser in renewed sessions with 2 s overlap. Asks who the program is before every session; pauses while a second microphone client is there, then catches up; an unread pipe, or a recogniser that three times brings its own microphone client, ends it with `NOT_READ` |
-| Ability (`Allowed`, `AndroidEngine`) | who may hear (decision 5), what is shown and why, which languages must be downloaded, what one session listens for |
+| Ability (`Allowed`, `AndroidEngine`) | who may hear (decisions 5 and 21: Google's own only), what is shown and why, which languages must be downloaded, what one session listens for |
 | Follow | keeps an engine on a class without JavaScript: running, stopped and gone on, or over; whatever breaks in an engine, out of memory too, ends that engine only |
 | Live | the one engine of the running class: a new one is made ready before the old one is stopped, so one that cannot start gives its real reason (`Refusal`) at once and the old one goes on |
+| Guard (`Care`, `Recording`) | a marker on the disk around every call into Shruti's C++, so that a crash is known at the next start (below); no hearing of another class with Shruti while one is recorded |
 | Model | copies Shruti's model once out of the app's package to the disk, whole or not at all |
 
 Beside it: `AndroidRecogniser` (recogniser, pipe, languages, download), `Engines` (abilities; `ready` opens one engine or refuses), `Hearings` (live, run, transcript for the whole app), `ListenerHearModule`; build.gradle, manifest, `expo-module.config.json`. `index.ts` puts on the marks (step 3; every engine's own low score counts, it only ever adds a mark) per utterance, names from `live` or from class.json. On an Intel emulator Shruti is greyed out ("no build for this kind of processor") and `stand-in` gives words. For Shruti `auto` and `hinglish` mean: she finds the language herself.
 
 **Compiled** in a scratch merge with the shell (ee0c43f1) and the recorder (ad70ecec7): `:app:assembleRelease` made the whole app for arm64 and x86_64 (75 MB) with recorder, hearing, engine, model and its licence in it; the shell's checks of the APK (permissions, no backup, 16 KB pages) pass. NDK 27.1.12297006, the one of `scripts/install-android-sdk.py`; P510 used 27.2. The arm64 engine linked with 27.1 gave words for a computer voice under an emulated ARM processor (qemu), so 27.1 stays.
 
-Tests, 31 Dec: `gradle -p tests/class-listener/hear/kotlin test` 92 pass, 5 need the real engine and are skipped; `npx vitest run tests/class-listener/hear` 24 pass. An hour of words (9,900) is marked in 0.7 s on a computer.
+Tests, 31 Dec: `gradle -p tests/class-listener/hear/kotlin test` 108 pass, 5 need the real engine and are skipped; `npx vitest run tests/class-listener/hear` 25 pass. An hour of words (9,900) is marked in 0.7 s on a computer.
 
 To compile by hand: first `node scripts/listener/fetch-native.mjs`; Java 17 for Gradle beside 21. When Maven Central answers 429: Google's mirror `https://maven-central.storage-download.googleapis.com/maven2` in an init script outside the repository, before all others.
 
 **Sound the recorder dropped** for a slow engine is waited for until a closed file holds it; if none ever does, it is a gap with its reason, never silence (`Feed`). A stretch that ends in silence leaves its last half second to the next one, so whoever speaks just then keeps the first word (`Cutter`; the classes measured below were heard before this, the reviewer counted 443 against 442 wrong words on theirs).
 
-**Risk that stays:** Shruti's C++ runs in the same process as the recorder. A crash inside it (not an error, which is caught) ends the app; the recorder's files keep all but the last seconds.
+**When Shruti's C++ crashes** the app and the recorder die with it; that cannot be caught in the same process, and the recorder's files keep all but the last seconds. `Guard` keeps it from happening again: `shruti-now.json` (class, first, end, version of the app) stands in the no-backup folder during every load and every stretch. Found at the next start, that stretch is a gap "Shruti broke the app off here" and is never given to her again, live or in `run`. After a crash while loading, or a second crash, she is greyed out until a new version of the app (or the same one installed anew). If the marker cannot be written she does not hear. `run` with Shruti is refused while another class is recorded, and ends before its next stretch when such a recording begins. One call that runs for two minutes counts as hanging: `stopLive` comes back, and she is greyed out until the app is opened again.
+
+**Risk that stays:** the first crash still ends a recording. If the phone or the coach ends the app in the middle of a stretch, it looks like a crash and counts as one. When a recording begins during a `run`, the stretch in work (30 s of sound at most) is still finished.
 
 ## Shruti's real engine (P510, 31 Dec 2026): it runs from Kotlin, proved on Linux
 **Parts.** `scripts/listener/fetch-native.mjs` fetches engine, header, model, licence and notice by length and sha256 (they stand there) into `native/`, which Git ignores; a file that differs is refused and removed. `android/src/main/cpp/` is the C++ wrapper: 2 threads, 16 KB pages, an empty part on x86_64 Android. `core/Shruti.kt` is the bridge: `Shruti.missing()` (null, or why it cannot run here), `Shruti.open(model)` (checks the hash before every use), `hear`, `close`.

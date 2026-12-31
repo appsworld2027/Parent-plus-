@@ -28,4 +28,8 @@ class LiveTest {
     assertEquals(listOf("a on", "a hears", "a: ${Follow.BROKE}", "a off", "a2 on", "a2 hears", "a2 ends", "a2 off"), said.toList())
   }
   @Test fun `stop comes back when all is heard, and nothing running is no fault`() { live.stop(); live.cancel(); live.start("c1", "a") { part("a") { Thread.sleep(50); null } }; wait("a hears"); live.stop(); assertEquals("a off", said.last()) }
+  @Test fun `an engine that hangs does not make stop hang, and hears no more when it comes back`() {
+    val go = java.util.concurrent.CountDownLatch(1); var after = 0; val f = Follow("c1", talk(5.0), { Hearer { stop -> said += "hangs"; go.await(); if (!stop()) after++; null } }, { said += "gave up" }, sleep = { Thread.sleep(1) }); f.onStart("c1"); var stuck = false
+    live.start("c1", "a") { Live.Part(f, {}, { said += "off" }, { stuck }) }; wait("hangs"); val s = kotlin.concurrent.thread { live.stop() }; s.join(700); assertEquals(true, s.isAlive, "it still works: waited for"); stuck = true; s.join(3000); assertEquals(false, s.isAlive); go.countDown(); wait("off"); assertEquals(0, after)
+  }
 }

@@ -70,6 +70,12 @@ describe('the Android part and what it brings along, read as text', () => {
     expect(all).not.toMatch(/createSpeechRecognizer|EXTRA_PREFER_OFFLINE/); const own = kotlin.find(k => k.f.endsWith('/AndroidRecogniser.kt'))!.text;
     expect(kotlin.filter(k => /startListening/.test(k.text))).toHaveLength(1); expect(own.match(/startListening\(/g)).toHaveLength(1); const open = own.slice(own.indexOf('override fun open(')); expect(open.indexOf('Allowed.why(program())')).toBeGreaterThan(0); expect(open.indexOf('Allowed.why(program())')).toBeLessThan(open.indexOf('createPipe'));
   });
+  it('calls into Shruti only with the guard around it, and refuses her another class before anything of it runs while one is recorded', () => {
+    const file = (n: string) => kotlin.find(k => k.f.endsWith(`/${n}.kt`))!.text, engines = file('Engines'), hearings = file('Hearings');
+    expect(all.match(/ShrutiNative\.load\(/g)).toHaveLength(1); expect(file('Shruti')).toContain('load { ShrutiNative.load('); expect(all.match(/Shruti\.open\(/g)).toHaveLength(1); expect(engines).toContain('Shruti.open(file, guard(c)::load)');
+    expect(engines).toMatch(/"shruti" -> openShruti\(c\)\.let \{ stretches\([^\n]*guard\(c\)\.on\(classId\)\) \}/); expect(engines).toContain('care = care)'); expect(engines).toContain('Guard(c.noBackupFilesDir,'); expect(all.match(/ears\.hear\(/g)).toHaveLength(1);
+    const run = hearings.slice(hearings.indexOf('fun run(')); expect(run.indexOf('recording.why(engine, classId)')).toBeGreaterThan(0); expect(run.indexOf('recording.why(engine, classId)')).toBeLessThan(run.indexOf('once?.set(true)'));
+  });
   it('brings no service and no address into the app (CONTRACT.md, decision 14)', () => {
     const seen = new Set<string>(), walk = (f: string) => { if (seen.has(f)) return; seen.add(f); for (const m of readFileSync(f, 'utf8').matchAll(/^(?:import|export)\s+(?!type\b)[^;]*?from\s+'(\.[^']+)'/gm)) { const at = join(dirname(f), m[1]); walk([at, `${at}.ts`, join(at, 'index.ts')].find(p => existsSync(p) && p.endsWith('.ts'))!); } };
     walk(join(HOME, 'index.ts')); const names = [...seen].map(f => relative(ROOT, f)); expect(names).toContain('admin/voice-lab/doubt/doubts.ts'); expect(names.filter(n => n.startsWith('src/'))).toEqual([]);

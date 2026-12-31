@@ -14,6 +14,7 @@ class StretchHearing(
   private val feed: Feed, private val ears: Ears, private val paper: Paper, private val language: String, private val names: List<String>,
   private var next: Long, private val until: Long = Long.MAX_VALUE, private val calm: () -> Boolean = { true },
   private val now: () -> Long = System::currentTimeMillis, private val sleep: (Long) -> Unit = Thread::sleep,
+  /** For an engine that can take the app down. */ private val care: Care? = null,
 ) : Hearer {
   private val cutter = Cutter(); private val loud = LoudSeconds(); private var failed = 0; private var why: String? = null
 
@@ -22,7 +23,9 @@ class StretchHearing(
     while (!stop() && why == null) {
       if (!calm()) { sleep(1000); continue }
       if (next >= until) break
-      val s = try { feed.read(next, minOf(RATE.toLong(), until - next).toInt()) } catch (e: Exception) { lost(stop); continue }
+      val bad = care?.broken?.firstOrNull { next <= it.last && it.first < next + RATE }
+      if (bad != null && next >= bad.first) { if (leftOut(bad.last + 1, stop)) continue else break }
+      val s = try { feed.read(next, minOf(RATE.toLong(), until - next, (bad?.first ?: Long.MAX_VALUE) - next).toInt()) } catch (e: Exception) { lost(stop); continue }
       if (s == null) { if (feed.ended && next >= feed.until()) break; sleep(200); continue }
       loud.add(s, next)
       val from = next; next += s.size
@@ -33,6 +36,14 @@ class StretchHearing(
     hear(cutter.finish(), stop)
     if (why == null && !stop()) paper.heard(emptyList(), next)
     return why
+  }
+
+  /** Goes past a place that broke the app off, as far as it is recorded. false: nothing more comes. */
+  private fun leftOut(end: Long, stop: () -> Boolean): Boolean {
+    var to = minOf(end, until)
+    if (feed.until() < to) { if (!feed.ended) { sleep(200); return true }; to = minOf(to, feed.until()); if (to <= next) return false }
+    hear(cutter.finish(), stop); if (stop() || why != null) return true
+    paper.gap(Gap(secondsOf(next), secondsOf(to), Guard.HERE)); next = to; paper.heard(emptyList(), to); return true
   }
 
   private fun lost(stop: () -> Boolean) {
@@ -47,7 +58,8 @@ class StretchHearing(
       if (stop() || why != null) return
       val begin = now(); val at = secondsOf(s.first)
       try {
-        val words = ears.hear(s.samples, language, names).map { it.copy(from = round(it.from + at), to = round(maxOf(it.from, it.to) + at)) }
+        val hear = { ears.hear(s.samples, language, names) }
+        val words = (care?.during(s.first, s.end, hear) ?: hear()).map { it.copy(from = round(it.from + at), to = round(maxOf(it.from, it.to) + at)) }
         failed = 0; paper.worked(now() - begin)
         paper.heard(Heard.split(words, loud.within(at, secondsOf(s.end))), s.end)
       } catch (e: Exception) {

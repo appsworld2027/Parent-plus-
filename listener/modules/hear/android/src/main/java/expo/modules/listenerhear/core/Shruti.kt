@@ -41,19 +41,19 @@ class Shruti internal constructor(private val engine: Engine) : Ears, Closeable 
     const val MODEL = "shruti.cact"
     const val BYTES = 29_546_527L
     private const val SHA256 = "b189e954aaed4a9fd41acbad3ac05e486381e96325b22a4c695b9ea5153d7065"
-    private val ONE = Any()
+    internal val ONE = Any()
     private var loaded = false
 
     /** null: Shruti can run here; otherwise why not, in plain words. Never throws, never waits for a running call. */
     fun missing(): String? =
       try { ShrutiNative.library; if (ShrutiNative.built()) null else "Shruti's maker has no build for this kind of processor" } catch (e: Throwable) { "Shruti's program part is not in this app" }
 
-    /** `model`: the file on the disk, copied out of the app's assets once. Its length and hash are checked before every use. */
-    fun open(model: File): Shruti = synchronized(ONE) {
+    /** `model`: the file on the disk, copied out of the app's assets once. Its length and hash are checked before every use. `load`: what stands around the call that can take the app down (Guard). */
+    fun open(model: File, load: (() -> Int) -> Int = { it() }): Shruti = synchronized(ONE) {
       if (!model.isFile) throw IOException("Shruti's model is not there")
       if (model.length() != BYTES || hash(model) != SHA256) throw IOException("Shruti's model is not the file we know")
       missing()?.let { throw IOException(it) }
-      if (!loaded) { val code = ShrutiNative.load(model.path.toByteArray()); if (code != 0) throw IOException("Shruti's model cannot be opened ($code)"); loaded = true }
+      if (!loaded) { val code = load { ShrutiNative.load(model.path.toByteArray()) }; if (code != 0) throw IOException("Shruti's model cannot be opened ($code)"); loaded = true }
       Shruti { samples, language, names -> ShrutiNative.hear(samples, language, names) }
     }
 

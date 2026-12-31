@@ -11,11 +11,14 @@ import expo.modules.listenerhear.core.Heard
 import expo.modules.listenerhear.core.Live
 import expo.modules.listenerhear.core.MemoryPaper
 import expo.modules.listenerhear.core.Recorded
+import expo.modules.listenerhear.core.Recording
 import expo.modules.listenerhear.core.Refusal
 import expo.modules.listenerhear.core.Watched
+import expo.modules.listenerhear.core.Whole
 import expo.modules.listenerhear.core.plain
 import expo.modules.listenerhear.core.samplesOf
 import expo.modules.listenerhear.core.secondsOf
+import expo.modules.listenerrecorder.Journal
 import expo.modules.listenerrecorder.PcmTap
 import expo.modules.listenerrecorder.Recordings
 import java.io.File
@@ -29,6 +32,8 @@ private class PhoneFiles(private val c: Context, private val id: String) : Recor
   override fun samples(first: Long, count: Int): ShortArray = Recordings.samples(c, id, first, count)
 }
 
+private fun files(c: Context, id: String): Recorded = Whole(PhoneFiles(c, id)) { val dir = Recordings.dir(c, id); Journal(dir).pieces().filter { File(dir, it.file).length() == 0L }.map { it.first until it.end } }
+
 /** Everything that hears, for the whole app: it goes on when JavaScript sleeps or is loaded anew. Nothing of it is ever logged. */
 internal object Hearings {
   fun interface Listener { fun heard(classId: String, engine: String, u: Heard, final: Boolean) }
@@ -36,14 +41,16 @@ internal object Hearings {
   private fun tell(classId: String, engine: String, u: Heard, final: Boolean) = listeners.forEach { l -> runCatching { l.heard(classId, engine, u, final) } }
 
   private val live = Live(); private var once: AtomicBoolean? = null
+  /** Listens from the start of the app, so that a stretch of another class is not heard in the middle of a recording. */
+  private val recording = Recording().also { r -> PcmTap.add(object : PcmTap.Ear { override fun onStart(classId: String) = r.onStart(classId); override fun onPcm(samples: ShortArray, firstSample: Long) {}; override fun onStop() = r.onStop() }) }
 
   private fun able(c: Context, engine: String) = Engines.of(c, engine).also { if (!it.ready) throw Refusal(it.why!!) }
 
   fun live(c: Context, classId: String, engine: String, names: List<String>, language: String) = live.start(classId, engine) {
     val folder = Recordings.dir(c, classId); if (!folder.isDirectory) throw Refusal("This class is not on this phone")
-    val able = able(c, engine); val ready = Engines.ready(c, engine, names, language)
+    val able = able(c, engine); val ready = Engines.ready(c, engine, classId, names, language)
     val paper = ClassPaper(folder, engine, able.runsAs ?: "", able.stays) { u, final -> tell(classId, engine, u, final) }
-    val follow = Follow(classId, Ahead(PhoneFiles(c, classId)), { feed ->
+    val follow = Follow(classId, Ahead(files(c, classId)), { feed ->
       ready.hearer(feed, paper, paper.next, before = ClassPaper.words(folder, engine).flatMap { it.words }.takeLast(60))
     }, { why -> runCatching { paper.stopped(why) } })
     val ear = object : PcmTap.Ear {
@@ -51,7 +58,7 @@ internal object Hearings {
       override fun onPcm(samples: ShortArray, firstSample: Long) = follow.onPcm(samples, firstSample)
       override fun onStop() = follow.onStop()
     }
-    Live.Part(follow, { PcmTap.add(ear) }, { PcmTap.remove(ear); ready.close() })
+    Live.Part(follow, { PcmTap.add(ear) }, { PcmTap.remove(ear); ready.close() }, { engine == "shruti" && Engines.guard(c).stuck })
   }
   /** Comes back when all that was recorded is heard. */
   fun stopLive() = live.stop()
@@ -59,12 +66,16 @@ internal object Hearings {
 
   fun run(c: Context, classId: String, engine: String, from: Double, to: Double, names: List<String>, language: String): Map<String, Any?> {
     if (!(from >= 0 && to > from)) throw Refusal("This stretch cannot be heard")
+    recording.why(engine, classId)?.let { throw Refusal(it) }
     val stopped = AtomicBoolean(false); synchronized(this) { once?.set(true); once = stopped }
     if (engine == "android" && Engines.androidBusy) throw Refusal("Android's recogniser is still hearing the class")
-    val able = able(c, engine); val files = PhoneFiles(c, classId); val until = samplesOf(to)
+    val able = able(c, engine); val files = files(c, classId); val until = samplesOf(to)
     val paper = MemoryPaper { u, final -> if (!final) tell(classId, engine, u, false) }
-    val why = Engines.ready(c, engine, names, language).use { it.hearer(Feed(Ahead(files), false), paper, samplesOf(from), until).run { stopped.get() } }
+    // A recording that begins meanwhile ends this hearing before its next stretch.
+    var other: String? = null
+    val why = Engines.ready(c, engine, classId, names, language).use { it.hearer(Feed(Ahead(files), false), paper, samplesOf(from), until).run { if (other == null) other = recording.why(engine, classId); stopped.get() || other != null } }
     if (stopped.get()) throw Refusal("Stopped")
+    other?.let { throw Refusal(it) }
     if (why != null && paper.words.isEmpty()) throw Refusal(why)
     val heard = maxOf(paper.to, samplesOf(from)); val rest = why ?: "Not recorded, or not yet written down"
     if (until - heard > samplesOf(1.0)) paper.gap(Gap(secondsOf(heard), to, rest))

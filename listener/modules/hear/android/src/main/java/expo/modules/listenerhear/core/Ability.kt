@@ -9,17 +9,19 @@ data class Program(val name: String?, val internet: Boolean?)
 /** Who may hear (CONTRACT.md, decision 5): another program's traffic cannot be watched, so in doubt nobody. */
 object Allowed {
   const val GOOGLE = "com.google.android.as"
-  /** null: it may hear. */
+  /** null: it may hear. Any other than Google's own: its sound does not surely stay on the phone (decision 21), whatever it may or may not do. */
   fun why(p: Program): String? = when {
-    p.name == GOOGLE || (p.name != null && p.internet == false) -> null
+    p.name == GOOGLE -> null
     p.name == null -> "This phone does not say which program would listen, so it hears nothing"
-    p.internet == null -> "This phone does not say whether ${p.name} may use the internet, so it hears nothing"
-    else -> "${p.name} may use the internet, so it hears nothing"
+    p.internet == true -> "${p.name} may use the internet, so it hears nothing"
+    else -> "Nobody can say whether the sound stays on the phone with ${p.name}, so it hears nothing"
   }
 }
 
 /** One engine as the app shows it: `Ability` of listener/core/types.ts. Everything here is free. */
-data class Able(val id: String, val why: String?, val runsAs: String?, val stays: String, val languages: List<String>, val needs: String? = null) {
+class Able(val id: String, off: String?, val runsAs: String?, val stays: String, val languages: List<String>, val needs: String? = null) {
+  /** null: it can hear. What does not surely stay on the phone never can (decision 21). */
+  val why: String? = off ?: if (stays != "phone") "Nobody can say whether the sound stays on the phone, so it hears nothing" else null
   val ready get() = why == null
   fun map(): Map<String, Any?> = mapOf("id" to id, "ready" to ready, "why" to why, "runsAs" to runsAs, "stays" to stays, "cost" to "free", "languages" to languages) + if (needs == null) emptyMap() else mapOf("needs" to needs)
 }

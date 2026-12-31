@@ -15,7 +15,11 @@ class AbilityTest {
   @Test fun `Google's own with both languages - ready, stays on the phone, its name and its lists are told`() {
     val a = able(); assertTrue(a.ready); assertNull(a.why); assertNull(a.needs); assertEquals("phone", a.stays); assertEquals(Allowed.GOOGLE, a.runsAs); assertEquals(listOf("de-DE", "en-US", "hi-IN"), a.languages)
   }
-  @Test fun `a maker's own without the network may run, but nobody claims that it stays`() { val a = able(program = Program("com.maker.speech", false)); assertTrue(a.ready); assertEquals("unknown", a.stays); assertEquals("com.maker.speech", a.runsAs) }
+  @Test fun `a maker's own without the network - nobody can say that it stays, so it is off with that reason (contract 21)`() { val a = able(program = Program("com.maker.speech", false)).off(); assertEquals("unknown", a.stays); assertEquals("com.maker.speech", a.runsAs); assertTrue(a.why!!.contains("com.maker.speech")) }
+  @Test fun `whatever does not surely stay on the phone is off with a reason, whoever forgot to say why`() {
+    for (stays in listOf("unknown", "leaves", "")) { val a = Able("x", null, "X", stays, emptyList()).off(); assertEquals(a.why, a.map()["why"]); assertEquals(false, a.map()["ready"]) }
+    assertEquals("its own", Able("x", "its own", "X", "unknown", emptyList()).why); assertTrue(Able("x", null, "X", "phone", emptyList()).ready)
+  }
   @Test fun `one that may use the network - off, with the reason and its name`() { val a = able(program = Program("com.maker.speech", true)).off(); assertEquals("com.maker.speech", a.runsAs); assertTrue(a.why!!.contains("internet")); assertEquals("unknown", a.stays); assertNull(a.needs) }
   @Test fun `old Android, none there, pipe not read, no answer, no language - each off with a reason of its own`() {
     val all = listOf(able(sdk = 32), able(there = false), able(program = Program(null, null)), able(unread = true), able(lists = null), able(lists = Lists(listOf("de-DE"), emptyList(), listOf("fr-FR")))).map { it.off().why }

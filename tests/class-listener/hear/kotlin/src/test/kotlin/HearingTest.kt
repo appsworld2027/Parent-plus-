@@ -107,4 +107,9 @@ class HearingTest {
     val d = dir.newFolder(); val list = java.io.File(d, "pieces.jsonl"); val state = java.io.File(d, "recorder.json"); var reads = 0; val w = Watched(listOf(list, state)) { reads++; reads.toLong() }
     assertEquals(1, w.get()); assertEquals(1, w.get()); list.writeText("a\n"); assertEquals(2, w.get()); state.writeText("recording"); assertEquals(3, w.get()); state.writeText("stopped"); assertEquals(4, w.get()); assertEquals(4, w.get())
   }
+  @Test fun `a sound file that is gone or empty is a gap of just its length, never silence, and its neighbours are heard`() {
+    val s = talk(120.0); val gone = samplesOf(49.92) until samplesOf(54.912); val files = Whole(s) { listOf(gone) }; val c = Clock(); val p = MemoryPaper()
+    assertNull(StretchHearing(Feed(Ahead(files), false), ears(s), p, "en", emptyList(), 0, now = c.now, sleep = c.sleep).run { false })
+    assertEquals(listOf(49.92 to 54.912), p.gaps.map { it.from to it.to }); assertTrue(p.words.said().containsAll(s.words.filter { it.third < 49.9 || it.second > 54.92 }.map { it.first }))
+  }
 }
