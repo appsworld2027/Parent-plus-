@@ -14,7 +14,7 @@ Status, 31 Dec 2026 (P558): this script is for the **second test app** (number 2
 
 | # | Do this | You should see | M36 | OnePlus |
 |---|---|---|---|---|
-| 1 | On the phone, signed in to GitHub, open the link of the second app: **link follows with the build**. A zip file is downloaded. Open My Files (OnePlus: File Manager), Downloads, tap the zip, then Extract. | A file `CoachPlus-ClassListener.apk`. | ☐ | ☐ |
+| 1 | On the phone, signed in to GitHub, open the link of the second app: [second app, until 14 Jan 2027](https://github.com/appsworld2027/Parent-plus-/actions/runs/53005646202/artifacts/18347391230). A zip file is downloaded. Open My Files (OnePlus: File Manager), Downloads, tap the zip, then Extract. | A file `CoachPlus-ClassListener.apk`. | ☐ | ☐ |
 | 2 | Tap that file. If the phone says it may not install unknown apps, allow it for the app you opened the file with. Samsung only: if "Auto Blocker" stops it, turn that off in Settings, Security and privacy, and **turn it on again after step 3**. | The question whether to update (or install) "Coach Plus Preview". | ☐ | ☐ |
 | 3 | Tap Update (or Install). If Google Play Protect warns about an unknown app, tap More details, Install anyway: it is our own test app; install it only from our link. **If the phone says "App not installed", stop: do not remove the old app, send us a screenshot.** | "App installed". | ☐ | ☐ |
 | 4 | Open Coach Plus Preview. If you recorded a class with the first app, open it, tap Transcript and play a word. If you also have the normal Coach Plus app, open that too. | There is one "Coach Plus Preview", not two. The old class is still there and plays. The normal app still opens. | ☐ | ☐ |
