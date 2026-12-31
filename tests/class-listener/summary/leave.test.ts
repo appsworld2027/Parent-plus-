@@ -1,6 +1,8 @@
 // What leaves with the switch on: no stretch of any event, shown, in the fold or with a weak sign only (CONTRACT.md, decision 23e). It looks at the whole request for the whole invented classes beside it; it prints counts, never sentences. LEAVES=<file> takes the figures.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+// Mocked on: the code stays and stays tested; as it is delivered it is off (left-out.test.ts, CONTRACT.md, decision 27).
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 import { MORE, summarise } from '../../../listener/summary';
 import { signed } from '../../../listener/summary/events';
 import { hiding } from '../../../listener/summary/guard';
@@ -22,7 +24,7 @@ async function sentOf(children: string[], more: { plan?: string; skills?: string
   return { words, sent, from, inEvent: new Set([...moments, ...spans]), weak: new Set(words.utterances.filter(u => signed(pieces(u)))) };
 }
 
-it('the switch is on, so this is what would leave', () => { expect(AI_OFF).toBeNull(); });
+it('the switch is mocked on, so this is what would leave', () => { expect(AI_OFF).toBeNull(); });
 it.each(files)('%s: nothing of any event is in the request', async f => {
   const [head, ...rest] = readFileSync(new URL(f, DIR), 'utf8').trim().split('\n'), field = (n: string) => new RegExp(`${n}: ([^|]*)`).exec(head)?.[1].trim() ?? '', list = (n: string) => field(n).split(',').map(x => x.trim()).filter(Boolean);
   const rows = rest.map(l => { const [gap, , tags, say] = l.split('\t'); return { say: say.trim(), soon: Number(gap), harm: /(?:^|,)\s*M\d/.test(tags) }; });

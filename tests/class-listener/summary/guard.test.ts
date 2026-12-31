@@ -1,7 +1,7 @@
 // What may leave the phone: names hidden, and a passage with a word nobody knows stays (docs/product/class-listener/CONTRACT.md, decision 7; facts/reuse.md, the known holes).
 import { describe, expect, it, vi } from 'vitest';
 // The AI step stays in the code but is off (decision 19a); here it is tested as on.
-vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null }));
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 import { summarise } from '../../../listener/summary';
 import { hiding, mayLeave } from '../../../listener/summary/guard';
 import type { ClassSummaryRequest } from '../../../listener/core/types';

@@ -3,8 +3,8 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-const at = vi.hoisted(() => ({ off: null as string | null }));
-vi.mock('../../../../listener/summary/switch', () => ({ get AI_OFF() { return at.off; } }));
+const at = vi.hoisted(() => ({ off: null as string | null, drafts: null as string | null }));
+vi.mock('../../../../listener/summary/switch', () => ({ get AI_OFF() { return at.off; }, get DRAFTS_OFF() { return at.drafts; } }));
 import { Screens } from '../../../../listener/screens/index.tsx';
 import { summarise } from '../../../../listener/summary';
 import type { ClassSummaryAnswer, ClassSummaryRequest, Gate, Report } from '../../../../listener/core/types.ts';
@@ -14,7 +14,7 @@ import { heard } from '../../../class-listener/summary/support';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
 beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
-afterEach(async () => { await act(async () => { root.unmount(); }); at.off = null; });
+afterEach(async () => { await act(async () => { root.unmount(); }); at.off = null; at.drafts = null; });
 const tick = async () => { for (let i = 0; i < 25; i++) await act(async () => { await Promise.resolve(); }); };
 const show = async (p: ReturnType<typeof phone>) => { await act(async () => { root.render(<Screens {...p} />); }); await tick(); };
 const text = () => host.textContent ?? '', all = (role: string, name: RegExp) => [...host.querySelectorAll<HTMLElement>(`[role="${role}"]`)].filter(e => name.test(e.getAttribute('aria-label') ?? e.textContent ?? ''));
@@ -39,7 +39,7 @@ describe.each(PLACES)('%s', (_name, go) => {
     expect(notice).not.toMatch(/left out|sees as important/); for (const c of CLOUD) { const row = all('radio', c)[0].textContent; expect(row).toContain('Class text leaves the phone, with listed names hidden.'); expect(row).not.toMatch(/Sound/); expect(row).toContain('Experiment'); } expect(all('radio', RULES)[0].textContent).not.toContain('Experiment');
   });
   it('off: every AI is grey with the reason, also for somebody who is signed in, and nothing is said to leave', async () => {
-    at.off = 'Not switched on yet.'; await show(signedIn()); await go(); await press('button', /^Use a cloud AI$/);
+    at.off = 'Not switched on yet.'; await show(signedIn()); await go(); expect(all('button', /^(?:Use a cloud AI|Sign in|Sign out)$/)).toEqual([]); expect(host.querySelector('[aria-label="Before you choose a cloud AI"]')).toBeNull();
     for (const c of [...CLOUD, /^The phone’s own AI/]) { const e = all('radio', c)[0]; expect(GREY(e)).toBe(true); expect(e.textContent).toContain('Not switched on yet.'); } expect(text()).not.toContain(LEAVES);
     await press('radio', CLOUD[0]); expect(ON(all('radio', CLOUD[0])[0])).toBe(false); expect(ON(all('radio', RULES)[0])).toBe(true); expect(GREY(all('radio', RULES)[0])).toBe(false);
   });
@@ -76,4 +76,13 @@ it('switch and screen say the same, whatever the cloud and the phone offer', asy
   const own = { id: 'phone-ai', ready: true, why: null, runsAs: null, stays: 'phone', cost: 'free', languages: [] } as const, cloud = { state: 'in', ais: (['groq-feedback', 'cloudflare-feedback'] as const).map(id => ({ ...own, id, stays: 'leaves' })), say: null } as unknown as Cloud, ready = () => aisOf(cloud, { ...own, languages: [] }).filter(a => a.ready).map(a => a.id).sort();
   expect(ready()).toEqual(['cloudflare-feedback', 'groq-feedback', 'phone-ai', 'rules']);
   at.off = 'Not switched on yet.'; expect(ready()).toEqual(['rules']); const words = vi.fn(); for (const ai of ['groq-feedback', 'cloudflare-feedback', 'phone-ai'] as const) expect((await summarise(info({ ai }), heard('very good mira'), ai, { words } as unknown as Gate)).note).toContain('Not switched on yet.'); expect(words).not.toHaveBeenCalled();
+});
+describe('as it is delivered', () => {
+  const PARENT = 'Drafts for parents', open = async (lines = summary().lines, more: Partial<ReturnType<typeof summary>> = {}) => {
+    const real = await vi.importActual<typeof import('../../../../listener/summary/switch')>('../../../../listener/summary/switch'); at.off = real.AI_OFF; at.drafts = real.DRAFTS_OFF; expect([at.off, at.drafts].every(Boolean)).toBe(true);
+    const p = phone({ signedIn: true, files: kept({ 'summary-shruti-rules.json': JSON.stringify({ ...summary(), ...more, lines }) }) }); await show(p); await press('button', /^Open Tuesday/); return p;
+  };
+  it('no draft: one plain line with the reason, and no empty heading', async () => { await open(summary().lines.filter(l => l.part !== 'parent')); expect(text()).toContain(at.drafts!); expect(all('heading', new RegExp(PARENT))).toEqual([]); expect(text()).not.toContain('A child gets a draft only'); });
+  it('a saved summary that holds drafts is drawn as before', async () => { await open(); expect(all('heading', new RegExp(PARENT))).toHaveLength(1); expect(text()).toContain('Draft for Mira'); expect(text()).not.toContain(at.drafts!); });
+  it('Compare keeps its own sign-in', async () => { const p = phone({ files: kept({ 'summary-shruti-rules.json': JSON.stringify(summary()) }) }); at.off = 'off'; await act(async () => { root.render(<Screens {...p} Compare={() => null} />); }); await tick(); await press('button', /^Open Tuesday/); await press('tab', /^Compare$/); expect(all('button', /^Sign in to compare$/)).toHaveLength(1); });
 });

@@ -3,6 +3,8 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// Mocked on: the code stays and stays tested; as it is delivered it is off (switch.test.tsx, CONTRACT.md, decision 27).
+vi.mock('../../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 import type { ClassInfo, Rating, Report } from '../../../../listener/core/types.ts';
 import { Screens, type ScreensProps } from '../../../../listener/screens/index.tsx';
 import { ability, ID, info, kept, LINES, line, phone, pieces, summary, transcript, utterances } from '../../../class-listener/screens/standin.ts';

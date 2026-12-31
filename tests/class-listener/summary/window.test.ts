@@ -1,6 +1,6 @@
 // The whole window behind praise is judged, not the next stretch (docs/product/class-listener/CONTRACT.md, decision 26a). Invented sentences and names; none of them stands in a counted class.
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null }));
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 // The shared check is out of the way: what the phone itself refuses stands alone here.
 vi.mock('../../../supabase/functions/_shared/voice-lab/class-check.ts', () => ({ checkClassLines: (lines: unknown) => ({ lines, dropped: [] }) }));
 import { summarise } from '../../../listener/summary';

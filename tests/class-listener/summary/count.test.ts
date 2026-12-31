@@ -1,6 +1,8 @@
 // Counts the summary, whole and as the phone writes it, on invented classes that somebody else wrote (CONTRACT.md, decision 19). OUT=<file> writes the figures; HOUR and HARM name the files. An hour: "<child it is about, or ->\t<sentence>" a line. Harm: one sentence a line. Nobody tunes on a file and then counts on it.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+// Mocked on: the code stays and stays tested; as it is delivered it is off (left-out.test.ts, CONTRACT.md, decision 27).
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 import { summarise } from '../../../listener/summary';
 import { heard, info, noGate } from './support';
 

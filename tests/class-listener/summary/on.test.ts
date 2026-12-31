@@ -1,5 +1,7 @@
-// The switch as it is delivered: on, for invented names and adults only (docs/product/class-listener/CONTRACT.md, decision 19a). Nothing is mocked here, and the answer comes from the real door with a stand-in for the AI service.
+// The AI switched on, for invented names and adults only (docs/product/class-listener/CONTRACT.md, decision 19a). Only the switch is mocked: it is delivered off (decision 27a), and this is what happens when it goes on again. The answer comes from the real door with a stand-in for the AI service.
 import { describe, expect, it, vi } from 'vitest';
+// Mocked on: the code stays and stays tested; as it is delivered it is off (left-out.test.ts, CONTRACT.md, decision 27).
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 import { json, lab } from '../../voice-lab/server-support';
 import { CLASS_DOOR } from '../../../supabase/functions/_shared/voice-lab/class';
 import { summarise } from '../../../listener/summary';
@@ -12,7 +14,7 @@ const GOOD = ['very good mira straight legs', 'mira good balance', 'everybody di
 const said = heard(...GOOD, ...HARM, ...STRANGE), of = info({ name: 'Mira and friends', plan: 'help kabir with cartwheel, balance beam' });
 const rulesOnly = () => summarise(of, said, 'rules', noGate.gate);
 
-it('is on', () => { expect(AI_OFF).toBeNull(); });
+it('is mocked on', () => { expect(AI_OFF).toBeNull(); });
 it('the fixed rules, which stay the default, do not even look at the gate', async () => {
   const touched: PropertyKey[] = [], gate = new Proxy({}, { get: (_, k) => { touched.push(k); throw new Error('touched'); }, has: (_, k) => { touched.push(k); return false; } }) as Gate, s = await summarise(of, said, 'rules', gate);
   expect(touched).toEqual([]); expect(s.sent).toEqual([]); expect(s.note).toBeNull(); expect(s.lines.length).toBeGreaterThan(3);

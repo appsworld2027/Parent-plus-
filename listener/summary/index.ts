@@ -6,13 +6,13 @@ import type { ClassInfo, ClassSummaryAnswer, ClassSummaryRequest, Gate, Importan
 import { hiding, mayLeave, type Hidden, type Known, type Names } from './guard';
 import { ordersOf, takesBack, type Orders } from './order';
 import { eventsOf, heldBack, ranked, type Event, type Heard } from './events';
-import { chosen, corrects, falls, ofClass, piecesIn, planned, refusedSoon, saidAbout, wholeOf, type OfClass } from './said';
+import { chosen, corrects, falls, ofClass, piecesIn, planned, refusedNext, refusedSoon, saidAbout, wholeOf, type OfClass } from './said';
 import { AT_ONCE, piecesOf, sourceOf, together, type Piece, type Stretch } from './pieces';
 import { touchy } from './harm';
 import { aboutChild, activityIn, instructs, momentOf, onlyCalled, onlyRuns, OTHER_ONE, praises, skillsOf, surelyOne, troubles, WISH, type Moment, type Said } from './rules';
 import { strangeWord, turned } from './says';
 import { worry } from './sign';
-import { AI_OFF } from './switch';
+import { AI_OFF, DRAFTS_OFF } from './switch';
 import { isKnown, plain, same } from './words';
 
 type Own = Omit<Line, 'id'>;
@@ -54,7 +54,7 @@ async function read(info: ClassInfo, words: Transcript, names: Names, known: Kno
   const all: Piece[][] = []; for (const u of words.utterances) { await breathe(); if (!u.words.length) continue; const own = piecesOf(u, names, known); if (!own.length) { out.wordless.push(u); continue; } if (all.length) together(all[all.length - 1], own); all.push(own); out.pieces.push(...own); }
   const wholes = [...new Set(out.pieces.map(p => p.whole))], place = new Map(wholes.map((w, i) => [w, i])), classes: OfClass[] = []; takeBack(wholes, orders);
   /** Something in the window takes a success back, or a line of the class (decisions 23c and 26a). */
-  const refused = (p: Piece): boolean => refusedSoon(wholes, place.get(p.whole)!), gone = (p: Piece): boolean => refused(p) || falls(wholes, place.get(p.whole)!, orders);
+  const refused = (p: Piece): boolean => refusedSoon(wholes, place.get(p.whole)!), gone = (p: Piece): boolean => refused(p) || refusedNext(wholes, place.get(p.whole)!) || falls(wholes, place.get(p.whole)!, orders);
   /** The same words once more: the line that stands already has one more source. */
   const again = (l: Own, p: Piece) => { if (!l.utterances.includes(p.u.id)) l.utterances.push(p.u.id); out.stands.get(l)!.push(p); };
   const add = (l: Own, p: Piece) => { out.lines.push(l); out.stands.set(l, [p]); };
@@ -104,7 +104,7 @@ function childLines(out: Read, names: Names): void {
     const mine: { f: Fact; pieces: Piece[]; said: string }[] = []; for (const f of out.facts) { if (f.kid !== kid) continue; const k = said(f.piece), before = mine.find(x => x.said === k); if (before) before.pieces.push(f.piece); else mine.push({ f, pieces: [f.piece], said: k }); }
     const best = [...mine].sort((a, b) => b.f.weight - a.f.weight).slice(0, LINES.child);
     for (const x of mine) if (best.includes(x)) { const l = lineOf(x.f.piece, 'child', child); l.utterances = [...new Set(x.pieces.map(p => p.u.id))]; out.lines.push(l); out.stands.set(l, x.pieces); }
-    const draft = evidence(out.facts, kid); if (!draft) return; const l = lineOf(draft[0].piece, 'parent', child);
+    const draft = DRAFTS_OFF === null ? evidence(out.facts, kid) : null; if (!draft) return; const l = lineOf(draft[0].piece, 'parent', child);
     l.text = `Today in class the coach said about ${child}: ${draft.map(f => `“${sourceOf(f.piece).quote}”`).join(', ')}.`; l.utterances = draft.map(f => f.piece.u.id); out.lines.push(l); out.stands.set(l, draft.map(f => f.piece));
   });
 }
@@ -137,6 +137,7 @@ type Raw = Extract<ClassSummaryAnswer, { ok: true }>['lines'][number];
 /** A line of the AI with the names back and the words it stands on, or why it is not shown. The shared check has run before. */
 function believe(l: Raw, passages: Passage[], r: Read, names: Names, show: (t: string) => string): Own | string {
   if (!MAY_WRITE.includes(l.part)) return 'An AI may not write this part.';
+  if (l.part === 'parent' && DRAFTS_OFF !== null) return DRAFTS_OFF;
   const p = passages.find(x => x.n === l.n); if (!p) return 'It names a passage that was never sent.'; const kid = l.child === null ? null : names.children.findIndex((_, i) => labelOf(i) === l.child); if (kid === -1 || (kid !== null && !p.piece.kids.includes(kid))) return 'It is about a child who is not named in these words.';
   const fact = r.facts.find(f => f.kid === kid && f.piece === p.piece); if (!fact && p.piece.whole.taken) return 'The coach took it back, or may have meant another child.';
   const others = (l.text.match(LABEL) ?? []).filter(x => x !== l.child); if (others.length) return 'It speaks of another child as well.'; if ((l.part === 'child' || l.part === 'parent') && kid === null) return 'It does not say which child it is about.';

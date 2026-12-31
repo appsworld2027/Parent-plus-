@@ -1,7 +1,7 @@
 // The summary without an AI: what the fixed rules make of small letters without a full stop (docs/product/class-listener/ORDER.md, 3).
 import { describe, expect, it, vi } from 'vitest';
 // The AI step stays in the code but is off (decision 19a); here it is tested as on.
-vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null }));
+vi.mock('../../../listener/summary/switch', () => ({ AI_OFF: null, DRAFTS_OFF: null }));
 import { summarise } from '../../../listener/summary';
 import type { Line, Part, Summary } from '../../../listener/core/types';
 import { gateWith, heard, info, noGate, unsourced } from './support';
