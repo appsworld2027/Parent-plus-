@@ -32,10 +32,12 @@ describe('a second child cannot hide', () => {
 const OTHERS = ['the second one', 'the other one', 'another one', 'the last one', 'the little one', 'that one', 'he', 'she', 'they', 'her friend', 'his brother', 'the boy', 'the girl', 'somebody', 'everybody else', 'the third', 'number two', 'doosri wali', 'dusri', 'doosre ne', 'peeche wali', 'usne', 'us ne', 'woh', 'uski behen', 'unhone', 'kisi ne', 'दूसरी वाली', 'दूसरे ने', 'उसने', 'उस ने', 'वो', 'पीछे वाली', 'उसकी बहन'];
 const DID = ['did a great cartwheel', 'very good', 'bahut achhi thi', 'ne bahut achha kiya', 'बहुत अच्छी थी'], TOLD = ['sit down', 'bend your knees', 'baith jao', 'बैठ जाओ'];
 describe('somebody else in the same sentence', () => {
-  it('gives no line about the child, wherever it stands and however it is joined', () => {
-    const says = OTHERS.flatMap(o => DID.flatMap(d => TOLD.flatMap(t => [', ', ' and ', ' '].flatMap(j => [`Child A ${t}${j}${o} ${d}`, `${o} ${d}${j}Child A ${t}`])))); expect(says.length).toBeGreaterThan(3000);
-    const wrong = says.filter(say => ask(say, [say, say.split(' ').slice(0, 12).join(' '), 'Child A'].flatMap(quote => ['child', 'parent'].flatMap(part => ['Child A did very well.', quote].map(text => ({ part, child: 'Child A', quote, text }))))).length); expect(wrong).toEqual([]);
-  }, 60_000);
+  // One test for each other person: together they are the same sentences as in one long test, which took over a minute on GitHub.
+  const saysOf = (o: string) => DID.flatMap(d => TOLD.flatMap(t => [', ', ' and ', ' '].flatMap(j => [`Child A ${t}${j}${o} ${d}`, `${o} ${d}${j}Child A ${t}`])));
+  it('there are enough sentences', () => expect(OTHERS.flatMap(saysOf).length).toBeGreaterThan(3000));
+  it.each(OTHERS)('gives no line about the child, wherever it stands and however it is joined: %s', o => {
+    const wrong = saysOf(o).filter(say => ask(say, [say, say.split(' ').slice(0, 12).join(' '), 'Child A'].flatMap(quote => ['child', 'parent'].flatMap(part => ['Child A did very well.', quote].map(text => ({ part, child: 'Child A', quote, text }))))).length); expect(wrong).toEqual([]);
+  });
   it('in the next sentence it is not taken for the child', () => { for (const o of OTHERS) for (const d of DID) { const O = o[0].toUpperCase() + o.slice(1), say = `Child A bend your knees. ${O} ${d}.`, w = say.split(' '), some = w.flatMap((_, i) => [3, 6, 12].map(n => w.slice(i, i + n).join(' '))); for (const l of ask(say, some.flatMap(quote => ['child', 'parent'].flatMap(part => ['Child A did very well.', quote].map(text => ({ part, child: 'Child A', quote, text })))))) { expect(l.part, say).toBe('child'); expect('Child A bend your knees', say).toContain(l.quote); } } }, 60_000);
   it.each(['Child A one more time', 'Child A use your arms', 'Child A for the first time', 'very good Child A beta', 'Child A is good at the next jump', 'Child A look up'])('nobody else is here: %s', say => expect(otherPerson(say, [])).toBe(false));
 });
