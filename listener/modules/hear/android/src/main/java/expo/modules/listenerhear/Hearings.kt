@@ -44,6 +44,8 @@ internal object Hearings {
   /** Listens from the start of the app, so that a stretch of another class is not heard in the middle of a recording. */
   private val recording = Recording().also { r -> PcmTap.add(object : PcmTap.Ear { override fun onStart(classId: String) = r.onStart(classId); override fun onPcm(samples: ShortArray, firstSample: Long) {}; override fun onStop() = r.onStop() }) }
 
+  init { Recordings.onDeleted.add(Engines::forgetDeleted) }
+
   private fun able(c: Context, engine: String) = Engines.of(c, engine).also { if (!it.ready) throw Refusal(it.why!!) }
 
   fun live(c: Context, classId: String, engine: String, names: List<String>, language: String) {

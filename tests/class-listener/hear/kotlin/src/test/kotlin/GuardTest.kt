@@ -122,6 +122,45 @@ class GuardTest {
   private fun die(f: File, e: Past, id: String, call: (Care) -> File) { val l = call(Guard(f, "1", e).on(id)); f.deleteRecursively(); l.copyRecursively(f) }
   private fun dieLoading(f: File, e: Past) { lateinit var l: File; Guard(f, "1", e).load { l = left(f); 0 }; f.deleteRecursively(); l.copyRecursively(f) }
 
+  private fun crashedOnce(f: File, id: String) = die(f, Ended(5), id) { it.during(0, second) { left(f) } }
+  private val book get() = "shruti-broke.json"
+
+  @Test fun `a marker that is no marker, valid JSON of the wrong shape too - nothing breaks, she says so and goes on`() {
+    val app = "\"app\":\"1\",\"pid\":77,\"at\":5"
+    for (text in listOf("", "no json", "{}", "[]", "{\"app\":7}", "{\"app\":\"1\"}", "{\"app\":\"1\",\"pid\":\"x\",\"at\":5}", "{\"app\":\"1\",\"pid\":{},\"at\":[]}", "{$app,\"boot\":\"x\"}", "{$app,\"class\":\"c1\"}", "{$app,\"class\":\"c1\",\"first\":\"a\",\"end\":[]}", "{$app,\"class\":\"c1\",\"first\":9,\"end\":2}")) {
+      val f = dir.newFolder(); File(f, "shruti-now.json").writeText(text); val g = Guard(f, "1", Ended(5))
+      assertNull(g.why, text); assertEquals(Guard.UNREAD, g.note, text); assertTrue(g.on("c1").broken.isEmpty(), text); assertFalse(File(f, "shruti-now.json").exists(), text); assertEquals(3, g.on("c1").during(0, second) { 3 }, text)
+      assertNull(Guard(f, "1", Ended(5)).note, "said by the start that found it, not for ever: $text")
+      // As a load that ended for no known reason: twice running she rests, or there would be no end to it.
+      File(f, "shruti-now.json").writeText(text); assertEquals(Guard.RESTS, Guard(f, "1", Ended(5)).why, text)
+    }
+  }
+  @Test fun `a book of the wrong shape - nothing breaks, she says so, and what can still be read is kept`() {
+    for (text in listOf("", "no json", "{}", "[]", "{\"app\":\"1\"}", "{\"app\":[],\"places\":{},\"crashes\":\"x\",\"unsure\":{},\"rests\":7}")) {
+      val f = dir.newFolder(); File(f, book).writeText(text); val g = Guard(f, "1", Ended(5)); assertNull(g.why, text); assertEquals(Guard.UNREAD, g.note, text); assertEquals(0, g.load { 0 }, text); assertNull(Guard(f, "1", Ended(5)).note, text)
+    }
+    val f = dir.newFolder(); File(f, book).writeText("{\"app\":\"1\",\"crashes\":\"x\",\"rests\":true,\"places\":[7,{\"class\":\"c1\"},{\"class\":\"c2\",\"first\":0,\"end\":16000}]}")
+    val g = Guard(f, "1", Ended(5)); assertEquals(Guard.RESTS, g.why); assertEquals(Guard.UNREAD, g.note); assertEquals(1, g.on("c2").broken.size); assertTrue(g.on("c1").broken.isEmpty())
+  }
+  @Test fun `nothing wrong with the files - nothing is said`() { val f = dir.newFolder(); assertNull(Guard(f, "1", Ended(5)).note); crashedOnce(f, "c1"); assertNull(Guard(f, "1", Ended(5)).note); assertNull(Guard(f, "1", Ended(5)).note) }
+
+  @Test fun `a deleted class leaves no trace, and that she must rest is not forgotten`() {
+    val f = dir.newFolder(); crashedOnce(f, "c-20261231-101500"); crashedOnce(f, "c-20261231-111500"); val g = Guard(f, "1", Ended(5)); assertEquals(Guard.RESTS, g.why)
+    g.keep { it == "c-20261231-111500" }; assertFalse("101500" in File(f, book).readText()); assertEquals(1, g.on("c-20261231-111500").broken.size)
+    g.keep { false }; assertFalse("c-2026" in f.listFiles()!!.joinToString { it.name + it.readText() }); assertTrue(g.on("c-20261231-111500").broken.isEmpty()); assertEquals(Guard.RESTS, g.why)
+    val next = Guard(f, "1", Ended(5)); assertEquals(Guard.RESTS, next.why); assertNull(next.note)
+  }
+  @Test fun `one crash is still counted after Delete all - the second one makes her rest`() { val f = dir.newFolder(); crashedOnce(f, "c1"); Guard(f, "1", Ended(5)).keep { false }; crashedOnce(f, "c2"); assertEquals(Guard.RESTS, Guard(f, "1", Ended(5)).why) }
+  @Test fun `Delete all while she works - the marker of that call stays, and nobody waits for her`() {
+    val f = dir.newFolder(); crashedOnce(f, "c1"); val g = Guard(f, "1", Ended(5)); val inside = CountDownLatch(1); val go = CountDownLatch(1); val a = thread { g.on("c2").during(0, second) { inside.countDown(); go.await() } }; inside.await()
+    val done = CountDownLatch(1); thread { g.keep { false }; done.countDown() }
+    try { assertTrue(done.await(2, TimeUnit.SECONDS)); assertTrue(File(f, "shruti-now.json").exists()); assertFalse("c1" in File(f, book).readText()) } finally { go.countDown(); a.join() }
+    assertFalse(File(f, "shruti-now.json").exists())
+  }
+  @Test fun `the book cannot be written at Delete all - it is written before she hears again`() {
+    val f = dir.newFolder(); crashedOnce(f, "c1"); val g = Guard(f, "1", Ended(5)); val block = File(f, "$book.part").apply { mkdir() }; g.keep { false }; assertTrue("c1" in File(f, book).readText()); block.delete(); g.on("c2").during(0, second) {}; assertFalse("c1" in File(f, book).readText())
+  }
+
   @Test fun `Shruti hears no other class while one is recorded, every other engine and the class itself may`() {
     val r = Recording(); assertNull(r.why("shruti", "c1")); r.onStart("c2"); val why = r.why("shruti", "c1"); assertTrue(!why.isNullOrBlank() && "c1" !in why && "c2" !in why)
     assertNull(r.why("shruti", "c2")); assertNull(r.why("android", "c1")); assertNull(r.why("stand-in", "c1")); r.onStop(); assertNull(r.why("shruti", "c1"))
