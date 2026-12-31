@@ -58,7 +58,7 @@ function windowOf(all: Stretch[], i: number): Stretch[] {
 }
 /** Another child of the list may be named: surely, most likely, by a name that is a word too, or by one that several children share. */
 const another = (t: Token, kid: number): boolean => !!t.some || [t.kid, t.near, t.perhaps].some(k => k !== null && k !== undefined && k !== kid);
-/** The one place that decides whether praise, a first success and a parent draft fall, for the rules and for an AI (decision 26a): anything in the window is a refusal, or may name another child, and is not itself closed praise or a plain instruction. It only takes lines away; in doubt nobody has the praise. */
+/** The one place that decides whether praise, a first success, a parent draft and a "said about" line that is no plain instruction fall, for the rules and for an AI (decision 26a): anything in the window is a refusal, or may name another child, and is not itself closed praise or a plain instruction. It only takes lines away; in doubt nobody has the praise. */
 export function falls(all: Stretch[], i: number, orders: Orders): boolean {
   const kid = all[i].tokens.find(t => t.kid !== null)?.kid ?? null, closed = (s: string) => orders.praises(s) || orders.cheers(s) || orders.instructs(s);
   return windowOf(all, i).some(b => {
@@ -70,8 +70,8 @@ export function falls(all: Stretch[], i: number, orders: Orders): boolean {
     }
     // Behind words that name nobody, words about a child are a new thing; a refusal at their start counts in refusedSoon.
     if (kid === null && b.tokens.some(t => t.kid !== null || t.near !== null)) return false;
-    // So are words for everybody, or of something gone wrong.
-    return !EVERYONE.test(s) && declines(s, orders) && (refuses(b) || !b.pieces.some(p => { const m = momentOf(p); return !!m && m.important !== 'first-success'; }));
+    // So are words of something gone wrong. A refusal said to everybody counts like any other.
+    return declines(s, orders) && (refuses(b) || !b.pieces.some(p => { const m = momentOf(p); return !!m && m.important !== 'first-success'; }));
   });
 }
 /** Something in the window begins with a refusal, whoever it is for: enough against a first success and against a class line. */
@@ -92,7 +92,7 @@ export type Around = { /** The stretches of the class, in order. */ all: Stretch
 export function saidAbout(p: Piece, { all, i, others }: Around, orders: Orders): number | null {
   const { s, whole: w } = p, name = p.tokens.findIndex(t => t.kid !== null); if (p.kids.length !== 1 || (p.mixed && others > 1)) return null; const kid = p.kids[0];
   if (p.tokens.some(t => t.c === '#' || (t.near !== null && t.near !== kid) || (t.perhaps !== null && t.perhaps !== undefined) || (t.kid !== null && t.doubt))) return null;
-  if (WISH.test(s)) return null; if (p.tokens.filter(t => t.c === '~').length * 3 > p.tokens.length) return null; if (p.question || QUESTION.test(s.replace(/(?<![^ ])what an? /g, '')) || PRETEND.test(s) || compared(s) || forbidden(sourceOf(p).quote)) return null;
+  if (WISH.test(s) || (!orders.instructs(s) && falls(all, i, orders))) return null; if (p.tokens.filter(t => t.c === '~').length * 3 > p.tokens.length) return null; if (p.question || QUESTION.test(s.replace(/(?<![^ ])what an? /g, '')) || PRETEND.test(s) || compared(s) || forbidden(sourceOf(p).quote)) return null;
   if (PERSONS.test(s) || EVERYONE.test(s) || OTHER_ONE.test(s) || HIM.test(s) || HER.test(s)) return null; if (BESIDE.test(s) && !orders.praises(s)) return null;
   if (OF.test(s) && !orders.praises(s)) { const thing = LIKE_THIS.exec(s)?.[1]; if (!thing || (!isKnown(thing) && !WIDE.has(thing))) return null; }
   if (YOU.test(SPOKEN_OF.exec(s)?.[1] ?? '') || ORDERED.test(s)) return null;

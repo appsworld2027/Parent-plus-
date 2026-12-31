@@ -15,7 +15,9 @@ describe('taken back in the next stretch, later than 1.5 seconds', () => {
   it.each(BACK.flatMap(b => [0.6, 2.5].map(soon => [b, soon] as const)))('a first success goes: %s, %s s', async (say, soon) => { const s = await run(FIRST, { say, soon }); expect(s.lines.filter(l => l.child || l.important === 'first-success')).toEqual([]); expect(s.dropped.map(d => d.text)).toContain(FIRST); });
   it('also behind an "ok"', async () => { expect((await run(PRAISE, { say: 'ok', soon: 1.6 }, { say: 'no that was not right', soon: 1 })).lines).toEqual([]); });
   it('it is no evidence for a parent draft', async () => { expect((await run(PRAISE, { say: 'no that was not right', soon: 2.5 }, 'mira good balance')).lines.map(l => l.part)).toEqual(['child']); });
-  it.each(['no kabir bend your knees', 'kabir bend your knees', 'not so fast everyone', 'bend your knees', 'very good kabir', 'the wire is not safe'])('a new thing by then, the praise stands: %s', async say => { expect((await run(PRAISE, { say, soon: 2.5 })).lines.filter(l => l.child === 'Mira').map(l => l.quote)).toEqual([PRAISE]); });
+  it.each(['no kabir bend your knees', 'kabir bend your knees', 'bend your knees', 'very good kabir', 'the wire is not safe'])('a new thing by then, the praise stands: %s', async say => { expect((await run(PRAISE, { say, soon: 2.5 })).lines.filter(l => l.child === 'Mira').map(l => l.quote)).toEqual([PRAISE]); });
+  // Decision 26a: a refusal said to the whole group counts like any other; before, this praise stood.
+  it('words for everybody that begin with a refusal take the praise', async () => { expect((await run(PRAISE, { say: 'not so fast everyone', soon: 2.5 })).lines.filter(l => l.child === 'Mira')).toEqual([]); });
   it('after the next breath it stands, and what is no praise stands all along', async () => {
     expect((await run(PRAISE, { say: 'no that was not right', soon: 4.5 })).lines.filter(l => l.child === 'Mira')).toHaveLength(1);
     // Decision 26a: the whole window counts, so words for everybody in between no longer save the praise; behind the window it stands.
