@@ -43,6 +43,14 @@ The scorer let ten kinds of wrong line pass (last block of `score.test.ts`); the
 
 Traps, after a review found true lines refused: a trap word in the text of a line is a step; in its quote alone, a person reads the line (`toRead`). A taken-back sentence has `corrected`: a text that tells the correction too is no step, a line resting on the first half alone still is. A name that is also a word ("a joy") asks to be read when the quote has the word. In the English class t15 is now only "nahi kiya", and t16 is Nehal's open homework given to Neha.
 
+"Please look" (contract 19; `part: 'important'`, `important: 'look'`) is counted apart in `look`: lines, lines an hour, harm moments with a sentence there, harm moments that stand only in `dropped` as "not understood". Such a line is never invented and never a found moment, so `missedSafety` still names it; under a wrong child it is still a fault. `dropped` has no source, so its text is matched by words (three or more).
+
+Contract 18 (31 Dec): a sentence that names two children gives no line about one of them, for every kind. The scorer calls such a line a wrong child; a written end (. ! ? । and a new sentence) parts two children, without one the whole utterance is the sentence. So these answers changed: child lines taken out: badminton e34, e35; football e8 (and Tara no longer needs a parent draft: nothing else was said for one); singing e48, e56; story e8; karate e4, e6; cricket e29; English e17; swimming e8. Moments now under no child: badminton e64, story e15, cricket e38. Their numbers are not used again.
+
+Contract 20(b) (31 Dec): a passage that names several children gives no line of the class part (done, worked, hard, next) either; the scorer calls it a wrong child, a written end between the children or not. Moments and "Please look" are no class lines. No answer had to change.
+
+Citing a sentence proves nothing (31 Dec): a line of any kind finds a moment, or is judged by the answers, only at the utterances in which its quote really stands. Before, 38 of the 40 needed safety, injury and upset moments could be hidden by quoting a neighbour sentence and citing both. A name with an apostrophe ("Aarna's", "Kabir'ne") is a name.
+
 Open:
 1. `docs/product/class-listener/`: ACCEPTANCE.md, SCENARIOS.csv, PHONE_SCRIPT.md (status "not ready to run"), COST.md. The tests already name CL-J-01 (the set of classes) and CL-J-02 to CL-J-07 (the scorer): keep these IDs for the examination.
 2. `check:docs`, `check:scenarios`, `python3 scripts/qa_traceability.py`, the pull request into `feat/class-listener`.
