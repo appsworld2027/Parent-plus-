@@ -44,6 +44,12 @@ class StretchTest {
     val clock = FakeClock(); var call = false; val s = WavSource(wav(ShortArray(48_000)), clock.now, clock.sleep) { call }; val m = Silence(0)
     repeat(30) { m.feed(s.read()!!, s.silenced) }; assertEquals(0L, m.missing); call = true; repeat(10) { m.feed(s.read()!!, s.silenced) }; assertEquals(16_000L, m.missing); s.close()
   }
+  @Test fun `a call that closes the microphone beside the sound file is written down, and the class goes on after it`() {
+    val clock = FakeClock(); val file = wav(ShortArray(32_000) { mark(it.toLong()) }); val inCall = { clock.ms in 11_000 until 31_000 }
+    val r = Run(clock = clock, chunks = 420, call = inCall, source = { if (inCall()) throw java.io.IOException("in a call") else WavSource(file, clock.now, clock.sleep, alive = { !inCall() }) { false } })
+    assertEquals(StopReason.ASKED, r.reason); assertEquals(20.0, r.told.last().missing, 1.5)
+    assertTrue(r.pieces.any { it.silenced && it.first in 176_000L..400_000L }); assertFalse(r.pieces.first().silenced); assertFalse(r.pieces.last().silenced)
+  }
   @Test fun `a sound file of another kind is refused`() { assertThrows(IllegalArgumentException::class.java) { WavSource(wav(ShortArray(100), rate = 44_100), { 0L }, {}) { false } } }
   @Test fun `meters come back`() { val m = Meters(folder()); val a = Meter(60.0, 81.0, false, "light", 212); m.append(a); m.append(a.copy(at = 120.0)); assertEquals(listOf(a, a.copy(at = 120.0)), m.all()) }
 }
