@@ -121,18 +121,20 @@ Written when the workstream was closed on the founder's word. Nothing here is st
 
 ## 2b. Ordered by the founder, waits for the coach-app work to start again
 
-**A child has a name and a surname** (founder, 31 Dec 2026, `governance/DECISIONS.md`). Today `students.name` and `family_children.name` are one text field, and Add students takes one name per line, surname or not. Reason: children with the same first name are told apart, and a message goes to the right child.
+**Every person's name has three parts: name, middle name, surname; standard, not compulsory** (founder, 31 Dec 2026, `governance/DECISIONS.md`). Today a child's name (`students.name`, `family_children.name`), a contact's (`student_contacts.name`) and a coach's (`profiles.display_name`) are one text field each. Reason: people with the same first name are told apart, and a message goes to the right child.
 
 | Point | Rule | Status |
 |---|---|---|
-| Storing | Two fields, name and surname, by an addition to the database; the one field of today stays filled, so nothing that reads it breaks | the founder's order |
-| Children already stored | Never split by guessing; the coach is asked to add the surname | PROVISIONAL |
-| Child without a surname | Asked for each new child, with a clear choice "No surname"; never a made-up one | PROVISIONAL |
-| Where it applies | Add students (typed, pasted, photo), correcting a child, and the parent's own child | PROVISIONAL |
-| What is shown | First name in short places, both names in search, on the child's page and wherever two first names are the same | PROVISIONAL |
-| Privacy | The surname is held back wherever the first name is: from an AI, from a push text, from another family. A surname that is also a classmate's first name (Dev) is asked about | PROVISIONAL |
+| Who | Children, coaches, parents and other contacts, staff. Not the names of classes or academies | the founder's order ("all names") |
+| Parts | The three are always offered; a missing middle name or surname never stops saving and is not asked again and again | the founder's order |
+| First part | Something must stand in "Name", as today; the other two may be empty | PROVISIONAL |
+| Storing | Three fields by an addition to the database; the one field of today stays filled, so nothing that reads it breaks | PROVISIONAL |
+| Names already stored | Never split by guessing; the person who owns the entry can fill in the parts | PROVISIONAL |
+| Lists (typed, pasted, photo) | One line stays one person; how a line with several words is divided is shown before saving and can be changed | PROVISIONAL |
+| What is shown | First name in short places; the full name in search, on the person's page and wherever two first names are the same | PROVISIONAL |
+| Privacy | Middle name and surname are held back wherever the first name is: from an AI, from a push text, from another family. One that is also a classmate's first name (Dev) is asked about | PROVISIONAL |
 
-The screens are drawn in the prototype first (V6.7). Database and children's data: full tests and an independent review. Class listener: the names box says "name and surname" in the second test app; first names alone are still found.
+The screens are drawn in the prototype first (V6.7). Database and children's data: full tests and an independent review. Class listener: the hint of the names box says that middle name and surname may be added, in the second test app; first names alone are still found.
 
 ## 3. Open faults in the register, V6
 
