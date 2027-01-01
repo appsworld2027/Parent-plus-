@@ -99,9 +99,30 @@ describe('Start class', () => {
     expect(JSON.stringify([...p.files])).not.toContain('invented-word');
   });
   it('tells somebody who is not an Admin, and signs them out', async () => { const p = phone({ admin: false }); await show(p); await press('button', 'Start class'); await press('button', 'Use a cloud AI'); await type(/^E-mail/, 'a@example.test'); await type(/^Password/, 'x'); await press('button', 'Sign in'); expect(text()).toContain('not an Admin'); expect(p.called('signOut')).toHaveLength(1); });
-  it('downloads a model only after a tap, and the engine can then be chosen', async () => {
-    const p = phone({ abilities: [ability('shruti'), ability('indic', { ready: false, needs: 'download', why: 'Its model is not on this phone yet.' })] }); await show(p); await press('button', 'Start class'); expect(p.called('download')).toHaveLength(0);
-    await press('button', 'Download IndicConformer Hindi'); expect(one('radio', /^IndicConformer/).getAttribute('aria-disabled')).not.toBe('true');
+  const INDIC = { ready: false, needs: 'download' as const, mb: 138, why: 'Hindi only. It first needs a file of 138 MB', languages: ['hi'] }, GET = /^Get it and use it \(138 MB\)\. IndicConformer Hindi$/;
+  it('an engine that only needs a download does not look switched off; it is got after a tap only, and is then chosen by itself', async () => {
+    const p = phone({ abilities: [ability('shruti'), ability('indic', INDIC)] }); let end = () => {}; const get = p.hearing.download; p.hearing.download = async (id, on) => { const a = await get(id, on); await new Promise<void>(r => { end = r; }); return a; };
+    await show(p); await fill(); expect(p.called('download')).toHaveLength(0);
+    const row = one('group', 'IndicConformer Hindi'); expect(row.getAttribute('aria-disabled')).toBeNull(); expect(row.textContent).toContain('Hindi only. It first needs a file of 138 MB. Use Wi-Fi.'); expect(row.textContent).toContain('Sound stays on the phone'); expect(find('radio', /^IndicConformer/)).toHaveLength(0);
+    await press('button', GET); expect(one('button', 'Downloading… 50 %').getAttribute('aria-disabled')).toBe('true'); expect(one('radio', /^Shruti/).getAttribute('aria-checked')).toBe('true');
+    await act(async () => { end(); }); await tick(); expect(one('radio', /^IndicConformer/).getAttribute('aria-checked')).toBe('true'); expect(find('button', GET)).toHaveLength(0);
+    await press('button', 'Start the recording'); expect(p.called('live')[0][2]).toBe('indic');
+  });
+  it('English chosen while Hindi only came: it is there, and the engine that was chosen stays', async () => {
+    const p = phone({ abilities: [ability('shruti'), ability('indic', INDIC)] }); let end = () => {}; const get = p.hearing.download; p.hearing.download = async (id, on) => { const a = await get(id, on); await new Promise<void>(r => { end = r; }); return a; };
+    await show(p); await fill(); await press('button', GET); await press('radio', 'English'); await act(async () => { end(); }); await tick(); expect(one('radio', /^Shruti/).getAttribute('aria-checked')).toBe('true'); expect(one('radio', /^IndicConformer/).getAttribute('aria-disabled')).toBe('true');
+  });
+  it.each([['breaks off', async () => { throw new Error('no'); }], ['ends without the language, as Android answers', async () => ability('indic', INDIC)]])('a download that %s says so, and can be tried again', async (_how, fails) => {
+    const p = phone({ abilities: [ability('shruti'), ability('indic', INDIC)] }), good = p.hearing.download; p.hearing.download = fails; await show(p); await press('button', 'Start class'); await press('button', GET);
+    expect(text()).toContain('The download did not finish. Check the internet and try again.'); expect(one('radio', /^Shruti/).getAttribute('aria-checked')).toBe('true');
+    p.hearing.download = good; await press('button', GET); expect(text()).not.toContain('did not finish'); expect(one('radio', /^IndicConformer/).getAttribute('aria-checked')).toBe('true');
+  });
+  it('the only engine still needs its download: the screen says get it first, not that none can run', async () => { await show(phone({ abilities: [ability('indic', INDIC)] })); await press('button', 'Start class'); expect(text()).not.toContain('No engine can run'); expect(text()).toContain('Get an engine first'); });
+  it('shows languages by name, never by code, and the other phone’s engines in one line without a row', async () => {
+    await show(phone({ abilities: [ability('apple-speech', { ready: false, why: 'Only on an iPhone', languages: [] }), ability('shruti', { ready: false, why: 'There is no build for this kind of processor' }), ability('android', { languages: ['cmn-Hans-CN', 'de-DE', 'en-IN', 'en-US', 'hi-IN'] })] })); await press('button', 'Start class');
+    expect(one('radio', /^Android/).textContent).toContain('Languages: Hindi, English (India), English'); expect(text()).not.toMatch(/cmn|de-DE|en-US/);
+    expect(find('radio', /^Apple/)).toHaveLength(0); expect(text()).toContain('Not for this kind of phone: Apple SpeechTranscriber.'); expect(text()).not.toContain('Only on an iPhone');
+    const at = (r: RegExp) => one('radio', r); expect(at(/^Android/).compareDocumentPosition(at(/^Shruti/)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
   it('shows what is not built yet as not built yet', async () => { await show(phone()); await press('button', 'Start class'); expect(one('radio', /^The phone’s own AI/).textContent).toContain('Not built yet'); expect(text()).toContain('Not built yet. All speech'); });
   it('fills in the answers of the last class', async () => { await show(phone({ files: withSummary() })); await press('button', 'Start class'); expect([...host.querySelectorAll<HTMLInputElement>('input,textarea')].map(e => e.value)).toContain('Mira, Kabir, Zoya'); });

@@ -74,7 +74,7 @@ class IndicTest {
   @Test fun `its card - Hindi only, stays on the phone, and Download only when nothing else is in the way`() {
     fun able(rests: String? = null, memory: String? = null, here: Boolean = true, open: Boolean = false, processor: Boolean = true) = IndicAble.able(processor, rests, memory, here, open)
     assertTrue(able().ready); assertEquals(listOf("hi"), able().languages); assertEquals("phone", able().stays); assertContains(able().runsAs!!, "Hindi only")
-    val get = able(here = false); assertFalse(get.ready); assertEquals("download", get.needs); assertContains(get.why!!, "138 MB"); assertContains(get.why!!, "Hindi only")
+    val get = able(here = false); assertFalse(get.ready); assertEquals("download", get.needs); assertContains(get.why!!, "138 MB"); assertContains(get.why!!, "Hindi only"); assertEquals(138, get.map()["mb"]); assertFalse("mb" in able().map())
     for (a in listOf(able(processor = false), able(rests = "rests"), able(memory = "little"), able(memory = "little", here = false))) { assertFalse(a.ready); assertNull(a.needs) }
     assertEquals("rests", able(rests = "rests", memory = "little").why)
     // While it hears, its own memory is what is missing.

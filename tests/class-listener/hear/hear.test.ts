@@ -91,7 +91,7 @@ describe('the Android part and what it brings along, read as text', () => {
     const engines = kotlin.find(k => k.f.endsWith('/Engines.kt'))!.text; expect(engines.match(/IndicHere\(/g)).toHaveLength(1); expect(engines).toContain('{ memory(c) }, { indicFiles(c).here }, { one(c) })');
     expect(engines).toContain('Memory(it.availMem, it.threshold, it.lowMemory, a.isLowRamDevice)'); expect(engines).toContain('fun indic(c: Context): Able = indicHere(c).able()'); expect(engines).toContain('= indicHere(c).ready(language) {'); expect(engines).not.toContain('one(c).use()');
   });
-  it('the screen Start gives the same reason for English as the engine itself', () => { const why = /l == "en"\) "([^"]+)"/.exec(kotlin.find(k => k.f.endsWith('/core/Indic.kt'))!.text)![1]!; expect(readFileSync(join(ROOT, 'listener/screens/Start.tsx'), 'utf8')).toContain(`'${why}.'`); });
+  it('the screen Start gives the same reason for English as the engine itself', () => { const why = /l == "en"\) "([^"]+)"/.exec(kotlin.find(k => k.f.endsWith('/core/Indic.kt'))!.text)![1]!; expect(readFileSync(join(ROOT, 'listener/screens/engines.ts'), 'utf8')).toContain(`'${why}.'`); });
   it('shares its library with the coach\'s voice in turns: each call of both is in one, before the marker for a crash, and the recorder takes none', () => {
     const at = 'listener/modules', read = (f: string) => readFileSync(join(ROOT, at, f), 'utf8'), voices = read('coach-voice/android/src/main/java/expo/modules/listenercoachvoice/CoachVoices.kt'), prints = voices.slice(voices.indexOf('fun <T> prints('));
     expect(prints).toContain('Turns.SHERPA.second { broke(c).guarded(work) }'); expect(voices.match(/guarded/g)).toHaveLength(1);

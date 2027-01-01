@@ -19,11 +19,11 @@ object Allowed {
 }
 
 /** One engine as the app shows it: `Ability` of listener/core/types.ts. Everything here is free. */
-class Able(val id: String, off: String?, val runsAs: String?, val stays: String, val languages: List<String>, val needs: String? = null) {
+class Able(val id: String, off: String?, val runsAs: String?, val stays: String, val languages: List<String>, val needs: String? = null, /** Size of the download, when it is known. */ val mb: Int? = null) {
   /** null: it can hear. What does not surely stay on the phone never can (decision 21). */
   val why: String? = off ?: if (stays != "phone") "Nobody can say whether the sound stays on the phone, so it hears nothing" else null
   val ready get() = why == null
-  fun map(): Map<String, Any?> = mapOf("id" to id, "ready" to ready, "why" to why, "runsAs" to runsAs, "stays" to stays, "cost" to "free", "languages" to languages) + if (needs == null) emptyMap() else mapOf("needs" to needs)
+  fun map(): Map<String, Any?> = mapOf("id" to id, "ready" to ready, "why" to why, "runsAs" to runsAs, "stays" to stays, "cost" to "free", "languages" to languages) + listOf("needs" to needs, "mb" to mb).filter { it.second != null }
 }
 
 /** Languages of Android's recogniser as this phone lists them: there, on their way, can be downloaded. */
