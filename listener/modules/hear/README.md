@@ -90,7 +90,7 @@ Wrong words, the app's own Kotlin on Linux, adults, public sets. Halves by speak
 
 - Lectures: 95 % between 4 and 12 points fewer wrong on the tuning half, 3 and 10 on the unseen one. The other gains are within or near chance.
 - **The price:** where nobody speaks in the made-up gym (50 clips of 10 s and 2 notes) she invents 1,020 words instead of 765. On hiss and in silence still none.
-- **What the price does to a summary** (independent look, own robot voices and made-up noise, a rough guide): most of these words are marked as doubtful; in 16 runs with 8 names given no listed name was written, so no line about a child and no praise. Lines without a name do rise: nobody speaking, English chosen, 1 before and 5 after, one of them a false "injury".
+- **What the price does to a summary** (independent look, own robot voices and made-up noise, a rough guide): most of these words are marked as doubtful; in 16 runs, 8 of them with 8 names given, no listed name was written, so no line about a child and no praise for one. That noise gave two to three times as many invented words as before, not a third more. Lines without a name do rise: nobody speaking, English chosen, 1 before and 5 after, one of them a false "injury".
 - Engine work there: about 60 % more when nobody speaks, up to double in noise with speech. Between the calls for one stretch neither heat nor stop is asked, and one guard covers them all: a crash in C++ while hearing again loses that stretch.
 - About a tenth more sound is heard, in the lectures more.
 
