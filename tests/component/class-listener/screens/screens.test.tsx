@@ -118,6 +118,31 @@ describe('Start class', () => {
     p.hearing.download = good; await press('button', GET); expect(text()).not.toContain('did not finish'); expect(one('radio', /^IndicConformer/).getAttribute('aria-checked')).toBe('true');
   });
   it('the only engine still needs its download: the screen says get it first, not that none can run', async () => { await show(phone({ abilities: [ability('indic', INDIC)] })); await press('button', 'Start class'); expect(text()).not.toContain('No engine can run'); expect(text()).toContain('Get an engine first'); });
+  /** A phone whose downloads end when the test says so. */
+  const slow = (abilities: ReturnType<typeof ability>[], gives = ability('indic', { languages: ['hi'] })) => { const p = phone({ abilities }), ends: (() => void)[] = []; p.hearing.download = async (id, on) => { p.calls.push(['download', id]); on(0.5); await new Promise<void>(r => { ends.push(r); }); return gives; }; return { p, end: async () => { await act(async () => { for (const e of ends) e(); }); await tick(); } }; };
+  const on = (name: RegExp) => one('radio', name).getAttribute('aria-checked') === 'true', STAYS_HERE = 'No sound and no words leave it';
+  it.each([['there already', { languages: ['hi'] }], ['still to be got', INDIC]])('only a Hindi engine, %s, and English chosen: never said that no engine can run', async (_how, more) => {
+    await show(phone({ abilities: [ability('indic', more)] })); await press('button', 'Start class'); await press('radio', 'English'); expect(text()).not.toContain('No engine can run'); expect(text()).toContain('No engine here can write down English. Choose another language.');
+  });
+  it('the only engine arrives while English is on: not chosen for English, and chosen when the coach goes back to Hindi', async () => {
+    const { p, end } = slow([ability('indic', INDIC)]); await show(p); await fill(); await press('button', GET); await press('radio', 'English'); await end(); expect(on(/^IndicConformer/)).toBe(false); expect(text()).not.toContain('No engine can run');
+    await press('radio', 'Hindi'); expect(on(/^IndicConformer/)).toBe(true); expect(text()).not.toContain('Without one a class cannot');
+  });
+  it('another engine picked during the download stays chosen when it ends', async () => {
+    const { p, end } = slow([ability('shruti'), ability('android'), ability('indic', INDIC)]); await show(p); await fill(); await press('button', GET); await press('radio', /^Android/); await end(); expect(on(/^Android/)).toBe(true); expect(on(/^IndicConformer/)).toBe(false); expect(one('radio', /^IndicConformer/).getAttribute('aria-disabled')).not.toBe('true');
+  });
+  it('two taps in one tick start one download', async () => { const { p } = slow([ability('shruti'), ability('indic', INDIC)]); await show(p); await press('button', 'Start class'); const b = one('button', GET); await act(async () => { b.click(); b.click(); }); await tick(); expect(p.called('download')).toHaveLength(1); });
+  it('left and come back during a download: its progress is still there, no second one starts, and at its end it is chosen', async () => {
+    const { p, end } = slow([ability('shruti'), ability('indic', INDIC)]); await show(p); await press('button', 'Start class'); await press('button', GET); await press('button', 'Back'); await press('button', 'Start class');
+    await press('button', 'Downloading… 50 %'); expect(find('button', GET)).toHaveLength(0); expect(p.called('download')).toHaveLength(1); await end(); expect(on(/^IndicConformer/)).toBe(true); expect(find('button', /^Downloading/)).toHaveLength(0);
+  });
+  it('a download that ends while the screen is closed: the engine is chosen when it opens again', async () => { const { p, end } = slow([ability('shruti'), ability('indic', INDIC)]); await show(p); await press('button', 'Start class'); await press('button', GET); await press('button', 'Back'); await end(); await press('button', 'Start class'); expect(on(/^IndicConformer/)).toBe(true); });
+  it.each(['unknown', 'leaves'] as const)('a download that ends ready but with its sound "%s" is never chosen', async stays => {
+    const { p, end } = slow([ability('indic', INDIC)], ability('indic', { stays })); await show(p); await fill(); await press('button', GET); await end(); expect(on(/^IndicConformer/)).toBe(false); expect(one('radio', /^IndicConformer/).getAttribute('aria-disabled')).toBe('true'); await press('button', 'Start the recording'); expect(p.called('start')).toHaveLength(0);
+  });
+  it('by every download button stands that no sound and no words leave the phone', async () => {
+    await show(phone({ abilities: [ability('shruti'), ability('indic', INDIC), ability('android', { ready: false, needs: 'download', why: 'Hindi must first be downloaded' })] })); await press('button', 'Start class'); const all = find('button', /^Get it and use it/); expect(all).toHaveLength(2); for (const b of all) expect(b.closest('[role="group"]')!.textContent).toContain(STAYS_HERE);
+  });
   it('shows languages by name, never by code, and the other phone’s engines in one line without a row', async () => {
     await show(phone({ abilities: [ability('apple-speech', { ready: false, why: 'Only on an iPhone', languages: [] }), ability('shruti', { ready: false, why: 'There is no build for this kind of processor' }), ability('android', { languages: ['cmn-Hans-CN', 'de-DE', 'en-IN', 'en-US', 'hi-IN'] })] })); await press('button', 'Start class');
     expect(one('radio', /^Android/).textContent).toContain('Languages: Hindi, English (India), English'); expect(text()).not.toMatch(/cmn|de-DE|en-US/);

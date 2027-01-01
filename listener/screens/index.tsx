@@ -7,6 +7,7 @@ import type { Phone } from '../report/index.ts';
 import { clock, day, STOPPED } from '../report/words.ts';
 import { useCloud } from './cloud.tsx';
 import { deskOf, type Hears, type Listed } from './desk.ts';
+import { Downloads } from './engines.ts';
 import { Button, Card, H, P, Page, s, Say, Sure } from './kit.tsx';
 import { Listening } from './Listening.tsx';
 import { type CompareProps, OneClass } from './OneClass.tsx';
@@ -21,7 +22,7 @@ const bare = (id: string): ClassInfo => ({ id, name: 'Class', plan: '', skills: 
 function thisPhone(app = ''): Phone { const k = Platform.constants as Record<string, unknown>, text = (...v: unknown[]) => v.filter(x => typeof x === 'string' || typeof x === 'number').join(' ').trim(); return Platform.OS === 'android' ? { phone: text(k.Manufacturer, k.Model), system: text('Android', k.Release), app } : Platform.OS === 'ios' ? { phone: 'iPhone', system: text(k.systemName, k.osVersion), app } : { phone: '', system: '', app }; }
 
 export function Screens({ recorder, hearing, gate, summarise, Compare, phoneAi: phonesAi, coachVoice, app, give }: ScreensProps) {
-  const parts = useMemo(() => ({ recorder, hearing, gate, summarise }), [recorder, hearing, gate, summarise]), desk = useMemo(() => deskOf(parts, thisPhone(app)), [parts, app]), cloud = useCloud(gate);
+  const parts = useMemo(() => ({ recorder, hearing, gate, summarise }), [recorder, hearing, gate, summarise]), loads = useMemo(() => new Downloads(hearing), [hearing]), desk = useMemo(() => deskOf(parts, thisPhone(app)), [parts, app]), cloud = useCloud(gate);
   const [at, go] = useState<At | null>(null), [list, setList] = useState<Listed[] | null>(null), [lost, setLost] = useState(false), [cut, setCut] = useState<{ id: string; reason: StopReason }[]>([]), [phoneAi, setPhoneAi] = useState<Ability<AiId>>();
   useEffect(() => { let live = true; phonesAi?.ability().then(a => { if (live) setPhoneAi(a); }, () => undefined); return () => { live = false; }; }, [phonesAi]);
   const refresh = useCallback(async () => { try { setLost(false); setList(await desk.list()); } catch { setLost(true); } }, [desk]);
@@ -40,7 +41,7 @@ export function Screens({ recorder, hearing, gate, summarise, Compare, phoneAi: 
 
   const draw = () => {
     if (!at) return <Page title="Class listener"><P>Opening…</P></Page>;
-    if (at.on === 'start') return <Start parts={parts} desk={desk} cloud={cloud} phoneAi={phoneAi} coachVoice={coachVoice} last={list?.find(x => x.info)?.info ?? null} onBack={home} onBusy={b => { held.current = b; }} onStarted={(info, hears) => go({ on: 'listening', info, hears })} />;
+    if (at.on === 'start') return <Start parts={parts} desk={desk} loads={loads} cloud={cloud} phoneAi={phoneAi} coachVoice={coachVoice} last={list?.find(x => x.info)?.info ?? null} onBack={home} onBusy={b => { held.current = b; }} onStarted={(info, hears) => go({ on: 'listening', info, hears })} />;
     if (at.on === 'listening') return <Listening parts={parts} desk={desk} info={at.info} hears={at.hears} onDone={() => go({ on: 'class', id: at.info.id })} />;
     if (at.on === 'class') return <OneClass key={at.id} id={at.id} parts={parts} desk={desk} cloud={cloud} phoneAi={phoneAi} Compare={Compare} give={give} onBack={() => { setCut(old => old.filter(x => x.id !== at.id)); home(); }} />;
     return <Page title="Class listener">

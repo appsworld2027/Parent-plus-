@@ -23,6 +23,9 @@ describe('which engine stands where', () => {
     const iphone = placed([ability('shruti'), { ...APPLE[0], why: 'Needs iOS 26.' }, ability('android', { ready: false, why: 'Only on an Android phone.' }), ability('indic', { ready: false, why: 'Not built for the iPhone.' })], 'auto', true);
     expect(ids(iphone.rows)).toEqual(['shruti', 'apple-speech']); expect(iphone.elsewhere).toEqual(['android', 'indic']);
   });
+  it('a ready engine, or one that can be got, always has its row, whatever phone it is made for', () => {
+    for (const id of ['apple-speech', 'apple-dictation', 'android', 'indic', 'stand-in'] as const) for (const iphone of [true, false]) for (const more of [{}, { ready: false, needs: 'download' as const }]) { const p = placed([ability(id, more)], 'auto', iphone); expect(ids(p.rows), id).toEqual([id]); expect(p.elsewhere).toEqual([]); }
+  });
 });
 describe('languages in plain words', () => {
   it('names Hindi, English (India) and English only, each once and in this order', () => { expect(spoken(['cmn-Hans-CN', 'de-DE', 'en-GB', 'en-IN', 'en-US', 'fr-FR', 'hi-IN', 'ja-JP'])).toBe('Hindi, English (India), English'); expect(spoken(['hi', 'en'])).toBe('Hindi, English'); expect(spoken(['en_in'])).toBe('English (India)'); });
