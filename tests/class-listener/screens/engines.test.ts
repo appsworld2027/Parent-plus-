@@ -1,6 +1,8 @@
 // What Start class shows of the engines: which can run, which only need a download, which not, and their languages in plain words.
 import { describe, expect, it } from 'vitest';
-import { getIt, placed, spoken } from '../../../listener/screens/engines.ts';
+import { readFileSync } from 'node:fs';
+import { LANGUAGES } from '../../../listener/report/words.ts';
+import { getIt, HINTS, placed, spoken } from '../../../listener/screens/engines.ts';
 import { ability } from './standin.ts';
 
 const APPLE = [ability('apple-speech', { ready: false, why: 'Only on an iPhone', languages: [] }), ability('apple-dictation', { ready: false, why: 'Only on an iPhone', languages: [] })];
@@ -25,6 +27,22 @@ describe('which engine stands where', () => {
   });
   it('a ready engine, or one that can be got, always has its row, whatever phone it is made for', () => {
     for (const id of ['apple-speech', 'apple-dictation', 'android', 'indic', 'stand-in'] as const) for (const iphone of [true, false]) for (const more of [{}, { ready: false, needs: 'download' as const }]) { const p = placed([ability(id, more)], 'auto', iphone); expect(ids(p.rows), id).toEqual([id]); expect(p.elsewhere).toEqual([]); }
+  });
+});
+describe('hints on the start screen, and nothing chosen for the coach', () => {
+  const hint = (language: 'auto' | 'en' | 'hi' | 'hinglish', more = {}, iphone = false) => placed([ability('shruti'), ability('indic', more)], language, iphone).rows.map(r => r.hint);
+  it('with Hindi, and only then, IndicConformer’s row says it made fewer mistakes than Shruti', () => {
+    expect(hint('hi')).toEqual([null, expect.stringMatching(/fewer mistakes than Shruti with Hindi in our tests/)]);
+    for (const other of ['auto', 'hinglish', 'en'] as const) expect(hint(other), other).toEqual([null, null]);
+  });
+  it('also while it must still be downloaded, beside the size and the Wi-Fi; not when it cannot run', () => {
+    const { rows } = placed([ability('indic', { ready: false, needs: 'download', why: 'It first needs a file' })], 'hi', false); expect(rows[0]).toMatchObject({ at: 'get', line: 'It first needs a file. Use Wi-Fi.', hint: expect.stringContaining('Shruti') });
+    expect(hint('hi', { ready: false, why: 'This phone has too little memory for it' })).toEqual([null, null]);
+  });
+  it('the order of the engines stays, so none is put forward', () => { expect(ids(placed([ability('shruti'), ability('indic')], 'hi', false).rows)).toEqual(['shruti', 'indic']); });
+  it('the phone near the coach, and English only without any Hindi, in the words the buttons use', () => {
+    expect(HINTS.near).toMatch(/near the coach/); expect(HINTS.near).toMatch(/echo/); expect(HINTS.english).toMatch(/^English is only for a class without any Hindi\./); expect(HINTS.english).toContain(LANGUAGES.hinglish); expect(HINTS.english).toContain(LANGUAGES.auto);
+    const screen = readFileSync('listener/screens/Start.tsx', 'utf8'); for (const shown of ['HINTS.near', 'HINTS.english', 'hint']) expect(screen).toContain(shown);
   });
 });
 describe('languages in plain words', () => {
