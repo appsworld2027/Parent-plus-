@@ -30,7 +30,7 @@ Say these five sentences, in your normal class voice, in a quiet room: S1, S2, S
 | L1 | Start class. Class `Hearing test`, names `Mira, Kabir, Zoya, Aarav, Dev`, language "Work it out", engine Shruti. Put the phone **about 20 cm** from your mouth, tap Start. If the phone asks for the microphone, allow it. Say the five sentences, tap stop. | Most words are right in the transcript. Wrong words: ____ of 42 | ☐ | ☐ |
 | L2 | The same again, with the phone on a table **about 2 metres** away. | More words may be wrong. Wrong words: ____ of 42 | ☐ | ☐ |
 | L3 | Open both transcripts and tap a word in each, to hear your own voice. | Your voice is **clear** in both. If it is faint, hollow or cut, write which one and how: ____ | ☐ | ☐ |
-| L4 | Start class, language Hindi. Read the second line under the name IndicConformer Hindi, then tap "Get it and use it (138 MB)", on Wi-Fi. If it stays grey, write the reason and go to L6: ____ | "It made fewer mistakes than Shruti with Hindi in our tests." Then the progress; then it is chosen. | ☐ | ☐ |
+| L4 | Start class, language Hindi. Read the second line under the name IndicConformer Hindi, then tap "Get it and use it (138 MB)", on Wi-Fi. If there is no button, you have it already from the third app: choose it and go on with L5. If it stays grey, write the reason and go to L6: ____ | "It made fewer mistakes than Shruti with Hindi in our tests." Then the progress; then it is chosen. | ☐ | ☐ |
 | L5 | Speak Hindi for a minute at 20 cm, stop, open the transcript. Then choose Shruti and say the same again. | Two transcripts. Which was better? ____ | ☐ | ☐ |
 | L6 | Write down the place (room, hall, outside) and, if the phone lay in a pocket or a cover, that too. | | ☐ | ☐ |
 
@@ -95,7 +95,7 @@ What step 15 should show:
 
 | # | Do this | You should see | M36 | OnePlus |
 |---|---|---|---|---|
-| H1 | Start class, language Hindi. If you got it in L4 there is no button and no progress: choose it and go on with H2. Otherwise, at IndicConformer Hindi tap "Get it and use it (138 MB)" if it is there, on Wi-Fi. If it says that memory is short, close other apps, go back and open Start class again. If it stays grey, write the reason and leave out H2 and H3: ____ | "Only the model comes to the phone." Then the progress, then the engine is chosen by itself. | ☐ | ☐ |
+| H1 | Start class, language Hindi. If you have it already there is no button and no progress: choose it and go on with H2. Otherwise, at IndicConformer Hindi tap "Get it and use it (138 MB)" if it is there, on Wi-Fi. If it says that memory is short, close other apps, go back and open Start class again. If it stays grey, write the reason and leave out H2 and H3: ____ | "Only the model comes to the phone." Then the progress, then the engine is chosen by itself. | ☐ | ☐ |
 | H2 | Choose IndicConformer Hindi and start the class. Speak Hindi like a coach for 2 minutes, with playground noise from the speaker. Stop, open the transcript. | Hindi words in Hindi letters. English words may be wrong or stand in Hindi letters: this engine knows only Hindi. | ☐ | ☐ |
 | H3 | Open this Hindi class, then Compare. If it asks, sign in with your Admin sign-in. Choose 1 minute. All engines that can run are ticked already: leave Shruti and IndicConformer ticked, tap the others to untick them. Tap "Compare on the phone". Send nothing. | Two texts side by side. Which was better? ____ | ☐ | ☐ |
 
@@ -110,7 +110,7 @@ About an hour and a half with the steps after it. Compare (step 36) can also be 
 | 24 | Only if the app offers Android's own recogniser; otherwise write its reason here and go to step 27: ____ | | ☐ | ☐ |
 | 25 | Start a short class: language "Work it out" (it may still say Hindi from the class before), Android's own recogniser. Say S2, S4 and S5 twice, for about 2 minutes. | Words in English and in Hindi. | ☐ | ☐ |
 | 26 | Stop and open the transcript. | The program that really ran is named, and whether it stayed on the phone. | ☐ | ☐ |
-| 27 | Start the hour as in step 6: **language "Work it out"** (it may still say Hindi from the class before), engine Shruti. Note the time: ____ and the battery: M36 ____ %, OnePlus ____ %. Talk like a coach, with pauses. Use no other names than the five, and never say Dev. Say S1 to S3 in the first 5 minutes. | Clock, level, last words. | ☐ | ☐ |
+| 27 | Start the hour as in step 6, but with the class name `Hour`: **language "Work it out"** (it may still say Hindi from the class before), engine Shruti. Note the time: ____ and the battery: M36 ____ %, OnePlus ____ %. Talk like a coach, with pauses. Use no other names than the five, and never say Dev. Say S1 to S3 in the first 5 minutes. | Clock, level, last words. | ☐ | ☐ |
 | 28 | Minute 5: lock the phone and leave it for 10 minutes. Say S4 in this time. | The notice is there on the lock screen. | ☐ | ☐ |
 | 29 | Minute 15: record a 20-second voice note in another app, for example WhatsApp to yourself. | The class goes on afterwards. The app may say that the microphone was taken. | ☐ | ☐ |
 | 30 | Minute 25: call this phone from the second one, answer, talk for 1 minute, hang up. Open the app. | It records again, or says clearly that it stopped. Tell us which: ____ | ☐ | ☐ |
