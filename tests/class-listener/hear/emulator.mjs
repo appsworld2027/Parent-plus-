@@ -53,12 +53,12 @@ export async function walkIndic(tell = {}) {
   const transcript = async (/** @type {string} */ photo) => { await tap(/^Transcript$/); await reach(HINDI); must(await reach(/IndicConformer Hindi.*sherpa-onnx/), 'the transcript names IndicConformer as the engine that ran'); phone.photo(photo); };
 
   console.log('missing'); phone.fresh(); note('free before, kB', free()); await start(); await reach(/^IndicConformer Hindi/); lacks();
-  must(await reach(/Hindi only\. It first needs a file of 138 MB/), 'greyed out with its reason while the files are not there'); must(!files().length, 'nothing is fetched before the tap'); phone.photo('indic-missing');
+  must(await reach(/Hindi only\. It first needs a file of 138 MB/), 'what it needs is said while the files are not there'); must(!files().length, 'nothing is fetched before the tap'); phone.photo('indic-missing');
 
-  console.log('download'); const get = await reach(/^Download IndicConformer Hindi$/); tell.tapping?.(); touch(get); await phone.wait(5);
+  console.log('download'); const get = await reach(/^Get it and use it \(138 MB\)\. IndicConformer Hindi$/); tell.tapping?.(); touch(get); await phone.wait(5);
   await phone.until('both files are there', 1500, async () => { if (files().length === 2 && !files().some(f => f.endsWith('.part')) && !words().some(w => /^Downloading/.test(w))) return true; if (words().some(w => /download did not finish/.test(w))) throw new Error('the download did not finish'); await phone.wait(8); return null; }); // seldom, because the proxy stands still while this program looks
   tell.got?.(); const sums = files().map(f => phone.shell(`sha256sum ${f}`).split(' ')[0]).sort(); must(sums.join() === [...SHA].sort().join(), 'both files are whole and right');
-  await reach(/^IndicConformer Hindi/); lacks(); must(!words().some(w => /^Download IndicConformer/.test(w)), 'then it can be chosen'); phone.photo('indic-ready');
+  await reach(/^IndicConformer Hindi/); lacks(); must(!words().some(w => /^Get it and use it/.test(w)), 'then it can be chosen and is not offered again'); phone.photo('indic-ready');
 
   console.log('class'); phone.giveSound(hindi()); const id = await record('Zorvans');
   await phone.until('75 s are recorded', 300, () => (phone.pieces(id).at(-1)?.to ?? 0) >= 75); note('free while it hears, kB', free()); note('the app while it hears, kB', uses()); phone.photo('indic-listening');
@@ -81,7 +81,7 @@ export async function walkIndic(tell = {}) {
     phone.open(); await phone.see('listener-shell', LONG); await reach(new RegExp(`^Open ${name}`)); phone.photo(`indic-cut-${signal}`);
     must(words().some(w => /The phone closed the app, so the recording was cut off/.test(w)), 'plain words say that the class was cut off'); must(phone.pieces(cut).length >= kept.length && text(cut) === before && HINDI.test(before), 'the sound and the words until then are there');
     await tap(new RegExp(`^Open ${name}`)); await transcript(`indic-cut-${signal}-transcript`);
-    await start(); must(await reach(why), 'the engine rests, with its reason'); phone.photo(`indic-rests-${signal}`); must(!words().some(w => /^Download IndicConformer/.test(w)), 'and offers no download');
+    await start(); must(await reach(why), 'the engine rests, with its reason'); phone.photo(`indic-rests-${signal}`); must(!words().some(w => /^Get it and use it/.test(w)), 'and offers no download');
     } catch (e) { if (e instanceof Lacking) throw e; must(false, `signal ${signal}: ${e instanceof Error ? e.message : e}`); phone.photo(`indic-${signal}-failed`); } // the other death is looked at all the same
     phone.shell(`am force-stop ${phone.PACKAGE}; rm -f ${BROKE}`); // for the next one: as after a new version of the app
   }

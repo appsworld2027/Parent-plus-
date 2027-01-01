@@ -1,0 +1,9 @@
+{
+  "status": "ON HOLD: build nothing from it before the founder says start",
+  "version": "V6.7 (working name)",
+  "source": "claude.ai artifact 2e8efe99-b5d1-40b0-8e86-81269b098734, version 1798623071-c151",
+  "bytes": 1242854,
+  "sha256": "d113b62fbc5fd63e0285da5ebfb01d8fdcea2b6a9755de8685ea1fcc4af65b37",
+  "after": "V6.6, 8dab90efa81bede3c513e765cc6f688788c5c4aff03af0fc48b6906c90dde980",
+  "document": "docs/product/coach-v6/11-V6.7-CHANGES.md"
+}

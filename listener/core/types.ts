@@ -8,7 +8,7 @@ export type Language = 'auto' | 'en' | 'hi' | 'hinglish';
 export type ClassInfo = { id: string; name: string; plan: string; skills: string[]; /** Invented names only. */ children: string[]; engine: EngineId; ai: AiId; language: Language; startedAt: string };
 
 /** What an engine or an AI can do on this phone. `why`: shown when it is greyed out. `runsAs`: the program that really runs, e.g. a package name. */
-export type Ability<Id extends string = EngineId> = { id: Id; ready: boolean; why: string | null; runsAs: string | null; stays: 'phone' | 'leaves' | 'unknown'; cost: 'free' | 'paid'; /** What this phone itself lists, e.g. hi-IN; whether Hindi is there is read here, never in runsAs. */ languages: string[]; /** A model must first be downloaded: ready is false until Hearing.download is done. */ needs?: 'download' };
+export type Ability<Id extends string = EngineId> = { id: Id; ready: boolean; why: string | null; runsAs: string | null; stays: 'phone' | 'leaves' | 'unknown'; cost: 'free' | 'paid'; /** What this phone itself lists, e.g. hi-IN; whether Hindi is there is read here, never in runsAs. */ languages: string[]; /** A model must first be downloaded: ready is false until Hearing.download is done. */ needs?: 'download'; /** Size of that download in MB, when it is known. */ mb?: number };
 
 /** score 0 to 1; null: the engine gives none. voice: does it sound like the coach; null: not measured. It marks, it never removes. */
 export type Word = { text: string; from: number; to: number; score: number | null; doubtful: boolean };

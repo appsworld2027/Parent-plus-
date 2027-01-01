@@ -75,6 +75,7 @@ class IndicHere(private val processor: Boolean, private val rests: () -> String?
 /** What the phone needs for it, and what its card says. */
 object IndicAble {
   /** Free above the line where the phone begins to end apps. Measured on Linux: see README; the rest is room for the phone. */ const val NEEDS_MB = 700L
+  /** Both files of IndicFiles.kt together. */ const val FILE_MB = 138
   const val SHORT = "The phone ran short of memory, so IndicConformer stopped here. The recording is whole; hear it again later"
   /** null: enough. In bytes, as ActivityManager.MemoryInfo gives them; `small`: a phone made for little memory. */
   fun memory(free: Long, line: Long, low: Boolean, small: Boolean): String? { val mb = maxOf(0, free - line) / 1_000_000; return when {
@@ -87,7 +88,7 @@ object IndicAble {
   fun able(processor: Boolean, rests: String?, memory: String?, here: Boolean, open: Boolean): Able {
     val why = (if (processor) null else "There is no build for this kind of processor") ?: rests ?: if (open) null else memory
     val get = why == null && !here
-    return Able("indic", why ?: if (get) "Hindi only. It first needs a file of 138 MB" else null, "IndicConformer Hindi (Hindi only) on sherpa-onnx 1.13.8", "phone", listOf("hi"), if (get) "download" else null)
+    return Able("indic", why ?: if (get) "Hindi only. It first needs a file of $FILE_MB MB" else null, "IndicConformer Hindi (Hindi only) on sherpa-onnx 1.13.8", "phone", listOf("hi"), if (get) "download" else null, if (get) FILE_MB else null)
   }
   /** null: it may hear this. Mixed speech too: English words come out in Hindi letters. */
   fun language(l: String): String? = if (l == "en") "IndicConformer hears Hindi only. Choose Hindi or mixed, or another engine" else null

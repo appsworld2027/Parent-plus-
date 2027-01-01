@@ -112,6 +112,8 @@ Written when the workstream was closed on the founder's word. Nothing here is st
 | Item | First step |
 |---|---|
 | `testing/v6/today.spec.ts:121`, "stage 8, gymnastics", fails about 1 time in 12 on a slow machine | Home may tighten its spacing only in its first second (`OPENS_MS`, `src/ui/v6/body.tsx`) |
+| Defect 15101: `testing/v6/feedback.spec.ts:55` (P413, B1) was red once on GitHub, 31 Dec 2026, run 53044555693 | FOUND, a fault of the test, not of the product: one "Try again" asks twice; when the second request left after the test had repaired the server, the class came by itself and the button left under the test's second tap. Forced by holding one answer 100 to 200 ms. The test now waits for both refused requests before it repairs the server |
+| Defect 15102: `tests/component/V6PublicHead.test.tsx` was red once on a busy machine, 31 Dec 2026 ("expected 0 to be greater than 40") | FOUND, a fault of the test: the subject's words are a file of their own and came after the six turns the test gave them. Forced with words 60 ms late. The test now waits for the page, at most 4 s |
 | About 30 browser specs with the `readyClass` fixture can fail when their run crosses midnight in India, as `e2e/class-safety.spec.ts` did | The same repair as #981: hold the clock of the page in one India day. Files in `e2e/acceptance/**` only through a contract PR |
 | No permanent test says that a class can still be marked, with its safety note, after midnight (tried by hand: it can) | Add one beside `e2e/class-safety.spec.ts` (p452/REVIEW-981) |
 | `v6-feedback-late-answers.test.tsx` needs 132 seconds alone | Split it |
