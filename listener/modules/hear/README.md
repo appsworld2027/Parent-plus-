@@ -66,7 +66,36 @@ Computer voices, invented names, a server's processor. Notes one by one, wrong w
 - 0.04 s of work for each second of sound on two cores; 270 to 370 MB for the whole Java process, so no figure for a phone.
 - **Noise stays the weak point:** about 4 of 10 words are wrong in noisy English and Hindi, more in mixed.
 
-NOT RUN for Shruti: a phone, real voices, an hour at once, heat and battery.
+- **She stops in long stretches;** what she left out is given to her again: next part.
+
+NOT RUN for Shruti: a phone, an hour at once, heat and battery.
+
+## Real voices (P578, 1 Jan 2027): she stopped writing while somebody still spoke
+**Cause.** The cutter loses no speech: inside the recordings it left out nothing as loud as the voice, and no other pause, edge or silence rule helped. Two things were mixed up in "115 whole, 188 cut" of 548 mixed words:
+- **The ruler.** Many of those short recordings begin or end inside the next sentence, and their text leaves those words out. Without silence around them Shruti skips them; with it she writes them, and they count as added. Half a second of silence on both sides, without any cutter, costs 24 to 32 of the 41 words lost on the tuning half.
+- **The engine.** Recordings of 7 s cannot show it: in stretches of 10 s and more she often stops writing while the voice goes on. In real lectures put together again without clipped sentences, 23 of 73 such stretches ended early, and 14 of 100 words were lost. Computer voices hardly show it.
+
+**Repair** (`Shruti.leftOut`): where the voice goes on for 1.5 s and more without a word, that part is given to her again, at most 4 rounds. "Voice" is no more than 7 dB below the words she did write. Without that line, or with 10 dB, she invented words in the made-up noisy gym (+68 and +7 of 215); with 7 dB none more. `Cutter` and its rules are unchanged.
+
+Wrong words, the app's own Kotlin on Linux, adults, public sets. Halves by speaker (the read Hindi sentences, whose speakers are not told, by sentence); rules chosen on the first, the second looked at once:
+
+| Shruti, cut | Tuning half, before | after | Unseen half, before | after |
+|---|---|---|---|---|
+| Mixed lectures, 80 to 110 s without a break | 764 of 2,677 | **548** | 562 of 2,210 | **418** |
+| Hindi conversations of 14 min (2 and 1) | 1,277 of 4,350 | **1,213** | 563 of 2,099 | 563 |
+| Short recordings joined with pauses, Hindi | 271 of 977 | **240** | 101 of 550 | 101 |
+| the same, Indian English | 218 of 739 | 218 | 70 of 286 | 70 |
+| the same, mixed | 97 of 263 | 86 | 62 of 271 | 58 |
+| 18 made-up classes (turns 3 to 5; fresh 6 to 8) | 120 of 557 | 120 | 189 of 557 | 189 |
+
+- Lectures: 95 % between 4 and 12 points fewer wrong on the tuning half, 3 and 10 on the unseen one. The other gains are within or near chance.
+- **The price:** where nobody speaks in the made-up gym (50 clips of 10 s and 2 notes) she invents 1,020 words instead of 765. On hiss and in silence still none.
+- About a tenth more sound is heard, in the lectures more.
+
+**IndicConformer, same cutter, unchanged:** conversations 1,101 of 4,350 and 517 of 2,099 wrong, fewer than Shruti after the repair; lectures 931 of 2,677 and 726 of 2,210, more than she. Hindi recordings whole 202 of 977 and 55 of 550, joined and cut 182 and 67: no clear difference.
+12 recordings whose text does not fit the sound are left out (P576 left out 10 with two more engines). Counting rule and sources: branch `review/p576-real-voices`.
+
+NOT RUN: a phone, echo and distance with the repair, an hour at once.
 
 ## IndicConformer Hindi (P569, 31 Dec 2026): IN PROGRESS
 **Parts.** `core/Indic.kt` words from signs, one engine for all hearings, the memory rule, and `IndicHere`, which puts the card and a class together with them (`Engines.kt` only gives it what Android says); `core/IndicFiles.kt` the two files (138 MB, after a tap, by the loader of the coach's voice); `indic/IndicEngine.kt` the only place that touches sherpa-onnx 1.13.8, which `coach-voice` brings into the app. `Guard` keeps a second book for it (`indic-now.json`, `indic-broke.json`): one crash, or one kill for want of memory in its work, and it rests until a new version. It gives times but no scores. English alone is refused.

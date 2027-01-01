@@ -36,6 +36,25 @@ class ShrutiTest {
     s.hear(second, "en", listOf(" Asha  Rao ", "मीरा", "", "Asha Rao", "Kabir\nMenon")); assertEquals("Asha Rao\nमीरा\nKabir Menon", e.names)
     s.hear(second, "en", listOf(" ")); assertNull(e.names)
   }
+  /** Writes a word for every whole second of sound, but falls silent after `most` seconds, as the real engine does in long stretches (README, real voices). */
+  private fun tired(most: Int) = Pretend { s -> """{"words":[${(0 until minOf(most, s.size / RATE)).filter { level(s, it * RATE, (it + 1) * RATE) > -60 }.joinToString(",") { """{"word":"w","start":$it.1,"end":$it.9,"probability":0.9}""" }}]}""" }
+  @Test fun `she stops writing while somebody still speaks - the rest is given to her again, and every word has its place`() {
+    val e = tired(5); val w = Shruti(e).hear(tone(14.0, 8000), "hi", listOf("Asha"))
+    assertTrue(w.size >= 13, "${w.size} words of 14 s"); assertTrue(w.zipWithNext().all { (a, b) -> a.from <= b.from }); assertTrue(w.last().to > 13 && w.last().to <= 14.0, "${w.last()}")
+    assertTrue(e.asked in 2..5); assertEquals("hi", e.language); assertEquals("Asha", e.names)
+  }
+  @Test fun `what she left out at the beginning is given to her again too`() {
+    val e = Pretend { s -> if (s.size > 9 * RATE) """{"words":[{"word":"late","start":6.0,"end":9.9}]}""" else """{"words":[{"word":"early","start":0.2,"end":5.5}]}""" }
+    assertEquals(listOf("early", "late"), Shruti(e).hear(tone(10.0, 8000), "en", emptyList()).map { it.text })
+  }
+  @Test fun `noise well below the voice, a short rest, and a stretch without any word are heard once`() {
+    val once = { s: ShortArray, most: Int -> tired(most).also { Shruti(it).hear(s, "en", emptyList()) }.asked }
+    assertEquals(1, once(tone(4.0, 8000) + tone(8.0, 2500), 4), "10 dB below the voice: a gym, not the coach")
+    assertEquals(1, once(tone(4.0, 8000) + hiss(8.0, 3), 4), "silence"); assertEquals(1, once(tone(5.0, 8000), 4), "one second"); assertEquals(1, once(tone(12.0, 8000), 0), "nothing to compare with")
+  }
+  @Test fun `an engine that writes one word at a time is not asked for ever`() {
+    val e = Pretend { """{"words":[{"word":"a","start":0.0,"end":0.1}]}""" }; Shruti(e).hear(tone(30.0, 8000), "en", emptyList()); assertTrue(e.asked <= 5, "${e.asked}")
+  }
   @Test fun `no sound, nothing asked`() { val e = Pretend(); assertEquals(emptyList(), Shruti(e).hear(ShortArray(0), "en", emptyList())); assertEquals(0, e.asked) }
   @Test fun `an answer that cannot be read is a failure without any heard word in its text`() {
     for (bad in listOf("""{"words":[{"word":"secret""", """{"words":[{"word":"a","start":"secret","end":1}]}""", """{"words":"secret"}""", "secret")) {
