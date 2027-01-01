@@ -5,7 +5,7 @@ import type { Ability, AiId, ClassInfo, CoachVoice, EngineId, Language } from '.
 import { ENGINES, LANGUAGES, STAYS } from '../report/words.ts';
 import { AiChoice, aisOf, type Cloud } from './cloud.tsx';
 import { newId, type Desk, type Hears, type Parts } from './desk.ts';
-import { type Downloads, getIt, lacking, noEnglish, placed, spoken } from './engines.ts';
+import { type Downloads, getIt, HINTS, lacking, noEnglish, placed, spoken } from './engines.ts';
 import { Button, Card, Choice, Choices, Field, Offer, P, Page, Say } from './kit.tsx';
 import { Voice } from './Voice.tsx';
 
@@ -40,14 +40,15 @@ export function Start({ parts, desk, loads, cloud, phoneAi, coachVoice, last, on
   }
   const { rows, elsewhere } = placed(engines ?? [], language, Platform.OS === 'ios'), lacks = engines && lacking(rows, picked);
   return <Page title="Start class" back={busy ? undefined : onBack}>
-    <Card tone="warn" label="Before you start"><P>Invented names only.</P><P>Adults only: do not record a class with children in it.</P></Card>
+    <Card tone="warn" label="Before you start"><P>Invented names only.</P><P>Adults only: do not record a class with children in it.</P><P>{HINTS.near}</P></Card>
     {last && <P small>Filled in from your last class. Change what is different.</P>}
     <Field label="Class" value={name} onChange={setName} />
     <Field label="Plan of the day" value={plan} onChange={setPlan} tall />
     <Field label="Skills" hint="With a comma between them" value={skills} onChange={setSkills} />
     <Field label="Names of the children, invented" hint="With a comma between them. First names are enough. You may add a middle name and a surname. If two children share the name you call, neither gets a line." value={children} onChange={setChildren} tall />
     <Choices label="Language">{(Object.keys(LANGUAGES) as Language[]).map(l => <Choice key={l} name={LANGUAGES[l]} on={language === l} onPress={() => setLanguage(l)} />)}</Choices>
-    {engines ? <><Choices label="Engine that writes the words">{rows.map(({ a, at, line }) => { const names = spoken(a.languages), lines = [line, `${STAYS[a.stays]}. ${a.cost === 'free' ? 'Free' : 'Paid'}`, names ? `Languages: ${names}` : null], now = loads.at?.engine === a.id ? loads.at : null, label = getIt(a);
+    <P small>{HINTS.english}</P>
+    {engines ? <><Choices label="Engine that writes the words">{rows.map(({ a, at, line, hint }) => { const names = spoken(a.languages), lines = [line, hint, `${STAYS[a.stays]}. ${a.cost === 'free' ? 'Free' : 'Paid'}`, names ? `Languages: ${names}` : null], now = loads.at?.engine === a.id ? loads.at : null, label = getIt(a);
         if (at !== 'get') return <Choice key={a.id} name={ENGINES[a.id]} on={picked === a.id} off={at === 'off'} onPress={() => { if (a.id !== engine) loads.other(); setEngine(a.id); }} lines={lines} />;
         return <Offer key={a.id} name={ENGINES[a.id]} lines={lines}><Say tone="bad">{loads.failed === a.id ? 'The download did not finish. Check the internet and try again.' : null}</Say>
           <Button label={now ? `Downloading…${now.part === null ? '' : ` ${Math.round(now.part * 100)} %`}` : label} name={now ? undefined : `${label}. ${ENGINES[a.id]}`} off={!!loads.at} onPress={() => void loads.get(a.id)} /><P small>Only the model comes to the phone. No sound and no words leave it.</P></Offer>; })}</Choices>

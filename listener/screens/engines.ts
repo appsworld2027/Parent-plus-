@@ -1,15 +1,22 @@
 // Start class: how each engine of this phone is shown, and its languages in plain words. No screen in here, so it is tested by itself.
 import type { Ability, EngineId, Hearing, Language } from '../core/types.ts';
+import { LANGUAGES } from '../report/words.ts';
 
 /** The same words as the engine's own refusal (IndicAble.language in core/Indic.kt). */
 const HINDI_ONLY = 'IndicConformer hears Hindi only. Choose Hindi or mixed, or another engine.';
 /** can: it can be chosen. get: it only needs a download. off: it cannot run here, grey with the reason. */
-export type Row = { a: Ability; at: 'can' | 'get' | 'off'; line: string | null };
+export type Row = { a: Ability; at: 'can' | 'get' | 'off'; line: string | null; /** What helps to choose; nothing is chosen for the coach. */ hint: string | null };
+export const HINTS = {
+  near: 'Keep the phone near the coach. In a hall that echoes, every engine gets many more words wrong.',
+  english: `English is only for a class without any Hindi. Otherwise choose “${LANGUAGES.hinglish}” or “${LANGUAGES.auto}”.`,
+  /** Measured on real recordings of adults: listener/modules/hear/README.md. */ hindi: 'It made fewer mistakes than Shruti with Hindi in our tests.',
+};
 /** Engines that exist only on the other kind of phone, or only on a computer. */
 const ELSEWHERE: Record<'iphone' | 'android', readonly EngineId[]> = { iphone: ['android', 'indic', 'stand-in'], android: ['apple-speech', 'apple-dictation'] };
 export const noEnglish = (id: EngineId | null, language: Language) => id === 'indic' && language === 'en';
 
-function rowOf(a: Ability, language: Language): Row {
+const rowOf = (a: Ability, language: Language): Row => { const r = stands(a, language); return { ...r, hint: a.id === 'indic' && language === 'hi' && r.at !== 'off' ? HINTS.hindi : null }; };
+function stands(a: Ability, language: Language): Omit<Row, 'hint'> {
   if (a.ready || a.needs === 'download') {
     if (a.stays !== 'phone') return { a, at: 'off', line: a.stays === 'leaves' ? 'Sound would leave the phone, so it is not used for a class.' : 'It is not known if its sound stays on the phone, so it is not used for a class.' };
     if (noEnglish(a.id, language)) return { a, at: 'off', line: HINDI_ONLY };
