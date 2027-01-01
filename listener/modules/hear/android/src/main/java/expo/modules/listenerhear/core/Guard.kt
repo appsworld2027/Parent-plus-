@@ -77,7 +77,7 @@ class Guard(private val folder: File, private val app: String, private val past:
   /** null: she may hear; otherwise why she rests. Never waits for a running call. */
   @Volatile var why: String? = null; private set
   /** Not null: the files of the last start could not be read. She may hear all the same. */ var note: String? = null; private set
-  /** One call has run for two minutes; it hears 30 s of sound at most. */
+  /** One call has run for two minutes; it hears 30 s of sound at most, and for Shruti also the parts of it that she left out, again. */
   val stuck: Boolean get() = since?.let { now() - it > Blame.HANGING_MS * 1_000_000 } ?: false
 
   init {

@@ -52,6 +52,16 @@ class ShrutiTest {
     assertEquals(1, once(tone(4.0, 8000) + tone(8.0, 2500), 4), "10 dB below the voice: a gym, not the coach")
     assertEquals(1, once(tone(4.0, 8000) + hiss(8.0, 3), 4), "silence"); assertEquals(1, once(tone(5.0, 8000), 4), "one second"); assertEquals(1, once(tone(12.0, 8000), 0), "nothing to compare with")
   }
+  @Test fun `when hearing again fails, the words she wrote before stay`() {
+    for (bad in listOf<() -> String>({ throw IOException("engine") }, { "secret" })) {
+      val e = Pretend { s -> if (s.size > 9 * RATE) """{"words":[{"word":"kept","start":0.0,"end":2.0}]}""" else bad() }
+      assertEquals(listOf("kept"), Shruti(e).hear(tone(10.0, 8000), "en", emptyList()).map { it.text }); assertEquals(2, e.asked)
+    }
+  }
+  @Test fun `a part that comes back no shorter is not asked again`() {
+    val e = Pretend { s -> if (s.size > 9 * RATE) """{"words":[{"word":"first","start":0.0,"end":2.0}]}""" else """{"words":[{"word":"no length","start":0.0,"end":0.0}]}""" }
+    assertEquals(listOf("first", "no length"), Shruti(e).hear(tone(10.0, 8000), "en", emptyList()).map { it.text }); assertEquals(2, e.asked)
+  }
   @Test fun `an engine that writes one word at a time is not asked for ever`() {
     val e = Pretend { """{"words":[{"word":"a","start":0.0,"end":0.1}]}""" }; Shruti(e).hear(tone(30.0, 8000), "en", emptyList()); assertTrue(e.asked <= 5, "${e.asked}")
   }

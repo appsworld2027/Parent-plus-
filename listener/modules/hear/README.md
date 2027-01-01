@@ -75,7 +75,7 @@ NOT RUN for Shruti: a phone, an hour at once, heat and battery.
 - **The ruler.** Many of those short recordings begin or end inside the next sentence, and their text leaves those words out. Without silence around them Shruti skips them; with it she writes them, and they count as added. Half a second of silence on both sides, without any cutter, costs 24 to 32 of the 41 words lost on the tuning half.
 - **The engine.** Recordings of 7 s cannot show it: in stretches of 10 s and more she often stops writing while the voice goes on. In real lectures put together again without clipped sentences, 23 of 73 such stretches ended early, and 14 of 100 words were lost. Computer voices hardly show it.
 
-**Repair** (`Shruti.leftOut`): where the voice goes on for 1.5 s and more without a word, that part is given to her again, at most 4 rounds. "Voice" is no more than 7 dB below the words she did write. Without that line, or with 10 dB, she invented words in the made-up noisy gym (+68 and +7 of 215); with 7 dB none more. `Cutter` and its rules are unchanged.
+**Repair** (`Shruti.leftOut`): where the voice goes on for 1.5 s and more without a word, that part is given to her again, at most 4 rounds. "Voice" is no more than 7 dB below the words she did write. Without that line, or with 10 dB, she invented words in the made-up noisy notes with speech (+68 and +7 of 215); with 7 dB none more there, but more where nobody speaks (the price, below). When hearing again fails, the words she wrote before stay. `Cutter` and its rules are unchanged.
 
 Wrong words, the app's own Kotlin on Linux, adults, public sets. Halves by speaker (the read Hindi sentences, whose speakers are not told, by sentence); rules chosen on the first, the second looked at once:
 
@@ -90,6 +90,8 @@ Wrong words, the app's own Kotlin on Linux, adults, public sets. Halves by speak
 
 - Lectures: 95 % between 4 and 12 points fewer wrong on the tuning half, 3 and 10 on the unseen one. The other gains are within or near chance.
 - **The price:** where nobody speaks in the made-up gym (50 clips of 10 s and 2 notes) she invents 1,020 words instead of 765. On hiss and in silence still none.
+- **What the price does to a summary** (independent look, own robot voices and made-up noise, a rough guide): most of these words are marked as doubtful; in 16 runs with 8 names given no listed name was written, so no line about a child and no praise. Lines without a name do rise: nobody speaking, English chosen, 1 before and 5 after, one of them a false "injury".
+- Engine work there: about 60 % more when nobody speaks, up to double in noise with speech. Between the calls for one stretch neither heat nor stop is asked, and one guard covers them all: a crash in C++ while hearing again loses that stretch.
 - About a tenth more sound is heard, in the lectures more.
 
 **IndicConformer, same cutter, unchanged:** conversations 1,101 of 4,350 and 517 of 2,099 wrong, fewer than Shruti after the repair; lectures 931 of 2,677 and 726 of 2,210, more than she. Hindi recordings whole 202 of 977 and 55 of 550, joined and cut 182 and 67: no clear difference.

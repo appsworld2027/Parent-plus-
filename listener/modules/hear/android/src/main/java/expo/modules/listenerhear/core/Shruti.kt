@@ -31,7 +31,7 @@ class Shruti internal constructor(private val engine: Engine) : Ears, Closeable 
 
   /**
    * In a long stretch she often stops writing while somebody still speaks: seven seconds and more were lost in every third stretch of real lectures (README, real voices).
-   * What she left out is given to her again by itself. Only where it is about as loud as the words she did write: else she invents words in the noise of a gym.
+   * What she left out is given to her again by itself. Only where it is about as loud as the words she did write: else she invents still more words in the noise of a gym.
    */
   private fun leftOut(samples: ShortArray, first: List<HeardWord>, ask: (ShortArray) -> List<HeardWord>): List<HeardWord> {
     val levels = DoubleArray(samples.size / FRAME) { level(samples, it * FRAME, (it + 1) * FRAME) }
@@ -50,8 +50,9 @@ class Shruti internal constructor(private val engine: Engine) : Ears, Closeable 
     val out = ArrayList<HeardWord>(); var open = holes(first, 0, levels.size)
     repeat(ROUNDS) { open = open.flatMap { hole ->
       val at = hole.first / 50.0; val end = if (hole.last + 1 == levels.size) samples.size else (hole.last + 1) * FRAME
-      val more = ask(samples.copyOfRange(hole.first * FRAME, end)).map { it.copy(from = it.from + at, to = it.to + at) }; out += more
-      if (more.isEmpty()) emptyList() else holes(more, hole.first, hole.last + 1) }
+      // When this fails, the words she wrote before stay: nothing more is known here.
+      val more = try { ask(samples.copyOfRange(hole.first * FRAME, end)) } catch (_: IOException) { emptyList() }.map { it.copy(from = it.from + at, to = it.to + at) }; out += more
+      if (more.isEmpty()) emptyList() else holes(more, hole.first, hole.last + 1).filter { it.count() < hole.count() } }
     }
     return out
   }
@@ -76,7 +77,7 @@ class Shruti internal constructor(private val engine: Engine) : Ears, Closeable 
     internal val ONE = Any()
     private const val FRAME = RATE / 50
     /** Seconds of voice without a word, from which on she hears it again. */ private const val LEAST = 1.5
-    /** So many dB below the words she wrote still counts as the voice. Measured: 10 invents words in a noisy gym, 7 does not (README). */ private const val NEAR = 7.0
+    /** So many dB below the words she wrote still counts as the voice. Measured in noisy notes with speech: 10 added invented words, 7 none; where nobody speaks 7 still adds about a third (README). */ private const val NEAR = 7.0
     /** Frames of room before the voice. */ private const val BEFORE = 15
     private const val ROUNDS = 4
     private var loaded = false
