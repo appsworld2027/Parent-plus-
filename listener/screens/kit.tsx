@@ -38,6 +38,11 @@ export function Choice({ name, lines = [], on, off, onPress }: { name: string; l
     <View style={s.grow}><Text style={[s.text, s.bold, off && { color: c.muted }]}>{name}</Text>{more.map(l => <Text key={l} style={s.small}>{l}</Text>)}</View>
   </Pressable>;
 }
+/** One of several that first has to be got: it looks like the others, with one button inside. Only the button gets it, never a touch on the row. */
+export const Offer = ({ name, lines, children }: { name: string; lines: (string | null)[]; children: ReactNode }) => <View role="group" aria-label={name} style={s.choice}>
+  <View aria-hidden style={[s.dot, { borderColor: c.sky }]}><Text style={{ color: c.sky, fontSize: 13, lineHeight: 17, fontWeight: w(800) }}>↓</Text></View>
+  <View style={[s.grow, s.stack]}><View><Text style={[s.text, s.bold]}>{name}</Text>{lines.filter(l => !!l).map(l => <Text key={l} style={s.small}>{l}</Text>)}</View>{children}</View>
+</View>;
 export const Choices = ({ label, children }: { label: string; children: ReactNode }) => <View style={s.stack}><H>{label}</H><View role="radiogroup" aria-label={label} style={s.stack}>{children}</View></View>;
 export function Field({ label, hint, value, onChange, tall, secret, email }: { label: string; hint?: string; value: string; onChange: (v: string) => void; tall?: boolean; secret?: boolean; email?: boolean }) {
   return <View style={s.stack}><Text style={[s.text, s.bold]}>{label}</Text>{hint ? <Text style={s.small}>{hint}</Text> : null}
