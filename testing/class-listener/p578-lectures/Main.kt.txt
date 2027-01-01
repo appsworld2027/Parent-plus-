@@ -1,0 +1,13 @@
+import expo.modules.listenerhear.core.*
+import expo.modules.listenerhear.indic.IndicEngine
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import org.json.*
+fun sound(f: String): ShortArray { val b = File(f).readBytes(); return ShortArray(b.size / 2).also { ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(it) } }
+/** hear <shruti|indic> <model> : lines "file first end language" in, one JSON line out. cut <short> <long> <files..>: the app's Cutter. */
+fun main(a: Array<String>) {
+  if (a[0] == "cut") { for (f in generateSequence(::readLine)) { val s = sound(f); val c = Cutter(Cutter.Rule(short = a[1].toDouble(), long = a[2].toDouble())); val p = (s.indices step 1600).flatMap { c.add(s.copyOfRange(it, minOf(s.size, it + 1600)), it.toLong()) } + c.finish(); println(JSONObject().put("file", f).put("parts", JSONArray(p.map { JSONArray(listOf(it.first, it.end)) }))) }; return }
+  val e: Ears = if (a[1] == "shruti") Shruti.open(File(a[2])) else Indic(IndicEngine(File(a[2], "model.int8.onnx"), File(a[2], "tokens.txt"), 2))
+  for (l in generateSequence(::readLine)) { val (f, x, y, lang) = l.split(' '); val w = e.hear(sound(f).copyOfRange(x.toInt(), y.toInt()), lang, emptyList()); println(JSONObject().put("key", l).put("words", JSONArray(w.map { JSONArray(listOf(it.text, it.from, it.to)) }))) }
+}

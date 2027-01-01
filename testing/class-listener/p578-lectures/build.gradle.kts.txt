@@ -1,0 +1,6 @@
+plugins { kotlin("jvm") version "2.2.20"; application }
+repositories { mavenCentral() }
+kotlin { jvmToolchain(21) }
+sourceSets["main"].kotlin.srcDirs("REPO_FOLDER/listener/modules/hear/android/src/main/java/expo/modules/listenerhear/core","REPO_FOLDER/listener/modules/coach-voice/android/src/main/java/expo/modules/listenercoachvoice/core","REPO_FOLDER/listener/modules/recorder/android/src/main/java/expo/modules/listenerrecorder/core","REPO_FOLDER/tests/class-listener/hear/kotlin/src/android/kotlin","REPO_FOLDER/listener/modules/hear/android/src/main/java/expo/modules/listenerhear/indic")
+dependencies { implementation(files("REAL_VOICES_FOLDER/jni/classes.jar")); implementation("org.json:json:20250517") }
+application { mainClass.set("MainKt") }
