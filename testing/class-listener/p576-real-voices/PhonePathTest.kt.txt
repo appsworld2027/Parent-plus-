@@ -1,0 +1,62 @@
+import expo.modules.listenerhear.core.*
+import expo.modules.listenerrecorder.PcmTap
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.*
+
+class PhonePathTest {
+  private val folder = File(System.getenv("LISTENER_REAL") ?: "."); private val out = File(System.getenv("PP_OUT") ?: ".")
+  private val model = File("../../../../listener/modules/hear/native/assets", Shruti.MODEL)
+  private fun list() = JSONArray(File(folder, "list.json").readText()).let { a -> (0 until a.length()).map(a::getJSONObject) }
+  private fun sound(id: String): ShortArray { val b = File(folder, "$id.pcm").readBytes(); return ShortArray(b.size / 2).also { ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(it) } }
+  private fun cut(s: ShortArray, r: Cutter.Rule) = Cutter(r).let { c -> (s.indices step 1600).flatMap { c.add(s.copyOfRange(it, minOf(s.size, it + 1600)), it.toLong()) } + c.finish() }
+  private fun gauss(n: Int, db: Double, seed: Long): DoubleArray { // room: pinkish (one pole) plus white, set to db
+    val r = java.util.Random(seed); var y = 0.0; val x = DoubleArray(n) { y = 0.95 * y + r.nextGaussian(); y + r.nextGaussian() }; val m = sqrt(x.sumOf { it * it } / n); val g = 10.0.pow(db / 20) * 32768 / m; for (i in x.indices) x[i] *= g; return x }
+  /** Speech level: mean of the loudest half of the 20 ms frames. */
+  private fun speech(s: ShortArray): Double { val l = (0 until s.size / 320).map { level(s, it * 320, (it + 1) * 320) }.sortedDescending(); val h = l.take(max(1, l.size / 2)); return 10 * log10(h.sumOf { 10.0.pow(it / 10) } / h.size) }
+  private fun raise(s: ShortArray, to: Double = -23.0): ShortArray { val peak = s.maxOf { abs(it.toInt()) }.coerceAtLeast(1); val g = min(10.0.pow((to - speech(s)) / 20), 32000.0 / peak).coerceIn(1.0, 200.0); return ShortArray(s.size) { (s[it] * g).roundToInt().coerceIn(-32768, 32767).toShort() } }
+
+  @Test fun levels() { assumeTrue(System.getenv("PP") == "levels"); val which = System.getenv("PP_KIND") ?: "quiet"
+    val l = list().filter { it.getString("kind") == "class" && it.getString("room") == which }
+    Shruti.open(model).use { e -> for (room in System.getenv("PP_ROOM").split(' ').map(String::toDouble)) for (down in System.getenv("PP_DOWN").split(' ').map(String::toInt)) for (how in System.getenv("PP_HOW").split(' ')) {
+      val rows = JSONArray(); var ms = 0L; var given = 0.0; var total = 0.0; var inNote = 0L; var kept = 0L; var lev = 0.0
+      for (x in l) { val s0 = sound(x.getString("id")); val noise = gauss(s0.size, room, x.getString("id").hashCode().toLong()); val g = 10.0.pow(-down / 20.0); val s = ShortArray(s0.size) { (s0[it] * g + noise[it]).roundToInt().coerceIn(-32768, 32767).toShort() }
+        lev += speech(ShortArray(s0.size) { (s0[it] * g).roundToInt().toShort() }) / l.size
+        val rule = if (how.startsWith("low")) Cutter.Rule(still = -80.0, over = 5.0) else Cutter.Rule()
+        // pre: the level is raised before the cutter too
+        val src = if (how.startsWith("pre")) raise(s) else s
+        val parts = if (how.startsWith("whole")) (s.indices step 28 * RATE).map { Stretch(it.toLong(), s.copyOfRange(it, min(s.size, it + 28 * RATE))) } else cut(src, rule)
+        val words = parts.flatMap { p -> val t = System.nanoTime(); val w = e.hear(if (how.endsWith("+gain")) raise(p.samples) else p.samples, x.getString("told").let { if (it == "mixed") "auto" else it }, emptyList()); ms += (System.nanoTime() - t) / 1_000_000; val at = p.first.toDouble() / RATE; w.map { it.copy(from = it.from + at, to = it.to + at) } }
+        total += s.size.toDouble() / RATE; given += parts.sumOf { it.samples.size }.toDouble() / RATE
+        val notes = x.getJSONArray("notes"); for (k in 0 until notes.length()) { val n = notes.getJSONObject(k); val a = samplesOf(n.getDouble("from") + .5); val b = samplesOf(n.getDouble("to") - .85); inNote += b - a; kept += parts.sumOf { max(0L, min(b, it.end) - max(a, it.first)) } }
+        rows.put(JSONObject().put("id", x.getString("id")).put("parts", JSONArray(parts.map { JSONArray(listOf(it.first.toDouble() / RATE, it.end.toDouble() / RATE)) })).put("loud", JSONArray()).put("words", JSONArray(words.map { JSONObject().put("text", it.text).put("from", it.from).put("to", it.to).put("score", it.score) })))
+      }
+      val name = "$which room=$room down=$down $how"; File(out, "heard-${name.replace(Regex("[^a-z0-9.+=-]"), "_")}.json").writeText(JSONObject().put("how", name).put("ms", ms).put("seconds", given).put("speechDb", lev).put("keptShare", kept.toDouble() / inNote).put("rows", rows).toString())
+      println("PP $name speech=%.1f dB, speech passed to engine %.1f%%, %.0f of %.0f s".format(lev, 100.0 * kept / inNote, given, total)) } }
+  }
+  /** Stretches of a class as the cutter gives them, for the ARM engine. */
+  @Test fun stretches() { assumeTrue(System.getenv("PP") == "stretches"); out.mkdirs(); for (x in list().filter { it.getString("id") in listOf("en-quiet-3", "en-noisy-3", "hi-quiet-3", "hi-noisy-3", "mixed-quiet-3", "mixed-noisy-3") }) cut(sound(x.getString("id")), Cutter.Rule()).forEachIndexed { i, p -> val b = ByteBuffer.allocate(p.samples.size * 2).order(ByteOrder.LITTLE_ENDIAN); p.samples.forEach { b.putShort(it) }; File(out, "${x.getString("id")}-$i.pcm").writeBytes(b.array()) } }
+
+  /** The live way: PcmTap, Follow, Feed, Ahead, StretchHearing, 10 times as fast as life; the engine needs `slow` seconds of work for each second of sound. Files reach to the last closed piece. */
+  @Test fun slow() { assumeTrue(System.getenv("PP") == "slow"); val fast = 10.0
+    val s = sound("en-quiet-3") + sound("hi-noisy-3") + sound("mixed-quiet-3")
+    val give = Class.forName("expo.modules.listenerrecorder.PcmTap").declaredMethods.first { it.name.startsWith("give") }.apply { isAccessible = true }; val stopM = PcmTap::class.java.declaredMethods.first { it.name.startsWith("stop") }.apply { isAccessible = true }
+    val whole = cut(s, Cutter.Rule())
+    for (slow in listOf(0.04, 0.2, 0.8, 2.0, 4.0)) {
+      var fed = 0L; var over = false; val got = ArrayList<ShortArray>()
+      val files = object : Recorded { override fun until() = if (over) s.size.toLong() else fed / (78 * 1024) * (78 * 1024); override fun samples(first: Long, count: Int) = s.copyOfRange(first.toInt(), min(s.size.toLong(), first + count).toInt()) }
+      val paper = MemoryPaper(); val ears = Ears { x, _, _ -> got += x.copyOf(); Thread.sleep((x.size * 1000.0 / RATE * slow / fast).toLong()); emptyList() }
+      val f = Follow("c", Ahead(files), { feed -> StretchHearing(feed, ears, paper, "auto", emptyList(), maxOf(0, paper.to), sleep = { Thread.sleep(it / 10) }) }, { println("gave up $it") })
+      val ear = object : PcmTap.Ear { override fun onStart(classId: String) = f.onStart(classId); override fun onPcm(samples: ShortArray, firstSample: Long) = f.onPcm(samples, firstSample); override fun onStop() = f.onStop() }
+      PcmTap.add(ear); val t = Thread { f.run() }.apply { start() }; val begin = System.nanoTime()
+      for (i in s.indices step 1600) { val p = s.copyOfRange(i, min(s.size, i + 1600)); give.invoke(PcmTap, "c", p, i.toLong()); fed = i.toLong() + p.size; val due = begin + ((i + 1600).toDouble() / RATE / fast * 1e9).toLong(); val w = (due - System.nanoTime()) / 1_000_000; if (w > 0) Thread.sleep(w) }
+      over = true; stopM.invoke(PcmTap); val end = System.nanoTime(); f.finish(); t.join(); PcmTap.remove(ear)
+      println("PP slow=$slow: ${got.size} stretches (offline ${whole.size}), identical=${got.size == whole.size && got.indices.all { got[it].contentEquals(whole[it].samples) }}, gaps=${paper.gaps.size}, behind at the end ${"%.0f".format((System.nanoTime() - end) / 1e9 * fast)} s of ${s.size / RATE} s")
+    }
+  }
+}
